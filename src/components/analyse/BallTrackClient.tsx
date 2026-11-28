@@ -15,6 +15,8 @@ import { Glyph } from '@/components/icons/Glyph';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Button } from '@/components/ui/Button';
+import { PitchCalibrator } from '@/components/analyse/PitchCalibrator';
+import type { Scale } from '@/lib/analysis/ball-speed';
 import { BALL_COLOURS, trackBallInVideo, type BallColour, type BallPosition as TrackedBall, type TrackResult } from '@/lib/analysis/ball-track';
 
 // PitchMap uses canvas — load client-side only
@@ -268,10 +270,19 @@ function DeliverySummary({ result }: { result: TrackResult }) {
     ? 'Straight'
     : result.swing_px > 0 ? 'Away swing' : 'In-swing';
 
-  const calNote = 'Speed is a rough estimate. It is closest when filmed side-on with the whole pitch in the picture.';
+  const speed = result.speed;
+  const speedValue = speed.kph != null && speed.low != null && speed.high != null
+    ? `${speed.kph} kph`
+    : '—';
+  const speedDetail = speed.kph != null && speed.low != null && speed.high != null
+    ? `Likely ${Math.round(speed.low)} to ${Math.round(speed.high)} kph · ${speed.confidence} confidence`
+    : null;
+  const calNote = speed.kph != null
+    ? 'Speed is the ball at release, measured against the distance you marked. It is closest when filmed side-on and steady, with the marked line along the ball\'s path.'
+    : (speed.notes[0] ?? 'No speed for this clip.');
 
   const rows: [string, string][] = [
-    ['Speed',      result.speed_kph != null ? `${result.speed_kph} kph` : '—'],
+    ['Speed',      speedDetail ? `${speedValue} (${speedDetail})` : speedValue],
     ['Shape',      swingDir],
     ['Swing',      Math.abs(result.swing_px) < 5 ? '—' : `${Math.abs(result.swing_px).toFixed(0)} px lateral`],
     ['Bounce',     result.bounce_frame != null ? `Frame ${result.bounce_frame}` : 'Not detected'],
@@ -397,8 +408,11 @@ export function BallTrackClient() {
   const [resultTab,  setResultTab]  = useState<ResultTab>('video');
   const [coaching,   setCoaching]   = useState<string | null>(null);
   const [coachLoad,  setCoachLoad]  = useState(false);
+  // A clip that has been chosen but not yet marked up for speed
+  const [pending,    setPending]    = useState<File | null>(null);
 
-  const analyse = useCallback(async (f: File) => {
+  const analyse = useCallback(async (f: File, scale: Scale | null) => {
+    setPending(null);
     // Create an object URL so the video element can play the local file
     const url = URL.createObjectURL(f);
     setFile(f);
@@ -413,6 +427,7 @@ export function BallTrackClient() {
       // Runs on this device; the video is not uploaded
       const data = await trackBallInVideo(f, {
         ball,
+        scale,
         onProgress: (done) => setProgress(`Finding the ball… ${Math.round(done * 100)}%`),
       });
 
@@ -468,6 +483,7 @@ export function BallTrackClient() {
   }, [ball]);
 
   const reset = () => {
+    setPending(null);
     if (videoSrc) URL.revokeObjectURL(videoSrc);
     setFile(null);
     setVideoSrc(null);
@@ -495,7 +511,7 @@ export function BallTrackClient() {
         </h2>
         <p style={{ fontSize: '13px', color: 'rgba(240,236,228,0.5)', lineHeight: 1.6 }}>
           Pick a bowling clip. SHIFTUP finds the ball frame by frame, tracks its path, finds the
-          bounce point and estimates speed and swing. It reads the first 10 seconds, on this device:
+          bounce point and estimates speed and swing. Mark a known distance on the pitch and it also measures release speed. It reads the first 10 seconds, on this device:
           the video is not uploaded. Keep the phone still and film from side-on for the best result.
         </p>
       </div>
@@ -539,8 +555,18 @@ export function BallTrackClient() {
       </div>
 
       {/* Upload zone — only shown when idle or error */}
-      {(status === 'idle' || status === 'error') && (
-        <DropZone onFile={analyse} disabled={uploading} />
+      {(status === 'idle' || status === 'error') && !pending && (
+        <DropZone onFile={setPending} disabled={uploading} />
+      )}
+
+      {/* Mark a known distance so speed has a scale */}
+      {(status === 'idle' || status === 'error') && pending && (
+        <PitchCalibrator
+          file={pending}
+          onConfirm={(scale) => analyse(pending, scale)}
+          onSkip={() => analyse(pending, null)}
+          onCancel={() => setPending(null)}
+        />
       )}
 
       {/* Progress */}

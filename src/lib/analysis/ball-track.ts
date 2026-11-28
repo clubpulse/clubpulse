@@ -2,15 +2,18 @@
 //
 // This is the same pipeline as scripts/cv/ball_tracker.py (colour detection, a Kalman filter
 // to smooth the path, bounce from the change in vertical direction, speed from the early
-// frames, swing from sideways movement), written so it needs no server. The Python version
-// cannot run on the website's hosting, and this way the video never leaves the phone.
+// release speed, swing from sideways movement), written so it needs no server. The Python
+// version cannot run on the website's hosting, and this way the video never leaves the phone.
 //
 // Differences from the Python version:
 //  - Blobs are found by flood fill, not a Hough circle transform (no OpenCV in the browser).
 //  - A blob only counts as the ball if it is moving, which stops a red sign, cone or stump
 //    logo being picked up.
-//  - There is no second-opinion AI detector and no pitch-crease calibration, so speed uses the
-//    same rough rule the Python version falls back to: the frame is about one pitch wide.
+//  - There is no second-opinion AI detector.
+//  - Speed needs the player to mark a known distance on the pitch (see ball-speed.ts). Without
+//    it there is no speed, rather than a guess that depends on how far the phone is zoomed.
+
+import { estimateReleaseSpeed, type Scale, type SpeedEstimate } from './ball-speed';
 
 export type BallPosition = { frame: number; x: number; y: number; radius: number; confidence: number };
 export type Point = { x: number; y: number };
@@ -23,10 +26,12 @@ export type TrackResult = {
   trajectory: Point[];
   bounce_frame: number | null;
   bounce_point: Point | null;
+  /** Same as speed.kph, kept as its own field for saved results and the coaching read */
   speed_kph: number | null;
+  speed: SpeedEstimate;
   swing_px: number;
   pitch_map: { px: number; py: number } | null;
-  calibration: null;
+  calibration: Scale | null;
 };
 
 /** Frames are sampled at this rate whatever the clip was filmed at */
@@ -256,19 +261,6 @@ export function measureSwing(trajectory: Point[], bounceFrame: number | null): n
   return Math.round((trajectory[end].x - trajectory[0].x) * 10) / 10;
 }
 
-/** Speed from the first ten sightings, taking the frame to be one pitch length wide. */
-export function estimateSpeed(positions: BallPosition[], fps: number, pitchLengthM: number, frameWidth: number): number | null {
-  if (positions.length < 3) return null;
-  const early = positions.slice(0, 10);
-  let pixels = 0;
-  for (let i = 1; i < early.length; i++) pixels += Math.hypot(early[i].x - early[i - 1].x, early[i].y - early[i - 1].y);
-  // Sightings can skip frames, so time comes from the frame numbers
-  const seconds = (early[early.length - 1].frame - early[0].frame) / fps;
-  if (seconds <= 0) return null;
-  const metres = pixels / (frameWidth / pitchLengthM);
-  return Math.round((metres / seconds) * 3.6 * 10) / 10;
-}
-
 /* ── The tracker ───────────────────────────────────────────────────────────── */
 
 export type TrackerOptions = {
@@ -277,7 +269,8 @@ export type TrackerOptions = {
   videoHeight: number;
   ball: BallColour;
   fps?: number;
-  pitchLengthM?: number;
+  /** From two points tapped on a known distance. Without it there is no speed. */
+  scale?: Scale | null;
 };
 
 /**
@@ -286,7 +279,6 @@ export type TrackerOptions = {
  */
 export function createTracker(options: TrackerOptions) {
   const fps = options.fps ?? SAMPLE_FPS;
-  const pitchLengthM = options.pitchLengthM ?? PITCH_LENGTH_M;
   let previous: Uint8Array | null = null;
   let kalman: ReturnType<typeof createKalman> | null = null;
   let frame = 0;
@@ -354,6 +346,7 @@ export function createTracker(options: TrackerOptions) {
       // The path starts at the first sighting; report the bounce as a frame of the video
       const bounceFrame = bounceIndex !== null ? positions[0].frame + bounceIndex : null;
       const round1 = (value: number) => Math.round(value * 10) / 10;
+      const speed = estimateReleaseSpeed(positions, fps, options.scale ?? null, { bounceFrame });
       return {
         frames_processed: frame,
         fps,
@@ -362,7 +355,8 @@ export function createTracker(options: TrackerOptions) {
         trajectory: trajectory.map((p) => ({ x: round1(p.x), y: round1(p.y) })),
         bounce_frame: bounceFrame,
         bounce_point: bounce ? { x: round1(bounce.x), y: round1(bounce.y) } : null,
-        speed_kph: estimateSpeed(positions, fps, pitchLengthM, options.videoWidth),
+        speed_kph: speed.kph,
+        speed,
         swing_px: measureSwing(trajectory, bounceIndex),
         pitch_map: bounce
           ? {
@@ -370,7 +364,7 @@ export function createTracker(options: TrackerOptions) {
               py: Math.round((bounce.y / options.videoHeight) * 1000) / 1000,
             }
           : null,
-        calibration: null,
+        calibration: options.scale ?? null,
       };
     },
   };
@@ -401,7 +395,7 @@ function once(target: EventTarget, event: string, failEvent = 'error'): Promise<
  */
 export async function trackBallInVideo(
   file: Blob,
-  options: { ball: BallColour; onProgress?: (done: number) => void },
+  options: { ball: BallColour; scale?: Scale | null; onProgress?: (done: number) => void },
 ): Promise<TrackResult> {
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
@@ -430,7 +424,7 @@ export async function trackBallInVideo(
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw new Error('This browser cannot read video frames.');
 
-    const tracker = createTracker({ videoWidth, videoHeight, ball: options.ball });
+    const tracker = createTracker({ videoWidth, videoHeight, ball: options.ball, scale: options.scale });
     for (let i = 0; i < frames; i++) {
       // The middle of each frame's time slot, so rounding never lands on a neighbour
       const time = Math.min(Math.max(0, duration - 0.001), (i + 0.5) / SAMPLE_FPS);
