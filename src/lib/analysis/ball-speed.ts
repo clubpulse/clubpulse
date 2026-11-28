@@ -8,8 +8,23 @@
 // answer carries an honest range. When the picture does not
 // support a number, there is no number.
 
-/** A place the ball was seen, in video pixels, on a numbered frame */
-export type Sighting = { frame: number; x: number; y: number };
+/**
+ * A place the ball was seen, in video pixels, on a numbered frame.
+ * `t` is when that frame was shown, in real seconds. With it, time comes from the clip's own
+ * timestamps (so variable frame rate and slow-motion are handled); without it, from frame / fps.
+ */
+export type Sighting = { frame: number; x: number; y: number; t?: number };
+
+/** How far the clip's timing can be trusted, worked out by clip-timing.ts */
+export type TimingTrust = {
+  /** Real frames a second of the clip, as recorded */
+  fps: number | null;
+  trusted: boolean;
+  /** Share added to the range for timing doubt (0.06 is 6%) */
+  extraRelativeError: number;
+  /** Plain-English reasons, shown on screen when not trusted */
+  reasons: string[];
+};
 export type PixelPoint = { x: number; y: number };
 
 export type Scale = {
@@ -37,6 +52,10 @@ export type SpeedEstimate = {
   high: number | null;
   confidence: SpeedConfidence;
   basis: 'calibrated' | 'uncalibrated';
+  /** Frames a second of real time the clip was recorded at, when known */
+  fps: number | null;
+  /** False when the frame rate or frame timing was doubtful and the range was widened for it */
+  timingTrusted: boolean;
   /** First frame the ball was seen, which stands in for the release */
   releaseFrame: number | null;
   framesUsed: number;
@@ -60,7 +79,8 @@ export const SPEED_MIN_KPH = 20;
 export const SPEED_MAX_KPH = 175;
 
 const MIN_POINTS = 4;
-const MAX_POINTS = 12;
+/** A 240 fps clip has 60 frames in the window; 40 is plenty for a straight-line fit */
+const MAX_POINTS = 40;
 /** The ball hardly slows in the first quarter-second, so a short window is a fair measure of release speed */
 const WINDOW_SECONDS = 0.25;
 /** Past this (about a 30% range either way) a speed is not worth showing */
@@ -122,6 +142,8 @@ function none(basis: SpeedEstimate['basis'], notes: string[], extra: Partial<Spe
     high: null,
     confidence: 'none',
     basis,
+    fps: null,
+    timingTrusted: true,
     releaseFrame: null,
     framesUsed: 0,
     windowSeconds: 0,
@@ -139,28 +161,33 @@ export function estimateReleaseSpeed(
   sightings: Sighting[],
   fps: number,
   scale: Scale | null,
-  options: { bounceFrame?: number | null } = {},
+  options: { bounceFrame?: number | null; bounceTime?: number | null; timing?: TimingTrust } = {},
 ): SpeedEstimate {
   if (!scale) return none('uncalibrated', ['Mark a known distance on the pitch to get a speed.']);
   if (!(fps > 0)) return none('calibrated', ['The frame rate of the clip is unknown.']);
 
+  // When every sighting says when it was shown, use that; otherwise count frames at the given rate
+  const stamped = sightings.length > 0 && sightings.every((s) => typeof s.t === 'number' && Number.isFinite(s.t));
+  const clock = (s: Sighting) => (stamped ? (s.t as number) : s.frame / fps);
   const seen = new Map<number, Sighting>();
-  for (const s of [...sightings].sort((a, b) => a.frame - b.frame)) if (!seen.has(s.frame)) seen.set(s.frame, s);
+  for (const s of [...sightings].sort((a, b) => clock(a) - clock(b))) if (!seen.has(s.frame)) seen.set(s.frame, s);
   const ordered = [...seen.values()];
   if (ordered.length < MIN_POINTS) {
     return none('calibrated', ['The ball was seen in too few frames to measure a speed.']);
   }
 
   const releaseFrame = ordered[0].frame;
-  let window = ordered.filter((s) => (s.frame - releaseFrame) / fps <= WINDOW_SECONDS);
-  if (options.bounceFrame != null) window = window.filter((s) => s.frame < (options.bounceFrame as number));
+  const releaseClock = clock(ordered[0]);
+  let window = ordered.filter((s) => clock(s) - releaseClock <= WINDOW_SECONDS);
+  if (options.bounceTime != null) window = window.filter((s) => clock(s) < (options.bounceTime as number));
+  else if (options.bounceFrame != null) window = window.filter((s) => s.frame < (options.bounceFrame as number));
   window = window.slice(0, MAX_POINTS);
   if (window.length < MIN_POINTS) {
     return none('calibrated', ['The ball was seen in too few frames after release to measure a speed.'], { releaseFrame });
   }
 
   const notes: string[] = [];
-  const time = (points: Sighting[]) => points.map((s) => (s.frame - releaseFrame) / fps);
+  const time = (points: Sighting[]) => points.map((s) => clock(s) - releaseClock);
   let used = window;
   let t = time(used);
   let fx = fitLine(t, used.map((s) => s.x));
@@ -205,10 +232,18 @@ export function estimateReleaseSpeed(
   const correctionKph = kph - meanKph;
   // The correction is a model, so part of it is doubt
   const relCorrection = (CORRECTION_SHARE * Math.abs(correctionKph)) / kph;
-  const relTotal = Math.hypot(relSlope, scale.relativeError, relCorrection);
+  const timing = options.timing;
+  const timingDoubt = timing && !timing.trusted ? timing.extraRelativeError : 0;
+  const relTotal = Math.hypot(relSlope, scale.relativeError, relCorrection, timingDoubt);
 
   const windowSeconds = t[t.length - 1];
-  const common = { releaseFrame, framesUsed: n, windowSeconds: Math.round(windowSeconds * 1000) / 1000 };
+  const common = {
+    releaseFrame,
+    framesUsed: n,
+    windowSeconds: Math.round(windowSeconds * 1000) / 1000,
+    fps: timing?.fps ?? null,
+    timingTrusted: timing ? timing.trusted : true,
+  };
 
   if (kph < SPEED_MIN_KPH || kph > SPEED_MAX_KPH) {
     return none('calibrated', [...notes, `That works out at ${Math.round(kph)} kph, outside the ${SPEED_MIN_KPH} to ${SPEED_MAX_KPH} kph a phone clip can credibly show. Check the marked distance and that the right object was followed.`], common);
@@ -222,10 +257,13 @@ export function estimateReleaseSpeed(
   angle = (Math.min(angle, Math.PI - angle) * 180) / Math.PI;
   if (angle > 15) notes.push(`The ball travels ${Math.round(angle)}° off the line you marked, so the scale is less exact.`);
   if (n < 6) notes.push(`Only ${n} sightings were used.`);
+  if (timing && !timing.trusted) for (const reason of timing.reasons) notes.push(`${reason} The range is wider for it.`);
 
   let confidence: SpeedConfidence = 'high';
   if (n < 6 || relTotal > 0.05 || angle > 15) confidence = 'medium';
   if (relTotal > 0.08 || angle > 30) confidence = 'low';
+  // Doubtful timing never earns top marks
+  if (timing && !timing.trusted && confidence === 'high') confidence = 'medium';
 
   const half = 1.96 * relTotal * kph;
   return {

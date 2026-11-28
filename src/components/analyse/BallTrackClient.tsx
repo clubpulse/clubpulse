@@ -17,7 +17,9 @@ import dynamic from 'next/dynamic';
 import { Button } from '@/components/ui/Button';
 import { PitchCalibrator } from '@/components/analyse/PitchCalibrator';
 import type { Scale } from '@/lib/analysis/ball-speed';
-import { BALL_COLOURS, trackBallInVideo, type BallColour, type BallPosition as TrackedBall, type TrackResult } from '@/lib/analysis/ball-track';
+import { trackBallInVideo } from '@/lib/analysis/track-video';
+import { describeFpsLine } from '@/lib/analysis/clip-timing';
+import { BALL_COLOURS, type BallColour, type BallPosition as TrackedBall, type TrackResult } from '@/lib/analysis/ball-track';
 
 // PitchMap uses canvas — load client-side only
 const PitchMap = dynamic(() => import('@/components/analysis/PitchMap'), { ssr: false });
@@ -282,13 +284,22 @@ function DeliverySummary({ result }: { result: TrackResult }) {
     : (speed.notes[0] ?? 'No speed for this clip.');
 
   const rows: [string, string][] = [
-    ['Release speed', speedDetail ? `${speedValue} (${speedDetail})` : speedValue],
+    ['Estimated release speed', speedDetail ? `${speedValue} (${speedDetail})` : speedValue],
     ['Shape',      swingDir],
     ['Swing',      Math.abs(result.swing_px) < 5 ? '—' : `${Math.abs(result.swing_px).toFixed(0)} px lateral`],
     ['Bounce',     result.bounce_frame != null ? `Frame ${result.bounce_frame}` : 'Not detected'],
     ['Detections', `${detections} / ${result.frames_processed} frames (${coverage}%)`],
-    ['Resolution', `${result.resolution.w} × ${result.resolution.h} @ ${result.fps} fps`],
+    ['Resolution', `${result.resolution.w} × ${result.resolution.h}`],
+    ['Frame rate', result.timing ? describeFpsLine(result.timing) : `${result.fps} fps`],
   ];
+  const readNote = result.timing
+    ? result.timing.mode === 'native'
+      ? `Speed read from all ${result.timing.framesRead} frames around the release.`
+      : speed.basis === 'calibrated' ? 'Speed read from the 30-a-second sample, because every frame around the release could not be read.' : null
+    : null;
+  const timingNotes = speed.kph != null && !speed.timingTrusted
+    ? speed.notes.filter((n) => /range is wider/.test(n))
+    : [];
 
   return (
     <div style={{
@@ -312,8 +323,19 @@ function DeliverySummary({ result }: { result: TrackResult }) {
           </div>
         ))}
       </dl>
+      {timingNotes.length > 0 && (
+        <ul role="status" style={{ margin: '14px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#EFC84A', lineHeight: 1.5 }}>
+          {timingNotes.map((note) => <li key={note}>{note}</li>)}
+        </ul>
+      )}
+      {readNote && (
+        <p style={{ fontSize: '11px', color: 'rgba(240,236,228,0.4)', marginTop: '12px', lineHeight: 1.5 }}>{readNote}</p>
+      )}
       <p style={{ fontSize: '11px', color: 'rgba(240,236,228,0.3)', marginTop: '16px', lineHeight: 1.5 }}>
         {calNote}
+      </p>
+      <p style={{ fontSize: '11px', color: 'rgba(240,236,228,0.45)', marginTop: '8px', lineHeight: 1.5 }}>
+        Estimated: this has not yet been checked against a radar gun.
       </p>
     </div>
   );
@@ -411,7 +433,7 @@ export function BallTrackClient() {
   // A clip that has been chosen but not yet marked up for speed
   const [pending,    setPending]    = useState<File | null>(null);
 
-  const analyse = useCallback(async (f: File, scale: Scale | null) => {
+  const analyse = useCallback(async (f: File, scale: Scale | null, recordedFps: number | null = null) => {
     setPending(null);
     // Create an object URL so the video element can play the local file
     const url = URL.createObjectURL(f);
@@ -428,6 +450,7 @@ export function BallTrackClient() {
       const data = await trackBallInVideo(f, {
         ball,
         scale,
+        recordedFps,
         onProgress: (done) => setProgress(`Finding the ball… ${Math.round(done * 100)}%`),
       });
 
@@ -563,7 +586,7 @@ export function BallTrackClient() {
       {(status === 'idle' || status === 'error') && pending && (
         <PitchCalibrator
           file={pending}
-          onConfirm={(scale) => analyse(pending, scale)}
+          onConfirm={(scale, recordedFps) => analyse(pending, scale, recordedFps)}
           onSkip={() => analyse(pending, null)}
           onCancel={() => setPending(null)}
         />

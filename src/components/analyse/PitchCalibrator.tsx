@@ -20,7 +20,8 @@ const CREASE_TO_CREASE_M = 17.68;
 
 type Props = {
   file: File;
-  onConfirm: (scale: Scale) => void;
+  /** `recordedFps` is set only for a slow-motion clip the file does not describe */
+  onConfirm: (scale: Scale, recordedFps: number | null) => void;
   /** Carry on without a speed */
   onSkip: () => void;
   onCancel: () => void;
@@ -41,6 +42,7 @@ export function PitchCalibrator({ file, onConfirm, onSkip, onCancel }: Props) {
   const [failed, setFailed] = useState(false);
   const [points, setPoints] = useState<PixelPoint[]>([]);
   const [metres, setMetres] = useState(String(PITCH_LENGTH_M));
+  const [recorded, setRecorded] = useState('');
   const [message, setMessage] = useState<string | null>(null);
 
   // Grab one frame to tap on
@@ -141,7 +143,7 @@ export function PitchCalibrator({ file, onConfirm, onSkip, onCancel }: Props) {
       setMessage('Tap two points further apart, and enter a distance above zero.');
       return;
     }
-    onConfirm(scale);
+    onConfirm(scale, recorded ? Number(recorded) : null);
   };
 
   const preset = (value: number, label: string) => (
@@ -219,6 +221,23 @@ export function PitchCalibrator({ file, onConfirm, onSkip, onCancel }: Props) {
           />
         </label>
       </div>
+
+      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '12px', color: 'rgba(240,236,228,0.6)' }}>
+        Slow-motion clip? Recorded at
+        <select
+          value={recorded}
+          onChange={(e) => setRecorded(e.target.value)}
+          style={{ padding: '6px 8px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.05)', color: '#f0ece4', fontSize: '13px' }}
+        >
+          <option value="">Not slow-motion (or let it detect)</option>
+          <option value="60">60 fps</option>
+          <option value="120">120 fps</option>
+          <option value="240">240 fps</option>
+        </select>
+        <span style={{ flexBasis: '100%', lineHeight: 1.5 }}>
+          The frame rate is read from the file. Only set this if the clip plays back slowly and the speed comes out far too low.
+        </span>
+      </label>
 
       {message && (
         <p role="alert" style={{ fontSize: '12px', color: '#fca5a5', margin: 0 }}>
