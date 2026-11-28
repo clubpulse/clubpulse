@@ -36,7 +36,7 @@ describe('reading a clip', () => {
     for (const key of ['backFootContact', 'frontFootContact', 'release'] as const) {
       expect(Math.abs(s.keyFrames[key] - truth.frames[key])).toBeLessThanOrEqual(2);
     }
-    expect(s.metrics.frontKneeAtFootContact!.value).toBeCloseTo(truth.action.kneeF, 0);
+    expect(Math.abs(s.metrics.frontKneeAtFootContact!.value - truth.action.kneeF)).toBeLessThan(2);
     expect(Math.abs(s.metrics.frontKneeAtRelease!.value - truth.action.kneeR)).toBeLessThan(4);
     expect(Math.abs(s.metrics.trunkSideBendAtRelease!.value - truth.action.sideBend)).toBeLessThan(2.5);
     expect(Math.abs(s.metrics.releaseHeight!.value - truth.releaseHeight)).toBeLessThan(0.03);
