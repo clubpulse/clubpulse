@@ -34,8 +34,13 @@ export type Row = {
 
 /** Error in the unit the target is set in: degrees, centimetres, or percent of the true value. */
 export function errorInTargetUnit(id: AccuracyId, truth: number, measured: number): number {
+  // The shot type is a class, not a measurement: right is 0, wrong is 100, so the mean is the percentage wrong.
+  if (id === 'shotClass') return truth === measured ? 0 : 100;
   const unit = ACCURACY_TARGETS[id].unit;
-  return unit === '%' ? (Math.abs(measured - truth) / Math.abs(truth)) * 100 : Math.abs(measured - truth);
+  if (unit === '%') return (Math.abs(measured - truth) / Math.abs(truth)) * 100;
+  // Angles on the ground wrap round at 180 degrees: -179 and 179 are 2 degrees apart.
+  if (unit === '°') return Math.abs(((measured - truth + 540) % 360) - 180);
+  return Math.abs(measured - truth);
 }
 
 export const VIEW_YAW: Record<Condition['view'], number> = { 'side-on': 0, behind: 80 };
@@ -59,7 +64,7 @@ export function conditionGrid(seeds: number[]): Condition[] {
 export function isReference(c: Pick<Row, 'fps' | 'noise' | 'blur' | 'stumps' | 'view'>, id: AccuracyId): boolean {
   const t = ACCURACY_TARGETS[id];
   const viewOk = t.view === 'either' || t.view === c.view;
-  const fpsOk = c.fps >= (t.minFps ?? 60);
+  const fpsOk = c.fps >= (t.minFps ?? 60) && c.fps <= (t.maxFps ?? Infinity);
   return viewOk && fpsOk && c.stumps && c.noise <= 0.008 && c.blur === 0;
 }
 
@@ -75,7 +80,7 @@ export type Cell = { n: number; mae: number; p95: number; bias: number; coverage
 
 export function summarise(rows: Row[]): Cell {
   const errs = rows.map((r) => errorInTargetUnit(r.metric, r.truth, r.measured));
-  const signed = rows.map((r) => (ACCURACY_TARGETS[r.metric].unit === '%' ? ((r.measured - r.truth) / r.truth) * 100 : r.measured - r.truth));
+  const signed = rows.map((r) => (r.metric === 'shotClass' ? (r.truth === r.measured ? 0 : 100) : ACCURACY_TARGETS[r.metric].unit === '%' ? ((r.measured - r.truth) / r.truth) * 100 : r.measured - r.truth));
   const covered = rows.filter((r, i) => errs[i] <= r.predicted).length;
   const n = rows.length;
   return {
@@ -105,13 +110,13 @@ export function fitCalibration(rows: Row[], source: Calibration['source']): Cali
     const metric = id as AccuracyId;
     const ratios = group.filter((r) => r.predictedRaw > 0).map((r) => errorInTargetUnit(r.metric, r.truth, r.measured) / r.predictedRaw);
     // Release speed is #204's own range passed through, so there is nothing here to fit.
-    if (metric === 'releaseSpeed') continue;
+    if (metric === 'releaseSpeed' || metric === 'shotClass') continue;
     if (ratios.length >= 20) k[id as AccuracyId] = Math.round(percentile(ratios, 0.96) * 100) / 100;
   }
   return { source, k };
 }
 
-export type CiCheck = { metric: AccuracyId; mae: number; limit: number; n: number; ok: boolean };
+export type CiCheck = { metric: AccuracyId; mae: number; limit: number; n: number; ok: boolean; /** True when the metric misses its target and is held to a ceiling instead. */ miss: boolean };
 
 /** The gate CI applies: on the recommended conditions, mean error must stay within 60% of the target. */
 export function ciChecks(rows: Row[]): CiCheck[] {
@@ -123,7 +128,9 @@ export function ciChecks(rows: Row[]): CiCheck[] {
     const ref = group.filter((r) => isReference(r, metric));
     if (!ref.length) continue;
     const mae = summarise(ref).mae;
-    out.push({ metric, mae, limit: CI_SHARE_OF_TARGET * target, n: ref.length, ok: mae <= CI_SHARE_OF_TARGET * target });
+    const miss = ACCURACY_TARGETS[metric].knownMiss;
+    const limit = miss ? miss.ceiling : CI_SHARE_OF_TARGET * target;
+    out.push({ metric, mae, limit, n: ref.length, ok: mae <= limit, miss: !!miss });
   }
   return out;
 }

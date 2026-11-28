@@ -83,7 +83,7 @@ export type Truth = {
 export const PITCH_METRES = 20.12;
 export const CREASE_METRES = 2.64;
 
-function rng(seed: number) {
+export function rng(seed: number) {
   let a = seed >>> 0;
   const next = () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -97,9 +97,9 @@ function rng(seed: number) {
 }
 
 const RAD = Math.PI / 180;
-const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
+export const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
 /** Smooth path through (time, value) nodes. */
-function path(t: number, nodes: [number, number][]): number {
+export function path(t: number, nodes: [number, number][]): number {
   if (t <= nodes[0][0]) return nodes[0][1];
   for (let i = 1; i < nodes.length; i++) {
     if (t <= nodes[i][0]) {
@@ -111,10 +111,10 @@ function path(t: number, nodes: [number, number][]): number {
   return nodes[nodes.length - 1][1];
 }
 
-const add3 = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const mul3 = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
-const sub3 = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const norm3 = (a: Vec3): Vec3 => { const l = Math.hypot(...a); return [a[0] / l, a[1] / l, a[2] / l]; };
+export const add3 = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const mul3 = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
+export const sub3 = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const norm3 = (a: Vec3): Vec3 => { const l = Math.hypot(...a); return [a[0] / l, a[1] / l, a[2] / l]; };
 const forward = (psi: number): Vec3 => [Math.sin(psi), 0, Math.cos(psi)];
 const right = (psi: number): Vec3 => [-Math.cos(psi), 0, Math.sin(psi)];
 
