@@ -19,6 +19,13 @@ calibration in `scripts/cv/calibration.py` was never used by the browser path.
    line to the ball's position against time over the first quarter-second after it is first seen,
    stopping before the bounce. Time comes from frame numbers, so missed frames do not matter.
    One sighting that clearly is not on the path is dropped.
+   The fit gives the velocity half-way through the window, and the ball has been slowed by the
+   air and pulled down by gravity since it left the hand. So that velocity is worked back to the
+   first sighting (velocity at release = velocity at the middle minus acceleration times time
+   elapsed), with gravity taken as straight down the picture and air drag as 0.007 times speed
+   squared per metre (a 7.2 cm, 156 g ball). At about 100 kph this adds a few kph. The result
+   reports both `kph` (at release) and `meanKph` (plain average over the window), and part of the
+   correction counts as doubt in the range because drag varies with seam and air.
 3. **An honest range.** The result carries a 95% range built from the scatter of the fit and the
    marking error, and a confidence of high, medium or low.
 4. **No number when it is not supported.** No marked distance, fewer than four sightings, a
@@ -33,6 +40,7 @@ calibration in `scripts/cv/calibration.py` was never used by the browser path.
 - Frames are still sampled at 30 fps by seeking, not read at the clip's own rate, so the window
   is only five to eight sightings. A 60 to 120 fps clip would help a lot; reading every native
   frame (as the 3D technique view does) is the next step.
+- Gravity is assumed straight down the picture, so the phone should be upright and level.
 - The first sighting stands in for release. If the hand hides the ball for a few frames, speed is
   measured from just after release.
 - Perspective is not corrected: a ball coming towards the camera is under-measured.

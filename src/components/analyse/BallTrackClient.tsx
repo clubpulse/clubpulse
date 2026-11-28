@@ -278,11 +278,11 @@ function DeliverySummary({ result }: { result: TrackResult }) {
     ? `Likely ${Math.round(speed.low)} to ${Math.round(speed.high)} kph · ${speed.confidence} confidence`
     : null;
   const calNote = speed.kph != null
-    ? 'Speed is the ball at release, measured against the distance you marked. It is closest when filmed side-on and steady, with the marked line along the ball\'s path.'
+    ? `Speed is the ball as it leaves the hand: measured over its first moments against the distance you marked, then worked back to release for air drag and gravity${speed.releaseCorrectionKph > 0 && speed.meanKph != null ? ` (average over those frames ${speed.meanKph} kph)` : ''}. It is closest when filmed side-on and steady, with the marked line along the ball\'s path.`
     : (speed.notes[0] ?? 'No speed for this clip.');
 
   const rows: [string, string][] = [
-    ['Speed',      speedDetail ? `${speedValue} (${speedDetail})` : speedValue],
+    ['Release speed', speedDetail ? `${speedValue} (${speedDetail})` : speedValue],
     ['Shape',      swingDir],
     ['Swing',      Math.abs(result.swing_px) < 5 ? '—' : `${Math.abs(result.swing_px).toFixed(0)} px lateral`],
     ['Bounce',     result.bounce_frame != null ? `Frame ${result.bounce_frame}` : 'Not detected'],

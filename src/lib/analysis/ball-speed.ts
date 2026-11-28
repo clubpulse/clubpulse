@@ -4,7 +4,8 @@
 // reported speed scaled with how far the phone happened to be zoomed. Here the scale comes
 // from two points the player taps on a known distance (stump to stump is 20.12 m), speed is a
 // straight-line fit over the first stretch of the flight (not the first ten sightings
-// wherever they fall), and the answer carries an honest range. When the picture does not
+// wherever they fall) worked back to the moment of release for air drag and gravity, and the
+// answer carries an honest range. When the picture does not
 // support a number, there is no number.
 
 /** A place the ball was seen, in video pixels, on a numbered frame */
@@ -25,8 +26,12 @@ export type Scale = {
 export type SpeedConfidence = 'high' | 'medium' | 'low' | 'none';
 
 export type SpeedEstimate = {
-  /** Best estimate, or null when the clip does not support one */
+  /** Speed at the moment of release, or null when the clip does not support one */
   kph: number | null;
+  /** The plain average speed over the measured window, before working back to release */
+  meanKph: number | null;
+  /** How much was added to the average to get back to release (drag outweighs gravity) */
+  releaseCorrectionKph: number;
   /** About 95% range around kph, in the same units */
   low: number | null;
   high: number | null;
@@ -39,6 +44,16 @@ export type SpeedEstimate = {
   /** Plain-English reasons, for the screen and for debugging */
   notes: string[];
 };
+
+/** Gravity, in metres a second squared. Taken as straight down in the picture (an upright phone). */
+const GRAVITY = 9.81;
+/**
+ * Air drag on a cricket ball, as deceleration = DRAG_PER_METRE * speed squared. From a 7.2 cm,
+ * 156 g ball with a drag coefficient of about 0.45. Real values vary with the seam and the
+ * air, so the correction carries its own error (CORRECTION_SHARE of itself).
+ */
+const DRAG_PER_METRE = 0.007;
+const CORRECTION_SHARE = 0.4;
 
 /** Slowest and fastest deliveries we will believe from a phone video */
 export const SPEED_MIN_KPH = 20;
@@ -101,6 +116,8 @@ const round1 = (value: number) => Math.round(value * 10) / 10;
 function none(basis: SpeedEstimate['basis'], notes: string[], extra: Partial<SpeedEstimate> = {}): SpeedEstimate {
   return {
     kph: null,
+    meanKph: null,
+    releaseCorrectionKph: 0,
     low: null,
     high: null,
     confidence: 'none',
@@ -173,9 +190,23 @@ export function estimateReleaseSpeed(
   const seVx = sigma(fx.sse) / Math.sqrt(stt);
   const seVy = sigma(fy.sse) / Math.sqrt(stt);
   const relSlope = Math.hypot(fx.slope * seVx, fy.slope * seVy) / (pixelsPerSecond * pixelsPerSecond);
-  const relTotal = Math.hypot(relSlope, scale.relativeError);
+  // The line fit gives the velocity half-way through the window. The ball is slowed by the air and
+  // pulled down by gravity from the moment it leaves the hand, so work that velocity back to the
+  // first sighting: velocity at release = velocity at the middle - acceleration * time elapsed.
+  const mpp = scale.metresPerPixel;
+  const vx = fx.slope * mpp;
+  const vy = fy.slope * mpp;
+  const midSpeed = Math.hypot(vx, vy);
+  const ax = -DRAG_PER_METRE * midSpeed * vx;
+  const ay = GRAVITY - DRAG_PER_METRE * midSpeed * vy;
+  const releaseSpeed = Math.hypot(vx - ax * meanT, vy - ay * meanT);
+  const meanKph = midSpeed * 3.6;
+  const kph = releaseSpeed * 3.6;
+  const correctionKph = kph - meanKph;
+  // The correction is a model, so part of it is doubt
+  const relCorrection = (CORRECTION_SHARE * Math.abs(correctionKph)) / kph;
+  const relTotal = Math.hypot(relSlope, scale.relativeError, relCorrection);
 
-  const kph = pixelsPerSecond * scale.metresPerPixel * 3.6;
   const windowSeconds = t[t.length - 1];
   const common = { releaseFrame, framesUsed: n, windowSeconds: Math.round(windowSeconds * 1000) / 1000 };
 
@@ -199,6 +230,8 @@ export function estimateReleaseSpeed(
   const half = 1.96 * relTotal * kph;
   return {
     kph: round1(kph),
+    meanKph: round1(meanKph),
+    releaseCorrectionKph: round1(correctionKph),
     low: round1(Math.max(0, kph - half)),
     high: round1(kph + half),
     confidence,

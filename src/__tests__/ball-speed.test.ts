@@ -3,10 +3,43 @@ import { estimateReleaseSpeed, scaleFromPoints, type Scale, type Sighting } from
 // A pitch marked along the picture: 20.12 m over 1000 px, so 0.02012 m a pixel
 const SCALE = scaleFromPoints({ x: 100, y: 500 }, { x: 1100, y: 500 }, 20.12) as Scale;
 
-// A ball leaving at `kph`, seen on the listed frames, moving along the marked line
-function flight(kph: number, fps: number, frames: number[], start = { x: 150, y: 480 }, scale = SCALE): Sighting[] {
-  const pixelsPerSecond = kph / 3.6 / scale.metresPerPixel;
-  return frames.map((frame) => ({ frame, x: start.x + (pixelsPerSecond * frame) / fps, y: start.y }));
+/**
+ * A delivery that leaves the hand at `kph` (first listed frame is the release) and is then slowed
+ * by the air and pulled down by gravity. The drag used here is deliberately not the same as the
+ * one the estimator assumes, so these tests do not just check the model against itself.
+ */
+function flight(
+  kph: number,
+  fps: number,
+  frames: number[],
+  start = { x: 150, y: 480 },
+  scale = SCALE,
+  options: { angleDeg?: number; drag?: number } = {},
+): Sighting[] {
+  const drag = options.drag ?? 0.0085;
+  const angle = ((options.angleDeg ?? 0) * Math.PI) / 180;
+  let vx = (kph / 3.6) * Math.cos(angle);
+  let vy = (kph / 3.6) * Math.sin(angle); // down the picture is positive
+  let x = 0;
+  let y = 0;
+  let t = 0;
+  const dt = 1 / 2000;
+  const first = frames[0];
+  const out: Sighting[] = [];
+  for (const frame of frames) {
+    const until = (frame - first) / fps;
+    while (t < until - 1e-12) {
+      const step = Math.min(dt, until - t);
+      const speed = Math.hypot(vx, vy);
+      vx += -drag * speed * vx * step;
+      vy += (9.81 - drag * speed * vy) * step;
+      x += vx * step;
+      y += vy * step;
+      t += step;
+    }
+    out.push({ frame, x: start.x + x / scale.metresPerPixel, y: start.y + y / scale.metresPerPixel });
+  }
+  return out;
 }
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
@@ -40,15 +73,28 @@ describe('scaleFromPoints', () => {
 });
 
 describe('estimateReleaseSpeed', () => {
-  it('reads a known speed back', () => {
+  it('reads the release speed of a known delivery', () => {
     for (const kph of [60, 100, 140]) {
       const result = estimateReleaseSpeed(flight(kph, 30, range(3, 10)), 30, SCALE);
-      expect(result.kph).toBeCloseTo(kph, 0);
+      expect(Math.abs((result.kph as number) - kph)).toBeLessThan(1.5);
       expect(result.basis).toBe('calibrated');
       expect(result.releaseFrame).toBe(3);
       expect(result.low!).toBeLessThanOrEqual(kph);
       expect(result.high!).toBeGreaterThanOrEqual(kph);
     }
+  });
+
+  it('works back to release rather than reporting the average over the window', () => {
+    // 140 kph, released slightly downward: the ball is already slowing by the time it is measured
+    const result = estimateReleaseSpeed(flight(140, 30, range(3, 10), undefined, SCALE, { angleDeg: 5 }), 30, SCALE);
+    expect(result.meanKph).not.toBeNull();
+    // The plain average undershoots the release speed by a few kph...
+    expect(140 - (result.meanKph as number)).toBeGreaterThan(2);
+    // ...and the corrected figure is closer to the truth than the average is
+    expect(Math.abs((result.kph as number) - 140)).toBeLessThan(Math.abs((result.meanKph as number) - 140));
+    expect(Math.abs((result.kph as number) - 140)).toBeLessThan(2.5);
+    expect(result.releaseCorrectionKph).toBeGreaterThan(0);
+    expect((result.kph as number) - (result.meanKph as number)).toBeCloseTo(result.releaseCorrectionKph, 0);
   });
 
   it('gives no speed without a marked distance', () => {
@@ -64,19 +110,21 @@ describe('estimateReleaseSpeed', () => {
     const near = scaleFromPoints({ x: 100, y: 500 }, { x: 2100, y: 500 }, 20.12) as Scale;
     const far = estimateReleaseSpeed(flight(100, 30, range(3, 10)), 30, SCALE);
     const close = estimateReleaseSpeed(flight(100, 30, range(3, 10), { x: 300, y: 480 }, near), 30, near);
-    expect(close.kph).toBeCloseTo(far.kph as number, 0);
+    expect(Math.abs((close.kph as number) - (far.kph as number))).toBeLessThan(0.3);
   });
 
-  it('is proportional to the marked distance, which is why marking it matters', () => {
+  it('depends on the marked distance, which is why marking it matters', () => {
+    // The same pixels read against half the distance mean about half the speed
     const halved = scaleFromPoints({ x: 100, y: 500 }, { x: 1100, y: 500 }, 10.06) as Scale;
-    const sightings = flight(100, 30, range(3, 10));
-    expect(estimateReleaseSpeed(sightings, 30, halved).kph).toBeCloseTo(50, 0);
+    const kph = estimateReleaseSpeed(flight(100, 30, range(3, 10)), 30, halved).kph as number;
+    expect(kph).toBeGreaterThan(47);
+    expect(kph).toBeLessThan(54);
   });
 
   it('takes time from frame numbers, so missed frames do not change the speed', () => {
     const gappy = flight(100, 30, [3, 4, 6, 7, 10]);
     const result = estimateReleaseSpeed(gappy, 30, SCALE);
-    expect(result.kph).toBeCloseTo(100, 0);
+    expect(Math.abs((result.kph as number) - 100)).toBeLessThan(2);
     expect(result.framesUsed).toBe(5);
   });
 
@@ -84,33 +132,34 @@ describe('estimateReleaseSpeed', () => {
     const sightings = flight(100, 30, range(3, 11));
     sightings[4] = { ...sightings[4], y: sightings[4].y + 70, x: sightings[4].x - 60 };
     const result = estimateReleaseSpeed(sightings, 30, SCALE);
-    expect(result.kph).toBeGreaterThan(97);
-    expect(result.kph).toBeLessThan(103);
+    expect(Math.abs((result.kph as number) - 100)).toBeLessThan(3);
     expect(result.notes.join(' ')).toMatch(/Ignored 1 sighting/);
   });
 
   it('stops at the bounce, where the ball slows', () => {
-    const perFrame = (kph: number) => kph / 3.6 / SCALE.metresPerPixel / 30;
-    // 100 kph to frame 6, then only 50 kph
-    const track: Sighting[] = [];
-    let x = 150;
-    for (let frame = 3; frame <= 10; frame++) {
-      track.push({ frame, x, y: 480 });
-      x += perFrame(frame < 6 ? 100 : 50);
-    }
-    const cut = estimateReleaseSpeed(track, 30, SCALE, { bounceFrame: 7 });
-    expect(cut.kph).toBeCloseTo(100, 0);
-    // Without the cut-off the slower stretch drags the answer down
-    expect(estimateReleaseSpeed(track, 30, SCALE).kph as number).toBeLessThan(90);
+    const before = flight(100, 30, range(3, 6));
+    const last = before[before.length - 1];
+    // After the bounce the ball is only going 40 kph
+    const slow = (40 / 3.6 / SCALE.metresPerPixel) / 30;
+    const after = range(7, 10).map((frame) => ({ frame, x: last.x + slow * (frame - 6), y: last.y }));
+    const cut = estimateReleaseSpeed([...before, ...after], 30, SCALE, { bounceFrame: 7 });
+    expect(Math.abs((cut.kph as number) - 100)).toBeLessThan(2);
+    // Without the cut-off the slow stretch drags the answer down
+    expect(estimateReleaseSpeed([...before, ...after], 30, SCALE).kph as number).toBeLessThan(90);
   });
 
-  it('keeps the true speed inside its range on noisy clips', () => {
+  it('keeps the true release speed inside its range on noisy clips', () => {
     const random = seeded(7);
     let inside = 0;
     const trials = 300;
     for (let i = 0; i < trials; i++) {
       const kph = 70 + random() * 70;
-      const noisy = flight(kph, 30, range(2, 9)).map((s) => ({ ...s, x: s.x + (random() - 0.5) * 6, y: s.y + (random() - 0.5) * 6 }));
+      const angleDeg = random() * 8;
+      const noisy = flight(kph, 30, range(2, 9), undefined, SCALE, { angleDeg }).map((s) => ({
+        ...s,
+        x: s.x + (random() - 0.5) * 6,
+        y: s.y + (random() - 0.5) * 6,
+      }));
       const result = estimateReleaseSpeed(noisy, 30, SCALE);
       if (result.kph !== null && kph >= (result.low as number) && kph <= (result.high as number)) inside++;
     }
@@ -156,7 +205,8 @@ describe('estimateReleaseSpeed', () => {
   });
 
   it('copes with a frame rate other than 30', () => {
-    expect(estimateReleaseSpeed(flight(100, 120, range(10, 40)), 120, SCALE).kph).toBeCloseTo(100, 0);
+    const fast = estimateReleaseSpeed(flight(100, 120, range(10, 40)), 120, SCALE);
+    expect(Math.abs((fast.kph as number) - 100)).toBeLessThan(1.5);
     expect(estimateReleaseSpeed(flight(100, 30, range(3, 10)), 0, SCALE).kph).toBeNull();
   });
 
@@ -164,6 +214,6 @@ describe('estimateReleaseSpeed', () => {
     const early = flight(100, 30, range(0, 6));
     // Frames long after release at a very different pace must not move the answer
     const late = flight(40, 30, range(20, 30)).map((s) => ({ ...s, x: s.x + 2000 }));
-    expect(estimateReleaseSpeed([...early, ...late], 30, SCALE).kph).toBeCloseTo(100, 0);
+    expect(Math.abs((estimateReleaseSpeed([...early, ...late], 30, SCALE).kph as number) - 100)).toBeLessThan(2);
   });
 });
