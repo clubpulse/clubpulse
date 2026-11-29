@@ -10,7 +10,8 @@
     "seed:highlights": "tsx scripts/seed-highlights.ts",
     "test": "jest --testPathPatterns=__tests__",
     "test:py": "python -m pytest scripts/cv/tests/ -v",
-    "test:all": "npm run test && npm run test:py"
+    "test:all": "npm run test && npm run test:py",
+    "validate-metrics": "tsx scripts/validate-metrics/index.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",

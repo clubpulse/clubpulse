@@ -3,6 +3,7 @@
  * value of every measure is known. Nothing in this file comes from video of a real player, a broadcast
  * or any other recording.
  */
+import { featureSeries } from '../../lib/action-change/metrics';
 import type { Hand, PoseClip, PoseFrame, Vec3 } from '@/lib/action-change/types';
 
 export type Action = {
@@ -41,6 +42,22 @@ export type SynthOptions = {
   /** Replaces the all-measured quality string. */
   quality?: string;
   withHipTrack?: boolean;
+  /**
+   * Where the camera is, as the angle between the delivery direction and the picture: 0 is square on to the
+   * pitch (side-on), 90 is looking straight down it (behind or front-on). Landmarks are returned in the camera's
+   * frame, like a pose model's world landmarks, so the depth axis is z.
+   */
+  yaw?: number;
+  /** Depth noise as a multiple of the in-picture noise. A single-camera pose model is much worse in depth. */
+  depthNoiseRatio?: number;
+  /** 0 to 1: motion blur. Fast joints get extra noise in proportion to their speed. */
+  blur?: number;
+  /** The pose model's overall size error, as a multiplier on every coordinate (1.03 is 3% big). */
+  modelScale?: number;
+  /** Mark the frames around these events low-confidence, and add noise there. */
+  /** 0 to 1: how far past a frame the contacts and release fall. */
+  eventPhase?: number;
+  occlude?: ('backFootContact' | 'frontFootContact' | 'release')[];
   speed?: { kph: number; low: number; high: number; confidence: 'high' | 'medium' | 'low' | 'none' };
 };
 
@@ -48,7 +65,23 @@ export type Truth = {
   action: Action;
   frames: { backFootContact: number; frontFootContact: number; release: number };
   releaseHeight: number;
+  /** Distance between the ankles on the ground plane at front-foot contact, metres. */
+  strideLength: number;
+  /** Apparent pitch and crease lengths in the picture, as a camera calibration from the stumps would give. */
+  pitchPx: number;
+  creasePx: number;
+  metresPerPx: number;
+  /**
+   * The true value of every bowling metric, in the unit the accuracy targets use, read from the noise-free
+   * skeleton at the exact (between-frame) event times. Release is the top of the bowling wrist.
+   */
+  metrics: Record<string, number>;
+  /** Event times in frames, not rounded. */
+  eventFrames: { backFootContact: number; frontFootContact: number; release: number };
 };
+
+export const PITCH_METRES = 20.12;
+export const CREASE_METRES = 2.64;
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -118,9 +151,11 @@ export function makeClip(partial: Partial<Action> = {}, options: SynthOptions = 
   const sigma = hand === 'right' ? 1 : -1; // +1 when the bowling arm is on the player's right
 
   const grid = (t: number) => Math.round(t * fps) / fps;
-  const tB = grid(1.6);
-  const tF = grid(tB + 0.12);
-  const tR = grid(tF + 0.1);
+  // Events can fall between frames, as they do in real video: eventPhase is how far past a frame, in frames.
+  const phase = (options.eventPhase ?? 0) / fps;
+  const tB = grid(1.6) + phase;
+  const tF = grid(tB - phase + 0.12) + phase;
+  const tR = grid(tF - phase + 0.1) + phase;
   const tEnd = grid(tR + 0.6);
   const n = Math.round(tEnd * fps) + 1;
   const cycle = 3.6 / action.approach;
@@ -137,8 +172,8 @@ export function makeClip(partial: Partial<Action> = {}, options: SynthOptions = 
     const phase = front ? 0 : Math.PI;
     const run = 0.2 * Math.max(0, Math.sin((2 * Math.PI * t) / cycle + phase));
     const gather = front
-      ? (t < tB - 0.2 ? 0 : t < tB ? 0.35 * smooth((t - (tB - 0.2)) / 0.2) : t < tF ? 0.35 * (1 - smooth((t - tB) / (tF - tB))) : t < tR + 0.35 ? 0 : 0.2 * smooth((t - (tR + 0.35)) / 0.2))
-      : (t < tB - 0.3 ? 0 : t < tB ? 0.25 * (1 - smooth((t - (tB - 0.3)) / 0.3)) : t < tR + 0.05 ? 0 : 0.3 * smooth((t - (tR + 0.05)) / 0.25));
+      ? (t < tB - 0.2 ? 0 : t < tB ? 0.35 * smooth((t - (tB - 0.2)) / 0.2) : t < tF ? 0.35 * (1 - (t - tB) / (tF - tB)) : t < tR + 0.35 ? 0 : 0.2 * smooth((t - (tR + 0.35)) / 0.2))
+      : (t < tB - 0.3 ? 0 : t < tB ? 0.25 * (1 - (t - (tB - 0.3)) / 0.3) : t < tR + 0.05 ? 0 : 0.3 * smooth((t - (tR + 0.05)) / 0.25));
     const w = runW(t);
     return run * w + gather * (1 - w);
   };
@@ -163,7 +198,8 @@ export function makeClip(partial: Partial<Action> = {}, options: SynthOptions = 
   const hipHeight = (t: number) => path(t, [[0, 0.92], [tB, 0.92], [tF, hF], [tR, hR], [tEnd, 0.9]]) + bounce(t);
 
   const reach = action.armReach;
-  const armAngle = (t: number) => (t < tB ? 15 : path(t, [[tB, 25], [tR, 180], [tEnd, 300]])) * RAD;
+  // The arm comes over at its fastest at release and slows after it, so it passes vertical at speed. (No easing at the keyframes.)
+  const armAngle = (t: number) => (t < tB ? 15 : t < tR ? 25 + (155 * (t - tB)) / (tR - tB) : 180 + (120 * (t - tR)) / (tEnd - tR)) * RAD;
 
   const leg = (hip: Vec3, ankle: Vec3, fwd: Vec3): Vec3 => {
     const d = Math.min(0.999, Math.hypot(...sub3(ankle, hip)));
@@ -178,11 +214,15 @@ export function makeClip(partial: Partial<Action> = {}, options: SynthOptions = 
   const times: number[] = [];
   const clean: PoseFrame[] = [];
   const hipPx: { x: number; y: number }[] = [];
+  const yaw = ((options.yaw ?? 0) * Math.PI) / 180;
+  const depthRatio = options.depthNoiseRatio ?? 1;
+  const blur = options.blur ?? 0;
+  const modelScale = options.modelScale ?? 1;
+  const viewClean: Vec3[][] = [];
+  const lowFrames = new Set<number>();
   const trunkPx: number[] = [];
   const PX_PER_M = 220;
-  for (let i = 0; i < n; i++) {
-    const t = i / fps;
-    times.push(t);
+  const build = (t: number): PoseFrame => {
     const pp = psiP(t);
     const ps = psiS(t);
     const rp = right(pp);
@@ -237,23 +277,62 @@ export function makeClip(partial: Partial<Action> = {}, options: SynthOptions = 
     f[25] = lKnee; f[26] = rKnee; f[27] = lAnkle; f[28] = rAnkle;
     f[29] = add3(lAnkle, [0, -ANKLE_UP, 0]); f[30] = add3(rAnkle, [0, -ANKLE_UP, 0]);
     f[31] = add3(lAnkle, [0, -ANKLE_UP, 0.15]); f[32] = add3(rAnkle, [0, -ANKLE_UP, 0.15]);
+    return f;
+  };
+  for (let i = 0; i < n; i++) {
+    const t = i / fps;
+    times.push(t);
+    const f = build(t);
     clean.push(f);
-    frames.push(f.map((p) => [p[0] + r.gauss() * noise, p[1] + r.gauss() * noise, p[2] + r.gauss() * noise] as Vec3));
+    // Into the camera's frame: image x across the picture, y up, z away from the lens.
+    const view = f.map((p) => [Math.cos(yaw) * p[2] - Math.sin(yaw) * p[0], p[1], Math.sin(yaw) * p[2] + Math.cos(yaw) * p[0]] as Vec3);
+    const previous = viewClean[i - 1] ?? view;
+    const next = i + 1 < n ? undefined : view;
+    void next;
+    viewClean.push(view);
+    const occluded = (options.occlude ?? []).some((e) => Math.abs(i - Math.round({ backFootContact: tB, frontFootContact: tF, release: tR }[e] * fps)) <= 3);
+    if (occluded) lowFrames.add(i);
+    frames.push(view.map((p, k) => {
+      const speed = Math.hypot(p[0] - previous[k][0], p[1] - previous[k][1], p[2] - previous[k][2]) * fps;
+      const extra = (blur * speed * 0.02) + (occluded ? 0.03 : 0);
+      const sxy = noise + extra;
+      return [p[0] * modelScale + r.gauss() * sxy, p[1] * modelScale + r.gauss() * sxy, p[2] * modelScale + r.gauss() * (sxy * depthRatio)] as Vec3;
+    }));
 
-    hipPx.push({ x: 100 + action.approach * Math.min(t, gatherStart + 0.5) * PX_PER_M + r.gauss(), y: 400 + r.gauss() });
+    hipPx.push({ x: 100 + Math.cos(yaw) * action.approach * Math.min(t, gatherStart + 0.5) * PX_PER_M + r.gauss(), y: 400 + r.gauss() });
     trunkPx.push(TRUNK * PX_PER_M + r.gauss());
   }
 
   const rIndex = Math.round(tR * fps);
-  const rClean = clean[rIndex];
+  const rClean = build(tR);
+  const fClean = build(tF);
   const ground = Math.min(rClean[27][1], rClean[28][1], rClean[29][1], rClean[30][1], rClean[31][1], rClean[32][1]);
   const wrist = hand === 'right' ? rClean[16] : rClean[15];
+
+  // Release is the moment the bowling arm is vertical, which the generator sets at tR.
+  const tPeak = tR;
+  const at = (t: number) => featureSeries([build(t)], hand);
+  const aF = at(tF).series, aR = at(tPeak).series, aB = at(tB).series;
+  const runUp = featureSeries(clean.slice(0, Math.max(1, Math.round((tB - 0.3) * fps))), hand);
+  const armVals = runUp.series.armWidth.filter((v): v is number => v !== null);
+  const shoulderW = SHOULDER_W;
+  const metricsTruth: Record<string, number> = {
+    frontKneeAtFootContact: aF.frontKnee[0]!,
+    frontKneeAtRelease: aR.frontKnee[0]!,
+    trunkSideBendAtRelease: aR.trunkSideBend[0]!,
+    hipShoulderSeparation: aB.shoulderHipSeparation[0]!,
+    counterRotation: action.counterRot,
+    releaseHeight: aR.wristHeight[0]! * 100,
+    runUpArmWidth: (armVals.reduce((a, b) => a + b, 0) / armVals.length) * shoulderW * 100,
+    strideLength: Math.hypot(fClean[27][0] - fClean[28][0], fClean[27][2] - fClean[28][2]),
+    approachSpeed: action.approach * 3.6,
+  };
 
   const clip: PoseClip = {
     hand,
     times,
     frames,
-    quality: options.quality ?? 'm'.repeat(n),
+    quality: options.quality ?? Array.from({ length: n }, (_, i) => (lowFrames.has(i) ? 'l' : 'm')).join(''),
     coverage: options.coverage ?? 0.95,
     sourceFps: fps,
     hipTrack: options.withHipTrack === false ? null : { hip: hipPx, trunkPx, steadyCamera: true },
@@ -265,6 +344,12 @@ export function makeClip(partial: Partial<Action> = {}, options: SynthOptions = 
       action,
       frames: { backFootContact: Math.round(tB * fps), frontFootContact: Math.round(tF * fps), release: rIndex },
       releaseHeight: wrist[1] - ground,
+      strideLength: Math.hypot(fClean[27][0] - fClean[28][0], fClean[27][2] - fClean[28][2]),
+      pitchPx: PITCH_METRES * Math.cos(yaw) * PX_PER_M,
+      creasePx: CREASE_METRES * Math.sin(yaw) * PX_PER_M,
+      metresPerPx: 1 / PX_PER_M,
+      metrics: metricsTruth,
+      eventFrames: { backFootContact: tB * fps, frontFootContact: tF * fps, release: tPeak * fps },
     },
   };
 }

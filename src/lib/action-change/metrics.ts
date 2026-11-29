@@ -69,7 +69,7 @@ export function clipFps(times: number[]): number {
 
 type Series5 = Record<Feature, Series>;
 
-function featureSeries(frames: PoseFrame[], hand: 'right' | 'left'): { series: Series5; shoulderAz: Series; hipAz: Series; trunkMetres: Series } {
+export function featureSeries(frames: PoseFrame[], hand: 'right' | 'left'): { series: Series5; shoulderAz: Series; hipAz: Series; trunkMetres: Series } {
   const side = sideFor(hand);
   const away = hand === 'right' ? -1 : 1;
   const armWidth: Series = [];
