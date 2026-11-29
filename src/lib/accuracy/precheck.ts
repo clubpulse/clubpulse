@@ -11,10 +11,12 @@ export type PrecheckInput = {
   sport?: 'bowling' | 'batting';
   /** Batting only: whether the bowler is in the picture, which trigger timing needs. */
   bowlerInFrame?: boolean;
+  /** Batting only: whether the ball is being tracked through the hit. The downswing angle is held to its target only when it is. */
+  ballTracked?: boolean;
 };
 
 export type PrecheckWarning = {
-  code: 'low-fps' | 'low-fps-fine' | 'low-fps-finest' | 'no-stumps' | 'no-bowler' | 'wrong-view' | 'low-coverage';
+  code: 'low-fps' | 'low-fps-fine' | 'low-fps-finest' | 'no-stumps' | 'no-bowler' | 'no-ball' | 'wrong-view' | 'low-coverage';
   /** One plain sentence telling the person what to change. */
   message: string;
   /** The metrics that will be a range or left out because of it. */
@@ -58,6 +60,11 @@ export function precheck(input: PrecheckInput): PrecheckResult {
   }
   if (sport === 'batting' && input.bowlerInFrame === false) {
     warnings.push({ code: 'no-bowler', message: 'Keep the bowler in the picture as well as the batter. Trigger timing is measured against the moment the ball is released.', metrics: ids.filter((id) => id === 'triggerTiming') });
+  }
+
+  if (sport === 'batting' && input.ballTracked === false) {
+    const m = ids.filter((id) => !!ACCURACY_TARGETS[id].needsBall);
+    if (m.length) warnings.push({ code: 'no-ball', message: 'Film in bright light with the ball in view through the hit. The ball is what times the moment of contact to a fraction of a frame; from the bat alone the downswing angle is only a range.', metrics: m });
   }
 
   const camera = estimateCamera(input.stumps);
@@ -109,8 +116,8 @@ export const CAMERA_WHY: Partial<Record<AccuracyId, string>> = {
   backliftHeight: 'How high the bat is lifted shows from the side. Keep the whole bat in frame and clear of the body.',
   backliftDirection: 'Which way the bat points at the top of the backlift shows from behind, with the stumps giving the camera angle.',
   batPathAngle: 'The line the bat swings along shows from behind, with the stumps giving the camera angle. Use 120 frames per second or more.',
-  attackAngle: 'How steeply the bat comes down or up at contact shows from the side. It needs 240 frames per second (slow motion).',
-  batFaceTilt: 'The bat leaning to one side shows from behind. It needs 240 frames per second (slow motion).',
+  attackAngle: 'How steeply the bat comes down or up at contact shows from the side. It needs 240 frames per second (slow motion) and the ball in view through the hit, which is what times the contact.',
+  batFaceTilt: 'Which way the face of the blade points shows from behind, where both edges of the blade can be seen. From the side the blade is edge-on and it is not shown. It needs 240 frames per second (slow motion).',
   batSpeed: 'Bat speed needs 120 frames per second or more and the stumps for scale. A blurred or hidden bat is not measured.',
   triggerTiming: 'Needs the bowler and the batter in the same picture, at 60 to 120 frames per second.',
   weightTransfer: 'Where the weight sits between the feet shows from the side.',

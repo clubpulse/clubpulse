@@ -2,7 +2,7 @@ import { clipCoverage, clipFps } from '../action-change/metrics';
 import { median } from '../action-change/geometry';
 import { MIN_COVERAGE, MIN_FPS, type PoseClip, type PoseFrame, type Vec3 } from '../action-change/types';
 import {
-  backKnee, batDirection, batElevation, batFaceTilt, batPath, batterSide, classifyShot, frontKnee, headFromFoot, headOverKnee,
+  backKnee, batDirection, batElevation, batPath, batterSide, mirrorFrame, mirrorPoint, SWEET_SPOT, classifyShot, frontKnee, headFromFoot, headOverKnee,
   openness, pitchAxis, shareOfBase, strideOf, sweetSpot, SHOT_RULE, SWING_FLOOR, SWING_SHARE, type PitchAxis, type ShotClass,
 } from './batting-defs';
 import { CALIBRATION, type Calibration } from './calibration';
@@ -13,12 +13,27 @@ import { boneLengths, constrainLimbs } from './limbs';
 import { globalSigma, localSigma, mad, qualityAround, smoothFrames, type Measure } from './measure';
 import { ACCURACY_TARGETS, type AccuracyId } from './targets';
 import { Z90, type Sigma } from './uncertainty';
+import { fitRoll, fitSwing, type SwingFit } from './swing';
 
-/** The bat as a rigid segment: handle and toe positions per frame, with the tracker's confidence and the blur streak length (metres) at the toe. */
-export type BatTrack = { handle: Vec3[]; toe: Vec3[]; conf: number[]; blur: number[] };
+/**
+ * The bat as a rigid segment: handle and toe positions per frame, with the tracker's confidence and the blur streak length (metres) at the toe.
+ * Optionally also the two edges of the blade (so the face can be seen, not only the stick) and, where the frame is smeared,
+ * the two ends of each streak: where the handle and toe were when the shutter opened and when it closed.
+ */
+export type BatTrack = {
+  handle: Vec3[]; toe: Vec3[]; conf: number[]; blur: number[];
+  /** The left and right edges of the blade, marked partway down the bat, and the tracker's confidence in each frame's pair. */
+  blade?: { a: Vec3[]; b: Vec3[]; conf: number[] } | null;
+  /** Start and end of the streak per frame, for the handle and the toe. Needs `exposure`. */
+  streak?: { handle: [Vec3, Vec3]; toe: [Vec3, Vec3] }[] | null;
+  /** How long the shutter was open, seconds. */
+  exposure?: number;
+};
 export type BattingClip = PoseClip & {
   stumps?: StumpsView | null;
   bat?: BatTrack | null;
+  /** The ball's position per frame where the tracker saw it (null where it did not). Optional: a phone often cannot see it. */
+  ball?: (Vec3 | null)[] | null;
   /** When the bowler let go, in the same clock as `times`, and how well that is known. Present when the bowler is in frame. */
   bowlerRelease?: { time: number; sigmaFrames: number } | null;
 };
@@ -162,7 +177,19 @@ function numSigma(g: (x: number[]) => number | null, x: number[], sig: number[])
  * The structure follows `measureClip`: smooth, hold the bones to length, set the scale from the stumps, find the
  * events to a fraction of a frame, read each value at its event and carry the pose model's noise through to it.
  */
-export function measureBatting(clip: BattingClip, calibration: Calibration = CALIBRATION): BattingResult {
+export function measureBatting(input: BattingClip, calibration: Calibration = CALIBRATION): BattingResult {
+  // A left-hander is the mirror image of a right-hander: mirror the clip (and the bat and ball) and measure as for a right-hander.
+  const clip: BattingClip = input.hand === 'left'
+    ? {
+      ...input, hand: 'right', frames: input.frames.map(mirrorFrame),
+      bat: input.bat ? {
+        ...input.bat, handle: input.bat.handle.map(mirrorPoint), toe: input.bat.toe.map(mirrorPoint),
+        blade: input.bat.blade ? { ...input.bat.blade, a: input.bat.blade.a.map(mirrorPoint), b: input.bat.blade.b.map(mirrorPoint) } : input.bat.blade,
+        streak: input.bat.streak ? input.bat.streak.map((q) => ({ handle: [mirrorPoint(q.handle[0]), mirrorPoint(q.handle[1])], toe: [mirrorPoint(q.toe[0]), mirrorPoint(q.toe[1])] })) : input.bat.streak,
+      } : input.bat,
+      ball: input.ball ? input.ball.map((b) => (b ? mirrorPoint(b) : null)) : input.ball,
+    }
+    : input;
   const n = clip.frames.length;
   if (n < 20 || clip.times.length !== n) return { ok: false, reason: 'That clip has too few frames to measure.' };
   const fps = clipFps(clip.times);
@@ -257,6 +284,7 @@ export function measureBatting(clip: BattingClip, calibration: Calibration = CAL
   let cornerSlope = 0;
   let cornerRms = 0;
   let contactSpeed: number | null = null;
+  let swing: SwingFit | null = null;
   let batFit: null | {
     pos: Vec3[]; handle: Vec3[]; toe: Vec3[]; spot: Vec3[]; speed: number[]; sigmaPos: Sigma; sigmaV: number; curve: number; half: number;
   } = null;
@@ -316,6 +344,19 @@ export function measureBatting(clip: BattingClip, calibration: Calibration = CAL
     if (Math.abs(L / expected - 1) > BAT_LIMITS.lengthTolerance) batRefusal = 'The tracked bat is not the length of a bat, so the bat measures are not shown.';
     else batRefusal = check(peak.at);
     contact = peak.at;
+    // The sub-frame fit: handle and toe as a rigid stick turning through contact, on the tracker's raw positions.
+    {
+      const sc = (arr: Vec3[]) => arr.map((q) => [q[0] * s, q[1] * s, q[2] * s] as Vec3);
+      const scEnds = (e: [Vec3, Vec3]): [Vec3, Vec3] => [[e[0][0] * s, e[0][1] * s, e[0][2] * s], [e[1][0] * s, e[1][1] * s, e[1][2] * s]];
+      const attempt = fitSwing({
+        dt, handle: sc(bat.handle), toe: sc(bat.toe), conf: bat.conf, length: L, sweetShare: SWEET_SPOT, coarse: peak.at, noiseFloor: sg.xy,
+        ball: bat && clip.ball ? clip.ball.map((b) => (b ? ([b[0] * s, b[1] * s, b[2] * s] as Vec3) : null)) : null,
+        streak: bat.streak ? bat.streak.map((q) => ({ handle: scEnds(q.handle), toe: scEnds(q.toe) })) : null,
+        exposure: bat.exposure,
+      });
+      // With the ball tracked the fit times the contact; without it the bat alone gives about a frame, no better than the corner already found.
+      if (attempt && !attempt.atEdge && Number.isFinite(attempt.tc)) { swing = attempt; if (attempt.tcBall !== null) contact = attempt.tc; }
+    }
     batFit = { pos: spot, handle: hS, toe: tS, spot, speed, sigmaPos, sigmaV, curve: peak.curvature, half: bh };
     events.contact = contact;
     contactSpeed = peak.value;
@@ -327,7 +368,7 @@ export function measureBatting(clip: BattingClip, calibration: Calibration = CAL
   }
 
   // With a corner, the contact is timed from where the rising and falling lines meet; without one, from how far the flat top can slide before the speed drops by one sigma.
-  const sigmaTc = batFit ? (cornerSlope > 0 ? clamp((1.3 * Math.max(cornerRms, batFit.sigmaV * 0.5)) / cornerSlope, 0.15, 8) : clamp(Math.sqrt(batFit.sigmaV / Math.max(1e-6, batFit.curve)), 0.3, 8)) : 0;
+  const sigmaTc = swing && swing.tcBall !== null ? swing.sigmaTc : batFit ? (cornerSlope > 0 ? clamp((1.3 * Math.max(cornerRms, batFit.sigmaV * 0.5)) / cornerSlope, 0.15, 8) : clamp(Math.sqrt(batFit.sigmaV / Math.max(1e-6, batFit.curve)), 0.3, 8)) : 0;
   const tcFrames = batFit ? sigmaTc : 0;
 
   // 4. Backlift peak: the bat at its highest angle before the downswing.
@@ -429,9 +470,59 @@ export function measureBatting(clip: BattingClip, calibration: Calibration = CAL
   } else if (contact !== null) {
     const F = batFit;
     const h = F.half;
+    const swingAny = swing as SwingFit | null;
+    // The velocity measures come from the fit only where the ball timed the contact; otherwise from the bat's own speed corner, as before.
+    const swingNow = swingAny && swingAny.tcBall !== null ? swingAny : null;
+    const qualNow = qualityAround(clip.quality, contact, n);
+    const noQualNow = { low: qualNow.low, filled: 0 };
+    // The shot type from the bat's path and speed, with the chance that it is wrong taken from how far each is from its boundary.
+    const emitShot = (pathDeg: number, kph: number, sigPath: number, sKph: number) => {
+      const kind = classifyShot(pathDeg, kph);
+      const pBoundary = Math.min(Math.abs(pathDeg - SHOT_RULE.crossBatDegrees), Math.abs(pathDeg + SHOT_RULE.crossBatDegrees));
+      const pWrong = Math.min(1, Phi(-pBoundary / Math.max(1e-6, sigPath)) + Phi(-Math.abs(kph - SHOT_RULE.defenceSpeedKph) / Math.max(1e-6, sKph + 0.02 * kph)));
+      const err = pWrong * 100;
+      const g = gate('shotClass', err, camera ? 'jitter' : 'view');
+      const alt: ShotClass | null = pathDeg > SHOT_RULE.crossBatDegrees - 12 && kind === 'drive' ? 'pull' : pathDeg < -SHOT_RULE.crossBatDegrees + 12 && kind === 'drive' ? 'cut' : kind === 'pull' && pathDeg < SHOT_RULE.crossBatDegrees + 12 ? 'drive' : kind === 'cut' && pathDeg > -SHOT_RULE.crossBatDegrees - 12 ? 'drive' : null;
+      measures.shotClass = {
+        id: 'shotClass', value: g.tier === 'withheld' ? null : SHOT_INDEX.indexOf(kind), raw: SHOT_INDEX.indexOf(kind), valueUnit: '%',
+        halfWidth: err, error: err, tier: g.tier, reason: g.reason, source: camera ? 'jitter' : 'view', frame: Math.round(contact!),
+        detail: g.tier === 'withheld' ? null : g.tier === 'range' && alt ? `${kind} or ${alt}` : kind,
+      };
+    };
+    if (swingNow) {
+      // Read from the fitted swing at the fitted contact time, with the fit's own covariance and the contact time's uncertainty carried through.
+      const vel = swingNow.state(0).sweetVel;
+      const bp = batPath(vel, axis);
+      if (bp) {
+        // The bat's own speed corner reads low and the fit reads low where its run-up is short; with the contact timed by the ball, the higher of the two is the better guess.
+        const sp = Math.max(Math.hypot(vel[0], vel[1], vel[2]), contactSpeed ?? 0);
+        const sigPathFit = swingNow.sigma((st) => batPath(st.sweetVel, axis)?.path ?? null, true);
+        const sigAttack = swingNow.sigma((st) => batPath(st.sweetVel, axis)?.attack ?? null);
+        const sigSpeed = swingNow.sigma((st) => Math.hypot(st.sweetVel[0], st.sweetVel[1], st.sweetVel[2]));
+        const src: ErrorSource = !camera ? 'view' : swingNow.sigmaTc > 1 ? 'framerate' : 'jitter';
+        const sigPath = Math.hypot(sigPathFit, yawSigma);
+        put('batPathAngle', bp.path, '°', sigPath, 1, contact, camera ? src : 'view', noQualNow);
+        put('attackAngle', bp.attack, '°', sigAttack, 1, contact, src, noQualNow);
+        const kph = sp * 3.6;
+        put('batSpeed', kph, 'kph', (Math.hypot(sigSpeed, sp * scaleSigma) / sp) * 100, kph / 100, contact, sp * scaleSigma > sigSpeed ? 'scale' : src, noQualNow);
+        emitShot(bp.path, kph, sigPath, sigSpeed * 3.6);
+      }
+    }
+    if (swingAny) {
+      // The face of the blade: from the two edges, not the stick. It needs both edges seen (the blade not edge-on to the camera).
+      const blade = clip.bat?.blade;
+      if (!blade) {
+        refuse('batFaceTilt', 'The edges of the blade were not tracked, so the face of the bat is not shown. A stick alone cannot give it.', 'hidden');
+      } else {
+        const sc = (arr: Vec3[]) => arr.map((q) => [q[0] * s, q[1] * s, q[2] * s] as Vec3);
+        const rf = fitRoll(swingAny, { a: sc(blade.a), b: sc(blade.b), conf: blade.conf }, BAT_LIMITS.minConfidence, F.sigmaPos.xy);
+        if (!rf || rf.visible < 0.6) refuse('batFaceTilt', 'The face of the blade is edge-on to the camera here, so it is not shown. Film from behind the batter, down the pitch.', 'view');
+        else put('batFaceTilt', rf.valueDegrees, '°', rf.sigmaDegrees, 1, contact, rf.visible < 0.8 ? 'view' : swingAny.sigmaTc > 1 ? 'framerate' : 'jitter', noQualNow);
+      }
+    }
     const comp = (a: number) => fitAt(F.spot.map((p) => p[a]), contact!, h);
     const fx = comp(0), fy = comp(1), fz = comp(2);
-    if (fx && fy && fz) {
+    if (!swingNow && fx && fy && fz) {
       const vel: Vec3 = [fx.slope / dt, fy.slope / dt, fz.slope / dt];
       const velAt = (t: number): Vec3 | null => { const a = [0, 1, 2].map((q) => fitAt(F.spot.map((p) => p[q]), t, h)); return a.every(Boolean) ? [a[0]!.slope / dt, a[1]!.slope / dt, a[2]!.slope / dt] : null; };
       const vA = velAt(contact - 1), vB = velAt(contact + 1);
@@ -448,41 +539,17 @@ export function measureBatting(clip: BattingClip, calibration: Calibration = CAL
       if (bp) {
         const sigPath = Math.hypot(pathP.sigma, yawSigma, rate('path') * tcFrames);
         put('batPathAngle', bp.path, '°', sigPath, 1, contact, camera ? pickSource(pathP, F.sigmaPos) : 'view', noQual);
-        put('attackAngle', bp.attack, '°', Math.hypot(atkP.sigma, rate('attack') * tcFrames), 1, contact, pickSource(atkP, F.sigmaPos), noQual);
+        // Without the ball the contact is only as good as the bat's own corner, to about a frame, and the angle turns fast through it.
+        put('attackAngle', bp.attack, '°', Math.hypot(atkP.sigma, rate('attack') * tcFrames), 1, contact, 'ball', noQual);
         // Speed: the sigma on the length of the velocity, the allowance for not landing exactly on the peak, and the scale.
         const sSp = numSigma((x) => Math.hypot(x[0], x[1], x[2]), vel, sigV);
         const total = Math.hypot(sSp.sigma, 1.5 * cornerRms, sp * scaleSigma);
         const kph = sp * 3.6;
-        put('batSpeed', kph, 'kph', (total / sp) * 100, kph / 100, contact, sp * scaleSigma > sSp.sigma ? 'scale' : sSp.depthShare > 0.5 ? 'view' : sigmaTc > 3 ? 'framerate' : 'jitter', noQual);
-        // Shot type from the bat's path and its speed.
-        const kind = classifyShot(bp.path, kph);
-        const pBoundary = Math.min(Math.abs(bp.path - SHOT_RULE.crossBatDegrees), Math.abs(bp.path + SHOT_RULE.crossBatDegrees));
-        const sKph = (sSp.sigma / sp) * kph;
-        const pWrong = Math.min(1, Phi(-pBoundary / Math.max(1e-6, sigPath)) + Phi(-Math.abs(kph - SHOT_RULE.defenceSpeedKph) / Math.max(1e-6, sKph + 0.02 * kph)));
-        const err = pWrong * 100;
-        const g = gate('shotClass', err, camera ? 'jitter' : 'view');
-        const alt: ShotClass | null = bp.path > SHOT_RULE.crossBatDegrees - 12 && kind === 'drive' ? 'pull' : bp.path < -SHOT_RULE.crossBatDegrees + 12 && kind === 'drive' ? 'cut' : kind === 'pull' && bp.path < SHOT_RULE.crossBatDegrees + 12 ? 'drive' : kind === 'cut' && bp.path > -SHOT_RULE.crossBatDegrees - 12 ? 'drive' : null;
-        measures.shotClass = {
-          id: 'shotClass', value: g.tier === 'withheld' ? null : SHOT_INDEX.indexOf(kind), raw: SHOT_INDEX.indexOf(kind), valueUnit: '%',
-          halfWidth: err, error: err, tier: g.tier, reason: g.reason, source: camera ? 'jitter' : 'view', frame: Math.round(contact),
-          detail: g.tier === 'withheld' ? null : g.tier === 'range' && alt ? `${kind} or ${alt}` : kind,
-        };
-      }
-      // Bat lean at contact: sideways tilt from vertical.
-      {
-        const hh = [0, 1, 2].map((a) => fitAt(F.handle.map((p) => p[a]), contact!, h)?.value ?? NaN);
-        const tt = [0, 1, 2].map((a) => fitAt(F.toe.map((p) => p[a]), contact!, h)?.value ?? NaN);
-        if ([...hh, ...tt].every(Number.isFinite)) {
-          const sig = [F.sigmaPos.xy, F.sigmaPos.xy, F.sigmaPos.z, F.sigmaPos.xy, F.sigmaPos.xy, F.sigmaPos.z];
-          const g = (x: number[]) => batFaceTilt([x[0], x[1], x[2]], [x[3], x[4], x[5]], axis);
-          const p = numSigma(g, [...hh, ...tt], sig);
-          const tiltAt = (t: number): number | null => { const a = [0, 1, 2].map((q) => fitAt(F.handle.map((v) => v[q]), t, h)?.value); const b = [0, 1, 2].map((q) => fitAt(F.toe.map((v) => v[q]), t, h)?.value); return [...a, ...b].every((v) => v !== undefined) ? g([...(a as number[]), ...(b as number[])]) : null; };
-          const t1 = tiltAt(contact - 1), t2 = tiltAt(contact + 1);
-          const tiltRate = t1 !== null && t2 !== null ? Math.abs(t2 - t1) / 2 : 0;
-          put('batFaceTilt', g([...hh, ...tt]), '°', Math.hypot(p.sigma, yawSigma, tiltRate * tcFrames), 1, contact, camera ? pickSource(p, F.sigmaPos) : 'view', noQual);
-        }
+        put('batSpeed', kph, 'kph', (total / sp) * 100, kph / 100, contact, sp * scaleSigma > sSp.sigma ? 'scale' : sSp.depthShare > 0.5 ? 'view' : 'ball', noQual);
+        emitShot(bp.path, kph, sigPath, (sSp.sigma / sp) * kph);
       }
     }
+    if (!swingAny) refuse('batFaceTilt', 'The swing could not be fitted well enough to read the face of the bat.', 'jitter');
     // Backlift: the bat's angle above the horizontal and which way it points, at its highest.
     if (events.backliftPeak !== null) {
       const at = events.backliftPeak;
