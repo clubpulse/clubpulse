@@ -6,7 +6,8 @@
  * Angles are in degrees, lengths in centimetres, speeds and strides as a percentage of the value.
  */
 
-export type Unit = '°' | 'cm' | '%';
+/** ° degrees, cm centimetres, % percent of the value (or, for the shot class, percent wrong), pp percentage points, frames video frames. */
+export type Unit = '°' | 'cm' | '%' | 'pp' | 'frames';
 
 export const ACCURACY_IDS = [
   'frontKneeAtFootContact',
@@ -21,6 +22,23 @@ export const ACCURACY_IDS = [
   'releaseSpeed',
   'line',
   'length',
+  // Batting.
+  'headDrift',
+  'headOverFrontKnee',
+  'batFrontKnee',
+  'batBackKnee',
+  'battingStride',
+  'hipOpenness',
+  'shoulderOpenness',
+  'backliftHeight',
+  'backliftDirection',
+  'batPathAngle',
+  'attackAngle',
+  'batFaceTilt',
+  'batSpeed',
+  'triggerTiming',
+  'weightTransfer',
+  'shotClass',
 ] as const;
 export type AccuracyId = (typeof ACCURACY_IDS)[number];
 
@@ -39,6 +57,13 @@ export type AccuracyTarget = {
   sport: 'bowling' | 'batting';
   /** Lowest frame rate the recording guide asks for. Defaults to 60. */
   minFps?: number;
+  /** Highest frame rate the target is set for, where more frames stop helping (a target counted in frames). */
+  maxFps?: number;
+  /**
+   * A measure that does not yet meet its target on the recommended conditions. CI holds its mean error to this ceiling
+   * (in the target's unit) instead of 60% of the target, so it cannot get worse, and it is published as a miss.
+   */
+  knownMiss?: { ceiling: number; why: string };
 };
 
 export const ACCURACY_TARGETS: Record<AccuracyId, AccuracyTarget> = {
@@ -57,6 +82,25 @@ export const ACCURACY_TARGETS: Record<AccuracyId, AccuracyTarget> = {
   // Line and length need the ball tracked in 3D. Nothing computes them yet, so there is no target to hold them to.
   line: { label: 'Line', unit: 'cm', target: null, view: 'behind', measured: false, group: 'Ball', sport: 'bowling' },
   length: { label: 'Length', unit: 'cm', target: null, view: 'side-on', measured: false, group: 'Ball', sport: 'bowling' },
+
+  // Batting. The head measures are in centimetres on the ground plane, relative to the front foot, so they need no world position.
+  headDrift: { label: 'Head movement after the front foot lands', unit: 'cm', target: 3, view: 'side-on', measured: true, group: 'Head', sport: 'batting', minFps: 120 },
+  // The brief gave no number for head-over-knee alignment. It takes the length target.
+  headOverFrontKnee: { label: 'Head over front knee at contact', unit: 'cm', target: 4, view: 'side-on', measured: true, group: 'Head', sport: 'batting', minFps: 120 },
+  batFrontKnee: { label: 'Front knee at contact', unit: '°', target: 4, view: 'side-on', measured: true, group: 'Big joint angle', sport: 'batting', minFps: 120 },
+  batBackKnee: { label: 'Back knee at contact', unit: '°', target: 4, view: 'side-on', measured: true, group: 'Big joint angle', sport: 'batting', minFps: 120 },
+  battingStride: { label: 'Stride length', unit: '%', target: 5, view: 'side-on', measured: true, group: 'Stride', sport: 'batting' },
+  hipOpenness: { label: 'Hip alignment at contact', unit: '°', target: 7, view: 'behind', measured: true, group: 'Alignment', sport: 'batting', minFps: 120 },
+  shoulderOpenness: { label: 'Shoulder alignment at contact', unit: '°', target: 7, view: 'behind', measured: true, group: 'Alignment', sport: 'batting', minFps: 120 },
+  backliftHeight: { label: 'Backlift height', unit: '°', target: 5, view: 'side-on', measured: true, group: 'Backlift', sport: 'batting' },
+  backliftDirection: { label: 'Backlift direction', unit: '°', target: 5, view: 'behind', measured: true, group: 'Backlift', sport: 'batting' },
+  batPathAngle: { label: 'Bat path at contact', unit: '°', target: 7, view: 'behind', measured: true, group: 'Bat', sport: 'batting', minFps: 120 },
+  attackAngle: { label: 'Downswing angle at contact', unit: '°', target: 7, view: 'side-on', measured: true, group: 'Bat', sport: 'batting', minFps: 240, knownMiss: { ceiling: 10, why: 'The bat turns about 14° per frame at 120 fps, so a contact timed to within one frame still moves the angle by more than the target. Even at 240 fps the synthetic error is above 60% of the target.' } },
+  batFaceTilt: { label: 'Bat face tilt at contact', unit: '°', target: 7, view: 'behind', measured: true, group: 'Bat', sport: 'batting', minFps: 240, knownMiss: { ceiling: 5.5, why: 'Same cause as the downswing angle: the tilt changes fast around contact, and the contact is timed to about a frame. It is right on the limit at 240 fps.' } },
+  batSpeed: { label: 'Bat speed at contact', unit: '%', target: 8, view: 'side-on', measured: true, group: 'Bat', sport: 'batting', minFps: 120 },
+  triggerTiming: { label: 'Trigger against bowler release', unit: 'frames', target: 1, view: 'side-on', measured: true, group: 'Timing', sport: 'batting', maxFps: 120 },
+  weightTransfer: { label: 'Weight transfer', unit: 'pp', target: 5, view: 'side-on', measured: true, group: 'Balance', sport: 'batting' },
+  shotClass: { label: 'Shot type', unit: '%', target: 10, view: 'either', measured: true, group: 'Shot', sport: 'batting', minFps: 120 },
 };
 
 /** Past this many targets of predicted error, nothing is shown at all. */

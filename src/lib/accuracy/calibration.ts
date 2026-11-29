@@ -1,4 +1,5 @@
 import type { AccuracyId } from './targets';
+import { BATTING_CALIBRATION } from './calibration.batting';
 import { BOWLING_CALIBRATION } from './calibration.bowling';
 
 /**
@@ -12,4 +13,8 @@ export type Calibration = {
   k: Partial<Record<AccuracyId, number>>;
 };
 
-export const CALIBRATION: Calibration = { source: BOWLING_CALIBRATION.source, k: { ...BOWLING_CALIBRATION.k } };
+export const CALIBRATION: Calibration = {
+  // Where the two sports were fitted differently, the mixed set is reported as synthetic: it is never better than its weakest part.
+  source: BOWLING_CALIBRATION.source === BATTING_CALIBRATION.source ? BOWLING_CALIBRATION.source : 'synthetic',
+  k: { ...BOWLING_CALIBRATION.k, ...BATTING_CALIBRATION.k },
+};

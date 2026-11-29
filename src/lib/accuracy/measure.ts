@@ -28,6 +28,8 @@ export type Measure = {
   reason: string | null;
   source: ErrorSource;
   frame: number | null;
+  /** Extra words for measures that are not a number, such as the shot type. */
+  detail?: string | null;
 };
 
 export type MeasureResult =
@@ -48,14 +50,14 @@ const TIMING_FRAMES = 0.35;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 type Series = (number | null)[];
 
-function mad(values: number[]): number {
+export function mad(values: number[]): number {
   if (values.length < 5) return 0;
   const m = median(values);
   return 1.4826 * median(values.map((v) => Math.abs(v - m)));
 }
 
 /** Noise of the pose model on this clip, one sigma, from the second differences of the quiet landmarks. */
-function globalSigma(frames: PoseFrame[]): Sigma {
+export function globalSigma(frames: PoseFrame[]): Sigma {
   const perAxis: number[][] = [[], [], []];
   for (const k of LANDMARKS) {
     for (let axis = 0; axis < 3; axis++) {
@@ -69,9 +71,9 @@ function globalSigma(frames: PoseFrame[]): Sigma {
 }
 
 /** Smooths every landmark that the metrics use. The filter follows fast moves, so the release is not flattened. */
-function smoothFrames(frames: PoseFrame[], dt: number, s: Sigma): PoseFrame[] {
+export function smoothFrames(frames: PoseFrame[], dt: number, s: Sigma, ids: readonly number[] = LANDMARKS): PoseFrame[] {
   const out = frames.map((f) => f.map((p) => [...p] as Vec3));
-  for (const k of LANDMARKS) {
+  for (const k of ids) {
     for (let axis = 0; axis < 3; axis++) {
       const series = frames.map((f) => f[k][axis]);
       const sm = rtsSmooth(series, dt, axis === 2 ? s.z : s.xy);
@@ -82,7 +84,7 @@ function smoothFrames(frames: PoseFrame[], dt: number, s: Sigma): PoseFrame[] {
 }
 
 /** What the model's noise looked like around one moment: the spread of raw minus smoothed, over that stretch of frames. */
-function localSigma(raw: PoseFrame[], smooth: PoseFrame[], centre: number, ids: number[], global: Sigma, half = 3): Sigma {
+export function localSigma(raw: PoseFrame[], smooth: PoseFrame[], centre: number, ids: number[], global: Sigma, half = 3): Sigma {
   const xy: number[] = [];
   const z: number[] = [];
   for (let i = Math.max(0, Math.round(centre) - half); i <= Math.min(raw.length - 1, Math.round(centre) + half); i++) {
@@ -96,7 +98,7 @@ function localSigma(raw: PoseFrame[], smooth: PoseFrame[], centre: number, ids: 
   return { xy: Math.max(rms(xy) * 1.2, global.xy * 0.7), z: Math.max(rms(z) * 1.2, global.z * 0.7) };
 }
 
-function qualityAround(quality: string | null | undefined, centre: number, n: number, half = 3): { low: number; filled: number } {
+export function qualityAround(quality: string | null | undefined, centre: number, n: number, half = 3): { low: number; filled: number } {
   if (!quality || quality.length !== n) return { low: 0, filled: 0 };
   let low = 0, filled = 0, count = 0;
   for (let i = Math.max(0, Math.round(centre) - half); i <= Math.min(n - 1, Math.round(centre) + half); i++) {
