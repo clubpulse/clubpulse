@@ -4,7 +4,7 @@ import { ACCURACY_TARGETS, WITHHOLD_MULTIPLE, type AccuracyId } from './targets'
 export type Tier = 'value' | 'range' | 'withheld';
 
 /** What most limits a metric's accuracy on this clip. */
-export type ErrorSource = 'view' | 'framerate' | 'scale' | 'hidden' | 'jitter' | 'blur';
+export type ErrorSource = 'view' | 'framerate' | 'scale' | 'hidden' | 'jitter' | 'blur' | 'ball';
 
 export const SOURCE_REASONS: Record<ErrorSource, string> = {
   view: 'The camera angle hides this measure. Film from the side-on or behind view marked in the guide.',
@@ -13,6 +13,7 @@ export const SOURCE_REASONS: Record<ErrorSource, string> = {
   hidden: 'The model could not see parts of the body at this moment.',
   jitter: 'The pose model was unsteady on this clip. Better light and a steadier phone help.',
   blur: 'Motion blur at this moment. A faster shutter or more light helps.',
+  ball: 'Without the ball tracked, the moment the bat meets it can only be found from the bat, to about a frame. Film in bright light with the ball in view through the hit.',
 };
 
 export type GateResult = { tier: Tier; reason: string | null };
