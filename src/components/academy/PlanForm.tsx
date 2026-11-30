@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPlanAction } from '@/lib/actions/academy';
-import { ROLES } from '@/lib/academy/logic';
+import { ROLES } from '@/lib/academy/roles';
 
 const field = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', color: 'inherit', marginBottom: 10 } as const;
 
