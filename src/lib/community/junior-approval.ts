@@ -48,6 +48,8 @@ export type ApprovalRequest = { connectionId: string; childId: string; childName
 
 /** Connections waiting on this parent, for each child they are verified for. */
 export async function getApprovalsForParent(parentId: string): Promise<Result<ApprovalRequest[]>> {
+  // Junior-to-junior requests are not open while under-18s are off, so there is nothing to approve or show
+  if (!juniorsOpen()) return ok([]);
   const admin = createAdminClient();
   const { data: links } = await admin.from('parent_child_links').select('verified_at, child_profiles ( id, first_name, linked_user_id )').eq('parent_id', parentId).not('verified_at', 'is', null);
   const kids = (links ?? []).flatMap((l) => {

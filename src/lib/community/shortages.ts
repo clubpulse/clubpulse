@@ -33,7 +33,9 @@ export async function listShortages(userId: string, scope: Scope, within?: numbe
   const { data, error } = await q;
   if (error) return no('Could not load games.');
   const blocked = await blockedIds(admin, userId);
-  const rows = (data ?? []).filter((s) => !blocked.has(s.posted_by as string))
+  // A game posted by someone the Community is closed to (an under-18 while juniors are off, or an unknown age) is not shown
+  const posters = await people(admin, [...new Set((data ?? []).map((s) => s.posted_by as string))]);
+  const rows = (data ?? []).filter((s) => !blocked.has(s.posted_by as string) && posters.get(s.posted_by as string)?.cleared === true)
     .filter((s) => {
       if (within === undefined || clubs === 'all') return true;
       const miles = clubs.get(s.club_id as string)?.miles ?? null;
@@ -100,6 +102,7 @@ export async function replyToShortage(userId: string, shortageId: unknown, on: b
   if (!s || s.status !== 'open' || new Date(s.play_at as string).getTime() <= Date.now()) return no('Game not found.');
   const [viewer, blocked] = await Promise.all([getViewer(admin, userId), blockedIds(admin, userId)]);
   if (!maySeeShortage(viewer.junior) || blocked.has(s.posted_by as string)) return no('Game not found.');
+  if ((await people(admin, [s.posted_by as string])).get(s.posted_by as string)?.cleared !== true) return no('Game not found.');
   if (s.posted_by === userId) return no('This is your own post.');
   const { error } = await admin.from('community_shortage_replies').upsert({ shortage_id: shortageId, user_id: userId });
   if (error) return no('Could not send that.');
@@ -125,6 +128,9 @@ export async function getReplies(userId: string, shortageId: string): Promise<Re
 
 export async function closeShortage(userId: string, shortageId: unknown, status: 'filled' | 'cancelled'): Promise<Result<{ closed: true }>> {
   if (typeof shortageId !== 'string') return no('Game not found.');
-  const { data } = await createAdminClient().from('community_shortages').update({ status }).eq('id', shortageId).eq('posted_by', userId).eq('status', 'open').select('id');
+  const admin = createAdminClient();
+  const hold = await holdFor(admin, userId);
+  if (hold) return no(hold);
+  const { data } = await admin.from('community_shortages').update({ status }).eq('id', shortageId).eq('posted_by', userId).eq('status', 'open').select('id');
   return (data ?? []).length ? ok({ closed: true }) : no('Game not found.');
 }
