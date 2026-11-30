@@ -11,18 +11,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient }         from '@/lib/supabase/admin';
 import { getRequestAuth }            from '@/lib/supabase/request-auth';
+import { z } from 'zod';
+import { parseBody } from '@/lib/utils/http';
 
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  let body: { scores_amount?: unknown };
-  try { body = await req.json(); } catch { body = {}; }
-
-  const scores_amount = Number(body.scores_amount);
-  if (!scores_amount || scores_amount < 1 || !Number.isInteger(scores_amount)) {
-    return NextResponse.json({ error: 'scores_amount must be a positive integer' }, { status: 400 });
-  }
+  const parsed = await parseBody(req, z.object({ scores_amount: z.coerce.number().int().min(1).max(1_000_000) }), 'scores_amount must be a positive integer');
+  if ('response' in parsed) return parsed.response;
+  const { scores_amount } = parsed.data;
 
   // Check player has sufficient balance before creating session
   const admin = createAdminClient();

@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { isClubAdmin, isPlatformAdmin } from '@/lib/auth/admin';
 import { clubNameCards } from '@/lib/profile/lookup';
 import type { ActionResult } from '@/lib/types/action';
 import type { FormRating, ClubFormGuideEntry } from '@/lib/types/form';
@@ -67,6 +68,12 @@ export async function triggerFormRecalc(
 ): Promise<ActionResult<void>> {
   try {
     const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { success: false, error: 'Not authenticated' };
+    // The database function does not check the caller: only the player, or their club admin, may run it
+    if (user.id !== userId && !isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
+      return { success: false, error: 'Not allowed' };
+    }
     const { error } = await supabase.rpc('recalculate_form', {
       p_user_id: userId,
       p_club_id: clubId,

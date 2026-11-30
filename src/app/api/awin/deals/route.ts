@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────
 
 import { NextRequest, NextResponse } from 'next/server';
+import { getRequestAuth } from '@/lib/supabase/request-auth';
 import {
   AWIN_MERCHANTS,
   AWIN_CATEGORIES,
@@ -72,9 +73,13 @@ export async function GET(request: NextRequest) {
   const disabled = dealsDisabled();
   if (disabled) return disabled;
 
+  // The tracked link carries the user's id so Awin credits their commission. It comes from the session,
+  // never from the query string, or anyone could attach their clicks to someone else's account.
+  const { user } = await getRequestAuth(request);
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { searchParams } = new URL(request.url);
   const category = searchParams.get('category') as AwinCategory | null;
-  const userId   = searchParams.get('userId') ?? undefined;
+  const userId   = user.id;
   const limit    = Math.min(parseInt(searchParams.get('limit') ?? '10', 10), 50);
 
   // Validate category if provided
@@ -121,16 +126,13 @@ export async function POST(request: NextRequest) {
   const disabled = dealsDisabled();
   if (disabled) return disabled;
 
+  const { user } = await getRequestAuth(request);
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = user.id;
+
   try {
     const body = await request.json();
-    const { userId, category: requestedCategory } = body as {
-      userId: string;
-      category?: AwinCategory;
-    };
-
-    if (!userId) {
-      return NextResponse.json({ error: 'userId is required' }, { status: 400 });
-    }
+    const { category: requestedCategory } = body as { category?: AwinCategory };
 
     // Pick category — use requested or random weighted
     const category = requestedCategory && AWIN_CATEGORIES[requestedCategory]
