@@ -8,7 +8,8 @@ import path from 'path';
 
 const SECRETISH = /SECRET|SERVICE|PRIVATE|PASSWORD|PASSWD|TOKEN|WEBHOOK|SIGNING|JWT|CREDENTIAL|BEARER/i;
 const KEYISH = /KEY/i;
-const ALLOWED_KEYS = /^(NEXT|EXPO)_PUBLIC_(SUPABASE_)?(ANON|PUBLISHABLE)_KEY$/;
+// Site keys are public by design (Supabase anon/publishable key, Cloudflare Turnstile site key).
+const ALLOWED_KEYS = /^((NEXT|EXPO)_PUBLIC_(SUPABASE_)?(ANON|PUBLISHABLE)_KEY|NEXT_PUBLIC_TURNSTILE_SITE_KEY)$/;
 const NAME = /\b((?:NEXT|EXPO)_PUBLIC_[A-Z0-9_]+)\b/g;
 
 export function publicNames(text: string): string[] {

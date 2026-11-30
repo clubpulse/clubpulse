@@ -48,7 +48,7 @@ describe('service-role key', () => {
 
 describe('public env names', () => {
   it('allows the Supabase URL and anon key, flags and URLs', () => {
-    expect(badPublicNames(['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_PUBLISHABLE_KEY', 'NEXT_PUBLIC_APP_URL', 'NEXT_PUBLIC_RAFFLES_ENABLED'])).toEqual([]);
+    expect(badPublicNames(['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_PUBLISHABLE_KEY', 'NEXT_PUBLIC_APP_URL', 'NEXT_PUBLIC_RAFFLES_ENABLED', 'NEXT_PUBLIC_TURNSTILE_SITE_KEY'])).toEqual([]);
   });
   it('rejects anything that looks like a secret', () => {
     expect(badPublicNames(['NEXT_PUBLIC_SERVICE_ROLE_KEY', 'NEXT_PUBLIC_STRIPE_SECRET', 'EXPO_PUBLIC_API_KEY', 'NEXT_PUBLIC_ANTHROPIC_KEY', 'NEXT_PUBLIC_WEBHOOK_URL', 'NEXT_PUBLIC_ADMIN_TOKEN'])).toHaveLength(6);
