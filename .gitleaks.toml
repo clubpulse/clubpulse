@@ -1,0 +1,16 @@
+# Secret scanning rules. Extends the default gitleaks rule set. Only known-safe values are allowed.
+title = "ShiftUP gitleaks config"
+
+[extend]
+useDefault = true
+
+# The Expo build profiles carry the Supabase publishable (anon) key. It is public by design: it ships
+# inside the app and every web page, and access is controlled by Row Level Security.
+# Allowed only in this file and only for this variable, so a service key pasted here would still be caught
+# by the other rules, and a new secret in another file is still blocked.
+[[allowlists]]
+description = "Supabase publishable key in Expo build profiles"
+condition = "AND"
+paths = ['''^expo/eas\.json$''']
+regexTarget = "line"
+regexes = ['''"EXPO_PUBLIC_SUPABASE_ANON_KEY"\s*:\s*"sb_publishable_[A-Za-z0-9_-]+"''']
