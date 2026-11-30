@@ -30,7 +30,14 @@ export async function notify(admin: Admin, userId: string, notice: Notice): Prom
   } catch { /* a notification must never break the action that caused it */ }
 }
 
+/** Under-18s (while juniors are off) and anyone whose age is not cleared get nothing, whatever is stored for them. */
+async function heldFor(admin: Admin, userId: string): Promise<string | null> {
+  const { holdFor } = await import('./service'); // service imports this file, so load it lazily
+  return holdFor(admin, userId);
+}
+
 export async function getNotifications(admin: Admin, userId: string): Promise<{ items: NotificationRow[]; unread: number }> {
+  if (await heldFor(admin, userId)) return { items: [], unread: 0 };
   const { data } = await admin.from('community_notifications').select('id, kind, title, body, data, read_at, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(50);
   const items = (data ?? []).map((n) => ({
     id: n.id as string, kind: n.kind as NotificationKind, title: n.title as string, body: (n.body as string | null) ?? null,
@@ -41,6 +48,7 @@ export async function getNotifications(admin: Admin, userId: string): Promise<{ 
 
 /** Mark one notification read, or all of them when no id is given. Only ever the caller's own. */
 export async function markRead(admin: Admin, userId: string, id?: string): Promise<void> {
+  if (await heldFor(admin, userId)) return;
   let q = admin.from('community_notifications').update({ read_at: new Date().toISOString() }).eq('user_id', userId).is('read_at', null);
   if (id) q = q.eq('id', id);
   await q;
