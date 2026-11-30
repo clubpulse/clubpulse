@@ -6,7 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
-import { HIGHLIGHTS_BUCKET, SIGNED_URL_SECONDS, clipLabel, parseHighlightRequest, type HighlightClip } from '@/lib/highlights';
+import { HIGHLIGHTS_BUCKET, SIGNED_URL_SECONDS, clipLabel, clipUploadProblem, parseHighlightRequest, type HighlightClip } from '@/lib/highlights';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
 
 export async function POST(req: NextRequest) {
@@ -22,8 +22,12 @@ export async function POST(req: NextRequest) {
   if (input.some((clip) => !clip.path.startsWith(`${folder}/`))) return fail('Clips must come from one session');
   const { data: files, error: listError } = await supabase.storage.from(HIGHLIGHTS_BUCKET).list(folder);
   if (listError) return fail(listError.message, 500);
-  const uploaded = new Set((files ?? []).map((file) => `${folder}/${file.name}`));
+  const uploaded = new Map((files ?? []).map((file) => [`${folder}/${file.name}`, file.metadata as { size?: unknown; mimetype?: unknown } | null]));
   if (input.some((clip) => !uploaded.has(clip.path))) return fail('Clip not found in storage');
+  for (const clip of input) {
+    const problem = clipUploadProblem(uploaded.get(clip.path));
+    if (problem) return fail(problem);
+  }
 
   const clips: HighlightClip[] = [];
   for (const [rank, clip] of input.entries()) {
