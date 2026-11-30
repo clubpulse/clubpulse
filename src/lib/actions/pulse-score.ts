@@ -1,5 +1,6 @@
 'use server';
 
+import { isClubAdmin, isPlatformAdmin } from '@/lib/auth/admin';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser } from '@/lib/auth/server';
 import type { ActionResult } from '@/lib/types/action';
@@ -43,6 +44,8 @@ export async function calculatePulseScore(clubId: string): Promise<ActionResult<
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { success: false, error: 'Not authenticated' };
+  // The database function does not check the caller, so only a club admin may recalculate a club's score
+  if (!isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) return { success: false, error: 'Only a club admin can do this' };
 
   const { data, error } = await supabase.rpc('calculate_pulse_score', { p_club_id: clubId });
 

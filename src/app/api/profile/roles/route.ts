@@ -11,7 +11,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { listApprovals } from '@/lib/mobile/club-data';
-import { unauthorized } from '@/lib/utils/http';
+import { z } from 'zod';
+import { parseBody, unauthorized } from '@/lib/utils/http';
 
 const APP_ROLES = ['player', 'coach', 'parent', 'volunteer', 'club_admin'] as const;
 type AppRole = (typeof APP_ROLES)[number];
@@ -121,8 +122,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
-  const body = await req.json().catch(() => null) as { role?: unknown } | null;
-  if (body?.role !== 'player') return NextResponse.json({ error: 'Only the Player role can be added here' }, { status: 400 });
+  const parsed = await parseBody(req, z.object({ role: z.literal('player') }), 'Only the Player role can be added here');
+  if ('response' in parsed) return parsed.response;
 
   const admin = createAdminClient();
   const { data: existing } = await admin.from('user_roles').select('role').eq('user_id', user.id);

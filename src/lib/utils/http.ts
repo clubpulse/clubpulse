@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import type { z } from 'zod';
 
 // Maps a service-layer error message to an HTTP status
 export function statusForError(error: string): number {
@@ -20,4 +21,18 @@ export async function readJson(req: Request): Promise<unknown> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Reads a JSON body and checks it against a Zod schema. Unknown keys are dropped, wrong types and
+ * missing fields give a 400 with `message` (or the first problem). Use the returned data, never the raw body.
+ */
+export async function parseBody<T extends z.ZodType>(
+  req: Request,
+  schema: T,
+  message?: string,
+): Promise<{ data: z.infer<T> } | { response: NextResponse }> {
+  const parsed = schema.safeParse(await readJson(req));
+  if (parsed.success) return { data: parsed.data };
+  return { response: fail(message ?? parsed.error.issues[0]?.message ?? 'Invalid request body', 400) };
 }
