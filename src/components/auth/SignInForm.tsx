@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { useCaptcha } from '@/components/auth/Captcha';
 
 export function SignInForm({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
@@ -14,12 +15,17 @@ export function SignInForm({ redirectTo }: { redirectTo: string }) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const captcha = useCaptcha();
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (captcha.required && !captcha.token) { toast.error('Please complete the check first'); return; }
     setLoading(true);
-    const { error } = await createClient().auth.signInWithPassword({ email, password });
+    const { error } = await createClient().auth.signInWithPassword({
+      email, password, options: captcha.token ? { captchaToken: captcha.token } : undefined,
+    });
     setLoading(false);
+    captcha.reset();
 
     if (error) {
       toast.error(error.message);
@@ -55,6 +61,7 @@ export function SignInForm({ redirectTo }: { redirectTo: string }) {
             Forgot password?
           </Link>
         </div>
+        {captcha.widget}
         <Button type="submit" loading={loading} className="w-full">Sign in</Button>
       </form>
 

@@ -5,6 +5,7 @@ import MarketingNav from '@/components/marketing/MarketingNav';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import { useState } from 'react';
 import { CLUB_SIZES, NEEDS } from '@/lib/enquiries/logic';
+import { useCaptcha } from '@/components/auth/Captcha';
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -12,6 +13,7 @@ export default function ContactPage() {
   const [needs, setNeeds] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const captcha = useCaptcha();
 
   const toggleNeed = (value: string) => setNeeds((list) => (list.includes(value) ? list.filter((n) => n !== value) : [...list, value]));
 
@@ -22,12 +24,16 @@ export default function ContactPage() {
       setError('Tick what you need, or tell us a little in the message.');
       return;
     }
+    if (captcha.required && !captcha.token) {
+      setError('Please complete the check first.');
+      return;
+    }
     setSending(true);
     try {
       const response = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, needs }),
+        body: JSON.stringify({ ...form, needs, captchaToken: captcha.token }),
       });
       if (!response.ok) {
         const data = (await response.json().catch(() => null)) as { error?: string } | null;
@@ -38,6 +44,7 @@ export default function ContactPage() {
       setError(`${err instanceof Error ? err.message : 'Something went wrong.'} You can also email hello@shiftup.club.`);
     } finally {
       setSending(false);
+      captcha.reset();
     }
   }
 
@@ -299,6 +306,7 @@ export default function ContactPage() {
               </div>
 
               {error && <p role="alert" style={{ color: '#f87171', fontSize: 13, marginBottom: 12, lineHeight: 1.5 }}>{error}</p>}
+              {captcha.widget}
               <button type="submit" className="submit-btn" disabled={sending} style={sending ? { opacity: 0.6 } : undefined}>
                 {sending ? 'Sending…' : 'Send →'}
               </button>

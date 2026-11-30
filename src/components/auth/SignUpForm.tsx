@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 import { completeSignup } from '@/app/auth/signup/actions';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { useCaptcha } from '@/components/auth/Captcha';
 import { VOLUNTEERS_ENABLED } from '@/lib/nav/menu';
 import { ageOn, isPlausibleDob } from '@/lib/community/age';
 
@@ -34,6 +35,7 @@ export function SignUpForm() {
   const [roles, setRoles] = useState<Role[]>([]);
   const under13 = dob ? (ageOn(dob) ?? 99) < 13 : false;
   const [loading, setLoading] = useState(false);
+  const captcha = useCaptcha();
 
   function toggleRole(role: Role) {
     setRoles((current) => (current.includes(role) ? current.filter((r) => r !== role) : [...current, role]));
@@ -51,12 +53,14 @@ export function SignUpForm() {
 
   async function handleCreate() {
     if (roles.length === 0) return;
+    if (captcha.required && !captcha.token) { toast.error('Please complete the check first'); return; }
     setLoading(true);
 
     const { data, error } = await createClient().auth.signUp({
       email,
       password,
       options: {
+        captchaToken: captcha.token ?? undefined,
         // Kept in metadata so the profile can still be created after email confirmation
         data: {
           full_name: fullName.trim(),
@@ -68,6 +72,7 @@ export function SignUpForm() {
       },
     });
 
+    captcha.reset();
     if (error || !data.user) {
       setLoading(false);
       toast.error(error?.message ?? 'Sign up failed');
@@ -150,6 +155,7 @@ export function SignUpForm() {
           );
         })}
       </div>
+      {captcha.widget}
       <div className="flex gap-3">
         <Button variant="secondary" onClick={() => setStep(1)} disabled={loading} className="flex-1">Back</Button>
         <Button onClick={handleCreate} loading={loading} disabled={roles.length === 0} className="flex-1">

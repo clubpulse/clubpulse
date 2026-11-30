@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { redirectWithCookies, updateSession } from "@/lib/supabase/middleware";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 // Login-only gate. Role checks (club admin / merchant) live in the (admin) layout
 // and in each API route, never here.
@@ -17,6 +18,10 @@ export async function proxy(request: NextRequest) {
   request.headers.set("x-pathname", `${request.nextUrl.pathname}${request.nextUrl.search}`);
   const { response, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
+
+  // Abuse protection: per-address and per-account limits on sign-in hand-offs and expensive or public routes
+  const limited = await enforceRateLimit(request, user?.id ?? null);
+  if (limited) return limited;
 
   const isProtected = PROTECTED_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`)
