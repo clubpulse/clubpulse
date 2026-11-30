@@ -1,4 +1,5 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { httpsRedirectUrl } from "@/lib/http/https";
 import { redirectWithCookies, updateSession } from "@/lib/supabase/middleware";
 
 // Login-only gate. Role checks (club admin / merchant) live in the (admin) layout
@@ -13,6 +14,9 @@ const PROTECTED_PATHS = [
 ];
 
 export async function proxy(request: NextRequest) {
+  const secure = httpsRedirectUrl(request.headers, request.url);
+  if (secure) return NextResponse.redirect(secure, 308);
+
   // Lets requireUser() send logged-out visitors back to where they were headed.
   request.headers.set("x-pathname", `${request.nextUrl.pathname}${request.nextUrl.search}`);
   const { response, user } = await updateSession(request);
