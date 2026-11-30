@@ -9,11 +9,17 @@ import { getAdminClubIds } from '@/lib/auth/admin';
 import { parseEnquiry } from '@/lib/enquiries/logic';
 import { fail, readJson } from '@/lib/utils/http';
 import { sendEmail } from '@/lib/email/resend';
+import { verifyTurnstile } from '@/lib/captcha/turnstile';
+import { clientIp } from '@/lib/rate-limit/policies';
 
 const NOTIFY_TO = process.env.ENQUIRY_NOTIFY_TO ?? 'hello@shiftup.club';
 
 export async function POST(req: NextRequest) {
-  const parsed = parseEnquiry(await readJson(req));
+  const body = await readJson(req);
+  // Env-gated: only checked when TURNSTILE_SECRET_KEY is set. The contact form sends `captchaToken`.
+  const token = body && typeof body === 'object' ? (body as { captchaToken?: unknown }).captchaToken : null;
+  if (!(await verifyTurnstile(typeof token === 'string' ? token : null, clientIp(req.headers)))) return fail('Please complete the check and try again.', 400);
+  const parsed = parseEnquiry(body);
   if (!parsed.ok) return parsed.silent ? NextResponse.json({ ok: true }) : fail(parsed.error, 400);
 
   // A signed-in club admin's enquiry is tied to their club, so we know who is asking

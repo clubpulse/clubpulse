@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { useCaptcha } from '@/components/auth/Captcha';
 
 // mode "request": ask for a reset email.  mode "update": the recovery link was clicked, set a new password.
 export function ResetPasswordForm({ mode }: { mode: 'request' | 'update' }) {
@@ -14,15 +15,19 @@ export function ResetPasswordForm({ mode }: { mode: 'request' | 'update' }) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const captcha = useCaptcha();
 
   async function handleRequest(event: FormEvent) {
     event.preventDefault();
+    if (captcha.required && !captcha.token) { toast.error('Please complete the check first'); return; }
     setLoading(true);
     const { error } = await createClient().auth.resetPasswordForEmail(email, {
+      captchaToken: captcha.token ?? undefined,
       // The PKCE ?code= exchange can't tell a recovery from a sign-in, so name the destination explicitly
       redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent('/auth/reset-password?mode=update')}`,
     });
     setLoading(false);
+    captcha.reset();
     // Supabase doesn't error for unknown emails, so this never reveals whether an account exists
     if (error) {
       toast.error(error.message);
@@ -67,6 +72,7 @@ export function ResetPasswordForm({ mode }: { mode: 'request' | 'update' }) {
     <form onSubmit={handleRequest} className="space-y-4">
       <Input label="Email" type="email" required autoComplete="email" value={email}
         onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+      {captcha.widget}
       <Button type="submit" loading={loading} className="w-full">Send reset link</Button>
     </form>
   );
