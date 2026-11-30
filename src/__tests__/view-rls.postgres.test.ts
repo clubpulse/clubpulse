@@ -1,4 +1,4 @@
-import { execFileSync } from 'child_process';
+import { execFileSync, spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
@@ -42,7 +42,7 @@ describe('view RLS against local Postgres', () => {
     }
   });
 
-  it('applies the repo migrations and checks cards, the leaderboard, and admin functions', () => {
+  it('applies the repo migrations and checks cards, the leaderboard, and admin functions', async () => {
     psql('postgres', ['-c', `DROP DATABASE IF EXISTS ${db} WITH (FORCE)`]);
     psql('postgres', ['-c', `CREATE DATABASE ${db}`]);
     psql(db, ['-f', bootstrap]);
@@ -60,5 +60,61 @@ describe('view RLS against local Postgres', () => {
     for (const name of files.slice(followUpAt + 1)) psql(db, ['-f', path.join(migrations, name)]);
     psql(db, ['-f', assertions]);
     psql(db, ['-f', baselineAssertions]);
+    await assertClipLimitSerialises(db);
   });
 });
+
+function psqlValue(database: string, sql: string): string {
+  return execFileSync('sudo', ['-u', 'postgres', 'psql', '-d', database, '-tA', '-v', 'ON_ERROR_STOP=1', '-c', sql], { encoding: 'utf8' }).trim();
+}
+
+function psqlScript(database: string, sql: string): Promise<{ code: number; stdout: string; stderr: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn('sudo', ['-u', 'postgres', 'psql', '-d', database, '-v', 'ON_ERROR_STOP=1'], { stdio: ['pipe', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk: Buffer) => { stdout += chunk.toString(); });
+    child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString(); });
+    child.on('error', reject);
+    child.on('close', (code) => resolve({ code: code ?? 1, stdout, stderr }));
+    child.stdin.end(sql);
+  });
+}
+
+async function waitFor(probe: () => boolean, timeoutMs: number): Promise<boolean> {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (probe()) return true;
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  }
+  return false;
+}
+
+/** The fifth and sixth clip start together. The sixth must wait on the baseline row, then be refused. */
+async function assertClipLimitSerialises(database: string) {
+  const raceId = 'b1111111-0000-0000-0000-0000000000bb';
+  const owner = '11111111-1111-1111-1111-111111111111';
+  psql(database, ['-c', `DELETE FROM public.action_baselines WHERE user_id = '${owner}' AND hand = 'left'`]);
+  psql(database, ['-c', `INSERT INTO public.action_baselines (id, user_id, hand) VALUES ('${raceId}', '${owner}', 'left')`]);
+  psql(database, ['-c', `INSERT INTO public.action_baseline_clips (baseline_id, user_id, clip) SELECT '${raceId}', '${owner}', jsonb_build_object('n', g) FROM generate_series(1, 4) AS g`]);
+
+  const holder = psqlScript(database, `BEGIN;
+INSERT INTO public.action_baseline_clips (baseline_id, user_id, clip) VALUES ('${raceId}', '${owner}', '{"n":5}');
+SELECT pg_sleep(4);
+COMMIT;
+`);
+  const asleep = await waitFor(() => psqlValue(database, `SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND state = 'active' AND query LIKE '%pg_sleep(%'`) === '1', 5000);
+  expect(asleep).toBe(true);
+
+  const raced = psqlScript(database, `INSERT INTO public.action_baseline_clips (baseline_id, user_id, clip) VALUES ('${raceId}', '${owner}', '{"n":6}');`);
+  const waiting = await waitFor(() => psqlValue(database, `SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND wait_event_type = 'Lock' AND query LIKE '%${raceId}%'`) === '1', 3000);
+  const [held, second] = await Promise.all([holder, raced]);
+  expect({ waiting, holder: held.code, raced: second.code, error: second.stderr }).toEqual({
+    waiting: true,
+    holder: 0,
+    raced: expect.any(Number),
+    error: expect.stringMatching(/at most 5 clips/),
+  });
+  expect(second.code).not.toBe(0);
+  expect(psqlValue(database, `SELECT count(*) FROM public.action_baseline_clips WHERE baseline_id = '${raceId}'`)).toBe('5');
+}

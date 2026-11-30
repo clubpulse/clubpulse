@@ -11,6 +11,7 @@ import { summariseClip } from '@/lib/action-change/metrics';
 type Row = Record<string, unknown>;
 const db: Record<string, Row[]> = { action_baselines: [], action_baseline_clips: [] };
 let nextId = 1;
+let nextClipInsertError: { code: string } | null = null;
 function table(name: string) {
   const filters: [string, unknown][] = [];
   let op: 'select' | 'update' | 'delete' = 'select';
@@ -21,7 +22,15 @@ function table(name: string) {
     eq: (k: string, v: unknown) => { filters.push([k, v]); return q; },
     order: () => q,
     maybeSingle: async () => ({ data: match()[0] ?? null, error: null }),
-    insert: async (row: Row) => { db[name].push({ id: `00000000-0000-4000-8000-${String(nextId++).padStart(12, '0')}`, created_at: new Date(nextId * 1000).toISOString(), shared_with_coach: false, updated_at: '', ...row }); return { error: null }; },
+    insert: async (row: Row) => {
+      if (name === 'action_baseline_clips' && nextClipInsertError) {
+        const error = nextClipInsertError;
+        nextClipInsertError = null;
+        return { error };
+      }
+      db[name].push({ id: `00000000-0000-4000-8000-${String(nextId++).padStart(12, '0')}`, created_at: new Date(nextId * 1000).toISOString(), shared_with_coach: false, updated_at: '', ...row });
+      return { error: null };
+    },
     update: (p: Row) => { op = 'update'; patch = p; return q; },
     delete: () => { op = 'delete'; return q; },
     then: (resolve: (v: unknown) => void) => {
@@ -45,7 +54,7 @@ const SPEED = { kph: 120, low: 116, high: 124, confidence: 'high' as const };
 
 describe('action change routes', () => {
   beforeEach(() => {
-    db.action_baselines = []; db.action_baseline_clips = []; nextId = 1;
+    db.action_baselines = []; db.action_baseline_clips = []; nextId = 1; nextClipInsertError = null;
     getRequestAuth.mockReset().mockResolvedValue({ supabase, user: { id: USER } });
     process.env.NEXT_PUBLIC_ACTION_CHANGE_ENABLED = 'true';
   });
@@ -105,6 +114,31 @@ describe('action change routes', () => {
     await baselineRoute.POST(post('/x', clips[4]));
     const sixth = await baselineRoute.POST(post('/x', makeClip({}, { seed: 77 }).clip));
     expect(sixth.status).toBe(409);
+  });
+
+  it('refuses a second mark of the same clip', async () => {
+    const { clip } = makeClip();
+    const id = '22222222-2222-4222-8222-222222222222';
+    expect((await baselineRoute.POST(post('/x', { ...clip, poseFramesId: id }))).status).toBe(200);
+    const again = await baselineRoute.POST(post('/x', { ...clip, poseFramesId: id.toUpperCase() }));
+    expect(again.status).toBe(409);
+    expect((await again.json()).error).toBe('That clip is already in your baseline.');
+    expect(db.action_baseline_clips).toHaveLength(1);
+  });
+
+  it('turns the database clip limit and a unique-index clash into conflicts', async () => {
+    expect((await baselineRoute.POST(post('/x', makeClip().clip))).status).toBe(200);
+    nextClipInsertError = { code: '23514' };
+    const limited = await baselineRoute.POST(post('/x', makeClip({}, { seed: 4 }).clip));
+    expect(limited.status).toBe(409);
+    expect((await limited.json()).error).toMatch(/at most 5 clips/);
+    expect(db.action_baseline_clips).toHaveLength(1);
+
+    nextClipInsertError = { code: '23505' };
+    const clash = await baselineRoute.POST(post('/x', { ...makeClip({}, { seed: 8 }).clip, poseFramesId: '33333333-3333-4333-8333-333333333333' }));
+    expect(clash.status).toBe(409);
+    expect((await clash.json()).error).toBe('That clip is already in your baseline.');
+    expect(db.action_baseline_clips).toHaveLength(1);
   });
 
   it('asks for a baseline before comparing', async () => {

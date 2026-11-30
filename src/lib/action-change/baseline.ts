@@ -25,7 +25,7 @@ export type Baseline = {
   skipped: Partial<Record<MetricId, string>>;
 };
 
-export type BaselineClip = { id: string; summary: ClipSummary };
+export type BaselineClip = { id: string; summary: ClipSummary; poseFramesId?: string | null };
 export type BuildBaseline = { ok: true; baseline: Baseline } | { ok: false; reason: string };
 
 export function buildBaseline(clips: BaselineClip[]): BuildBaseline {
