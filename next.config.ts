@@ -18,6 +18,9 @@ const csp = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
+  // Never ship browser source maps: they would publish the readable source of every client bundle.
+  // scripts/check-build-output.ts fails the build check if any .map file appears in .next/static.
+  productionBrowserSourceMaps: false,
   async headers() {
     return [
       {

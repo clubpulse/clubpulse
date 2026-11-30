@@ -3,6 +3,7 @@ import { rateLimitResponse } from '@/lib/ai/rate-limit';
 // Access: the service role key as a Bearer token (platform-wide), or a signed-in user with the
 // merchant role (scoped to their own rewards). Everyone else gets 403.
 
+import 'server-only';
 import { timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';

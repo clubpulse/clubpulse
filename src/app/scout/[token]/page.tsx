@@ -1,6 +1,6 @@
 import { Glyph } from '@/components/icons/Glyph';
 import { APP_URL } from '@/lib/share-urls';
-import { createClient as createSupabaseAnon } from '@supabase/supabase-js';
+import { createAdminClient } from '@/lib/supabase/admin';
 import type { ScoutSession, AnonymousPlayerStat } from '@/lib/types/scout';
 
 interface Props {
@@ -11,17 +11,13 @@ interface Props {
 export default async function ScoutSharePage({ params }: Props) {
   const { token } = await params;
 
-  // Use anon key — RLS on scout_sessions has no public SELECT policy intentionally.
-  // We use the service client to read by token (read-only, no user context).
-  const supabase = createSupabaseAnon(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { autoRefreshToken: false, persistSession: false } }
-  );
+  // The share link is the credential: the page is public and reads one session by its token. scout_sessions has no public
+  // SELECT policy on purpose, so this uses the server-only admin client, and asks only for the columns the page shows.
+  const supabase = createAdminClient();
 
   const { data: session, error } = await supabase
     .from('scout_sessions')
-    .select('*, clubs(name)')
+    .select('session_name, date_from, date_to, player_codes, clubs(name)')
     .eq('share_token', token)
     .eq('is_active', true)
     .single();
@@ -40,7 +36,7 @@ export default async function ScoutSharePage({ params }: Props) {
     );
   }
 
-  const typedSession = session as ScoutSession & { clubs?: { name: string } };
+  const typedSession = session as unknown as Pick<ScoutSession, 'session_name' | 'date_from' | 'date_to' | 'player_codes'> & { clubs?: { name: string } | Array<{ name: string }> | null };
   const codes = typedSession.player_codes;
   const userIds = Object.keys(codes);
 
@@ -73,7 +69,8 @@ export default async function ScoutSharePage({ params }: Props) {
     return score(b) - score(a);
   });
 
-  const clubName = typedSession.clubs?.name ?? 'Your club';
+  const club = Array.isArray(typedSession.clubs) ? typedSession.clubs[0] : typedSession.clubs;
+  const clubName = club?.name ?? 'Your club';
 
   const thStyle: React.CSSProperties = {
     padding: '10px 12px',
