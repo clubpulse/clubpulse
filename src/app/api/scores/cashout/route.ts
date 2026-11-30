@@ -17,6 +17,8 @@ import { createAdminClient }         from '@/lib/supabase/admin';
 import { getRequestAuth }            from '@/lib/supabase/request-auth';
 import { isClubAdmin }               from '@/lib/auth/admin';
 import { cashoutPence, MIN_CASHOUT_SCORES } from '@/lib/types/scores';
+import { z } from 'zod';
+import { parseBody } from '@/lib/utils/http';
 
 async function assertClubAdmin(_adminClient: ReturnType<typeof createAdminClient>, userId: string, clubId: string) {
   return isClubAdmin(userId, clubId);
@@ -53,18 +55,13 @@ export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  let body: { club_id?: unknown; scores_amount?: unknown };
-  try { body = await req.json(); } catch { body = {}; }
-
-  const club_id      = body.club_id      as string | undefined;
-  const scores_amount = Number(body.scores_amount);
-
-  if (!club_id || !scores_amount || scores_amount < MIN_CASHOUT_SCORES) {
-    return NextResponse.json(
-      { error: 'Missing club_id or scores_amount (minimum ' + MIN_CASHOUT_SCORES + ' Scores)' },
-      { status: 400 },
-    );
-  }
+  const parsed = await parseBody(
+    req,
+    z.object({ club_id: z.guid(), scores_amount: z.coerce.number().int().min(MIN_CASHOUT_SCORES).max(10_000_000) }),
+    'Missing club_id or scores_amount (minimum ' + MIN_CASHOUT_SCORES + ' Scores)',
+  );
+  if ('response' in parsed) return parsed.response;
+  const { club_id, scores_amount } = parsed.data;
 
   const admin = createAdminClient();
   if (!(await assertClubAdmin(admin, user.id, club_id))) {

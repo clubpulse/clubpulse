@@ -27,17 +27,17 @@ import { SCORES_PER_GBP } from '@/lib/types/scores';
 import { createAdminClient }         from '@/lib/supabase/admin';
 import { getRequestAuth }            from '@/lib/supabase/request-auth';
 import { isTangoApiConfigured, placeTangoOrder } from '@/lib/tango/client';
+import { z } from 'zod';
+import { parseBody } from '@/lib/utils/http';
 
 export async function POST(req: NextRequest) {
   // ── 1. Auth ────────────────────────────────────────────────────────────────
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  let body: { reward_id?: unknown };
-  try { body = await req.json(); } catch { body = {}; }
-
-  const reward_id = body.reward_id as string | undefined;
-  if (!reward_id) return NextResponse.json({ error: 'Missing reward_id' }, { status: 400 });
+  const parsed = await parseBody(req, z.object({ reward_id: z.guid() }), 'Missing reward_id');
+  if ('response' in parsed) return parsed.response;
+  const { reward_id } = parsed.data;
 
   const admin = createAdminClient();
 

@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { isClubAdmin, isPlatformAdmin } from '@/lib/auth/admin';
 import type { ActionResult } from '@/lib/types/action';
 import type { Badge, PlayerBadge, LeaderboardEntry } from '@/lib/types/badges';
 
@@ -50,7 +51,9 @@ export async function getAllBadges(): Promise<ActionResult<Badge[]>> {
   return { success: true, data: (data ?? []) as Badge[] };
 }
 
-// ── Award a badge (admin / system) ──────────────────────────────────────────
+// ── Award a badge (club admin) ──────────────────────────────────────────────
+// A 'use server' export is a public endpoint: any signed-in user can call it with any arguments,
+// so the caller is checked here. The database function does not check who is calling.
 
 export async function awardBadge(
   userId: string,
@@ -59,7 +62,21 @@ export async function awardBadge(
   reason?: string,
 ): Promise<ActionResult<{ ok: boolean; badge?: string; error?: string }>> {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: 'Not authenticated' };
+  if (!isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
+    return { success: false, error: 'Only a club admin can award badges' };
+  }
+  return awardBadgeUnchecked(supabase, userId, badgeSlug, clubId, reason);
+}
 
+async function awardBadgeUnchecked(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  badgeSlug: string,
+  clubId: string,
+  reason?: string,
+): Promise<ActionResult<{ ok: boolean; badge?: string; error?: string }>> {
   const { data, error } = await supabase.rpc('award_badge', {
     p_user_id: userId,
     p_badge_slug: badgeSlug,
@@ -78,6 +95,12 @@ export async function checkAndAwardBadges(
   clubId: string,
 ): Promise<ActionResult<string[]>> {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: 'Not authenticated' };
+  // Earned badges are worked out from the player's own record, so the player (or their club admin) runs it
+  if (user.id !== userId && !isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
+    return { success: false, error: 'Not allowed' };
+  }
   const awarded: string[] = [];
 
   // Fetch wallet balance
@@ -106,7 +129,7 @@ export async function checkAndAwardBadges(
 
   async function tryAward(slug: string, reason: string) {
     if (earnedSlugs.has(slug)) return;
-    const result = await awardBadge(userId, slug, clubId, reason);
+    const result = await awardBadgeUnchecked(supabase, userId, slug, clubId, reason);
     if (result.success && result.data.ok) awarded.push(slug);
   }
 
