@@ -176,7 +176,7 @@ describe('source', () => {
     for (const f of files) expect(f).not.toMatch(/\.from\(|createClient|createAdminClient/);
   });
   it('keeps the migration a draft with row level security on every table', () => {
-    const sql = fs.readFileSync(path.join(__dirname, '../../supabase/migrations/20261130000001_club_dashboard.sql'), 'utf8');
+    const sql = fs.readFileSync(path.join(__dirname, '../../supabase/migrations/20261130000002_club_dashboard.sql'), 'utf8');
     expect(sql).toMatch(/NOT APPLIED/);
     const tables = [...sql.matchAll(/CREATE TABLE IF NOT EXISTS public\.(\w+)/g)].map((m) => m[1]);
     expect(tables.length).toBeGreaterThanOrEqual(9);
