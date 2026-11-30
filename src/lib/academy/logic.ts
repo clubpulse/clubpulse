@@ -4,8 +4,8 @@ import { LESSONS, TRACKS, getLesson, type Lesson, type TrackKey } from '@/lib/ac
 
 export const PASS_MARK = 2; // right answers out of three
 export const PLAN_LIMIT_PER_WEEK = 3;
-export const ROLES = ['batter', 'bowler', 'all-rounder', 'keeper', 'new'] as const;
-export type PlayerRole = (typeof ROLES)[number];
+export { ROLES, type PlayerRole } from '@/lib/academy/roles';
+import { ROLES, type PlayerRole } from '@/lib/academy/roles';
 
 export type Progress = { lessonId: string; bestScore: number; passed: boolean };
 

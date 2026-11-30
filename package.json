@@ -11,7 +11,10 @@
     "test": "jest --testPathPatterns=__tests__",
     "test:py": "python -m pytest scripts/cv/tests/ -v",
     "test:all": "npm run test && npm run test:py",
-    "validate-metrics": "tsx scripts/validate-metrics/index.ts"
+    "validate-metrics": "tsx scripts/validate-metrics/index.ts",
+    "check:public-env": "tsx scripts/check-public-env.ts",
+    "check:build-output": "tsx scripts/check-build-output.ts",
+    "audit:client": "tsx scripts/client-graph.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",
@@ -24,7 +27,8 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "sonner": "^2.0.8",
-    "stripe": "^23.1.0"
+    "stripe": "^23.1.0",
+    "zod": "^4.5.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

@@ -15,10 +15,12 @@ export function client() {
       let single = false;
       let op: string | null = null;
       const c: Record<string, unknown> = {};
-      c.select = () => c;
+      let selected = false;
+      c.select = () => { selected = true; return c; };
       c.eq = (k: string, v: unknown) => { f.push((r) => r[k] === v); return c; };
       c.neq = (k: string, v: unknown) => { f.push((r) => r[k] !== v); return c; };
       c.in = (k: string, vs: unknown[]) => { f.push((r) => vs.includes(r[k])); return c; };
+      c.is = (k: string, v: unknown) => { f.push((r) => (v === null ? r[k] == null : r[k] === v)); return c; };
       c.gt = (k: string, v: unknown) => { f.push((r) => String(r[k]) > String(v)); return c; };
       c.not = (k: string) => { if (!k.includes('.')) f.push((r) => r[k] != null); return c; };
       c.or = () => c; // not evaluated: fixtures for queries that use it should simply be empty or already narrowed
@@ -29,6 +31,8 @@ export function client() {
       for (const o of ['insert', 'update', 'upsert', 'delete']) c[o] = (row?: unknown) => { memdb.writes.push({ table, op: o, row }); op = o; return c; };
       c.then = (res: (v: unknown) => unknown) => {
         if (op === 'insert') return res({ data: single ? { id: 'new1' } : null, error: null });
+        // An update that is followed by .select() returns the rows it matched, like Postgres
+        if (op === 'update' && selected) return res({ data: (memdb.tables[table] ?? []).filter((r) => f.every((fn) => fn(r))), error: null });
         if (op) return res({ data: null, error: null });
         const rows = (memdb.tables[table] ?? []).filter((r) => f.every((fn) => fn(r)));
         return res({ data: single ? rows[0] ?? null : rows, count: rows.length, error: null });

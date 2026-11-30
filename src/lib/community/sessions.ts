@@ -201,6 +201,9 @@ export async function joinSession(userId: string, sessionId: unknown, on: boolea
 
 export async function cancelSession(userId: string, sessionId: unknown): Promise<Result<{ cancelled: true }>> {
   if (typeof sessionId !== 'string') return no('Session not found.');
-  const { data } = await createAdminClient().from('community_sessions').update({ status: 'cancelled' }).eq('id', sessionId).eq('host_id', userId).select('id');
+  const admin = createAdminClient();
+  const hold = await holdFor(admin, userId);
+  if (hold) return no(hold);
+  const { data } = await admin.from('community_sessions').update({ status: 'cancelled' }).eq('id', sessionId).eq('host_id', userId).select('id');
   return (data ?? []).length ? ok({ cancelled: true }) : no('Session not found.');
 }

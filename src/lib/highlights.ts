@@ -4,6 +4,8 @@ export const HIGHLIGHTS_BUCKET = 'session-videos';
 export const SIGNED_URL_SECONDS = 60 * 60;
 /** Highlight clips stay on the phone until private storage is live. */
 export const HIGHLIGHT_UPLOAD_ENABLED = process.env.NEXT_PUBLIC_HIGHLIGHT_UPLOAD_ENABLED === 'true';
+export const MAX_CLIP_BYTES = 20 * 1024 * 1024;
+export const ALLOWED_CLIP_TYPES = ['video/webm', 'video/mp4'] as const;
 export const SEGMENT_SECONDS = 5;
 export const MAX_CLIPS = 3;
 
@@ -105,4 +107,18 @@ export async function withSignedUrls<T extends Highlight>(signer: UrlSigner, hig
     video_url: clips[0]?.url ?? highlight.video_url,
     top_clip_url: clips[0]?.url ?? highlight.top_clip_url,
   };
+}
+
+/**
+ * Server-side check of an uploaded clip's size and type, read from storage metadata rather than
+ * trusting the browser. The bucket enforces the same limits; this gives a clear error and a second line.
+ */
+export function clipUploadProblem(metadata: { size?: unknown; mimetype?: unknown } | null | undefined): string | null {
+  if (!metadata) return 'Clip has no stored metadata';
+  const size = typeof metadata.size === 'number' ? metadata.size : Number(metadata.size);
+  if (!Number.isFinite(size) || size <= 0) return 'Clip is empty';
+  if (size > MAX_CLIP_BYTES) return 'Clip is too large';
+  const type = typeof metadata.mimetype === 'string' ? metadata.mimetype.split(';')[0].trim().toLowerCase() : '';
+  if (!(ALLOWED_CLIP_TYPES as readonly string[]).includes(type)) return 'Clip must be webm or mp4 video';
+  return null;
 }
