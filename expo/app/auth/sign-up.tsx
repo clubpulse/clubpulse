@@ -6,6 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { PRIVACY_URL, TERMS_URL } from '../../constants/features';
 import { useAuth } from '../../hooks/useAuth';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
+import { isPlausibleIso, isUnder13, looksLikeEmail, parseDobInput } from '../../lib/dob';
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
@@ -13,15 +14,28 @@ export default function SignUpScreen() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [dobText, setDobText] = useState('');
+  const [guardianEmail, setGuardianEmail] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const dob = parseDobInput(dobText);
+  const under13 = isPlausibleIso(dob) && isUnder13(dob);
 
   async function submit() {
     if (!fullName.trim() || !email.trim() || password.length < 8) {
       Alert.alert('Check your details', 'Enter your name, email and a password of at least 8 characters.');
       return;
     }
+    if (!isPlausibleIso(dob)) {
+      Alert.alert('Date of birth', 'Enter your date of birth as a real date, for example 31/12/1990.');
+      return;
+    }
+    if (under13 && !looksLikeEmail(guardianEmail)) {
+      Alert.alert('Parent or guardian', 'Under 13s need a parent or guardian email address.');
+      return;
+    }
     setLoading(true);
-    const { error, needsConfirmation } = await signUp(email.trim(), password, fullName);
+    const { error, needsConfirmation } = await signUp(email.trim(), password, fullName, dob, under13 ? guardianEmail : undefined);
     setLoading(false);
 
     if (error) {
@@ -46,6 +60,12 @@ export default function SignUpScreen() {
             autoComplete="name" style={styles.input} />
           <TextInput value={email} onChangeText={setEmail} placeholder="Email" placeholderTextColor={colors.textMuted}
             autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} spellCheck={false} style={styles.input} />
+          <TextInput value={dobText} onChangeText={setDobText} placeholder="Date of birth (DD/MM/YYYY)" placeholderTextColor={colors.textMuted}
+            keyboardType="numbers-and-punctuation" autoComplete="birthdate-full" maxLength={10} style={styles.input} />
+          {under13 && (
+            <TextInput value={guardianEmail} onChangeText={setGuardianEmail} placeholder="Parent or guardian email" placeholderTextColor={colors.textMuted}
+              autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} spellCheck={false} style={styles.input} />
+          )}
           <TextInput value={password} onChangeText={setPassword} placeholder="Password (8+ characters)" placeholderTextColor={colors.textMuted}
             secureTextEntry autoComplete="new-password" style={styles.input} />
 
