@@ -8,6 +8,7 @@ const migrations = path.join(root, 'supabase/migrations');
 const bootstrap = path.join(__dirname, 'sql/view-rls-bootstrap.sql');
 const assertions = path.join(__dirname, 'sql/view-rls.sql');
 const baselineAssertions = path.join(__dirname, 'sql/action-baseline-rls.sql');
+const hardeningAssertions = path.join(__dirname, 'sql/rls-hardening.sql');
 const followUp = '20261125000001_view_rls_followup.sql';
 
 function psql(database: string, args: string[]) {
@@ -60,6 +61,7 @@ describe('view RLS against local Postgres', () => {
     for (const name of files.slice(followUpAt + 1)) psql(db, ['-f', path.join(migrations, name)]);
     psql(db, ['-f', assertions]);
     psql(db, ['-f', baselineAssertions]);
+    psql(db, ['-f', hardeningAssertions]);
     await assertClipLimitSerialises(db);
   });
 });
