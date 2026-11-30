@@ -113,3 +113,29 @@ BEGIN
 END $$;
 RESET ROLE;
 UPDATE public.club_members SET is_active = true WHERE user_id = 'aaaaaaaa-1111-1111-1111-111111111111';
+
+-- The five-clip guard locks the parent row before it counts, and one saved clip cannot be marked twice.
+DO $$
+DECLARE def text := lower(pg_get_functiondef('public.action_baseline_clip_limit()'::regprocedure));
+BEGIN
+  IF position('for update' in def) = 0 OR position('for update' in def) > position('count(*)' in def) THEN
+    RAISE EXCEPTION 'the clip limit does not lock the baseline row before it counts';
+  END IF;
+END $$;
+
+INSERT INTO public.action_baselines (id, user_id, hand)
+VALUES ('b1111111-0000-0000-0000-0000000000aa', '11111111-1111-1111-1111-111111111111', 'left');
+INSERT INTO public.action_baseline_clips (baseline_id, user_id, pose_frames_id, clip)
+VALUES ('b1111111-0000-0000-0000-0000000000aa', '11111111-1111-1111-1111-111111111111', 'c1111111-1111-4111-8111-111111111111', '{"c":"once"}');
+DO $$
+BEGIN
+  INSERT INTO public.action_baseline_clips (baseline_id, user_id, pose_frames_id, clip)
+  VALUES ('b1111111-0000-0000-0000-0000000000aa', '11111111-1111-1111-1111-111111111111', 'c1111111-1111-4111-8111-111111111111', '{"c":"twice"}');
+  RAISE EXCEPTION 'the same clip was marked twice';
+EXCEPTION WHEN unique_violation THEN NULL;
+END $$;
+-- Clips with no saved pose are not the same clip, so both are kept.
+INSERT INTO public.action_baseline_clips (baseline_id, user_id, clip) VALUES
+  ('b1111111-0000-0000-0000-0000000000aa', '11111111-1111-1111-1111-111111111111', '{"c":"a"}'),
+  ('b1111111-0000-0000-0000-0000000000aa', '11111111-1111-1111-1111-111111111111', '{"c":"b"}');
+

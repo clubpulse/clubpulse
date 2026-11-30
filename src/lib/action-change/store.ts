@@ -3,7 +3,7 @@ import { buildBaseline, type Baseline, type BaselineClip } from './baseline';
 import { BASELINE_MAX_CLIPS, BASELINE_MIN_CLIPS, type ClipSummary, type Hand } from './types';
 
 type Row = { id: string; hand: Hand; shared_with_coach: boolean; updated_at: string };
-type ClipRow = { id: string; clip: ClipSummary; created_at: string };
+type ClipRow = { id: string; pose_frames_id: string | null; clip: ClipSummary; created_at: string };
 
 export type BaselineState = {
   id: string;
@@ -24,9 +24,9 @@ export async function loadBaseline(supabase: SupabaseClient, ownerId: string, ha
   if (!row) return null;
   const b = row as Row;
   const { data: rows, error: clipError } = await supabase.from('action_baseline_clips')
-    .select('id, clip, created_at').eq('baseline_id', b.id).order('created_at', { ascending: true });
+    .select('id, pose_frames_id, clip, created_at').eq('baseline_id', b.id).order('created_at', { ascending: true });
   if (clipError) throw new Error('Could not load the baseline.');
-  const clips: BaselineClip[] = ((rows ?? []) as ClipRow[]).map((r) => ({ id: r.id, summary: r.clip }));
+  const clips: BaselineClip[] = ((rows ?? []) as ClipRow[]).map((r) => ({ id: r.id, summary: r.clip, poseFramesId: r.pose_frames_id }));
   const built = buildBaseline(clips);
   return {
     clips,
@@ -53,12 +53,20 @@ export async function addBaselineClip(
     loaded = await loadBaseline(supabase, userId, summary.hand);
     if (!loaded) return { ok: false, error: 'Could not start the baseline.', status: 500 };
   }
-  if (loaded.clips.length >= BASELINE_MAX_CLIPS) {
-    return { ok: false, error: `A baseline uses at most ${BASELINE_MAX_CLIPS} clips. Remove one first.`, status: 409 };
+  const tooMany = `A baseline uses at most ${BASELINE_MAX_CLIPS} clips. Remove one first.`;
+  const already = 'That clip is already in your baseline.';
+  // Postgres stores the id in lowercase. The same clip sent in another case is still the same clip.
+  if (poseFramesId && loaded.clips.some((c) => c.poseFramesId?.toLowerCase() === poseFramesId.toLowerCase())) {
+    return { ok: false, error: already, status: 409 };
   }
+  if (loaded.clips.length >= BASELINE_MAX_CLIPS) return { ok: false, error: tooMany, status: 409 };
   const { error } = await supabase.from('action_baseline_clips').insert({
     baseline_id: loaded.state.id, user_id: userId, pose_frames_id: poseFramesId, clip: summary,
   });
+  // 23514 is the trigger's check_violation when a concurrent insert got the fifth clip in first.
+  // 23505 is the partial unique index when a concurrent insert saved this same clip first.
+  if (error?.code === '23514') return { ok: false, error: tooMany, status: 409 };
+  if (error?.code === '23505') return { ok: false, error: already, status: 409 };
   if (error) return { ok: false, error: 'Could not save that clip.', status: 500 };
   return refresh(supabase, userId, summary.hand);
 }
