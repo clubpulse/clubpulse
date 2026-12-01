@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { isClubAdmin, isPlatformAdmin } from '@/lib/auth/admin';
 import { clubNameCards } from '@/lib/profile/lookup';
 import type { ActionResult } from '@/lib/types/action';
@@ -74,7 +75,8 @@ export async function triggerFormRecalc(
     if (user.id !== userId && !isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
       return { success: false, error: 'Not allowed' };
     }
-    const { error } = await supabase.rpc('recalculate_form', {
+    // The signed-in client is only used for the auth check above. The function is service-role only.
+    const { error } = await createAdminClient().rpc('recalculate_form', {
       p_user_id: userId,
       p_club_id: clubId,
     });
