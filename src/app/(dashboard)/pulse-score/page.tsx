@@ -1,5 +1,6 @@
 import { Glyph } from '@/components/icons/Glyph';
 import { requireUser } from '@/lib/auth/server';
+import { isClubAdmin, isPlatformAdmin } from '@/lib/auth/admin';
 import { getLatestPulseScore, getPulseHistory, getClubIdForUser } from '@/lib/actions/pulse-score';
 import { getPulseRating, COMPONENT_CONFIG, type PulseScoreComponents } from '@/lib/types/pulse-score';
 import { PulseScoreDisplay } from '@/components/pulse/PulseScoreDisplay';
@@ -130,7 +131,7 @@ const card: React.CSSProperties = {
 };
 
 export default async function PulseScorePage() {
-  await requireUser();
+  const user = await requireUser();
 
   const clubId = await getClubIdForUser();
 
@@ -144,6 +145,8 @@ export default async function PulseScorePage() {
       </div>
     );
   }
+
+  const canRecalculate = isPlatformAdmin(user.id) || await isClubAdmin(user.id, clubId);
 
   const [latestResult, historyResult] = await Promise.all([
     getLatestPulseScore(clubId),
@@ -172,9 +175,9 @@ export default async function PulseScorePage() {
             How active and engaged your club is this week
           </p>
         </div>
-        {latest && (
+        {latest && canRecalculate ? (
           <RecalculateButton clubId={clubId} lastCalculatedAt={latest.calculated_at} />
-        )}
+        ) : null}
       </div>
 
       {/* Main score + breakdown */}
@@ -233,10 +236,14 @@ export default async function PulseScorePage() {
               No Pulse Score yet
             </p>
             <p style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.45)', margin: 0 }}>
-              Calculate your club&apos;s first Pulse Score to see how active and engaged you are.
+              {canRecalculate
+                ? 'Calculate your club\'s first Pulse Score to see how active and engaged you are.'
+                : 'Your club admin can calculate the first score'}
             </p>
           </div>
-          <RecalculateButton clubId={clubId} lastCalculatedAt={new Date().toISOString()} />
+          {canRecalculate ? (
+            <RecalculateButton clubId={clubId} lastCalculatedAt={new Date().toISOString()} />
+          ) : null}
         </div>
       )}
     </div>
