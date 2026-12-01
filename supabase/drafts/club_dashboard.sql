@@ -1,7 +1,9 @@
 -- Club dashboard: who holds which dashboard role, and the tables each role's view will read.
 --
--- DRAFT. NOT APPLIED to any database, and not applied to production by this file being merged. Nothing in the app reads
--- these tables yet: the dashboard runs on example data (src/lib/club-dashboard/fixtures.ts). Idempotent.
+-- DRAFT. NOT APPLIED to any database, and not applied to production by this file being merged.
+-- This file lives in supabase/drafts so `supabase db push` does not apply it. Version 20261130000002
+-- belongs to supabase/migrations/20261130000002_rls_hardening.sql only.
+-- Nothing in the app reads these tables yet: the dashboard runs on example data (src/lib/club-dashboard/fixtures.ts). Idempotent.
 --
 -- The rule behind every policy: a role gets its own tables and no others.
 --   * head_coach       club-wide pillar and age-group aggregates, and coach activity. No row for any player.

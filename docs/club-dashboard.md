@@ -23,7 +23,7 @@ Low confidence means no score and no work-on flag. Community is shown as off ("o
 
 ## Migration
 
-`supabase/migrations/20261130000002_club_dashboard.sql` is a **draft and is not applied to any database**. It adds the role table and the per-role tables with row-level security (each role reads only its own tables; the age-group coach only their own squad's rows; no `anon` access; writes by the service role). The app does not use these tables yet.
+`supabase/drafts/club_dashboard.sql` is a **draft and is not applied to any database**. It is kept out of `supabase/migrations` so `supabase db push` does not apply it (version `20261130000002` is `rls_hardening.sql` only). It adds the role table and the per-role tables with row-level security (each role reads only its own tables; the age-group coach only their own squad's rows; no `anon` access; writes by the service role). The app does not use these tables yet.
 
 ## Not done yet
 
