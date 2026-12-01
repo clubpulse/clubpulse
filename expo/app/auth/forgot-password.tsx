@@ -1,27 +1,37 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import * as Linking from 'expo-linking';
+import { Turnstile, type TurnstileHandle } from '../../components/Turnstile';
+import { captchaRequired, withCaptchaToken } from '../../lib/captcha';
 import { supabase } from '../../lib/supabase';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 
 export default function ForgotPasswordScreen() {
+  const captcha = useRef<TurnstileHandle>(null);
   const [email, setEmail] = useState('');
+  const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const needsCaptcha = captchaRequired();
 
   async function submit() {
     const address = email.trim();
     if (!address) return;
+    if (needsCaptcha && !token) {
+      setError('Please complete the check first');
+      return;
+    }
     setLoading(true);
     setError(null);
     // The link in the email opens the app on the reset-password screen.
     // clubpulse://reset-password must be listed under Redirect URLs in Supabase Auth settings.
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(address, {
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(address, withCaptchaToken({
       redirectTo: Linking.createURL('/reset-password'),
-    });
+    }, token));
+    captcha.current?.reset();
     setLoading(false);
     if (resetError) setError(resetError.message);
     else setSent(true);
@@ -47,8 +57,9 @@ export default function ForgotPasswordScreen() {
               autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} spellCheck={false} style={styles.input}
               onSubmitEditing={submit} returnKeyType="send"
             />
+            {needsCaptcha ? <Turnstile ref={captcha} onToken={setToken} /> : null}
             {error && <Text style={styles.error}>{error}</Text>}
-            <Pressable onPress={submit} disabled={loading} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
+            <Pressable onPress={submit} disabled={loading || (needsCaptcha && !token)} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
               {loading ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.buttonText}>Send reset link</Text>}
             </Pressable>
           </>
