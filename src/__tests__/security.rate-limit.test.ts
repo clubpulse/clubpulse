@@ -1,6 +1,11 @@
-import { enforceRateLimit, memoryHit, tooManyRequests, type Hit } from '@/lib/rate-limit';
+import { databaseHit, enforceRateLimit, memoryHit, tooManyRequests, type Hit } from '@/lib/rate-limit';
 import { clientIp, policyFor } from '@/lib/rate-limit/policies';
 import { verifyTurnstile, TURNSTILE_VERIFY_URL } from '@/lib/captcha/turnstile';
+
+const rateLimitRpc = jest.fn();
+jest.mock('@/lib/supabase/admin', () => ({
+  createAdminClient: () => ({ rpc: (...args: unknown[]) => rateLimitRpc(...args) }),
+}));
 
 const req = (pathname: string, method = 'POST', headers: Record<string, string> = { 'x-real-ip': '203.0.113.7' }) => ({
   method, nextUrl: { pathname }, headers: new Headers(headers),
@@ -65,6 +70,32 @@ describe('enforceRateLimit', () => {
     const hit: Hit = async (key, limit) => memoryHit(key, limit, 2_000_000);
     for (let i = 0; i < 6; i++) await enforceRateLimit(req('/api/enquiries', 'POST', { 'x-real-ip': '192.0.2.1' }), null, hit);
     expect(await enforceRateLimit(req('/api/enquiries', 'POST', { 'x-real-ip': '192.0.2.2' }), null, hit)).toBeNull();
+  });
+});
+
+describe('databaseHit', () => {
+  const limit = { limit: 5, windowSeconds: 60 };
+
+  it('logs a failing RPC once per instance and still falls back to memory', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    rateLimitRpc.mockResolvedValue({ data: null, error: { message: 'function public.rate_limit_hit does not exist' } });
+    const first = await databaseHit('rate-limit-log-a', limit);
+    const second = await databaseHit('rate-limit-log-a', limit);
+    expect(first).toEqual({ allowed: true });
+    expect(second).toEqual({ allowed: true });
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(String(error.mock.calls[0]?.[0])).toMatch(/rate_limit_hit/);
+    expect(String(error.mock.calls[0]?.[1])).toMatch(/does not exist/);
+    expect(JSON.stringify(error.mock.calls)).not.toMatch(/rate-limit-log-a/);
+    error.mockRestore();
+  });
+
+  it('does not log when the shared counter answers', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    rateLimitRpc.mockResolvedValue({ data: { allowed: false, retry_after: 9 }, error: null });
+    expect(await databaseHit('rate-limit-log-b', limit)).toEqual({ allowed: false, retryAfter: 9 });
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 });
 
