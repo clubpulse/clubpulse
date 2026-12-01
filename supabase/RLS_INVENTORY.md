@@ -7,7 +7,6 @@ Built by applying every file in `supabase/migrations` to a scratch Postgres and 
 - Views: `active_consents`, `finance_club_summary`, `ground_pitch_history`, `mood_performance_correlation` are `security_invoker = true`. `public_profile_cards` and `club_scores_leaderboard` stay owner views on purpose (see `20261125000001_view_rls_followup.sql`).
 - Functions: our own functions without a fixed `search_path` now have `public, pg_temp`.
 
-## Open items for the server-side authorization part
+## Server-only SECURITY DEFINER calls
 
-SECURITY DEFINER functions that `authenticated` can still call and that do not check the caller inside the function:
-`award_badge`, `calculate_pulse_score`, `recalculate_form` (called with the user's client from `lib/actions/badges.ts`, `pulse-score.ts`, `form.ts`). Each server action must check the caller's role and club before calling them.
+`award_badge`, `calculate_pulse_score` and `recalculate_form` are SECURITY DEFINER and do not check the caller inside the function. `20261201000001_definer_execute_service_role.sql` revokes EXECUTE from PUBLIC, `anon` and `authenticated`, and grants it to `service_role` only. The server actions in `lib/actions/badges.ts`, `pulse-score.ts` and `form.ts` still check the caller (platform admin, club admin, or the player themselves where that action allows it), then call the function with `createAdminClient()`. Reads stay on the signed-in client. That migration is not applied to production until a human runs it after a backup. Checked in `src/__tests__/sql/definer-execute.sql`.
