@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { unregisterStepsBackgroundSync } from '../lib/backgroundSync';
+import { withCaptchaToken } from '../lib/captcha';
 import { supabase } from '../lib/supabase';
 
 type AuthResult = { error: string | null };
@@ -18,8 +19,8 @@ type AuthContextValue = {
   session: Session | null;
   user: User | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<AuthResult>;
-  signUp: (email: string, password: string, fullName: string) => Promise<AuthResult & { needsConfirmation: boolean }>;
+  signIn: (email: string, password: string, captchaToken?: string | null) => Promise<AuthResult>;
+  signUp: (email: string, password: string, fullName: string, captchaToken?: string | null) => Promise<AuthResult & { needsConfirmation: boolean }>;
   signOut: () => Promise<void>;
 };
 
@@ -38,17 +39,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.subscription.unsubscribe();
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const signIn = useCallback(async (email: string, password: string, captchaToken?: string | null) => {
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: withCaptchaToken({}, captchaToken),
+    });
     return { error: error?.message ?? null };
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string, fullName: string) => {
+  const signUp = useCallback(async (email: string, password: string, fullName: string, captchaToken?: string | null) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       // The profile and role rows are created server-side on first API load (GET /api/profile)
-      options: { data: { full_name: fullName.trim(), roles: ['player'] } },
+      options: withCaptchaToken({ data: { full_name: fullName.trim(), roles: ['player'] } }, captchaToken),
     });
     return { error: error?.message ?? null, needsConfirmation: !error && !data.session };
   }, []);

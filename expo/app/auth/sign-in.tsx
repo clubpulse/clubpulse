@@ -1,20 +1,30 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
+import { Turnstile, type TurnstileHandle } from '../../components/Turnstile';
+import { captchaRequired } from '../../lib/captcha';
 import { useAuth } from '../../hooks/useAuth';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
+  const captcha = useRef<TurnstileHandle>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const needsCaptcha = captchaRequired();
 
   async function submit() {
     if (!email.trim() || !password) return;
+    if (needsCaptcha && !token) {
+      Alert.alert('Please complete the check first');
+      return;
+    }
     setLoading(true);
-    const { error } = await signIn(email.trim(), password);
+    const { error } = await signIn(email.trim(), password, token);
+    captcha.current?.reset();
     setLoading(false);
     if (error) Alert.alert('Could not sign in', error);
   }
@@ -34,7 +44,9 @@ export default function SignInScreen() {
           secureTextEntry autoComplete="current-password" style={styles.input}
         />
 
-        <Pressable onPress={submit} disabled={loading} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
+        {needsCaptcha ? <Turnstile ref={captcha} onToken={setToken} /> : null}
+
+        <Pressable onPress={submit} disabled={loading || (needsCaptcha && !token)} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
           {loading ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.buttonText}>Sign in</Text>}
         </Pressable>
 

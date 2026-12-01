@@ -35,3 +35,5 @@ Steps, for each: create the new key, set it in **Vercel → Project → Settings
 ## What is already in place
 
 Row Level Security on every table, private storage for player video with short-lived signed links, server-side checks on every route, rate limiting and a captcha on public entry points, security headers, and dependency and secret scanning in CI. See `supabase/RLS_INVENTORY.md` for the database access rules once that file is merged.
+
+Supabase Auth captcha is project-wide. The website passes a Turnstile token on sign-in, sign-up and password reset. The Expo app does the same when it is built with `EXPO_PUBLIC_TURNSTILE_SITE_KEY` (a public site key, not the secret). Leave captcha protection off in the Supabase dashboard until that app build is the one people use. See `expo/RELEASE.md`.
