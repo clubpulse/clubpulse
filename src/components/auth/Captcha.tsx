@@ -16,11 +16,22 @@ const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=exp
  * Turnstile check for the sign-in, sign-up and reset forms. With no site key set it renders nothing and
  * `required` is false, so the forms behave exactly as before. Pass `token` to Supabase as `captchaToken`
  * and call `reset()` after each attempt, because a token works once.
+ *
+ * The container is mounted through a callback ref. Sign-up only renders the widget on step 2, so an effect
+ * that runs while the ref is still null would never paint the check, and going Back then forward has to
+ * mount it again.
  */
 export function useCaptcha() {
   const [token, setToken] = useState<string | null>(null);
   const widgetId = useRef<string | undefined>(undefined);
   const container = useRef<HTMLDivElement | null>(null);
+
+  const removeWidget = useCallback(() => {
+    const id = widgetId.current;
+    if (!id) return;
+    widgetId.current = undefined;
+    window.turnstile?.remove(id);
+  }, []);
 
   const mount = useCallback(() => {
     if (!SITE_KEY || !container.current || !window.turnstile || widgetId.current) return;
@@ -32,9 +43,23 @@ export function useCaptcha() {
     });
   }, []);
 
+  // Called when the div attaches, and with null when it detaches (step 2, Back, step 2 again).
+  const setContainer = useCallback((node: HTMLDivElement | null) => {
+    container.current = node;
+    if (node) {
+      mount();
+      return;
+    }
+    removeWidget();
+    setToken(null);
+  }, [mount, removeWidget]);
+
   useEffect(() => {
     if (!SITE_KEY) return;
-    if (window.turnstile) { mount(); return; }
+    if (window.turnstile) {
+      mount();
+      return () => removeWidget();
+    }
     let script = document.querySelector<HTMLScriptElement>(`script[src="${SCRIPT}"]`);
     if (!script) {
       script = document.createElement('script');
@@ -45,16 +70,15 @@ export function useCaptcha() {
     script.addEventListener('load', mount);
     return () => {
       script?.removeEventListener('load', mount);
-      if (widgetId.current) window.turnstile?.remove(widgetId.current);
-      widgetId.current = undefined;
+      removeWidget();
     };
-  }, [mount]);
+  }, [mount, removeWidget]);
 
   const reset = useCallback(() => {
     setToken(null);
     if (widgetId.current) window.turnstile?.reset(widgetId.current);
   }, []);
 
-  const widget = SITE_KEY ? <div ref={container} className="flex justify-center" /> : null;
+  const widget = SITE_KEY ? <div ref={setContainer} className="flex justify-center" /> : null;
   return { token, widget, reset, required: Boolean(SITE_KEY) };
 }
