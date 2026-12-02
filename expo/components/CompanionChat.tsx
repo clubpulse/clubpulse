@@ -48,7 +48,7 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
             <Text style={{ color: colors.white, lineHeight: 21 }}>{item.content}</Text>
           </View>
         )}
-        ListFooterComponent={sending ? <ActivityIndicator color={colors.gold} style={{ alignSelf: 'flex-start', margin: spacing.sm }} /> : null}
+        ListFooterComponent={sending ? <ActivityIndicator color={colors.gold} style={{ alignSelf: 'flex-start', margin: spacing.sm }} /> : undefined}
       />
 
       {error && <Text style={styles.error}>{error}</Text>}

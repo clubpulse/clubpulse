@@ -35,7 +35,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home Ground', tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Home Ground', tabBarIcon: ({ color, size }) => <Ionicons name="home" color={typeof color === 'string' ? color : undefined} size={size} /> }} />
       {PILLARS.map((pillar) => (
         <Tabs.Screen
           key={pillar.tab}
@@ -44,7 +44,7 @@ export default function TabsLayout() {
             ...(playerSide ? {} : { href: null }),
             title: pillar.title,
             tabBarActiveTintColor: pillar.from,
-            tabBarIcon: ({ color, size }) => <Ionicons name={pillar.icon} color={color} size={size} />,
+            tabBarIcon: ({ color, size }) => <Ionicons name={pillar.icon} color={typeof color === 'string' ? color : undefined} size={size} />,
             ...(pillar.key === 'community' && waiting > 0 ? { tabBarBadge: waiting } : {}),
           }}
         />
@@ -56,7 +56,7 @@ export default function TabsLayout() {
           ...(isAdmin ? {} : { href: null }),
           title: 'Club',
           tabBarActiveTintColor: '#F87171',
-          tabBarIcon: ({ color, size }) => <Ionicons name="shield-checkmark" color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="shield-checkmark" color={typeof color === 'string' ? color : undefined} size={size} />,
           ...(isAdmin && approvalQueue.length > 0 ? { tabBarBadge: approvalQueue.length } : {}),
         }}
       />
