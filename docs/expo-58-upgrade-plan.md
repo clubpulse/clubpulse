@@ -1,8 +1,8 @@
 # Expo SDK 54 → SDK 58 upgrade plan
 
-Status: spike on a draft branch. Do not merge, and do not ship a store build from this branch, until the device checklist below has been run on a physical iPhone and a physical Android phone.
+Status: phases 0 and 1 are done on this draft branch. Do not merge, and do not ship a store build from this branch, until the device checklist below has been run on a physical iPhone and a physical Android phone.
 
-The spike started from `main` at `e7b9e92` (the transitive audit pins from #241). [PR #242](https://github.com/clubpulse/clubpulse/pull/242) was still open and is not in this branch. Interaction with it is in [PR #242](#pr-242).
+The spike started from `main` at `e7b9e92` (the transitive audit pins from #241). [PR #242](https://github.com/clubpulse/clubpulse/pull/242) has since merged as `8033847`. This branch now contains that commit, with the SDK 54 workarounds removed. See [PR #242](#pr-242).
 
 This environment has no Xcode, no Android SDK build, and no physical device. EAS builds and store submission were not run. Native compile and on-device behaviour are still open.
 
@@ -25,14 +25,14 @@ The first `--fix` installed the SDK 58 set, then the CLI crashed because that in
 
 | Check | Result |
 | --- | --- |
-| `npm run typecheck` (`tsc --noEmit`, TypeScript 6.0.3) | Fails in two files. Every other file typechecks, including the router layouts, HealthKit, Health Connect, notifications, and the background task. |
+| `npm run typecheck` (`tsc --noEmit`, TypeScript 6.0.3) | Exit 0, after the WebView types patch below. |
 | `npx expo-doctor@1.21.9` | 19 of 20. The failure is the direct `@expo/config-plugins` dependency, which doctor says to ignore when a config plugin still requires that package. |
-| `npm audit --audit-level=high` | Exit 0. One moderate remains (`terser@5.51.2`). `tar`, `query-string`, and `decode-uri-component` are absent. `@expo/cli@58.1.22` depends on `multitars@1.0.3`. |
+| `npm audit --audit-level=high` in `expo/` and at the repo root | Both exit 0, after merging #242 and deleting its workarounds. One moderate remains in `expo/` (`terser@5.51.2`). The root tree has no findings. `tar`, `query-string`, and `decode-uri-component` are absent. `@expo/cli@58.1.22` depends on `multitars@1.0.3`. The audit job in `.github/workflows/ci.yml` still fails the workflow (`continue-on-error` stays off). |
 | `npx expo lint` | Exit 1. The Expo app has no ESLint install. The command asks for ESLint `>= 8.57.0`. The repo root ESLint config ignores `expo/**`. |
 | Tests | The Expo package has no test script and no test files. Root Jest excludes `expo`. Nothing in this spike changes the web app, so the web suite was not re-run. |
 | `npx expo config` and `npx expo prebuild --no-install` | Both succeed after the config edits below. |
 
-The two type errors are the same library bug, in `expo/app/web.tsx` and `expo/components/Turnstile.tsx`. `react-native-webview@14.0.1` (the version Expo SDK 58 bundles) declares `class WebView<P = undefined>`. `WebViewProps & undefined` collapses to `never`, so every JSX prop fails. This is [react-native-webview#3970](https://github.com/react-native-webview/react-native-webview/issues/3970). The one-line fix (`P = {}`) is published in `16.0.0` on the `next` dist-tag. `14.0.1` is still `latest`, and it is the version `expo install --fix` selected. See [Open decisions](#open-decisions).
+WebView stays on Expo's bundled `react-native-webview@14.0.1`. That release declares `class WebView<P = undefined>`, and `WebViewProps & undefined` collapses to `never`, so every prop in `expo/app/web.tsx` and `expo/components/Turnstile.tsx` failed. The repo has no other patch mechanism, so `patch-package` applies the one-line fix: the default generic is `{}`. The patch is `expo/patches/react-native-webview+14.0.1.patch`, and `expo/package.json` runs `patch-package` on `postinstall`. Re-applying it against a clean copy of 14.0.1 succeeds, and `npm run typecheck` then exits 0. `16.0.0` also fixes the types, and it is not the bundled version, so it was not taken. The Android file-chooser storage report ([react-native-webview#4062](https://github.com/react-native-webview/react-native-webview/issues/4062)) is unchanged by a types patch and stays on the device checklist.
 
 ## 1. Inventory
 
@@ -75,7 +75,7 @@ SDK 58 bundled versions are from `packages/expo/bundledNativeModules.json` on th
 | `@kingstinct/react-native-healthkit` | 16.2.0, which is `latest` (published 2026-10-12) | Peers: `react >=19`, `react-native >=0.79`, `react-native-nitro-modules >=0.35`. Its own devDependency is still React Native 0.81.5. No newer release. | Keep. There is no maintained drop-in replacement to switch to for this upgrade. `expo/lib/health.ts` already falls back to the pedometer if the native module fails to load. A failed EAS compile is the signal to revisit it. |
 | `react-native-nitro-modules` | 0.37.2, `latest` | Peers are `*` for `react` and `react-native`. Required by HealthKit. No ProGuard keep rules in the package. | Keep. Release-build risk under R8 is called out below. |
 | `react-native-health-connect` | 4.1.3, `latest` | Peers are `*` for `expo`, `react`, and `react-native`. New Architecture is supported (`com.facebook.react` applied when `newArchEnabled` is true). Ships `consumerProguardFiles`. The library `buildscript` still names Android Gradle Plugin 8.1.2; the app compiles with the SDK 58 plugin (AGP 9 compatible). | Keep. v4 absorbed the old `expo-health-connect` package, which this app does not use. |
-| `react-native-webview` | 14.0.1, the SDK 58 pin and current `latest` | New Architecture works. Android min is API 24; this app is already 26. Types are broken on 14.0.1 (above). `16.0.0` (npm tag `next`, 2026-07-11) fixes the types and drops the legacy architecture. | Open decision. Do not stay on 13.15.0. |
+| `react-native-webview` | 14.0.1, the SDK 58 pin and current `latest` | New Architecture works. Android min is API 24; this app is already 26. Types need the `P = {}` patch in `expo/patches/react-native-webview+14.0.1.patch`. | Decided. Stay on 14.0.1 plus that patch. |
 
 Nothing else in `expo/package.json` is a native module. The app does not use `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, or `expo-updates`.
 
@@ -112,8 +112,8 @@ React Native 0.86 is documented as having no user-facing breaks from 0.85. `expo
 
 | Change | Where it shows up | Effort |
 | --- | --- | --- |
-| Strict TypeScript API is the default. Deep `react-native/Libraries/*` imports are type errors. Refs use instance types (`ScrollViewInstance`, `TextInputInstance`). `StyleSheet.absoluteFillObject` is gone; `absoluteFill` remains. `ColorValue` includes `null`, which `@expo/vector-icons` rejects. `FlatList` empty/footer slots reject `null`. | Fixed in the spike: `expo/app/(tabs)/_layout.tsx` (icon color), `expo/app/community/chat/[id].tsx` (scroll ref), `expo/app/register-child.tsx` (text-input refs), `expo/app/web.tsx` (`absoluteFill`), `expo/app/(tabs)/club.tsx` and `expo/components/CompanionChat.tsx` (`null` → `undefined`). No file imports `react-native/Libraries/*`. `InteractionManager`, the `Touchable` export, `Modal`'s `animated` prop, and the removed `StatusBar` props are unused. `expo/app/(tabs)/club.tsx` uses `animationType`. | Done, apart from WebView. |
-| `react-native-webview@14.0.1` types. | `expo/app/web.tsx`, `expo/components/Turnstile.tsx`. | Open decision. Half a day to apply either the one-line patch or the 16.0.0 bump and re-run typecheck. |
+| Strict TypeScript API is the default. Deep `react-native/Libraries/*` imports are type errors. Refs use instance types (`ScrollViewInstance`, `TextInputInstance`). `StyleSheet.absoluteFillObject` is gone; `absoluteFill` remains. `ColorValue` includes `null`, which `@expo/vector-icons` rejects. `FlatList` empty/footer slots reject `null`. | Fixed in the spike: `expo/app/(tabs)/_layout.tsx` (icon color), `expo/app/community/chat/[id].tsx` (scroll ref), `expo/app/register-child.tsx` (text-input refs), `expo/app/web.tsx` (`absoluteFill`), `expo/app/(tabs)/club.tsx` and `expo/components/CompanionChat.tsx` (`null` → `undefined`). No file imports `react-native/Libraries/*`. `InteractionManager`, the `Touchable` export, `Modal`'s `animated` prop, and the removed `StatusBar` props are unused. `expo/app/(tabs)/club.tsx` uses `animationType`. | Done. |
+| `react-native-webview@14.0.1` types. | `expo/patches/react-native-webview+14.0.1.patch` changes the default generic to `{}`. The dependency stays `14.0.1`. | Done. `npm run typecheck` exits 0. |
 | iOS scene lifecycle. Prebuild writes `SceneDelegate.swift` (`ExpoAppSceneDelegate`) and `UIApplicationSceneManifest`. The window is created in the scene delegate. | No custom `AppDelegate` in the repo. URL schemes in the generated plist are `clubpulse` and `com.clubpulse.app`. | Device-test the password-reset link and a cold start from a notification. Budget a day if links fail to arrive in `Linking.useURL()`. |
 | R8 minify is on for Android release (`android.enableMinifyInReleaseBuilds=true` in the generated `gradle.properties`). | Health Connect ships keep rules for `dev.matinzd.healthconnect.records.**`. Nitro does not ship keep rules. | Do not turn R8 off up front. The first release-mode internal build has to open Health Connect step reads. If that crashes only in release, set `android.enableMinifyInReleaseBuilds` to `false` under `expo-build-properties` and rebuild. One day if that happens. |
 | `shouldShowAlert` on the notification handler is deprecated. Foreground notifications are shown unless the handler says otherwise. | `expo/hooks/usePushNotifications.ts` already returns `shouldShowBanner`, `shouldShowList`, `shouldShowAlert`, sound, and badge. It typechecks. | Optional cleanup later. Behaviour stays "show it". Confirm on a device. |
@@ -172,17 +172,17 @@ Permissions the generated project actually contains:
 
 ## 4. Phases and effort
 
-Days are engineering time, not a calendar schedule. The spike has already done the dependency move and the mechanical source edits.
+Days are engineering time, not a calendar schedule. Phases 0 and 1 are done on this branch.
 
 | Phase | Work | Days | Blocked on |
 | --- | --- | --- | --- |
-| 0. Spike | This branch: install, schema fixes, the type edits that are real, prebuild proof, this document. | Done | |
-| 1. Close the typecheck gap | Pick the WebView resolution in [Open decisions](#open-decisions), re-run `npm run typecheck` and `npx expo-doctor`. | 0.5 | |
+| 0. Spike | Install, schema fixes, the type edits, prebuild proof, this document. | Done | |
+| 1. WebView types and #242 cleanup | Stay on `react-native-webview@14.0.1` with the `patch-package` fix. Merge `8033847`, delete the vendor port and the `tar` / `decode-uri-component` overrides, keep the strict audit job. `npm run typecheck` exits 0. `npx expo-doctor@1.21.9` is 19/20. | Done | |
 | 2. First native build | EAS `preview` (internal distribution) for iOS and Android, release configuration. Fix compile failures in HealthKit, Nitro, Health Connect, or WebView if the AGP 9 / RN 0.88 combination fails. | 1 if it compiles. 2 to 3 more if a native module fails. | A person who can run EAS. Not run here. |
 | 3. Device checklist | Section 5, on one iPhone (16.4 or newer) and one Android phone (8.0 or newer, with Health Connect). Include one release-mode build so R8 is actually exercised. | 2 | Physical devices. |
 | 4. Store rollout | TestFlight internal and Play internal, then production with a phased iOS release and a staged Play rollout. | 1 of human store work, after phase 3 is clean. | Store access. |
 
-If phase 2 compiles on the first try, the remaining work is about 4.5 days plus the store step. If Nitro or Health Connect fails to compile, add the extra build-fix time before any device pass. Do not start the store rollout on a debug build.
+If phase 2 compiles on the first try, the remaining work is about 4 days (the build, the device pass, and the store step). If Nitro or Health Connect fails to compile, add the extra build-fix time before any device pass. Do not start the store rollout on a debug build.
 
 ## 5. On-device checklist
 
@@ -214,27 +214,24 @@ Rollback is the previous store binary (the SDK 54 build already in the stores). 
 
 ## 7. PR #242
 
-[PR #242](https://github.com/clubpulse/clubpulse/pull/242) is open. It is an SDK 54 audit stopgap: an override to `tar@8.0.5`, a direct dependency on `expo/vendor/decode-uri-component`, and an override that forces `query-string` onto that folder. It also makes the Expo `npm audit --audit-level=high` job fail the workflow.
+[PR #242](https://github.com/clubpulse/clubpulse/pull/242) merged to `main` as `8033847`. It was an SDK 54 audit stopgap: an override to `tar@8.0.5`, a direct dependency on `expo/vendor/decode-uri-component`, and an override that forced `query-string` onto that folder. It also makes the Expo `npm audit --audit-level=high` job fail the workflow.
 
-SDK 58 makes those two workarounds unnecessary, and this spike proves it on a tree that does not contain them:
+This branch merged that commit and then deleted the workarounds, because SDK 58 already removes the vulnerable packages:
 
-- `@expo/cli@58.1.22` depends on `multitars@1.0.3`. `tar` is not in the lockfile.
-- `expo-router@58.0.33` does not depend on `query-string`. `decode-uri-component` is not in the lockfile.
-- `npm audit --audit-level=high` exits 0. The moderate `terser@5.51.2` finding that #242 deliberately left in place is still there.
+- `expo/vendor/decode-uri-component/` is gone.
+- `expo/package.json` has no `decode-uri-component` file dependency, and the `tar` and `decode-uri-component` overrides are gone.
+- `@expo/cli@58.1.22` depends on `multitars@1.0.3`. `tar`, `query-string`, and `decode-uri-component` are absent from `expo/package-lock.json`.
+- `npm audit --audit-level=high` exits 0 in `expo/` and at the repo root. The moderate `terser@5.51.2` finding that #242 left in place is still in `expo/`.
+- `.github/workflows/ci.yml` still has no `continue-on-error` on the audit job. `src/__tests__/security.ci-config.test.ts` still expects that.
 
-If #242 merges first, the SDK 58 branch must delete `expo/vendor/decode-uri-component/`, the `decode-uri-component` file dependency, and the `tar` and `decode-uri-component` overrides, then re-run the audit. Do not carry the vendor port forward. The CI change that removes `continue-on-error` can stay: this tree already passes that job.
-
-If this upgrade merges first, close #242. It would reintroduce a port that nothing in the SDK 58 tree imports.
-
-The #241 overrides (`cross-spawn`, `glob`, `minimatch`, `node-forge`, `undici`, `postcss`, `image-size`, `ws`) are on `main` and are still in `expo/package.json`. The SDK 58 install succeeded with them.
+The #241 overrides (`cross-spawn`, `glob`, `minimatch`, `node-forge`, `undici`, `postcss`, `image-size`, `ws`) stay in `expo/package.json`. The SDK 58 install succeeds with them.
 
 ## Open decisions
 
-1. **WebView types.** Stay on Expo's pin `14.0.1` and patch `index.d.ts` so the default generic is `{}`, or depend on `react-native-webview@16.0.0`. 16 fixes the types and drops the legacy architecture, which this app no longer uses. Doctor will warn that 16 is not the bundled version. `expo/app/web.tsx` passes `decelerationRate="normal"`, which is iOS-only; 16 stops forwarding that string to Android. Either choice still needs the video-upload device test. A separate open report on 14.0.1 says the Android file chooser keeps camera captures in app-external storage ([react-native-webview#4062](https://github.com/react-native-webview/react-native-webview/issues/4062)). Check whether 16 changes that before picking it for the technique upload.
+1. **WebView types.** Decided. Stay on bundled `react-native-webview@14.0.1` and patch the default generic to `{}` with `patch-package` (`expo/patches/react-native-webview+14.0.1.patch`). That keeps `expo-doctor` on the bundled version. `npm run typecheck` exits 0. The video-upload device test still has to cover the Android file chooser ([react-native-webview#4062](https://github.com/react-native-webview/react-native-webview/issues/4062)), because the patch is types only. `expo/app/web.tsx` still passes `decelerationRate="normal"`.
 2. **`@expo/config-plugins` direct dependency.** `@kingstinct/react-native-healthkit@16.2.0` does `require("@expo/config-plugins")`, and SDK 58 nests that package under `expo` and `@expo/cli`, so `expo config` and prebuild fail without a direct dependency. 16.2.0 is the latest HealthKit release, so there is no version that already imports `expo/config-plugins`. Keep the direct dependency and accept the doctor warning until that plugin changes. Removing it breaks prebuild.
 3. **R8.** Leave it on for the first release build. Opt out only if Health Connect or Nitro crashes in release and not in debug.
 4. **`expo-system-ui`.** Install only if the native window background and Android dark style must be correct before the first React frame. Doctor and prebuild succeed without it.
-5. **#242 merge order.** See the previous section. The two branches conflict in `expo/package.json` and the lockfile if both land.
 
 ## What a person or a physical device has to do
 
@@ -242,4 +239,4 @@ The #241 overrides (`cross-spawn`, `glob`, `minimatch`, `node-forge`, `undici`, 
 - Install the binaries on a physical iPhone and a physical Android phone and run the checklist. Simulators will not prove push, HealthKit, Health Connect background read, or the background task.
 - Confirm the Play Console health declaration still matches step read plus background read, and that the template permissions did not add a declaration the store listing does not expect.
 - Operate TestFlight, the Play internal track, and the phased production rollout.
-- Decide the five open items above, in particular WebView 14-plus-patch versus 16.
+- Decide the remaining open items: the direct `@expo/config-plugins` dependency, whether a release crash means turning R8 off, and whether `expo-system-ui` is worth adding.
