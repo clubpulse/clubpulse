@@ -13,11 +13,14 @@ describe('dependency and secret scanning config', () => {
     expect(yml.match(/update-types: \[minor, patch\]/g)).toHaveLength(3);
   });
 
-  it('runs audit without blocking and secret scanning with blocking, on every pull request', () => {
+  it('fails the pull request on a high advisory and on a secret, on every pull request', () => {
     const yml = read('.github/workflows/ci.yml');
     expect(yml).toMatch(/pull_request:/);
-    expect(yml).toMatch(/audit:\n\s+runs-on: ubuntu-latest\n\s+continue-on-error: true/);
-    expect(yml).toMatch(/npm audit --audit-level=high/);
+    const audit = yml.slice(yml.indexOf('\n  audit:'), yml.indexOf('\n  secrets:'));
+    expect(audit).toMatch(/runs-on: ubuntu-latest/);
+    expect(audit).not.toMatch(/continue-on-error/);
+    expect(audit).toMatch(/npm audit --audit-level=high/);
+    expect(audit).toMatch(/working-directory: expo/);
     const secrets = yml.slice(yml.indexOf('  secrets:'));
     expect(secrets).not.toMatch(/continue-on-error/);
     expect(secrets).toMatch(/fetch-depth: 0/);
