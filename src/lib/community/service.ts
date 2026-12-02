@@ -2,6 +2,7 @@
 // connecting and private messages. Every table is behind the service-role client; the rules
 // about who may see and message whom are applied in this file and in rules.ts.
 
+import { awardLaunch, launchScoresEnabled } from '@/lib/scores/launch';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { awardScores } from '@/lib/scores/context';
 import { ukToday } from '@/lib/utils/uk-date';
@@ -264,7 +265,11 @@ export async function createPost(userId: string, body: unknown): Promise<Result<
   if (error) return no('Could not save your post.');
   if (check.status === 'held') await raiseAlert(admin, { source: 'held', kind: 'post', targetId: postId, junior: viewer.junior, reason: check.tell });
   // Scores only for a post that went live, once a day. A held post pays nothing.
-  if (check.status === 'live' && viewer.club) await awardScores(userId, viewer.club.id, 'community_post', `day:${ukToday()}`).catch(() => undefined);
+  if (check.status === 'live') {
+    // Launch rules: +5 once a day, for adults, no club needed. Otherwise the older club-based award.
+    if (launchScoresEnabled()) await awardLaunch(userId, 'launch_feed_post', `day:${ukToday()}`, viewer.club?.id ?? null);
+    else if (viewer.club) await awardScores(userId, viewer.club.id, 'community_post', `day:${ukToday()}`).catch(() => undefined);
+  }
   return ok({ status: check.status, tell: check.status === 'held' ? check.tell : null });
 }
 

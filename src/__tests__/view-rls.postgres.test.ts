@@ -11,6 +11,7 @@ const baselineAssertions = path.join(__dirname, 'sql/action-baseline-rls.sql');
 const rateLimitAssertions = path.join(__dirname, 'sql/rate-limit.sql');
 const storageAssertions = path.join(__dirname, 'sql/storage-rls.sql');
 const hardeningAssertions = path.join(__dirname, 'sql/rls-hardening.sql');
+const launchScoresAssertions = path.join(__dirname, 'sql/launch-scores.sql');
 const definerExecuteAssertions = path.join(__dirname, 'sql/definer-execute.sql');
 const followUp = '20261125000001_view_rls_followup.sql';
 
@@ -67,6 +68,7 @@ describe('view RLS against local Postgres', () => {
     psql(db, ['-f', rateLimitAssertions]);
     psql(db, ['-f', storageAssertions]);
     psql(db, ['-f', hardeningAssertions]);
+    psql(db, ['-f', launchScoresAssertions]);
     psql(db, ['-f', definerExecuteAssertions]);
     await assertClipLimitSerialises(db);
   });
