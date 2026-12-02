@@ -70,7 +70,7 @@ export default function CoachesScreen() {
         ListHeaderComponent={
           <View style={{ gap: spacing.sm, marginBottom: spacing.lg }}>
             <Text style={fonts.heading}>Coaches</Text>
-            <Text style={fonts.small}>Coaches approved by your club.</Text>
+            <Text style={fonts.small}>Find and book a coach.</Text>
             {error && <Text style={{ color: colors.danger }}>{error}</Text>}
 
             {/* Show own coaching profile if user is a coach */}

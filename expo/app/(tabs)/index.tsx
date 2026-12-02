@@ -20,6 +20,7 @@ import { useViewRole } from '../../hooks/useViewRole';
 import { RoleDashboard, useRolePage } from '../../components/RoleDashboard';
 import { useHomeCards } from '../../components/HomeCards';
 import { ROLE_NAME } from '../../lib/homeCards';
+import { firstNameOf } from '../../lib/names';
 import { UpsellBanner } from '../../components/UpsellBanner';
 import { DEALS_ENABLED, FIXTURES_ENABLED, HOME_EXTRAS_ENABLED, PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED, VOLUNTEERS_ENABLED } from '../../constants/features';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
@@ -100,7 +101,7 @@ export default function HomeScreen() {
     setRefreshing(false);
   }, [refreshWallet, steps, refreshRoles, loadHome, loadRolePage, loadCards]);
 
-  const firstName: string | null = (user?.user_metadata?.full_name as string | undefined)?.split(' ')[0] || null;
+  const firstName = firstNameOf(user?.user_metadata?.full_name as string | undefined);
   const pending = pendingRoles(roles);
   const balance = (wallet?.flexi_balance ?? 0) + (wallet?.reward_balance ?? 0);
   // Players and coaches get the playing parts, and so does anyone with no role yet. A club admin
@@ -349,7 +350,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  roleName: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3 },
+  roleName: { fontSize: 12, fontWeight: '700', letterSpacing: 1, color: colors.textMuted as string, textTransform: 'uppercase', marginTop: 2 },
   greeting: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3 },
   profileBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   scoreBadge: {

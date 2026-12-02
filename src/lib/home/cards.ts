@@ -46,9 +46,8 @@ export type PlayerInput = {
   latestMark: number | null; latestFix: string | null; latestAt: string | null;
 };
 
-/** Today's one action: check in, then film, then the plan. */
-export function nextStep(i: Pick<PlayerInput, 'checkedInToday' | 'clipToday'>): { title: string; href: string; detail: string } {
-  if (!i.checkedInToday) return { title: 'Do your daily check-in', href: '/wellbeing', detail: 'It takes a minute and earns Scores.' };
+/** Today's one action: film a clip, then the plan. The daily check-in has its own card, so it is never the next step. */
+export function nextStep(i: Pick<PlayerInput, 'clipToday'>): { title: string; href: string; detail: string } {
   if (!i.clipToday) return { title: 'Film a clip', href: '/analyse', detail: 'Get one clear thing to fix.' };
   return { title: 'Do today\'s drill', href: '/academy/plan', detail: 'Your plan is waiting in Academy.' };
 }

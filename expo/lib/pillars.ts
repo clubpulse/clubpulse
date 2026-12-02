@@ -36,27 +36,24 @@ const CLUB_TILES = ['club', 'league'];
 export const PILLARS: Pillar[] = [
   {
     key: 'technique', tab: 'technique', title: 'Analysis', emoji: '🎯', icon: 'analytics', from: '#FBBF24', to: '#FDE68A',
-    tagline: 'Technique: film your batting or bowling and see exactly what to work on.',
+    tagline: 'Film your batting or bowling and see exactly what to work on.',
     big: 'analyse',
-    top: ['form', 'progress', 'coaching', 'coach-ai', 'find-coach'],
+    top: ['form', 'progress', 'coaching', 'coach-ai'],
     extra: [
-      { key: 'find-coach', label: 'Coaches', detail: 'Find a coach approved by your club', icon: '🧑‍🏫', route: '/(tabs)/coaches', for: ['player', 'coach', 'parent', 'club_admin'] },
     ],
   },
   {
     key: 'community', tab: 'community', title: 'Community', emoji: '🤝', icon: 'people', from: '#60A5FA', to: '#93C5FD',
-    tagline: 'Community: cricket people you train and play with.',
+    tagline: 'Cricket people you train and play with.',
     big: 'club',
-    top: ['children', 'profile'],
+    top: ['children'],
     extra: [
       { key: 'league', label: 'Points Table', detail: 'Your club league: see where you stand', icon: '🏆', route: '/rewards' },
-      { key: 'profile', label: 'My profile', detail: 'Your roles and details', icon: '👤', route: '/(tabs)/profile' },
     ],
-    soon: 'Cricket people across your region are on the way.',
   },
   {
     key: 'wellness', tab: 'wellness', title: 'Wellness', emoji: '🧡', icon: 'heart', from: '#F472B6', to: '#F9A8D4',
-    tagline: 'Wellness: your mindset, getting ready and being mentally prepared to play.',
+    tagline: 'Your mindset, getting ready and being mentally prepared to play.',
     big: 'training',
     top: ['mindfulness', 'meditation', 'mindset', 'support'],
     extra: [
@@ -110,7 +107,7 @@ const SOCIAL: MenuLink[] = [
 export const pillarByKey = (key: PillarKey): Pillar => {
   const pillar = PILLARS.find((p) => p.key === key)!;
   if (key !== 'community' || !COMMUNITY_ENABLED) return pillar;
-  return { ...pillar, tagline: 'Community: meet cricket people, share your game and build your network.', big: 'feed', top: ['nearby', 'connections', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra.filter((l) => l.key !== 'profile')], soon: undefined };
+  return { ...pillar, tagline: 'Meet cricket people, share your game and build your network.', big: 'feed', top: ['nearby', 'connections', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra], soon: undefined };
 };
 /** A pillar's tiles for this person: up to four on top, the large one, then the rest. */
 export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; big: MenuLink | null; rest: MenuLink[] } {

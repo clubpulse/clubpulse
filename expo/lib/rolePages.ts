@@ -49,7 +49,7 @@ export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
       { label: 'Fixture Card', detail: 'Your sessions and bookings', icon: '🗓️', tint: '#F97316', to: { web: '/coaching?tab=coach', title: 'Coaching' } },
       { label: 'Form Guide', detail: "Your players' technique progress", icon: '📊', tint: '#F97316', to: { screen: '/player-progress' } },
       { label: 'Action Replay', detail: 'Film a player and mark the clip', icon: '🎥', tint: '#F97316', to: analyse },
-      { label: 'Coaches', detail: 'Coaches approved by your club', icon: '🧑‍🏫', tint: '#60A5FA', to: { screen: '/(tabs)/coaches' } },
+      { label: 'Coaches', detail: 'Find and book a coach', icon: '🧑‍🏫', tint: '#60A5FA', to: { screen: '/(tabs)/coaches' } },
       { label: 'Academy', detail: 'Lessons to share with players', icon: '📚', tint: '#A78BFA', to: { screen: '/academy' } },
       { label: 'Twelfth Man', detail: 'Ideas for drills and sessions', icon: '🧠', tint: '#F97316', to: { screen: '/companion' } },
     ],
@@ -61,7 +61,7 @@ export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
     tools: [
       { label: 'My Juniors', detail: 'Consents, details and safeguarding', icon: '👪', tint: '#A78BFA', to: { screen: '/safeguarding' } },
       { label: 'Add a Junior', detail: 'Link your child to their club', icon: '➕', tint: '#A78BFA', to: { screen: '/register-child' } },
-      { label: 'Coaches', detail: 'Coaches approved by your club', icon: '🧑‍🏫', tint: '#60A5FA', to: { screen: '/(tabs)/coaches' } },
+      { label: 'Coaches', detail: 'Find and book a coach', icon: '🧑‍🏫', tint: '#60A5FA', to: { screen: '/(tabs)/coaches' } },
       { label: 'Clubhouse', detail: 'Your club and its members', icon: '🏟️', tint: '#60A5FA', to: { screen: '/(tabs)/club' } },
       { label: 'Twelfth Man', detail: 'Questions about the game', icon: '🧠', tint: '#F97316', to: { screen: '/companion' } },
     ],

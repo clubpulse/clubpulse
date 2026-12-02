@@ -35,7 +35,7 @@ export const MENU: MenuGroup[] = [
     tint: '#FBBF24',
     links: [
       { key: 'analyse', label: 'Action Replay', detail: 'Analyse: film a shot or a delivery and get a mark', icon: '🎥', route: '/web?path=%2Fanalyse&title=Analyse&camera=1', for: PLAYING },
-      { key: 'coaching', label: 'Coaching', detail: 'Highlights, progress and booking a coach', icon: '📈', route: '/coaching', for: ['player', 'coach', 'parent'] },
+      { key: 'coaching', label: 'Coaches', detail: 'Find and book a coach', icon: '🧑‍🏫', route: '/coaching', for: ['player', 'coach', 'parent'] },
       { key: 'form', label: 'Form Guide', detail: "Your players' technique progress", icon: '📊', route: '/player-progress', for: ['coach'], strict: true },
       { key: 'progress', label: 'My Progress', detail: 'Your technique over time', icon: '📊', route: '/web?path=%2Fcoaching-history&title=Coaching%20history', for: ['player'], strict: true },
       { key: 'coach-ai', label: 'Twelfth Man', detail: 'Coach AI: ask anything about your game', icon: '🧠', route: '/companion' },
@@ -49,7 +49,7 @@ export const MENU: MenuGroup[] = [
     links: [
       { key: 'club', label: 'Clubhouse', detail: 'Your club, members and invites', icon: '🏟️', route: '/(tabs)/club' },
       { key: 'shifts', label: 'Volunteer shifts', detail: 'Sign up to help out', icon: '🙌', route: '/(tabs)/shifts' },
-      { key: 'coaches', label: 'Coaches', detail: 'Coaches approved by your club', icon: '🧑‍🏫', route: '/(tabs)/coaches', for: ['player', 'coach', 'parent', 'club_admin'] },
+      { key: 'coaches', label: 'Coaches', detail: 'Find and book a coach', icon: '🧑‍🏫', route: '/(tabs)/coaches', for: ['player', 'coach', 'parent', 'club_admin'] },
       { key: 'children', label: 'My Juniors', detail: 'Your children: consents, details and safeguarding', icon: '👪', route: '/safeguarding', for: ['parent'], strict: true },
       { key: 'add-child', label: 'Add a Junior', detail: 'Link your child to their club', icon: '➕', route: '/register-child', for: ['parent'], strict: true },
     ],

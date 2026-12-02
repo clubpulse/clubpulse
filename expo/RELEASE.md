@@ -16,10 +16,10 @@ Version stays **1.0.0**. `app.json` says build 13 (`ios.buildNumber`, `android.v
 - **If the server cannot send the cards** (for example the app talks to a site that does not have the route yet, as with a preview build pointing at the live site before this is merged), Home builds the four cards on the phone from the same wording with nothing to show yet. No error box. **Merge and deploy this PR before the cards show real data.**
 - **Several roles:** a person who holds more than one role chooses which to view under **Profile > View as**. Home and every tab then show only that role's content. The role chips are no longer on Home.
 - **Tabs at launch:** a hero, up to four main cards and one "Take Guard" card. No Extras, no Run Chase banner, no club, fixture or points-table wording.
-  - Analysis: Player sees My Progress, Coaching, Twelfth Man, Coaches, then Action Replay. Coach sees Form Guide instead of My Progress.
+  - Analysis: Player sees My Progress, Coaches (find and book a coach), Twelfth Man, then Action Replay. Coach sees Form Guide instead of My Progress.
   - Academy: Match Play (Umpire's Call, Season Manager and the other games sit inside it) and Net Plan, then the Coaching Manual. Net Plan is in Academy only.
   - Wellness: Watch the Ball, Still Head, Between the Ears, Talk to Someone, then Mind Nets. Thought for the Day stays. Readiness is reached from the Player's Daily check-in card.
-  - Community: Your own profile (and My Juniors and Add a Junior for a Parent only). Clubhouse and the Points Table are hidden with the Club tab.
+  - Community: until the Community opens in the app, a friendly "Community opens soon" card (and My Juniors and Add a Junior for a Parent only). My profile is reached from the Profile button on Home. Clubhouse and the Points Table are hidden with the Club tab.
 - **Parked behind flags** (code kept, all default off): `EXPO_PUBLIC_HOME_EXTRAS_ENABLED` (streak and shield, Bonus Points menu, Scorebook list, Rewards, upsell), `EXPO_PUBLIC_TAB_EXTRAS_ENABLED` (every Extras tile and the Community "Next in" line), `EXPO_PUBLIC_RUN_CHASE_ENABLED` (the Run Chase banner), plus `EXPO_PUBLIC_FIXTURES_ENABLED`, `EXPO_PUBLIC_PAID_SCRATCH_CARDS_ENABLED`, `EXPO_PUBLIC_VOLUNTEERS_ENABLED`.
 - **Locked screen:** shown only when the server says the account is locked (`GET /api/account/lock`). Sign out and Profile stay reachable.
 - **Launch Scores:** "My score this week" comes from the server's card. The app never awards launch Scores.

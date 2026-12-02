@@ -3,7 +3,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { HOME_CARD_TITLES, playerCards, coachCards, parentCards, adminCards } from '@/lib/home/cards';
 import { DEFAULT_CARDS } from '../../expo/lib/homeCardDefaults';
-import { pillarTiles } from '../../expo/lib/pillars';
+import { pillarTiles, PILLARS } from '../../expo/lib/pillars';
+import { firstNameOf } from '../../expo/lib/names';
 import type { UserRole } from '../../expo/lib/roles';
 
 const expo = path.join(__dirname, '../../expo');
@@ -81,5 +82,28 @@ describe('Expo tabs show only what the viewed role sees', () => {
     expect(w.all).toContain('support');
     expect(tiles('wellness', 'player').all).toEqual(expect.arrayContaining(['mindfulness', 'meditation', 'mindset', 'support', 'training']));
     expect(tiles('academy', 'player').all).toEqual(expect.arrayContaining(['games', 'plan', 'academy']));
+  });
+});
+
+describe('Expo polish round 2', () => {
+  it('greets by first name, never initials', () => {
+    expect(firstNameOf('Ishwar Suresh')).toBe('Ishwar');
+    expect(firstNameOf('IS Player')).toBeNull();
+    expect(firstNameOf('IS')).toBeNull();
+    expect(firstNameOf('  ')).toBeNull();
+    expect(firstNameOf(undefined)).toBeNull();
+    expect(firstNameOf('Al Smith')).toBe('Al');
+  });
+  it('shows one Coaches card in Analysis, and no "approved by your club" anywhere in the app', () => {
+    const t = pillarTiles('technique', { roles: ['player'], junior: false, switches: { store: false, deals: false, cards: false } });
+    const coaches = [...t.top, ...(t.big ? [t.big] : [])].filter((l) => /coach/i.test(l.label) && l.key !== 'coach-ai');
+    expect(coaches.map((l) => [l.label, l.detail])).toEqual([['Coaches', 'Find and book a coach']]);
+    const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.name !== 'node_modules').flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : /\.(tsx?|md)$/.test(e.name) ? [path.join(d, e.name)] : []);
+    for (const f of walk(expo)) expect(fs.readFileSync(f, 'utf8')).not.toMatch(/approved by your club/i);
+  });
+  it('has no "Tab name:" prefix on any tab hero, and no My profile card on Community', () => {
+    for (const p of PILLARS) expect(p.tagline).not.toMatch(/^(Technique|Analysis|Community|Wellness|Academy):/);
+    const t = pillarTiles('community', { roles: ['player'], junior: false, switches: { store: false, deals: false, cards: false } });
+    expect([...t.top, ...(t.big ? [t.big] : []), ...t.rest]).toEqual([]);
   });
 });

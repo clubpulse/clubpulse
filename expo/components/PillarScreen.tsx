@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { useRoles } from '../hooks/useRoles';
 import { pillarByKey, pillarTiles, type PillarKey } from '../lib/pillars';
 import { useViewRole, viewerRoles } from '../hooks/useViewRole';
-import { DEALS_ENABLED, RUN_CHASE_ENABLED, STORE_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
+import { COMMUNITY_ENABLED, DEALS_ENABLED, RUN_CHASE_ENABLED, STORE_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
 import { GlowCard, Hero } from './Magic';
 import { DailyThought } from './DailyThought';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
@@ -60,6 +60,13 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
         {/* Warm-Up opens with the thought for the day */}
         {key === 'wellness' && <DailyThought />}
 
+        {/* Until the Community is open in the app, the page says so instead of showing a lonely card */}
+        {key === 'community' && !COMMUNITY_ENABLED && (
+          <View style={[styles.soon, { borderColor: `${pillar.from}44` }]}>
+            <Text style={styles.soonText}>Community opens soon: share your progress with cricket people you train with.</Text>
+          </View>
+        )}
+
         {/* Four tiles, the same place every page keeps its four */}
         {top.length > 0 && (
           <View style={styles.grid}>
@@ -111,7 +118,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
           </>
         )}
 
-        {top.length === 0 && !big && rest.length === 0 && (
+        {key !== 'community' && top.length === 0 && !big && rest.length === 0 && (
           <Text style={fonts.small}>Nothing here for your role yet.</Text>
         )}
 
