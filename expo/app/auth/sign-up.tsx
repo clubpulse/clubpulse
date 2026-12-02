@@ -8,7 +8,7 @@ import { Turnstile, type TurnstileHandle } from '../../components/Turnstile';
 import { captchaRequired } from '../../lib/captcha';
 import { useAuth } from '../../hooks/useAuth';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
-import { isPlausibleIso, isUnder13, looksLikeEmail, parseDobInput } from '../../lib/dob';
+import { isPlausibleIso, isUnder18, looksLikeEmail, parseDobInput } from '../../lib/dob';
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
@@ -24,7 +24,7 @@ export default function SignUpScreen() {
   const needsCaptcha = captchaRequired();
 
   const dob = parseDobInput(dobText);
-  const under13 = isPlausibleIso(dob) && isUnder13(dob);
+  const under18 = isPlausibleIso(dob) && isUnder18(dob);
 
   async function submit() {
     if (!fullName.trim() || !email.trim() || password.length < 8) {
@@ -35,8 +35,8 @@ export default function SignUpScreen() {
       Alert.alert('Date of birth', 'Enter your date of birth as a real date, for example 31/12/1990.');
       return;
     }
-    if (under13 && !looksLikeEmail(guardianEmail)) {
-      Alert.alert('Parent or guardian', 'Under 13s need a parent or guardian email address.');
+    if (under18 && !looksLikeEmail(guardianEmail)) {
+      Alert.alert('Parent or guardian', 'Under 18s need a parent or guardian email address.');
       return;
     }
     if (needsCaptcha && !token) {
@@ -44,7 +44,7 @@ export default function SignUpScreen() {
       return;
     }
     setLoading(true);
-    const { error, needsConfirmation } = await signUp(email.trim(), password, fullName, dob, under13 ? guardianEmail : undefined, token);
+    const { error, needsConfirmation } = await signUp(email.trim(), password, fullName, dob, under18 ? guardianEmail : undefined, token);
     captcha.current?.reset();
     setLoading(false);
 
@@ -72,7 +72,7 @@ export default function SignUpScreen() {
             autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} spellCheck={false} style={styles.input} />
           <TextInput value={dobText} onChangeText={setDobText} placeholder="Date of birth (DD/MM/YYYY)" placeholderTextColor={colors.textMuted}
             keyboardType="numbers-and-punctuation" autoComplete="birthdate-full" maxLength={10} style={styles.input} />
-          {under13 && (
+          {under18 && (
             <TextInput value={guardianEmail} onChangeText={setGuardianEmail} placeholder="Parent or guardian email" placeholderTextColor={colors.textMuted}
               autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} spellCheck={false} style={styles.input} />
           )}

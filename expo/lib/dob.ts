@@ -26,6 +26,7 @@ export function isPlausibleIso(iso: string | null, today: Date = new Date()): is
   return age >= 0 && age <= 110;
 }
 
+export const isUnder18 = (iso: string, today: Date = new Date()): boolean => ageFromIso(iso, today) < 18;
 export const isUnder13 = (iso: string, today: Date = new Date()): boolean => ageFromIso(iso, today) < 13;
 
 export const looksLikeEmail = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());

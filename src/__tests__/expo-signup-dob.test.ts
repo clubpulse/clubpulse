@@ -1,8 +1,8 @@
-// The iOS sign-up screen collects a date of birth (and a guardian email under 13) and sends them in the same
+// The iOS sign-up screen collects a date of birth (and a guardian email under 18) and sends them in the same
 // sign-up metadata keys the web form uses, so the server can hold or open the Community correctly.
 import fs from 'fs';
 import path from 'path';
-import { parseDobInput, isPlausibleIso, isUnder13, looksLikeEmail, ageFromIso } from '../../expo/lib/dob';
+import { parseDobInput, isPlausibleIso, isUnder13, isUnder18, looksLikeEmail, ageFromIso } from '../../expo/lib/dob';
 import { ageOn, isPlausibleDob } from '@/lib/community/age';
 
 const today = new Date(Date.UTC(2026, 10, 30));
@@ -21,7 +21,12 @@ describe('age rules match the server', () => {
     expect(ageFromIso(iso, today)).toBe(ageOn(iso, today));
     expect(isPlausibleIso(iso, today)).toBe(isPlausibleDob(iso, today));
   });
-  it('under 13 is the guardian-email line', () => {
+  it('under 18 is the launch guardian-email line', () => {
+    expect(isUnder18('2008-12-01', today)).toBe(true);
+    expect(isUnder18('2008-11-30', today)).toBe(false);
+  });
+
+  it('under 13 is the old line', () => {
     expect(isUnder13('2013-12-01', today)).toBe(true);
     expect(isUnder13('2013-11-30', today)).toBe(false);
   });
@@ -39,9 +44,9 @@ describe('the screen sends them', () => {
     expect(auth).toMatch(/date_of_birth: dateOfBirth/);
     expect(auth).toMatch(/guardian_email:/);
   });
-  it('will not submit without a believable date, and asks for a guardian email under 13', () => {
+  it('will not submit without a believable date, and asks for a guardian email under 18', () => {
     const screen = read('app/auth/sign-up.tsx');
     expect(screen).toMatch(/!isPlausibleIso\(dob\)/);
-    expect(screen).toMatch(/under13 && !looksLikeEmail\(guardianEmail\)/);
+    expect(screen).toMatch(/under18 && !looksLikeEmail\(guardianEmail\)/);
   });
 });
