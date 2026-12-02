@@ -108,10 +108,10 @@ export default function ProfileScreen() {
               </View>
             </Card>
 
-            {/* Only for people who hold more than one role: which one Home and the tabs show */}
-            {view.pages.length > 1 && view.role && (
+            {/* Which role Home and the tabs show. Umpire is listed as "Next update". */}
+            {view.role && (
               <Card style={{ gap: spacing.sm }}>
-                <Text style={fonts.small}>VIEW AS</Text>
+                <Text style={fonts.small}>SWITCH ROLE</Text>
                 <View style={styles.roleBadgeRow}>
                   {view.pages.map((r) => {
                     const on = r === view.role;
@@ -122,6 +122,10 @@ export default function ProfileScreen() {
                       </Pressable>
                     );
                   })}
+                  {/* Umpire is not open yet */}
+                  <View accessibilityLabel="Umpire, next update" style={[styles.roleBadge, { backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }]}>
+                    <Text style={[styles.roleBadgeText, { color: colors.textMuted as string }]}>Umpire · Next update</Text>
+                  </View>
                 </View>
               </Card>
             )}

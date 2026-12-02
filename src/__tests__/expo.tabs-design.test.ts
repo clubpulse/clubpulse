@@ -1,0 +1,37 @@
+// The launch tab designs (shiftup-launch-tabs.pdf), checked against the app source.
+import fs from 'fs';
+import path from 'path';
+import { ROLE_PAGES } from '../../expo/lib/rolePages';
+
+const read = (p: string) => fs.readFileSync(path.join(__dirname, '../../expo', p), 'utf8');
+
+describe('Home frame', () => {
+  it('has one button per role hero, named as in the designs', () => {
+    expect(ROLE_PAGES.player.action.label).toBe('Film & report');
+    expect(ROLE_PAGES.coach.action.label).toBe('Review clips');
+    expect(ROLE_PAGES.parent.action.label).toBe('Open My Juniors');
+    expect(ROLE_PAGES.admin.action.label).toBe('Club progress');
+  });
+  it('shows four stat cards in a grid, a Coming up line, and a child switcher for parents', () => {
+    const s = read('components/RoleDashboard.tsx');
+    expect(s).toMatch(/COMING UP/);
+    expect(s).toMatch(/flexBasis: '47%'/);
+    expect(s).toMatch(/role === 'parent' && kids\.length > 0/);
+    expect(s).toMatch(/kids\.length < 3/);
+  });
+});
+
+describe('Profile and Community for under-18s', () => {
+  it('lists Umpire as Next update under Switch role', () => {
+    const s = read('app/(tabs)/profile.tsx');
+    expect(s).toMatch(/SWITCH ROLE/);
+    expect(s).toMatch(/Umpire · Next update/);
+  });
+  it('shows juniors the Community tab as a locked share-with-parent screen', () => {
+    const j = read('components/JuniorCommunity.tsx');
+    expect(j).toMatch(/18\+ only/);
+    expect(j).toMatch(/Shared with your parent instead/);
+    expect(j).toMatch(/Share with parent/);
+    expect(read('components/PillarScreen.tsx')).toMatch(/lockedForJunior/);
+  });
+});

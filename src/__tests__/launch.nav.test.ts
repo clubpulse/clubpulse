@@ -106,11 +106,11 @@ describe('direct addresses', () => {
 
 describe('the app tab bar', () => {
   const layout = fs.readFileSync(path.join(__dirname, '../../expo/app/(tabs)/_layout.tsx'), 'utf8');
-  it('is Home plus the four pillars, with no Club tab unless its flag is on, and no Community for a junior', () => {
+  it('is Home plus the four pillars, with no Club tab unless its flag is on, and Community shown to a junior as a locked screen', () => {
     expect(layout).toMatch(/title: 'Home'/);
     expect(layout).not.toMatch(/Home Ground/);
     expect(layout).toMatch(/CLUB_TAB_ENABLED && isAdmin \? \{\} : \{ href: null \}/);
-    expect(layout).toMatch(/isJunior && pillar\.key === 'community'/);
+    expect(layout).not.toMatch(/isJunior && pillar\.key === 'community'/);
     expect(fs.readFileSync(path.join(__dirname, '../../expo/constants/features.ts'), 'utf8')).toMatch(/CLUB_TAB_ENABLED = process\.env\.EXPO_PUBLIC_CLUB_TAB_ENABLED === 'true'/);
   });
 });
