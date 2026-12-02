@@ -6,7 +6,7 @@ Version stays **1.0.0**. `app.json` says build 13 (`ios.buildNumber`, `android.v
 
 ## What the app shows
 
-- **Five tabs:** Home, Analysis, Academy, Wellness, Community. No Club, Fixtures or Profile tab. Community is hidden for under-18s (the pages and API refuse them as well). The Club tab appears only if `EXPO_PUBLIC_CLUB_TAB_ENABLED` is exactly `true` (it is not set).
+- **Five tabs:** Home, Analysis, Academy, Wellness, Community. No Club, Fixtures or Profile tab. Under-18s see Community as a locked "18+ only. Shared with your parent instead." screen with a Share with parent button (the pages and API still refuse them). The Club tab appears only if `EXPO_PUBLIC_CLUB_TAB_ENABLED` is exactly `true` (it is not set).
 - **Home is three things:** a greeting with the role name (Player, Coach, Parent or Club Admin) plus the Scores chip and Profile button; that role's four cards; Today's Steps. Nothing else.
 - **Four cards per role,** from `GET /api/home/cards` (the same text and empty states as the website):
   - Player: Next step, My score this week, Latest fix, Daily check-in
@@ -59,3 +59,28 @@ Supabase Auth captcha applies to the whole project, including this app. Sign-in,
 - Community is off in this build. Before a build that turns it on, update the App Privacy answers and the age rating, and add the moderation contact.
 - Wellness screens save a readiness score, a recovery log and a sharing choice to the person's account (linked to the user, not used for tracking). General wellbeing information, not medical advice.
 - Review notes: a demo account is in `scripts/seed-demo-club.ts` (demo project only).
+
+
+## Launch tab designs (PR #246, on top of #245)
+
+New screens, all reached from Home: My progress (one fix, before/after), 3D replay, Quick quiz, Daily check-in, Scores (the star), My students and Report a concern (coach), Consent and safety and Report a concern (parent), Safeguarding queue (club admin), Net Challenges (adults, needs Community), Ask my coach (needs `EXPO_PUBLIC_COACH_CHAT_ENABLED` and server `COACH_CHAT_ENABLED`).
+
+**Order matters.** The app calls the live site (`https://www.shiftup.club`), so before a TestFlight build:
+
+1. Merge and deploy #245, then #246, so the new routes exist on the site. Until then the new screens show errors and Home uses its on-phone fallback cards.
+2. Apply `supabase/migrations/20261202000001_launch_scores_rules.sql` and `20261202000002_launch_tabs.sql` (Ishwar's call; nothing applies them automatically). Without the second, Ask my coach and Net Challenges have no tables.
+3. Set the server flags you want (`UNDER_18_LOCK_ENABLED`, `LAUNCH_SCORES_ENABLED`, `COMMUNITY_ENABLED`, `COACH_CHAT_ENABLED`). All default off.
+4. Clips filmed before this update have no 3D replay; film a new one on the website's analyse page.
+
+## TestFlight (run by Ishwar)
+
+`eas.json` already has a `production` profile (`autoIncrement`, Release) and a `submit.production.ios` entry (`ascAppId` 6835967730, team 3XUZY4DRXB).
+
+```
+cd ~/clubpulse/expo
+git fetch && git checkout main && git pull   # after #245 and #246 are merged
+npm ci
+npx eas-cli build --profile production --platform ios --auto-submit
+```
+
+EAS asks for the Apple sign-in. When the build finishes it uploads to App Store Connect; the build appears in TestFlight after Apple's processing (usually under an hour), then add it to a testing group. Use `--profile preview` instead to get an install link for your own registered iPhone without TestFlight.
