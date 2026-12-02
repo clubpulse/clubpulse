@@ -10,6 +10,15 @@ The app's Community screens are behind `EXPO_PUBLIC_COMMUNITY_ENABLED`. It is re
 build (or an OTA update that includes the new value). Any change here needs a new build. Do not set this flag until the website's Community has passed the smoke test in
 `COMMUNITY.md` and moderation is staffed. The website flag is separate: `COMMUNITY_ENABLED` (Vercel).
 
+## Launch tab bar (December 2026)
+
+Web phone bar and app tab bar are the same five: **Home, Analysis, Academy, Wellness, Community**, for every role. Profile is at the
+top of the screen, and the role name (Player, Coach, Parent, Club Admin) is shown at the top. No Club tab and no Fixtures tab: the
+Club screens stay in the app and a club admin opens them from the Club Admin page (Clubhouse). Under-18s have no Community tab on
+either side; the Community pages and API refuse them as well. Flags: `NEXT_PUBLIC_FIXTURES_ENABLED`, `NEXT_PUBLIC_CLUB_TAB_ENABLED`,
+`NEXT_PUBLIC_CLUB_PAYMENTS_ENABLED`, `NEXT_PUBLIC_UMPIRE_ENABLED`, `NEXT_PUBLIC_EXTRA_TABS_ENABLED` (web, all off) and
+`EXPO_PUBLIC_CLUB_TAB_ENABLED` (app, off). See `src/lib/flags.ts`.
+
 ## Pillar by pillar
 
 | Pillar | On the website | In the app (build 12) | Still different |

@@ -5,6 +5,12 @@ import { getReviewQueue } from '@/lib/community/review';
 import { NAV_GROUPS, NETWORK_LINKS, buildAudience, menuFor } from '@/lib/nav/menu';
 import { PILLARS, pillarSections, whenOpen } from '@/lib/nav/pillars';
 
+// These tests cover the full menu logic. At launch most pages are parked behind flags (src/lib/flags.ts), so switch
+// them on here; the launch set itself is tested in launch.nav.test.ts.
+beforeAll(() => { for (const k of ['EXTRA_TABS', 'FIXTURES', 'CLUB_PAYMENTS']) process.env[`NEXT_PUBLIC_${k}_ENABLED`] = 'true'; });
+afterAll(() => { for (const k of ['EXTRA_TABS', 'FIXTURES', 'CLUB_PAYMENTS']) delete process.env[`NEXT_PUBLIC_${k}_ENABLED`]; });
+
+
 const aud = (userRoles: string[], extra: Partial<{ junior: boolean; admin: boolean }> = {}) =>
   buildAudience({ userRoles, memberRoles: [], junior: false, admin: false, ...extra });
 const hrefs = (a: ReturnType<typeof aud>, community?: boolean) => menuFor(a, { community }).flatMap((g) => g.links.map((l) => l.href));

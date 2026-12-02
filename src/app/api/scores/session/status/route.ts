@@ -8,10 +8,12 @@
 import { NextRequest, NextResponse }  from 'next/server';
 import { createAdminClient }          from '@/lib/supabase/admin';
 import { getRequestAuth }             from '@/lib/supabase/request-auth';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export async function GET(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   const session_id = req.nextUrl.searchParams.get('session_id');
   if (!session_id) return NextResponse.json({ error: 'Missing session_id' }, { status: 400 });

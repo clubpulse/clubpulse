@@ -29,11 +29,13 @@ import { getRequestAuth }            from '@/lib/supabase/request-auth';
 import { isTangoApiConfigured, placeTangoOrder } from '@/lib/tango/client';
 import { z } from 'zod';
 import { parseBody } from '@/lib/utils/http';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export async function POST(req: NextRequest) {
   // ── 1. Auth ────────────────────────────────────────────────────────────────
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   const parsed = await parseBody(req, z.object({ reward_id: z.guid() }), 'Missing reward_id');
   if ('response' in parsed) return parsed.response;

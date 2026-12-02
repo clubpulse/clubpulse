@@ -1,6 +1,12 @@
 import { NAV_GROUPS, type Audience } from '@/lib/nav/menu';
 import { ROLE_PAGES, holdsRole, isRolePath, rolePagesFor, roleTools } from '@/lib/nav/role-pages';
 
+// These tests cover the full menu logic. At launch most pages are parked behind flags (src/lib/flags.ts), so switch
+// them on here; the launch set itself is tested in launch.nav.test.ts.
+beforeAll(() => { for (const k of ['EXTRA_TABS', 'FIXTURES', 'CLUB_PAYMENTS']) process.env[`NEXT_PUBLIC_${k}_ENABLED`] = 'true'; });
+afterAll(() => { for (const k of ['EXTRA_TABS', 'FIXTURES', 'CLUB_PAYMENTS']) delete process.env[`NEXT_PUBLIC_${k}_ENABLED`]; });
+
+
 const aud = (roles: Audience['roles'], extra: Partial<Audience> = {}): Audience => ({ roles, junior: false, admin: false, ...extra });
 
 describe('role pages', () => {

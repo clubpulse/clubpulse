@@ -1,41 +1,25 @@
-// Pure. The five items on the phone tab bar, by who is signed in. Wellness, Community and
-// Rewards live in the sidebar menu, not here.
+// Pure. The five items on the phone tab bar. The same five for every launch role: Home, Analysis, Academy,
+// Wellness and Community. Profile is at the top of the screen, not here, and there is no Club or Fixtures tab at
+// launch. A junior has no Community tab: the Community is for adults only, and its pages and API refuse them too.
 
+import { clubTabEnabled, fixturesEnabled } from '@/lib/flags';
 import type { Audience } from './menu';
 
 export type BottomLink = { href: string; label: string; icon: string };
 
 const HOME: BottomLink = { href: '/dashboard', label: 'Home', icon: '🏠' };
-const MATCH_DAY: BottomLink = { href: '/match-day', label: 'Fixtures', icon: '🏟️' };
-const PROFILE: BottomLink = { href: '/profile', label: 'Profile', icon: '👤' };
+const ANALYSIS: BottomLink = { href: '/technique', label: 'Analysis', icon: '🎯' };
+const ACADEMY: BottomLink = { href: '/academy', label: 'Academy', icon: '📚' };
+const WELLNESS: BottomLink = { href: '/wellness', label: 'Wellness', icon: '🧡' };
+const COMMUNITY: BottomLink = { href: '/community', label: 'Community', icon: '🤝' };
+const FIXTURES: BottomLink = { href: '/match-day', label: 'Fixtures', icon: '🏟️' };
+const CLUB: BottomLink = { href: '/admin/club', label: 'Club', icon: '🛡️' };
 
 export function bottomLinksFor(audience: Audience): BottomLink[] {
-  const plays = audience.roles.includes('player') || audience.roles.includes('coach');
-  // A club admin who is not a player gets the club's tools
-  if (audience.admin && !plays) {
-    return [
-      { href: '/admin/club', label: 'Club', icon: '🛡️' },
-      { href: '/admin/club/availability', label: 'Fixtures', icon: '🏟️' },
-      { href: '/admin/club/members', label: 'Members', icon: '👥' },
-      { href: '/admin/club/finance', label: 'Finance', icon: '💷' },
-      PROFILE,
-    ];
-  }
-  // A parent does not get the player tools
-  if (!plays && audience.roles.includes('parent')) {
-    return [
-      HOME,
-      MATCH_DAY,
-      { href: '/noticeboard', label: 'Club', icon: '📌' },
-      { href: '/coaching', label: 'Coaching', icon: '🎓' },
-      PROFILE,
-    ];
-  }
-  return [
-    HOME,
-    MATCH_DAY,
-    { href: '/technique', label: 'Analysis', icon: '🎯' },
-    { href: '/academy', label: 'Academy', icon: '📚' },
-    PROFILE,
-  ];
+  const links = [HOME, ANALYSIS, ACADEMY, WELLNESS];
+  if (!audience.junior) links.push(COMMUNITY);
+  // Off at launch: bring them back with NEXT_PUBLIC_FIXTURES_ENABLED / NEXT_PUBLIC_CLUB_TAB_ENABLED
+  if (fixturesEnabled()) links.splice(1, 0, FIXTURES);
+  if (clubTabEnabled() && audience.admin) links.push(CLUB);
+  return links;
 }

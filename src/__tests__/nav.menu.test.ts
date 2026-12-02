@@ -1,6 +1,11 @@
 import { NAV_GROUPS, asAdmin, asStaff, audienceLabel, buildAudience, menuFor } from '@/lib/nav/menu';
 import { PILLARS, pillarCounts, pillarSections } from '@/lib/nav/pillars';
-import { bottomLinksFor } from '@/lib/nav/bottom';
+
+// These tests cover the full menu logic. At launch most pages are parked behind flags (src/lib/flags.ts), so switch
+// them on here; the launch set itself is tested in launch.nav.test.ts.
+beforeAll(() => { for (const k of ['EXTRA_TABS', 'FIXTURES', 'CLUB_PAYMENTS']) process.env[`NEXT_PUBLIC_${k}_ENABLED`] = 'true'; });
+afterAll(() => { for (const k of ['EXTRA_TABS', 'FIXTURES', 'CLUB_PAYMENTS']) delete process.env[`NEXT_PUBLIC_${k}_ENABLED`]; });
+
 
 const hrefs = (a: Parameters<typeof menuFor>[0], o = {}) => menuFor(a, o).flatMap((g) => g.links.map((l) => l.href));
 const aud = (userRoles: string[], extra: Partial<{ memberRoles: string[]; junior: boolean; admin: boolean }> = {}) =>
@@ -139,16 +144,7 @@ describe('menu by role', () => {
     expect(club.links.slice(0, 5).map((l) => l.href)).toEqual(['/admin/club', '/admin/club/availability', '/admin/club/members', '/admin/club/finance', '/admin/club/safeguarding']);
   });
 
-  it('gives every phone tab bar five items and never Rewards', () => {
-    for (const a of [aud(['player']), aud(['coach']), aud(['parent']), aud([], { admin: true }), aud([], { junior: true })]) {
-      const links = bottomLinksFor(a);
-      expect(links).toHaveLength(5);
-      expect(links.map((l) => l.href)).not.toContain('/marketplace');
-    }
-    expect(bottomLinksFor(aud(['player'])).map((l) => l.label)).toEqual(['Home', 'Fixtures', 'Analysis', 'Academy', 'Profile']);
-    expect(bottomLinksFor(aud(['parent'])).map((l) => l.href)).not.toContain('/technique');
-    expect(bottomLinksFor(aud([], { admin: true }))[0].href).toBe('/admin/club');
-  });
+  // The launch bottom bar (Home, Analysis, Academy, Wellness, Community) is tested in launch.nav.test.ts
 
   it('groups the menu by the four pillars, with rewards alongside', () => {
     expect(NAV_GROUPS.map((g) => g.key)).toEqual(['matchday', 'technique', 'community', 'wellness', 'academy', 'scores', 'club']);

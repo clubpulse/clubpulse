@@ -1,4 +1,4 @@
-// GET /api/profile/roles → { roles, club, juniors, approvalQueue }
+// GET /api/profile/roles → { roles, club, juniors, approvalQueue, junior }
 // Everything the mobile app needs to decide which role sections to show.
 // Auth: Bearer access token (Expo) or cookie session (web).
 //
@@ -13,6 +13,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { listApprovals } from '@/lib/mobile/club-data';
 import { z } from 'zod';
 import { parseBody, unauthorized } from '@/lib/utils/http';
+import { getViewer } from '@/lib/community/service';
 
 const APP_ROLES = ['player', 'coach', 'parent', 'volunteer', 'club_admin'] as const;
 type AppRole = (typeof APP_ROLES)[number];
@@ -112,7 +113,10 @@ export async function GET(req: NextRequest) {
 
   // Unverified parent links and unapproved coaches, for club admins; empty for everyone else
   const approvalQueue = held.has('club_admin') ? await listApprovals(user.id) : [];
-  return NextResponse.json({ roles, club, juniors, approvalQueue });
+  // Under 18 by date of birth, or marked junior by a club. The app hides the Community tab for them; the Community
+  // pages and API refuse them as well.
+  const junior = (await getViewer(admin, user.id)).junior;
+  return NextResponse.json({ roles, club, juniors, approvalQueue, junior });
 }
 
 

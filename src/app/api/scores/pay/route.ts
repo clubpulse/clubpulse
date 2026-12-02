@@ -11,11 +11,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient }         from '@/lib/supabase/admin';
 import { getRequestAuth }            from '@/lib/supabase/request-auth';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export async function POST(req: NextRequest) {
   // Must be a signed-in club admin
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   let body: { session_id?: unknown; club_id?: unknown; description?: unknown };
   try { body = await req.json(); } catch { body = {}; }

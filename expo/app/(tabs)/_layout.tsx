@@ -5,13 +5,14 @@ import { Wide, WideWithSwipeBack } from '../../components/Wide';
 import { PILLARS } from '../../lib/pillars';
 import { playsCricket } from '../../lib/menu';
 import { colors } from '../../constants/theme';
+import { CLUB_TAB_ENABLED } from '../../constants/features';
 
 // The footer: Home, then the four pillars, each in its own colour. Every other tab screen stays
 // in the navigator so it can be opened from Home and from the pillars.
 const HIDDEN = ['coaching', 'shifts', 'games', 'profile', 'coaches', 'wallet', 'marketplace', 'companion'];
 
 export default function TabsLayout() {
-  const { isAdmin, juniors, approvalQueue, active } = useRoles();
+  const { isAdmin, isJunior, juniors, approvalQueue, active } = useRoles();
   // The player side and the club side are apart: players get the four pillars, a club admin gets
   // the Club tab, and an admin who also plays gets both.
   const playerSide = playsCricket(active);
@@ -35,13 +36,14 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home Ground', tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} /> }} />
       {PILLARS.map((pillar) => (
         <Tabs.Screen
           key={pillar.tab}
           name={pillar.tab}
           options={{
-            ...(playerSide ? {} : { href: null }),
+            // Community is for adults only: a junior has no Community tab (the pages and API refuse them too)
+            ...(playerSide && !(isJunior && pillar.key === 'community') ? {} : { href: null }),
             title: pillar.title,
             tabBarActiveTintColor: pillar.from,
             tabBarIcon: ({ color, size }) => <Ionicons name={pillar.icon} color={color} size={size} />,
@@ -52,8 +54,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="club"
         options={{
-          // Only for the club admin. Players reach their club from Pavilion.
-          ...(isAdmin ? {} : { href: null }),
+          // Not on the launch bar. The screen stays; a club admin opens it from Home.
+          ...(CLUB_TAB_ENABLED && isAdmin ? {} : { href: null }),
           title: 'Club',
           tabBarActiveTintColor: '#F87171',
           tabBarIcon: ({ color, size }) => <Ionicons name="shield-checkmark" color={color} size={size} />,

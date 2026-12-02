@@ -11,6 +11,7 @@ import {
   type Challenge, type ChallengeKey, type ClubScoresRule, type ClubScoresSettings,
   type LeagueRow, type LedgerEntry, type PlaySummary, type ScoresRule,
 } from '@/lib/types/scores-engine';
+import { launchScoresEnabled, juniorsOrUnknown } from '@/lib/scores/launch';
 import {
   AWARD_ERRORS, awardScores, getPrimaryClubId, isAdultPlayer, monthStartIso, ukToday, weekStartIso,
 } from '@/lib/scores/context';
@@ -136,8 +137,13 @@ export async function getPlaySummary(): Promise<ActionResult<PlaySummary>> {
 
   // League and club goal
   type Total = { user_id: string; total: number };
-  const weekT = ((weekTotals.data ?? []) as Total[]).map((t) => ({ user_id: t.user_id, total: Number(t.total) }));
-  const monthT = ((monthTotals.data ?? []) as Total[]).map((t) => ({ user_id: t.user_id, total: Number(t.total) }));
+  // Launch rules: juniors stay off public leaderboards. Under 18 by date of birth, marked junior by the club, or an
+  // unknown age (fails closed) are left out, and a junior sees no table at all.
+  const offBoard = launchScoresEnabled()
+    ? await juniorsOrUnknown(admin, clubId, [...((weekTotals.data ?? []) as Total[]), ...((monthTotals.data ?? []) as Total[])].map((t) => t.user_id))
+    : new Set<string>();
+  const weekT = ((weekTotals.data ?? []) as Total[]).filter((t) => launchScoresEnabled() ? !offBoard.has(t.user_id) : true).map((t) => ({ user_id: t.user_id, total: Number(t.total) }));
+  const monthT = ((monthTotals.data ?? []) as Total[]).filter((t) => launchScoresEnabled() ? !offBoard.has(t.user_id) : true).map((t) => ({ user_id: t.user_id, total: Number(t.total) }));
   const sorted = [...weekT].sort((a, b) => b.total - a.total);
   if (!sorted.some((t) => t.user_id === user.id)) sorted.push({ user_id: user.id, total: 0 });
   const myIndex = sorted.findIndex((t) => t.user_id === user.id);
@@ -145,7 +151,7 @@ export async function getPlaySummary(): Promise<ActionResult<PlaySummary>> {
   if (myIndex >= 10) shown.push(sorted[myIndex]);
   const { data: names } = await admin.from('profiles').select('id, full_name, display_name').in('id', shown.map((t) => t.user_id));
   const nameOf = new Map((names ?? []).map((n) => [n.id as string, ((n.display_name as string) || (n.full_name as string) || 'Player')]));
-  const league: LeagueRow[] = shown.map((t) => ({
+  const league: LeagueRow[] = (launchScoresEnabled() && offBoard.has(user.id) ? [] : shown).map((t) => ({
     name: t.user_id === user.id ? 'You' : (nameOf.get(t.user_id) ?? 'Player'),
     total: t.total,
     isMe: t.user_id === user.id,

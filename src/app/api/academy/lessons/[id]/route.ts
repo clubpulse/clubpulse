@@ -6,12 +6,14 @@ import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { getAcademyLesson, submitLesson } from '@/lib/academy/service';
 import { parseAnswers } from '@/lib/academy/logic';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 type Context = { params: Promise<{ id: string }> };
 
 export async function GET(req: NextRequest, { params }: Context) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   const { id } = await params;
   const lesson = await getAcademyLesson(user.id, id);
@@ -22,6 +24,7 @@ export async function GET(req: NextRequest, { params }: Context) {
 export async function POST(req: NextRequest, { params }: Context) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   const answers = parseAnswers(await readJson(req));
   if (!answers) return fail('Answer all three questions.', 400);

@@ -1,0 +1,96 @@
+// The under-18 account lock. An under-18 (by date of birth, or marked junior by a club) is locked until a parent or
+// guardian consents, and locked again if that consent is withdrawn. A locked account cannot use Analysis, Academy,
+// Wellness, Community, chat or Scores. Independent juniors (no club) are locked the same way: the parent is mandatory.
+//
+// Off until UNDER_18_LOCK_ENABLED=true is set on the server. With it off nothing here queries the database or blocks.
+//
+// Consent is either a parent who is linked to the child and verified, or the guardian's emailed confirmation
+// (guardian_consents), and it counts only while the parent has not withdrawn "general participation".
+import { NextResponse } from 'next/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { ageOn } from '@/lib/community/age';
+import { parentsOf } from '@/lib/community/service';
+
+type Admin = ReturnType<typeof createAdminClient>;
+
+export const underEighteenLockEnabled = (): boolean => process.env.UNDER_18_LOCK_ENABLED === 'true';
+
+/** Who looks after an independent junior's safeguarding. Shown on the locked screen and the parent pages. */
+export const SHIFTUP_SAFEGUARDING = {
+  organisation: 'ShiftUp',
+  lead: 'Ishwar Suresh',
+  deputy: 'Harinarayanan J ("Hari")',
+} as const;
+
+export type LockReason = 'needs_parent' | 'consent_withdrawn' | 'needs_dob';
+export type LockState = { locked: boolean; reason: LockReason | null; junior: boolean; message: string | null };
+
+export const LOCK_MESSAGES: Record<LockReason, string> = {
+  needs_parent: 'Your account is waiting for a parent or guardian to say yes. We have sent them a message. Until they do, you cannot use SHIFTUP yet.',
+  consent_withdrawn: 'A parent or guardian has paused consent, so your account is locked. It opens again when they switch consent back on.',
+  needs_dob: 'Add your date of birth to carry on.',
+};
+
+export type LockInput = {
+  /** Every club membership is marked junior */
+  clubJunior: boolean;
+  dob: string | null;
+  hasVerifiedParent: boolean;
+  guardianConfirmed: boolean;
+  /** The parent's latest "general participation" decision for this child, if any */
+  latestParentDecision: 'granted' | 'withdrawn' | null;
+};
+
+/** Pure. A missing date of birth is not a lock: the person is asked for it, and the age-specific parts stay closed. */
+export function lockStatus(i: LockInput, today: Date = new Date()): LockState {
+  const age = i.dob ? ageOn(i.dob, today) : null;
+  const junior = i.clubJunior || (age !== null && age < 18);
+  if (!junior) {
+    return age === null
+      ? { locked: false, reason: 'needs_dob', junior: false, message: LOCK_MESSAGES.needs_dob }
+      : { locked: false, reason: null, junior: false, message: null };
+  }
+  if (i.latestParentDecision === 'withdrawn') return { locked: true, reason: 'consent_withdrawn', junior: true, message: LOCK_MESSAGES.consent_withdrawn };
+  if (!i.hasVerifiedParent && !i.guardianConfirmed) return { locked: true, reason: 'needs_parent', junior: true, message: LOCK_MESSAGES.needs_parent };
+  return { locked: false, reason: null, junior: true, message: null };
+}
+
+/** Looks the person up. Not cached across requests: a parent's yes or withdrawal must take effect at once. */
+export async function accountLockFor(admin: Admin, userId: string): Promise<LockState> {
+  const [{ data: rows }, { data: profileRows }, parents, { data: consent }, { data: children }] = await Promise.all([
+    admin.from('club_members').select('is_junior').eq('user_id', userId).eq('is_active', true),
+    admin.from('profiles').select('date_of_birth').eq('id', userId).limit(1),
+    parentsOf(admin, userId),
+    admin.from('guardian_consents').select('confirmed_at').eq('user_id', userId).maybeSingle(),
+    admin.from('child_profiles').select('id').eq('linked_user_id', userId),
+  ]);
+  const mine = rows ?? [];
+  const childIds = ((children ?? []) as Array<{ id: string }>).map((c) => c.id);
+  let latest: 'granted' | 'withdrawn' | null = null;
+  if (childIds.length > 0) {
+    const { data: records } = await admin.from('consent_records').select('action, created_at').in('child_id', childIds).eq('consent_type', 'general_participation');
+    const sorted = ((records ?? []) as Array<{ action: string; created_at: string }>).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const action = sorted[0]?.action;
+    latest = action === 'withdrawn' ? 'withdrawn' : action === 'granted' ? 'granted' : null;
+  }
+  return lockStatus({
+    clubJunior: mine.length > 0 && mine.every((m) => (m as { is_junior?: boolean | null }).is_junior === true),
+    dob: ((profileRows ?? [])[0] as { date_of_birth?: string | null } | undefined)?.date_of_birth ?? null,
+    hasVerifiedParent: parents.length > 0,
+    guardianConfirmed: !!(consent as { confirmed_at?: string | null } | null)?.confirmed_at,
+    latestParentDecision: latest,
+  });
+}
+
+/** Whether this person is locked out right now. False, with no query, while the flag is off. */
+export async function isLocked(userId: string): Promise<boolean> {
+  if (!underEighteenLockEnabled()) return false;
+  return (await accountLockFor(createAdminClient(), userId)).locked;
+}
+
+/** For API routes: a 403 to return when the signed-in person is locked, else null. */
+export async function refuseIfLocked(userId: string): Promise<NextResponse | null> {
+  if (!underEighteenLockEnabled()) return null;
+  const state = await accountLockFor(createAdminClient(), userId);
+  return state.locked ? NextResponse.json({ error: state.message, locked: true, reason: state.reason }, { status: 403 }) : null;
+}

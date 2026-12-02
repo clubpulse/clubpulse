@@ -9,10 +9,12 @@ import { logActivity } from '@/lib/mobile/rewards';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
 import { getPaidAccess } from '@/lib/billing/access';
 import { PAID_FEATURE_MESSAGE } from '@/lib/billing/access-logic';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   const limited = rateLimitResponse(user.id, 'companion');
   if (limited) return limited;
   if (!(await getPaidAccess(user.id, user.email)).allowed) return fail(PAID_FEATURE_MESSAGE, 402);

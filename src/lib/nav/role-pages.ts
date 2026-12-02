@@ -5,7 +5,7 @@
 // Volunteering is no longer a role page. It is something any member can do, so its page stays
 // open to everyone and sits in the Community menu.
 
-import { NAV_GROUPS, SCHOOL_LINK, canSee, type Audience, type NavLink, type Role } from './menu';
+import { NAV_GROUPS, SCHOOL_LINK, canSee, isParked, type Audience, type NavLink, type Role } from './menu';
 
 /** A role that has its own page. Admin is the club admin. */
 export type PageRole = Role | 'admin';
@@ -28,7 +28,7 @@ export const ROLE_PAGES: Record<PageRole, RolePage> = {
   player: { role: 'player', lead: 'as a', href: '/player', title: 'Player', tagline: 'Your game, your form and your next match.', icon: '🏏', from: '#22C55E', to: '#86EFAC' },
   coach: { role: 'coach', lead: 'as a', href: '/coach', title: 'Coach', tagline: 'Your sessions, your players and your qualifications.', icon: '🎓', from: '#F97316', to: '#FDBA74' },
   parent: { role: 'parent', lead: 'as a', href: '/parent', title: 'Parent', tagline: 'Your children, their consents and what the club needs from you.', icon: '👨‍👩‍👧', from: '#A78BFA', to: '#C4B5FD' },
-  admin: { role: 'admin', lead: 'as an', href: '/club-admin', title: 'Admin', tagline: 'Your club at a glance, and what is waiting for you.', icon: '🛡️', from: '#F87171', to: '#FCA5A5' },
+  admin: { role: 'admin', lead: 'as a', href: '/club-admin', title: 'Club Admin', tagline: 'Your club at a glance, and what is waiting for you.', icon: '🛡️', from: '#F87171', to: '#FCA5A5' },
   volunteer: { role: 'volunteer', lead: 'your', href: '/volunteer', title: 'Volunteering', tagline: 'Shifts at your club and the difference you make.', icon: '🙌', from: '#38BDF8', to: '#34D399' },
 };
 
@@ -61,9 +61,10 @@ export function holdsRole(audience: Audience, role: PageRole): boolean {
 
 /** The tools each page leads with, by address, most useful first. */
 const FEATURED: Record<PageRole, string[]> = {
-  player: ['/match-day', '/availability', '/team-selection', '/analyse', '/cricket-cv', '/development', '/highlights', '/player-report', '/log-performance', '/games', '/wellbeing', '/leaderboard', '/coaching'],
-  coach: ['/match-day', '/team-selection', '/coaching', '/analyse', '/qualifications', '/opposition-intel', '/player-report', '/mentor-match', '/injury-intel', '/companion'],
-  parent: ['/coaching', '/match-day', '/noticeboard', '/documents', '/fee-offset', '/finance', '/club-bible', '/companion'],
+  // Launch tools first. The rest are parked (src/lib/flags.ts) and come back one at a time.
+  player: ['/analyse', '/development', '/player-report', '/academy/plan', '/wellbeing', '/coaching', '/match-day', '/availability', '/team-selection', '/cricket-cv', '/highlights', '/log-performance', '/games', '/leaderboard'],
+  coach: ['/coaching', '/analyse', '/player-report', '/wellness/team', '/qualifications', '/match-day', '/team-selection', '/opposition-intel', '/mentor-match', '/injury-intel', '/companion'],
+  parent: ['/coaching', '/noticeboard', '/documents', '/club-bible', '/companion', '/match-day', '/fee-offset', '/finance'],
   admin: [],
   volunteer: ['/match-day', '/noticeboard', '/qualifications', '/play', '/documents', '/club-bible', '/marketplace'],
 };
@@ -80,7 +81,7 @@ const CLUB_TINT: Record<string, string> = {
   '/admin/club/safeguarding': '#A78BFA', '/admin/club/finance': '#34D399',
 };
 const ADMIN_TOOLS: RoleTool[] = NAV_GROUPS.find((g) => g.key === 'club')!.links
-  .filter((l) => l.href !== '/admin/club/gut-feeling')
+  .filter((l) => l.href !== '/admin/club/gut-feeling' && !isParked(l.href))
   .map((l) => ({ ...l, tint: CLUB_TINT[l.href] ?? '#F87171' }));
 
 /**
@@ -92,7 +93,7 @@ export function roleTools(role: PageRole, audience: Audience): RoleTool[] {
   const as: Audience = { roles: [role], junior: audience.junior, admin: false };
   return FEATURED[role].flatMap((href) => {
     const link = ALL_LINKS.find((l) => l.href === href);
-    return link && canSee(link, as) ? [{ ...link, tint: TINT.get(href) ?? '#60A5FA' }] : [];
+    return link && !isParked(link.href) && canSee(link, as) ? [{ ...link, tint: TINT.get(href) ?? '#60A5FA' }] : [];
   });
 }
 

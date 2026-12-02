@@ -1,6 +1,7 @@
 // The Wellness reads and writes that both the website's server actions and the app's API routes use.
 // Every query is scoped to the signed-in person's id, which the caller has already verified.
 
+import { awardLaunch, launchScoresEnabled } from '@/lib/scores/launch';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { awardScores, getPrimaryClubId } from '@/lib/scores/context';
 import { ukToday } from '@/lib/utils/uk-date';
@@ -31,8 +32,13 @@ export async function saveReadinessFor(userId: string, input: unknown): Promise<
   if (!v.ok) return { success: false, error: v.error };
   const { error } = await createAdminClient().from('wellness_readiness').upsert({ user_id: userId, check_date: ukToday(), ...v.value }, { onConflict: 'user_id,check_date' });
   if (error) return { success: false, error: friendly(error) };
-  const clubId = await getPrimaryClubId(userId);
-  if (clubId) await awardScores(userId, clubId, 'wellness_readiness', `day:${ukToday()}`).catch(() => undefined);
+  if (launchScoresEnabled()) {
+    // Launch rules: daily check-in +5, once a day, no club needed
+    await awardLaunch(userId, 'launch_checkin', `day:${ukToday()}`, await getPrimaryClubId(userId));
+  } else {
+    const clubId = await getPrimaryClubId(userId);
+    if (clubId) await awardScores(userId, clubId, 'wellness_readiness', `day:${ukToday()}`).catch(() => undefined);
+  }
   return { success: true, data: null };
 }
 

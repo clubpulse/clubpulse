@@ -6,7 +6,7 @@ import { resendGuardianConsent } from '@/lib/actions/guardian-consent';
 
 const fieldStyle = { padding: 10, borderRadius: 8, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent', color: 'inherit' };
 
-/** Shown on the dashboard while an under-13 is waiting for a guardian email confirmation. */
+/** Shown on the dashboard while an under-18 is waiting for a guardian email confirmation. */
 export function GuardianConsentPrompt({ initialEmail }: { initialEmail: string }) {
   const router = useRouter();
   const [email, setEmail] = useState(initialEmail);
@@ -17,7 +17,7 @@ export function GuardianConsentPrompt({ initialEmail }: { initialEmail: string }
   return (
     <section aria-label="Parent or guardian confirmation" style={{ margin: '0 0 16px', padding: 16, borderRadius: 12, border: '1px solid rgba(96,165,250,0.4)', background: 'rgba(96,165,250,0.1)', display: 'grid', gap: 10 }}>
       <h2 style={{ margin: 0, fontSize: 18 }}>A parent or guardian needs to confirm</h2>
-      <p style={{ margin: 0, opacity: 0.85 }}>Under 13s need a parent or guardian to confirm by email before this account can be used. Enter their email and we will send a link. Nothing is confirmed until they press the button on that page.</p>
+      <p style={{ margin: 0, opacity: 0.85 }}>Under 18s need a parent or guardian to confirm by email before this account can be used. Enter their email and we will send a link. Nothing is confirmed until they press the button on that page.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
