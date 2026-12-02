@@ -1,5 +1,6 @@
-// Home. It opens with the dashboard for the role the person is using (Player, Coach, Parent or
-// Admin), then the next match, the phone-only steps cards, the menu and recent Scores.
+// Home. It opens with the role the person is using (Player, Coach, Parent or Club Admin) and that
+// role's four cards, then the phone-only steps cards, Rewards and recent Scores. The next-fixture
+// card is parked at launch.
 
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -18,8 +19,10 @@ import { ROLE_CONFIG, pendingRoles } from '../../lib/roles';
 import { menuFor, type MenuGroup } from '../../lib/menu';
 import { isPageRole, rolePagesFor, type PageRole } from '../../lib/rolePages';
 import { RoleDashboard, useRolePage } from '../../components/RoleDashboard';
+import { useHomeCards } from '../../components/HomeCards';
+import { ROLE_NAME } from '../../lib/homeCards';
 import { UpsellBanner } from '../../components/UpsellBanner';
-import { DEALS_ENABLED, STORE_ENABLED, VOLUNTEERS_ENABLED } from '../../constants/features';
+import { DEALS_ENABLED, FIXTURES_ENABLED, PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED, VOLUNTEERS_ENABLED } from '../../constants/features';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 type Home = {
@@ -49,7 +52,7 @@ export default function HomeScreen() {
   const { wallet, refresh: refreshWallet } = useScoresWallet();
   const steps = useSteps();
   const router = useRouter();
-  const { roles, active, isAdmin, isCoach, isPlayer, club, juniors, approvalQueue, loading: rolesLoading, error: rolesError, refresh: refreshRoles } = useRoles();
+  const { roles, active, isAdmin, isCoach, isPlayer, juniors, approvalQueue, loading: rolesLoading, error: rolesError, refresh: refreshRoles } = useRoles();
   const [refreshing, setRefreshing] = useState(false);
   const [home, setHome] = useState<Home | null>(null);
   const [homeError, setHomeError] = useState(false);
@@ -64,6 +67,8 @@ export default function HomeScreen() {
   const role: PageRole | null = rolesLoading && active.length === 0 ? null : chosen && pages.includes(chosen) ? chosen : pages[0] ?? null;
   const rolePage = useRolePage(role);
   const loadRolePage = rolePage.load;
+  const homeCards = useHomeCards(role);
+  const loadCards = homeCards.load;
 
   useEffect(() => {
     AsyncStorage.getItem(ROLE_KEY).then((v) => { if (isPageRole(v)) setChosen(v); }).catch(() => {});
@@ -90,8 +95,9 @@ export default function HomeScreen() {
       refreshWallet();
       loadHome();
       loadRolePage();
+      loadCards();
       api<{ ready: number }>('/api/rewards').then((r) => setRewardsReady(r.ready)).catch(() => setRewardsReady(0));
-    }, [refreshRoles, refreshWallet, loadHome, loadRolePage]),
+    }, [refreshRoles, refreshWallet, loadHome, loadRolePage, loadCards]),
   );
 
   // A steps sync can add Scores a moment after Home opens, so reload the wallet when one lands
@@ -102,9 +108,9 @@ export default function HomeScreen() {
 
   const refreshAll = useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([refreshWallet(), steps.refresh(), refreshRoles(), loadHome(), loadRolePage()]);
+    await Promise.all([refreshWallet(), steps.refresh(), refreshRoles(), loadHome(), loadRolePage(), loadCards()]);
     setRefreshing(false);
-  }, [refreshWallet, steps, refreshRoles, loadHome, loadRolePage]);
+  }, [refreshWallet, steps, refreshRoles, loadHome, loadRolePage, loadCards]);
 
   const firstName = user?.user_metadata?.full_name?.split(' ')[0] ?? 'Player';
   const pending = pendingRoles(roles);
@@ -195,7 +201,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             {pages.length === 0 && <Text style={styles.greeting}>Good {getGreeting()}, {firstName}</Text>}
-            {(home?.club ?? club?.name) && <Text style={[fonts.small, { marginTop: 2 }]}>{home?.club ?? club?.name}</Text>}
+            {role && <Text style={styles.roleName}>{ROLE_NAME[role]}</Text>}
           </View>
           <Pressable onPress={() => router.push('/wallet')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open wallet`}>
             <Text style={styles.scoreBadgeText}>⭐ {num(balance)}</Text>
@@ -216,7 +222,10 @@ export default function HomeScreen() {
             error={rolePage.error}
             onRetry={rolePage.load}
             onSwitch={chooseRole}
-            nextSlot={matchInDashboard ? matchCard : undefined}
+            cards={homeCards.cards}
+            cardsError={homeCards.error}
+            onRetryCards={homeCards.load}
+            nextSlot={FIXTURES_ENABLED && matchInDashboard ? matchCard : undefined}
           />
         ) : null}
 
@@ -243,10 +252,10 @@ export default function HomeScreen() {
         )}
 
         {/* ── Next match: inside the player dashboard, otherwise here ── */}
-        {!matchInDashboard && matchCard}
+        {FIXTURES_ENABLED && !matchInDashboard && matchCard}
 
         {/* ── A card waiting to be scratched ── */}
-        {cards?.on && cards.waiting > 0 && (
+        {PAID_SCRATCH_CARDS_ENABLED && cards?.on && cards.waiting > 0 && (
           <Pressable onPress={() => router.push('/scratch-cards')} accessibilityRole="button" style={({ pressed }) => [styles.prompt, pressed && { opacity: 0.75 }]}>
             <Text style={{ fontSize: 20 }}>🎟️</Text>
             <View style={{ flex: 1 }}>
@@ -351,6 +360,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
+  roleName: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3 },
   greeting: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3 },
   profileBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   scoreBadge: {

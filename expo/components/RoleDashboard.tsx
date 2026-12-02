@@ -1,13 +1,14 @@
-// One role's dashboard: Player, Coach, Parent or Admin. An animated header in the role's colours,
-// four figures, what is next, a short list and that role's tools. It is the top of Home, and also
-// the screen at /role/<role>. Mirrors the website's role pages.
+// One role's dashboard: Player, Coach, Parent or Club Admin. An animated header in the role's colours
+// and the role's four cards. It is the top of Home, and also the screen at /role/<role>.
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { ROLE_PAGES, type PageRole, type Target } from '../lib/rolePages';
-import { CountUp, GlowCard, Hero } from './Magic';
+import { GlowCard, Hero } from './Magic';
+import { HomeCards } from './HomeCards';
+import type { HomeCard } from '../lib/homeCards';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 type Stat = { label: string; hint: string; value?: number; text?: string; suffix?: string };
@@ -50,11 +51,15 @@ type Props = {
   error: string | null;
   onRetry: () => void;
   onSwitch: (role: PageRole) => void;
-  /** Shown in place of the "next" card. Home puts the next match here, with its availability buttons. */
+  /** The four cards for this role (from useHomeCards) */
+  cards: HomeCard[] | null;
+  cardsError: string | null;
+  onRetryCards: () => void;
+  /** Shown above the cards. Home puts the next match here only while fixtures are switched on. */
   nextSlot?: ReactNode;
 };
 
-export function RoleDashboard({ role, firstName, data, error, onRetry, onSwitch, nextSlot }: Props) {
+export function RoleDashboard({ role, firstName, data, error, onRetry, onSwitch, cards, cardsError, onRetryCards, nextSlot }: Props) {
   const page = ROLE_PAGES[role];
   const router = useRouter();
 
@@ -117,49 +122,8 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, onSwitch,
 
         {data?.held && (
           <>
-            <View style={styles.grid}>
-              {data.stats.map((stat, i) => (
-                <GlowCard key={stat.label} index={i + 1} tint={i % 2 === 0 ? page.from : page.to} slot={styles.stat}>
-                  <Text style={styles.statLabel}>{stat.label}</Text>
-                  <View style={styles.statRow}>
-                    {stat.value !== undefined ? <CountUp value={stat.value} style={styles.statValue} /> : <Text style={styles.statValue}>{stat.text}</Text>}
-                    {stat.suffix && <Text style={styles.statSuffix}>{stat.suffix}</Text>}
-                  </View>
-                  <Text style={styles.statHint}>{stat.hint}</Text>
-                </GlowCard>
-              ))}
-            </View>
-
-            {nextSlot ?? <GlowCard index={5} tint={page.from} style={{ backgroundColor: `${page.from}26`, borderColor: `${page.from}88` }}>
-              <Text style={[styles.cardEyebrow, { color: page.from }]}>{data.next ? data.next.eyebrow.toUpperCase() : 'COMING UP'}</Text>
-              <Text style={styles.nextTitle}>{data.next ? data.next.title : 'Nothing in the diary'}</Text>
-              <Text style={[fonts.small, { marginTop: 4 }]}>{data.next ? data.next.detail : 'What is next for you appears here.'}</Text>
-            </GlowCard>}
-
-            <GlowCard index={6} tint={page.to}>
-              <Text style={fonts.title}>{data.listTitle}</Text>
-              {data.rows.length === 0 ? (
-                <Text style={[fonts.small, { marginTop: 8, lineHeight: 19 }]}>{data.empty}</Text>
-              ) : data.rows.map((row, i) => (
-                <View key={`${row.title}-${i}`} style={styles.row}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.rowTitle} numberOfLines={1}>{row.title}</Text>
-                    <Text style={styles.rowDetail} numberOfLines={1}>{row.detail}</Text>
-                  </View>
-                  {row.badge && <Text style={[styles.badge, { color: page.to, borderColor: `${page.to}66`, backgroundColor: `${page.to}22` }]}>{row.badge}</Text>}
-                </View>
-              ))}
-            </GlowCard>
-
-            <Text style={styles.section} accessibilityRole="header">Kit Bag</Text>
-            <View style={styles.grid}>
-              {page.tools.map((tool, i) => (
-                <GlowCard key={tool.label} index={7 + i} tint={i % 2 === 0 ? page.from : page.to} onPress={() => go(tool.to)} label={`${tool.label}. ${tool.detail}`} slot={styles.tool} style={styles.toolSmall}>
-                  <Text style={{ fontSize: 19 }}>{tool.icon}</Text>
-                  <Text style={styles.toolSmallLabel} numberOfLines={1}>{tool.label}</Text>
-                </GlowCard>
-              ))}
-            </View>
+            {nextSlot}
+            <HomeCards cards={cards} error={cardsError} onRetry={onRetryCards} tint={page.from} />
           </>
         )}
     </View>
@@ -180,21 +144,4 @@ const styles = StyleSheet.create({
   pillOn: { backgroundColor: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.38)' },
   pillText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.75)' },
   link: { fontSize: 14, fontWeight: '700', marginTop: spacing.md },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  stat: { flexBasis: '47%', flexGrow: 1, minWidth: 140 },
-  statLabel: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.6)' },
-  statRow: { flexDirection: 'row', alignItems: 'baseline', marginTop: 8, marginBottom: 6 },
-  statValue: { fontFamily: display.heavy, fontSize: 32, color: colors.white, letterSpacing: -0.8 },
-  statSuffix: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.45)', marginLeft: 4 },
-  statHint: { fontSize: 12.5, lineHeight: 17, color: 'rgba(255,255,255,0.5)' },
-  cardEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
-  nextTitle: { fontFamily: display.heavy, fontSize: 23, color: colors.white, letterSpacing: -0.4, marginTop: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  rowTitle: { fontSize: 14, fontWeight: '600', color: colors.white },
-  rowDetail: { fontSize: 12.5, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
-  badge: { fontSize: 12, fontWeight: '700', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
-  section: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.2, marginTop: spacing.sm },
-  tool: { flexBasis: '47%', flexGrow: 1, minWidth: 140 },
-  toolSmall: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
-  toolSmallLabel: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.white },
 });

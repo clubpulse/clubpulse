@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '../hooks/useAuth';
@@ -10,6 +10,8 @@ import { registerStepsBackgroundSync } from '../lib/backgroundSync';
 import { useFonts } from 'expo-font';
 import { Syne_700Bold } from '@expo-google-fonts/syne/700Bold';
 import { Syne_800ExtraBold } from '@expo-google-fonts/syne/800ExtraBold';
+import { useLock } from '../hooks/useLock';
+import { LockedScreen } from '../components/LockedScreen';
 import { AppHeader } from '../components/AppHeader';
 import { Wide } from '../components/Wide';
 import { colors } from '../constants/theme';
@@ -28,6 +30,11 @@ function AuthGate() {
   const { session, loading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+
+  // Whether the server has locked this account. Always "not locked" while the server's switch is off.
+  const { lock, refresh: refreshLock } = useLock(!!session);
+  // Profile stays open on a locked account, so a person can reach it and sign out
+  const onProfile = segments[0] === '(tabs)' && (segments as string[])[1] === 'profile';
 
   // Register push notifications once authenticated
   usePushNotifications(!!session);
@@ -56,6 +63,7 @@ function AuthGate() {
   }
 
   return (
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
       // On a wide screen (an iPad, or a phone on its side) each page sits in a centred column and
@@ -109,6 +117,12 @@ function AuthGate() {
       <Stack.Screen name="community/profile" options={screen('Scorecard')} />
       <Stack.Screen name="community/chat/[id]" options={screen('Mid-Pitch Chat')} />
     </Stack>
+    {lock && !onProfile && (
+      <View style={StyleSheet.absoluteFill}>
+        <LockedScreen lock={lock} onCheckAgain={refreshLock} />
+      </View>
+    )}
+    </View>
   );
 }
 

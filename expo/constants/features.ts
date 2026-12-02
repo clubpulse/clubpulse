@@ -36,3 +36,6 @@ export const TERMS_URL: string | null = process.env.EXPO_PUBLIC_TERMS_URL || `${
 // Launch bar: Home, Analysis, Academy, Wellness, Community. There is no Club tab at launch; a club admin reaches the
 // Club screens from their Home. Set this to bring the tab back.
 export const CLUB_TAB_ENABLED = process.env.EXPO_PUBLIC_CLUB_TAB_ENABLED === 'true';
+
+// Fixtures, availability and the "Next fixture" card on Home are parked at launch. The code stays; set this to bring it back.
+export const FIXTURES_ENABLED = process.env.EXPO_PUBLIC_FIXTURES_ENABLED === 'true';

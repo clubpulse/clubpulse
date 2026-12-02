@@ -1,6 +1,6 @@
 # Website and app: what matches, and what does not
 
-Written 22 November 2026, updated the same day when the app caught up (build 12). It says what is on the website, what the
+Written 22 November 2026; launch sections updated 2 December 2026 (build 13). It says what is on the website, what the
 app has, and what is behind a flag. Nothing in this file turns a flag on.
 
 ## The Expo flag
@@ -19,9 +19,22 @@ either side; the Community pages and API refuse them as well. Flags: `NEXT_PUBLI
 `NEXT_PUBLIC_CLUB_PAYMENTS_ENABLED`, `NEXT_PUBLIC_UMPIRE_ENABLED`, `NEXT_PUBLIC_EXTRA_TABS_ENABLED` (web, all off) and
 `EXPO_PUBLIC_CLUB_TAB_ENABLED` (app, off). See `src/lib/flags.ts`.
 
+## Home at launch (build 13)
+
+| | Website | App | Still different |
+| --- | --- | --- | --- |
+| Four cards per role | `getHomeCards`, titles from `HOME_CARD_TITLES` | Same cards from `GET /api/home/cards`: same titles, text and empty states | The app's buttons open its own screens or a web page in the app. "Report a concern" and "Child's week" open the app's Safeguarding screen: there is no in-app concern form yet |
+| Role name at the top | Yes | Yes, Club Admin for the admin role, no club name | None |
+| Locked under-18 | `LockedAccount`, flag `UNDER_18_LOCK_ENABLED` | Locked screen from `GET /api/account/lock`; never shown with the flag off | Sign out and Profile are the only open screens |
+| Launch Scores | Flag `LAUNCH_SCORES_ENABLED` | "My score this week" follows the server card; the app never awards them | Scores beyond check-in, lesson and Feed post are not wired anywhere yet |
+| Next fixture | Hidden | Hidden (`EXPO_PUBLIC_FIXTURES_ENABLED`, off); code kept | None |
+| Steps and Streak | n/a | Kept below the cards (phone only) | Phone only |
+| Rewards menu and Scorebook | Not on Home | Still on the app's Home below Steps | Not part of this change |
+| Cards with no data source | Coach: clips, wellness alerts, student messages show their empty state | Same | Real data not built yet |
+
 ## Pillar by pillar
 
-| Pillar | On the website | In the app (build 12) | Still different |
+| Pillar | On the website | In the app | Still different |
 | --- | --- | --- | --- |
 | Analysis | Video analysis, progress, Coach AI, Cricket CV | Same, plus recording | None to note |
 | Community | Club noticeboard and dressing room (live). Profiles, feed, connections, follows, nets and pick-up games, reports and a moderation inbox are built behind `COMMUNITY_ENABLED` (off) | Feed, Partnerships, My Squad, Scorecard and now **Nets and Games**, all behind `EXPO_PUBLIC_COMMUNITY_ENABLED` (off) | The app has no follow button, club profile pages or session hosting. The website has them behind its own flag |
@@ -40,11 +53,11 @@ own lesson and daily-check-in earning is unchanged.
 
 ## Building and submitting
 
-See `expo/RELEASE.md`. No Expo flag is on in `eas.json`; Community stays off in this build.
+See `expo/RELEASE.md`. No Expo flag is on in `eas.json`; Community stays off. Build 13's pull request runs no build.
 
 ## Community since build 11 (website and app)
 
-| Feature | Website | App (build 12) |
+| Feature | Website | App |
 |---|---|---|
 | Find a teammate with filters (looking for, role, standard, availability, distance) | Yes | Yes (Partnerships) |
 | Clubs near you | Yes (on Find a Teammate) | Yes |

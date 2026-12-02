@@ -67,7 +67,7 @@ export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
     ],
   },
   admin: {
-    role: 'admin', title: 'Admin', lead: 'as an', icon: '🛡️', from: '#F87171', to: '#FCA5A5',
+    role: 'admin', title: 'Club Admin', lead: 'as a', icon: '🛡️', from: '#F87171', to: '#FCA5A5',
     tagline: 'Your club at a glance, and what is waiting for you.',
     action: { label: 'Open the Clubhouse', to: { screen: '/(tabs)/club' } },
     tools: [

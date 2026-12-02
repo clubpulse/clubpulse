@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.clubpulse.app",
-      "buildNumber": "12",
+      "buildNumber": "13",
       "infoPlist": {
         "NSMotionUsageDescription": "SHIFTUP uses your phone's motion sensors to count your daily steps and reward you with Scores.",
         "ITSAppUsesNonExemptEncryption": false,
@@ -37,7 +37,7 @@
     },
     "android": {
       "package": "com.clubpulse.app",
-      "versionCode": 12,
+      "versionCode": 13,
       "permissions": [
         "ACTIVITY_RECOGNITION",
         "android.permission.health.READ_STEPS",
