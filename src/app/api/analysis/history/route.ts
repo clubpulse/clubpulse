@@ -5,11 +5,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { sameKind, type SavedAnalysis } from '@/lib/analysis/compare';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   const q = req.nextUrl.searchParams;
   const want = { mode: q.get('mode') ?? 'batting', view: q.get('view') ?? 'side', shotType: q.get('shot') || null };

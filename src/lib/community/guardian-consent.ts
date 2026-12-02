@@ -1,4 +1,4 @@
-// Parental confirmation for an account whose date of birth says under 13.
+// Parental confirmation for an account whose date of birth says under 18.
 // The date is still only a declaration. This emails a parent or guardian a link, and records that they pressed
 // the button on that page. The link is single-use, stored only as a hash, and refused after 7 days.
 // A verified parent already linked to the account is treated as this confirmation by ageStatus, so this file
@@ -34,7 +34,7 @@ type ConsentRow = {
 const INVALID = 'This confirmation link is not valid.';
 const USED = 'This confirmation link has already been used or has expired.';
 const UNAVAILABLE = 'Guardian confirmation is not available yet.';
-const NEED_EMAIL = 'Under 13s need a parent or guardian email address.';
+const NEED_EMAIL = 'Under 18s need a parent or guardian email address.';
 const STORE_FAILED = 'The guardian confirmation could not be stored yet.';
 const SEND_FAILED = 'The confirmation email could not be sent. Try again in a moment.';
 const RATE_LIMITED = 'A confirmation email was sent recently. Please wait about an hour before sending another.';
@@ -85,8 +85,8 @@ export async function requestGuardianConsent(userId: string, email: unknown): Pr
 
   const sent = await sendEmail({
     to: guardian_email,
-    subject: 'Confirm a SHIFTUP account for someone under 13',
-    text: `Someone under 13 has asked you to confirm their SHIFTUP account.\n\nOpen this link if you are their parent or guardian. The account is not confirmed until you press the button on that page:\n${consentLink(token)}\n\nIf this was not you, ignore this email.`,
+    subject: 'Confirm a SHIFTUP account for someone under 18',
+    text: `Someone under 18 has asked you to confirm their SHIFTUP account.\n\nOpen this link if you are their parent or guardian. The account is not confirmed until you press the button on that page:\n${consentLink(token)}\n\nIf this was not you, ignore this email.`,
   });
   if (!sent) {
     if (existing?.token_hash) {
@@ -114,7 +114,7 @@ export async function requestGuardianConsent(userId: string, email: unknown): Pr
 export async function requestGuardianConsentFromSignup(user: { id: string; user_metadata?: unknown }): Promise<void> {
   try {
     const meta = (user.user_metadata ?? {}) as { date_of_birth?: unknown; guardian_email?: unknown };
-    if (!isPlausibleDob(meta.date_of_birth) || (ageOn(meta.date_of_birth) ?? 99) >= 13) return;
+    if (!isPlausibleDob(meta.date_of_birth) || (ageOn(meta.date_of_birth) ?? 99) >= 18) return;
     if (typeof meta.guardian_email !== 'string' || !meta.guardian_email.trim()) return;
     const admin = createAdminClient();
     const { data, error } = await admin.from('guardian_consents').select('user_id').eq('user_id', user.id).maybeSingle();
@@ -132,7 +132,7 @@ export async function guardianPromptFor(userId: string, fallbackEmail = ''): Pro
   const { data: profiles, error: profileError } = await admin.from('profiles').select('date_of_birth').eq('id', userId).limit(1);
   if (profileError) throw new Error(profileError.message);
   const dob = ((profiles ?? [])[0] as { date_of_birth?: string | null } | undefined)?.date_of_birth;
-  if ((ageOn(dob) ?? 99) >= 13) return { show: false, email: '' };
+  if ((ageOn(dob) ?? 99) >= 18) return { show: false, email: '' };
   // Same parent lookup as parentsOf: a verified link is already consent, so the prompt stays hidden.
   const [{ data: links, error: linkError }, { data: consent, error: consentError }] = await Promise.all([
     admin.from('child_profiles').select('parent_child_links!inner ( verified_at )').eq('linked_user_id', userId).not('parent_child_links.verified_at', 'is', null).limit(1),

@@ -13,10 +13,12 @@ import { createAdminClient }         from '@/lib/supabase/admin';
 import { getRequestAuth }            from '@/lib/supabase/request-auth';
 import { z } from 'zod';
 import { parseBody } from '@/lib/utils/http';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   const parsed = await parseBody(req, z.object({ scores_amount: z.coerce.number().int().min(1).max(1_000_000) }), 'scores_amount must be a positive integer');
   if ('response' in parsed) return parsed.response;

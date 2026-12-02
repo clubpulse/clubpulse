@@ -5,6 +5,7 @@ import { actionChangeEnabled } from '@/lib/action-change/flag';
 import { parsePoseClip } from '@/lib/action-change/payload';
 import { loadBaseline } from '@/lib/action-change/store';
 import { BASELINE_RULE } from '@/lib/action-change/store';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,7 @@ export async function POST(req: Request) {
   if (!actionChangeEnabled()) return NextResponse.json({ error: 'Not available' }, { status: 404 });
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'That clip could not be read.' }, { status: 400 }); }
   const parsed = parsePoseClip(body);

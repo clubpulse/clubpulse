@@ -116,10 +116,19 @@ describe('sign-up of an under-13', () => {
 
   it('refuses an under-13 with no guardian email and stores nothing', async () => {
     const result = await signup('not-an-email');
-    expect(result).toEqual({ success: false, error: 'Under 13s need a parent or guardian email address.' });
+    expect(result).toEqual({ success: false, error: 'Under 18s need a parent or guardian email address.' });
     expect(emailed).not.toHaveBeenCalled();
     expect(tables.profiles).toBeUndefined();
     expect(tables.guardian_consents).toBeUndefined();
+  });
+
+  it('also needs a parent for a 13 to 17 year old, and emails them', async () => {
+    const teen = new Date(); teen.setUTCFullYear(teen.getUTCFullYear() - 15);
+    const dob = teen.toISOString().slice(0, 10);
+    expect(await signup('not-an-email', dob)).toEqual({ success: false, error: 'Under 18s need a parent or guardian email address.' });
+    expect(emailed).not.toHaveBeenCalled();
+    expect((await signup('parent@example.com', dob)).success).toBe(true);
+    expect(emailed.mock.calls[0][0]).toMatchObject({ to: 'parent@example.com', subject: 'Confirm a SHIFTUP account for someone under 18' });
   });
 
   it('does not email a guardian for an adult', async () => {

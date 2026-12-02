@@ -6,12 +6,14 @@ import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { createPlan } from '@/lib/academy/service';
 import { parsePlanRequest } from '@/lib/academy/logic';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   const request = parsePlanRequest(await readJson(req));
   if (typeof request === 'string') return fail(request, 400);

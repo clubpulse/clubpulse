@@ -33,11 +33,11 @@ export async function completeSignup({
     return { success: false, error: "Missing required fields" };
   }
 
-  const under13 = isPlausibleDob(dateOfBirth) && (ageOn(dateOfBirth) ?? 99) < 13;
-  if (under13) {
+  const under18 = isPlausibleDob(dateOfBirth) && (ageOn(dateOfBirth) ?? 99) < 18;
+  if (under18) {
     const guardian = typeof guardianEmail === "string" ? guardianEmail.trim() : "";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardian)) {
-      return { success: false, error: "Under 13s need a parent or guardian email address." };
+      return { success: false, error: "Under 18s need a parent or guardian email address." };
     }
   }
 
@@ -117,7 +117,7 @@ export async function completeSignup({
     }
   }
 
-  if (under13) {
+  if (under18) {
     const sent = await requestGuardianConsent(userId, guardianEmail);
     if (!sent.success) return sent;
   }

@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { APP_VIEW_COOKIE } from '@/lib/auth/app-view';
 import { getAdminContext, getAdminSession } from '@/lib/auth/admin';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { fetchProfile, fetchWallet } from '@/lib/profile/service';
 import { totalBalance } from '@/lib/types/scores';
 import { Navbar } from '@/components/layout/Navbar';
@@ -13,6 +14,8 @@ import { getAudience } from '@/lib/nav/audience';
 import { communityOpen } from '@/lib/community/service';
 import { asAdmin, asStaff } from '@/lib/nav/menu';
 import { ROLE_COOKIE, homeRole, rolePagesFor } from '@/lib/nav/role-pages';
+import { accountLockFor, underEighteenLockEnabled } from '@/lib/account/lock';
+import { LockedAccount } from '@/components/layout/LockedAccount';
 
 // Signed-in app chrome, shared by the (dashboard) layout and public routes that also serve signed-in users.
 export async function DashboardShell({ user, children }: { user: User; children: ReactNode }) {
@@ -63,6 +66,8 @@ export async function DashboardShell({ user, children }: { user: User; children:
   // they also hold the Player role.
   const audience = isPlatformAdmin ? asStaff(baseAudience) : adminCtx.adminClubIds.length > 0 ? asAdmin(baseAudience) : baseAudience;
 
+  // An under-18 account waits for a parent (UNDER_18_LOCK_ENABLED). The parent's own pages are for adults and are unaffected.
+  const lock = underEighteenLockEnabled() ? await accountLockFor(createAdminClient(), user.id) : null;
   const roleTitle = homeRole(audience, undefined, (await cookies()).get(ROLE_COOKIE)?.value)?.title;
 
   return (
@@ -71,7 +76,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
       <div className="flex">
         <Sidebar audience={audience} isPlatformAdmin={isPlatformAdmin} showSchool={showSchool} community={communityOpen()} />
         <main className="min-w-0 flex-1">
-          <div className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:pb-10">{children}</div>
+          <div className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:pb-10">{lock?.locked ? <LockedAccount state={lock} /> : children}</div>
         </main>
       </div>
       <BottomNav audience={audience} isPlatformAdmin={isPlatformAdmin} />

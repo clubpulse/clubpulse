@@ -6,10 +6,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
 import { readinessToday, readinessTrendFor, saveReadinessFor } from '@/lib/wellness/service';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export async function GET(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   const [today, trend] = await Promise.all([readinessToday(user.id), readinessTrendFor(user.id)]);
   if (!today.success) return fail(today.error);
   if (!trend.success) return fail(trend.error);
@@ -19,6 +21,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   const r = await saveReadinessFor(user.id, await readJson(req));
   return r.success ? NextResponse.json({ ok: true }) : fail(r.error);
 }

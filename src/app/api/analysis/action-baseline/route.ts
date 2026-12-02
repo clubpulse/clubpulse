@@ -5,6 +5,7 @@ import { summariseClip } from '@/lib/action-change/metrics';
 import { parsePoseClip } from '@/lib/action-change/payload';
 import { addBaselineClip, loadBaseline, removeBaselineClip, setSharing } from '@/lib/action-change/store';
 import type { Hand } from '@/lib/action-change/types';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
   if (!actionChangeEnabled()) return off();
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   const url = new URL(req.url);
   const hand = hands(url.searchParams.get('hand'));
   if (!hand) return NextResponse.json({ error: 'Choose which arm you bowl with.' }, { status: 400 });
@@ -38,6 +40,7 @@ export async function POST(req: Request) {
   if (!actionChangeEnabled()) return off();
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'That clip could not be read.' }, { status: 400 }); }
   const parsed = parsePoseClip(body);
@@ -53,6 +56,7 @@ export async function DELETE(req: Request) {
   if (!actionChangeEnabled()) return off();
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   const url = new URL(req.url);
   const hand = hands(url.searchParams.get('hand'));
   const clipId = url.searchParams.get('clipId') ?? '';
@@ -67,6 +71,7 @@ export async function PATCH(req: Request) {
   if (!actionChangeEnabled()) return off();
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   let body: { hand?: unknown; sharedWithCoach?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'That could not be read.' }, { status: 400 }); }
   const hand = hands(typeof body.hand === 'string' ? body.hand : null);

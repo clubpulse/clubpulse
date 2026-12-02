@@ -30,10 +30,12 @@ export function SignUpForm() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
   const [dob, setDob] = useState('');
   const [guardianEmail, setGuardianEmail] = useState('');
   const [roles, setRoles] = useState<Role[]>([]);
-  const under13 = dob ? (ageOn(dob) ?? 99) < 13 : false;
+  // Under 18: a parent or guardian is mandatory, and the account stays locked until they say yes
+  const under18 = dob ? (ageOn(dob) ?? 99) < 18 : false;
   const [loading, setLoading] = useState(false);
   const captcha = useCaptcha();
 
@@ -44,8 +46,9 @@ export function SignUpForm() {
   function handleDetails(event: FormEvent) {
     event.preventDefault();
     if (!isPlausibleDob(dob)) { toast.error('Enter your date of birth as a real date.'); return; }
-    if (under13 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail.trim())) {
-      toast.error('Under 13s need a parent or guardian email address.');
+    if (!/^[+()\d][\d\s()+-]{6,}$/.test(phone.trim())) { toast.error('Enter a phone number we can reach you on.'); return; }
+    if (under18 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail.trim())) {
+      toast.error('Under 18s need a parent or guardian email address.');
       return;
     }
     setStep(2);
@@ -64,9 +67,10 @@ export function SignUpForm() {
         // Kept in metadata so the profile can still be created after email confirmation
         data: {
           full_name: fullName.trim(),
+          phone: phone.trim(),
           roles,
           date_of_birth: dob,
-          ...(under13 ? { guardian_email: guardianEmail.trim().toLowerCase() } : {}),
+          ...(under18 ? { guardian_email: guardianEmail.trim().toLowerCase() } : {}),
         },
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
@@ -91,13 +95,13 @@ export function SignUpForm() {
       email,
       roles,
       dateOfBirth: dob,
-      ...(under13 ? { guardianEmail: guardianEmail.trim() } : {}),
+      ...(under18 ? { guardianEmail: guardianEmail.trim() } : {}),
     });
     setLoading(false);
     if (!result.success) {
       toast.error(result.error);
       // The account already exists. The dashboard prompt can send the guardian email again.
-      if (under13 && /confirmation email|guardian confirmation/i.test(result.error)) {
+      if (under18 && /confirmation email|guardian confirmation/i.test(result.error)) {
         router.push('/dashboard');
         router.refresh();
       }
@@ -114,9 +118,11 @@ export function SignUpForm() {
           onChange={(e) => setFullName(e.target.value)} placeholder="Sam Taylor" />
         <Input label="Email" type="email" required autoComplete="email" value={email}
           onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        <Input label="Phone" type="tel" required autoComplete="tel" value={phone}
+          onChange={(e) => setPhone(e.target.value)} placeholder="07123 456789" />
         <Input label="Date of birth" type="date" required autoComplete="bday" value={dob} max={new Date().toISOString().slice(0, 10)}
           onChange={(e) => setDob(e.target.value)} />
-        {under13 ? (
+        {under18 ? (
           <Input label="Parent or guardian email" type="email" required autoComplete="email" value={guardianEmail}
             onChange={(e) => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
         ) : null}

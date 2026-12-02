@@ -7,6 +7,7 @@
 // Ishwar: with the flag off, every call site keeps the older award path.
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ukToday } from '@/lib/utils/uk-date';
+import { isLocked } from '@/lib/account/lock';
 
 export type LaunchSource =
   | 'launch_checkin' | 'launch_lesson' | 'launch_drill' | 'launch_clip' | 'launch_improvement'
@@ -116,6 +117,8 @@ export const LAUNCH_ERRORS: Record<string, string> = {
  */
 export async function awardLaunch(userId: string, source: LaunchSource, reference: string = `day:${ukToday()}`, clubId: string | null = null): Promise<LaunchAward> {
   try {
+    // A locked under-18 account cannot earn Scores until a parent consents
+    if (await isLocked(userId)) return { ok: false, error: 'account_locked' };
     const { data, error } = await createAdminClient().rpc('award_launch_scores', { p_user_id: userId, p_source: source, p_reference: reference, p_club_id: clubId });
     if (error) return { ok: false, error: error.message };
     return data as LaunchAward;

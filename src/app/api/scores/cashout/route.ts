@@ -19,6 +19,7 @@ import { isClubAdmin }               from '@/lib/auth/admin';
 import { cashoutPence, MIN_CASHOUT_SCORES } from '@/lib/types/scores';
 import { z } from 'zod';
 import { parseBody } from '@/lib/utils/http';
+import { refuseIfLocked } from '@/lib/account/lock';
 
 async function assertClubAdmin(_adminClient: ReturnType<typeof createAdminClient>, userId: string, clubId: string) {
   return isClubAdmin(userId, clubId);
@@ -27,6 +28,7 @@ async function assertClubAdmin(_adminClient: ReturnType<typeof createAdminClient
 export async function GET(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   const club_id = req.nextUrl.searchParams.get('club_id');
   if (!club_id) return NextResponse.json({ error: 'Missing club_id' }, { status: 400 });
@@ -54,6 +56,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
   const parsed = await parseBody(
     req,
