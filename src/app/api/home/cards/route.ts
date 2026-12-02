@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { refuseIfLocked } from '@/lib/account/lock';
-import { getHomeCards, type HomeRole } from '@/lib/home/cards';
+import { getHomeCards, getParentChildren, type HomeRole } from '@/lib/home/cards';
 import { fail, unauthorized } from '@/lib/utils/http';
 
 const ROLES: HomeRole[] = ['player', 'coach', 'parent', 'admin'];
@@ -20,5 +20,7 @@ export async function GET(req: NextRequest) {
   const child = req.nextUrl.searchParams.get('child');
 
   const cards = await getHomeCards(role as HomeRole, user.id, { child: child && /^[0-9a-f-]{36}$/i.test(child) ? child : null });
-  return NextResponse.json({ role, cards });
+  // A parent also gets their children, for the switcher at the top of Home
+  const children = role === 'parent' ? await getParentChildren(user.id) : undefined;
+  return NextResponse.json(children ? { role, cards, children } : { role, cards });
 }

@@ -4,7 +4,7 @@ import { memdb, client } from './helpers/memdb';
 jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => client() }));
 jest.mock('@/lib/supabase/request-auth', () => ({ getRequestAuth: async (req: { headers: Headers }) => ({ user: req.headers.get('x-test-user') ? { id: req.headers.get('x-test-user') } : null }) }));
 const getHomeCards = jest.fn(async (role: string) => [{ key: 'k', title: `${role} card`, headline: 'h', detail: 'd', href: '/play', cta: 'Go', empty: false }]);
-jest.mock('@/lib/home/cards', () => ({ getHomeCards: (...a: unknown[]) => getHomeCards(...(a as [string])) }));
+jest.mock('@/lib/home/cards', () => ({ getHomeCards: (...a: unknown[]) => getHomeCards(...(a as [string])), getParentChildren: async () => [{ id: 'c1', name: 'Alex S.' }] }));
 
 import { NextRequest } from 'next/server';
 import { GET as cards } from '@/app/api/home/cards/route';
@@ -31,6 +31,11 @@ describe('GET /api/home/cards', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ role: 'coach', cards: [{ title: 'coach card' }] });
     expect(getHomeCards).toHaveBeenCalledWith('coach', 'grown', { child: null });
+  });
+  it('sends a parent their children for the switcher, and nobody else', async () => {
+    world();
+    expect((await (await cards(req('/api/home/cards?role=parent', 'grown'))).json()).children).toEqual([{ id: 'c1', name: 'Alex S.' }]);
+    expect((await (await cards(req('/api/home/cards?role=player', 'grown'))).json()).children).toBeUndefined();
   });
   it('passes a child id only when it looks like an id', async () => {
     world();

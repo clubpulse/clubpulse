@@ -65,7 +65,8 @@ export default function HomeScreen() {
   const role = rolesLoading && active.length === 0 ? null : viewRole;
   const rolePage = useRolePage(role);
   const loadRolePage = rolePage.load;
-  const homeCards = useHomeCards(role);
+  const [child, setChild] = useState<string | null>(null);
+  const homeCards = useHomeCards(role, child);
   const loadCards = homeCards.load;
 
   const loadHome = useCallback(async () => {
@@ -210,6 +211,10 @@ export default function HomeScreen() {
             error={rolePage.error}
             onRetry={rolePage.load}
             cards={homeCards.cards}
+            children={homeCards.children}
+            child={child}
+            onChild={setChild}
+            firstName={firstName}
             nextSlot={FIXTURES_ENABLED && matchInDashboard ? matchCard : undefined}
           />
         ) : null}

@@ -16,7 +16,8 @@ export default function RoleScreen() {
   const page = ROLE_PAGES[role];
   const navigation = useNavigation();
   const { data, error, load } = useRolePage(role);
-  const home = useHomeCards(role);
+  const [child, setChild] = useState<string | null>(null);
+  const home = useHomeCards(role, child);
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => { navigation.setOptions({ title: page.title }); }, [navigation, page.title]);
@@ -26,7 +27,7 @@ export default function RoleScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={page.from} />}>
-        <RoleDashboard role={role} data={data} error={error} onRetry={load} cards={home.cards} />
+        <RoleDashboard role={role} data={data} error={error} onRetry={load} cards={home.cards} children={home.children} child={child} onChild={setChild} />
       </ScrollView>
     </SafeAreaView>
   );

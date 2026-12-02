@@ -30,8 +30,8 @@ const analyse: Target = { web: '/analyse', title: 'Analyse', camera: true };
 export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
   player: {
     role: 'player', title: 'Player', lead: 'as a', icon: '🏏', from: '#22C55E', to: '#86EFAC',
-    tagline: 'Your game, your form and your next match.',
-    action: { label: 'Open Action Replay', to: analyse },
+    tagline: 'Film one clip, get one clear fix.',
+    action: { label: 'Film & report', to: analyse },
     tools: [
       { label: 'Action Replay', detail: 'Film a shot or a delivery', icon: '🎥', tint: '#F97316', to: analyse },
       { label: 'Coaching', detail: 'Highlights, progress and coaches', icon: '📈', tint: '#F97316', to: { screen: '/coaching' } },
@@ -43,8 +43,8 @@ export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
   },
   coach: {
     role: 'coach', title: 'Coach', lead: 'as a', icon: '🎓', from: '#F97316', to: '#FDBA74',
-    tagline: 'Your sessions, your players and your qualifications.',
-    action: { label: 'Manage my coaching', to: { web: '/coaching?tab=coach', title: 'Coaching' } },
+    tagline: 'Clips and players waiting on you.',
+    action: { label: 'Review clips', to: analyse },
     tools: [
       { label: 'Fixture Card', detail: 'Your sessions and bookings', icon: '🗓️', tint: '#F97316', to: { web: '/coaching?tab=coach', title: 'Coaching' } },
       { label: 'Form Guide', detail: "Your players' technique progress", icon: '📊', tint: '#F97316', to: { screen: '/player-progress' } },
@@ -56,7 +56,7 @@ export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
   },
   parent: {
     role: 'parent', title: 'Parent', lead: 'as a', icon: '👪', from: '#A78BFA', to: '#C4B5FD',
-    tagline: 'Your children, their consents and what the club needs from you.',
+    tagline: 'Your children, their week and their consents.',
     action: { label: 'Open My Juniors', to: { screen: '/safeguarding' } },
     tools: [
       { label: 'My Juniors', detail: 'Consents, details and safeguarding', icon: '👪', tint: '#A78BFA', to: { screen: '/safeguarding' } },
@@ -68,8 +68,8 @@ export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
   },
   admin: {
     role: 'admin', title: 'Club Admin', lead: 'as a', icon: '🛡️', from: '#F87171', to: '#FCA5A5',
-    tagline: 'Your club at a glance, and what is waiting for you.',
-    action: { label: 'Open the Clubhouse', to: { screen: '/(tabs)/club' } },
+    tagline: 'Every player, adult and junior.',
+    action: { label: 'Club progress', to: { screen: '/(tabs)/club' } },
     tools: [
       { label: 'Clubhouse', detail: 'Members, invites and requests', icon: '🏟️', tint: '#60A5FA', to: { screen: '/(tabs)/club' } },
       ...(VOLUNTEERS_ENABLED ? [

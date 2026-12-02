@@ -15,22 +15,25 @@ import { colors, display, fonts, spacing } from '../constants/theme';
  * does not have the route yet, or the call fails) the cards are built from the same wording with nothing to show yet,
  * so Home never shows an error box. A locked account is handled by the locked screen.
  */
-export function useHomeCards(role: PageRole | null) {
+export type Child = { id: string; name: string };
+
+export function useHomeCards(role: PageRole | null, child: string | null = null) {
   const [cards, setCards] = useState<HomeCard[] | null>(null);
+  const [children, setChildren] = useState<Child[]>([]);
 
   const load = useCallback(async () => {
     if (!role) return;
     try {
-      const res = await api<{ role: PageRole; cards: HomeCard[] }>(`/api/home/cards?role=${role}`);
-      if (res.role === role) setCards(res.cards);
+      const res = await api<{ role: PageRole; cards: HomeCard[]; children?: Child[] }>(`/api/home/cards?role=${role}${role === 'parent' && child ? `&child=${child}` : ''}`);
+      if (res.role === role) { setCards(res.cards); setChildren(res.children ?? []); }
     } catch (e) {
       if (e instanceof ApiError && e.locked) return;
       setCards(DEFAULT_CARDS[role]);
     }
-  }, [role]);
+  }, [role, child]);
 
   useEffect(() => { setCards(null); load(); }, [load]);
-  return { cards, load };
+  return { cards, children, load };
 }
 
 export function HomeCards({ cards, tint }: { cards: HomeCard[] | null; tint: string }) {
