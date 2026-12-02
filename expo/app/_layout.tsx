@@ -77,6 +77,7 @@ function AuthGate() {
       <Stack.Screen name="reset-password" />
       <Stack.Screen name="sporting-soul" options={screen('My Sporting Soul')} />
       <Stack.Screen name="safeguarding" options={screen('Safeguarding')} />
+      <Stack.Screen name="launch-scores" options={screen('Scores')} />
       <Stack.Screen name="coach/[id]" options={screen('Coach')} />
       <Stack.Screen name="post-shift" options={screen('Post a shift')} />
       <Stack.Screen name="register-child" options={screen('Add a child')} />

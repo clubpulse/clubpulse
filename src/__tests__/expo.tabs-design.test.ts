@@ -35,3 +35,12 @@ describe('Profile and Community for under-18s', () => {
     expect(read('components/PillarScreen.tsx')).toMatch(/lockedForJunior/);
   });
 });
+
+describe('Scores screen', () => {
+  it('opens from the star in the top bar and shows week, best, season and the points table', () => {
+    expect(read('app/(tabs)/index.tsx')).toMatch(/router\.push\('\/launch-scores'\)/);
+    expect(read('app/_layout.tsx')).toMatch(/name="launch-scores"/);
+    const s = read('app/launch-scores.tsx');
+    expect(s).toMatch(/THIS WEEK/); expect(s).toMatch(/Best week/); expect(s).toMatch(/Season/); expect(s).toMatch(/Personal best/); expect(s).toMatch(/What earns Scores/);
+  });
+});

@@ -193,7 +193,7 @@ export default function HomeScreen() {
             <Text style={styles.greeting}>Good {getGreeting()}{firstName ? `, ${firstName}` : ''}</Text>
             {role && <Text style={styles.roleName}>{ROLE_NAME[role]}</Text>}
           </View>
-          <Pressable onPress={() => router.push('/wallet')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open wallet`}>
+          <Pressable onPress={() => router.push('/launch-scores')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open your Scores`}>
             <Text style={styles.scoreBadgeText}>⭐ {num(balance)}</Text>
           </Pressable>
           <Pressable onPress={() => router.push('/(tabs)/profile')} style={styles.profileBtn} accessibilityRole="button" accessibilityLabel="Your profile">
