@@ -36,3 +36,18 @@ export const TERMS_URL: string | null = process.env.EXPO_PUBLIC_TERMS_URL || `${
 // Launch bar: Home, Analysis, Academy, Wellness, Community. There is no Club tab at launch; a club admin reaches the
 // Club screens from their Home. Set this to bring the tab back.
 export const CLUB_TAB_ENABLED = process.env.EXPO_PUBLIC_CLUB_TAB_ENABLED === 'true';
+
+// Fixtures, availability and the "Next fixture" card on Home are parked at launch. The code stays; set this to bring it back.
+export const FIXTURES_ENABLED = process.env.EXPO_PUBLIC_FIXTURES_ENABLED === 'true';
+
+// Launch keeps Home and every tab to the bare minimum. These bring the rest back; all default off.
+// Home: the streak and shield, Bonus Points, the Scorebook list, Rewards and the upsell banner.
+export const HOME_EXTRAS_ENABLED = process.env.EXPO_PUBLIC_HOME_EXTRAS_ENABLED === 'true';
+// Tabs: every "Extras" tile, and the "Next in" teaser on Community.
+export const TAB_EXTRAS_ENABLED = process.env.EXPO_PUBLIC_TAB_EXTRAS_ENABLED === 'true';
+// The Run Chase Scores banner at the top of each tab.
+export const RUN_CHASE_ENABLED = process.env.EXPO_PUBLIC_RUN_CHASE_ENABLED === 'true';
+
+// Ask my coach: a chat between a student and a coach they have booked, readable by a junior's parent.
+// Keep this off until COACH_CHAT_ENABLED is on for the website and the launch_tabs migration is applied.
+export const COACH_CHAT_ENABLED = process.env.EXPO_PUBLIC_COACH_CHAT_ENABLED === 'true';

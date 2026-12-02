@@ -30,8 +30,8 @@ const analyse: Target = { web: '/analyse', title: 'Analyse', camera: true };
 export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
   player: {
     role: 'player', title: 'Player', lead: 'as a', icon: '🏏', from: '#22C55E', to: '#86EFAC',
-    tagline: 'Your game, your form and your next match.',
-    action: { label: 'Open Action Replay', to: analyse },
+    tagline: 'Film one clip, get one clear fix.',
+    action: { label: 'Film & report', to: analyse },
     tools: [
       { label: 'Action Replay', detail: 'Film a shot or a delivery', icon: '🎥', tint: '#F97316', to: analyse },
       { label: 'Coaching', detail: 'Highlights, progress and coaches', icon: '📈', tint: '#F97316', to: { screen: '/coaching' } },
@@ -43,33 +43,33 @@ export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
   },
   coach: {
     role: 'coach', title: 'Coach', lead: 'as a', icon: '🎓', from: '#F97316', to: '#FDBA74',
-    tagline: 'Your sessions, your players and your qualifications.',
-    action: { label: 'Manage my coaching', to: { web: '/coaching?tab=coach', title: 'Coaching' } },
+    tagline: 'Clips and players waiting on you.',
+    action: { label: 'Review clips', to: analyse },
     tools: [
       { label: 'Fixture Card', detail: 'Your sessions and bookings', icon: '🗓️', tint: '#F97316', to: { web: '/coaching?tab=coach', title: 'Coaching' } },
       { label: 'Form Guide', detail: "Your players' technique progress", icon: '📊', tint: '#F97316', to: { screen: '/player-progress' } },
       { label: 'Action Replay', detail: 'Film a player and mark the clip', icon: '🎥', tint: '#F97316', to: analyse },
-      { label: 'Coaches', detail: 'Coaches approved by your club', icon: '🧑‍🏫', tint: '#60A5FA', to: { screen: '/(tabs)/coaches' } },
+      { label: 'Coaches', detail: 'Find and book a coach', icon: '🧑‍🏫', tint: '#60A5FA', to: { screen: '/(tabs)/coaches' } },
       { label: 'Academy', detail: 'Lessons to share with players', icon: '📚', tint: '#A78BFA', to: { screen: '/academy' } },
       { label: 'Twelfth Man', detail: 'Ideas for drills and sessions', icon: '🧠', tint: '#F97316', to: { screen: '/companion' } },
     ],
   },
   parent: {
     role: 'parent', title: 'Parent', lead: 'as a', icon: '👪', from: '#A78BFA', to: '#C4B5FD',
-    tagline: 'Your children, their consents and what the club needs from you.',
+    tagline: 'Your children, their week and their consents.',
     action: { label: 'Open My Juniors', to: { screen: '/safeguarding' } },
     tools: [
       { label: 'My Juniors', detail: 'Consents, details and safeguarding', icon: '👪', tint: '#A78BFA', to: { screen: '/safeguarding' } },
       { label: 'Add a Junior', detail: 'Link your child to their club', icon: '➕', tint: '#A78BFA', to: { screen: '/register-child' } },
-      { label: 'Coaches', detail: 'Coaches approved by your club', icon: '🧑‍🏫', tint: '#60A5FA', to: { screen: '/(tabs)/coaches' } },
+      { label: 'Coaches', detail: 'Find and book a coach', icon: '🧑‍🏫', tint: '#60A5FA', to: { screen: '/(tabs)/coaches' } },
       { label: 'Clubhouse', detail: 'Your club and its members', icon: '🏟️', tint: '#60A5FA', to: { screen: '/(tabs)/club' } },
       { label: 'Twelfth Man', detail: 'Questions about the game', icon: '🧠', tint: '#F97316', to: { screen: '/companion' } },
     ],
   },
   admin: {
-    role: 'admin', title: 'Admin', lead: 'as an', icon: '🛡️', from: '#F87171', to: '#FCA5A5',
-    tagline: 'Your club at a glance, and what is waiting for you.',
-    action: { label: 'Open the Clubhouse', to: { screen: '/(tabs)/club' } },
+    role: 'admin', title: 'Club Admin', lead: 'as a', icon: '🛡️', from: '#F87171', to: '#FCA5A5',
+    tagline: 'Every player, adult and junior.',
+    action: { label: 'Club progress', to: { screen: '/(tabs)/club' } },
     tools: [
       { label: 'Clubhouse', detail: 'Members, invites and requests', icon: '🏟️', tint: '#60A5FA', to: { screen: '/(tabs)/club' } },
       ...(VOLUNTEERS_ENABLED ? [

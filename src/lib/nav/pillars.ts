@@ -28,8 +28,8 @@ export const PILLARS: Pillar[] = [
   },
   {
     key: 'community', href: '/community', title: 'Community', icon: '🤝', from: '#60A5FA', to: '#93C5FD',
-    tagline: 'Your club, and the people you play with.',
-    short: 'Your club and the game around you',
+    tagline: 'Cricket people you train and play with.',
+    short: 'The people you train and play with',
     soon: ['The wider network (feed, connections, nets and games near you) is built and opens once final safety checks are complete', 'Club against club leaderboards'],
   },
   {
@@ -51,7 +51,7 @@ export const pillarByKey = (key: string): Pillar | null => PILLARS.find((p) => p
 /** With the Community open, the wider network is no longer "on the way", so that line goes. */
 export function whenOpen(pillar: Pillar, communityOpen: boolean): Pillar {
   if (pillar.key !== 'community' || !communityOpen) return pillar;
-  return { ...pillar, tagline: 'Your club, and cricket people across clubs.', soon: pillar.soon.filter((s) => !s.startsWith('The wider network')) };
+  return { ...pillar, tagline: 'Cricket people you train and play with, across clubs.', soon: pillar.soon.filter((s) => !s.startsWith('The wider network')) };
 }
 
 /** A pillar's pages for this person, in sections. Links with no section come first, untitled. */

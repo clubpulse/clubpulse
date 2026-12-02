@@ -46,9 +46,8 @@ export type PlayerInput = {
   latestMark: number | null; latestFix: string | null; latestAt: string | null;
 };
 
-/** Today's one action: check in, then film, then the plan. */
-export function nextStep(i: Pick<PlayerInput, 'checkedInToday' | 'clipToday'>): { title: string; href: string; detail: string } {
-  if (!i.checkedInToday) return { title: 'Do your daily check-in', href: '/wellbeing', detail: 'It takes a minute and earns Scores.' };
+/** Today's one action: film a clip, then the plan. The daily check-in has its own card, so it is never the next step. */
+export function nextStep(i: Pick<PlayerInput, 'clipToday'>): { title: string; href: string; detail: string } {
   if (!i.clipToday) return { title: 'Film a clip', href: '/analyse', detail: 'Get one clear thing to fix.' };
   return { title: 'Do today\'s drill', href: '/academy/plan', detail: 'Your plan is waiting in Academy.' };
 }
@@ -201,6 +200,15 @@ async function loadAdmin(admin: Admin, userId: string): Promise<AdminInput> {
   const active7 = new Set(rows.map((r) => r.user_id));
   const activeWeek = new Set(rows.filter((r) => r.created_at >= weekStart).map((r) => r.user_id));
   return { players: ids.length, activeThisWeek: activeWeek.size, inactive7d: ids.filter((id) => !active7.has(id)).length, pendingApprovals: approvals.length, openIncidents: ((incidents.data ?? []) as unknown[]).length };
+}
+
+/** A parent's linked children (up to three), for the child switcher on Home. Empty for anyone else. */
+export async function getParentChildren(userId: string): Promise<ParentChild[]> {
+  const admin = createAdminClient();
+  const { data: links } = await safe(Promise.resolve(admin.from('parent_child_links').select('child_profiles ( id, first_name, last_name )').eq('parent_id', userId)), { data: [] as any[] });
+  const kids = ((links ?? []) as Array<{ child_profiles: unknown }>).flatMap((l) => (Array.isArray(l.child_profiles) ? l.child_profiles : [l.child_profiles]))
+    .filter(Boolean) as Array<{ id: string; first_name: string; last_name: string | null }>;
+  return kids.slice(0, 3).map((k) => ({ id: k.id, name: [k.first_name, k.last_name?.slice(0, 1) ? `${k.last_name.slice(0, 1)}.` : ''].join(' ').trim() }));
 }
 
 /** The four cards for this role, for this person. Never throws: a failed read shows that card's empty state. */

@@ -1,0 +1,72 @@
+// 3D replay: your latest clip as a figure you can turn. Drag sideways to rotate; Play steps through the clip.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, PanResponder, Pressable, Text, View } from 'react-native';
+import { api } from '../lib/api';
+import { BONES, HEAD, project, segment, type P3 } from '../lib/replay3d';
+import { Screen } from '../components/Screen';
+import { GlowCard } from '../components/Magic';
+import { colors, fonts, radius, spacing } from '../constants/theme';
+
+type Replay = { empty: boolean; keypoints?: P3[][] };
+const SIZE = 320;
+
+export default function ReplayScreen() {
+  const [data, setData] = useState<Replay | null>(null);
+  const [error, setError] = useState('');
+  const [yaw, setYaw] = useState(0.5);
+  const [frame, setFrame] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const start = useRef(0.5);
+
+  const load = useCallback(async () => {
+    try { setData(await api<Replay>('/api/home/replay')); setError(''); } catch (e) { setError(e instanceof Error ? e.message : 'Could not load your replay.'); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const count = data?.keypoints?.length ?? 0;
+  useEffect(() => {
+    if (!playing || !count) return;
+    const t = setInterval(() => setFrame((f) => (f + 1) % count), 160);
+    return () => clearInterval(t);
+  }, [playing, count]);
+
+  const pan = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => { start.current = yawRef.current; },
+    onPanResponderMove: (_e, g) => setYaw(start.current + g.dx / 90),
+  }), []);
+  const yawRef = useRef(yaw); yawRef.current = yaw;
+
+  const pts = data?.keypoints ? project(data.keypoints[Math.min(frame, count - 1)], yaw) : null;
+  const scale = SIZE * 0.95;
+  const at = (v: number) => SIZE / 2 + v;
+
+  return (
+    <Screen title="3D replay" intro="Drag to turn the figure. Play to step through your clip." onRefresh={load}>
+      {!data && !error && <ActivityIndicator color={colors.white} />}
+      {!!error && <Text style={fonts.small}>{error}</Text>}
+      {data?.empty && <GlowCard tint="#38BDF8"><Text style={fonts.title}>No replay yet</Text><Text style={[fonts.small, { marginTop: 4 }]}>Film a new clip to get a replay you can turn. Clips filmed before this update do not have one.</Text></GlowCard>}
+      {pts && (
+        <>
+          <View {...pan.panHandlers} accessibilityLabel="3D figure. Drag sideways to turn it." style={{ width: SIZE, height: SIZE, alignSelf: 'center', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: radius.lg, overflow: 'hidden' }}>
+            {BONES.map(([a, b], i) => {
+              const s = segment(pts[a], pts[b], scale);
+              return <View key={i} style={{ position: 'absolute', left: at(s.cx) - s.length / 2, top: at(s.cy) + SIZE * 0.05 - 1.5, width: s.length, height: 3, borderRadius: 2, backgroundColor: '#38BDF8', transform: [{ rotate: `${s.angle}rad` }] }} />;
+            })}
+            <View style={{ position: 'absolute', left: at(pts[HEAD].x * scale) - 9, top: at(pts[HEAD].y * scale) + SIZE * 0.05 - 9, width: 18, height: 18, borderRadius: 9, backgroundColor: '#F472B6' }} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' }}>
+            <Pressable onPress={() => setPlaying((p) => !p)} accessibilityRole="button" style={{ backgroundColor: '#38BDF8', borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12 }}>
+              <Text style={{ fontWeight: '800', color: '#04091A' }}>{playing ? 'Pause' : 'Play'}</Text>
+            </Pressable>
+            <Pressable onPress={() => { setPlaying(false); setFrame(0); setYaw(0.5); }} accessibilityRole="button" style={{ borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }}>
+              <Text style={{ fontWeight: '700', color: colors.white }}>Reset</Text>
+            </Pressable>
+          </View>
+          <Text style={[fonts.small, { textAlign: 'center' }]}>Frame {Math.min(frame, count - 1) + 1} of {count}</Text>
+        </>
+      )}
+    </Screen>
+  );
+}

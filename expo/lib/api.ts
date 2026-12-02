@@ -3,8 +3,13 @@ import { supabase } from './supabase';
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number) {
+  /** Set when the server refused because the account is locked (an under-18 waiting for a parent) */
+  locked: boolean;
+  reason: string | null;
+  constructor(message: string, public status: number, extra?: { locked?: boolean; reason?: string | null }) {
     super(message);
+    this.locked = extra?.locked === true;
+    this.reason = extra?.reason ?? null;
   }
 }
 
@@ -43,7 +48,7 @@ export async function api<T>(
   }
 
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(json?.error ?? res.statusText, res.status);
+  if (!res.ok) throw new ApiError(json?.error ?? res.statusText, res.status, { locked: json?.locked === true, reason: json?.reason });
   return json as T;
 }
 

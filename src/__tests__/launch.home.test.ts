@@ -18,10 +18,14 @@ describe('four cards per role', () => {
 });
 
 describe('player', () => {
-  it('walks check-in, then clip, then drill', () => {
-    expect(nextStep({ checkedInToday: false, clipToday: false }).href).toBe('/wellbeing');
-    expect(nextStep({ checkedInToday: true, clipToday: false }).href).toBe('/analyse');
-    expect(nextStep({ checkedInToday: true, clipToday: true }).href).toBe('/academy/plan');
+  it('walks clip, then drill, and never repeats the daily check-in card', () => {
+    expect(nextStep({ clipToday: false }).href).toBe('/analyse');
+    expect(nextStep({ clipToday: true }).href).toBe('/academy/plan');
+    for (const checkedInToday of [false, true]) for (const clipToday of [false, true]) {
+      const [next, , , checkin] = playerCards({ ...player, checkedInToday, clipToday });
+      expect(next.href).not.toBe(checkin.href);
+      expect(next.headline).not.toMatch(/check-in/i);
+    }
   });
   it('shows the week, flags a personal best, and is honest when empty', () => {
     expect(playerCards(player)[1]).toMatchObject({ headline: 'Nothing yet', empty: true });

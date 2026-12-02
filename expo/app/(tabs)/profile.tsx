@@ -9,6 +9,8 @@ import { useRoles } from '../../hooks/useRoles';
 import { ROLE_CONFIG, pendingRoles } from '../../lib/roles';
 import { api, ApiError, type Profile, type Wallet } from '../../lib/api';
 import { PRIVACY_URL, TERMS_URL } from '../../constants/features';
+import { useViewRole } from '../../hooks/useViewRole';
+import { ROLE_NAME } from '../../lib/homeCards';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
@@ -16,6 +18,7 @@ export default function ProfileScreen() {
   const { signOut } = useAuth();
   const { active, roles } = useRoles();
   const pending = pendingRoles(roles);
+  const view = useViewRole(active);
   const [data, setData] = useState<{ profile: Profile; wallet: Wallet | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -104,6 +107,28 @@ export default function ProfileScreen() {
                 ))}
               </View>
             </Card>
+
+            {/* Which role Home and the tabs show. Umpire is listed as "Next update". */}
+            {view.role && (
+              <Card style={{ gap: spacing.sm }}>
+                <Text style={fonts.small}>SWITCH ROLE</Text>
+                <View style={styles.roleBadgeRow}>
+                  {view.pages.map((r) => {
+                    const on = r === view.role;
+                    return (
+                      <Pressable key={r} onPress={() => view.setRole(r)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                        style={[styles.roleBadge, { backgroundColor: on ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: on ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.12)' }]}>
+                        <Text style={[styles.roleBadgeText, { color: on ? colors.white : (colors.textMuted as string) }]}>{ROLE_NAME[r]}</Text>
+                      </Pressable>
+                    );
+                  })}
+                  {/* Umpire is not open yet */}
+                  <View accessibilityLabel="Umpire, next update" style={[styles.roleBadge, { backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }]}>
+                    <Text style={[styles.roleBadgeText, { color: colors.textMuted as string }]}>Umpire · Next update</Text>
+                  </View>
+                </View>
+              </Card>
+            )}
 
             <Card>
               <Text style={fonts.small}>LIFETIME SCORES EARNED</Text>

@@ -1,13 +1,17 @@
-// One role's dashboard: Player, Coach, Parent or Admin. An animated header in the role's colours,
-// four figures, what is next, a short list and that role's tools. It is the top of Home, and also
-// the screen at /role/<role>. Mirrors the website's role pages.
+// One role's Home, as in the launch designs: a hero card in the role's colour with one button, four stat cards
+// (the role's four cards), and one "Coming up" line. It is the top of Home, and also the screen at /role/<role>.
+// Choosing between roles is on the Profile screen; the greeting and points sit in the top bar.
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { ROLE_PAGES, type PageRole, type Target } from '../lib/rolePages';
-import { CountUp, GlowCard, Hero } from './Magic';
+import { ROLE_NAME, cardTarget, type HomeCard } from '../lib/homeCards';
+import { GlowCard, Hero } from './Magic';
+import type { Child } from './HomeCards';
+import { useRoles } from '../hooks/useRoles';
+import { COACH_CHAT_ENABLED, COMMUNITY_ENABLED } from '../constants/features';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 type Stat = { label: string; hint: string; value?: number; text?: string; suffix?: string };
@@ -45,123 +49,122 @@ export function useRolePage(role: PageRole | null) {
 
 type Props = {
   role: PageRole;
-  firstName: string;
+  firstName?: string | null;
   data: RolePageData | null;
   error: string | null;
   onRetry: () => void;
-  onSwitch: (role: PageRole) => void;
-  /** Shown in place of the "next" card. Home puts the next match here, with its availability buttons. */
+  /** The role's four cards (from useHomeCards) */
+  cards: HomeCard[] | null;
+  /** A parent's children, for the switcher, and the one being shown */
+  children?: Child[];
+  child?: string | null;
+  onChild?: (id: string) => void;
+  /** Shown above the stats. Home puts the next match here only while fixtures are switched on. */
   nextSlot?: ReactNode;
 };
 
-export function RoleDashboard({ role, firstName, data, error, onRetry, onSwitch, nextSlot }: Props) {
+export function RoleDashboard({ role, firstName, data, error, onRetry, cards, children: kids = [], child, onChild, nextSlot }: Props) {
   const page = ROLE_PAGES[role];
   const router = useRouter();
-
   const go = (to: Target) => {
     if ('screen' in to) router.push(to.screen as never);
     else router.push({ pathname: '/web', params: { path: to.web, title: to.title, camera: to.camera ? '1' : '0' } });
   };
+  const shown = child ?? kids[0]?.id ?? null;
+  const { isJunior } = useRoles();
+  // One link beneath the cards, for what this role does next
+  const more: Array<{ label: string; screen: string }> = [
+    ...(role === 'coach' ? [{ label: 'My students', screen: '/my-students' }, { label: 'Report a concern', screen: '/report-concern' }] : []),
+    ...(role === 'admin' ? [{ label: 'Safeguarding queue', screen: '/safeguarding-queue' }] : []),
+    ...(role === 'parent' ? [{ label: 'Consent and safety', screen: '/parent-controls' }] : []),
+    ...(role === 'player' ? [{ label: 'My progress', screen: '/clear-fix' }, { label: '3D replay', screen: '/replay' }, { label: 'Quick quiz', screen: '/quiz' }, { label: 'Daily check-in', screen: '/checkin' }] : []),
+    ...(role === 'player' && COACH_CHAT_ENABLED ? [{ label: 'Ask my coach', screen: '/ask-coach' }] : []),
+    ...(role === 'player' && COMMUNITY_ENABLED && !isJunior ? [{ label: 'Net Challenges', screen: '/net-challenges' }] : []),
+  ];
+
+  if (data && !data.held) {
+    return (
+      <GlowCard tint={page.from}>
+        <Text style={fonts.title}>This page is not open to you yet</Text>
+        <Text style={[fonts.small, { marginTop: 6, lineHeight: 19 }]}>
+          {role === 'admin'
+            ? 'It is for the people who run a club on SHIFTUP. If that should be you, ask your club to make you an admin.'
+            : `It is for members with the ${ROLE_NAME[role].toLowerCase()} role. You can ask to add it from your profile, and your club will confirm it.`}
+        </Text>
+        <Pressable onPress={() => router.push('/(tabs)/profile')} accessibilityRole="button"><Text style={[styles.link, { color: page.from }]}>Go to my profile</Text></Pressable>
+      </GlowCard>
+    );
+  }
 
   return (
     <View style={styles.wrap}>
-        <Hero from={page.from} to={page.to}>
-          <View style={styles.heroTop}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}><Text style={{ color: page.from }}>●</Text>  {firstName.toUpperCase()}, {page.lead.toUpperCase()}</Text>
-              <Text style={styles.title} accessibilityRole="header">{page.title}</Text>
-            </View>
-            <Text style={styles.heroIcon} accessibilityElementsHidden importantForAccessibility="no">{page.icon}</Text>
+      <Hero from={page.from} to={page.to}>
+        <View style={styles.heroTop}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.eyebrow}><Text style={{ color: page.from }}>●</Text>  {firstName ? `${firstName.toUpperCase()}, AS A` : 'AS A'}</Text>
+            <Text style={styles.title} accessibilityRole="header">{ROLE_NAME[role]}</Text>
           </View>
-          <Text style={styles.tagline}>{page.tagline}</Text>
+          <Text style={styles.heroIcon} accessibilityElementsHidden importantForAccessibility="no">{page.icon}</Text>
+        </View>
+        <Text style={styles.tagline}>{page.tagline}</Text>
 
-          <Pressable onPress={() => go(page.action.to)} accessibilityRole="button" style={({ pressed }) => [styles.action, { backgroundColor: page.from }, pressed && { opacity: 0.85 }]}>
-            <Text style={styles.actionText}>{page.action.label}  →</Text>
-          </Pressable>
-
-          {/* Moving between the roles this person holds */}
-          {data && data.pages.length > 1 && (
-            <View style={styles.switcher} accessibilityRole="tablist">
-              {data.pages.map((r) => {
-                const on = r === role;
-                return (
-                  <Pressable key={r} onPress={() => { if (!on) onSwitch(r); }} accessibilityRole="tab" accessibilityState={{ selected: on }}
-                    style={[styles.pill, on && styles.pillOn]}>
-                    <Text style={[styles.pillText, on && { color: colors.white }]}>{ROLE_PAGES[r].icon}  {ROLE_PAGES[r].title}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          )}
-        </Hero>
-
-        {!data && !error && <ActivityIndicator color={page.from} style={{ marginTop: spacing.xl }} />}
-        {error && !data && (
-          <GlowCard>
-            <Text style={fonts.regular}>{error}</Text>
-            <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: page.from }]}>Try again</Text></Pressable>
-          </GlowCard>
+        {/* A parent switches between up to three children */}
+        {role === 'parent' && kids.length > 0 && (
+          <View style={styles.switcher}>
+            {kids.map((k) => {
+              const on = k.id === shown;
+              return (
+                <Pressable key={k.id} onPress={() => onChild?.(k.id)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[styles.pill, on && styles.pillOn]}>
+                  <Text style={[styles.pillText, on && { color: colors.white }]}>{k.name}</Text>
+                </Pressable>
+              );
+            })}
+            {kids.length < 3 && (
+              <Pressable onPress={() => router.push('/register-child' as never)} accessibilityRole="button" style={styles.pill}>
+                <Text style={styles.pillText}>+ Add</Text>
+              </Pressable>
+            )}
+          </View>
         )}
 
-        {data && !data.held && (
-          <GlowCard tint={page.from}>
-            <Text style={fonts.title}>This page is not open to you yet</Text>
-            <Text style={[fonts.small, { marginTop: 6, lineHeight: 19 }]}>
-              {role === 'admin'
-                ? 'It is for the people who run a club on SHIFTUP. If that should be you, ask your club to make you an admin.'
-                : `It is for members with the ${page.title.toLowerCase()} role. You can ask to add it from your profile, and your club will confirm it.`}
-            </Text>
-            <Pressable onPress={() => router.push('/(tabs)/profile')} accessibilityRole="button"><Text style={[styles.link, { color: page.from }]}>Go to my profile</Text></Pressable>
-          </GlowCard>
-        )}
+        <Pressable onPress={() => go(page.action.to)} accessibilityRole="button" style={({ pressed }) => [styles.action, { backgroundColor: page.from }, pressed && { opacity: 0.85 }]}>
+          <Text style={styles.actionText}>{page.action.label}  →</Text>
+        </Pressable>
+      </Hero>
 
-        {data?.held && (
-          <>
-            <View style={styles.grid}>
-              {data.stats.map((stat, i) => (
-                <GlowCard key={stat.label} index={i + 1} tint={i % 2 === 0 ? page.from : page.to} slot={styles.stat}>
-                  <Text style={styles.statLabel}>{stat.label}</Text>
-                  <View style={styles.statRow}>
-                    {stat.value !== undefined ? <CountUp value={stat.value} style={styles.statValue} /> : <Text style={styles.statValue}>{stat.text}</Text>}
-                    {stat.suffix && <Text style={styles.statSuffix}>{stat.suffix}</Text>}
-                  </View>
-                  <Text style={styles.statHint}>{stat.hint}</Text>
-                </GlowCard>
-              ))}
-            </View>
+      {nextSlot}
 
-            {nextSlot ?? <GlowCard index={5} tint={page.from} style={{ backgroundColor: `${page.from}26`, borderColor: `${page.from}88` }}>
-              <Text style={[styles.cardEyebrow, { color: page.from }]}>{data.next ? data.next.eyebrow.toUpperCase() : 'COMING UP'}</Text>
-              <Text style={styles.nextTitle}>{data.next ? data.next.title : 'Nothing in the diary'}</Text>
-              <Text style={[fonts.small, { marginTop: 4 }]}>{data.next ? data.next.detail : 'What is next for you appears here.'}</Text>
-            </GlowCard>}
+      {!cards ? <ActivityIndicator color={page.from} style={{ marginTop: spacing.lg }} /> : (
+        <View style={styles.grid}>
+          {cards.map((card, i) => {
+            const target = cardTarget(card.href);
+            return (
+              <GlowCard key={card.key} index={i + 1} tint={i % 2 === 0 ? page.from : page.to} slot={styles.stat} onPress={target ? () => go(target) : undefined} label={`${card.title}. ${card.headline}`}>
+                <Text style={styles.statLabel} numberOfLines={2}>{card.title}</Text>
+                <Text style={styles.statValue} numberOfLines={2}>{card.headline}</Text>
+                {!!card.detail && <Text style={styles.statHint} numberOfLines={3}>{card.detail}</Text>}
+              </GlowCard>
+            );
+          })}
+        </View>
+      )}
 
-            <GlowCard index={6} tint={page.to}>
-              <Text style={fonts.title}>{data.listTitle}</Text>
-              {data.rows.length === 0 ? (
-                <Text style={[fonts.small, { marginTop: 8, lineHeight: 19 }]}>{data.empty}</Text>
-              ) : data.rows.map((row, i) => (
-                <View key={`${row.title}-${i}`} style={styles.row}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.rowTitle} numberOfLines={1}>{row.title}</Text>
-                    <Text style={styles.rowDetail} numberOfLines={1}>{row.detail}</Text>
-                  </View>
-                  {row.badge && <Text style={[styles.badge, { color: page.to, borderColor: `${page.to}66`, backgroundColor: `${page.to}22` }]}>{row.badge}</Text>}
-                </View>
-              ))}
-            </GlowCard>
+      {more.map((m) => (
+        <Pressable key={m.screen} onPress={() => router.push(m.screen as never)} accessibilityRole="button" style={[styles.more, { borderColor: `${page.from}66` }]}>
+          <Text style={[styles.moreText, { color: page.from }]}>{m.label}  ›</Text>
+        </Pressable>
+      ))}
 
-            <Text style={styles.section} accessibilityRole="header">Kit Bag</Text>
-            <View style={styles.grid}>
-              {page.tools.map((tool, i) => (
-                <GlowCard key={tool.label} index={7 + i} tint={i % 2 === 0 ? page.from : page.to} onPress={() => go(tool.to)} label={`${tool.label}. ${tool.detail}`} slot={styles.tool} style={styles.toolSmall}>
-                  <Text style={{ fontSize: 19 }}>{tool.icon}</Text>
-                  <Text style={styles.toolSmallLabel} numberOfLines={1}>{tool.label}</Text>
-                </GlowCard>
-              ))}
-            </View>
-          </>
-        )}
+      {error && !data && !cards && (
+        <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: page.from }]}>Try again</Text></Pressable>
+      )}
+
+      {data?.next && (
+        <GlowCard tint={page.from} style={{ backgroundColor: `${page.from}1F`, borderColor: `${page.from}66` }}>
+          <Text style={[styles.comingEyebrow, { color: page.from }]}>COMING UP</Text>
+          <Text style={styles.comingTitle}>{data.next.title}</Text>
+        </GlowCard>
+      )}
     </View>
   );
 }
@@ -170,31 +173,23 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
   heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: 'rgba(255,255,255,0.72)' },
-  title: { fontFamily: display.heavy, fontSize: 44, color: colors.white, letterSpacing: -1, marginTop: 6, lineHeight: 50 },
-  heroIcon: { fontSize: 52, transform: [{ rotate: '-6deg' }] },
-  tagline: { fontSize: 15, lineHeight: 21, color: 'rgba(255,255,255,0.74)', marginTop: 8 },
-  action: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.lg },
-  actionText: { fontSize: 14, fontWeight: '800', color: '#04091A' },
-  switcher: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: spacing.lg },
+  title: { fontFamily: display.heavy, fontSize: 40, color: colors.white, letterSpacing: -1, marginTop: 6, lineHeight: 46 },
+  heroIcon: { fontSize: 48, transform: [{ rotate: '-6deg' }] },
+  tagline: { fontSize: 15, lineHeight: 21, color: 'rgba(255,255,255,0.78)', marginTop: 8 },
+  switcher: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: spacing.md },
   pill: { borderRadius: radius.pill, paddingHorizontal: 13, paddingVertical: 8, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
   pillOn: { backgroundColor: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.38)' },
   pillText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.75)' },
+  action: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.lg },
+  actionText: { fontSize: 14, fontWeight: '800', color: '#04091A' },
+  more: { borderWidth: 1, borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: 16 },
+  moreText: { fontSize: 15, fontWeight: '800' },
   link: { fontSize: 14, fontWeight: '700', marginTop: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   stat: { flexBasis: '47%', flexGrow: 1, minWidth: 140 },
   statLabel: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.6)' },
-  statRow: { flexDirection: 'row', alignItems: 'baseline', marginTop: 8, marginBottom: 6 },
-  statValue: { fontFamily: display.heavy, fontSize: 32, color: colors.white, letterSpacing: -0.8 },
-  statSuffix: { fontSize: 15, fontWeight: '700', color: 'rgba(255,255,255,0.45)', marginLeft: 4 },
-  statHint: { fontSize: 12.5, lineHeight: 17, color: 'rgba(255,255,255,0.5)' },
-  cardEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
-  nextTitle: { fontFamily: display.heavy, fontSize: 23, color: colors.white, letterSpacing: -0.4, marginTop: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  rowTitle: { fontSize: 14, fontWeight: '600', color: colors.white },
-  rowDetail: { fontSize: 12.5, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
-  badge: { fontSize: 12, fontWeight: '700', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
-  section: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.2, marginTop: spacing.sm },
-  tool: { flexBasis: '47%', flexGrow: 1, minWidth: 140 },
-  toolSmall: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
-  toolSmallLabel: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.white },
+  statValue: { fontFamily: display.heavy, fontSize: 22, color: colors.white, letterSpacing: -0.4, marginTop: 6 },
+  statHint: { fontSize: 12.5, lineHeight: 17, color: 'rgba(255,255,255,0.5)', marginTop: 4 },
+  comingEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
+  comingTitle: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3, marginTop: 6 },
 });

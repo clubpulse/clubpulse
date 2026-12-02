@@ -4,6 +4,7 @@ import { Glyph } from '@/components/icons/Glyph';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { sampleKeypoints } from '@/lib/analysis/keypoints';
 import type { NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -597,6 +598,7 @@ export function AnalyseClient() {
         // History keeps the best one in full and a line for each of the others
         requestCoaching(entries[first].analysis, entries[first].shot, recording.frames.length, first, true, {
           shots: entries.map((e, i) => ({ number: i + 1, at: Math.round(e.time * 10) / 10, shotType: e.shot, overall: e.overall })),
+          keypoints: sampleKeypoints(recording.frames),
         });
         return;
       }
@@ -658,7 +660,7 @@ export function AnalyseClient() {
     }
 
     // Written feedback, saved to history with the result
-    requestCoaching(analysis, m === 'batting' ? st : undefined, recording.frames.length, null, true);
+    requestCoaching(analysis, m === 'batting' ? st : undefined, recording.frames.length, null, true, { keypoints: sampleKeypoints(recording.frames) });
     if (fromFile) void refineUpload(video, recording.frames, recording.times, analysis.keyFrame, st);
   }, [stopCamera, presentShot, requestCoaching, refineUpload]);
 

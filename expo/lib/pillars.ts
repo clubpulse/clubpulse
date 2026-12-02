@@ -4,7 +4,7 @@
 // website's pillars (src/lib/nav/pillars.ts). Who sees a tile follows the menu's rules.
 
 import { MENU, canSee, type MenuLink, type Viewer } from './menu';
-import { COMMUNITY_ENABLED } from '../constants/features';
+import { CLUB_TAB_ENABLED, COMMUNITY_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
 
 export type PillarKey = 'technique' | 'community' | 'wellness' | 'academy';
 
@@ -30,38 +30,36 @@ export type Pillar = {
 };
 
 const PLAYING: MenuLink['for'] = ['player', 'coach'];
+/** Tiles that are about running a club. Hidden until the Club tab is switched on. */
+const CLUB_TILES = ['club', 'league'];
 
 export const PILLARS: Pillar[] = [
   {
     key: 'technique', tab: 'technique', title: 'Analysis', emoji: '🎯', icon: 'analytics', from: '#FBBF24', to: '#FDE68A',
-    tagline: 'Technique: film your batting or bowling and see exactly what to work on.',
+    tagline: 'Film your batting or bowling and see exactly what to work on.',
     big: 'analyse',
-    top: ['form', 'coaching', 'coach-ai', 'find-coach', 'plan'],
+    top: ['form', 'progress', 'coaching', 'coach-ai'],
     extra: [
-      { key: 'find-coach', label: 'Coaches', detail: 'Find a coach approved by your club', icon: '🧑‍🏫', route: '/(tabs)/coaches', for: ['player', 'coach', 'parent', 'club_admin'] },
-      { key: 'plan', label: 'Net Plan', detail: 'Your practice plan for this week', icon: '🗓️', route: '/academy-plan', for: PLAYING },
     ],
   },
   {
     key: 'community', tab: 'community', title: 'Community', emoji: '🤝', icon: 'people', from: '#60A5FA', to: '#93C5FD',
-    tagline: 'Community: your club, your matches and the people you play with.',
+    tagline: 'Cricket people you train and play with.',
     big: 'club',
-    top: ['children', 'post-shift', 'coaches', 'shifts', 'league', 'profile'],
+    top: ['children'],
     extra: [
       { key: 'league', label: 'Points Table', detail: 'Your club league: see where you stand', icon: '🏆', route: '/rewards' },
-      { key: 'profile', label: 'My profile', detail: 'Your roles and details', icon: '👤', route: '/(tabs)/profile' },
     ],
-    soon: 'Cricket people across your region, beyond your own club, are on the way.',
   },
   {
     key: 'wellness', tab: 'wellness', title: 'Wellness', emoji: '🧡', icon: 'heart', from: '#F472B6', to: '#F9A8D4',
-    tagline: 'Wellness: your mindset, getting ready and being mentally prepared to play.',
+    tagline: 'Your mindset, getting ready and being mentally prepared to play.',
     big: 'training',
-    top: ['mindfulness', 'meditation', 'mindset', 'matchday'],
+    top: ['mindfulness', 'meditation', 'mindset', 'support'],
     extra: [
       { key: 'training', label: 'Mind Nets', detail: 'Psychological training: six weeks, one skill a week', icon: '🎯', route: '/warmup/training' },
       { key: 'routine', label: 'My Routine', detail: 'Build what you do before every ball', icon: '🔁', route: '/warmup/routine' },
-      { key: 'matchday', label: 'Fixtures', detail: 'Game preparation: the night before to walking out', icon: '🏏', route: '/warmup/matchday' },
+      { key: 'matchday', label: 'Before you play', detail: 'The night before to walking out', icon: '🏏', route: '/warmup/matchday' },
       { key: 'mindfulness', label: 'Watch the Ball', detail: 'Mindfulness: stay in the moment', icon: '👁️', route: '/warmup/mindfulness' },
       { key: 'meditation', label: 'Still Head', detail: 'Meditation: guided and timed', icon: '🧘', route: '/warmup/meditation' },
       { key: 'mindset', label: 'Between the Ears', detail: 'Mindset: nerves, confidence, pressure', icon: '🧠', route: '/warmup/mindset' },
@@ -78,7 +76,7 @@ export const PILLARS: Pillar[] = [
     key: 'academy', tab: 'learn', title: 'Academy', emoji: '📚', icon: 'school', from: '#2DD4BF', to: '#5EEAD4',
     tagline: 'Learn the game: its Laws, its tactics and its skills.',
     big: 'academy',
-    top: ['games', 'plan', 'umpire', 'manager'],
+    top: ['games', 'plan'],
     extra: [
       { key: 'plan', label: 'Net Plan', detail: 'Your practice plan for this week', icon: '🗓️', route: '/academy-plan', for: PLAYING },
       { key: 'umpire', label: "Umpire's Call", detail: 'Five decisions a day', icon: '☝️', route: '/knowledge/umpire' },
@@ -109,15 +107,17 @@ const SOCIAL: MenuLink[] = [
 export const pillarByKey = (key: PillarKey): Pillar => {
   const pillar = PILLARS.find((p) => p.key === key)!;
   if (key !== 'community' || !COMMUNITY_ENABLED) return pillar;
-  return { ...pillar, tagline: 'Community: meet cricket people, share your game and build your network.', big: 'feed', top: ['nearby', 'connections', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra.filter((l) => l.key !== 'profile')], soon: undefined };
+  return { ...pillar, tagline: 'Meet cricket people, share your game and build your network.', big: 'feed', top: ['nearby', 'connections', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra], soon: undefined };
 };
 /** A pillar's tiles for this person: up to four on top, the large one, then the rest. */
 export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; big: MenuLink | null; rest: MenuLink[] } {
   const pillar = pillarByKey(key);
   const group = MENU.find((g) => g.key === key);
-  const all = [...(group?.links ?? []), ...pillar.extra].filter((l) => canSee(l, viewer));
+  // Club tiles (Clubhouse, Points Table) are parked with the Club tab
+  const all = [...(group?.links ?? []), ...pillar.extra].filter((l) => canSee(l, viewer) && (CLUB_TAB_ENABLED || !CLUB_TILES.includes(l.key)));
   const big = all.find((l) => l.key === pillar.big) ?? null;
   const top = pillar.top.map((k) => all.find((l) => l.key === k)).filter((l): l is MenuLink => !!l).slice(0, 4);
   const used = new Set([big?.key, ...top.map((l) => l.key)]);
-  return { top, big, rest: all.filter((l) => !used.has(l.key)) };
+  // Launch: one large tile, up to four on top, and no Extras unless they are switched on
+  return { top, big, rest: TAB_EXTRAS_ENABLED ? all.filter((l) => !used.has(l.key)) : [] };
 }

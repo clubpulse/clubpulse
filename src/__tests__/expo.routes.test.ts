@@ -63,10 +63,10 @@ describe('Expo parent approvals', () => {
     expect(approvalMessage('waiting')).toMatch(/Waiting for the other/);
     expect(approvalMessage('declined')).toMatch(/closed/);
   });
-  it('is at build 12 in the app config, without switching any flag on', () => {
+  it('is at build 13 in the app config, without switching any flag on', () => {
     const cfg = JSON.parse(read('app.json')).expo;
-    expect(cfg.ios.buildNumber).toBe('12');
-    expect(cfg.android.versionCode).toBe(12);
+    expect(cfg.ios.buildNumber).toBe('13');
+    expect(cfg.android.versionCode).toBe(13);
     expect(cfg.version).toBe('1.0.0');
     expect(read('eas.json')).not.toMatch(/EXPO_PUBLIC_(COMMUNITY|STORE|VOLUNTEERS|DEALS)_ENABLED/);
   });

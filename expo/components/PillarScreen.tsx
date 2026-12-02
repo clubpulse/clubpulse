@@ -6,9 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useRoles } from '../hooks/useRoles';
 import { pillarByKey, pillarTiles, type PillarKey } from '../lib/pillars';
-import { DEALS_ENABLED, STORE_ENABLED } from '../constants/features';
+import { useViewRole, viewerRoles } from '../hooks/useViewRole';
+import { COMMUNITY_ENABLED, DEALS_ENABLED, RUN_CHASE_ENABLED, STORE_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
 import { GlowCard, Hero } from './Magic';
 import { DailyThought } from './DailyThought';
+import { JuniorCommunity } from './JuniorCommunity';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 // How each pillar earns Scores, in one line
@@ -22,9 +24,15 @@ const EARN: Record<PillarKey, string> = {
 export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   const pillar = pillarByKey(key);
   const router = useRouter();
-  const { active, isAdmin, juniors, approvalQueue } = useRoles();
+  const { active, isAdmin, isJunior, juniors, approvalQueue } = useRoles();
   // Junior accounts are held back by each screen and by the server; no pillar tile is adult-only
-  const { top, big, rest } = pillarTiles(key, { roles: active, junior: false, switches: { store: STORE_ENABLED, deals: DEALS_ENABLED, cards: false } });
+  // Only what the role being viewed sees: a Player gets player tiles, a Parent parent tiles
+  const { role } = useViewRole(active);
+  const tiles = pillarTiles(key, { roles: viewerRoles(role, active), junior: false, switches: { store: STORE_ENABLED, deals: DEALS_ENABLED, cards: false } });
+
+  // Under-18s see Community as a locked screen: 18+ only, shared with a parent instead
+  const lockedForJunior = key === 'community' && isJunior;
+  const { top, big, rest } = lockedForJunior ? { top: [], big: null, rest: [] } : tiles;
 
   const waiting: Record<string, number> = {
     club: isAdmin ? approvalQueue.length : 0,
@@ -44,7 +52,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
         </Hero>
 
         {/* Rewards run through every pillar: what is done here counts towards the Run Chase */}
-        <Pressable onPress={() => open('/rewards')} accessibilityRole="button" accessibilityLabel={`Run Chase. ${EARN[key]} Open your tasks`}
+        {RUN_CHASE_ENABLED && <Pressable onPress={() => open('/rewards')} accessibilityRole="button" accessibilityLabel={`Run Chase. ${EARN[key]} Open your tasks`}
           style={({ pressed }) => [styles.earn, pressed && { opacity: 0.75 }]}>
           <Text style={{ fontSize: 18 }}>⭐</Text>
           <View style={{ flex: 1 }}>
@@ -52,10 +60,19 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
             <Text style={styles.earnText}>{EARN[key]}</Text>
           </View>
           <Text style={styles.earnLink}>My tasks ›</Text>
-        </Pressable>
+        </Pressable>}
 
         {/* Warm-Up opens with the thought for the day */}
         {key === 'wellness' && <DailyThought />}
+
+        {/* Until the Community is open in the app, the page says so instead of showing a lonely card */}
+        {lockedForJunior && <JuniorCommunity tint={pillar.from} />}
+
+        {key === 'community' && !COMMUNITY_ENABLED && !lockedForJunior && (
+          <View style={[styles.soon, { borderColor: `${pillar.from}44` }]}>
+            <Text style={styles.soonText}>Community opens soon: share your progress with cricket people you train with.</Text>
+          </View>
+        )}
 
         {/* Four tiles, the same place every page keeps its four */}
         {top.length > 0 && (
@@ -108,11 +125,11 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
           </>
         )}
 
-        {top.length === 0 && !big && rest.length === 0 && !pillar.soon && (
+        {key !== 'community' && top.length === 0 && !big && rest.length === 0 && (
           <Text style={fonts.small}>Nothing here for your role yet.</Text>
         )}
 
-        {pillar.soon && (
+        {pillar.soon && TAB_EXTRAS_ENABLED && (
           <View style={[styles.soon, { borderColor: `${pillar.from}44` }]}>
             <Text style={[styles.soonEyebrow, { color: pillar.from }]}>NEXT IN</Text>
             <Text style={styles.soonText}>{pillar.soon}</Text>
