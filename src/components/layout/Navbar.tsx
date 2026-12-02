@@ -13,16 +13,18 @@ interface NavbarProps {
   showAdmin?: boolean;
   /** The role pages this person has, for the switcher */
   pages?: RolePage[];
+  /** The role Home is showing, so the role name is always at the top */
+  roleTitle?: string;
 }
 
 /**
  * Moves between a person's role pages from anywhere. It shows the role page they are on, or
  * "My pages" elsewhere, and opens a short list of the roles they hold.
  */
-function RoleSwitcher({ pages }: { pages: RolePage[] }) {
+function RoleSwitcher({ pages, roleTitle }: { pages: RolePage[]; roleTitle?: string }) {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
-  const current = pages.find((p) => p.href === pathname) ?? null;
+  const current = pages.find((p) => p.href === pathname) ?? pages.find((p) => p.title === roleTitle) ?? null;
   if (pages.length === 0) return null;
 
   return (
@@ -37,7 +39,7 @@ function RoleSwitcher({ pages }: { pages: RolePage[] }) {
         }}
       >
         <span aria-hidden>{current ? current.icon : '🧭'}</span>
-        <span className="cp-roles-label">{current ? current.title : 'My pages'}</span>
+        <span className="cp-roles-label">{current ? current.title : roleTitle ?? 'My pages'}</span>
         <span aria-hidden style={{ fontSize: '10px', opacity: 0.6 }}>▾</span>
       </summary>
       <ul style={{
@@ -68,7 +70,7 @@ function RoleSwitcher({ pages }: { pages: RolePage[] }) {
   );
 }
 
-export function Navbar({ name, balance, showAdmin, pages = [] }: NavbarProps) {
+export function Navbar({ name, balance, showAdmin, pages = [], roleTitle }: NavbarProps) {
   return (
     <header style={{
       position: 'sticky',
@@ -114,12 +116,12 @@ export function Navbar({ name, balance, showAdmin, pages = [] }: NavbarProps) {
 
         {/* Right side */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
-          <style>{`.cp-roles summary::-webkit-details-marker{display:none}.cp-roles-item:hover{background:rgba(255,255,255,0.07)!important;color:#fff!important}@media (max-width:520px){.cp-roles-label{display:none}}`}</style>
-          <RoleSwitcher pages={pages} />
+          <style>{`.cp-roles summary::-webkit-details-marker{display:none}.cp-roles-item:hover{background:rgba(255,255,255,0.07)!important;color:#fff!important}`}</style>
+          <RoleSwitcher pages={pages} roleTitle={roleTitle} />
 
           {/* Scores balance */}
           <Link
-            href="/marketplace"
+            href="/play"
             style={{
               display: 'flex', alignItems: 'center', gap: '5px',
               padding: '5px 11px',

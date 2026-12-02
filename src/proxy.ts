@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { httpsRedirectUrl } from "@/lib/http/https";
 import { redirectWithCookies, updateSession } from "@/lib/supabase/middleware";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { isParkedPath } from "@/lib/nav/menu";
 
 // Login-only gate. Role checks (club admin / merchant) live in the (admin) layout
 // and in each API route, never here.
@@ -26,6 +27,12 @@ export async function proxy(request: NextRequest) {
   // Abuse protection: per-address and per-account limits on sign-in hand-offs and expensive or public routes
   const limited = await enforceRateLimit(request, user?.id ?? null);
   if (limited) return limited;
+
+  // Pages parked for launch (Fixtures, club payments, extra tabs) are not opened by typing the address. Their code
+  // stays; the flags in src/lib/flags.ts bring them back.
+  if (!pathname.startsWith("/api/") && isParkedPath(pathname)) {
+    return redirectWithCookies(new URL("/dashboard", request.url), response);
+  }
 
   const isProtected = PROTECTED_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`)

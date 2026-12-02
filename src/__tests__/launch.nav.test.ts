@@ -1,0 +1,116 @@
+// The launch structure: with the launch flags off (the default), everyone gets the same bottom bar, juniors have
+// no Community, there is no Club or Fixtures tab, and the menu and role pages hold only launch tools.
+import { bottomLinksFor } from '@/lib/nav/bottom';
+import { buildAudience, menuFor, isParked } from '@/lib/nav/menu';
+import { roleTools, ROLE_PAGES, rolePagesFor } from '@/lib/nav/role-pages';
+import { LAUNCH_HREFS } from '@/lib/flags';
+import fs from 'fs';
+import path from 'path';
+
+const FLAGS = ['FIXTURES', 'CLUB_TAB', 'CLUB_PAYMENTS', 'UMPIRE', 'EXTRA_TABS'].map((k) => `NEXT_PUBLIC_${k}_ENABLED`);
+const clear = () => FLAGS.forEach((f) => { delete process.env[f]; });
+beforeEach(clear);
+afterAll(clear);
+
+const aud = (userRoles: string[], extra: Partial<{ memberRoles: string[]; junior: boolean; admin: boolean }> = {}) =>
+  buildAudience({ userRoles, memberRoles: [], junior: false, admin: false, ...extra });
+const labels = (a: ReturnType<typeof aud>) => bottomLinksFor(a).map((l) => l.label);
+const LAUNCH_BAR = ['Home', 'Analysis', 'Academy', 'Wellness', 'Community'];
+
+describe('launch bottom bar', () => {
+  it.each([['player', aud(['player'])], ['coach', aud(['coach'])], ['parent', aud(['parent'])], ['club admin', aud([], { admin: true })], ['player and coach', aud(['player', 'coach'])]])(
+    'is Home, Analysis, Academy, Wellness, Community for a %s', (_n, a) => { expect(labels(a)).toEqual(LAUNCH_BAR); });
+
+  it('has no Community for a junior, and nothing else changes', () => {
+    expect(labels(aud(['player'], { junior: true }))).toEqual(['Home', 'Analysis', 'Academy', 'Wellness']);
+    expect(labels(aud([], { junior: true }))).not.toContain('Community');
+  });
+
+  it('never has Profile, Fixtures, Club, Members, Finance or Rewards on the bar', () => {
+    for (const a of [aud(['player']), aud(['parent']), aud(['coach']), aud([], { admin: true }), aud([], { junior: true })]) {
+      const hrefs = bottomLinksFor(a).map((l) => l.href);
+      for (const bad of ['/profile', '/match-day', '/admin/club', '/admin/club/members', '/admin/club/finance', '/marketplace', '/noticeboard']) expect(hrefs).not.toContain(bad);
+    }
+  });
+
+  it('brings Fixtures and the Club tab back only behind their flags', () => {
+    process.env.NEXT_PUBLIC_FIXTURES_ENABLED = 'true';
+    expect(labels(aud(['player']))).toContain('Fixtures');
+    process.env.NEXT_PUBLIC_CLUB_TAB_ENABLED = 'true';
+    expect(labels(aud([], { admin: true }))).toContain('Club');
+    expect(labels(aud(['player']))).not.toContain('Club');
+  });
+});
+
+describe('launch menu', () => {
+  const all = (a: ReturnType<typeof aud>) => menuFor(a, { community: true }).flatMap((g) => g.links.map((l) => l.href));
+
+  it('holds only launch pages for a player, coach, parent and club admin', () => {
+    for (const a of [aud(['player']), aud(['coach']), aud(['parent']), aud([], { admin: true }), aud(['player'], { admin: true })]) {
+      for (const href of all(a)) expect(LAUNCH_HREFS).toContain(href);
+    }
+  });
+
+  it('hides the fixtures, payments, volunteering, raffles and umpire pages', () => {
+    const player = all(aud(['player', 'coach', 'parent', 'volunteer']));
+    for (const href of ['/match-day', '/availability', '/team-selection', '/season-wrap', '/finance', '/fee-offset', '/volunteer', '/raffle', '/scratch-cards', '/marketplace', '/auction']) {
+      expect(player).not.toContain(href);
+      expect(isParked(href)).toBe(true);
+    }
+    expect(all(aud([], { admin: true }))).not.toContain('/admin/club/finance');
+  });
+
+  it('keeps the launch tools, and the Community slice is Feed and nets for adults', () => {
+    const player = all(aud(['player']));
+    expect(player).toEqual(expect.arrayContaining(['/analyse', '/academy/plan', '/wellbeing', '/community/feed', '/community/near']));
+    expect(all(aud(['player'])).filter((h) => h.startsWith('/community'))).toEqual(['/community/feed', '/community/near']);
+  });
+
+  it('brings everything back with the extra-tabs flag, nothing deleted', () => {
+    process.env.NEXT_PUBLIC_EXTRA_TABS_ENABLED = 'true';
+    process.env.NEXT_PUBLIC_FIXTURES_ENABLED = 'true';
+    process.env.NEXT_PUBLIC_CLUB_PAYMENTS_ENABLED = 'true';
+    expect(all(aud(['player']))).toEqual(expect.arrayContaining(['/match-day', '/finance', '/marketplace']));
+  });
+});
+
+describe('role pages at launch', () => {
+  it('names the role, and a club admin is "Club Admin", not a club', () => {
+    expect(ROLE_PAGES.player.title).toBe('Player');
+    expect(ROLE_PAGES.coach.title).toBe('Coach');
+    expect(ROLE_PAGES.parent.title).toBe('Parent');
+    expect(ROLE_PAGES.admin.title).toBe('Club Admin');
+    expect(rolePagesFor(aud([], { admin: true })).map((p) => p.title)).toEqual(['Club Admin']);
+  });
+
+  it('features only launch tools on every role page', () => {
+    for (const [role, a] of [['player', aud(['player'])], ['coach', aud(['coach'])], ['parent', aud(['parent'])], ['admin', aud([], { admin: true })]] as const) {
+      for (const tool of roleTools(role, a)) expect(LAUNCH_HREFS).toContain(tool.href);
+    }
+    expect(roleTools('parent', aud(['parent'])).map((t) => t.href)).not.toEqual(expect.arrayContaining(['/finance', '/fee-offset', '/match-day']));
+  });
+});
+
+describe('direct addresses', () => {
+  const { isParkedPath } = jest.requireActual('@/lib/nav/menu') as typeof import('@/lib/nav/menu');
+  it('sends parked pages home, including pages below them, and leaves launch pages alone', () => {
+    for (const p of ['/match-day', '/match-day/abc', '/finance', '/fee-offset', '/marketplace', '/auction', '/admin/club/finance', '/admin/club/availability', '/volunteer']) expect(isParkedPath(p)).toBe(true);
+    for (const p of ['/dashboard', '/analyse', '/academy/plan', '/wellbeing', '/community/feed', '/admin/club', '/admin/club/members', '/profile', '/player', '/parent']) expect(isParkedPath(p)).toBe(false);
+  });
+  it('opens them again behind the flags', () => {
+    process.env.NEXT_PUBLIC_EXTRA_TABS_ENABLED = 'true'; process.env.NEXT_PUBLIC_FIXTURES_ENABLED = 'true'; process.env.NEXT_PUBLIC_CLUB_PAYMENTS_ENABLED = 'true';
+    expect(isParkedPath('/match-day')).toBe(false);
+    expect(isParkedPath('/finance')).toBe(false);
+  });
+});
+
+describe('the app tab bar', () => {
+  const layout = fs.readFileSync(path.join(__dirname, '../../expo/app/(tabs)/_layout.tsx'), 'utf8');
+  it('is Home plus the four pillars, with no Club tab unless its flag is on, and no Community for a junior', () => {
+    expect(layout).toMatch(/title: 'Home'/);
+    expect(layout).not.toMatch(/Home Ground/);
+    expect(layout).toMatch(/CLUB_TAB_ENABLED && isAdmin \? \{\} : \{ href: null \}/);
+    expect(layout).toMatch(/isJunior && pillar\.key === 'community'/);
+    expect(fs.readFileSync(path.join(__dirname, '../../expo/constants/features.ts'), 'utf8')).toMatch(/CLUB_TAB_ENABLED = process\.env\.EXPO_PUBLIC_CLUB_TAB_ENABLED === 'true'/);
+  });
+});

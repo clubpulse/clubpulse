@@ -3,6 +3,8 @@
 // with Match Day first (the club's Saturday) and Rewards running alongside: Scores are earned in every pillar.
 // Hiding a link is for tidiness only. Each page still checks for itself who may open it.
 
+import { clubPaymentsEnabled, extraTabsEnabled, fixturesEnabled, FIXTURE_HREFS, LAUNCH_HREFS, PAYMENT_HREFS } from '@/lib/flags';
+
 export type Role = 'player' | 'coach' | 'parent' | 'volunteer';
 
 /** Who is signed in, as far as the menu cares. */
@@ -167,6 +169,26 @@ const PARKED = [
   ...(RAFFLES_ENABLED ? [] : ['/raffle']),
 ];
 
+/**
+ * Whether a page is left out of the menu and the role pages. Parked features (volunteering, raffles), the groups
+ * behind a launch flag (Fixtures, club payments) and, unless EXTRA_TABS_ENABLED, anything outside the launch set
+ * (src/lib/flags.ts). The route itself is not deleted.
+ */
+export function isParked(href: string): boolean {
+  if (PARKED.includes(href)) return true;
+  if (!fixturesEnabled() && FIXTURE_HREFS.includes(href)) return true;
+  if (!clubPaymentsEnabled() && PAYMENT_HREFS.includes(href)) return true;
+  return !extraTabsEnabled() && !LAUNCH_HREFS.includes(href);
+}
+
+/**
+ * Whether a direct address belongs to a parked page, so a typed or bookmarked link does not open one that is hidden
+ * from the menu. Matches the page and anything below it. The proxy sends these to Home.
+ */
+export function isParkedPath(pathname: string): boolean {
+  return NAV_GROUPS.some((g) => g.links.some((l) => isParked(l.href) && (pathname === l.href || pathname.startsWith(`${l.href}/`))));
+}
+
 export const SCHOOL_LINK: NavLink = { href: '/school', label: 'School', icon: '🏫', section: 'My club' };
 
 const ROLES: Role[] = ['player', 'coach', 'parent', 'volunteer'];
@@ -246,7 +268,7 @@ export function menuFor(audience: Audience, options: { showSchool?: boolean; com
         links = [...links.slice(0, after), SCHOOL_LINK, ...links.slice(after)];
       }
       // The club group is the admin's own; every other group is the player side
-      return { ...g, links: links.filter((l) => !PARKED.includes(l.href) && (g.adminOnly ? audience.admin : canSee(l, audience))) };
+      return { ...g, links: links.filter((l) => !isParked(l.href) && (g.adminOnly ? audience.admin : canSee(l, audience))) };
     })
     .filter((g) => g.links.length > 0);
 }

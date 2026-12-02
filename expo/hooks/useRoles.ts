@@ -24,6 +24,8 @@ type UseRolesReturn = {
   isPlayer: boolean;
   /** The club this user belongs to */
   club: ClubInfo | null;
+  /** This person is under 18 (by date of birth or a club's mark): no Community tab */
+  isJunior: boolean;
   /** Linked juniors (for parents) */
   juniors: LinkedJunior[];
   /** Pending approval requests (for admins) */
@@ -41,6 +43,7 @@ export function useRoles(): UseRolesReturn {
   const [roles, setRoles] = useState<MemberRole[]>([]);
   const [club, setClub] = useState<ClubInfo | null>(null);
   const [juniors, setJuniors] = useState<LinkedJunior[]>([]);
+  const [isJunior, setIsJunior] = useState(false);
   const [approvalQueue, setApprovalQueue] = useState<ApprovalRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -54,11 +57,13 @@ export function useRoles(): UseRolesReturn {
         club: ClubInfo | null;
         juniors: LinkedJunior[];
         approvalQueue: ApprovalRequest[];
+        junior?: boolean;
       }>('/api/profile/roles');
       setRoles(data.roles);
       setClub(data.club);
       setJuniors(data.juniors);
       setApprovalQueue(data.approvalQueue);
+      setIsJunior(data.junior === true);
       setError(false);
     } catch {
       // Keep whatever was loaded before; on a first load that means player only.
@@ -83,6 +88,7 @@ export function useRoles(): UseRolesReturn {
     isVolunteer: hasRole(roles, 'volunteer'),
     isPlayer: hasRole(roles, 'player'),
     club,
+    isJunior,
     juniors,
     approvalQueue,
     loading,
