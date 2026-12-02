@@ -20,7 +20,7 @@ type AuthContextValue = {
   user: User | null;
   loading: boolean;
   signIn: (email: string, password: string, captchaToken?: string | null) => Promise<AuthResult>;
-  signUp: (email: string, password: string, fullName: string, captchaToken?: string | null) => Promise<AuthResult & { needsConfirmation: boolean }>;
+  signUp: (email: string, password: string, fullName: string, dateOfBirth: string, guardianEmail?: string, captchaToken?: string | null) => Promise<AuthResult & { needsConfirmation: boolean }>;
   signOut: () => Promise<void>;
 };
 
@@ -48,12 +48,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error?.message ?? null };
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string, fullName: string, captchaToken?: string | null) => {
+  const signUp = useCallback(async (email: string, password: string, fullName: string, dateOfBirth: string, guardianEmail?: string, captchaToken?: string | null) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      // The profile and role rows are created server-side on first API load (GET /api/profile)
-      options: withCaptchaToken({ data: { full_name: fullName.trim(), roles: ['player'] } }, captchaToken),
+      // The profile and role rows are created server-side on first API load (GET /api/profile), which also saves the
+      // date of birth and emails the guardian. Same metadata keys as the web sign-up form.
+      options: withCaptchaToken({
+        data: {
+          full_name: fullName.trim(),
+          roles: ['player'],
+          date_of_birth: dateOfBirth,
+          ...(guardianEmail ? { guardian_email: guardianEmail.trim().toLowerCase() } : {}),
+        },
+      }, captchaToken),
     });
     return { error: error?.message ?? null, needsConfirmation: !error && !data.session };
   }, []);
