@@ -33,3 +33,20 @@ export function consentRecord(choice: ConsentChoice): { action: 'granted' | 'wit
 export function cleanChallengeScore(v: unknown): number | null {
   return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 1000 ? v : null;
 }
+
+export const INCIDENT_CATEGORIES = ['welfare_concern', 'bullying', 'discrimination', 'code_of_conduct', 'injury', 'other'] as const;
+export type IncidentCategoryKey = (typeof INCIDENT_CATEGORIES)[number];
+export const isIncidentCategory = (v: unknown): v is IncidentCategoryKey => typeof v === 'string' && (INCIDENT_CATEGORIES as readonly string[]).includes(v);
+/** The person reporting does not pick the severity; the club's safeguarding lead adjusts it. Welfare and bullying start higher. */
+export const severityFor = (c: IncidentCategoryKey): 'low' | 'medium' => (c === 'welfare_concern' || c === 'bullying' || c === 'discrimination' ? 'medium' : 'low');
+export const QUEUE_STATUSES = ['reported', 'under_review', 'escalated', 'resolved', 'closed'] as const;
+export type QueueStatus = (typeof QUEUE_STATUSES)[number];
+export const isQueueStatus = (v: unknown): v is QueueStatus => typeof v === 'string' && (QUEUE_STATUSES as readonly string[]).includes(v);
+export const isClosedStatus = (s: QueueStatus): boolean => s === 'resolved' || s === 'closed';
+export const MAX_CONCERN = 2000;
+export function cleanConcern(input: unknown): { ok: true; text: string } | { ok: false; error: string } {
+  const text = typeof input === 'string' ? input.trim() : '';
+  if (text.length < 10) return { ok: false, error: 'Tell us a little more, at least a sentence.' };
+  if (text.length > MAX_CONCERN) return { ok: false, error: `Keep it under ${MAX_CONCERN} characters.` };
+  return { ok: true, text };
+}

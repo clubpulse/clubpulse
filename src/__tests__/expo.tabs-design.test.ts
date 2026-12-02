@@ -85,3 +85,12 @@ describe('3D replay and quiz', () => {
     expect(a.match(/sampleKeypoints\(recording\.frames\)/g)?.length).toBe(2);
   });
 });
+
+describe('Safeguarding reports and queue', () => {
+  it('registers the screens and links them by role', () => {
+    const l = read('app/_layout.tsx'); const d = read('components/RoleDashboard.tsx');
+    expect(l).toContain('name="report-concern"'); expect(l).toContain('name="safeguarding-queue"');
+    expect(d).toMatch(/role === 'admin' \? \[\{ label: 'Safeguarding queue'/); expect(d).toMatch(/'Report a concern', screen: '\/report-concern'/);
+    expect(read('app/parent-controls.tsx')).toMatch(/\/report-concern/);
+  });
+});

@@ -74,7 +74,8 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
   const { isJunior } = useRoles();
   // One link beneath the cards, for what this role does next
   const more: Array<{ label: string; screen: string }> = [
-    ...(role === 'coach' ? [{ label: 'My students', screen: '/my-students' }] : []),
+    ...(role === 'coach' ? [{ label: 'My students', screen: '/my-students' }, { label: 'Report a concern', screen: '/report-concern' }] : []),
+    ...(role === 'admin' ? [{ label: 'Safeguarding queue', screen: '/safeguarding-queue' }] : []),
     ...(role === 'parent' ? [{ label: 'Consent and safety', screen: '/parent-controls' }] : []),
     ...(role === 'player' ? [{ label: 'My progress', screen: '/clear-fix' }, { label: '3D replay', screen: '/replay' }, { label: 'Quick quiz', screen: '/quiz' }, { label: 'Daily check-in', screen: '/checkin' }] : []),
     ...(role === 'player' && COACH_CHAT_ENABLED ? [{ label: 'Ask my coach', screen: '/ask-coach' }] : []),

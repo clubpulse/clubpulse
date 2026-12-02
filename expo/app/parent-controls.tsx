@@ -47,7 +47,7 @@ export default function ParentControls() {
       ))}
       {kids?.length === 0 && <Text style={fonts.small}>No children linked yet.</Text>}
       {!!note && <Text style={fonts.small} accessibilityLiveRegion="polite">{note}</Text>}
-      <Pressable onPress={() => router.push('/safeguarding')} accessibilityRole="button"><Text style={{ color: colors.white, fontWeight: '700', marginTop: spacing.md }}>Report a concern  ›</Text></Pressable>
+      <Pressable onPress={() => router.push('/report-concern' as never)} accessibilityRole="button"><Text style={{ color: colors.white, fontWeight: '700', marginTop: spacing.md }}>Report a concern  ›</Text></Pressable>
     </Screen>
   );
 }
