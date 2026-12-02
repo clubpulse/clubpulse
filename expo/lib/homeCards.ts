@@ -12,7 +12,7 @@ const analyse: Target = { web: '/analyse', title: 'Analyse', camera: true };
 
 // A card's href is a website path. These are the app's own screens for each one, or the web page in the in-app view.
 const TARGETS: Record<string, Target> = {
-  '/wellbeing': { screen: '/(tabs)/wellness' },
+  '/wellbeing': { screen: '/warmup/readiness' },
   '/wellness/team': { screen: '/(tabs)/wellness' },
   '/analyse': analyse,
   '/academy/plan': { screen: '/academy-plan' },

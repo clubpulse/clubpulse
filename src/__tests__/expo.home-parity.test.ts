@@ -1,7 +1,10 @@
 // The app's Home cards: every card the website can show has somewhere to go in the app, and the role names are the agreed ones.
 import * as fs from 'fs';
 import * as path from 'path';
-import { HOME_CARD_TITLES } from '@/lib/home/cards';
+import { HOME_CARD_TITLES, playerCards, coachCards, parentCards, adminCards } from '@/lib/home/cards';
+import { DEFAULT_CARDS } from '../../expo/lib/homeCardDefaults';
+import { pillarTiles } from '../../expo/lib/pillars';
+import type { UserRole } from '../../expo/lib/roles';
 
 const expo = path.join(__dirname, '../../expo');
 const read = (p: string) => fs.readFileSync(path.join(expo, p), 'utf8');
@@ -29,5 +32,54 @@ describe('Expo launch parity', () => {
   });
   it('puts no secret or service key in eas.json', () => {
     expect(read('eas.json')).not.toMatch(/service_role|SERVICE_ROLE|SECRET/i);
+  });
+
+  it('has client fallback cards that read exactly like the server\'s empty cards', () => {
+    expect(DEFAULT_CARDS.player).toEqual(playerCards({ checkedInToday: false, clipToday: false, weekly: 0, personalBest: 0, isPersonalBest: false, season: 0, latestMark: null, latestFix: null, latestAt: null }));
+    expect(DEFAULT_CARDS.coach).toEqual(coachCards({ nextSession: null }));
+    expect(DEFAULT_CARDS.parent).toEqual(parentCards({ children: [], selected: null }));
+    expect(DEFAULT_CARDS.admin).toEqual(adminCards({ players: 0, activeThisWeek: 0, inactive7d: 0, pendingApprovals: 0, openIncidents: 0 }));
+  });
+  it('defaults the new launch flags off', () => {
+    const src = read('constants/features.ts');
+    for (const f of ['HOME_EXTRAS_ENABLED', 'TAB_EXTRAS_ENABLED', 'RUN_CHASE_ENABLED']) expect(src).toMatch(new RegExp(`${f} = process\\.env\\.EXPO_PUBLIC_${f} === 'true'`));
+  });
+});
+
+describe('Expo tabs show only what the viewed role sees', () => {
+  const sw = { store: false, deals: false, cards: false };
+  const tiles = (key: Parameters<typeof pillarTiles>[0], role: UserRole) => {
+    const t = pillarTiles(key, { roles: [role], junior: false, switches: sw });
+    return { ...t, labels: [...t.top, ...(t.big ? [t.big] : [])].map((l) => l.label), all: [...t.top, ...(t.big ? [t.big] : []), ...t.rest].map((l) => l.key) };
+  };
+  it('Analysis: a player gets My Progress, never the coach\'s Form Guide; a coach the reverse', () => {
+    expect(tiles('technique', 'player').all).toContain('progress');
+    expect(tiles('technique', 'player').all).not.toContain('form');
+    expect(tiles('technique', 'coach').all).toContain('form');
+    expect(tiles('technique', 'coach').all).not.toContain('progress');
+  });
+  it('Community: My Juniors and Add a Junior are for a parent only', () => {
+    for (const role of ['player', 'coach', 'club_admin'] as UserRole[]) expect(tiles('community', role).all).not.toContain('children');
+    expect(tiles('community', 'parent').all).toContain('children');
+    expect(tiles('community', 'player').all).not.toContain('add-child');
+  });
+  it('has no Extras, no Net Plan twice, and no club or fixture wording at launch', () => {
+    for (const key of ['technique', 'community', 'wellness', 'academy'] as const) {
+      const t = tiles(key, 'player');
+      expect(t.rest).toEqual([]);
+      expect(t.top.length).toBeLessThanOrEqual(4);
+    }
+    expect(tiles('technique', 'player').all).not.toContain('plan');
+    expect(tiles('academy', 'player').all).toContain('plan');
+    const everything = ['technique', 'community', 'wellness', 'academy'].flatMap((k) => tiles(k as never, 'player').all);
+    expect(everything).not.toContain('club');
+    expect(everything).not.toContain('league');
+    expect(read('lib/pillars.ts')).not.toMatch(/your matches|Fixtures'/);
+  });
+  it('Wellness keeps Talk to Someone and Mind Nets, Academy keeps Match Play, Net Plan and the Coaching Manual', () => {
+    const w = tiles('wellness', 'parent');
+    expect(w.all).toContain('support');
+    expect(tiles('wellness', 'player').all).toEqual(expect.arrayContaining(['mindfulness', 'meditation', 'mindset', 'support', 'training']));
+    expect(tiles('academy', 'player').all).toEqual(expect.arrayContaining(['games', 'plan', 'academy']));
   });
 });

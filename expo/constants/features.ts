@@ -39,3 +39,11 @@ export const CLUB_TAB_ENABLED = process.env.EXPO_PUBLIC_CLUB_TAB_ENABLED === 'tr
 
 // Fixtures, availability and the "Next fixture" card on Home are parked at launch. The code stays; set this to bring it back.
 export const FIXTURES_ENABLED = process.env.EXPO_PUBLIC_FIXTURES_ENABLED === 'true';
+
+// Launch keeps Home and every tab to the bare minimum. These bring the rest back; all default off.
+// Home: the streak and shield, Bonus Points, the Scorebook list, Rewards and the upsell banner.
+export const HOME_EXTRAS_ENABLED = process.env.EXPO_PUBLIC_HOME_EXTRAS_ENABLED === 'true';
+// Tabs: every "Extras" tile, and the "Next in" teaser on Community.
+export const TAB_EXTRAS_ENABLED = process.env.EXPO_PUBLIC_TAB_EXTRAS_ENABLED === 'true';
+// The Run Chase Scores banner at the top of each tab.
+export const RUN_CHASE_ENABLED = process.env.EXPO_PUBLIC_RUN_CHASE_ENABLED === 'true';

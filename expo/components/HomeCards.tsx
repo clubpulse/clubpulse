@@ -5,47 +5,42 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { useRouter } from 'expo-router';
 import { api, ApiError } from '../lib/api';
 import { cardTarget, type HomeCard } from '../lib/homeCards';
+import { DEFAULT_CARDS } from '../lib/homeCardDefaults';
 import type { PageRole, Target } from '../lib/rolePages';
 import { GlowCard } from './Magic';
 import { colors, display, fonts, spacing } from '../constants/theme';
 
-/** Loads the four cards for one role. `load` can be called again to refresh. */
+/**
+ * Loads the four cards for one role. The server is the source of truth. If it cannot send them (the site the app talks to
+ * does not have the route yet, or the call fails) the cards are built from the same wording with nothing to show yet,
+ * so Home never shows an error box. A locked account is handled by the locked screen.
+ */
 export function useHomeCards(role: PageRole | null) {
   const [cards, setCards] = useState<HomeCard[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!role) return;
     try {
       const res = await api<{ role: PageRole; cards: HomeCard[] }>(`/api/home/cards?role=${role}`);
       if (res.role === role) setCards(res.cards);
-      setError(null);
     } catch (e) {
-      // A locked account is handled by the locked screen, not by an error here
-      if (!(e instanceof ApiError && e.locked)) setError('Could not load your cards.');
+      if (e instanceof ApiError && e.locked) return;
+      setCards(DEFAULT_CARDS[role]);
     }
   }, [role]);
 
   useEffect(() => { setCards(null); load(); }, [load]);
-  return { cards, error, load };
+  return { cards, load };
 }
 
-export function HomeCards({ cards, error, onRetry, tint }: { cards: HomeCard[] | null; error: string | null; onRetry: () => void; tint: string }) {
+export function HomeCards({ cards, tint }: { cards: HomeCard[] | null; tint: string }) {
   const router = useRouter();
   const go = (to: Target) => {
     if ('screen' in to) router.push(to.screen as never);
     else router.push({ pathname: '/web', params: { path: to.web, title: to.title, camera: to.camera ? '1' : '0' } });
   };
 
-  if (!cards && !error) return <ActivityIndicator color={tint} style={{ marginTop: spacing.lg }} />;
-  if (!cards) {
-    return (
-      <GlowCard>
-        <Text style={fonts.regular}>{error}</Text>
-        <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: tint }]}>Try again</Text></Pressable>
-      </GlowCard>
-    );
-  }
+  if (!cards) return <ActivityIndicator color={tint} style={{ marginTop: spacing.lg }} />;
   return (
     <View style={styles.wrap}>
       {cards.map((card, i) => {

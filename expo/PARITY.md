@@ -28,8 +28,12 @@ either side; the Community pages and API refuse them as well. Flags: `NEXT_PUBLI
 | Locked under-18 | `LockedAccount`, flag `UNDER_18_LOCK_ENABLED` | Locked screen from `GET /api/account/lock`; never shown with the flag off | Sign out and Profile are the only open screens |
 | Launch Scores | Flag `LAUNCH_SCORES_ENABLED` | "My score this week" follows the server card; the app never awards them | Scores beyond check-in, lesson and Feed post are not wired anywhere yet |
 | Next fixture | Hidden | Hidden (`EXPO_PUBLIC_FIXTURES_ENABLED`, off); code kept | None |
-| Steps and Streak | n/a | Kept below the cards (phone only) | Phone only |
-| Rewards menu and Scorebook | Not on Home | Still on the app's Home below Steps | Not part of this change |
+| Steps and Streak | n/a | Today's Steps only, below the cards (phone only). The streak and shield are parked (`EXPO_PUBLIC_HOME_EXTRAS_ENABLED`) | Phone only |
+| Rewards menu and Scorebook | Not on Home | Hidden with the other Home extras | None |
+| Role switching | Role pages per role | Choose a role under Profile > View as; Home and the tabs follow it | The website's menu still combines a person's roles |
+| Cards when the site lacks the route | n/a | Built on the phone from the same wording with nothing to show yet (checked by a test) | Real data only once the route is deployed |
+| Tab Extras, Run Chase banner | Not on the website | Hidden (`EXPO_PUBLIC_TAB_EXTRAS_ENABLED`, `EXPO_PUBLIC_RUN_CHASE_ENABLED`) | None |
+| Community wording | "Cricket people you train and play with." | Same, no club or match wording; Clubhouse and Points Table hidden with the Club tab | None |
 | Cards with no data source | Coach: clips, wellness alerts, student messages show their empty state | Same | Real data not built yet |
 
 ## Pillar by pillar

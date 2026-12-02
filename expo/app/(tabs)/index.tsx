@@ -1,13 +1,12 @@
-// Home. It opens with the role the person is using (Player, Coach, Parent or Club Admin) and that
-// role's four cards, then the phone-only steps cards, Rewards and recent Scores. The next-fixture
-// card is parked at launch.
+// Home at launch: a greeting and the role name, that role's four cards, then Today's Steps. Nothing else.
+// The streak, Bonus Points, the Scorebook list, Rewards and the next-fixture card are parked behind flags
+// (HOME_EXTRAS_ENABLED, FIXTURES_ENABLED). Choosing between roles is on the Profile screen.
 
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StepsCard } from '../../components/StepsCard';
 import { StreakCard } from '../../components/StreakCard';
 import { useScoresWallet } from '../../hooks/useScoresWallet';
@@ -17,12 +16,12 @@ import { useRoles } from '../../hooks/useRoles';
 import { api, ApiError } from '../../lib/api';
 import { ROLE_CONFIG, pendingRoles } from '../../lib/roles';
 import { menuFor, type MenuGroup } from '../../lib/menu';
-import { isPageRole, rolePagesFor, type PageRole } from '../../lib/rolePages';
+import { useViewRole } from '../../hooks/useViewRole';
 import { RoleDashboard, useRolePage } from '../../components/RoleDashboard';
 import { useHomeCards } from '../../components/HomeCards';
 import { ROLE_NAME } from '../../lib/homeCards';
 import { UpsellBanner } from '../../components/UpsellBanner';
-import { DEALS_ENABLED, FIXTURES_ENABLED, PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED, VOLUNTEERS_ENABLED } from '../../constants/features';
+import { DEALS_ENABLED, FIXTURES_ENABLED, HOME_EXTRAS_ENABLED, PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED, VOLUNTEERS_ENABLED } from '../../constants/features';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 type Home = {
@@ -36,7 +35,6 @@ type Home = {
   recent: Array<{ id: string; title: string; amount: number }>;
 };
 
-const ROLE_KEY = 'shiftup.home.role';
 const FORMAT: Record<string, string> = { league: 'League match', cup: 'Cup match', friendly: 'Friendly', tour: 'Tour match' };
 const num = (n: number) => n.toLocaleString('en-GB');
 
@@ -60,24 +58,14 @@ export default function HomeScreen() {
   const [saving, setSaving] = useState(false);
   const [matchError, setMatchError] = useState('');
   const [open, setOpen] = useState<string | null>('scores');
-  const [chosen, setChosen] = useState<PageRole | null>(null);
 
-  // The dashboard Home opens with: the role last used on this phone, or the first one held
-  const pages = rolePagesFor(active);
-  const role: PageRole | null = rolesLoading && active.length === 0 ? null : chosen && pages.includes(chosen) ? chosen : pages[0] ?? null;
+  // The role being viewed: the one chosen on Profile (remembered on this phone), or the first one held
+  const { role: viewRole, pages } = useViewRole(active);
+  const role = rolesLoading && active.length === 0 ? null : viewRole;
   const rolePage = useRolePage(role);
   const loadRolePage = rolePage.load;
   const homeCards = useHomeCards(role);
   const loadCards = homeCards.load;
-
-  useEffect(() => {
-    AsyncStorage.getItem(ROLE_KEY).then((v) => { if (isPageRole(v)) setChosen(v); }).catch(() => {});
-  }, []);
-
-  const chooseRole = useCallback((r: PageRole) => {
-    setChosen(r);
-    AsyncStorage.setItem(ROLE_KEY, r).catch(() => {});
-  }, []);
 
   const loadHome = useCallback(async () => {
     try {
@@ -112,7 +100,7 @@ export default function HomeScreen() {
     setRefreshing(false);
   }, [refreshWallet, steps, refreshRoles, loadHome, loadRolePage, loadCards]);
 
-  const firstName = user?.user_metadata?.full_name?.split(' ')[0] ?? 'Player';
+  const firstName: string | null = (user?.user_metadata?.full_name as string | undefined)?.split(' ')[0] || null;
   const pending = pendingRoles(roles);
   const balance = (wallet?.flexi_balance ?? 0) + (wallet?.reward_balance ?? 0);
   // Players and coaches get the playing parts, and so does anyone with no role yet. A club admin
@@ -200,7 +188,7 @@ export default function HomeScreen() {
         {/* ── Club and Scores ── */}
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
-            {pages.length === 0 && <Text style={styles.greeting}>Good {getGreeting()}, {firstName}</Text>}
+            <Text style={styles.greeting}>Good {getGreeting()}{firstName ? `, ${firstName}` : ''}</Text>
             {role && <Text style={styles.roleName}>{ROLE_NAME[role]}</Text>}
           </View>
           <Pressable onPress={() => router.push('/wallet')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open wallet`}>
@@ -217,19 +205,15 @@ export default function HomeScreen() {
         ) : role ? (
           <RoleDashboard
             role={role}
-            firstName={firstName}
             data={rolePage.data}
             error={rolePage.error}
             onRetry={rolePage.load}
-            onSwitch={chooseRole}
             cards={homeCards.cards}
-            cardsError={homeCards.error}
-            onRetryCards={homeCards.load}
             nextSlot={FIXTURES_ENABLED && matchInDashboard ? matchCard : undefined}
           />
         ) : null}
 
-        {((VOLUNTEERS_ENABLED && active.includes('volunteer')) || waitingRoles.length > 0) && (
+        {HOME_EXTRAS_ENABLED && ((VOLUNTEERS_ENABLED && active.includes('volunteer')) || waitingRoles.length > 0) && (
           <View style={styles.roleBadgeRow}>
             {VOLUNTEERS_ENABLED && active.includes('volunteer') && (
               <Pressable onPress={() => router.push('/(tabs)/shifts')} accessibilityRole="button" accessibilityLabel="Volunteer. Open volunteer shifts"
@@ -245,7 +229,7 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {(rolesError || homeError) && (
+        {rolesError && (
           <View style={styles.notice}>
             <Text style={fonts.small}>We couldn&apos;t load everything, so some parts may be missing. Pull down to try again.</Text>
           </View>
@@ -276,36 +260,41 @@ export default function HomeScreen() {
           error={steps.error}
           onSync={refreshAll}
         />
-        <StreakCard streakDay={steps.result?.streakDay ?? 0} onUsed={refreshWallet} />
+        {HOME_EXTRAS_ENABLED && <StreakCard streakDay={steps.result?.streakDay ?? 0} onUsed={refreshWallet} />}
 
-        {/* ── Menu, by role ── */}
-        {groups.map((group) => (
-          <MenuSection
-            key={group.key}
-            group={group}
-            open={open === group.key}
-            onToggle={() => setOpen(open === group.key ? null : group.key)}
-            badges={badges}
-            onOpen={(route) => router.push(route as never)}
-          />
-        ))}
+        {/* ── Parked at launch: Rewards, the Scorebook list and the upsell ── */}
+        {HOME_EXTRAS_ENABLED && (
+          <>
+            {/* ── Menu, by role ── */}
+            {groups.map((group) => (
+              <MenuSection
+                key={group.key}
+                group={group}
+                open={open === group.key}
+                onToggle={() => setOpen(open === group.key ? null : group.key)}
+                badges={badges}
+                onOpen={(route) => router.push(route as never)}
+              />
+            ))}
 
-        {/* ── Recent ── */}
-        <Text style={styles.recentTitle}>Scorebook</Text>
-        {(home?.recent ?? []).length === 0 ? (
-          <Text style={fonts.small}>Nothing yet. Check in, walk or mark your availability to start earning.</Text>
-        ) : (
-          home!.recent.map((r) => (
-            <View key={r.id} style={styles.recentRow}>
-              <Text style={[fonts.regular, { flex: 1 }]} numberOfLines={1}>{r.title}</Text>
-              <Text style={[styles.recentAmount, { color: r.amount >= 0 ? colors.success : colors.danger }]}>
-                {r.amount >= 0 ? '+' : '−'}{num(Math.abs(r.amount))}
-              </Text>
-            </View>
-          ))
+            {/* ── Recent ── */}
+            <Text style={styles.recentTitle}>Scorebook</Text>
+            {(home?.recent ?? []).length === 0 ? (
+              <Text style={fonts.small}>Nothing yet. Check in, walk or mark your availability to start earning.</Text>
+            ) : (
+              home!.recent.map((r) => (
+                <View key={r.id} style={styles.recentRow}>
+                  <Text style={[fonts.regular, { flex: 1 }]} numberOfLines={1}>{r.title}</Text>
+                  <Text style={[styles.recentAmount, { color: r.amount >= 0 ? colors.success : colors.danger }]}>
+                    {r.amount >= 0 ? '+' : '−'}{num(Math.abs(r.amount))}
+                  </Text>
+                </View>
+              ))
+            )}
+
+            <UpsellBanner trigger="social_proof" />
+          </>
         )}
-
-        <UpsellBanner trigger="social_proof" />
       </ScrollView>
     </SafeAreaView>
   );
