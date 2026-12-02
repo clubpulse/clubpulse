@@ -30,6 +30,16 @@ export async function GET(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
   if (!coachChatOpen()) return fail('Ask my coach is not open yet.', 404);
+  // A student's list of coaches they can ask
+  if (req.nextUrl.searchParams.get('list') === 'mine') {
+    { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
+    const a = createAdminClient();
+    const { data: rows } = await a.from('coaching_bookings').select('coach_user_id').eq('player_user_id', user.id).neq('status', 'cancelled');
+    const ids = [...new Set(((rows ?? []) as Array<{ coach_user_id: string }>).map((r) => r.coach_user_id))];
+    const { data: people } = ids.length ? await a.from('profiles').select('id, full_name').in('id', ids) : { data: [] };
+    const names = new Map(((people ?? []) as Array<{ id: string; full_name: string | null }>).map((p) => [p.id, p.full_name ?? 'Coach']));
+    return NextResponse.json({ coaches: ids.map((id) => ({ id, name: names.get(id) ?? 'Coach' })) });
+  }
   const other = req.nextUrl.searchParams.get('with');
   const child = req.nextUrl.searchParams.get('child');
   if (!other || !isUuid(other)) return fail('Choose who to read the chat with.', 400);

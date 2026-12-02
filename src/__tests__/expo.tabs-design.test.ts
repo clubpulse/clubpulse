@@ -61,3 +61,15 @@ describe('Coach, parent and community screens', () => {
     expect(read('app/coach-chat.tsx')).toMatch(/readOnly/);
   });
 });
+
+describe('Analysis fix, check-in and Ask my coach entry', () => {
+  it('registers the screens and links them from the player Home', () => {
+    const l = read('app/_layout.tsx'); const d = read('components/RoleDashboard.tsx');
+    for (const n of ['clear-fix', 'checkin', 'ask-coach']) expect(l).toContain(`name="${n}"`);
+    expect(d).toMatch(/\/clear-fix/); expect(d).toMatch(/\/checkin/); expect(d).toMatch(/COACH_CHAT_ENABLED \? \[\{ label: 'Ask my coach'/);
+  });
+  it('takes three taps for the check-in and saves neutral stress', () => {
+    const c = read('app/checkin.tsx');
+    expect(c).toMatch(/Three taps/); expect(c).toMatch(/stress: 3/);
+  });
+});
