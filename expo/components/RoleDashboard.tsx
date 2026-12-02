@@ -10,6 +10,8 @@ import { ROLE_PAGES, type PageRole, type Target } from '../lib/rolePages';
 import { ROLE_NAME, cardTarget, type HomeCard } from '../lib/homeCards';
 import { GlowCard, Hero } from './Magic';
 import type { Child } from './HomeCards';
+import { useRoles } from '../hooks/useRoles';
+import { COMMUNITY_ENABLED } from '../constants/features';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 type Stat = { label: string; hint: string; value?: number; text?: string; suffix?: string };
@@ -69,6 +71,13 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
     else router.push({ pathname: '/web', params: { path: to.web, title: to.title, camera: to.camera ? '1' : '0' } });
   };
   const shown = child ?? kids[0]?.id ?? null;
+  const { isJunior } = useRoles();
+  // One link beneath the cards, for what this role does next
+  const more: Array<{ label: string; screen: string }> = [
+    ...(role === 'coach' ? [{ label: 'My students', screen: '/my-students' }] : []),
+    ...(role === 'parent' ? [{ label: 'Consent and safety', screen: '/parent-controls' }] : []),
+    ...(role === 'player' && COMMUNITY_ENABLED && !isJunior ? [{ label: 'Net Challenges', screen: '/net-challenges' }] : []),
+  ];
 
   if (data && !data.held) {
     return (
@@ -137,6 +146,12 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
         </View>
       )}
 
+      {more.map((m) => (
+        <Pressable key={m.screen} onPress={() => router.push(m.screen as never)} accessibilityRole="button" style={[styles.more, { borderColor: `${page.from}66` }]}>
+          <Text style={[styles.moreText, { color: page.from }]}>{m.label}  ›</Text>
+        </Pressable>
+      ))}
+
       {error && !data && !cards && (
         <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: page.from }]}>Try again</Text></Pressable>
       )}
@@ -164,6 +179,8 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.75)' },
   action: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.lg },
   actionText: { fontSize: 14, fontWeight: '800', color: '#04091A' },
+  more: { borderWidth: 1, borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: 16 },
+  moreText: { fontSize: 15, fontWeight: '800' },
   link: { fontSize: 14, fontWeight: '700', marginTop: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   stat: { flexBasis: '47%', flexGrow: 1, minWidth: 140 },
