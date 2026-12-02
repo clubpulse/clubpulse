@@ -40,6 +40,19 @@ history table.
 - Migrations from open pull requests (`…019` in #165, `…020` in #166, `…021`–`…023` in #167) are **not** in production until
   they are merged and applied. Do not mark them applied before that.
 
+## Pending production apply (human, after merge and a backup)
+
+Do not run this from CI or an agent, and do not connect it to the production database as part of review.
+After the change is merged, a person takes a fresh backup and applies **only** these three files:
+
+- `supabase/migrations/20261130000002_rls_hardening.sql` (version `20261130000002`, name `rls_hardening`)
+- `supabase/migrations/20261130000003_private_media_buckets.sql` (version `20261130000003`, name `private_media_buckets`)
+- `supabase/migrations/20261130000004_rate_limit.sql` (version `20261130000004`, name `rate_limit`)
+
+Do not apply the club dashboard draft (`20261130000002_club_dashboard.sql`). Only `20261130000002_rls_hardening.sql` is the migration at that version.
+
+Apply each file's SQL with `execute_sql` (SQL editor or the management API), then insert the matching `supabase_migrations.schema_migrations` history row (version and name above). Do **not** use `apply_migration`. A human does this after the merge and a backup.
+
 ## Going forward
 
 - Apply migrations with the CLI (`supabase db push`), first to a branch and then to production, so the history records

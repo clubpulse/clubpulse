@@ -1,7 +1,9 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { isClubAdmin, isPlatformAdmin } from '@/lib/auth/admin';
+import { isActiveMember } from '@/lib/scores/context';
 import type { ActionResult } from '@/lib/types/action';
 import type { Badge, PlayerBadge, LeaderboardEntry } from '@/lib/types/badges';
 
@@ -67,17 +69,17 @@ export async function awardBadge(
   if (!isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
     return { success: false, error: 'Only a club admin can award badges' };
   }
-  return awardBadgeUnchecked(supabase, userId, badgeSlug, clubId, reason);
+  return awardBadgeUnchecked(userId, badgeSlug, clubId, reason);
 }
 
 async function awardBadgeUnchecked(
-  supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   badgeSlug: string,
   clubId: string,
   reason?: string,
 ): Promise<ActionResult<{ ok: boolean; badge?: string; error?: string }>> {
-  const { data, error } = await supabase.rpc('award_badge', {
+  // Caller checks have already run. The function is service-role only, so the user client cannot call it.
+  const { data, error } = await createAdminClient().rpc('award_badge', {
     p_user_id: userId,
     p_badge_slug: badgeSlug,
     p_club_id: clubId,
@@ -97,8 +99,10 @@ export async function checkAndAwardBadges(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { success: false, error: 'Not authenticated' };
-  // Earned badges are worked out from the player's own record, so the player (or their club admin) runs it
-  if (user.id !== userId && !isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
+  // Earned badges come from the player's own record. A player may run this for themselves only at a
+  // club they actively belong to. A platform admin, or a club admin of that club, may run it for any player.
+  const ownActiveClub = user.id === userId && (await isActiveMember(user.id, clubId));
+  if (!ownActiveClub && !isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
     return { success: false, error: 'Not allowed' };
   }
   const awarded: string[] = [];
@@ -129,7 +133,7 @@ export async function checkAndAwardBadges(
 
   async function tryAward(slug: string, reason: string) {
     if (earnedSlugs.has(slug)) return;
-    const result = await awardBadgeUnchecked(supabase, userId, slug, clubId, reason);
+    const result = await awardBadgeUnchecked(userId, slug, clubId, reason);
     if (result.success && result.data.ok) awarded.push(slug);
   }
 

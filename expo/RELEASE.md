@@ -49,6 +49,12 @@ Then in App Store Connect choose the new build for version 1.0.0 and resubmit.
 - Community is not reachable from any tab.
 - With the flag off, `npm test` includes a smoke test that every `/api/community/*` route refuses and never touches the database. It must pass.
 
+## Captcha (Turnstile)
+
+Supabase Auth captcha applies to the whole project, including this app. Sign-in, sign-up and password reset show a Turnstile check and send `captchaToken` when `EXPO_PUBLIC_TURNSTILE_SITE_KEY` is set at build time. That value is the public site key (the same widget as the website). Do not put `TURNSTILE_SECRET_KEY` in the app or in `eas.json`.
+
+Leave captcha protection **off** in the Supabase dashboard until a store build that includes `EXPO_PUBLIC_TURNSTILE_SITE_KEY` is the one people use. After that build is live, the dashboard check can be switched on. A build without the variable sends no token, so turning the dashboard check on first blocks every sign-in, sign-up and password reset in the app. The widget loads as the website (`EXPO_PUBLIC_API_URL`, or `https://www.shiftup.club`) so the site key's allowed hostnames still match.
+
 ## Before the Community is ever switched on
 
 Build 12 still has the Community off. When you later want it on: follow `COMMUNITY.md`, set `COMMUNITY_ENABLED=true` on a **preview** deployment first, sign in as two adults and two linked juniors, and check: Connect and message between adults; a junior sees nobody until a parent is linked and verified; a parent is notified when two juniors connect; a held message appears at `/admin/community/reports`; Short for Saturday posts and replies. Only then change production, and build the app with `EXPO_PUBLIC_COMMUNITY_ENABLED=true` (a flag baked in at build time).

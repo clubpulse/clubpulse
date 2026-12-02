@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { duplicateVersions, parseMigrationFiles, parseRecordedVersions, plan, recordedWithoutFile, repairCommands, unrecorded } from '../../scripts/migration-history';
 
 const files = parseMigrationFiles([
@@ -42,6 +44,11 @@ describe('migration history', () => {
   it('reports versions that are not in the repo instead of guessing', () => {
     expect(plan(files, recorded, { alsoApplied: ['20990101000000'] }).unknown).toEqual(['20990101000000']);
   });
+  it('has one file per version prefix in supabase/migrations', () => {
+    const names = readdirSync(join(__dirname, '../../supabase/migrations'));
+    expect(duplicateVersions(parseMigrationFiles(names))).toEqual([]);
+  });
+
   it('prints repair commands in batches', () => {
     const v = Array.from({ length: 45 }, (_, i) => `2026112200${String(i).padStart(4, '0')}`);
     const cmds = repairCommands(v);

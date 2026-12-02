@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { PRIVACY_URL, TERMS_URL } from '../../constants/features';
+import { Turnstile, type TurnstileHandle } from '../../components/Turnstile';
+import { captchaRequired } from '../../lib/captcha';
 import { useAuth } from '../../hooks/useAuth';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 import { isPlausibleIso, isUnder13, looksLikeEmail, parseDobInput } from '../../lib/dob';
@@ -11,12 +13,15 @@ import { isPlausibleIso, isUnder13, looksLikeEmail, parseDobInput } from '../../
 export default function SignUpScreen() {
   const { signUp } = useAuth();
   const router = useRouter();
+  const captcha = useRef<TurnstileHandle>(null);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [dobText, setDobText] = useState('');
   const [guardianEmail, setGuardianEmail] = useState('');
+  const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const needsCaptcha = captchaRequired();
 
   const dob = parseDobInput(dobText);
   const under13 = isPlausibleIso(dob) && isUnder13(dob);
@@ -34,8 +39,13 @@ export default function SignUpScreen() {
       Alert.alert('Parent or guardian', 'Under 13s need a parent or guardian email address.');
       return;
     }
+    if (needsCaptcha && !token) {
+      Alert.alert('Please complete the check first');
+      return;
+    }
     setLoading(true);
-    const { error, needsConfirmation } = await signUp(email.trim(), password, fullName, dob, under13 ? guardianEmail : undefined);
+    const { error, needsConfirmation } = await signUp(email.trim(), password, fullName, dob, under13 ? guardianEmail : undefined, token);
+    captcha.current?.reset();
     setLoading(false);
 
     if (error) {
@@ -69,7 +79,9 @@ export default function SignUpScreen() {
           <TextInput value={password} onChangeText={setPassword} placeholder="Password (8+ characters)" placeholderTextColor={colors.textMuted}
             secureTextEntry autoComplete="new-password" style={styles.input} />
 
-          <Pressable onPress={submit} disabled={loading} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
+          {needsCaptcha ? <Turnstile ref={captcha} onToken={setToken} /> : null}
+
+          <Pressable onPress={submit} disabled={loading || (needsCaptcha && !token)} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
             {loading ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.buttonText}>Create account</Text>}
           </Pressable>
 

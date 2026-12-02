@@ -17,6 +17,25 @@ export function memoryHit(key: string, { limit, windowSeconds }: Limit, now = Da
   return hits <= limit ? { allowed: true } : { allowed: false, retryAfter: Math.max(1, Math.ceil((start + windowMs - now) / 1000)) };
 }
 
+// One line per server instance. A missing rate_limit_hit (migration not applied) would otherwise
+// fall back to memory on every request and never show up in the Vercel logs.
+let reportedDatabaseFailure = false;
+
+function failureDetail(reason: unknown): string {
+  if (reason instanceof Error) return reason.message;
+  if (reason && typeof reason === 'object' && 'message' in reason && typeof reason.message === 'string') return reason.message;
+  return 'no error message';
+}
+
+function reportDatabaseFailure(reason: unknown): void {
+  if (reportedDatabaseFailure) return;
+  reportedDatabaseFailure = true;
+  console.error(
+    '[rate-limit] shared counter failed; using per-instance memory until this instance restarts. A missing rate_limit_hit function means migration 20261130000004_rate_limit is not applied.',
+    failureDetail(reason),
+  );
+}
+
 /** Shared counter in Postgres (rate_limit_hit, service role only). Falls back to memory on any error. */
 export const databaseHit: Hit = async (key, limit) => {
   try {
@@ -25,9 +44,13 @@ export const databaseHit: Hit = async (key, limit) => {
       p_key: key, p_limit: limit.limit, p_window_seconds: limit.windowSeconds,
     });
     const row = Array.isArray(data) ? data[0] : data;
-    if (error || !row) return memoryHit(key, limit);
+    if (error || !row) {
+      if (error) reportDatabaseFailure(error);
+      return memoryHit(key, limit);
+    }
     return row.allowed ? { allowed: true } : { allowed: false, retryAfter: Number(row.retry_after) || limit.windowSeconds };
-  } catch {
+  } catch (err) {
+    reportDatabaseFailure(err);
     return memoryHit(key, limit);
   }
 };

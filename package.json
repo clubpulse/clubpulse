@@ -40,10 +40,16 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "jest-environment-node": "^30.5.2",
     "tailwindcss": "^4",
     "ts-jest": "^29.4.15",
     "tsx": "^4.23.15",
     "typescript": "^5"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "glob@>=9.0.0": "14.0.7",
+    "minimatch@>=7.0.0": "11.0.10"
   }
 }
