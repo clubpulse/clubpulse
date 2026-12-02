@@ -30,11 +30,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
 
-  # Not blocking yet: shows known vulnerabilities in dependencies so they can be triaged.
-  # Make it blocking by removing continue-on-error once the existing findings are cleared.
+  # Fails the workflow on high or critical advisories in the web or Expo trees.
   audit:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
