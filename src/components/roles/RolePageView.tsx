@@ -11,6 +11,7 @@ import { RememberRole } from '@/components/roles/RememberRole';
 import { AddPlayerSide } from '@/components/roles/AddPlayerSide';
 import type { RolePage, RoleTool } from '@/lib/nav/role-pages';
 import type { RoleData } from '@/lib/roles/data';
+import type { HomeCard } from '@/lib/home/cards';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
 
@@ -29,9 +30,11 @@ type Props = {
   tools: RoleTool[];
   /** On Home: the pills change the dashboard in place, and there is no way back to show */
   home?: boolean;
+  /** Launch Home: exactly four cards, shown in place of the figures, next panel and list */
+  cards?: HomeCard[];
 };
 
-export function RolePageView({ page, pages, name, data, tools, home = false }: Props) {
+export function RolePageView({ page, pages, name, data, tools, home = false, cards }: Props) {
   const colours = { '--mg-from': page.from, '--mg-to': page.to } as CSSProperties;
   const next = data.next;
 
@@ -76,6 +79,18 @@ export function RolePageView({ page, pages, name, data, tools, home = false }: P
         )}
       </section>
 
+      {cards ? (
+        <section className="mg-bento mg-two" aria-label="Your four cards">
+          {cards.map((c, i) => (
+            <MagicCard key={c.key} href={c.href} tint={i % 2 === 0 ? page.from : page.to} index={i + 1} style={{ padding: '22px' }}>
+              <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{c.title}</p>
+              <p style={{ fontFamily: SYNE, fontWeight: 800, fontSize: 'clamp(22px, 5vw, 30px)', lineHeight: 1.1, letterSpacing: '-0.02em', margin: '12px 0 8px', color: c.empty ? 'rgba(255,255,255,0.7)' : '#fff' }}>{c.headline}</p>
+              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.55)' }}>{c.detail}</p>
+              <p style={{ margin: '14px 0 0', fontSize: '14px', fontWeight: 700, color: '#fff' }}>{c.cta} <span aria-hidden>→</span></p>
+            </MagicCard>
+          ))}
+        </section>
+      ) : (<>
       {/* Figures */}
       <section className="mg-bento mg-two" aria-label="At a glance">
         {data.stats.map((stat, i) => (
@@ -129,6 +144,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false }: P
           )}
         </MagicCard>
       </section>
+      </>)}
 
       {/* A club admin who is not yet a player can add that side */}
       {page.role === 'admin' && !pages.some((p) => p.role === 'player') && <AddPlayerSide />}

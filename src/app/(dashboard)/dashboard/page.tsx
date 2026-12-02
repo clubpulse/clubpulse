@@ -20,15 +20,16 @@ import { getAdminClubIds } from '@/lib/mobile/club-data';
 import { PILLARS, pillarCounts } from '@/lib/nav/pillars';
 import { getPillarFacts } from '@/lib/nav/pillar-facts';
 import { MagicCard } from '@/components/magic/MagicCard';
+import { getHomeCards, type HomeRole } from '@/lib/home/cards';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
 const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.5)', margin: '4px 0 0' };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ as?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ as?: string; child?: string }> }) {
   const user = await requireUser();
   const supabase = await createClient();
   const clubId = await getPrimaryClubId(user.id);
-  const [{ as: asked }, jar] = await Promise.all([searchParams, cookies()]);
+  const [{ as: asked, child }, jar] = await Promise.all([searchParams, cookies()]);
 
   const [profile, play, fixtures, club, activity, base, adminClubs] = await Promise.all([
     fetchProfile(supabase, user.id),
@@ -45,6 +46,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const pages = rolePagesFor(audience);
   const page = homeRole(audience, asked, jar.get(ROLE_COOKIE)?.value);
   const roleData = page ? await getRoleData(page.role, user.id) : null;
+  // Launch Home: exactly four cards for this role (volunteer is parked and keeps the old layout)
+  const cards = page && page.role !== 'volunteer' ? await getHomeCards(page.role as HomeRole, user.id, { child }).catch(() => undefined) : undefined;
   const counts = pillarCounts(audience);
   // Players, coaches and club admins can say whether they are available for the next match
   const plays = audience.roles.includes('player') || audience.roles.includes('coach');
@@ -72,17 +75,17 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', fontFamily: "'Inter', sans-serif" }}>
       {/* The dashboard for the role this person is using. Someone with none of the four roles gets a greeting. */}
       {page && roleData ? (
-        <RolePageView home page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
+        <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
       ) : (
         <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '26px', color: '#fff', margin: '4px 0 6px', letterSpacing: '-0.3px' }}>
           {greeting}, {name}
         </h1>
       )}
 
-      {playerSide && <NextMatchCard fixture={fixtures[0] ?? null} clubName={clubName} canPlay={plays} />}
+      {playerSide && !cards && <NextMatchCard fixture={fixtures[0] ?? null} clubName={clubName} canPlay={plays} />}
 
       {/* The four pillars: the way in to everything */}
-      {playerSide && (<>
+      {playerSide && !cards && (<>
       <h2 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '20px', color: '#fff', margin: '8px 0 -4px', letterSpacing: '-0.01em' }}>Explore SHIFTUP</h2>
       <section aria-label="The four pillars" className="mg-bento mg-two">
         {PILLARS.map((p, i) => (

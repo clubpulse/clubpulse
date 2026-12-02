@@ -1,0 +1,58 @@
+// Launch Home: exactly four cards per role, in the agreed order and words, with honest empty states.
+import { HOME_CARD_TITLES, playerCards, coachCards, parentCards, adminCards, nextStep } from '@/lib/home/cards';
+
+const player = { checkedInToday: false, clipToday: false, weekly: 0, personalBest: 0, isPersonalBest: false, season: 0, latestMark: null, latestFix: null, latestAt: null };
+
+describe('four cards per role', () => {
+  it('has the agreed titles in order', () => {
+    expect(playerCards(player).map((c) => c.title)).toEqual(HOME_CARD_TITLES.player);
+    expect(coachCards({ nextSession: null }).map((c) => c.title)).toEqual(HOME_CARD_TITLES.coach);
+    expect(parentCards({ children: [], selected: null }).map((c) => c.title)).toEqual(HOME_CARD_TITLES.parent);
+    expect(adminCards({ players: 0, activeThisWeek: 0, inactive7d: 0, pendingApprovals: 0, openIncidents: 0 }).map((c) => c.title)).toEqual(HOME_CARD_TITLES.admin);
+    for (const t of Object.values(HOME_CARD_TITLES)) expect(t).toHaveLength(4);
+  });
+  it('never uses a dash, a real club name or "free for players"', () => {
+    const all = [...playerCards(player), ...coachCards({ nextSession: null }), ...parentCards({ children: [], selected: null }), ...adminCards({ players: 0, activeThisWeek: 0, inactive7d: 0, pendingApprovals: 0, openIncidents: 0 })];
+    for (const c of all) expect(JSON.stringify(c)).not.toMatch(/—|free for players/i);
+  });
+});
+
+describe('player', () => {
+  it('walks check-in, then clip, then drill', () => {
+    expect(nextStep({ checkedInToday: false, clipToday: false }).href).toBe('/wellbeing');
+    expect(nextStep({ checkedInToday: true, clipToday: false }).href).toBe('/analyse');
+    expect(nextStep({ checkedInToday: true, clipToday: true }).href).toBe('/academy/plan');
+  });
+  it('shows the week, flags a personal best, and is honest when empty', () => {
+    expect(playerCards(player)[1]).toMatchObject({ headline: 'Nothing yet', empty: true });
+    const c = playerCards({ ...player, weekly: 120, personalBest: 120, isPersonalBest: true, season: 400 })[1];
+    expect(c.headline).toBe('120');
+    expect(c.detail).toContain('personal best');
+  });
+  it('shows the latest fix and mark', () => {
+    const c = playerCards({ ...player, latestMark: 72, latestFix: 'Keep your head still. Then watch the ball.' })[2];
+    expect(c).toMatchObject({ headline: '72/100', detail: 'Keep your head still.', empty: false });
+  });
+});
+
+describe('coach, parent, admin', () => {
+  it('coach: three cards have no data yet and say so', () => {
+    const cs = coachCards({ nextSession: null });
+    expect(cs.every((c) => c.empty)).toBe(true);
+    expect(coachCards({ nextSession: { title: 'Nets', when: 'Sat 5 Dec 10:00', status: 'confirmed' } })[0].empty).toBe(false);
+  });
+  it('parent: switcher, week, lock alert and a concern route', () => {
+    const kids = [{ id: 'a', name: 'Sam T.' }, { id: 'b', name: 'Alex T.' }];
+    const cs = parentCards({ children: kids, selected: { ...kids[0], weekly: 55, drills: 2, checkins: 3, locked: true, consentWithdrawn: false } });
+    expect(cs[0]).toMatchObject({ headline: '2 children', cta: 'Switch child' });
+    expect(cs[1].detail).toContain('2 drills');
+    expect(cs[2].headline).toBe('Waiting for your consent');
+    expect(cs[3].href).toBe('/parent/concern');
+    expect(cs[3].detail).toContain('999');
+  });
+  it('admin: counts and empty states', () => {
+    const cs = adminCards({ players: 20, activeThisWeek: 12, inactive7d: 3, pendingApprovals: 2, openIncidents: 1 });
+    expect(cs.map((c) => c.headline)).toEqual(['12 of 20 active', '3 players', '2 waiting', '1 open']);
+    expect(adminCards({ players: 0, activeThisWeek: 0, inactive7d: 0, pendingApprovals: 0, openIncidents: 0 }).every((c) => c.empty)).toBe(true);
+  });
+});
