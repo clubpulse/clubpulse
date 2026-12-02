@@ -1,0 +1,49 @@
+// Net Challenges (18+, inside the Community): this week's challenges, your score and rank.
+
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { api } from '../lib/api';
+import { Screen } from '../components/Screen';
+import { GlowCard } from '../components/Magic';
+import { colors, fonts, radius, spacing } from '../constants/theme';
+
+type Challenge = { id: string; title: string; detail: string | null; unit: string; mine: number | null; rank: number | null; entries: number; top: number[] };
+
+export default function NetChallenges() {
+  const [list, setList] = useState<Challenge[] | null>(null);
+  const [error, setError] = useState('');
+  const [score, setScore] = useState<Record<string, string>>({});
+  const load = useCallback(async () => {
+    try { setList((await api<{ challenges: Challenge[] }>('/api/community/challenges')).challenges); setError(''); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not load challenges.'); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const enter = async (id: string) => {
+    const n = Number(score[id]);
+    try { await api('/api/community/challenges', { method: 'POST', body: { challenge: id, score: n } }); setScore((s) => ({ ...s, [id]: '' })); await load(); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not save.'); }
+  };
+
+  return (
+    <Screen title="Net Challenges" intro="Set your best score in the nets. New challenges every week. 18 and over." onRefresh={load}>
+      {!list && !error && <ActivityIndicator color={colors.white} />}
+      {!!error && <Text style={fonts.small}>{error}</Text>}
+      {list?.length === 0 && <Text style={fonts.small}>No challenge is open this week. Check back on Monday.</Text>}
+      {list?.map((c) => (
+        <GlowCard key={c.id} tint="#A78BFA">
+          <Text style={fonts.title}>{c.title}</Text>
+          {!!c.detail && <Text style={[fonts.small, { marginTop: 4, lineHeight: 19 }]}>{c.detail}</Text>}
+          <Text style={[fonts.regular, { marginTop: spacing.sm }]}>{c.mine !== null ? `Your best: ${c.mine} ${c.unit}${c.rank ? ` · #${c.rank} of ${c.entries}` : ''}` : `${c.entries} entered so far`}</Text>
+          <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md }}>
+            <TextInput value={score[c.id] ?? ''} onChangeText={(v) => setScore((s) => ({ ...s, [c.id]: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder={c.unit} placeholderTextColor="rgba(255,255,255,0.4)"
+              style={{ flex: 1, color: colors.white, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: radius.md, padding: 12 }} />
+            <Pressable onPress={() => enter(c.id)} disabled={!score[c.id]} accessibilityRole="button" style={{ backgroundColor: '#A78BFA', borderRadius: radius.md, paddingHorizontal: 16, justifyContent: 'center', opacity: score[c.id] ? 1 : 0.5 }}>
+              <Text style={{ fontWeight: '800', color: '#04091A' }}>Enter</Text>
+            </Pressable>
+          </View>
+        </GlowCard>
+      ))}
+    </Screen>
+  );
+}

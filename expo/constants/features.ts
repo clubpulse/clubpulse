@@ -47,3 +47,7 @@ export const HOME_EXTRAS_ENABLED = process.env.EXPO_PUBLIC_HOME_EXTRAS_ENABLED =
 export const TAB_EXTRAS_ENABLED = process.env.EXPO_PUBLIC_TAB_EXTRAS_ENABLED === 'true';
 // The Run Chase Scores banner at the top of each tab.
 export const RUN_CHASE_ENABLED = process.env.EXPO_PUBLIC_RUN_CHASE_ENABLED === 'true';
+
+// Ask my coach: a chat between a student and a coach they have booked, readable by a junior's parent.
+// Keep this off until COACH_CHAT_ENABLED is on for the website and the launch_tabs migration is applied.
+export const COACH_CHAT_ENABLED = process.env.EXPO_PUBLIC_COACH_CHAT_ENABLED === 'true';

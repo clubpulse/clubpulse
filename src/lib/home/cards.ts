@@ -202,6 +202,15 @@ async function loadAdmin(admin: Admin, userId: string): Promise<AdminInput> {
   return { players: ids.length, activeThisWeek: activeWeek.size, inactive7d: ids.filter((id) => !active7.has(id)).length, pendingApprovals: approvals.length, openIncidents: ((incidents.data ?? []) as unknown[]).length };
 }
 
+/** A parent's linked children (up to three), for the child switcher on Home. Empty for anyone else. */
+export async function getParentChildren(userId: string): Promise<ParentChild[]> {
+  const admin = createAdminClient();
+  const { data: links } = await safe(Promise.resolve(admin.from('parent_child_links').select('child_profiles ( id, first_name, last_name )').eq('parent_id', userId)), { data: [] as any[] });
+  const kids = ((links ?? []) as Array<{ child_profiles: unknown }>).flatMap((l) => (Array.isArray(l.child_profiles) ? l.child_profiles : [l.child_profiles]))
+    .filter(Boolean) as Array<{ id: string; first_name: string; last_name: string | null }>;
+  return kids.slice(0, 3).map((k) => ({ id: k.id, name: [k.first_name, k.last_name?.slice(0, 1) ? `${k.last_name.slice(0, 1)}.` : ''].join(' ').trim() }));
+}
+
 /** The four cards for this role, for this person. Never throws: a failed read shows that card's empty state. */
 export async function getHomeCards(role: HomeRole, userId: string, options: { child?: string | null } = {}): Promise<HomeCard[]> {
   const admin = createAdminClient();

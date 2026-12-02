@@ -1,0 +1,60 @@
+// Wellness: the 3-tap daily check-in (sleep, mood, soreness) and one line of advice. Saved as today's readiness.
+// The check-in has no stress question, so stress is saved as the neutral middle score (3).
+
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { api } from '../lib/api';
+import { Screen } from '../components/Screen';
+import { GlowCard } from '../components/Magic';
+import { summary } from '../lib/wellness';
+import { colors, fonts, radius, spacing } from '../constants/theme';
+
+const QUESTIONS = [
+  { key: 'sleep', label: 'How did you sleep?', options: [['Great', 5], ['OK', 3], ['Poor', 1]] },
+  { key: 'mood', label: 'How is your mood?', options: [['Good', 5], ['OK', 3], ['Low', 1]] },
+  { key: 'soreness', label: 'How do your legs feel?', options: [['Fresh', 5], ['A bit sore', 3], ['Very sore', 1]] },
+] as const;
+type Key = (typeof QUESTIONS)[number]['key'];
+
+export default function CheckIn() {
+  const [a, setA] = useState<Partial<Record<Key, number>>>({});
+  const [line, setLine] = useState('');
+  const [note, setNote] = useState('');
+  const done = QUESTIONS.every((q) => typeof a[q.key] === 'number');
+
+  const pick = async (key: Key, v: number) => {
+    const next = { ...a, [key]: v };
+    setA(next);
+    if (!QUESTIONS.every((q) => typeof next[q.key] === 'number')) return;
+    try {
+      await api('/api/wellness/readiness', { method: 'POST', body: { sleep: next.sleep, mood: next.mood, soreness: next.soreness, stress: 3 } });
+      setLine(summary({ sleep: next.sleep!, mood: next.mood!, soreness: next.soreness!, stress: 3 }));
+      setNote('');
+    } catch (e) { setNote(e instanceof Error ? e.message : 'Could not save your check-in.'); }
+  };
+
+  return (
+    <Screen title="Daily check-in" intro="Three taps. Private to you.">
+      {QUESTIONS.map((q) => (
+        <GlowCard key={q.key} tint="#F472B6">
+          <Text style={fonts.title}>{q.label}</Text>
+          <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, flexWrap: 'wrap' }}>
+            {q.options.map(([label, v]) => {
+              const on = a[q.key] === v;
+              return (
+                <Pressable key={label} onPress={() => pick(q.key, v)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                  style={{ borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: on ? '#F472B6' : 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: on ? '#F472B6' : 'rgba(255,255,255,0.2)' }}>
+                  <Text style={{ fontWeight: '700', color: on ? '#04091A' : colors.white }}>{label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </GlowCard>
+      ))}
+      {done && !!line && (
+        <GlowCard tint="#34D399"><Text style={fonts.title} accessibilityLiveRegion="polite">{line}</Text></GlowCard>
+      )}
+      {!!note && <Text style={fonts.small}>{note}</Text>}
+    </Screen>
+  );
+}

@@ -12,7 +12,7 @@ import { CLUB_TAB_ENABLED } from '../../constants/features';
 const HIDDEN = ['coaching', 'shifts', 'games', 'profile', 'coaches', 'wallet', 'marketplace', 'companion'];
 
 export default function TabsLayout() {
-  const { isAdmin, isJunior, juniors, approvalQueue, active } = useRoles();
+  const { isAdmin, juniors, approvalQueue, active } = useRoles();
   // The player side and the club side are apart: players get the four pillars, a club admin gets
   // the Club tab, and an admin who also plays gets both.
   const playerSide = playsCricket(active);
@@ -42,8 +42,9 @@ export default function TabsLayout() {
           key={pillar.tab}
           name={pillar.tab}
           options={{
-            // Community is for adults only: a junior has no Community tab (the pages and API refuse them too)
-            ...(playerSide && !(isJunior && pillar.key === 'community') ? {} : { href: null }),
+            // Juniors see the Community tab too, as a locked "18+ only, shared with your parent instead" screen
+            // (the pages and API still refuse them)
+            ...(playerSide ? {} : { href: null }),
             title: pillar.title,
             tabBarActiveTintColor: pillar.from,
             tabBarIcon: ({ color, size }) => <Ionicons name={pillar.icon} color={color} size={size} />,

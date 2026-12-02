@@ -65,7 +65,8 @@ export default function HomeScreen() {
   const role = rolesLoading && active.length === 0 ? null : viewRole;
   const rolePage = useRolePage(role);
   const loadRolePage = rolePage.load;
-  const homeCards = useHomeCards(role);
+  const [child, setChild] = useState<string | null>(null);
+  const homeCards = useHomeCards(role, child);
   const loadCards = homeCards.load;
 
   const loadHome = useCallback(async () => {
@@ -192,7 +193,7 @@ export default function HomeScreen() {
             <Text style={styles.greeting}>Good {getGreeting()}{firstName ? `, ${firstName}` : ''}</Text>
             {role && <Text style={styles.roleName}>{ROLE_NAME[role]}</Text>}
           </View>
-          <Pressable onPress={() => router.push('/wallet')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open wallet`}>
+          <Pressable onPress={() => router.push('/launch-scores')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open your Scores`}>
             <Text style={styles.scoreBadgeText}>⭐ {num(balance)}</Text>
           </Pressable>
           <Pressable onPress={() => router.push('/(tabs)/profile')} style={styles.profileBtn} accessibilityRole="button" accessibilityLabel="Your profile">
@@ -210,6 +211,10 @@ export default function HomeScreen() {
             error={rolePage.error}
             onRetry={rolePage.load}
             cards={homeCards.cards}
+            children={homeCards.children}
+            child={child}
+            onChild={setChild}
+            firstName={firstName}
             nextSlot={FIXTURES_ENABLED && matchInDashboard ? matchCard : undefined}
           />
         ) : null}
