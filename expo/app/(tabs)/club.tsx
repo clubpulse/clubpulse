@@ -270,7 +270,7 @@ export default function ClubScreen() {
                 </Text>
               </View>
             </Card>
-          ) : null
+          ) : undefined
         }
         renderItem={({ item }) => (
           <ApprovalCard

@@ -8,13 +8,7 @@
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#04091A",
-    "newArchEnabled": true,
     "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#04091A"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.clubpulse.app",
@@ -80,6 +74,14 @@
           "android": {
             "minSdkVersion": 26
           }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#04091A"
         }
       ]
     ],

@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useRouter } from 'expo-router';
@@ -55,8 +56,8 @@ function readDateOfBirth(day: string, month: string, year: string): { date: stri
 
 export default function RegisterChildScreen() {
   const router = useRouter();
-  const monthRef = useRef<TextInput>(null);
-  const yearRef = useRef<TextInput>(null);
+  const monthRef = useRef<TextInputInstance>(null);
+  const yearRef = useRef<TextInputInstance>(null);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
