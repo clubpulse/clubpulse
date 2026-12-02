@@ -76,7 +76,7 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
   const more: Array<{ label: string; screen: string }> = [
     ...(role === 'coach' ? [{ label: 'My students', screen: '/my-students' }] : []),
     ...(role === 'parent' ? [{ label: 'Consent and safety', screen: '/parent-controls' }] : []),
-    ...(role === 'player' ? [{ label: 'My progress', screen: '/clear-fix' }, { label: 'Daily check-in', screen: '/checkin' }] : []),
+    ...(role === 'player' ? [{ label: 'My progress', screen: '/clear-fix' }, { label: '3D replay', screen: '/replay' }, { label: 'Quick quiz', screen: '/quiz' }, { label: 'Daily check-in', screen: '/checkin' }] : []),
     ...(role === 'player' && COACH_CHAT_ENABLED ? [{ label: 'Ask my coach', screen: '/ask-coach' }] : []),
     ...(role === 'player' && COMMUNITY_ENABLED && !isJunior ? [{ label: 'Net Challenges', screen: '/net-challenges' }] : []),
   ];

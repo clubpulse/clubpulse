@@ -73,3 +73,15 @@ describe('Analysis fix, check-in and Ask my coach entry', () => {
     expect(c).toMatch(/Three taps/); expect(c).toMatch(/stress: 3/);
   });
 });
+
+describe('3D replay and quiz', () => {
+  it('registers both screens and links them from the player Home', () => {
+    const l = read('app/_layout.tsx'); const d = read('components/RoleDashboard.tsx');
+    expect(l).toContain('name="replay"'); expect(l).toContain('name="quiz"');
+    expect(d).toMatch(/\/replay/); expect(d).toMatch(/\/quiz/);
+  });
+  it('saves body points when a clip is analysed', () => {
+    const a = fs.readFileSync(path.join(__dirname, '../components/analyse/AnalyseClient.tsx'), 'utf8');
+    expect(a.match(/sampleKeypoints\(recording\.frames\)/g)?.length).toBe(2);
+  });
+});

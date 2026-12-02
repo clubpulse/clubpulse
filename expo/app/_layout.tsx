@@ -81,6 +81,8 @@ function AuthGate() {
       <Stack.Screen name="clear-fix" options={screen('My progress')} />
       <Stack.Screen name="checkin" options={screen('Daily check-in')} />
       <Stack.Screen name="ask-coach" options={screen('Ask my coach')} />
+      <Stack.Screen name="replay" options={screen('3D replay')} />
+      <Stack.Screen name="quiz" options={screen('Quick quiz')} />
       <Stack.Screen name="my-students" options={screen('My students')} />
       <Stack.Screen name="coach-chat" options={screen('Ask my coach')} />
       <Stack.Screen name="net-challenges" options={screen('Net Challenges')} />
