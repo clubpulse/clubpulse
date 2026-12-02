@@ -4,11 +4,14 @@ import { parseBody } from '@/lib/utils/http';
 const USER = 'aaaaaaaa-0000-0000-0000-000000000001';
 const OTHER = 'bbbbbbbb-0000-0000-0000-000000000002';
 const CLUB = 'cccccccc-0000-0000-0000-000000000003';
+const OTHER_CLUB = 'dddddddd-0000-0000-0000-000000000004';
 
 const adminRpc = jest.fn();
 const userRpc = jest.fn();
 let sessionUser: { id: string } | null = { id: USER };
+let platformAdmin = false;
 const clubAdmins = new Set<string>();
+const members = new Set<string>();
 
 jest.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({ rpc: (...args: unknown[]) => adminRpc(...args) }),
@@ -26,8 +29,11 @@ jest.mock('@/lib/supabase/server', () => ({
   }),
 }));
 jest.mock('@/lib/auth/admin', () => ({
-  isPlatformAdmin: () => false,
+  isPlatformAdmin: () => platformAdmin,
   isClubAdmin: async (userId: string, clubId: string) => clubAdmins.has(`${userId}:${clubId}`),
+}));
+jest.mock('@/lib/scores/context', () => ({
+  isActiveMember: async (userId: string, clubId: string) => members.has(`${userId}:${clubId}`),
 }));
 jest.mock('@/lib/auth/server', () => ({ requireUser: async () => sessionUser }));
 jest.mock('@/lib/profile/lookup', () => ({ clubNameCards: async () => new Map() }));
@@ -41,6 +47,8 @@ beforeEach(() => {
   userRpc.mockReset();
   adminRpc.mockResolvedValue({ data: { ok: true, badge: 'x', score: 1, week: 'w' }, error: null });
   clubAdmins.clear();
+  members.clear();
+  platformAdmin = false;
   sessionUser = { id: USER };
 });
 
@@ -50,7 +58,7 @@ describe('server actions check who is calling before using a definer function', 
     expect((await awardBadge(OTHER, 'century-scores', CLUB)).success).toBe(false);
     sessionUser = { id: USER };
     expect((await awardBadge(USER, 'century-scores', CLUB)).success).toBe(false);
-    clubAdmins.add(`${USER}:dddddddd-0000-0000-0000-000000000004`);
+    clubAdmins.add(`${USER}:${OTHER_CLUB}`);
     expect((await awardBadge(OTHER, 'century-scores', CLUB)).success).toBe(false);
     expect(adminRpc).not.toHaveBeenCalled();
     expect(userRpc).not.toHaveBeenCalled();
@@ -60,20 +68,46 @@ describe('server actions check who is calling before using a definer function', 
     expect(userRpc).not.toHaveBeenCalled();
   });
 
-  it('checkAndAwardBadges: a player can run it for themselves, not for someone else', async () => {
+  it('checkAndAwardBadges: an active member can run it for themselves, not for someone else', async () => {
+    members.add(`${USER}:${CLUB}`);
     expect((await checkAndAwardBadges(OTHER, CLUB)).success).toBe(false);
+    expect(adminRpc).not.toHaveBeenCalled();
     expect((await checkAndAwardBadges(USER, CLUB)).success).toBe(true);
   });
 
-  it('triggerFormRecalc: self or club admin only', async () => {
+  it('checkAndAwardBadges: a player cannot award badges for a club they do not belong to', async () => {
+    members.add(`${USER}:${OTHER_CLUB}`);
+    const result = await checkAndAwardBadges(USER, CLUB);
+    expect(result).toEqual({ success: false, error: 'Not allowed' });
+    expect(adminRpc).not.toHaveBeenCalled();
+    expect(userRpc).not.toHaveBeenCalled();
+  });
+
+  it('triggerFormRecalc: an active member for themselves, or a club admin of that club', async () => {
     expect((await triggerFormRecalc(OTHER, CLUB)).success).toBe(false);
     expect(adminRpc).not.toHaveBeenCalled();
     expect(userRpc).not.toHaveBeenCalled();
+    members.add(`${USER}:${CLUB}`);
     expect((await triggerFormRecalc(USER, CLUB)).success).toBe(true);
-    expect(adminRpc).toHaveBeenCalledWith('recalculate_form', expect.objectContaining({ p_user_id: USER }));
+    expect(adminRpc).toHaveBeenCalledWith('recalculate_form', expect.objectContaining({ p_user_id: USER, p_club_id: CLUB }));
     expect(userRpc).not.toHaveBeenCalled();
     clubAdmins.add(`${USER}:${CLUB}`);
     expect((await triggerFormRecalc(OTHER, CLUB)).success).toBe(true);
+  });
+
+  it('triggerFormRecalc: a player cannot recalculate form for a club they do not belong to', async () => {
+    members.add(`${USER}:${OTHER_CLUB}`);
+    const result = await triggerFormRecalc(USER, CLUB);
+    expect(result).toEqual({ success: false, error: 'Not allowed' });
+    expect(adminRpc).not.toHaveBeenCalled();
+    expect(userRpc).not.toHaveBeenCalled();
+  });
+
+  it('a platform admin may run both for a club they are not a member of', async () => {
+    platformAdmin = true;
+    expect((await checkAndAwardBadges(USER, CLUB)).success).toBe(true);
+    expect((await triggerFormRecalc(OTHER, CLUB)).success).toBe(true);
+    expect(adminRpc).toHaveBeenCalledWith('recalculate_form', expect.objectContaining({ p_user_id: OTHER, p_club_id: CLUB }));
   });
 
   it('calculatePulseScore: club admin of that club only', async () => {

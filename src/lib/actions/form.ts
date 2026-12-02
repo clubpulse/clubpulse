@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isClubAdmin, isPlatformAdmin } from '@/lib/auth/admin';
+import { isActiveMember } from '@/lib/scores/context';
 import { clubNameCards } from '@/lib/profile/lookup';
 import type { ActionResult } from '@/lib/types/action';
 import type { FormRating, ClubFormGuideEntry } from '@/lib/types/form';
@@ -71,8 +72,10 @@ export async function triggerFormRecalc(
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { success: false, error: 'Not authenticated' };
-    // The database function does not check the caller: only the player, or their club admin, may run it
-    if (user.id !== userId && !isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
+    // The database function does not check the caller. A player may run this for themselves only at a
+    // club they actively belong to. A platform admin, or a club admin of that club, may run it for any player.
+    const ownActiveClub = user.id === userId && (await isActiveMember(user.id, clubId));
+    if (!ownActiveClub && !isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
       return { success: false, error: 'Not allowed' };
     }
     // The signed-in client is only used for the auth check above. The function is service-role only.

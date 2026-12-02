@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isClubAdmin, isPlatformAdmin } from '@/lib/auth/admin';
+import { isActiveMember } from '@/lib/scores/context';
 import type { ActionResult } from '@/lib/types/action';
 import type { Badge, PlayerBadge, LeaderboardEntry } from '@/lib/types/badges';
 
@@ -98,8 +99,10 @@ export async function checkAndAwardBadges(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { success: false, error: 'Not authenticated' };
-  // Earned badges are worked out from the player's own record, so the player (or their club admin) runs it
-  if (user.id !== userId && !isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
+  // Earned badges come from the player's own record. A player may run this for themselves only at a
+  // club they actively belong to. A platform admin, or a club admin of that club, may run it for any player.
+  const ownActiveClub = user.id === userId && (await isActiveMember(user.id, clubId));
+  if (!ownActiveClub && !isPlatformAdmin(user.id) && !(await isClubAdmin(user.id, clubId))) {
     return { success: false, error: 'Not allowed' };
   }
   const awarded: string[] = [];
