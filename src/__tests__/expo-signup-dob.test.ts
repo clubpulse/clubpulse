@@ -39,14 +39,23 @@ describe('age rules match the server', () => {
 
 describe('the screen sends them', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '../../expo', p), 'utf8');
-  it('passes date_of_birth and guardian_email as sign-up metadata', () => {
+  it('passes date_of_birth, phone and guardian_email as sign-up metadata', () => {
     const auth = read('hooks/useAuth.ts');
     expect(auth).toMatch(/date_of_birth: dateOfBirth/);
+    expect(auth).toMatch(/phone: phone\.trim\(\)/);
     expect(auth).toMatch(/guardian_email:/);
   });
-  it('will not submit without a believable date, and asks for a guardian email under 18', () => {
+  it('will not submit without a believable date, a phone number, and a guardian email under 18', () => {
     const screen = read('app/auth/sign-up.tsx');
     expect(screen).toMatch(/!isPlausibleIso\(dob\)/);
+    expect(screen).toContain('/^[+()\\d][\\d\\s()+-]{6,}$/');
+    expect(screen).toContain('Enter a phone number we can reach you on.');
     expect(screen).toMatch(/under18 && !looksLikeEmail\(guardianEmail\)/);
+    expect(screen).toMatch(/signUp\(email\.trim\(\), password, fullName, dob, phone\.trim\(\)/);
+  });
+  it('asks for a date of birth on the locked screen when that is why it is locked', () => {
+    const screen = read('components/LockedScreen.tsx');
+    expect(screen).toMatch(/reason === 'needs_dob'/);
+    expect(screen).toContain("'/api/account/date-of-birth'");
   });
 });

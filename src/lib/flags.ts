@@ -22,8 +22,8 @@ export const extraTabsEnabled = (): boolean => process.env.NEXT_PUBLIC_EXTRA_TAB
 export const LAUNCH_HREFS: readonly string[] = [
   // Analysis: film and report, one fix, my progress
   '/analyse', '/development', '/player-report', '/coaching',
-  // Wellness: daily check-in and support
-  '/wellbeing', '/wellness/support',
+  // Wellness: daily check-in, support, and a coach's team readiness
+  '/wellbeing', '/wellness/support', '/wellness/team',
   // Academy: my plan
   '/academy/plan',
   // Rewards: earn Scores

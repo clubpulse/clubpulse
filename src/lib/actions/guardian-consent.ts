@@ -9,7 +9,8 @@ export async function resendGuardianConsent(email: unknown): Promise<ConsentResu
   const user = await getCurrentUser();
   if (!user) return { success: false, error: 'Please sign in again.' };
   const prompt = await guardianPromptFor(user.id);
-  if (!prompt.show) return { success: false, error: 'This account does not need a guardian confirmation.' };
+  // Not behind the account lock: a locked under-18 is who this is for, including 13 to 17.
+  if (!prompt.canResend) return { success: false, error: 'This account does not need a guardian confirmation.' };
   const result = await requestGuardianConsent(user.id, email);
   if (result.success) revalidatePath('/', 'layout');
   return result;

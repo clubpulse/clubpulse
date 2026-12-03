@@ -68,16 +68,24 @@ describe('GET /api/account/lock', () => {
     expect(body).toMatchObject({ locked: true, reason: 'needs_parent', junior: true });
     expect(typeof body.message).toBe('string');
   });
-  it('says open for an adult, and for a missing date of birth', async () => {
+  it('says open for an adult, locks a missing date of birth, and leaves a club-marked adult open', async () => {
     world(); process.env.UNDER_18_LOCK_ENABLED = 'true';
     expect((await (await lock(req('/api/account/lock', 'grown'))).json()).locked).toBe(false);
-    memdb.tables.profiles.push({ id: 'nodob', date_of_birth: null });
-    expect((await (await lock(req('/api/account/lock', 'nodob'))).json()).locked).toBe(false);
+    memdb.tables.profiles.push({ id: 'nodob', date_of_birth: null }, { id: 'marked', date_of_birth: null });
+    expect(await (await lock(req('/api/account/lock', 'nodob'))).json()).toMatchObject({ locked: true, reason: 'needs_dob' });
+    memdb.tables.club_members.push({ user_id: 'marked', club_id: 'c1', is_junior: false, is_active: true });
+    expect(await (await lock(req('/api/account/lock', 'marked'))).json()).toMatchObject({ locked: false, reason: 'needs_dob' });
   });
-  it('is not locked, and not an error, if the lock cannot be worked out', async () => {
+  it('locks when there is no profile yet, and stays open if the lookup itself fails', async () => {
     memdb.reset({}); process.env.UNDER_18_LOCK_ENABLED = 'true';
-    const res = await lock(req('/api/account/lock', 'grown'));
-    expect(res.status).toBe(200);
-    expect((await res.json()).locked).toBe(false);
+    expect(await (await lock(req('/api/account/lock', 'grown'))).json()).toMatchObject({ locked: true, reason: 'needs_dob' });
+    memdb.tables = null as never;
+    try {
+      const res = await lock(req('/api/account/lock', 'grown'));
+      expect(res.status).toBe(200);
+      expect((await res.json()).locked).toBe(false);
+    } finally {
+      memdb.reset({});
+    }
   });
 });

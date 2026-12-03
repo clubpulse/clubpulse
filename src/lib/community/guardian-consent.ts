@@ -127,12 +127,12 @@ export async function requestGuardianConsentFromSignup(user: { id: string; user_
 }
 
 /** Whether the signed-in person should see the dashboard prompt, and which address to offer them. */
-export async function guardianPromptFor(userId: string, fallbackEmail = ''): Promise<{ show: boolean; email: string }> {
+export async function guardianPromptFor(userId: string, fallbackEmail = ''): Promise<{ show: boolean; canResend: boolean; email: string }> {
   const admin = createAdminClient();
   const { data: profiles, error: profileError } = await admin.from('profiles').select('date_of_birth').eq('id', userId).limit(1);
   if (profileError) throw new Error(profileError.message);
   const dob = ((profiles ?? [])[0] as { date_of_birth?: string | null } | undefined)?.date_of_birth;
-  if ((ageOn(dob) ?? 99) >= 18) return { show: false, email: '' };
+  if ((ageOn(dob) ?? 99) >= 18) return { show: false, canResend: false, email: '' };
   // Same parent lookup as parentsOf: a verified link is already consent, so the prompt stays hidden.
   const [{ data: links, error: linkError }, { data: consent, error: consentError }] = await Promise.all([
     admin.from('child_profiles').select('parent_child_links!inner ( verified_at )').eq('linked_user_id', userId).not('parent_child_links.verified_at', 'is', null).limit(1),
@@ -140,14 +140,18 @@ export async function guardianPromptFor(userId: string, fallbackEmail = ''): Pro
   ]);
   if (linkError || consentError) throw new Error(linkError?.message ?? consentError?.message ?? 'Could not check guardian confirmation.');
   const row = consent as { guardian_email?: string; confirmed_at?: string | null } | null;
+  const hasParent = (links ?? []).length > 0;
+  const confirmed = !!row?.confirmed_at;
   const status = ageStatus({
     clubJunior: false,
     dob,
-    hasVerifiedParent: (links ?? []).length > 0,
-    guardianConsented: !!row?.confirmed_at,
+    hasVerifiedParent: hasParent,
+    guardianConsented: confirmed,
   }).status;
   const stored = typeof row?.guardian_email === 'string' ? row.guardian_email : '';
-  return { show: status === 'needs_guardian', email: stored || fallbackEmail };
+  // The dashboard banner is for under-13s. Anyone under 18 with no parent and no confirmation can still resend,
+  // because the account lock covers 13 to 17 as well and that screen is where they correct the address.
+  return { show: status === 'needs_guardian', canResend: !hasParent && !confirmed, email: stored || fallbackEmail };
 }
 
 /** Presses the button on the confirm page. Opening the link is not enough, and a token older than 7 days is refused. */

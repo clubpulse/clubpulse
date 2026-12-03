@@ -88,6 +88,7 @@ describe('role pages at launch', () => {
       for (const tool of roleTools(role, a)) expect(LAUNCH_HREFS).toContain(tool.href);
     }
     expect(roleTools('parent', aud(['parent'])).map((t) => t.href)).not.toEqual(expect.arrayContaining(['/finance', '/fee-offset', '/match-day']));
+    expect(roleTools('coach', aud(['coach'])).map((t) => t.href)).toContain('/wellness/team');
   });
 });
 
