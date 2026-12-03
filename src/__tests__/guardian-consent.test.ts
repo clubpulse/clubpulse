@@ -187,6 +187,14 @@ describe('resend', () => {
     expect(emailed).toHaveBeenCalledTimes(GUARDIAN_SENDS_PER_HOUR);
   });
 
+  it('sends for a 13 to 17 year old who has no parent yet, and the lock flag does not block it', async () => {
+    tables.profiles = [{ id: 'child-1', date_of_birth: '2011-06-01' }];
+    process.env.UNDER_18_LOCK_ENABLED = 'true';
+    expect((await resendGuardianConsent('parent@example.com')).success).toBe(true);
+    delete process.env.UNDER_18_LOCK_ENABLED;
+    expect(emailed).toHaveBeenCalledTimes(1);
+  });
+
   it('does not send for an under-13 who already has a verified parent', async () => {
     tables.child_profiles = [{ linked_user_id: 'child-1' }];
     const result = await resendGuardianConsent('parent@example.com');

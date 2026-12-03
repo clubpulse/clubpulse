@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser } from '@/lib/auth/server';
+import { lockedAction } from '@/lib/account/lock';
 import type { WellbeingCheckin, WellbeingAggregate } from '@/lib/types/wellbeing';
 
 function thisWeekDate(): string {
@@ -20,6 +21,8 @@ export async function submitCheckin(
   notes?: string,
 ) {
   const user = await requireUser();
+  const denied = await lockedAction(user.id);
+  if (denied) return denied;
   const supabase = await createClient();
 
   const check_week = thisWeekDate();

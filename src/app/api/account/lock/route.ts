@@ -1,6 +1,6 @@
-// GET /api/account/lock → whether the caller's account is locked (an under-18 with no consenting parent).
-// With UNDER_18_LOCK_ENABLED off this always says "not locked" and runs no query. It is the one account route that does
-// not refuse a locked person: the app needs it to know what to show.
+// GET /api/account/lock → whether the caller's account is locked (no date of birth, or an under-18 with no consenting parent).
+// With UNDER_18_LOCK_ENABLED off this always says "not locked" and runs no query. This route does not refuse a locked
+// person: the app needs it to know what to show, including the date-of-birth form.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
@@ -17,7 +17,6 @@ export async function GET(req: NextRequest) {
 
   try {
     const state = await accountLockFor(createAdminClient(), user.id);
-    // A missing date of birth is a prompt, not a lock: the app treats it as open
     return NextResponse.json(state.locked ? { ...state, safeguarding: SHIFTUP_SAFEGUARDING } : { ...state, locked: false });
   } catch {
     // If the lock cannot be worked out, do not lock an adult out of their account by mistake

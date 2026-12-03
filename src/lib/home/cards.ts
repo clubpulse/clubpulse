@@ -170,7 +170,8 @@ async function loadParent(admin: Admin, userId: string, asked: string | null): P
   const chosen = kids.find((k) => k.id === asked) ?? kids[0];
   if (!chosen) return { children, selected: null };
   const base = children.find((c) => c.id === chosen.id)!;
-  if (!chosen.linked_user_id) return { children, selected: { ...base, weekly: 0, drills: 0, checkins: 0, locked: true, consentWithdrawn: false } };
+  // No account yet. That only counts as waiting while the under-18 lock is on; with it off the alert would never clear.
+  if (!chosen.linked_user_id) return { children, selected: { ...base, weekly: 0, drills: 0, checkins: 0, locked: underEighteenLockEnabled(), consentWithdrawn: false } };
   const week = weekStartOf(ukToday());
   const [summary, drills, checkins, lock] = await Promise.all([
     safe(launchSummaryFor(chosen.linked_user_id), { weekly: 0, season: 0, personalBest: 0, isPersonalBest: false }),

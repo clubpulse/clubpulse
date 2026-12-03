@@ -8,6 +8,7 @@ import type { ReadinessInput } from '@/lib/wellness/readiness';
 import { ALL_CHECKLIST_ITEM_IDS } from '@/lib/wellness/content';
 import type { ActionResult } from '@/lib/types/action';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { lockedAction } from '@/lib/account/lock';
 import { cleanRoutine, type ReadinessDay } from '@/lib/wellness/trend';
 import {
   deleteRecoveryFor, friendly, readinessTrendFor, recoveryLogFor, saveReadinessFor, saveRecoveryFor, setShareFor, shareSettingsFor,
@@ -35,6 +36,8 @@ export async function getWellnessToday(): Promise<ActionResult<WellnessToday>> {
 
 export async function saveReadiness(input: unknown): Promise<ActionResult<null>> {
   const user = await requireUser();
+  const denied = await lockedAction(user.id);
+  if (denied) return denied;
   const r = await saveReadinessFor(user.id, input);
   if (r.success) revalidatePath('/wellness');
   return r;
@@ -42,6 +45,8 @@ export async function saveReadiness(input: unknown): Promise<ActionResult<null>>
 
 export async function setChecklistTick(itemId: string, ticked: boolean): Promise<ActionResult<null>> {
   const user = await requireUser();
+  const denied = await lockedAction(user.id);
+  if (denied) return denied;
   if (!ALL_CHECKLIST_ITEM_IDS.has(itemId)) return { success: false, error: 'Unknown checklist item.' };
   const supabase = await createClient();
   const date = ukToday();
@@ -74,6 +79,8 @@ export async function getMyRoutine(): Promise<ActionResult<{ itemIds: string[]; 
 
 export async function saveMyRoutine(ids: unknown): Promise<ActionResult<null>> {
   const user = await requireUser();
+  const denied = await lockedAction(user.id);
+  if (denied) return denied;
   const clean = cleanRoutine(ids, ALL_CHECKLIST_ITEM_IDS);
   const supabase = await createClient();
   const { error } = await supabase.from('wellness_routines').upsert({ user_id: user.id, item_ids: clean, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
@@ -91,6 +98,8 @@ export async function getRecoveryLog(): Promise<ActionResult<RecoveryRow[]>> {
 
 export async function saveRecovery(input: unknown): Promise<ActionResult<null>> {
   const user = await requireUser();
+  const denied = await lockedAction(user.id);
+  if (denied) return denied;
   const r = await saveRecoveryFor(user.id, input);
   if (r.success) revalidatePath('/wellness/recovery');
   return r;
@@ -98,6 +107,8 @@ export async function saveRecovery(input: unknown): Promise<ActionResult<null>> 
 
 export async function deleteRecovery(id: string): Promise<ActionResult<null>> {
   const user = await requireUser();
+  const denied = await lockedAction(user.id);
+  if (denied) return denied;
   const r = await deleteRecoveryFor(user.id, id);
   if (r.success) revalidatePath('/wellness/recovery');
   return r;
@@ -113,6 +124,8 @@ export async function getShareSettings(): Promise<ActionResult<ShareClub[]>> {
 
 export async function setShareReadiness(clubId: string, share: boolean): Promise<ActionResult<null>> {
   const user = await requireUser();
+  const denied = await lockedAction(user.id);
+  if (denied) return denied;
   const r = await setShareFor(user.id, clubId, share);
   if (r.success) revalidatePath('/wellness/settings');
   return r;

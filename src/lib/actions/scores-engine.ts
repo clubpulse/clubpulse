@@ -12,6 +12,7 @@ import {
   type LeagueRow, type LedgerEntry, type PlaySummary, type ScoresRule,
 } from '@/lib/types/scores-engine';
 import { launchScoresEnabled, juniorsOrUnknown } from '@/lib/scores/launch';
+import { LOCKED_ACTION_ERROR, isLocked } from '@/lib/account/lock';
 import {
   AWARD_ERRORS, awardScores, getPrimaryClubId, isAdultPlayer, monthStartIso, ukToday, weekStartIso,
 } from '@/lib/scores/context';
@@ -206,6 +207,7 @@ export async function getPlaySummary(): Promise<ActionResult<PlaySummary>> {
 
 export async function checkIn(): Promise<ActionResult<{ day: number; amount: number; gotCard: boolean; capped: boolean }>> {
   const user = await requireUser();
+  if (await isLocked(user.id)) return { success: false, error: LOCKED_ACTION_ERROR };
   const clubId = await getPrimaryClubId(user.id);
   if (!clubId) return { success: false, error: AWARD_ERRORS.not_member };
 
@@ -221,6 +223,7 @@ export async function checkIn(): Promise<ActionResult<{ day: number; amount: num
 
 export async function claimChallenge(key: ChallengeKey): Promise<ActionResult<{ amount: number; fullHouse: number; capped: boolean }>> {
   const user = await requireUser();
+  if (await isLocked(user.id)) return { success: false, error: LOCKED_ACTION_ERROR };
   if (!CHALLENGES.some((c) => c.key === key)) return { success: false, error: 'Unknown challenge.' };
   const clubId = await getPrimaryClubId(user.id);
   if (!clubId) return { success: false, error: AWARD_ERRORS.not_member };
@@ -253,6 +256,7 @@ export async function claimChallenge(key: ChallengeKey): Promise<ActionResult<{ 
 
 export async function confirmAdult(): Promise<ActionResult<void>> {
   const user = await requireUser();
+  if (await isLocked(user.id)) return { success: false, error: LOCKED_ACTION_ERROR };
   const admin = createAdminClient();
   const { error } = await admin
     .from('profiles')

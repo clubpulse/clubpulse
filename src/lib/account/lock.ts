@@ -1,6 +1,7 @@
 // The under-18 account lock. An under-18 (by date of birth, or marked junior by a club) is locked until a parent or
 // guardian consents, and locked again if that consent is withdrawn. A locked account cannot use Analysis, Academy,
 // Wellness, Community, chat or Scores. Independent juniors (no club) are locked the same way: the parent is mandatory.
+// Someone with no date of birth is locked too, until they add one, unless a club has marked them adult.
 //
 // Off until UNDER_18_LOCK_ENABLED=true is set on the server. With it off nothing here queries the database or blocks.
 //
@@ -31,9 +32,14 @@ export const LOCK_MESSAGES: Record<LockReason, string> = {
   needs_dob: 'Add your date of birth to carry on.',
 };
 
+/** What a server action tells a locked person. The same words as the Scores award refusal. */
+export const LOCKED_ACTION_ERROR = 'Your account is waiting for a parent to confirm.';
+
 export type LockInput = {
   /** Every club membership is marked junior */
   clubJunior: boolean;
+  /** Every club membership is marked adult. A missing date of birth does not lock them. */
+  clubAdult?: boolean;
   dob: string | null;
   hasVerifiedParent: boolean;
   guardianConfirmed: boolean;
@@ -41,15 +47,18 @@ export type LockInput = {
   latestParentDecision: 'granted' | 'withdrawn' | null;
 };
 
-/** Pure. A missing date of birth is not a lock: the person is asked for it, and the age-specific parts stay closed. */
+/**
+ * Pure. No date of birth locks the account, so the person can enter one and carry on. A club that has marked
+ * them adult is the exception: the club has already said they are 18 or over.
+ */
 export function lockStatus(i: LockInput, today: Date = new Date()): LockState {
   const age = i.dob ? ageOn(i.dob, today) : null;
-  const junior = i.clubJunior || (age !== null && age < 18);
-  if (!junior) {
-    return age === null
-      ? { locked: false, reason: 'needs_dob', junior: false, message: LOCK_MESSAGES.needs_dob }
-      : { locked: false, reason: null, junior: false, message: null };
+  if (age === null) {
+    if (i.clubAdult) return { locked: false, reason: 'needs_dob', junior: false, message: LOCK_MESSAGES.needs_dob };
+    return { locked: true, reason: 'needs_dob', junior: i.clubJunior, message: LOCK_MESSAGES.needs_dob };
   }
+  const junior = i.clubJunior || age < 18;
+  if (!junior) return { locked: false, reason: null, junior: false, message: null };
   if (i.latestParentDecision === 'withdrawn') return { locked: true, reason: 'consent_withdrawn', junior: true, message: LOCK_MESSAGES.consent_withdrawn };
   if (!i.hasVerifiedParent && !i.guardianConfirmed) return { locked: true, reason: 'needs_parent', junior: true, message: LOCK_MESSAGES.needs_parent };
   return { locked: false, reason: null, junior: true, message: null };
@@ -64,7 +73,7 @@ export async function accountLockFor(admin: Admin, userId: string): Promise<Lock
     admin.from('guardian_consents').select('confirmed_at').eq('user_id', userId).maybeSingle(),
     admin.from('child_profiles').select('id').eq('linked_user_id', userId),
   ]);
-  const mine = rows ?? [];
+  const mine = (rows ?? []) as Array<{ is_junior?: boolean | null }>;
   const childIds = ((children ?? []) as Array<{ id: string }>).map((c) => c.id);
   let latest: 'granted' | 'withdrawn' | null = null;
   if (childIds.length > 0) {
@@ -74,7 +83,8 @@ export async function accountLockFor(admin: Admin, userId: string): Promise<Lock
     latest = action === 'withdrawn' ? 'withdrawn' : action === 'granted' ? 'granted' : null;
   }
   return lockStatus({
-    clubJunior: mine.length > 0 && mine.every((m) => (m as { is_junior?: boolean | null }).is_junior === true),
+    clubJunior: mine.length > 0 && mine.every((m) => m.is_junior === true),
+    clubAdult: mine.length > 0 && mine.every((m) => m.is_junior === false),
     dob: ((profileRows ?? [])[0] as { date_of_birth?: string | null } | undefined)?.date_of_birth ?? null,
     hasVerifiedParent: parents.length > 0,
     guardianConfirmed: !!(consent as { confirmed_at?: string | null } | null)?.confirmed_at,
@@ -86,6 +96,12 @@ export async function accountLockFor(admin: Admin, userId: string): Promise<Lock
 export async function isLocked(userId: string): Promise<boolean> {
   if (!underEighteenLockEnabled()) return false;
   return (await accountLockFor(createAdminClient(), userId)).locked;
+}
+
+/** The refusal a server action returns when this person is locked. Null when they are not. */
+export async function lockedAction(userId: string): Promise<{ success: false; error: string } | null> {
+  if (!(await isLocked(userId))) return null;
+  return { success: false, error: LOCKED_ACTION_ERROR };
 }
 
 /** For API routes: a 403 to return when the signed-in person is locked, else null. */

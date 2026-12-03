@@ -16,6 +16,7 @@ export default function SignUpScreen() {
   const captcha = useRef<TurnstileHandle>(null);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [dobText, setDobText] = useState('');
   const [guardianEmail, setGuardianEmail] = useState('');
@@ -31,6 +32,10 @@ export default function SignUpScreen() {
       Alert.alert('Check your details', 'Enter your name, email and a password of at least 8 characters.');
       return;
     }
+    if (!/^[+()\d][\d\s()+-]{6,}$/.test(phone.trim())) {
+      Alert.alert('Phone', 'Enter a phone number we can reach you on.');
+      return;
+    }
     if (!isPlausibleIso(dob)) {
       Alert.alert('Date of birth', 'Enter your date of birth as a real date, for example 31/12/1990.');
       return;
@@ -44,7 +49,7 @@ export default function SignUpScreen() {
       return;
     }
     setLoading(true);
-    const { error, needsConfirmation } = await signUp(email.trim(), password, fullName, dob, under18 ? guardianEmail : undefined, token);
+    const { error, needsConfirmation } = await signUp(email.trim(), password, fullName, dob, phone.trim(), under18 ? guardianEmail : undefined, token);
     captcha.current?.reset();
     setLoading(false);
 
@@ -70,6 +75,8 @@ export default function SignUpScreen() {
             autoComplete="name" style={styles.input} />
           <TextInput value={email} onChangeText={setEmail} placeholder="Email" placeholderTextColor={colors.textMuted}
             autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} spellCheck={false} style={styles.input} />
+          <TextInput value={phone} onChangeText={setPhone} placeholder="Phone" placeholderTextColor={colors.textMuted}
+            autoComplete="tel" keyboardType="phone-pad" style={styles.input} />
           <TextInput value={dobText} onChangeText={setDobText} placeholder="Date of birth (DD/MM/YYYY)" placeholderTextColor={colors.textMuted}
             keyboardType="numbers-and-punctuation" autoComplete="birthdate-full" maxLength={10} style={styles.input} />
           {under18 && (

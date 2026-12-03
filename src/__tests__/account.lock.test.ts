@@ -1,14 +1,16 @@
 // The under-18 account lock: locked until a parent consents, locked again on withdrawal, nothing while the flag is
-// off, a missing date of birth is a prompt not a lock, and the pillar APIs, chat and Scores refuse a locked account.
+// off, a missing date of birth locks unless a club has marked the person adult, and the pillar APIs, chat and Scores refuse a locked account.
 import { memdb, client } from './helpers/memdb';
 
 jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => client() }));
 jest.mock('@/lib/supabase/request-auth', () => ({ getRequestAuth: async (req: { headers: Headers }) => ({ user: { id: req.headers.get('x-test-user') } }) }));
+jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }));
 
 import fs from 'fs';
 import path from 'path';
 import { NextRequest } from 'next/server';
 import { lockStatus, accountLockFor, isLocked, refuseIfLocked, underEighteenLockEnabled, LOCK_MESSAGES, SHIFTUP_SAFEGUARDING } from '@/lib/account/lock';
+import { POST as saveDob } from '@/app/api/account/date-of-birth/route';
 import { awardLaunch } from '@/lib/scores/launch';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -35,8 +37,10 @@ describe('lockStatus', () => {
     expect(lockStatus({ ...base, dob: years(15), hasVerifiedParent: true, latestParentDecision: 'granted' }).locked).toBe(false);
   });
   it('turns 18 today: an adult', () => { expect(lockStatus({ ...base, dob: years(18) }).locked).toBe(false); });
-  it('treats a missing date of birth as a prompt, not a lock', () => {
-    expect(lockStatus({ ...base, dob: null })).toMatchObject({ locked: false, reason: 'needs_dob', message: LOCK_MESSAGES.needs_dob });
+  it('locks a missing date of birth, and leaves a club-marked adult open', () => {
+    expect(lockStatus({ ...base, dob: null })).toMatchObject({ locked: true, reason: 'needs_dob', junior: false, message: LOCK_MESSAGES.needs_dob });
+    expect(lockStatus({ ...base, dob: null, clubJunior: true })).toMatchObject({ locked: true, reason: 'needs_dob', junior: true });
+    expect(lockStatus({ ...base, dob: null, clubAdult: true })).toMatchObject({ locked: false, reason: 'needs_dob', junior: false });
   });
   it('names ShiftUp as the safeguarding organisation, with both founders', () => {
     expect(SHIFTUP_SAFEGUARDING).toEqual({ organisation: 'ShiftUp', lead: 'Ishwar Suresh', deputy: 'Harinarayanan J ("Hari")' });
@@ -73,6 +77,13 @@ describe('with the flag', () => {
     memdb.tables.consent_records.push({ child_id: 'cp1', consent_type: 'general_participation', action: 'granted', created_at: '2026-12-02T11:00:00Z' });
     expect(await isLocked('kid')).toBe(false);
   });
+  it('locks a missing date of birth, and does not lock someone a club has marked adult', async () => {
+    world(); process.env.UNDER_18_LOCK_ENABLED = 'true';
+    memdb.tables.profiles.push({ id: 'nodob', date_of_birth: null });
+    expect(await accountLockFor(createAdminClient() as never, 'nodob')).toMatchObject({ locked: true, reason: 'needs_dob' });
+    memdb.tables.club_members.push({ user_id: 'nodob', club_id: 'c1', is_junior: false, is_active: true });
+    expect(await accountLockFor(createAdminClient() as never, 'nodob')).toMatchObject({ locked: false, reason: 'needs_dob' });
+  });
   it('accepts the emailed guardian confirmation as consent', async () => {
     world({ guardian_consents: [{ user_id: 'kid', confirmed_at: '2026-12-01T09:00:00Z' }] }); process.env.UNDER_18_LOCK_ENABLED = 'true';
     expect(await isLocked('kid')).toBe(false);
@@ -102,6 +113,24 @@ describe('every pillar, chat and Scores API refuses a locked account', () => {
     const { GET } = await import('@/app/api/academy/route');
     const res = await GET(new NextRequest('http://localhost/api/academy', { headers: { 'x-test-user': 'kid' } }));
     expect(res.status).toBe(403);
+    delete process.env.UNDER_18_LOCK_ENABLED;
+  });
+});
+
+describe('the date-of-birth save stays open while locked', () => {
+  it('saves a date of birth and is not behind refuseIfLocked', async () => {
+    for (const f of ['../app/api/account/date-of-birth/route.ts', '../app/api/account/lock/route.ts', '../lib/actions/date-of-birth.ts', '../lib/actions/guardian-consent.ts']) {
+      expect(fs.readFileSync(path.join(__dirname, f), 'utf8')).not.toContain('refuseIfLocked');
+    }
+    memdb.reset({ profiles: [{ id: 'nodob', date_of_birth: null }], club_members: [], child_profiles: [], guardian_consents: [], consent_records: [] });
+    process.env.UNDER_18_LOCK_ENABLED = 'true';
+    const res = await saveDob(new NextRequest('http://localhost/api/account/date-of-birth', {
+      method: 'POST',
+      headers: { 'x-test-user': 'nodob', 'content-type': 'application/json' },
+      body: JSON.stringify({ dob: '1990-01-01' }),
+    }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
     delete process.env.UNDER_18_LOCK_ENABLED;
   });
 });

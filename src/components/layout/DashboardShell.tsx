@@ -15,16 +15,36 @@ import { communityOpen } from '@/lib/community/service';
 import { asAdmin, asStaff } from '@/lib/nav/menu';
 import { ROLE_COOKIE, homeRole, rolePagesFor } from '@/lib/nav/role-pages';
 import { accountLockFor, underEighteenLockEnabled } from '@/lib/account/lock';
+import { guardianPromptFor } from '@/lib/community/guardian-consent';
 import { LockedAccount } from '@/components/layout/LockedAccount';
 
 // Signed-in app chrome, shared by the (dashboard) layout and public routes that also serve signed-in users.
 export async function DashboardShell({ user, children }: { user: User; children: ReactNode }) {
+  // Worked out before the phone-app branch. The cp_app cookie only hides the website navigation.
+  // Anyone can set it in a browser, so it must not skip the under-18 lock.
+  const lockPromise = underEighteenLockEnabled() ? accountLockFor(createAdminClient(), user.id) : Promise.resolve(null);
+  const jarPromise = cookies();
+  const lock = await lockPromise;
+  let guardianEmail = '';
+  if (lock?.reason === 'needs_parent') {
+    const meta = (user.user_metadata as { guardian_email?: unknown } | null)?.guardian_email;
+    const fallback = typeof meta === 'string' ? meta : '';
+    try {
+      guardianEmail = (await guardianPromptFor(user.id, fallback)).email;
+    } catch (e) {
+      console.error('[auth] guardian prompt:', e instanceof Error ? e.message : e);
+      guardianEmail = fallback;
+    }
+  }
+  const body = lock?.locked ? <LockedAccount state={lock} guardianEmail={guardianEmail} /> : children;
+  const jar = await jarPromise;
+
   // Inside the phone app the page is shown in a web view under the app's own header and tabs,
   // so the website's navigation is left out.
-  if ((await cookies()).get(APP_VIEW_COOKIE)?.value === '1') {
+  if (jar.get(APP_VIEW_COOKIE)?.value === '1') {
     return (
       <div className="min-h-screen bg-[#0B0B0B] text-white">
-        <main className="mx-auto max-w-3xl px-4 py-5 pb-10">{children}</main>
+        <main className="mx-auto max-w-3xl px-4 py-5 pb-10">{body}</main>
       </div>
     );
   }
@@ -67,8 +87,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
   const audience = isPlatformAdmin ? asStaff(baseAudience) : adminCtx.adminClubIds.length > 0 ? asAdmin(baseAudience) : baseAudience;
 
   // An under-18 account waits for a parent (UNDER_18_LOCK_ENABLED). The parent's own pages are for adults and are unaffected.
-  const lock = underEighteenLockEnabled() ? await accountLockFor(createAdminClient(), user.id) : null;
-  const roleTitle = homeRole(audience, undefined, (await cookies()).get(ROLE_COOKIE)?.value)?.title;
+  const roleTitle = homeRole(audience, undefined, jar.get(ROLE_COOKIE)?.value)?.title;
 
   return (
     <div className="min-h-screen text-white" style={{ background: 'var(--background)' }}>
@@ -76,7 +95,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
       <div className="flex">
         <Sidebar audience={audience} isPlatformAdmin={isPlatformAdmin} showSchool={showSchool} community={communityOpen()} />
         <main className="min-w-0 flex-1">
-          <div className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:pb-10">{lock?.locked ? <LockedAccount state={lock} /> : children}</div>
+          <div className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:pb-10">{body}</div>
         </main>
       </div>
       <BottomNav audience={audience} isPlatformAdmin={isPlatformAdmin} />

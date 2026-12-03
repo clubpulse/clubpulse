@@ -1,5 +1,9 @@
 // Launch Home: exactly four cards per role, in the agreed order and words, with honest empty states.
-import { HOME_CARD_TITLES, playerCards, coachCards, parentCards, adminCards, nextStep } from '@/lib/home/cards';
+import { memdb, client } from './helpers/memdb';
+
+jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => client() }));
+import { HOME_CARD_TITLES, playerCards, coachCards, parentCards, adminCards, nextStep, getHomeCards, type HomeCard } from '@/lib/home/cards';
+import { isParkedPath } from '@/lib/nav/menu';
 
 const player = { checkedInToday: false, clipToday: false, weekly: 0, personalBest: 0, isPersonalBest: false, season: 0, latestMark: null, latestFix: null, latestAt: null };
 
@@ -58,5 +62,39 @@ describe('coach, parent, admin', () => {
     const cs = adminCards({ players: 20, activeThisWeek: 12, inactive7d: 3, pendingApprovals: 2, openIncidents: 1 });
     expect(cs.map((c) => c.headline)).toEqual(['12 of 20 active', '3 players', '2 waiting', '1 open']);
     expect(adminCards({ players: 0, activeThisWeek: 0, inactive7d: 0, pendingApprovals: 0, openIncidents: 0 }).every((c) => c.empty)).toBe(true);
+  });
+});
+
+describe('home card links stay on launch pages', () => {
+  const pathOf = (href: string) => href.split(/[?#]/)[0];
+  const every = (cards: HomeCard[]) => { for (const c of cards) expect(isParkedPath(pathOf(c.href))).toBe(false); };
+
+  it('never links a card to a page the proxy would send home', () => {
+    const filled = { ...player, checkedInToday: true, clipToday: true, weekly: 10, latestMark: 70, latestFix: 'Keep your head still.' };
+    every(playerCards(player));
+    every(playerCards(filled));
+    every(coachCards({ nextSession: null }));
+    every(coachCards({ nextSession: { title: 'Nets', when: 'Sat 5 Dec', status: 'confirmed' } }));
+    every(parentCards({ children: [], selected: null }));
+    every(parentCards({ children: [{ id: 'a', name: 'Sam T.' }], selected: { id: 'a', name: 'Sam T.', weekly: 1, drills: 1, checkins: 1, locked: false, consentWithdrawn: false } }));
+    every(adminCards({ players: 0, activeThisWeek: 0, inactive7d: 0, pendingApprovals: 0, openIncidents: 0 }));
+    every(adminCards({ players: 4, activeThisWeek: 2, inactive7d: 1, pendingApprovals: 1, openIncidents: 1 }));
+  });
+});
+
+describe('a parent with a child who has no account yet', () => {
+  afterEach(() => { delete process.env.UNDER_18_LOCK_ENABLED; });
+
+  it('does not say the account is waiting while the under-18 lock is off', async () => {
+    memdb.reset({
+      parent_child_links: [{ parent_id: 'mum', child_profiles: { id: 'c1', first_name: 'Sam', last_name: 'Tee', linked_user_id: null } }],
+    });
+    delete process.env.UNDER_18_LOCK_ENABLED;
+    const off = await getHomeCards('parent', 'mum');
+    expect(off.find((c) => c.key === 'alerts')).toMatchObject({ headline: 'No alerts', empty: true });
+
+    process.env.UNDER_18_LOCK_ENABLED = 'true';
+    const on = await getHomeCards('parent', 'mum');
+    expect(on.find((c) => c.key === 'alerts')?.headline).toBe('Waiting for your consent');
   });
 });

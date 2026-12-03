@@ -20,7 +20,7 @@ type AuthContextValue = {
   user: User | null;
   loading: boolean;
   signIn: (email: string, password: string, captchaToken?: string | null) => Promise<AuthResult>;
-  signUp: (email: string, password: string, fullName: string, dateOfBirth: string, guardianEmail?: string, captchaToken?: string | null) => Promise<AuthResult & { needsConfirmation: boolean }>;
+  signUp: (email: string, password: string, fullName: string, dateOfBirth: string, phone: string, guardianEmail?: string, captchaToken?: string | null) => Promise<AuthResult & { needsConfirmation: boolean }>;
   signOut: () => Promise<void>;
 };
 
@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error?.message ?? null };
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string, fullName: string, dateOfBirth: string, guardianEmail?: string, captchaToken?: string | null) => {
+  const signUp = useCallback(async (email: string, password: string, fullName: string, dateOfBirth: string, phone: string, guardianEmail?: string, captchaToken?: string | null) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -57,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       options: withCaptchaToken({
         data: {
           full_name: fullName.trim(),
+          phone: phone.trim(),
           roles: ['player'],
           date_of_birth: dateOfBirth,
           ...(guardianEmail ? { guardian_email: guardianEmail.trim().toLowerCase() } : {}),
