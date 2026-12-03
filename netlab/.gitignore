@@ -1,0 +1,13 @@
+# Clips, labelled data, model weights and run output are never committed.
+data/
+out/
+runs/
+*.mp4
+*.mov
+*.avi
+*.pt
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/

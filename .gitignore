@@ -48,3 +48,8 @@ next-env.d.ts
 
 # Supabase CLI local state (linked project, pooler URL)
 supabase/.temp/
+
+# Net Lab prototype (standalone Python, see netlab/README.md)
+netlab/data/
+*.mp4
+runs/

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shiftup-netlab"
+version = "0.1.0"
+description = "SHIFTUP Net Lab prototype: single-camera cricket ball tracking (internal testing only)"
+requires-python = ">=3.11"
+dependencies = [
+  "ultralytics>=8.3",
+  "opencv-python>=4.9",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "filterpy>=1.4.5",
+  "pydantic>=2.6",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5", "httpx>=0.27"]
+
+[project.scripts]
+netlab = "netlab.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["netlab*"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # a few long lines in docs and argparse help are fine
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

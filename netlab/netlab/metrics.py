@@ -1,0 +1,117 @@
+"""Pitch point, line and length bands, and a pace range, from one tracked delivery.
+
+What one camera measures well: where the ball pitched (it is on the ground, so the homography is exact).
+What it estimates: pace, from the time between release and bounce and an ASSUMED release point. That is why pace is
+a range with a confidence flag and not a single number.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+from .calibrate import Calibration
+from .config import (
+    LENGTH_BANDS,
+    STUMP_HALF_WIDTH_M,
+    STUMP_LINE_HALF_GAP_M,
+    PaceAssumptions,
+)
+
+LENGTH_LABELS = ("yorker", "full", "good", "short", "bouncer")
+LINE_LABELS = ("outside_off", "off_stump", "middle", "leg", "down_leg")
+
+
+def length_band(y_m: float, kind: str = "pace") -> str:
+    """Length from the striker's stumps. Thresholds are in config.LENGTH_BANDS."""
+    b = LENGTH_BANDS[kind]
+    if y_m <= b.yorker_max:
+        return "yorker"
+    if y_m <= b.full_max:
+        return "full"
+    if y_m <= b.good_max:
+        return "good"
+    if y_m <= b.short_max:
+        return "short"
+    return "bouncer"
+
+
+def line_band(x_m: float, left_handed: bool = False) -> str:
+    """Line against the stumps. x is positive to the off side of a right-hander; flipped for a left-hander."""
+    x = -x_m if left_handed else x_m
+    if x > STUMP_HALF_WIDTH_M:
+        return "outside_off"
+    if x > STUMP_LINE_HALF_GAP_M:
+        return "off_stump"
+    if x >= -STUMP_LINE_HALF_GAP_M:
+        return "middle"
+    if x >= -STUMP_HALF_WIDTH_M:
+        return "leg"
+    return "down_leg"
+
+
+@dataclass
+class PaceEstimate:
+    low_kmh: int
+    high_kmh: int
+    mid_kmh: float
+    confidence: str  # "low" | "medium" | "high"
+    notes: list[str] = field(default_factory=list)
+
+
+def _speed_kmh(path_m: float, seconds: float) -> float:
+    return path_m / seconds * 3.6
+
+
+def estimate_pace(
+    release_frame: float,
+    bounce_frame: float,
+    fps: float,
+    bounce_xy_m: tuple[float, float],
+    n_pre_bounce_points: int,
+    first_detection_y_m: float | None = None,
+    a: PaceAssumptions = PaceAssumptions(),  # noqa: B008
+) -> PaceEstimate:
+    """Average speed from release to bounce, as a range.
+
+    distance = straight line from the assumed release point (on the centre line, at the assumed release y and
+    height) to the bounce point. time = frames between the first confident detection and the bounce, over fps.
+    The range comes from the release point (+/- release_y_uncertainty_m) and from the frame timing.
+    """
+    notes: list[str] = []
+    seconds = (bounce_frame - release_frame) / fps
+    if seconds <= 0:
+        return PaceEstimate(0, 0, 0.0, "low", ["bounce is not after release"])
+    bx, by = bounce_xy_m
+
+    def path(release_y: float) -> float:
+        return math.sqrt(bx**2 + (release_y - by) ** 2 + a.release_height_m**2)
+
+    t_unc = (a.release_frame_uncertainty + a.bounce_frame_uncertainty) / fps
+    lo = _speed_kmh(path(a.release_y_m - a.release_y_uncertainty_m), seconds + t_unc)
+    hi = _speed_kmh(path(a.release_y_m + a.release_y_uncertainty_m), max(seconds - t_unc, 1e-6))
+    mid = _speed_kmh(path(a.release_y_m), seconds)
+
+    if fps < a.min_fps_ok:
+        notes.append(f"frame rate {fps:g} is under {a.min_fps_ok:g}")
+    if n_pre_bounce_points < a.min_pre_bounce_points:
+        notes.append("the track before the bounce is short")
+    if not (a.plausible_kmh[0] <= mid <= a.plausible_kmh[1]):
+        notes.append("the estimate is outside a plausible range")
+    if first_detection_y_m is not None and first_detection_y_m < a.release_y_m - a.late_start_tolerance_m:
+        notes.append("the ball was first seen well down the pitch, so pace is probably overestimated")
+    confidence = "low" if notes else "medium"
+    if (a.allow_high_confidence and confidence == "medium" and fps >= a.high_confidence_fps and n_pre_bounce_points >= a.high_confidence_points
+            and (hi - lo) / max(mid, 1e-6) <= 0.14):
+        confidence = "high"
+    return PaceEstimate(int(math.floor(lo)), int(math.ceil(hi)), mid, confidence, notes)
+
+
+def ground_y_of_pixel(cal: Calibration, px: tuple[float, float]) -> float | None:
+    """Where the camera ray through a pixel meets the ground. A ball in the air is above that point, so this is
+    only a rough check; it returns None if the ray never meets the ground in front of the camera."""
+    try:
+        (_, y), = cal.to_pitch([px])
+    except (ValueError, FloatingPointError):
+        return None
+    return float(y) if math.isfinite(y) and -10 < y < 40 else None
