@@ -2,6 +2,7 @@
 // no Community, there is no Club or Fixtures tab, and the menu and role pages hold only launch tools.
 import { bottomLinksFor } from '@/lib/nav/bottom';
 import { buildAudience, menuFor, isParked } from '@/lib/nav/menu';
+import { pillarCounts, pillarSections } from '@/lib/nav/pillars';
 import { roleTools, ROLE_PAGES, rolePagesFor } from '@/lib/nav/role-pages';
 import { LAUNCH_HREFS } from '@/lib/flags';
 import fs from 'fs';
@@ -60,10 +61,31 @@ describe('launch menu', () => {
     expect(all(aud([], { admin: true }))).not.toContain('/admin/club/finance');
   });
 
-  it('keeps the launch tools, and the Community slice is Feed and nets for adults', () => {
-    const player = all(aud(['player']));
-    expect(player).toEqual(expect.arrayContaining(['/analyse', '/academy/plan', '/wellbeing', '/community/feed', '/community/near']));
-    expect(all(aud(['player'])).filter((h) => h.startsWith('/community'))).toEqual(['/community/feed', '/community/near']);
+  it('keeps Feed and Net Challenges for an adult while the network flag is off', () => {
+    for (const a of [aud(['player']), aud(['coach']), aud(['parent'])]) {
+      const community = menuFor(a).find((g) => g.key === 'community');
+      expect(community?.links.map((l) => [l.href, l.label])).toEqual([
+        ['/community/feed', 'Feed'],
+        ['/community/challenges', 'Net Challenges'],
+      ]);
+      expect(pillarSections('community', a).flatMap((s) => s.links.map((l) => l.href))).toEqual(['/community/feed', '/community/challenges']);
+    }
+    expect(pillarCounts(aud(['player'])).community).toBe(2);
+    const junior = aud(['player'], { junior: true });
+    expect(menuFor(junior).flatMap((g) => g.links.map((l) => l.href)).filter((h) => h.startsWith('/community'))).toEqual([]);
+    expect(pillarSections('community', junior)).toEqual([]);
+    expect(pillarCounts(junior).community).toBe(0);
+    expect(bottomLinksFor(junior).map((l) => l.href)).not.toContain('/community');
+    expect(menuFor(aud(['player'])).flatMap((g) => g.links.map((l) => l.href))).toEqual(expect.arrayContaining(['/analyse', '/academy/plan', '/wellbeing']));
+    expect(menuFor(aud(['player'])).flatMap((g) => g.links.map((l) => l.href))).not.toContain('/community/near');
+  });
+
+  it('with the network option on, still only Feed and Net Challenges at launch', () => {
+    expect(all(aud(['player'])).filter((h) => h.startsWith('/community'))).toEqual(['/community/feed', '/community/challenges']);
+    expect(all(aud(['coach'])).filter((h) => h.startsWith('/community'))).toEqual(['/community/feed', '/community/challenges']);
+    expect(isParked('/community/near')).toBe(true);
+    expect(isParked('/community/challenges')).toBe(false);
+    expect(isParked('/community/feed')).toBe(false);
   });
 
   it('brings everything back with the extra-tabs flag, nothing deleted', () => {
@@ -96,7 +118,7 @@ describe('direct addresses', () => {
   const { isParkedPath } = jest.requireActual('@/lib/nav/menu') as typeof import('@/lib/nav/menu');
   it('sends parked pages home, including pages below them, and leaves launch pages alone', () => {
     for (const p of ['/match-day', '/match-day/abc', '/finance', '/fee-offset', '/marketplace', '/auction', '/admin/club/finance', '/admin/club/availability', '/volunteer']) expect(isParkedPath(p)).toBe(true);
-    for (const p of ['/dashboard', '/analyse', '/academy/plan', '/wellbeing', '/community/feed', '/admin/club', '/admin/club/members', '/profile', '/player', '/parent']) expect(isParkedPath(p)).toBe(false);
+    for (const p of ['/dashboard', '/analyse', '/academy/plan', '/wellbeing', '/community', '/community/feed', '/community/challenges', '/admin/club', '/admin/club/members', '/profile', '/player', '/parent']) expect(isParkedPath(p)).toBe(false);
   });
   it('opens them again behind the flags', () => {
     process.env.NEXT_PUBLIC_EXTRA_TABS_ENABLED = 'true'; process.env.NEXT_PUBLIC_FIXTURES_ENABLED = 'true'; process.env.NEXT_PUBLIC_CLUB_PAYMENTS_ENABLED = 'true';

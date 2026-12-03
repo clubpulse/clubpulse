@@ -50,10 +50,11 @@ describe('Coach, parent and community screens', () => {
     const l = read('app/_layout.tsx');
     for (const n of ['my-students', 'coach-chat', 'net-challenges', 'parent-controls']) expect(l).toContain(`name="${n}"`);
   });
-  it('links them from Home, and keeps the chat and challenges behind their flags and the junior rule', () => {
+  it('links them from Home, keeps chat behind its flag, and keeps Net Challenges off a junior home', () => {
     const d = read('components/RoleDashboard.tsx');
     expect(d).toMatch(/\/my-students/); expect(d).toMatch(/\/parent-controls/);
-    expect(d).toMatch(/COMMUNITY_ENABLED && !isJunior/);
+    expect(d).toMatch(/role === 'player' && !isJunior \? \[\{ label: 'Net Challenges'/);
+    expect(d).not.toMatch(/COMMUNITY_ENABLED && !isJunior/);
     expect(read('app/my-students.tsx')).toMatch(/COACH_CHAT_ENABLED/);
     expect(read('constants/features.ts')).toMatch(/COACH_CHAT_ENABLED = process\.env\.EXPO_PUBLIC_COACH_CHAT_ENABLED === 'true'/);
   });

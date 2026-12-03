@@ -1,4 +1,4 @@
-// Commentary Box, the Community feed: posts from your club, your area, your league or your county. Everything
+// Feed: posts from your club, your area, your league or your county. Everything
 // posted here is read by the safety check first, and Report sits on every post.
 
 import { useCallback, useEffect, useState } from 'react';
@@ -9,9 +9,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../lib/api';
 import { BLUE, SCOPES, ago, type Comment, type Feed, type FeedPost, type Posted, type Scope } from '../../lib/community';
 import { Avatar, Chips, Stopped, safetyMenu } from '../../components/CommunityBits';
+import { COMMUNITY_ENABLED } from '../../constants/features';
+import { CommunitySoon } from '../../components/CommunitySoon';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 
 export default function FeedScreen() {
+  // Coming soon only. The live feed below is not mounted, so it does not call the feed API.
+  if (!COMMUNITY_ENABLED) return <CommunitySoon kind="feed" />;
+  return <LiveFeed />;
+}
+
+function LiveFeed() {
   const router = useRouter();
   const [scope, setScope] = useState<Scope>('club');
   const [feed, setFeed] = useState<Feed | null>(null);

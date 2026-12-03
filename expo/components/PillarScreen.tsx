@@ -9,6 +9,7 @@ import { pillarByKey, pillarTiles, type PillarKey } from '../lib/pillars';
 import { useViewRole, viewerRoles } from '../hooks/useViewRole';
 import { COMMUNITY_ENABLED, DEALS_ENABLED, RUN_CHASE_ENABLED, STORE_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
 import { GlowCard, Hero } from './Magic';
+import { MotionIcon } from './MotionIcon';
 import { DailyThought } from './DailyThought';
 import { JuniorCommunity } from './JuniorCommunity';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
@@ -39,6 +40,11 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
     children: juniors.filter((j) => j.link_status === 'pending' || !j.consent_given).length,
   };
   const open = (route: string) => router.push(route as never);
+  const mark = (tile: { key: string; icon: string }, color: string, size: number) => {
+    if (tile.key === 'feed') return <MotionIcon name="chatbubbles" color={color} size={size} />;
+    if (tile.key === 'challenges') return <MotionIcon name="flag" color={color} size={size} />;
+    return <Text style={{ fontSize: size }}>{tile.icon}</Text>;
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -46,7 +52,9 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
         <Hero from={pillar.from} to={pillar.to}>
           <View style={styles.heroTop}>
             <Text style={styles.title} accessibilityRole="header">{pillar.title}</Text>
-            <Text style={styles.heroIcon} accessibilityElementsHidden importantForAccessibility="no">{pillar.emoji}</Text>
+            {key === 'community'
+              ? <MotionIcon name="people" color="#93C5FD" size={40} />
+              : <Text style={styles.heroIcon} accessibilityElementsHidden importantForAccessibility="no">{pillar.emoji}</Text>}
           </View>
           <Text style={styles.tagline}>{pillar.tagline}</Text>
         </Hero>
@@ -81,7 +89,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
               <GlowCard key={tile.key} index={i + 1} tint={i % 2 === 0 ? pillar.from : pillar.to} onPress={() => open(tile.route)} label={`${tile.label}. ${tile.detail}`} slot={styles.small}
                 style={{ backgroundColor: `${pillar.from}14`, borderColor: `${pillar.from}55` }}>
                 <View style={styles.smallRow}>
-                  <View style={[styles.topIcon, { backgroundColor: i % 2 === 0 ? pillar.from : pillar.to }]}><Text style={{ fontSize: 20 }}>{tile.icon}</Text></View>
+                  <View style={[styles.topIcon, { backgroundColor: i % 2 === 0 ? pillar.from : pillar.to }]}>{mark(tile, '#04091A', 20)}</View>
                   {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
                 </View>
                 <Text style={styles.topLabel} numberOfLines={1}>{tile.label}</Text>
@@ -102,7 +110,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
                 <Text style={styles.leadDetail} numberOfLines={2}>{big.detail}</Text>
               </View>
               {(waiting[big.key] ?? 0) > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{waiting[big.key]}</Text></View>}
-              <View style={[styles.leadIcon, { backgroundColor: pillar.from }]}><Text style={{ fontSize: 28 }}>{big.icon}</Text></View>
+              <View style={[styles.leadIcon, { backgroundColor: pillar.from }]}>{mark(big, '#04091A', 28)}</View>
             </View>
           </Pressable>
         )}
@@ -114,7 +122,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
               {rest.map((tile, i) => (
                 <GlowCard key={tile.key} index={i + 1} tint={i % 2 === 0 ? pillar.from : pillar.to} onPress={() => open(tile.route)} label={`${tile.label}. ${tile.detail}`} slot={styles.small}>
                   <View style={styles.smallRow}>
-                    <Text style={{ fontSize: 20 }}>{tile.icon}</Text>
+                    {mark(tile, pillar.from, 20)}
                     {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
                   </View>
                   <Text style={styles.smallLabel} numberOfLines={1}>{tile.label}</Text>

@@ -28,8 +28,8 @@ export const LAUNCH_HREFS: readonly string[] = [
   '/academy/plan',
   // Rewards: earn Scores
   '/play',
-  // Community (adults): Feed + Net Challenges
-  '/community/feed', '/community/near',
+  // Community (adults): Feed and Net Challenges. Nets and Games stays at /community/near, behind the network flag.
+  '/community/feed', '/community/challenges',
   // Club admin
   '/admin/club', '/admin/club/members', '/admin/club/safeguarding', '/admin/club/coaches',
 ];

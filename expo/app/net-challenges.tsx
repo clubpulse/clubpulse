@@ -5,25 +5,46 @@ import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-nativ
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';
 import { GlowCard } from '../components/Magic';
+import { CommunitySoon } from '../components/CommunitySoon';
+import { COMMUNITY_ENABLED } from '../constants/features';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
 type Challenge = { id: string; title: string; detail: string | null; unit: string; mine: number | null; rank: number | null; entries: number; top: number[] };
 
+const CLOSED = /not open yet/i;
+
 export default function NetChallenges() {
+  // Flag off: coming soon, and do not call the challenges API.
+  if (!COMMUNITY_ENABLED) return <CommunitySoon kind="challenges" />;
+  return <LiveChallenges />;
+}
+
+function LiveChallenges() {
   const [list, setList] = useState<Challenge[] | null>(null);
   const [error, setError] = useState('');
+  const [closed, setClosed] = useState(false);
   const [score, setScore] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
-    try { setList((await api<{ challenges: Challenge[] }>('/api/community/challenges')).challenges); setError(''); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not load challenges.'); }
+    try { setList((await api<{ challenges: Challenge[] }>('/api/community/challenges')).challenges); setError(''); setClosed(false); }
+    catch (e) {
+      const message = e instanceof Error ? e.message : 'Could not load challenges.';
+      if (CLOSED.test(message)) { setClosed(true); setError(''); return; }
+      setError(message);
+    }
   }, []);
   useEffect(() => { load(); }, [load]);
 
   const enter = async (id: string) => {
     const n = Number(score[id]);
     try { await api('/api/community/challenges', { method: 'POST', body: { challenge: id, score: n } }); setScore((s) => ({ ...s, [id]: '' })); await load(); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not save.'); }
+    catch (e) {
+      const message = e instanceof Error ? e.message : 'Could not save.';
+      if (CLOSED.test(message)) { setClosed(true); return; }
+      setError(message);
+    }
   };
+
+  if (closed) return <CommunitySoon kind="challenges" />;
 
   return (
     <Screen title="Net Challenges" intro="Set your best score in the nets. New challenges every week. 18 and over." onRefresh={load}>

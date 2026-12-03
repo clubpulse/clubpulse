@@ -101,9 +101,12 @@ describe('Expo polish round 2', () => {
     const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.name !== 'node_modules').flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : /\.(tsx?|md)$/.test(e.name) ? [path.join(d, e.name)] : []);
     for (const f of walk(expo)) expect(fs.readFileSync(f, 'utf8')).not.toMatch(/approved by your club/i);
   });
-  it('has no "Tab name:" prefix on any tab hero, and no My profile card on Community', () => {
+  it('has no "Tab name:" prefix on any tab hero, and Community shows Feed and Net Challenges, not a profile card', () => {
     for (const p of PILLARS) expect(p.tagline).not.toMatch(/^(Technique|Analysis|Community|Wellness|Academy):/);
     const t = pillarTiles('community', { roles: ['player'], junior: false, switches: { store: false, deals: false, cards: false } });
-    expect([...t.top, ...(t.big ? [t.big] : []), ...t.rest]).toEqual([]);
+    const keys = [...t.top, ...(t.big ? [t.big] : []), ...t.rest].map((l) => l.key);
+    expect(keys).toEqual(['challenges', 'feed']);
+    expect(keys).not.toContain('cv');
+    expect(t.rest).toEqual([]);
   });
 });

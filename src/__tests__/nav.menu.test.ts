@@ -167,7 +167,8 @@ describe('menu by role', () => {
 
   it('shows each person their own pages in a pillar', () => {
     const player = pillarSections('community', aud(['player']));
-    expect(player.map((s) => s.title)).toEqual(['My club', 'People', 'Together']);
+    expect(player.map((s) => s.title)).toEqual([null, 'My club', 'People', 'Together']);
+    expect(player[0].links.map((l) => l.href)).toEqual(['/community/feed', '/community/challenges']);
     const parent = pillarSections('community', aud(['parent'])).flatMap((s) => s.links.map((l) => l.href));
     expect(parent).toContain('/noticeboard');
     expect(parent).not.toContain('/dressing-room');

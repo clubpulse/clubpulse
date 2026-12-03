@@ -119,7 +119,7 @@ function AuthGate() {
       <Stack.Screen name="warmup/sharing" options={screen('Sharing with your coach')} />
       <Stack.Screen name="academy-certificate" options={screen('Certificate')} />
       <Stack.Screen name="community/sessions" options={screen('Nets and Games')} />
-      <Stack.Screen name="community/feed" options={screen('Commentary Box')} />
+      <Stack.Screen name="community/feed" options={screen('Feed')} />
       <Stack.Screen name="community/nearby" options={screen('Partnerships')} />
       <Stack.Screen name="community/shortages" options={screen('Looking for players')} />
       <Stack.Screen name="community/clubs-nearby" options={screen('Clubs near you')} />
