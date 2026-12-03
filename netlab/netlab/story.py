@@ -26,6 +26,7 @@ class Delivery(BaseModel):
     length_band: str | None
     line_band: str | None
     pace_kmh: PaceRange | None
+    bounce_confidence: Literal["low", "medium", "high"] | None = None  # added: how sure the bounce is
 
 
 class Shot(BaseModel):
@@ -49,6 +50,9 @@ class BallStory(BaseModel):
     coaching_link: str | None = None
     measured: list[str]
     not_measured: list[str] = Field(default_factory=lambda: list(NOT_MEASURED))
+    # Added fields (the original contract is unchanged): why a value is low confidence, and plain notes about the clip
+    confidence_reasons: dict[str, list[str]] = Field(default_factory=dict)
+    notes: list[str] = Field(default_factory=list)
 
 
 def build_story(
@@ -58,6 +62,9 @@ def build_story(
     pace: tuple[int, int, str] | None,
     session_id: str | None = None,
     index: int = 0,
+    bounce_confidence: str | None = None,
+    confidence_reasons: dict[str, list[str]] | None = None,
+    notes: list[str] | None = None,
 ) -> BallStory:
     measured, missing = [], []
     for name, ok in (("pitch_point", pitch_point), ("length_band", length), ("line_band", line), ("pace_range", pace)):
@@ -70,7 +77,10 @@ def build_story(
             length_band=length,
             line_band=line,
             pace_kmh=PaceRange(low=pace[0], high=pace[1], confidence=pace[2]) if pace else None,  # type: ignore[arg-type]
+            bounce_confidence=bounce_confidence,  # type: ignore[arg-type]
         ),
         measured=measured,
         not_measured=NOT_MEASURED + missing,
+        confidence_reasons=confidence_reasons or {},
+        notes=notes or [],
     )

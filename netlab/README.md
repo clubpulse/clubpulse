@@ -40,7 +40,8 @@ Get this right and nothing else matters.
 5. **Lock focus and exposure** (tap and hold on the pitch). No auto-zoom, no stabilisation, no digital zoom.
 6. **Do not move the phone** between marking the pitch and the end of the session. If it is knocked, mark the pitch again.
 7. Use a white or bright ball for first tests.
-8. Note the real fps you filmed at. Slow-mo files often report 30 fps in their metadata, so pass the true one with `--fps`.
+8. Turn HDR off (Settings, Camera, Record Video). HDR footage can make detection weaker, and the tool warns when it sees it.
+9. Note the real fps you filmed at. Slow-mo files often report 30 fps in their metadata. `netlab analyse` reads the capture rate from the file when it can, but if you know the true rate, pass it with `--fps` (the override always wins).
 
 A single camera at head height cannot see depth well: one pixel along the pitch is about 0.2 to 0.3 m at 20 to 26 m. That is why the pitch point is good but not exact, and why pace is a range.
 
@@ -52,7 +53,7 @@ A single camera at head height cannot see depth well: one pixel along the pitch 
 #    Add striker_stumps,bowler_stumps for an error check (4 points cannot be checked).
 netlab calibrate frame.png --names striker_left,striker_right,bowler_right,bowler_left,striker_stumps,bowler_stumps --out calib.json
 
-# 2. Analyse a delivery
+# 2. Analyse a delivery (--fps is optional: it is read from the file if you leave it out)
 netlab analyse clip.mov --calib calib.json --fps 240 --out out/ball01
 
 # Left-handed batter, spinner, ball number 4 in the session
@@ -61,6 +62,8 @@ netlab analyse clip.mov --calib calib.json --fps 240 --left-handed --bowler spin
 # Local API (127.0.0.1 only, no auth, do not expose it)
 netlab serve
 ```
+
+The CLI prints a short plain summary (length, line, pace range and confidence, why anything is low confidence, and what was not measured). Add `--json` to print the full story as well.
 
 Outputs in `out/<name>/`: `story.json` (the contract below), `analysis.json` (bounce details, pace notes, warnings), `track.csv`, `overlay.png`.
 
@@ -77,6 +80,18 @@ python tools/synth_accuracy.py --n 30 # accuracy over randomised synthetic deliv
 ```
 
 The `blob` detector is for synthetic clips only. Real nets need the YOLO detector.
+
+## What the tracker does about real-clip problems
+
+- **Resting ball on the floor:** detections that barely move over a window of frames (default under 3 px over 10 frames, scaled to the frame width) are dropped before tracking, so a track never starts from or runs through a ball lying still.
+- **Ball lost for a few frames:** the tracker coasts through gaps up to 150 ms (9 frames at 60 fps, 36 at 240 fps). Pieces of one delivery that are separated by a longer gap are stitched back together when they agree on time, sideways position and direction. The bounce may change the vertical velocity.
+- **Short flights:** the bounce finder works with as few as six points, falls back to a quadratic, and uses the image-y peak as a backup. Every bounce carries a `bounce_confidence`.
+- **Low frame rate:** under 120 fps pace confidence is capped at low, with a note in the story.
+- **Honest output:** `confidence_reasons` and `notes` in the story say why a value is low confidence (frame rate, unchecked calibration, frames not seen).
+
+Added story fields (the original contract is unchanged): `delivery.bounce_confidence`, `confidence_reasons`, `notes`.
+
+Check it on a fixed synthetic over (no real footage): `python tools/over12.py --fps 240 --hard --out local/over.json`. `local/` is git-ignored.
 
 ## Ball story JSON
 

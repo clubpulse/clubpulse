@@ -72,6 +72,7 @@ class BlobDetector:
     def __init__(self, threshold: float = 30.0, min_area: int = 4, max_area: int = 400, samples: int = 60):
         self.threshold, self.min_area, self.max_area, self.samples = threshold, min_area, max_area, samples
         self.background: np.ndarray | None = None
+        self.conf_scale = 255.0  # the difference that counts as a full-confidence blob
 
     def prepare(self, path: str | Path) -> None:
         cap = cv2.VideoCapture(str(path))
@@ -89,11 +90,14 @@ class BlobDetector:
             raise RuntimeError(f"Could not read frames from {path}.")
         self.background = np.median(np.stack(grabbed), axis=0).astype(np.float32)
 
+    def _diff(self, frame: np.ndarray) -> np.ndarray:
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        return np.abs(gray - self.background)
+
     def detect(self, frame: np.ndarray, hint: tuple[float, float] | None = None) -> list[Detection]:
         if self.background is None:
             raise RuntimeError("Call prepare(path) first.")
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
-        diff = np.abs(gray - self.background)
+        diff = self._diff(frame)
         mask = (diff > self.threshold).astype(np.uint8)
         n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
         out: list[Detection] = []
@@ -109,6 +113,24 @@ class BlobDetector:
             ys, xs = np.mgrid[y : y + h, x : x + w]
             cx, cy = float((patch * xs).sum() / tot), float((patch * ys).sum() / tot)  # brightness-weighted centre
             squareness = min(w, h) / max(w, h)
-            conf = float(min(1.0, (patch.max() / 255.0) * (0.5 + 0.5 * squareness)))
+            conf = float(min(1.0, (patch.max() / self.conf_scale) * (0.5 + 0.5 * squareness)))
             out.append(Detection(cx, cy, conf, float(w), float(h)))
         return out
+
+
+class BrightBlobDetector(BlobDetector):
+    """Finds any bright round blob, with no background model, so a ball resting in shot is detected too.
+    For synthetic clips only (white ball on a grey scene). It exists so the static-ball filter can be tested."""
+
+    def __init__(self, bright: float = 230.0, **kw):
+        super().__init__(**kw)
+        self.bright = bright
+        self.background = np.zeros(1, np.float32)  # no background to learn
+        self.conf_scale = 255.0 - (bright - self.threshold)
+
+    def prepare(self, path: str | Path) -> None:
+        return None
+
+    def _diff(self, frame: np.ndarray) -> np.ndarray:
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        return np.clip(gray - (self.bright - self.threshold), 0, None)

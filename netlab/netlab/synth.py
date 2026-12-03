@@ -114,8 +114,13 @@ def ball_pixels(cam: Camera, flight: Flight, noise_px: float = 0.0, rng: np.rand
 
 
 def render_clip(path: str | Path, cam: Camera, flight: Flight, fps: float, lead_frames: int = 12, tail_frames: int = 6,
-                noise: float = 3.0, seed: int = 0) -> int:
-    """Write a clip of the flight on a plain scene. Returns the frame index of the first ball frame. Use .avi (MJPG)."""
+                noise: float = 3.0, seed: int = 0, hide: set[int] | None = None,
+                resting_px: list[tuple[float, float]] | None = None) -> int:
+    """Write a clip of the flight on a plain scene. Returns the frame index of the first ball frame. Use .avi (MJPG).
+
+    hide: flight sample numbers where the ball is not drawn (hidden behind the bowler, lost at the bounce).
+    resting_px: pixel positions of balls lying still in the scene.
+    """
     rng = np.random.default_rng(seed)
     w, h = cam.size
     scene = np.full((h, w, 3), 90, np.uint8)
@@ -124,6 +129,8 @@ def render_clip(path: str | Path, cam: Camera, flight: Flight, fps: float, lead_
     for name in ("striker_stumps", "bowler_stumps"):
         x, y = EXTRA_POINTS_M[name]
         cv2.circle(scene, tuple(int(v) for v in cam.project([[x, y, 0.0]])[0]), 3, (200, 200, 200), -1)
+    for rx, ry in resting_px or []:
+        cv2.circle(scene, (int(round(rx)), int(round(ry))), 4, (255, 255, 255), -1, cv2.LINE_AA)
     px = cam.project(flight.xyz)
     path = str(path)
     codec = cv2.VideoWriter_fourcc(*("MJPG" if path.endswith(".avi") else "mp4v"))
@@ -133,7 +140,7 @@ def render_clip(path: str | Path, cam: Camera, flight: Flight, fps: float, lead_
     for i in range(lead_frames + len(px) + tail_frames):
         frame = scene.copy()
         j = i - lead_frames
-        if 0 <= j < len(px):
+        if 0 <= j < len(px) and j not in (hide or set()):
             r = max(2.5, cam.focal_px * BALL_DIAMETER_M / 2 / max(cam.depth(flight.xyz[j]), 1.0))
             cv2.circle(frame, (int(round(px[j, 0] * 16)), int(round(px[j, 1] * 16))), int(round(r * 16)), (255, 255, 255), -1,
                        cv2.LINE_AA, shift=4)

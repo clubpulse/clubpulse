@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import calibrate as cal_mod
 from .config import DEFAULT_POINT_ORDER
-from .pipeline import analyse_clip, first_frame, make_detector, write_outputs
+from .pipeline import analyse_clip, first_frame, make_detector, summary_text, write_outputs
 
 
 def _parse_points(text: str) -> list[tuple[float, float]]:
@@ -55,7 +55,9 @@ def cmd_analyse(a: argparse.Namespace) -> int:
     for msg in result.warnings:
         print(f"warning: {msg}", file=sys.stderr)
     d = result.story.delivery
-    print(result.story.model_dump_json(indent=2))
+    print(summary_text(result))
+    if a.json:
+        print(result.story.model_dump_json(indent=2))
     if d.pace_kmh is None and d.pitch_point_m is None:
         return 1
     return 0
@@ -99,14 +101,15 @@ def main(argv: list[str] | None = None) -> int:
     an = sub.add_parser("analyse", help="analyse one delivery clip")
     an.add_argument("clip")
     an.add_argument("--calib", required=True)
-    an.add_argument("--fps", type=float, required=True, help="the fps the clip was FILMED at (slow-mo files often report 30)")
+    an.add_argument("--fps", type=float, help="the fps the clip was FILMED at. Optional: read from the file if left out, but slow-mo files can report the wrong rate")
     an.add_argument("--out", default="out")
-    an.add_argument("--detector", choices=["yolo", "blob"], default="yolo")
+    an.add_argument("--detector", choices=["yolo", "blob", "bright"], default="yolo")
     an.add_argument("--weights", help="YOLO weights (default yolov8n.pt)")
     an.add_argument("--classes", help="YOLO class ids, e.g. 0 for our fine-tuned 'ball' (default 32, COCO sports ball)")
     an.add_argument("--left-handed", action="store_true", help="the batter is left-handed (flips the line bands)")
     an.add_argument("--bowler", choices=["pace", "spin"], default="pace")
     an.add_argument("--index", type=int, default=0, help="ball number in the session")
+    an.add_argument("--json", action="store_true", help="print the full story JSON as well as the summary")
     an.set_defaults(fn=cmd_analyse)
 
     s = sub.add_parser("synth", help="make a synthetic test clip and its calibration")

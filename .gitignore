@@ -53,3 +53,7 @@ supabase/.temp/
 netlab/data/
 *.mp4
 runs/
+
+netlab/local/
+*.mov
+*.heic

@@ -23,7 +23,7 @@ def health() -> dict:
 async def analyse(
     clip: UploadFile = File(...),
     calib: UploadFile = File(..., description="calibration JSON from `netlab calibrate`"),
-    fps: float = Form(...),
+    fps: float | None = Form(None, description="filmed fps; read from the file if left out"),
     detector: str = Form("yolo"),
     weights: str | None = Form(None),
     left_handed: bool = Form(False),

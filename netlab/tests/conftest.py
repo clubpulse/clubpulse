@@ -23,3 +23,18 @@ def cal(cam):
 
 def track_from(px: np.ndarray) -> Track:
     return Track([TrackPoint(i, float(p[0]), float(p[1]), True) for i, p in enumerate(px)])
+
+
+def detections_for(cam, flight, hide=frozenset(), extra=None, lead=3):
+    """Per-frame detections from a flight with exact pixels. `hide` are flight sample numbers the ball is not seen in;
+    `extra` maps frame number to extra detections (for example a resting ball)."""
+    from netlab.detect import Detection
+
+    px = cam.project(flight.xyz)
+    frames = [[] for _ in range(lead + len(px) + 3)]
+    for j, p in enumerate(px):
+        if j not in hide:
+            frames[lead + j].append(Detection(float(p[0]), float(p[1]), 0.8))
+    for f in range(len(frames)):
+        frames[f].extend((extra or (lambda _f: []))(f))
+    return frames

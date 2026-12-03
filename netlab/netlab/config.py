@@ -76,18 +76,35 @@ class PaceAssumptions:
 class TrackerConfig:
     gate_chi2: float = 9.21  # 99% for 2 degrees of freedom
     measurement_sigma_px: float = 1.0
-    process_noise: float = 0.05
+    process_noise: float = 0.05  # sideways
+    process_noise_y: float = 60.0  # up and down is much looser: the bounce flips the vertical velocity in one frame
     seed_confidence: float = 0.25
-    max_gap_frames: int = 6
-    min_track_points: int = 8
+    max_gap_s: float = 0.15  # coast through missing frames for this long (9 frames at 60 fps, 36 at 240 fps)
+    min_fragment_points: int = 3  # short pieces are kept so they can be stitched across a gap
+    min_track_points: int = 8  # the stitched track must have at least this many real detections
     outlier_px: float = 8.0
+    # Stitching two pieces of one delivery (hidden behind the bowler, lost at the bounce)
+    max_stitch_s: float = 0.35
+    stitch_pos_tol_px: float = 8.0
+
+
+@dataclass(frozen=True)
+class StaticFilterConfig:
+    """Drop detections that sit still: a ball resting on the floor is not the delivery."""
+
+    window_frames: int = 10
+    max_motion_px: float = 3.0  # over the window, measured on a 1920 px wide frame; scaled to the real frame width
+    reference_width_px: float = 1920.0
 
 
 @dataclass(frozen=True)
 class BounceConfig:
-    min_side_points: int = 4
+    min_side_points: int = 3
+    min_total_points: int = 6
     min_kink_px_per_frame: float = 0.8
     min_sse_improvement: float = 2.0  # two-segment fit must beat one curve by this factor
+    cubic_min_points: int = 16  # below this, use a quadratic
+    backup_min_rise_px: float = 3.0  # backup signal: image y peaks then comes back up by at least this much
 
 
 @dataclass(frozen=True)
