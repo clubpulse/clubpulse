@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { api } from '../lib/api';
 import { GlowCard } from './Magic';
+import { MotionIcon } from './MotionIcon';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 export function JuniorCommunity({ tint }: { tint: string }) {
@@ -25,9 +26,9 @@ export function JuniorCommunity({ tint }: { tint: string }) {
 
   return (
     <GlowCard tint={tint}>
-      <Text style={styles.lock} accessibilityElementsHidden importantForAccessibility="no">🔒</Text>
+      <MotionIcon name="lock-closed" color={tint} size={32} />
       <Text style={styles.title} accessibilityRole="header">18+ only</Text>
-      <Text style={[fonts.regular, { lineHeight: 22 }]}>Shared with your parent instead.</Text>
+      <Text style={[fonts.regular, { lineHeight: 22 }]}>Community is for people aged 18 and over. Shared with your parent instead.</Text>
       <Pressable onPress={share} disabled={state === 'busy' || state === 'done'} accessibilityRole="button"
         style={({ pressed }) => [styles.btn, { backgroundColor: tint }, (state === 'busy' || state === 'done') && { opacity: 0.6 }, pressed && { opacity: 0.85 }]}>
         <Text style={styles.btnText}>{state === 'busy' ? 'Sharing…' : 'Share with parent'}</Text>
@@ -38,8 +39,7 @@ export function JuniorCommunity({ tint }: { tint: string }) {
 }
 
 const styles = StyleSheet.create({
-  lock: { fontSize: 28, marginBottom: spacing.sm },
-  title: { fontFamily: display.heavy, fontSize: 24, color: colors.white, letterSpacing: -0.4, marginBottom: 6 },
+  title: { fontFamily: display.heavy, fontSize: 24, color: colors.white, letterSpacing: -0.4, marginTop: spacing.sm, marginBottom: 6 },
   btn: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.lg },
   btnText: { fontSize: 14, fontWeight: '800', color: '#04091A' },
 });

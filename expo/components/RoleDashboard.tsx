@@ -11,7 +11,7 @@ import { ROLE_NAME, cardTarget, type HomeCard } from '../lib/homeCards';
 import { GlowCard, Hero } from './Magic';
 import type { Child } from './HomeCards';
 import { useRoles } from '../hooks/useRoles';
-import { COACH_CHAT_ENABLED, COMMUNITY_ENABLED } from '../constants/features';
+import { COACH_CHAT_ENABLED } from '../constants/features';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 type Stat = { label: string; hint: string; value?: number; text?: string; suffix?: string };
@@ -79,7 +79,7 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
     ...(role === 'parent' ? [{ label: 'Consent and safety', screen: '/parent-controls' }] : []),
     ...(role === 'player' ? [{ label: 'My progress', screen: '/clear-fix' }, { label: '3D replay', screen: '/replay' }, { label: 'Quick quiz', screen: '/quiz' }, { label: 'Daily check-in', screen: '/checkin' }] : []),
     ...(role === 'player' && COACH_CHAT_ENABLED ? [{ label: 'Ask my coach', screen: '/ask-coach' }] : []),
-    ...(role === 'player' && COMMUNITY_ENABLED && !isJunior ? [{ label: 'Net Challenges', screen: '/net-challenges' }] : []),
+    ...(role === 'player' && !isJunior ? [{ label: 'Net Challenges', screen: '/net-challenges' }] : []),
   ];
 
   if (data && !data.held) {

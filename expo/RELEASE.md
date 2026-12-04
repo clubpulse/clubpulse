@@ -19,7 +19,7 @@ Version stays **1.0.0**. `app.json` says build 13 (`ios.buildNumber`, `android.v
   - Analysis: Player sees My Progress, Coaches (find and book a coach), Twelfth Man, then Action Replay. Coach sees Form Guide instead of My Progress.
   - Academy: Match Play (Umpire's Call, Season Manager and the other games sit inside it) and Net Plan, then the Coaching Manual. Net Plan is in Academy only.
   - Wellness: Watch the Ball, Still Head, Between the Ears, Talk to Someone, then Mind Nets. Thought for the Day stays. Readiness is reached from the Player's Daily check-in card.
-  - Community: until the Community opens in the app, a friendly "Community opens soon" card (and My Juniors and Add a Junior for a Parent only). My profile is reached from the Profile button on Home. Clubhouse and the Points Table are hidden with the Club tab.
+  - Community: adults see Feed and Net Challenges, each with a coming-soon state until the network opens. Under-18s see the locked "18+ only" screen and can share with a parent. My Juniors stays for a parent. My profile is reached from the Profile button on Home. Clubhouse and the Points Table stay hidden with the Club tab.
 - **Parked behind flags** (code kept, all default off): `EXPO_PUBLIC_HOME_EXTRAS_ENABLED` (streak and shield, Bonus Points menu, Scorebook list, Rewards, upsell), `EXPO_PUBLIC_TAB_EXTRAS_ENABLED` (every Extras tile and the Community "Next in" line), `EXPO_PUBLIC_RUN_CHASE_ENABLED` (the Run Chase banner), plus `EXPO_PUBLIC_FIXTURES_ENABLED`, `EXPO_PUBLIC_PAID_SCRATCH_CARDS_ENABLED`, `EXPO_PUBLIC_VOLUNTEERS_ENABLED`.
 - **Locked screen:** shown only when the server says the account is locked (`GET /api/account/lock`). Sign out and Profile stay reachable.
 - **Launch Scores:** "My score this week" comes from the server's card. The app never awards launch Scores.
@@ -63,7 +63,7 @@ Supabase Auth captcha applies to the whole project, including this app. Sign-in,
 
 ## Launch tab designs (PR #246, on top of #245)
 
-New screens, all reached from Home: My progress (one fix, before/after), 3D replay, Quick quiz, Daily check-in, Scores (the star), My students and Report a concern (coach), Consent and safety and Report a concern (parent), Safeguarding queue (club admin), Net Challenges (adults, needs Community), Ask my coach (needs `EXPO_PUBLIC_COACH_CHAT_ENABLED` and server `COACH_CHAT_ENABLED`).
+New screens, all reached from Home: My progress (one fix, before/after), 3D replay, Quick quiz, Daily check-in, Scores (the star), My students and Report a concern (coach), Consent and safety and Report a concern (parent), Safeguarding queue (club admin), Net Challenges (adults, coming soon until Community is on), Ask my coach (needs `EXPO_PUBLIC_COACH_CHAT_ENABLED` and server `COACH_CHAT_ENABLED`).
 
 **Order matters.** The app calls the live site (`https://www.shiftup.club`), so before a TestFlight build:
 

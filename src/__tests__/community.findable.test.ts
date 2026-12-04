@@ -16,21 +16,30 @@ const aud = (userRoles: string[], extra: Partial<{ junior: boolean; admin: boole
 const hrefs = (a: ReturnType<typeof aud>, community?: boolean) => menuFor(a, { community }).flatMap((g) => g.links.map((l) => l.href));
 
 describe('Community links across clubs', () => {
-  it('are hidden while the Community is closed, so nobody lands on a closed page', () => {
-    for (const l of NETWORK_LINKS) expect(hrefs(aud(['player']))).not.toContain(l.href);
+  it('keeps Feed and Net Challenges while the Community is closed, and hides the rest of the network', () => {
+    const closed = hrefs(aud(['player']));
+    expect(closed).toEqual(expect.arrayContaining(['/community/feed', '/community/challenges']));
+    for (const l of NETWORK_LINKS) {
+      if (l.href === '/community/feed') continue;
+      expect(closed).not.toContain(l.href);
+    }
+    expect(closed).not.toContain('/community/near');
     expect(hrefs(aud(['player']), false)).toEqual(hrefs(aud(['player'])));
   });
 
-  it('appear at the top of the Community group once it is open', () => {
+  it('appear at the top of the Community group once it is open, after Feed and Net Challenges', () => {
     const community = menuFor(aud(['player']), { community: true }).find((g) => g.key === 'community')!;
-    const mine = NETWORK_LINKS.filter((l) => !l.for || l.for.includes('player')).map((l) => l.href);
-    expect(community.links.slice(0, mine.length).map((l) => l.href)).toEqual(mine);
+    const launch = ['/community/feed', '/community/challenges'];
+    const mine = NETWORK_LINKS.filter((l) => l.href !== '/community/feed' && (!l.for || l.for.includes('player'))).map((l) => l.href);
+    expect(community.links.slice(0, launch.length + mine.length).map((l) => l.href)).toEqual([...launch, ...mine]);
+    expect(mine).toContain('/community/near');
     expect(mine).not.toContain('/parent/community');
   });
 
-  it('give a parent their notifications and the page about their child, and nothing else across clubs', () => {
+  it('give a parent their notifications and the page about their child, plus the launch Feed', () => {
     const parent = hrefs(aud(['parent']), true).filter((h) => NETWORK_LINKS.some((l) => l.href === h));
-    expect(parent).toEqual(['/community/notifications', '/parent/community']);
+    expect(parent).toEqual(['/community/feed', '/community/notifications', '/parent/community']);
+    expect(parent).not.toContain('/community/near');
   });
 
   it('are not duplicates of anything already in the menu', () => {

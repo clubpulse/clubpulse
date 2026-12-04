@@ -4,7 +4,18 @@
 // website's pillars (src/lib/nav/pillars.ts). Who sees a tile follows the menu's rules.
 
 import { MENU, canSee, type MenuLink, type Viewer } from './menu';
-import { CLUB_TAB_ENABLED, COMMUNITY_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
+import { CLUB_TAB_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
+
+/** Read at call time so a test can switch the flag. A release build still inlines the env value. */
+function communityAppOpen(): boolean {
+  return process.env.EXPO_PUBLIC_COMMUNITY_ENABLED === 'true';
+}
+
+/** Adults see these two even while the network is closed. They open a coming-soon screen until the flag is on. */
+const LAUNCH_COMMUNITY: MenuLink[] = [
+  { key: 'feed', label: 'Feed', detail: 'Before and after posts from training.', icon: 'chatbubbles', route: '/community/feed', adult: true },
+  { key: 'challenges', label: 'Net Challenges', detail: 'This week\'s net challenges, for 18 and over.', icon: 'flag', route: '/net-challenges', adult: true },
+];
 
 export type PillarKey = 'technique' | 'community' | 'wellness' | 'academy';
 
@@ -88,11 +99,11 @@ export const PILLARS: Pillar[] = [
   },
 ];
 
-// With the Community switched on, its page leads with the social side. The headings are cricket
-// terms, each with a plain line underneath saying what it is: Commentary Box (the feed),
+// With the Community switched on, its page leads with the social side: Feed, Net Challenges,
 // Partnerships (meeting people), My Squad (connections) and My Scorecard (the profile).
 const SOCIAL: MenuLink[] = [
-  { key: 'feed', label: 'Commentary Box', detail: 'The feed: what cricket people near you are sharing', icon: '🎙️', route: '/community/feed' },
+  { key: 'feed', label: 'Feed', detail: 'Before and after posts from training.', icon: 'chatbubbles', route: '/community/feed', adult: true },
+  { key: 'challenges', label: 'Net Challenges', detail: 'This week\'s net challenges, for 18 and over.', icon: 'flag', route: '/net-challenges', adult: true },
   { key: 'nearby', label: 'Partnerships', detail: 'Meet cricket people around you', icon: '🤝', route: '/community/nearby' },
   { key: 'shortages', label: 'Looking for players', detail: 'Clubs that need players for a game', icon: '📣', route: '/community/shortages' },
   { key: 'clubs-nearby', label: 'Clubs near you', detail: 'Find a club to join or visit', icon: '🏟️', route: '/community/clubs-nearby' },
@@ -106,8 +117,8 @@ const SOCIAL: MenuLink[] = [
 
 export const pillarByKey = (key: PillarKey): Pillar => {
   const pillar = PILLARS.find((p) => p.key === key)!;
-  if (key !== 'community' || !COMMUNITY_ENABLED) return pillar;
-  return { ...pillar, tagline: 'Meet cricket people, share your game and build your network.', big: 'feed', top: ['nearby', 'connections', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra], soon: undefined };
+  if (key !== 'community' || !communityAppOpen()) return pillar;
+  return { ...pillar, tagline: 'Meet cricket people, share your game and build your network.', big: 'feed', top: ['challenges', 'nearby', 'connections', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra], soon: undefined };
 };
 /** A pillar's tiles for this person: up to four on top, the large one, then the rest. */
 export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; big: MenuLink | null; rest: MenuLink[] } {
@@ -115,6 +126,14 @@ export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; 
   const group = MENU.find((g) => g.key === key);
   // Club tiles (Clubhouse, Points Table) are parked with the Club tab
   const all = [...(group?.links ?? []), ...pillar.extra].filter((l) => canSee(l, viewer) && (CLUB_TAB_ENABLED || !CLUB_TILES.includes(l.key)));
+  // Flag off: Feed and Net Challenges only (plus My Juniors for a parent). No club tile, no extras.
+  if (key === 'community' && !communityAppOpen()) {
+    const launch = LAUNCH_COMMUNITY.filter((l) => canSee(l, viewer));
+    const children = all.filter((l) => l.key === 'children');
+    const big = launch.find((l) => l.key === 'feed') ?? null;
+    const top = [...launch.filter((l) => l.key !== 'feed'), ...children].slice(0, 4);
+    return { top, big, rest: [] };
+  }
   const big = all.find((l) => l.key === pillar.big) ?? null;
   const top = pillar.top.map((k) => all.find((l) => l.key === k)).filter((l): l is MenuLink => !!l).slice(0, 4);
   const used = new Set([big?.key, ...top.map((l) => l.key)]);

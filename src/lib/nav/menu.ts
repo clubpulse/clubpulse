@@ -232,12 +232,22 @@ export function playsCricket(audience: Audience): boolean {
 }
 
 /**
+ * Feed and Net Challenges stay on the Community tab for adults even while the network is closed.
+ * Those two open a coming-soon page until COMMUNITY_ENABLED is turned on. Juniors do not see them.
+ */
+export const LAUNCH_COMMUNITY_LINKS: NavLink[] = [
+  { href: '/community/feed', label: 'Feed', icon: '💬', adult: true },
+  { href: '/community/challenges', label: 'Net Challenges', icon: '🎯', adult: true },
+];
+
+/**
  * The links across clubs: the feed, finding a teammate, nets and games, connections and your own
- * profile. They are not in NAV_GROUPS because they exist only while the Community is open
- * (COMMUNITY_ENABLED), so a person is never sent to a page that says it is closed.
+ * profile. They are not in NAV_GROUPS. menuFor adds them only while the Community is open
+ * (COMMUNITY_ENABLED). Feed is listed again here so a full network menu still has it; menuFor
+ * keeps the launch copy of that same address so it is not shown twice.
  */
 export const NETWORK_LINKS: NavLink[] = [
-  { href: '/community/feed', label: 'Commentary Box', icon: '🎙️', for: PLAYING, section: 'Across clubs' },
+  { href: '/community/feed', label: 'Feed', icon: '💬', for: PLAYING, section: 'Across clubs' },
   { href: '/community/match', label: 'Find a Teammate', icon: '🤝', for: PLAYING, section: 'Across clubs' },
   { href: '/community/shortages', label: 'Looking for players', icon: '📣', for: PLAYING, adult: true, section: 'Across clubs' },
   { href: '/community/match?want=coach&role=coach', label: 'Find a Coach', icon: '🎓', for: ['player'], adult: true, section: 'Across clubs' },
@@ -261,7 +271,11 @@ export function menuFor(audience: Audience, options: { showSchool?: boolean; com
     .filter((g) => !g.adminOnly || audience.admin)
     .map((g) => {
       let links = g.links;
-      if (g.key === 'community' && options.community) links = [...NETWORK_LINKS, ...links];
+      if (g.key === 'community') {
+        // Adults always get Feed and Net Challenges. The rest of the network waits for the flag.
+        const network = options.community ? NETWORK_LINKS.filter((l) => l.href !== '/community/feed') : [];
+        links = [...LAUNCH_COMMUNITY_LINKS, ...network, ...links];
+      }
       if (g.key === 'community' && options.showSchool) {
         // School sits at the end of its own section, not at the end of the group
         const after = links.map((l) => l.section).lastIndexOf(SCHOOL_LINK.section) + 1;
