@@ -4,12 +4,17 @@ import { memdb, client } from './helpers/memdb';
 
 jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => client() }));
 jest.mock('@/lib/supabase/request-auth', () => ({ getRequestAuth: async (req: { headers: Headers }) => ({ user: { id: req.headers.get('x-test-user') } }) }));
+jest.mock('@/lib/auth/server', () => ({ requireUser: async () => ({ id: 'nodob' }), getCurrentUser: async () => ({ id: 'nodob' }) }));
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }));
 
 import fs from 'fs';
 import path from 'path';
 import { NextRequest } from 'next/server';
-import { lockStatus, accountLockFor, isLocked, refuseIfLocked, underEighteenLockEnabled, LOCK_MESSAGES, SHIFTUP_SAFEGUARDING } from '@/lib/account/lock';
+import { lockStatus, accountLockFor, isLocked, lockedAction, refuseIfLocked, underEighteenLockEnabled, LOCK_MESSAGES, SHIFTUP_SAFEGUARDING } from '@/lib/account/lock';
+import { saveReadiness } from '@/lib/actions/wellness';
+import { submitCheckin } from '@/lib/actions/wellbeing';
+import { submitLessonAction, createPlanAction } from '@/lib/actions/academy';
+import { checkIn } from '@/lib/actions/scores-engine';
 import { POST as saveDob } from '@/app/api/account/date-of-birth/route';
 import { awardLaunch } from '@/lib/scores/launch';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -57,8 +62,14 @@ describe('with the flag', () => {
 
   it('is off unless UNDER_18_LOCK_ENABLED is exactly true, and then does not even query', async () => {
     world(); expect(underEighteenLockEnabled()).toBe(false);
-    expect(await isLocked('kid')).toBe(false);
-    expect(await refuseIfLocked('kid')).toBeNull();
+    memdb.tables = null as never;
+    try {
+      expect(await isLocked('kid')).toBe(false);
+      expect(await refuseIfLocked('kid')).toBeNull();
+      expect(await lockedAction('kid')).toBeNull();
+    } finally {
+      world();
+    }
   });
   it('locks an independent junior (no club, no parent) and refuses with 403', async () => {
     world(); process.env.UNDER_18_LOCK_ENABLED = 'true';
@@ -83,6 +94,22 @@ describe('with the flag', () => {
     expect(await accountLockFor(createAdminClient() as never, 'nodob')).toMatchObject({ locked: true, reason: 'needs_dob' });
     memdb.tables.club_members.push({ user_id: 'nodob', club_id: 'c1', is_junior: false, is_active: true });
     expect(await accountLockFor(createAdminClient() as never, 'nodob')).toMatchObject({ locked: false, reason: 'needs_dob' });
+  });
+  it('tells server actions the lock reason, including a missing date of birth and withdrawn consent', async () => {
+    world(); process.env.UNDER_18_LOCK_ENABLED = 'true';
+    memdb.tables.profiles.push({ id: 'nodob', date_of_birth: null });
+    const missing = { success: false, error: LOCK_MESSAGES.needs_dob };
+    expect(await saveReadiness({})).toEqual(missing);
+    expect(await submitCheckin('c1', 3, 3)).toEqual(missing);
+    expect(await checkIn()).toEqual(missing);
+    expect(await submitLessonAction('stance', [0, 1, 2])).toEqual({ ok: false, error: LOCK_MESSAGES.needs_dob });
+    expect(await createPlanAction({})).toEqual({ ok: false, error: LOCK_MESSAGES.needs_dob });
+    expect(await lockedAction('kid')).toEqual({ success: false, error: LOCK_MESSAGES.needs_parent });
+    memdb.tables.child_profiles = [{ id: 'cp1', linked_user_id: 'kid', parent_child_links: [{ parent_id: 'mum', verified_at: '2026-12-01' }] }];
+    memdb.tables.consent_records = [{ child_id: 'cp1', consent_type: 'general_participation', action: 'withdrawn', created_at: '2026-12-02T10:00:00Z' }];
+    expect(await lockedAction('kid')).toEqual({ success: false, error: LOCK_MESSAGES.consent_withdrawn });
+    expect(await lockedAction('grown')).toBeNull();
+    expect(await lockedAction('nodob')).toEqual(missing);
   });
   it('accepts the emailed guardian confirmation as consent', async () => {
     world({ guardian_consents: [{ user_id: 'kid', confirmed_at: '2026-12-01T09:00:00Z' }] }); process.env.UNDER_18_LOCK_ENABLED = 'true';
@@ -119,7 +146,7 @@ describe('every pillar, chat and Scores API refuses a locked account', () => {
 
 describe('the date-of-birth save stays open while locked', () => {
   it('saves a date of birth and is not behind refuseIfLocked', async () => {
-    for (const f of ['../app/api/account/date-of-birth/route.ts', '../app/api/account/lock/route.ts', '../lib/actions/date-of-birth.ts', '../lib/actions/guardian-consent.ts']) {
+    for (const f of ['../app/api/account/date-of-birth/route.ts', '../app/api/account/lock/route.ts', '../app/api/account/guardian-consent/route.ts', '../lib/actions/date-of-birth.ts', '../lib/actions/guardian-consent.ts']) {
       expect(fs.readFileSync(path.join(__dirname, f), 'utf8')).not.toContain('refuseIfLocked');
     }
     memdb.reset({ profiles: [{ id: 'nodob', date_of_birth: null }], club_members: [], child_profiles: [], guardian_consents: [], consent_records: [] });

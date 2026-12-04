@@ -32,7 +32,7 @@ export const LOCK_MESSAGES: Record<LockReason, string> = {
   needs_dob: 'Add your date of birth to carry on.',
 };
 
-/** What a server action tells a locked person. The same words as the Scores award refusal. */
+/** Fallback when a lock state has no message of its own. Actions use the lock state's message. */
 export const LOCKED_ACTION_ERROR = 'Your account is waiting for a parent to confirm.';
 
 export type LockInput = {
@@ -98,10 +98,12 @@ export async function isLocked(userId: string): Promise<boolean> {
   return (await accountLockFor(createAdminClient(), userId)).locked;
 }
 
-/** The refusal a server action returns when this person is locked. Null when they are not. */
+/** The refusal a server action returns when this person is locked. Null when they are not, and when the flag is off. */
 export async function lockedAction(userId: string): Promise<{ success: false; error: string } | null> {
-  if (!(await isLocked(userId))) return null;
-  return { success: false, error: LOCKED_ACTION_ERROR };
+  if (!underEighteenLockEnabled()) return null;
+  const s = await accountLockFor(createAdminClient(), userId);
+  if (!s.locked) return null;
+  return { success: false, error: s.message ?? LOCKED_ACTION_ERROR };
 }
 
 /** For API routes: a 403 to return when the signed-in person is locked, else null. */
