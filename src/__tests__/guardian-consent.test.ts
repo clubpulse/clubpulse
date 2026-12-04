@@ -54,6 +54,12 @@ function chain(table: string) {
 }
 
 jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from: (t: string) => chain(t) }) }));
+jest.mock('@/lib/supabase/request-auth', () => ({
+  getRequestAuth: async (req: { headers: Headers }) => {
+    const id = req.headers.get('x-test-user');
+    return { user: id ? { id } : null };
+  },
+}));
 jest.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: 'child-1', email: 'kid@example.com' } } }) } }),
   getCurrentUser: async () => ({ id: 'child-1', email: 'kid@example.com' }),
@@ -63,6 +69,8 @@ jest.mock('@/lib/xi/client', () => ({ xiCreateUser: jest.fn(async () => null) })
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }));
 
 import { sendEmail } from '@/lib/email/resend';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { accountLockFor } from '@/lib/account/lock';
 import { confirmGuardianConsent, GUARDIAN_SENDS_PER_HOUR, requestGuardianConsent } from '@/lib/community/guardian-consent';
 import { completeSignup } from '@/app/auth/signup/actions';
 import { saveDateOfBirth } from '@/lib/actions/date-of-birth';
@@ -75,6 +83,17 @@ const emailed = sendEmail as jest.Mock;
 const consent = () => (tables.guardian_consents ?? [])[0];
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
+const yearsAgo = (n: number) => {
+  const d = new Date();
+  d.setUTCFullYear(d.getUTCFullYear() - n);
+  d.setUTCDate(d.getUTCDate() - 3);
+  return d.toISOString().slice(0, 10);
+};
+const sendConsent = (email: string, user?: string) => POST(new NextRequest('http://localhost/api/account/guardian-consent', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', ...(user ? { 'x-test-user': user } : {}) },
+  body: JSON.stringify({ email }),
+}));
 
 function issue(token: string, issuedAt: string, over: Row = {}) {
   tables.guardian_consents = [{
@@ -195,6 +214,28 @@ describe('resend', () => {
     expect(emailed).toHaveBeenCalledTimes(1);
   });
 
+  it('lets a club junior aged 20 with no parent resend, and the lock says they need a parent', async () => {
+    tables.profiles = [{ id: 'child-1', date_of_birth: yearsAgo(20) }];
+    tables.club_members = [{ user_id: 'child-1', club_id: 'c1', is_junior: true, is_active: true }];
+    expect(await accountLockFor(createAdminClient() as never, 'child-1')).toMatchObject({ locked: true, reason: 'needs_parent', junior: true });
+    expect((await resendGuardianConsent('parent@example.com')).success).toBe(true);
+    expect(emailed).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not resend once the date says 18 or over unless every active membership is junior', async () => {
+    tables.profiles = [{ id: 'child-1', date_of_birth: yearsAgo(20) }];
+    tables.club_members = [{ user_id: 'child-1', club_id: 'c1', is_junior: false, is_active: true }];
+    expect(await resendGuardianConsent('parent@example.com')).toEqual({ success: false, error: 'This account does not need a guardian confirmation.' });
+    tables.club_members = [
+      { user_id: 'child-1', club_id: 'c1', is_junior: true, is_active: true },
+      { user_id: 'child-1', club_id: 'c2', is_junior: false, is_active: true },
+    ];
+    expect(await resendGuardianConsent('parent@example.com')).toEqual({ success: false, error: 'This account does not need a guardian confirmation.' });
+    tables.club_members = [{ user_id: 'child-1', club_id: 'c1', is_junior: true, is_active: false }];
+    expect(await resendGuardianConsent('parent@example.com')).toEqual({ success: false, error: 'This account does not need a guardian confirmation.' });
+    expect(emailed).not.toHaveBeenCalled();
+  });
+
   it('does not send for an under-13 who already has a verified parent', async () => {
     tables.child_profiles = [{ linked_user_id: 'child-1' }];
     const result = await resendGuardianConsent('parent@example.com');
@@ -208,6 +249,43 @@ describe('resend', () => {
     emailed.mockResolvedValueOnce(false);
     expect((await resendGuardianConsent('other@example.com')).success).toBe(false);
     expect(consent()).toMatchObject({ token_hash: previous, guardian_email: 'parent@example.com', sends_in_window: 1 });
+  });
+});
+
+describe('POST /api/account/guardian-consent with an email', () => {
+  it('sends for a 13 to 17 year old while the lock flag is on, and refuses someone signed out', async () => {
+    tables.profiles = [{ id: 'child-1', date_of_birth: yearsAgo(15) }];
+    process.env.UNDER_18_LOCK_ENABLED = 'true';
+    const res = await sendConsent('parent@example.com', 'child-1');
+    delete process.env.UNDER_18_LOCK_ENABLED;
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(emailed).toHaveBeenCalledTimes(1);
+    expect(consent()?.guardian_email).toBe('parent@example.com');
+    expect(consent()?.confirmed_at).toBeNull();
+    expect((await sendConsent('parent@example.com')).status).toBe(401);
+  });
+
+  it('refuses an adult who no club has marked junior', async () => {
+    tables.profiles = [{ id: 'child-1', date_of_birth: yearsAgo(30) }];
+    const res = await sendConsent('parent@example.com', 'child-1');
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'This account does not need a guardian confirmation.' });
+    expect(emailed).not.toHaveBeenCalled();
+  });
+
+  it('does not treat a JSON body as the parent confirmation form', async () => {
+    const token = 'ab'.repeat(32);
+    issue(token, new Date().toISOString());
+    tables.profiles = [{ id: 'child-1', date_of_birth: yearsAgo(15) }];
+    const res = await POST(new NextRequest('http://localhost/api/account/guardian-consent', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-test-user': 'child-1' },
+      body: JSON.stringify({ email: 'parent@example.com', token }),
+    }));
+    expect(res.status).toBe(200);
+    expect(consent()?.confirmed_at).toBeNull();
+    expect(consent()?.token_hash).not.toBe(hash(token));
   });
 });
 

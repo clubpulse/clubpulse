@@ -58,4 +58,10 @@ describe('the screen sends them', () => {
     expect(screen).toMatch(/reason === 'needs_dob'/);
     expect(screen).toContain("'/api/account/date-of-birth'");
   });
+  it('asks for a parent email on the locked screen when a parent has not confirmed', () => {
+    const screen = read('components/LockedScreen.tsx');
+    expect(screen).toMatch(/reason === 'needs_parent'/);
+    expect(screen).toContain("'/api/account/guardian-consent'");
+    expect(screen).toContain('>Send<');
+  });
 });

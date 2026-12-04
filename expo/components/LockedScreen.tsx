@@ -1,5 +1,6 @@
 // Shown over the app while the server says this account is locked. Same words as the website (LockedAccount).
-// Sign out and Profile stay reachable; nothing else is.
+// Sign out and Profile stay reachable; nothing else is. A missing date of birth, or a parent email when that
+// is why the account is locked, can be sent from here. Both stay open while the account is locked.
 
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -56,17 +57,56 @@ function DobEntry({ onSaved }: { onSaved: () => void }) {
   );
 }
 
+function ParentEmailEntry({ onSaved }: { onSaved: () => void }) {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  async function send() {
+    if (!looksLikeEmail(email)) {
+      setError('Under 18s need a parent or guardian email address.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      await api('/api/account/guardian-consent', { method: 'POST', body: { email: email.trim() } });
+      setSent(true);
+      onSaved();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The confirmation email could not be sent. Try again in a moment.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <View style={{ gap: spacing.sm }}>
+      <TextInput value={email} onChangeText={setEmail} placeholder="Parent or guardian email" placeholderTextColor={colors.textMuted}
+        autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} style={styles.input} />
+      {error ? <Text style={{ color: '#f87171' }}>{error}</Text> : null}
+      {sent ? <Text style={fonts.small}>We have emailed them a confirmation link.</Text> : null}
+      <Pressable onPress={send} disabled={saving || !email.trim()} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.white, alignSelf: 'flex-start' }]}>
+        {saving ? <ActivityIndicator color="#04091A" /> : <Text style={[styles.btnText, { color: '#04091A' }]}>Send</Text>}
+      </Pressable>
+    </View>
+  );
+}
+
 export function LockedScreen({ lock, onCheckAgain }: { lock: LockInfo; onCheckAgain: () => void }) {
   const { signOut } = useAuth();
   const router = useRouter();
   const s = lock.safeguarding;
   const needsDob = lock.reason === 'needs_dob';
+  const needsParent = lock.reason === 'needs_parent';
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.body} accessibilityLiveRegion="polite">
         <Text style={styles.title} accessibilityRole="header">{needsDob ? 'Add your date of birth' : 'Your account is locked for now'}</Text>
         {!!lock.message && <Text style={fonts.regular}>{lock.message}</Text>}
         {needsDob ? <DobEntry onSaved={onCheckAgain} /> : null}
+        {needsParent ? <ParentEmailEntry onSaved={onCheckAgain} /> : null}
         {!needsDob && s && (
           <Text style={[fonts.small, { lineHeight: 19 }]}>
             If you are not linked to a club, {s.organisation} looks after your safeguarding: {s.lead} (lead) and {s.deputy} (deputy).

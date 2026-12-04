@@ -2,14 +2,15 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/auth/server';
-import { LOCKED_ACTION_ERROR, isLocked } from '@/lib/account/lock';
+import { lockedAction } from '@/lib/account/lock';
 import { createPlan, submitLesson } from '@/lib/academy/service';
 import { parseAnswers, parsePlanRequest } from '@/lib/academy/logic';
 
 /** Marks a lesson's check on the server. The answers come back only after marking. */
 export async function submitLessonAction(lessonId: string, answers: number[]) {
   const user = await requireUser();
-  if (await isLocked(user.id)) return { ok: false as const, error: LOCKED_ACTION_ERROR };
+  const denied = await lockedAction(user.id);
+  if (denied) return { ok: false as const, error: denied.error };
   const parsed = parseAnswers({ answers });
   if (!parsed) return { ok: false as const, error: 'Answer all three questions.' };
   const result = await submitLesson(user.id, lessonId, parsed);
@@ -23,7 +24,8 @@ export async function submitLessonAction(lessonId: string, answers: number[]) {
 
 export async function createPlanAction(input: unknown) {
   const user = await requireUser();
-  if (await isLocked(user.id)) return { ok: false as const, error: LOCKED_ACTION_ERROR };
+  const denied = await lockedAction(user.id);
+  if (denied) return { ok: false as const, error: denied.error };
   const request = parsePlanRequest(input);
   if (typeof request === 'string') return { ok: false as const, error: request };
   const created = await createPlan(user.id, request);

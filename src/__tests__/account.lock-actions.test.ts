@@ -49,6 +49,14 @@ describe('launch server actions and a locked account', () => {
     await expect(saveReadiness({ sleep: 3, mood: 3, soreness: 3, stress: 3 })).rejects.toThrow('db');
   });
 
+  it('academy, scores, wellness and wellbeing use the lock message', () => {
+    for (const f of ['../lib/actions/academy.ts', '../lib/actions/scores-engine.ts', '../lib/actions/wellness.ts', '../lib/actions/wellbeing.ts']) {
+      const src = fs.readFileSync(path.join(__dirname, f), 'utf8');
+      expect(src).toContain('lockedAction(');
+      expect(src).not.toContain('LOCKED_ACTION_ERROR');
+    }
+  });
+
   it('analysis save already refuses on the API, and the guardian resend is not locked', () => {
     expect(fs.readFileSync(path.join(__dirname, '../app/api/analysis/save-result/route.ts'), 'utf8')).toContain('refuseIfLocked');
     const resend = fs.readFileSync(path.join(__dirname, '../lib/actions/guardian-consent.ts'), 'utf8');

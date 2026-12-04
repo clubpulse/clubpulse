@@ -126,13 +126,24 @@ export async function requestGuardianConsentFromSignup(user: { id: string; user_
   }
 }
 
+const NOT_NEEDED = 'This account does not need a guardian confirmation.';
+
 /** Whether the signed-in person should see the dashboard prompt, and which address to offer them. */
 export async function guardianPromptFor(userId: string, fallbackEmail = ''): Promise<{ show: boolean; canResend: boolean; email: string }> {
   const admin = createAdminClient();
-  const { data: profiles, error: profileError } = await admin.from('profiles').select('date_of_birth').eq('id', userId).limit(1);
-  if (profileError) throw new Error(profileError.message);
+  const [{ data: profiles, error: profileError }, { data: memberships, error: memberError }] = await Promise.all([
+    admin.from('profiles').select('date_of_birth').eq('id', userId).limit(1),
+    admin.from('club_members').select('is_junior').eq('user_id', userId).eq('is_active', true),
+  ]);
+  if (profileError || memberError) throw new Error(profileError?.message ?? memberError?.message ?? 'Could not check guardian confirmation.');
   const dob = ((profiles ?? [])[0] as { date_of_birth?: string | null } | undefined)?.date_of_birth;
-  if ((ageOn(dob) ?? 99) >= 18) return { show: false, canResend: false, email: '' };
+  const mine = (memberships ?? []) as Array<{ is_junior?: boolean | null }>;
+  // Same rule as the account lock: junior when every active club membership is marked junior.
+  const clubJunior = mine.length > 0 && mine.every((m) => m.is_junior === true);
+  const age = ageOn(dob);
+  // No date of birth is the date-of-birth form, not this email. Someone 18 or over is done, unless a club
+  // has marked them junior: the lock still holds them until a parent confirms, so they must be able to send.
+  if (age === null || (age >= 18 && !clubJunior)) return { show: false, canResend: false, email: '' };
   // Same parent lookup as parentsOf: a verified link is already consent, so the prompt stays hidden.
   const [{ data: links, error: linkError }, { data: consent, error: consentError }] = await Promise.all([
     admin.from('child_profiles').select('parent_child_links!inner ( verified_at )').eq('linked_user_id', userId).not('parent_child_links.verified_at', 'is', null).limit(1),
@@ -143,15 +154,22 @@ export async function guardianPromptFor(userId: string, fallbackEmail = ''): Pro
   const hasParent = (links ?? []).length > 0;
   const confirmed = !!row?.confirmed_at;
   const status = ageStatus({
-    clubJunior: false,
+    clubJunior,
     dob,
     hasVerifiedParent: hasParent,
     guardianConsented: confirmed,
   }).status;
   const stored = typeof row?.guardian_email === 'string' ? row.guardian_email : '';
-  // The dashboard banner is for under-13s. Anyone under 18 with no parent and no confirmation can still resend,
-  // because the account lock covers 13 to 17 as well and that screen is where they correct the address.
+  // The dashboard banner is for under-13s. Anyone the lock holds for a missing parent can still resend:
+  // 13 to 17, and a club junior whose date of birth says 18 or over.
   return { show: status === 'needs_guardian', canResend: !hasParent && !confirmed, email: stored || fallbackEmail };
+}
+
+/** Sends or corrects the guardian email when this account is still waiting on a parent. */
+export async function resendGuardianConsentFor(userId: string, email: unknown): Promise<ConsentResult> {
+  const prompt = await guardianPromptFor(userId);
+  if (!prompt.canResend) return { success: false, error: NOT_NEEDED };
+  return requestGuardianConsent(userId, email);
 }
 
 /** Presses the button on the confirm page. Opening the link is not enough, and a token older than 7 days is refused. */
