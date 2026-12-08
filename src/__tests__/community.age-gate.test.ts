@@ -16,9 +16,10 @@ jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from: (t:
 jest.mock('@/lib/community/moderation', () => ({ checkContent: async () => ({ status: 'live', tell: null, held: false }) }));
 jest.mock('@/lib/scores/context', () => ({ awardScores: jest.fn(async () => ({ ok: true })) }));
 
-import { createPost, getFeed, getNearby, answerPerson, sendMessage } from '@/lib/community/service';
+import { createPost, getFeed, getNearby, answerPerson, sendMessage, getViewer, people } from '@/lib/community/service';
 import { createSession } from '@/lib/community/sessions';
 import { HOLD_NEEDS_DOB, HOLD_NEEDS_GUARDIAN, HOLD_PENDING_PARENT } from '@/lib/community/age';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 const world = (o: { dob: string | null; junior: boolean; parent: boolean }) => {
   written.length = 0;
@@ -33,6 +34,11 @@ const world = (o: { dob: string | null; junior: boolean; parent: boolean }) => {
 
 describe('an adult with no date of birth', () => {
   beforeEach(() => world({ dob: null, junior: false, parent: false }));
+  it('gets needs_dob even when every active club membership is marked adult', async () => {
+    const admin = createAdminClient() as never;
+    expect(await getViewer(admin, 'me')).toMatchObject({ status: 'needs_dob', junior: false, hold: HOLD_NEEDS_DOB, clubIds: [] });
+    expect((await people(admin, ['me'])).get('me')).toMatchObject({ junior: false, cleared: false, hold: HOLD_NEEDS_DOB });
+  });
   it('cannot post, see the feed, find people, connect, message or host', async () => {
     expect(await createPost('me', 'Hello')).toEqual({ success: false, error: HOLD_NEEDS_DOB });
     expect(await getFeed('me', 'all')).toEqual({ success: false, error: HOLD_NEEDS_DOB });
