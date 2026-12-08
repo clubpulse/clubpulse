@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import type { FeedPost, Comment } from '@/lib/community/service';
+import { Glyph } from '@/components/icons/Glyph';
 import { postAction, likeAction, commentAction, loadCommentsAction, reportContentAction, blockAction } from '@/lib/actions/community-social';
 import { ActionButton, ReportButton, cardStyle } from './ui';
 
@@ -52,7 +53,7 @@ export function Feed({ posts, scope, canFilter }: { posts: FeedPost[]; scope: st
           {p.held && <p style={{ fontSize: 13, opacity: 0.8 }}>Only you can see this while SHIFTUP checks it.</p>}
           {!p.held && (
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <ActionButton quiet label={`${p.liked ? 'Unlike' : 'Like'} (${p.likes})`} run={() => likeAction(p.id)} />
+              <ActionButton quiet icon={<Glyph e="👏" title="Applause" />} label={`${p.liked ? 'Applauded' : 'Applaud'} (${p.likes})`} run={() => likeAction(p.id)} />
               {!p.mine && <ReportButton run={(reason) => reportContentAction('post', p.id, reason)} />}
               {!p.mine && <ActionButton quiet label="Block" confirm="Block this person?" run={() => blockAction(p.author.id)} />}
             </div>

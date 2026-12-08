@@ -23,6 +23,7 @@ export function client() {
       c.is = (k: string, v: unknown) => { f.push((r) => (v === null ? r[k] == null : r[k] === v)); return c; };
       c.gt = (k: string, v: unknown) => { f.push((r) => String(r[k]) > String(v)); return c; };
       c.not = (k: string) => { if (!k.includes('.')) f.push((r) => r[k] != null); return c; };
+      c.contains = (k: string, want: Row) => { f.push((r) => { const have = (r[k] ?? {}) as Row; return Object.entries(want).every(([kk, v]) => have[kk] === v); }); return c; };
       c.or = () => c; // not evaluated: fixtures for queries that use it should simply be empty or already narrowed
       c.order = () => c;
       c.limit = () => c;

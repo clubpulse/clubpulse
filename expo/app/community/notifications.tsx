@@ -1,4 +1,4 @@
-// Notifications: someone wants to connect, someone accepted. Opening a request goes to My Squad.
+// Notifications: someone wants to connect, someone accepted. Opening a request goes to Partnerships.
 
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -22,8 +22,8 @@ export default function NotificationsScreen() {
 
   const open = async (n: Notice) => {
     if (!n.read) { try { await api('/api/community/notifications', { method: 'POST', body: { id: n.id } }); } catch { /* best effort */ } }
-    // A parent is taken to the answer they need to give; everyone else to My Squad
-    router.push(n.kind === 'parent_approval_needed' ? '/community/approvals' : '/community/connections');
+    // A parent is taken to the answer they need to give; everyone else to Partnerships
+    router.push(n.kind === 'parent_approval_needed' ? '/community/approvals' : n.kind === 'applause' ? '/community/feed' : '/community/partnerships');
   };
   const readAll = async () => { try { await api('/api/community/notifications', { method: 'POST', body: {} }); } catch { /* best effort */ } load(); };
 

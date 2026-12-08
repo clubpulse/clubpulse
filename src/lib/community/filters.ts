@@ -6,5 +6,6 @@ export function filtersFrom(get: (key: string) => string | null | undefined): Co
   return {
     ...(isRole(role) ? { role } : {}), ...(isStandard(standard) ? { standard } : {}), ...(isAvailability(availability) ? { availability } : {}),
     ...((WITHIN_MILES as readonly number[]).includes(within) ? { within } : {}),
+    ...(get('open') === '1' ? { openToClub: true } : {}),
   };
 }

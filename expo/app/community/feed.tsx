@@ -10,6 +10,7 @@ import { api } from '../../lib/api';
 import { BLUE, SCOPES, ago, type Comment, type Feed, type FeedPost, type Posted, type Scope } from '../../lib/community';
 import { Avatar, Chips, Stopped, safetyMenu } from '../../components/CommunityBits';
 import { COMMUNITY_ENABLED } from '../../constants/features';
+import { MotionIcon } from '../../components/MotionIcon';
 import { CommunitySoon } from '../../components/CommunitySoon';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 
@@ -46,7 +47,7 @@ function LiveFeed() {
     setBusy(false);
   };
 
-  const like = async (p: FeedPost) => {
+  const applaud = async (p: FeedPost) => {
     setFeed((f) => f && { ...f, posts: f.posts.map((x) => x.id === p.id ? { ...x, liked: !x.liked, likes: x.likes + (x.liked ? -1 : 1) } : x) });
     try { await api(`/api/community/posts/${p.id}/like`, { method: 'POST' }); } catch { load(); }
   };
@@ -94,8 +95,8 @@ function LiveFeed() {
               <Text style={[fonts.small, { color: colors.gold }]}>With the Third Umpire. Only you can see this until it is checked.</Text>
             ) : (
               <View style={styles.actions}>
-                <Pressable onPress={() => like(p)} style={styles.action} accessibilityRole="button" accessibilityLabel={p.liked ? 'Unlike' : 'Like'} hitSlop={8}>
-                  <Ionicons name={p.liked ? 'heart' : 'heart-outline'} size={20} color={p.liked ? colors.danger : (colors.textMuted as string)} />
+                <Pressable onPress={() => applaud(p)} style={styles.action} accessibilityRole="button" accessibilityLabel={p.liked ? 'Applauded. Tap to remove your Applause' : 'Give Applause'} hitSlop={8}>
+                  {p.liked ? <MotionIcon name="hand-left" size={20} color={colors.gold} /> : <Ionicons name="hand-left-outline" size={20} color={colors.textMuted as string} />}
                   <Text style={fonts.small}>{p.likes}</Text>
                 </Pressable>
                 <Pressable onPress={() => setOpen(open === p.id ? null : p.id)} style={styles.action} accessibilityRole="button" accessibilityLabel="Replies" hitSlop={8}>

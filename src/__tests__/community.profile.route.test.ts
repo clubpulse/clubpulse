@@ -1,4 +1,4 @@
-// The profile route must go through getProfileGuarded, so an unrelated adult can never read a junior.
+// The profile route (the Player Card) must go through getProfileGuarded, so an unrelated adult can never read a junior.
 
 type Row = Record<string, unknown>;
 const db: { members: Row[]; links: Row[]; junior: Set<string> } = { members: [], links: [], junior: new Set() };
@@ -12,6 +12,7 @@ jest.mock('@/lib/supabase/admin', () => ({
       chain.select = () => chain;
       chain.eq = (k: string, v: unknown) => { eq[k] = v; return chain; };
       chain.limit = () => chain;
+      chain.maybeSingle = () => Promise.resolve({ data: null, error: null }); // the Player Card's cricket fields: none saved
       chain.not = () => chain; // the real query also requires the parent link to be verified; every fixture link here is
       chain.then = (resolve: (v: unknown) => unknown) => {
         let data: Row[] = [];

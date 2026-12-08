@@ -4,6 +4,9 @@ import { createClient } from '@/lib/supabase/server';
 import { requireUser } from '@/lib/auth/server';
 import type { ActionResult } from '@/lib/types/action';
 import type { CricketCVProfile, CVSeasonStats, FullCricketCV } from '@/lib/types/cricket-cv';
+import { checkCardText, mayShareCvPublicly, mirrorCvToCard, refreshCareerInnings } from '@/lib/community/player-card';
+
+const NOT_FOR_JUNIORS = 'A public Cricket CV link is for adults only. Your Player Card is still shared inside the Community.';
 
 // ---------------------------------------------------------------------------
 // Read: current user's full CV
@@ -102,16 +105,24 @@ export async function upsertCVProfile(
   const user = await requireUser();
   const supabase = await createClient();
 
+  // Words on a Cricket CV can be shared publicly, so they pass the same two-step check as the Player Card
+  const verdict = await checkCardText(user.id, [data.display_name, data.tagline, data.personal_statement, data.highest_level, data.clubs_played_for]);
+  if (!verdict.ok) return { success: false, error: verdict.error };
+  // The share settings are changed only by togglePublic, which checks age
+  const { is_public: _ignored, ...safe } = data as Record<string, unknown>;
+  void _ignored;
+
   const { data: updated, error } = await supabase
     .from('cricket_cv_profiles')
     .upsert(
-      { ...data, user_id: user.id, updated_at: new Date().toISOString() },
+      { ...safe, user_id: user.id, updated_at: new Date().toISOString() },
       { onConflict: 'user_id' }
     )
     .select()
     .single();
 
   if (error) return { success: false, error: error.message };
+  await mirrorCvToCard(user.id, safe);
   return { success: true, data: updated as CricketCVProfile };
 }
 
@@ -121,6 +132,9 @@ export async function upsertCVProfile(
 export async function togglePublic(isPublic: boolean): Promise<ActionResult<CricketCVProfile>> {
   const user = await requireUser();
   const supabase = await createClient();
+
+  // Turning a link off is always allowed. Turning one on needs a known adult: never a junior, never an unknown age.
+  if (isPublic && !(await mayShareCvPublicly(user.id))) return { success: false, error: NOT_FOR_JUNIORS };
 
   // Fetch current profile to check if slug already exists
   const { data: existing } = await supabase
@@ -167,6 +181,9 @@ export async function addSeasonStats(
   const user = await requireUser();
   const supabase = await createClient();
 
+  const verdict = await checkCardText(user.id, [data.club_name, data.best_bowling]);
+  if (!verdict.ok) return { success: false, error: verdict.error };
+
   const { data: inserted, error } = await supabase
     .from('cv_season_stats')
     .insert({ ...data, user_id: user.id })
@@ -174,6 +191,7 @@ export async function addSeasonStats(
     .single();
 
   if (error) return { success: false, error: error.message };
+  await refreshCareerInnings(user.id);
   return { success: true, data: inserted as CVSeasonStats };
 }
 
@@ -188,6 +206,7 @@ export async function deleteSeasonStats(id: string): Promise<ActionResult<null>>
     .eq('user_id', user.id);
 
   if (error) return { success: false, error: error.message };
+  await refreshCareerInnings(user.id);
   return { success: true, data: null };
 }
 
@@ -209,6 +228,9 @@ export async function getPublicCV(slug: string): Promise<ActionResult<FullCricke
   if (!profile) return { success: false, error: 'not_found' };
 
   const cvProfile = profile as CricketCVProfile;
+
+  // A public link never shows a junior, or anyone whose age is not known, whatever the stored flag says
+  if (!(await mayShareCvPublicly(cvProfile.user_id))) return { success: false, error: 'not_found' };
 
   const { data: seasonStats } = await supabase
     .from('cv_season_stats')

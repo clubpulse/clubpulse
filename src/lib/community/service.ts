@@ -273,6 +273,20 @@ export async function createPost(userId: string, body: unknown): Promise<Result<
   return ok({ status: check.status, tell: check.status === 'held' ? check.tell : null });
 }
 
+/** Applause (the old "like"): one per person per post. The author is told once, never about their own post. */
+async function tellAuthorOfApplause(admin: Admin, fromId: string, postId: string, authorId: string): Promise<void> {
+  if (authorId === fromId) return;
+  try {
+    const { data: already } = await admin.from('community_notifications').select('id').eq('user_id', authorId).eq('kind', 'applause').contains('data', { postId, from: fromId }).limit(1);
+    if ((already ?? []).length > 0) return;
+    const who = await people(admin, [fromId, authorId]);
+    const a = who.get(fromId); const b = who.get(authorId);
+    // Names only between two adults; anything involving a junior says "Someone"
+    const named = a && b && !a.junior && !b.junior ? a.name : null;
+    await notify(admin, authorId, { kind: 'applause', title: 'Applause for your post', body: named ? `${named} gave your post Applause.` : 'Someone gave your post Applause.', data: { postId, from: fromId } });
+  } catch { /* a notification must never break Applause */ }
+}
+
 export async function toggleLike(userId: string, postId: string): Promise<Result<{ liked: boolean }>> {
   const admin = createAdminClient();
   const hold = await holdFor(admin, userId);
@@ -285,6 +299,7 @@ export async function toggleLike(userId: string, postId: string): Promise<Result
     return ok({ liked: false });
   }
   await admin.from('community_post_likes').insert({ post_id: postId, user_id: userId });
+  await tellAuthorOfApplause(admin, userId, postId, post.author_id as string);
   return ok({ liked: true });
 }
 
@@ -443,7 +458,7 @@ export async function getNearby(userId: string, scope: Scope, want: LookingFor |
       miles,
     };
   }).filter((p) => !want || p.lookingFor.includes(want))
-    .filter((p) => matchesFilters({ roles: p.roles, standard: p.standard, availability: p.availability, miles: p.miles }, filters))
+    .filter((p) => matchesFilters({ roles: p.roles, standard: p.standard, availability: p.availability, miles: p.miles, openToClub: p.openToClub }, filters))
     .map((p) => { const person: Partial<typeof p> = { ...p }; delete person.miles; return person as NearbyPerson; });
   // People who have filled in their profile come first
   list.sort((a, b) => Number(!!b.headline) - Number(!!a.headline));

@@ -15,7 +15,7 @@ export default async function MessagesPage({ params }: { params: Promise<{ id: s
   const r = await getMessages(user.id, id);
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
-      <p><Link href="/community/connections">← Connections</Link></p>
+      <p><Link href="/community/partnerships">← Partnerships</Link></p>
       {r.success ? (
         <>
           <h1 style={{ marginTop: 0 }}>{r.data.person.name}</h1>

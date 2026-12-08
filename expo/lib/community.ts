@@ -31,6 +31,17 @@ export const WITHIN: Array<{ key: '5' | '10' | '25'; label: string }> = [{ key: 
 export const standardLabel = (k: string) => STANDARDS.find((s) => s.key === k)?.label ?? k;
 export const availabilityLabel = (k: string) => AVAILABILITY.find((s) => s.key === k)?.label ?? k;
 
+export const ROLE_OPTIONS: Array<{ key: string; label: string }> = [
+  { key: 'batsman', label: 'Batter' }, { key: 'bowler', label: 'Bowler' }, { key: 'allrounder', label: 'All-rounder' },
+  { key: 'wicketkeeper', label: 'Wicketkeeper' }, { key: 'wicketkeeper_batsman', label: 'Wicketkeeper batter' }, { key: 'coach', label: 'Coach' }, { key: 'umpire', label: 'Umpire' },
+];
+export const BATTING_OPTIONS: Array<{ key: string; label: string }> = [{ key: 'right_hand', label: 'Right hand' }, { key: 'left_hand', label: 'Left hand' }];
+export const BOWLING_OPTIONS: Array<{ key: string; label: string }> = [
+  { key: 'right_arm_fast', label: 'Right-arm fast' }, { key: 'right_arm_medium', label: 'Right-arm medium' }, { key: 'right_arm_off_spin', label: 'Right-arm off spin' }, { key: 'right_arm_leg_spin', label: 'Right-arm leg spin' },
+  { key: 'left_arm_fast', label: 'Left-arm fast' }, { key: 'left_arm_medium', label: 'Left-arm medium' }, { key: 'left_arm_orthodox', label: 'Left-arm orthodox' }, { key: 'left_arm_chinaman', label: 'Left-arm unorthodox' }, { key: 'does_not_bowl', label: 'Does not bowl' },
+];
+export const optionLabel = (list: Array<{ key: string; label: string }>, k: string | null) => list.find((o) => o.key === k)?.label ?? null;
+
 export const lookingLabel = (k: LookingFor) => LOOKING_FOR.find((l) => l.key === k)?.label ?? k;
 
 /** The answer to anything written: it is live, or it was stopped and here is why. */
@@ -44,14 +55,20 @@ export type FeedPost = {
 export type Feed = { scope: Scope; posts: FeedPost[]; canFilter: { miles: boolean; league: boolean; county: boolean } };
 export type Comment = { id: string; body: string; createdAt: string; mine: boolean; author: { id: string; name: string } };
 
+export type CareerSeason = { season: number; club: string; matches: number; runs: number; wickets: number; catches: number; stumpings: number; highestScore: number | null; bestBowling: string | null };
+
+/** The Player Card: one profile for the Community and the Cricket CV. */
 export type Profile = {
   id: string; name: string; junior: boolean; club: string | null; roles: string[];
   headline: string; about: string; lookingFor: LookingFor[]; openToClub: boolean; standard: Standard | null; availability: Availability[];
+  primaryRole: string | null; battingStyle: string | null; bowlingStyle: string | null; clubsPlayedFor: string; careerInnings: CareerSeason[];
   connections: number; mine: boolean; link: 'self' | 'none' | 'requested' | 'incoming' | 'connected'; connectionId: string | null;
 };
 export type NearbyPerson = { id: string; name: string; club: string | null; roles: string[]; distance: string | null; headline: string; lookingFor: LookingFor[]; openToClub: boolean; standard: Standard | null; availability: Availability[] };
+/** A Club Page: the club's profile, who follows it and whether you do. */
+export type ClubPage = { id: string; name: string; county: string | null; league: string | null; distance: string | null; headline: string; about: string; netsNotes: string; members: number; followers: number; following: boolean; mine: boolean; canEdit: boolean };
 export type ClubCard = { id: string; name: string; county: string | null; league: string | null; distance: string | null; headline: string; netsNotes: string; following: boolean };
-export type Notice = { id: string; kind: 'connect_request' | 'connect_accepted' | 'parent_connection' | 'parent_approval_needed' | 'message'; title: string; body: string | null; read: boolean; createdAt: string };
+export type Notice = { id: string; kind: 'connect_request' | 'connect_accepted' | 'parent_connection' | 'parent_approval_needed' | 'message' | 'applause'; title: string; body: string | null; read: boolean; createdAt: string };
 export type ConnectionRow = { id: string; person: { id: string; name: string; club: string | null }; state: 'connected' | 'incoming' | 'requested'; last: string | null };
 export type Message = { id: string; body: string; createdAt: string; mine: boolean };
 

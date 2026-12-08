@@ -241,21 +241,20 @@ export const LAUNCH_COMMUNITY_LINKS: NavLink[] = [
 ];
 
 /**
- * The links across clubs: the feed, finding a teammate, nets and games, connections and your own
- * profile. They are not in NAV_GROUPS. menuFor adds them only while the Community is open
+ * The links across clubs: the feed, Partnerships (My Partnerships and Find a Partner), nets and games and your own
+ * Player Card. They are not in NAV_GROUPS. menuFor adds them only while the Community is open
  * (COMMUNITY_ENABLED). Feed is listed again here so a full network menu still has it; menuFor
  * keeps the launch copy of that same address so it is not shown twice.
  */
 export const NETWORK_LINKS: NavLink[] = [
   { href: '/community/feed', label: 'Feed', icon: '💬', for: PLAYING, section: 'Across clubs' },
-  { href: '/community/match', label: 'Find a Teammate', icon: '🤝', for: PLAYING, section: 'Across clubs' },
+  { href: '/community/partnerships', label: 'Partnerships', icon: '🤝', for: PLAYING, section: 'Across clubs' },
   { href: '/community/shortages', label: 'Looking for players', icon: '📣', for: PLAYING, adult: true, section: 'Across clubs' },
-  { href: '/community/match?want=coach&role=coach', label: 'Find a Coach', icon: '🎓', for: ['player'], adult: true, section: 'Across clubs' },
+  { href: '/community/partnerships?view=find&want=coach&role=coach', label: 'Find a Coach', icon: '🎓', for: ['player'], adult: true, section: 'Across clubs' },
   { href: '/community/near', label: 'Nets and Games', icon: '🏏', for: PLAYING, section: 'Across clubs' },
-  { href: '/community/connections', label: 'Connections', icon: '🧢', for: PLAYING, section: 'Across clubs' },
   { href: '/community/notifications', label: 'Notifications', icon: '🔔', for: ['player', 'coach', 'parent'], section: 'Across clubs' },
   { href: '/parent/community', label: 'My Child in Community', icon: '👪', for: ['parent'], section: 'Across clubs' },
-  { href: '/community/profile', label: 'My Community Profile', icon: '📋', for: PLAYING, section: 'Across clubs' },
+  { href: '/community/profile', label: 'My Player Card', icon: '📋', for: PLAYING, section: 'Across clubs' },
 ];
 
 export function canSee(link: NavLink, audience: Audience): boolean {

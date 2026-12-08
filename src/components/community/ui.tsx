@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition, type ReactNode } from 'react';
+import { BATTING_STYLE_LABELS, BOWLING_STYLE_LABELS, PRIMARY_ROLE_LABELS } from '@/lib/types/cricket-cv';
 
 export const cardStyle = { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: 20 } as const;
 const btn = { background: '#60A5FA', color: '#0B1220', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600, cursor: 'pointer' } as const;
@@ -9,7 +10,7 @@ const ghost = { ...btn, background: 'transparent', color: 'inherit', border: '1p
 type R = { success: boolean; error?: string; message?: string };
 
 /** One button that runs a server action and shows its answer in words. */
-export function ActionButton({ label, run, quiet, confirm }: { label: string; run: () => Promise<R>; quiet?: boolean; confirm?: string }) {
+export function ActionButton({ label, run, quiet, confirm, icon }: { label: string; run: () => Promise<R>; quiet?: boolean; confirm?: string; icon?: ReactNode }) {
   const [pending, start] = useTransition();
   const [note, setNote] = useState<string | null>(null);
   return (
@@ -17,7 +18,7 @@ export function ActionButton({ label, run, quiet, confirm }: { label: string; ru
       <button type="button" style={quiet ? ghost : btn} disabled={pending} onClick={() => {
         if (confirm && !window.confirm(confirm)) return;
         start(async () => { const r = await run(); setNote(r.success ? (r.message ?? null) : (r.error ?? 'Something went wrong.')); });
-      }}>{pending ? 'One moment…' : label}</button>
+      }}>{icon && !pending ? <span style={{ marginRight: 6, display: 'inline-flex', verticalAlign: 'middle' }}>{icon}</span> : null}{pending ? 'One moment…' : label}</button>
       {note && <span role="status" style={{ marginLeft: 10, fontSize: 13, opacity: 0.8 }}>{note}</span>}
     </span>
   );
@@ -48,8 +49,9 @@ export const STANDARD_OPTIONS = [
 ] as const;
 export const AVAILABILITY_OPTIONS = [{ key: 'weekday_evenings', label: 'Weekday evenings' }, { key: 'weekends', label: 'Weekends' }] as const;
 
-type ProfileValues = { headline: string; about: string; openToClub: boolean; lookingFor: string[]; standard: string; availability: string[] };
+type ProfileValues = { headline: string; about: string; openToClub: boolean; lookingFor: string[]; standard: string; availability: string[]; primaryRole?: string; battingStyle?: string; bowlingStyle?: string; clubsPlayedFor?: string };
 
+/** The Player Card editor. Headline, about, clubs played for and the rest are checked together when you save. */
 export function ProfileForm({ initial, onSave }: { initial: ProfileValues; onSave: (v: ProfileValues) => Promise<R> }) {
   const [v, setV] = useState(initial);
   const [pending, start] = useTransition();
@@ -59,6 +61,25 @@ export function ProfileForm({ initial, onSave }: { initial: ProfileValues; onSav
     <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await onSave(v); setNote(r.success ? (r.message ?? 'Saved.') : (r.error ?? 'Could not save.')); }); }}>
       <label>Headline<input style={field} maxLength={80} value={v.headline} onChange={(e) => setV({ ...v, headline: e.target.value })} /></label>
       <label>About you<textarea style={{ ...field, minHeight: 90 }} maxLength={400} value={v.about} onChange={(e) => setV({ ...v, about: e.target.value })} /></label>
+      <label style={{ display: 'block', marginBottom: 12 }}>Role
+        <select value={v.primaryRole ?? ''} onChange={(e) => setV({ ...v, primaryRole: e.target.value })} style={{ marginLeft: 8, padding: 6, borderRadius: 8, background: 'rgba(255,255,255,0.06)', color: 'inherit', border: '1px solid rgba(255,255,255,0.2)' }}>
+          <option value="">Not saying</option>
+          {Object.entries(PRIMARY_ROLE_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+      </label>
+      <label style={{ display: 'block', marginBottom: 12 }}>Batting
+        <select value={v.battingStyle ?? ''} onChange={(e) => setV({ ...v, battingStyle: e.target.value })} style={{ marginLeft: 8, padding: 6, borderRadius: 8, background: 'rgba(255,255,255,0.06)', color: 'inherit', border: '1px solid rgba(255,255,255,0.2)' }}>
+          <option value="">Not saying</option>
+          {Object.entries(BATTING_STYLE_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+      </label>
+      <label style={{ display: 'block', marginBottom: 12 }}>Bowling
+        <select value={v.bowlingStyle ?? ''} onChange={(e) => setV({ ...v, bowlingStyle: e.target.value })} style={{ marginLeft: 8, padding: 6, borderRadius: 8, background: 'rgba(255,255,255,0.06)', color: 'inherit', border: '1px solid rgba(255,255,255,0.2)' }}>
+          <option value="">Not saying</option>
+          {Object.entries(BOWLING_STYLE_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+      </label>
+      <label>Clubs played for<input style={field} maxLength={200} value={v.clubsPlayedFor ?? ''} onChange={(e) => setV({ ...v, clubsPlayedFor: e.target.value })} /></label>
       <fieldset style={{ border: 0, padding: 0, margin: '0 0 12px' }}>
         <legend style={{ marginBottom: 6 }}>I am looking for</legend>
         {LOOKING_OPTIONS.map((o) => (
@@ -81,8 +102,8 @@ export function ProfileForm({ initial, onSave }: { initial: ProfileValues; onSav
           </label>
         ))}
       </fieldset>
-      <label style={{ display: 'block', marginBottom: 12 }}><input type="checkbox" checked={v.openToClub} onChange={(e) => setV({ ...v, openToClub: e.target.checked })} /> Open to hearing from other clubs</label>
-      <button type="submit" style={btn} disabled={pending}>{pending ? 'Saving…' : 'Save profile'}</button>
+      <label style={{ display: 'block', marginBottom: 12 }}><input type="checkbox" checked={v.openToClub} onChange={(e) => setV({ ...v, openToClub: e.target.checked })} /> Open to a new club</label>
+      <button type="submit" style={btn} disabled={pending}>{pending ? 'Saving…' : 'Save Player Card'}</button>
       {note && <p role="status">{note}</p>}
     </form>
   );

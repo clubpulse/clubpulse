@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/auth/server';
-import { communityOpen, saveProfile, answerPerson, report, block, sendMessage } from '@/lib/community/service';
+import { communityOpen, answerPerson, report, block, sendMessage } from '@/lib/community/service';
+import { savePlayerCard } from '@/lib/community/player-card';
 import { setFollow, saveClubProfile, parentCancelRequest, parentBlock, parentReport } from '@/lib/community/social';
 import { createPost, toggleLike, addComment, getComments } from '@/lib/community/service';
 import { requireAdmin } from '@/lib/auth/admin';
@@ -22,13 +23,16 @@ const done = (r: { success: boolean; error?: string }, message: string, path: st
   return { success: true, message };
 };
 
+/** Saves the Player Card (the one profile for the Community and the Cricket CV). Kept under its old name so nothing that calls it breaks. */
 export async function saveMyProfileAction(input: unknown): Promise<R> {
   const u = await requireUser(); if (!communityOpen()) return CLOSED;
-  const r = await saveProfile(u.id, input);
+  const r = await savePlayerCard(u.id, input);
   if (!r.success) return { success: false, error: r.error };
   revalidatePath('/community/profile');
-  return { success: true, message: r.data.status === 'held' ? (r.data.tell ?? 'Your profile is being checked before it shows.') : 'Saved.' };
+  revalidatePath('/cricket-cv');
+  return { success: true, message: r.data.status === 'held' ? (r.data.tell ?? 'Your Player Card is being checked before it shows.') : 'Saved.' };
 }
+export const savePlayerCardAction = saveMyProfileAction;
 
 export async function followAction(subject: string, subjectId: string, on: boolean): Promise<R> {
   const u = await requireUser(); if (!communityOpen()) return CLOSED;
@@ -37,7 +41,7 @@ export async function followAction(subject: string, subjectId: string, on: boole
 
 export async function connectAction(userId: string, yes: boolean): Promise<R> {
   const u = await requireUser(); if (!communityOpen()) return CLOSED;
-  return done(await answerPerson(u.id, userId, yes), yes ? 'Done.' : 'Not now.', '/community/connections');
+  return done(await answerPerson(u.id, userId, yes), yes ? 'Done.' : 'Not now.', '/community/partnerships');
 }
 
 /** Yes or "not now" on a card, returning whether it became a connection. */
@@ -45,7 +49,7 @@ export async function connectAnswerAction(userId: string, yes: boolean): Promise
   const u = await requireUser(); if (!communityOpen()) return CLOSED;
   const r = await answerPerson(u.id, userId, yes);
   if (!r.success) return { success: false, error: r.error };
-  revalidatePath('/community/connections');
+  revalidatePath('/community/partnerships');
   return { success: true, link: r.data.link };
 }
 
@@ -93,7 +97,7 @@ export async function shortageRepliesAction(shortageId: string): Promise<{ succe
 
 export async function reportProfileAction(userId: string, reason: string): Promise<R> {
   const u = await requireUser(); if (!communityOpen()) return CLOSED;
-  return done(await report(u.id, { kind: 'profile', targetId: userId, reason }), 'Thank you. We will look at this.', '/community/connections');
+  return done(await report(u.id, { kind: 'profile', targetId: userId, reason }), 'Thank you. We will look at this.', '/community/partnerships');
 }
 
 /** Send a private message. Delivered at once if the safety check passes; otherwise the sender is told why it was not. */
@@ -107,12 +111,12 @@ export async function sendMessageAction(connectionId: string, body: string): Pro
 
 export async function reportMessageAction(messageId: string, reason: string): Promise<R> {
   const u = await requireUser(); if (!communityOpen()) return CLOSED;
-  return done(await report(u.id, { kind: 'message', targetId: messageId, reason }), 'Thank you. We will look at this.', '/community/connections');
+  return done(await report(u.id, { kind: 'message', targetId: messageId, reason }), 'Thank you. We will look at this.', '/community/partnerships');
 }
 
 export async function blockAction(userId: string): Promise<R> {
   const u = await requireUser(); if (!communityOpen()) return CLOSED;
-  return done(await block(u.id, userId), 'Blocked.', '/community/connections');
+  return done(await block(u.id, userId), 'Blocked.', '/community/partnerships');
 }
 
 export async function saveClubProfileAction(clubId: string, input: unknown): Promise<R> {

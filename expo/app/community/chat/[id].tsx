@@ -1,4 +1,4 @@
-// Mid-Pitch Chat: a private conversation between two connected people. Every message is read by the safety
+// Messages: a private conversation between two people in a Partnership. Every message is read by the safety
 // check before it is delivered, and Report and Block are one tap away.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
