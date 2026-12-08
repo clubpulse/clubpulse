@@ -94,7 +94,7 @@ describe('Partnerships: old addresses keep working', () => {
     expect(read('COMMUNITY.md')).toContain('Career Innings');
   });
   it('has no em-dashes or emojis in the new copy', () => {
-    for (const f of ['expo/app/community/partnerships.tsx', 'expo/app/community/club-page.tsx', 'expo/components/MyPartnerships.tsx', 'expo/components/FindAPartner.tsx', 'src/components/community/MyPartnerships.tsx', 'src/components/community/FindAPartner.tsx', 'src/components/community/CareerInnings.tsx', 'src/app/(dashboard)/community/partnerships/page.tsx']) {
+    for (const f of ['expo/app/community/partnerships.tsx', 'expo/app/community/club-page.tsx', 'expo/components/MyPartnerships.tsx', 'expo/components/FindAPartner.tsx', 'expo/components/ApplauseIcon.tsx', 'expo/components/SeasonsEditor.tsx', 'src/components/community/MyPartnerships.tsx', 'src/components/community/FindAPartner.tsx', 'src/components/community/CareerInnings.tsx', 'src/app/(dashboard)/community/partnerships/page.tsx']) {
       expect(read(f)).not.toMatch(/—|\p{Extended_Pictographic}/u);
     }
   });
@@ -160,6 +160,7 @@ describe('Applause', () => {
     expect(read('src/components/community/Feed.tsx')).toContain('Applaud');
     expect(read('src/components/community/Feed.tsx')).not.toMatch(/'Like'|Unlike/);
     expect(read('expo/app/community/feed.tsx')).toContain('Give Applause');
+    expect(read('expo/app/community/feed.tsx')).toContain('ApplauseIcon');
     expect(read('expo/app/community/feed.tsx')).not.toMatch(/'Unlike'|'Like'/);
     expect(fs.existsSync(path.join(process.cwd(), 'src/app/api/community/posts/[id]/like/route.ts'))).toBe(true);
     expect(read('src/lib/community/notify.ts')).toContain("'applause'");

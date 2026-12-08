@@ -10,7 +10,7 @@ import { api } from '../../lib/api';
 import { BLUE, SCOPES, ago, type Comment, type Feed, type FeedPost, type Posted, type Scope } from '../../lib/community';
 import { Avatar, Chips, Stopped, safetyMenu } from '../../components/CommunityBits';
 import { COMMUNITY_ENABLED } from '../../constants/features';
-import { MotionIcon } from '../../components/MotionIcon';
+import { ApplauseIcon } from '../../components/ApplauseIcon';
 import { CommunitySoon } from '../../components/CommunitySoon';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 
@@ -96,7 +96,7 @@ function LiveFeed() {
             ) : (
               <View style={styles.actions}>
                 <Pressable onPress={() => applaud(p)} style={styles.action} accessibilityRole="button" accessibilityLabel={p.liked ? 'Applauded. Tap to remove your Applause' : 'Give Applause'} hitSlop={8}>
-                  {p.liked ? <MotionIcon name="hand-left" size={20} color={colors.gold} /> : <Ionicons name="hand-left-outline" size={20} color={colors.textMuted as string} />}
+                  <ApplauseIcon on={p.liked} size={22} offColor={colors.textMuted as string} />
                   <Text style={fonts.small}>{p.likes}</Text>
                 </Pressable>
                 <Pressable onPress={() => setOpen(open === p.id ? null : p.id)} style={styles.action} accessibilityRole="button" accessibilityLabel="Replies" hitSlop={8}>

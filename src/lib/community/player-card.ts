@@ -188,4 +188,76 @@ export async function mirrorCvToCard(userId: string, cv: Record<string, unknown>
   await admin.from('community_profiles').upsert({ user_id: userId, ...patch, updated_at: new Date().toISOString() });
 }
 
+// ── Seasons, for the phone ──────────────────────────────────────────────────────────────────────────────────────────
+// The website adds seasons through the Cricket CV page. The phone uses these, with the same check: a season's club name
+// and best bowling go through the two-step check, and a held word saves nothing.
+
+export type SeasonInput = { id?: string; season: number; club: string; matches: number; runs: number; wickets: number; catches: number; stumpings: number; highestScore: number | null; bestBowling: string };
+export type SeasonRowOut = CareerSeason & { id: string };
+
+const whole = (v: unknown, max: number): number | null => { const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN; return Number.isInteger(n) && n >= 0 && n <= max ? n : null; };
+
+/** Reads a season from anything a client sent, or says what is wrong with it. */
+export function parseSeason(input: unknown): { ok: true; value: SeasonInput } | { ok: false; error: string } {
+  const v = (input ?? {}) as Record<string, unknown>;
+  const thisYear = new Date().getUTCFullYear();
+  const season = whole(v.season, thisYear + 1);
+  if (season === null || season < 1950) return { ok: false, error: 'Add the year of the season, for example ' + thisYear + '.' };
+  const club = text(v.club, 80);
+  if (!club) return { ok: false, error: 'Add the club you played for.' };
+  const counts = { matches: whole(v.matches ?? 0, 999), runs: whole(v.runs ?? 0, 99999), wickets: whole(v.wickets ?? 0, 999), catches: whole(v.catches ?? 0, 999), stumpings: whole(v.stumpings ?? 0, 999) };
+  if (Object.values(counts).some((n) => n === null)) return { ok: false, error: 'Matches, runs, wickets, catches and stumpings must be whole numbers.' };
+  const hs = v.highestScore === null || v.highestScore === undefined || v.highestScore === '' ? null : whole(v.highestScore, 999);
+  if (v.highestScore !== null && v.highestScore !== undefined && v.highestScore !== '' && hs === null) return { ok: false, error: 'Highest score must be a whole number.' };
+  const bestBowling = text(v.bestBowling, 12);
+  if (bestBowling && !/^\d{1,2}\/\d{1,3}$/.test(bestBowling)) return { ok: false, error: 'Best bowling looks like 3/24.' };
+  return { ok: true, value: { ...(typeof v.id === 'string' ? { id: v.id } : {}), season, club, ...(counts as { matches: number; runs: number; wickets: number; catches: number; stumpings: number }), highestScore: hs, bestBowling } };
+}
+
+export async function listSeasons(userId: string): Promise<Result<SeasonRowOut[]>> {
+  const admin = createAdminClient();
+  const hold = (await getViewer(admin, userId)).hold;
+  if (hold) return no(hold);
+  const { data } = await admin.from('cv_season_stats').select('id, season, club_name, matches_played, runs_scored, wickets_taken, catches, stumpings, highest_score, best_bowling').eq('user_id', userId);
+  const rows = (data ?? []) as Array<SeasonRow & { id: string }>;
+  const careers = toCareerInnings(rows);
+  // toCareerInnings sorts, so match ids back by season and club
+  return ok(careers.map((c) => ({ ...c, id: rows.find((r) => r.season === c.season && r.club_name === c.club)?.id ?? '' })));
+}
+
+/** Adds a season, or changes one of yours when an id is sent. */
+export async function saveSeason(userId: string, input: unknown): Promise<Result<Posted>> {
+  const parsed = parseSeason(input);
+  if (!parsed.ok) return no(parsed.error);
+  const s = parsed.value;
+  const admin = createAdminClient();
+  const hold = (await getViewer(admin, userId)).hold;
+  if (hold) return no(hold);
+  const verdict = await checkCardText(userId, [s.club, s.bestBowling]);
+  if (!verdict.ok) return ok({ status: 'held', tell: verdict.error });
+  const row = { season: s.season, club_name: s.club, matches_played: s.matches, runs_scored: s.runs, wickets_taken: s.wickets, catches: s.catches, stumpings: s.stumpings, highest_score: s.highestScore, best_bowling: s.bestBowling || null };
+  if (s.id) {
+    const { data: mine } = await admin.from('cv_season_stats').select('id').eq('id', s.id).eq('user_id', userId).maybeSingle();
+    if (!mine) return no('Season not found.');
+    const { error } = await admin.from('cv_season_stats').update(row).eq('id', s.id).eq('user_id', userId);
+    if (error) return no(error.code === '23505' ? 'You already have that club for that season.' : 'Could not save this season.');
+  } else {
+    const { error } = await admin.from('cv_season_stats').insert({ ...row, user_id: userId });
+    if (error) return no(error.code === '23505' ? 'You already have that club for that season.' : 'Could not save this season.');
+  }
+  await refreshCareerInnings(userId);
+  return ok({ status: 'live', tell: null });
+}
+
+export async function deleteSeason(userId: string, id: unknown): Promise<Result<{ deleted: true }>> {
+  if (typeof id !== 'string' || !id) return no('Season not found.');
+  const admin = createAdminClient();
+  const hold = (await getViewer(admin, userId)).hold;
+  if (hold) return no(hold);
+  const { error } = await admin.from('cv_season_stats').delete().eq('id', id).eq('user_id', userId);
+  if (error) return no('Could not delete this season.');
+  await refreshCareerInnings(userId);
+  return ok({ deleted: true });
+}
+
 export { AVAILABILITY, STANDARDS };

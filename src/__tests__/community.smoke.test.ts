@@ -27,6 +27,7 @@ const ROUTES: Array<[string, () => Promise<Record<string, Handler | undefined>>]
   ['profile', () => import('@/app/api/community/profile/route') as never],
   ['safety', () => import('@/app/api/community/safety/route') as never],
   ['sessions', () => import('@/app/api/community/sessions/route') as never],
+  ['seasons', () => import('@/app/api/community/seasons/route') as never],
   ['shortages', () => import('@/app/api/community/shortages/route') as never],
 ];
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE'];

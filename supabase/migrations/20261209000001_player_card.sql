@@ -11,12 +11,15 @@
 --    owner is a known adult, whoever writes it (the app, the service role or SQL), and any CV that is public today for
 --    someone who is not a known adult is made private. A CV for an adult who never entered a date of birth therefore goes
 --    private until they add one (the Community needs one anyway).
+--    The change is also followed the other way: when someone becomes a junior (a club_members row marked is_junior) or their
+--    date of birth is removed or changed to under 18 (profiles.date_of_birth), their CV is set to not public in the same
+--    statement. So a person who stops being a known adult is hidden at once, with no wait for the app or for their next save.
 --    The public read policies are NOT changed: a policy that calls is_known_adult would need EXECUTE for anon, and no
---    migration may grant to anon (src/__tests__/view-rls.postgres.test.ts). The app also checks on every public read
---    (getPublicCV), so a person who becomes a junior after sharing is hidden at once; a direct anon read of that one
---    row through the database API would still work until the owner's CV is next saved or this is re-run.
+--    migration may grant to anon (src/__tests__/view-rls.postgres.test.ts). Closing the gap at write time instead means
+--    no public row can exist for a person who is not a known adult. The app also checks on every public read (getPublicCV).
 --
--- Roll back: DROP TRIGGER cricket_cv_public_adults_only ON cricket_cv_profiles; DROP FUNCTION cricket_cv_adults_only(); DROP FUNCTION is_known_adult(UUID);
+-- Roll back: DROP TRIGGER cricket_cv_public_adults_only ON cricket_cv_profiles; DROP TRIGGER cricket_cv_hide_on_dob ON profiles;
+--            DROP TRIGGER cricket_cv_hide_on_junior ON club_members; DROP FUNCTION cricket_cv_hide_if_not_adult(); DROP FUNCTION cricket_cv_adults_only(); DROP FUNCTION is_known_adult(UUID);
 --            the added columns can stay, and the 'applause' kind can stay in the check.
 
 ALTER TABLE community_profiles
@@ -59,6 +62,35 @@ DROP TRIGGER IF EXISTS cricket_cv_public_adults_only ON cricket_cv_profiles;
 CREATE TRIGGER cricket_cv_public_adults_only
   BEFORE INSERT OR UPDATE ON cricket_cv_profiles
   FOR EACH ROW EXECUTE FUNCTION public.cricket_cv_adults_only();
+
+-- A person who stops being a known adult has their CV hidden straight away. Fires on the tables that hold the two facts.
+CREATE OR REPLACE FUNCTION public.cricket_cv_hide_if_not_adult()
+RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE
+  who UUID;
+BEGIN
+  IF TG_TABLE_NAME = 'profiles' THEN who := NEW.id; ELSE who := NEW.user_id; END IF;
+  IF NOT public.is_known_adult(who) THEN
+    UPDATE cricket_cv_profiles SET is_public = FALSE, updated_at = NOW() WHERE user_id = who AND is_public = TRUE;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.cricket_cv_hide_if_not_adult() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.cricket_cv_hide_if_not_adult() FROM anon, authenticated;
+
+DROP TRIGGER IF EXISTS cricket_cv_hide_on_dob ON profiles;
+CREATE TRIGGER cricket_cv_hide_on_dob
+  AFTER INSERT OR UPDATE OF date_of_birth ON profiles
+  FOR EACH ROW EXECUTE FUNCTION public.cricket_cv_hide_if_not_adult();
+
+DROP TRIGGER IF EXISTS cricket_cv_hide_on_junior ON club_members;
+CREATE TRIGGER cricket_cv_hide_on_junior
+  AFTER INSERT OR UPDATE OF is_junior ON club_members
+  FOR EACH ROW WHEN (NEW.is_junior = TRUE)
+  EXECUTE FUNCTION public.cricket_cv_hide_if_not_adult();
 
 UPDATE cricket_cv_profiles SET is_public = FALSE, updated_at = NOW()
  WHERE is_public = TRUE AND NOT public.is_known_adult(user_id);

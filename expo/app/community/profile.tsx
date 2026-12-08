@@ -8,6 +8,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { api } from '../../lib/api';
 import { AVAILABILITY, BLUE, LOOKING_FOR, STANDARDS, availabilityLabel, lookingLabel, standardLabel, BATTING_OPTIONS, BOWLING_OPTIONS, ROLE_OPTIONS, optionLabel, type Availability, type LookingFor, type Posted, type Profile, type Standard } from '../../lib/community';
 import { Avatar, Stopped, safetyMenu } from '../../components/CommunityBits';
+import { SeasonsEditor } from '../../components/SeasonsEditor';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 export default function ProfileScreen() {
@@ -95,7 +96,7 @@ export default function ProfileScreen() {
           </View>
         )}
 
-        {!editing && (!!profile.clubsPlayedFor || profile.careerInnings.length > 0) && (
+        {!editing && !profile.mine && (!!profile.clubsPlayedFor || profile.careerInnings.length > 0) && (
           <View style={styles.card} accessibilityLabel="Career Innings">
             <Text style={styles.label} accessibilityRole="header">Career Innings</Text>
             {!!profile.clubsPlayedFor && <Text style={styles.value}>Clubs played for: {profile.clubsPlayedFor}</Text>}
@@ -105,7 +106,14 @@ export default function ProfileScreen() {
                 <Text style={fonts.small}>{s.matches} mat · {s.runs} runs · {s.wickets} wkts</Text>
               </View>
             ))}
-            {profile.mine && <Text style={fonts.small}>Career Innings comes from your Cricket CV seasons on the website.</Text>}
+          </View>
+        )}
+
+        {!editing && profile.mine && (
+          <View style={styles.card} accessibilityLabel="Career Innings">
+            <Text style={styles.label} accessibilityRole="header">Career Innings</Text>
+            <Text style={styles.value}>{profile.clubsPlayedFor ? `Clubs played for: ${profile.clubsPlayedFor}` : 'Add the clubs you have played for under Edit my Player Card.'}</Text>
+            <SeasonsEditor onChanged={load} />
           </View>
         )}
 

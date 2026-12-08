@@ -131,11 +131,15 @@ Old addresses keep working: `/community/connections` and `/community/match` redi
 
 ### Public Cricket CV links are for known adults only
 
-A public CV link (`/cv/<slug>`) never shows a junior, and never shows someone whose age is not known. `getPublicCV` and `togglePublic` require an adult with a date of birth (`mayShareCvPublicly`: the same age rules as the rest of the Community), checked on every read, so someone who becomes a junior after sharing disappears at once. Migration `20261209000001_player_card.sql` adds a database trigger so `is_public` can never be set for anyone who is not a known adult (`is_known_adult`), whoever writes it, and switches off any CV that is public today for someone who is not a known adult. **It is not applied.** Apply it to staging first, check a junior's old link and an adult's link, then production after a backup. Until it is applied the app-level check already hides these CVs, but a direct database read of a public row would still work. The public read policies are left as they were on purpose: a policy that calls `is_known_adult` would need EXECUTE for anon, and no migration may grant to anon.
+A public CV link (`/cv/<slug>`) never shows a junior, and never shows someone whose age is not known. `getPublicCV` and `togglePublic` require an adult with a date of birth (`mayShareCvPublicly`: the same age rules as the rest of the Community), checked on every read, so someone who becomes a junior after sharing disappears at once. Migration `20261209000001_player_card.sql` adds a database trigger so `is_public` can never be set for anyone who is not a known adult (`is_known_adult`), whoever writes it, and switches off any CV that is public today for someone who is not a known adult. Two more triggers (on `profiles.date_of_birth` and on `club_members.is_junior`) switch a CV off in the same statement when its owner is marked a junior or their date of birth is removed or changed to under 18, so nobody has to wait for a page load or a save. Getting back to adult does not switch a CV on again; the person does that. **It is not applied.** Apply it to staging first, check a junior's old link and an adult's link, then production after a backup. Until it is applied the app-level check already hides these CVs, but a direct database read of a public row for someone who stops being an adult would still work. The public read policies are left as they were on purpose: a policy that calls `is_known_adult` would need EXECUTE for anon, and no migration may grant to anon.
 
 Because of the unknown-age rule, an adult with no date of birth loses their public CV link until they add one. The Community needs a date of birth anyway.
 
 ### Applause notice needs the migration
 
 The same migration adds `applause` to the notification kinds. Until it is applied the Applause itself works, the author's notice is simply not stored.
+
+### Career Innings on the phone
+
+The phone adds, changes and removes seasons on your own Player Card through `/api/community/seasons` (GET, POST with an optional `id`, DELETE). A season's club name and best bowling go through the same two-step check as the website; if either is held nothing is saved and the person is told why. Clubs played for is part of the Player Card save. Only your own seasons can be changed, and only while the Community is open to you.
 
