@@ -6,8 +6,8 @@ import { DobForm } from '@/components/community/DobForm';
 import { JuniorHold } from '@/components/community/JuniorHold';
 import { getAudience } from '@/lib/nav/audience';
 
-// The Community is closed to anyone whose age is not known, and to under-18s with no verified parent. The service
-// layer refuses them as well; this is what they see instead of an empty screen.
+// The Community is closed to anyone whose age is not known, unless every active club membership marks them adult,
+// and to under-18s with no verified parent. The service layer refuses them as well; this is what they see instead of an empty screen.
 // While the juniors switch is off, a direct visit (the tab, Feed, or Net Challenges) shows a short explainer.
 export default async function CommunityLayout({ children }: { children: ReactNode }) {
   const user = await requireUser();
