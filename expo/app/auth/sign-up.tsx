@@ -7,6 +7,7 @@ import { PRIVACY_URL, TERMS_URL } from '../../constants/features';
 import { Turnstile, type TurnstileHandle } from '../../components/Turnstile';
 import { captchaRequired } from '../../lib/captcha';
 import { useAuth } from '../../hooks/useAuth';
+import { SocialButtons } from '../../components/SocialButtons';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 import { isPlausibleIso, isUnder18, looksLikeEmail, parseDobInput } from '../../lib/dob';
 
@@ -91,6 +92,8 @@ export default function SignUpScreen() {
           <Pressable onPress={submit} disabled={loading || (needsCaptcha && !token)} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
             {loading ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.buttonText}>Create account</Text>}
           </Pressable>
+
+          <SocialButtons />
 
           {PRIVACY_URL && TERMS_URL && (
             <Text style={[fonts.small, { textAlign: 'center', marginTop: 12 }]}>

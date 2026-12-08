@@ -12,6 +12,8 @@ import { Syne_700Bold } from '@expo-google-fonts/syne/700Bold';
 import { Syne_800ExtraBold } from '@expo-google-fonts/syne/800ExtraBold';
 import { useLock } from '../hooks/useLock';
 import { LockedScreen } from '../components/LockedScreen';
+import { OnboardingScreen } from '../components/OnboardingScreen';
+import { useOnboarding } from '../hooks/useOnboarding';
 import { AppHeader } from '../components/AppHeader';
 import { Wide } from '../components/Wide';
 import { colors } from '../constants/theme';
@@ -33,6 +35,9 @@ function AuthGate() {
 
   // Whether the server has locked this account. Always "not locked" while the server's switch is off.
   const { lock, refresh: refreshLock } = useLock(!!session);
+  // A new Google or Apple account has no date of birth yet. It does onboarding (roles, date of birth, guardian email
+  // under 18) before anything else. Always "not needed" for an email account.
+  const { needed: needsOnboarding, refresh: refreshOnboarding } = useOnboarding(session);
   // Profile stays open on a locked account, so a person can reach it and sign out
   const onProfile = segments[0] === '(tabs)' && (segments as string[])[1] === 'profile';
 
@@ -60,6 +65,17 @@ function AuthGate() {
         <ActivityIndicator color={colors.gold} />
       </View>
     );
+  }
+
+  if (session && needsOnboarding === null) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={colors.gold} />
+      </View>
+    );
+  }
+  if (session && needsOnboarding) {
+    return <OnboardingScreen onDone={() => { refreshOnboarding(); refreshLock(); }} />;
   }
 
   return (

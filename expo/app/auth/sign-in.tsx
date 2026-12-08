@@ -5,6 +5,7 @@ import { Link } from 'expo-router';
 import { Turnstile, type TurnstileHandle } from '../../components/Turnstile';
 import { captchaRequired } from '../../lib/captcha';
 import { useAuth } from '../../hooks/useAuth';
+import { SocialButtons } from '../../components/SocialButtons';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 export default function SignInScreen() {
@@ -49,6 +50,8 @@ export default function SignInScreen() {
         <Pressable onPress={submit} disabled={loading || (needsCaptcha && !token)} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
           {loading ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.buttonText}>Sign in</Text>}
         </Pressable>
+
+        <SocialButtons />
 
         <Link href="/auth/forgot-password" style={styles.forgot}>Forgot your password?</Link>
 
