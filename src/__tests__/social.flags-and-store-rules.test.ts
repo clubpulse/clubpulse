@@ -19,9 +19,12 @@ describe('the website flag', () => {
     process.env.NEXT_PUBLIC_SOCIAL_LOGIN = 'true';
     expect(socialLoginEnabled()).toBe(true);
   });
-  it('gates the buttons, and the old ungated Google button is gone', () => {
-    expect(read('src/components/auth/SocialButtons.tsx')).toMatch(/if \(!socialLoginEnabled\(\)\) return null/);
-    expect(read('src/components/auth/SignInForm.tsx')).not.toMatch(/provider: 'google'/);
+  it('gates Apple and the sign-up buttons, but keeps the sign-in Google button always visible', () => {
+    const src = read('src/components/auth/SocialButtons.tsx');
+    expect(src).toMatch(/const showApple = flag;/);
+    expect(src).toMatch(/const showGoogle = flag \|\| mode === 'sign-in';/);
+    expect(read('src/components/auth/SignInForm.tsx')).toMatch(/<SocialButtons mode="sign-in"/);
+    expect(read('src/components/auth/SignUpForm.tsx')).toMatch(/<SocialButtons mode="sign-up"/);
   });
 });
 

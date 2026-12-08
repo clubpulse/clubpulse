@@ -9,7 +9,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../hooks/useAuth';
 import type { LockInfo } from '../hooks/useLock';
 import { api } from '../lib/api';
-import { isPlausibleIso, isUnder13, looksLikeEmail, parseDobInput } from '../lib/dob';
+import { isPlausibleIso, isUnder18, looksLikeEmail, parseDobInput } from '../lib/dob';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 function DobEntry({ onSaved }: { onSaved: () => void }) {
@@ -18,21 +18,21 @@ function DobEntry({ onSaved }: { onSaved: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const iso = parseDobInput(text);
-  const under13 = isPlausibleIso(iso) && isUnder13(iso);
+  const under18 = isPlausibleIso(iso) && isUnder18(iso);
 
   async function save() {
     if (!isPlausibleIso(iso)) {
       setError('Enter your date of birth as a real date, for example 31/12/1990.');
       return;
     }
-    if (under13 && !looksLikeEmail(guardianEmail)) {
-      setError('Under 13s need a parent or guardian email address.');
+    if (under18 && !looksLikeEmail(guardianEmail)) {
+      setError('Under 18s need a parent or guardian email address.');
       return;
     }
     setSaving(true);
     setError(null);
     try {
-      await api('/api/account/date-of-birth', { method: 'POST', body: { dob: iso, ...(under13 ? { guardianEmail: guardianEmail.trim() } : {}) } });
+      await api('/api/account/date-of-birth', { method: 'POST', body: { dob: iso, ...(under18 ? { guardianEmail: guardianEmail.trim() } : {}) } });
       onSaved();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save your date of birth.');
@@ -45,7 +45,7 @@ function DobEntry({ onSaved }: { onSaved: () => void }) {
     <View style={{ gap: spacing.sm }}>
       <TextInput value={text} onChangeText={setText} placeholder="Date of birth (DD/MM/YYYY)" placeholderTextColor={colors.textMuted}
         keyboardType="numbers-and-punctuation" autoComplete="birthdate-full" maxLength={10} style={styles.input} />
-      {under13 ? (
+      {under18 ? (
         <TextInput value={guardianEmail} onChangeText={setGuardianEmail} placeholder="Parent or guardian email" placeholderTextColor={colors.textMuted}
           autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} style={styles.input} />
       ) : null}

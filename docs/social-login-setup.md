@@ -23,10 +23,10 @@ Do the steps on a **staging or preview Supabase project first**, then repeat the
 
 | Flag | Where | Effect |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SOCIAL_LOGIN` | Vercel environment variables | Shows both buttons on `/auth/sign-in` and `/auth/sign-up` |
+| `NEXT_PUBLIC_SOCIAL_LOGIN` | Vercel environment variables | Shows the Apple button on `/auth/sign-in`, and both buttons on `/auth/sign-up`. The sign-in Google button is always shown. |
 | `EXPO_PUBLIC_SOCIAL_LOGIN` | EAS build environment | Shows both buttons in the app. Needs a new build to change. |
 
-The old, ungated "Continue with Google" button on the sign-in page is now behind `NEXT_PUBLIC_SOCIAL_LOGIN` too.
+The existing "Continue with Google" button on the sign-in page stays visible whatever this flag says, so current Google users are not locked out. Only the new Apple button and the sign-up buttons are behind the flag. A first-time Google sign-in from that button now goes through onboarding like any other social account.
 
 Phone app client IDs (public identifiers, not secrets): `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and
 `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. Set them in the EAS build environment, not in `eas.json`.
@@ -129,4 +129,4 @@ Authentication > Providers. Do this on staging first. **Do not change production
 - An existing email account signs in with Google using the same verified address: it opens the existing account and the
   profile list still shows one profile.
 - On iOS, Google never appears without Apple.
-- With both flags off, the sign-in and sign-up pages and the app look exactly as they did before.
+- With both flags off, the sign-up page and the app look exactly as they did before, and the sign-in page still shows only its Google button.

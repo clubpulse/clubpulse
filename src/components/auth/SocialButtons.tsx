@@ -7,7 +7,9 @@ import { socialLoginEnabled } from '@/lib/flags';
 import type { SocialProvider } from '@/lib/auth/social-identity';
 
 // Official marks: the four-colour Google "G" and the Apple logo, on the white buttons both brands allow on a dark
-// background. The labels follow their guidelines ("Continue with ..."). Hidden unless NEXT_PUBLIC_SOCIAL_LOGIN=true.
+// background. The labels follow their guidelines ("Continue with ..."). The new Apple button and the sign-up buttons are
+// hidden unless NEXT_PUBLIC_SOCIAL_LOGIN=true. The Google button on the sign-in page is always shown, because people
+// already sign in with it and must not be locked out while the flag is off.
 
 function GoogleMark() {
   return (
@@ -40,7 +42,10 @@ const BUTTON =
  */
 export function SocialButtons({ redirectTo = '/dashboard', mode }: { redirectTo?: string; mode: 'sign-in' | 'sign-up' }) {
   const [busy, setBusy] = useState<SocialProvider | null>(null);
-  if (!socialLoginEnabled()) return null;
+  const flag = socialLoginEnabled();
+  const showApple = flag;
+  const showGoogle = flag || mode === 'sign-in';
+  if (!showApple && !showGoogle) return null;
 
   async function start(provider: SocialProvider) {
     setBusy(provider);
@@ -66,16 +71,20 @@ export function SocialButtons({ redirectTo = '/dashboard', mode }: { redirectTo?
         <div className="h-px flex-1 bg-white/10" />
       </div>
       <div className="space-y-3" style={{ fontFamily: 'inherit' }}>
-        <button type="button" className={BUTTON} style={{ fontFamily: 'inherit' }} onClick={() => start('google')} disabled={busy !== null}>
-          <GoogleMark />
-          <span>{busy === 'google' ? 'Opening Google...' : 'Continue with Google'}</span>
-        </button>
-        <button type="button" className={BUTTON} style={{ fontFamily: 'inherit' }} onClick={() => start('apple')} disabled={busy !== null}>
-          <AppleMark />
-          <span>{busy === 'apple' ? 'Opening Apple...' : 'Continue with Apple'}</span>
-        </button>
+        {showGoogle && (
+          <button type="button" className={BUTTON} style={{ fontFamily: 'inherit' }} onClick={() => start('google')} disabled={busy !== null}>
+            <GoogleMark />
+            <span>{busy === 'google' ? 'Opening Google...' : 'Continue with Google'}</span>
+          </button>
+        )}
+        {showApple && (
+          <button type="button" className={BUTTON} style={{ fontFamily: 'inherit' }} onClick={() => start('apple')} disabled={busy !== null}>
+            <AppleMark />
+            <span>{busy === 'apple' ? 'Opening Apple...' : 'Continue with Apple'}</span>
+          </button>
+        )}
       </div>
-      {mode === 'sign-up' && (
+      {mode === 'sign-up' && flag && (
         <p className="mt-3 text-center text-xs text-white/40">
           New accounts add a role and date of birth next. Under 18s need a parent or guardian to confirm.
         </p>
