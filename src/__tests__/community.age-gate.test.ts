@@ -20,19 +20,19 @@ import { createPost, getFeed, getNearby, answerPerson, sendMessage } from '@/lib
 import { createSession } from '@/lib/community/sessions';
 import { HOLD_NEEDS_DOB, HOLD_NEEDS_GUARDIAN, HOLD_PENDING_PARENT } from '@/lib/community/age';
 
-const world = (o: { dob: string | null; junior: boolean; parent: boolean; member?: boolean }) => {
+const world = (o: { dob: string | null; junior: boolean; parent: boolean }) => {
   written.length = 0;
   tables = {
     profiles: [{ id: 'me', full_name: 'Me', display_name: null, date_of_birth: o.dob }],
-    club_members: o.member === false ? [] : [{ user_id: 'me', club_id: 'c1', role: 'member', is_junior: o.junior, is_active: true, joined_at: '2026-01-01' }],
+    club_members: [{ user_id: 'me', club_id: 'c1', role: 'member', is_junior: o.junior, is_active: true, joined_at: '2026-01-01' }],
     clubs: [{ id: 'c1', name: 'Fairwick CC', county: null, league: null, ground_lat: null, ground_lng: null }],
     child_profiles: o.parent ? [{ linked_user_id: 'me', parent_child_links: [{ parent_id: 'mum', verified_at: 'x' }] }] : [],
     community_blocks: [],
   };
 };
 
-describe('someone with no club membership and no date of birth', () => {
-  beforeEach(() => world({ dob: null, junior: false, parent: false, member: false }));
+describe('an adult with no date of birth', () => {
+  beforeEach(() => world({ dob: null, junior: false, parent: false }));
   it('cannot post, see the feed, find people, connect, message or host', async () => {
     expect(await createPost('me', 'Hello')).toEqual({ success: false, error: HOLD_NEEDS_DOB });
     expect(await getFeed('me', 'all')).toEqual({ success: false, error: HOLD_NEEDS_DOB });
@@ -41,14 +41,6 @@ describe('someone with no club membership and no date of birth', () => {
     expect((await createSession('me', { clubId: 'c1' } as never)).success).toBe(false);
     expect((await sendMessage('me', 'conn', 'hi')).success).toBe(false);
     expect(written).toEqual([]);
-  });
-});
-
-describe('a club-marked adult with no date of birth', () => {
-  beforeEach(() => world({ dob: null, junior: false, parent: false }));
-  it('can post', async () => {
-    expect((await createPost('me', 'Hello')).success).toBe(true);
-    expect(written).toContain('community_posts');
   });
 });
 

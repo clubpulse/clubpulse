@@ -15,7 +15,7 @@ import {
 import { notify } from './notify';
 import { randomUUID } from 'crypto';
 import { raiseAlert, targetIsJunior } from '@/lib/safeguarding/alerts';
-import { ageStatus, clubMarks, type AgeStatus } from './age';
+import { ageStatus, type AgeStatus } from './age';
 
 export type Admin = ReturnType<typeof createAdminClient>;
 export type Result<T> = { success: true; data: T } | { success: false; error: string };
@@ -52,20 +52,6 @@ type ClubRow = { id: string; name: string; county: string | null; league: string
 export const dobColumns = (): string => (dobConfirmationRequired() ? 'date_of_birth, dob_confirmed_by, dob_confirmed_at' : 'date_of_birth');
 export const isDobConfirmed = (p: { dob_confirmed_by?: string | null; dob_confirmed_at?: string | null } | undefined | null) => !!(p?.dob_confirmed_by && p?.dob_confirmed_at);
 
-type AgeProfile = { date_of_birth?: string | null; dob_confirmed_by?: string | null; dob_confirmed_at?: string | null };
-
-/** Club marks and date of birth, the same way for the viewer and for everyone else on the page. */
-function viewerAge(rows: readonly { is_junior?: boolean | null }[], profile: AgeProfile | undefined, hasVerifiedParent: boolean, guardianConsented: boolean) {
-  return ageStatus({
-    ...clubMarks(rows),
-    dob: profile?.date_of_birth ?? null,
-    hasVerifiedParent,
-    dobConfirmed: isDobConfirmed(profile),
-    requireDobConfirmation: dobConfirmationRequired(),
-    guardianConsented,
-  });
-}
-
 export type Viewer = {
   userId: string; junior: boolean; club: ClubRow | null; clubIds: string[];
   /** needs_dob and pending_parent keep a person out of the Community; hold says why */
@@ -81,8 +67,14 @@ export async function getViewer(admin: Admin, userId: string): Promise<Viewer> {
     admin.from('guardian_consents').select('confirmed_at').eq('user_id', userId).maybeSingle(),
   ]);
   const mine = rows ?? [];
-  const profile = (profileRows ?? [])[0] as AgeProfile | undefined;
-  const age = viewerAge(mine, profile, parents.length > 0, !!(consent.data as { confirmed_at?: string | null } | null)?.confirmed_at);
+  const profile = (profileRows ?? [])[0] as { date_of_birth?: string | null; dob_confirmed_by?: string | null; dob_confirmed_at?: string | null } | undefined;
+  const age = ageStatus({
+    clubJunior: mine.length > 0 && mine.every((m) => m.is_junior === true),
+    dob: (profile?.date_of_birth as string | null | undefined) ?? null,
+    hasVerifiedParent: parents.length > 0,
+    dobConfirmed: isDobConfirmed(profile), requireDobConfirmation: dobConfirmationRequired(),
+    guardianConsented: !!(consent.data as { confirmed_at?: string | null } | null)?.confirmed_at,
+  });
   // Shut out, a person has no clubs as far as the Community is concerned, so nothing that starts from their
   // clubs can show them anyone. The explicit checks on each action give the reason.
   const juniorsClosed = age.junior && !juniorsOpen();
@@ -151,7 +143,14 @@ export async function people(admin: Admin, ids: string[]): Promise<Map<string, P
   for (const id of unique) {
     const rows = (members ?? []).filter((m) => m.user_id === id);
     const profile = (profiles ?? []).find((p) => p.id === id);
-    const age = viewerAge(rows, profile as AgeProfile | undefined, withParent.has(id), guardianConsented.has(id));
+    // The same rule as getViewer: a club admin's mark or a date of birth under 18 makes someone a junior
+    const age = ageStatus({
+      clubJunior: rows.length > 0 && rows.every((m) => m.is_junior === true),
+      dob: (profile?.date_of_birth as string | null | undefined) ?? null,
+      hasVerifiedParent: withParent.has(id),
+      dobConfirmed: isDobConfirmed(profile as { dob_confirmed_by?: string | null; dob_confirmed_at?: string | null } | undefined), requireDobConfirmation: dobConfirmationRequired(),
+      guardianConsented: guardianConsented.has(id),
+    });
     const junior = age.junior;
     const juniorsClosed = junior && !juniorsOpen();
     const clubId = (rows[0]?.club_id as string | undefined) ?? null;

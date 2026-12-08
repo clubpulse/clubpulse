@@ -9,7 +9,7 @@
 // (guardian_consents), and it counts only while the parent has not withdrawn "general participation".
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { ageOn, clubAdultWithoutDob, clubMarks } from '@/lib/community/age';
+import { ageOn } from '@/lib/community/age';
 import { parentsOf } from '@/lib/community/service';
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -52,9 +52,11 @@ export type LockInput = {
  * them adult is the exception: the club has already said they are 18 or over.
  */
 export function lockStatus(i: LockInput, today: Date = new Date()): LockState {
-  if (clubAdultWithoutDob(i, today)) return { locked: false, reason: 'needs_dob', junior: false, message: LOCK_MESSAGES.needs_dob };
   const age = i.dob ? ageOn(i.dob, today) : null;
-  if (age === null) return { locked: true, reason: 'needs_dob', junior: i.clubJunior, message: LOCK_MESSAGES.needs_dob };
+  if (age === null) {
+    if (i.clubAdult) return { locked: false, reason: 'needs_dob', junior: false, message: LOCK_MESSAGES.needs_dob };
+    return { locked: true, reason: 'needs_dob', junior: i.clubJunior, message: LOCK_MESSAGES.needs_dob };
+  }
   const junior = i.clubJunior || age < 18;
   if (!junior) return { locked: false, reason: null, junior: false, message: null };
   if (i.latestParentDecision === 'withdrawn') return { locked: true, reason: 'consent_withdrawn', junior: true, message: LOCK_MESSAGES.consent_withdrawn };
@@ -81,7 +83,8 @@ export async function accountLockFor(admin: Admin, userId: string): Promise<Lock
     latest = action === 'withdrawn' ? 'withdrawn' : action === 'granted' ? 'granted' : null;
   }
   return lockStatus({
-    ...clubMarks(mine),
+    clubJunior: mine.length > 0 && mine.every((m) => m.is_junior === true),
+    clubAdult: mine.length > 0 && mine.every((m) => m.is_junior === false),
     dob: ((profileRows ?? [])[0] as { date_of_birth?: string | null } | undefined)?.date_of_birth ?? null,
     hasVerifiedParent: parents.length > 0,
     guardianConfirmed: !!(consent as { confirmed_at?: string | null } | null)?.confirmed_at,
