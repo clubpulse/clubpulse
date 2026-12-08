@@ -1,4 +1,4 @@
-import { ageOn, ageStatus, isPlausibleDob, HOLD_NEEDS_DOB, HOLD_NEEDS_GUARDIAN, HOLD_PENDING_PARENT } from '@/lib/community/age';
+import { ageOn, ageStatus, clubAdultWithoutDob, clubMarks, isPlausibleDob, HOLD_NEEDS_DOB, HOLD_NEEDS_GUARDIAN, HOLD_PENDING_PARENT } from '@/lib/community/age';
 
 const on = new Date(Date.UTC(2026, 10, 22)); // 22 Nov 2026
 
@@ -46,5 +46,24 @@ describe('ageStatus', () => {
   });
   it('opens to an adult with a date of birth', () => {
     expect(ageStatus({ clubJunior: false, dob: '1990-01-01', hasVerifiedParent: false }, on)).toMatchObject({ junior: false, status: 'adult', cleared: true, hold: null });
+  });
+  it('treats a club-marked adult with no date of birth as an adult, and still asks when there is no such mark', () => {
+    expect(clubMarks([])).toEqual({ clubJunior: false, clubAdult: false });
+    expect(clubMarks([{ is_junior: false }, { is_junior: false }])).toEqual({ clubJunior: false, clubAdult: true });
+    expect(clubMarks([{ is_junior: true }])).toEqual({ clubJunior: true, clubAdult: false });
+    expect(clubMarks([{ is_junior: false }, { is_junior: true }])).toEqual({ clubJunior: false, clubAdult: false });
+    expect(clubMarks([{ is_junior: null }])).toEqual({ clubJunior: false, clubAdult: false });
+    expect(clubAdultWithoutDob({ clubAdult: true, dob: null }, on)).toBe(true);
+    expect(clubAdultWithoutDob({ clubAdult: true, dob: 'not-a-date' }, on)).toBe(true);
+    expect(clubAdultWithoutDob({ clubAdult: false, dob: null }, on)).toBe(false);
+    expect(clubAdultWithoutDob({ clubAdult: true, dob: '2012-03-01' }, on)).toBe(false);
+    expect(ageStatus({ clubJunior: false, clubAdult: true, dob: null, hasVerifiedParent: false }, on)).toMatchObject({ junior: false, status: 'adult', cleared: true, hold: null });
+    expect(ageStatus({ clubJunior: false, clubAdult: false, dob: null, hasVerifiedParent: false }, on)).toMatchObject({ status: 'needs_dob', cleared: false, hold: HOLD_NEEDS_DOB });
+  });
+  it('does not let an adult mark change a club junior or a date of birth under 18', () => {
+    expect(ageStatus({ clubJunior: true, clubAdult: true, dob: null, hasVerifiedParent: true }, on)).toMatchObject({ junior: true, status: 'junior', cleared: true, hold: null });
+    expect(ageStatus({ clubJunior: true, dob: null, hasVerifiedParent: false }, on)).toMatchObject({ junior: true, status: 'pending_parent', cleared: false, hold: HOLD_PENDING_PARENT });
+    expect(ageStatus({ clubJunior: false, clubAdult: true, dob: '2012-03-01', hasVerifiedParent: false }, on)).toMatchObject({ junior: true, status: 'pending_parent', cleared: false, hold: HOLD_PENDING_PARENT });
+    expect(ageStatus({ clubJunior: false, clubAdult: true, dob: '2012-03-01', hasVerifiedParent: true }, on)).toMatchObject({ junior: true, status: 'junior', cleared: true, hold: null });
   });
 });

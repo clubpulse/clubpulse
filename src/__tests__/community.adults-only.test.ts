@@ -1,6 +1,7 @@
 // Community open for adults only: COMMUNITY_ENABLED=true and COMMUNITY_JUNIORS_ENABLED unset. Adults use every part.
-// Under-18s (by a club's mark or by date of birth) and people with no date of birth are refused by the service layer and
-// the API routes, not only the screens. COMMUNITY_JUNIOR_DMS and COMMUNITY_CROSSBAND_ENABLED change nothing while juniors are off.
+// Under-18s (by a club's mark or by date of birth) are refused by the service layer and the API routes, not only the
+// screens. A missing date of birth still refuses someone with no club membership. A club that has marked every active
+// membership adult does not. COMMUNITY_JUNIOR_DMS and COMMUNITY_CROSSBAND_ENABLED change nothing while juniors are off.
 import { memdb, client } from './helpers/memdb';
 
 jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => client() }));
@@ -35,7 +36,7 @@ const profile = (id: string, name: string, dob: string | null) => ({ id, full_na
 const admin = () => createAdminClient() as never;
 
 // ada, ben: adults. coach: adult staff. markedKid: club-marked junior. dobKid: under 18 by date of birth only (not marked).
-// noDob: club member with no date of birth. turning18: exactly 18 today, so an adult.
+// noDob: club-marked adult (is_junior false) with no date of birth. turning18: exactly 18 today, so an adult.
 const eighteenToday = () => { const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() - 18); return d.toISOString().slice(0, 10); };
 const world = () => memdb.reset({
   clubs: [{ id: 'c1', name: 'Example CC', county: null, league: null, ground_lat: null, ground_lng: null }],
@@ -183,18 +184,33 @@ describe('adults cannot see juniors', () => {
 });
 
 describe('no date of birth', () => {
-  it('is shut out of everything until a date is added, and is not shown to others', async () => {
-    expect(await holdFor(admin(), 'noDob')).toBe(HOLD_NEEDS_DOB);
+  it('lets a club-marked adult in, and shows them to other adults', async () => {
+    expect(await holdFor(admin(), 'noDob')).toBeNull();
     const calls = [
       await getFeed('noDob', 'club'), await getNearby('noDob', 'club', null), await getConnections('noDob'), await listSessions('noDob', 'club', null),
-      await cancelSession('noDob', 'ada-nets'), await listShortages('noDob', 'club'), await closeShortage('noDob', 'ada-game', 'cancelled'),
+      await listShortages('noDob', 'club'),
+    ];
+    for (const r of calls) expect(r.success).toBe(true);
+    expect((await sendMessage('noDob', 'kn', 'hi')).success).toBe(true);
+    expect((await notificationsGET(req('noDob'))).status).toBe(200);
+    const who = await people(admin(), ['noDob']);
+    expect(who.get('noDob')).toMatchObject({ junior: false, cleared: true, hold: null });
+    const nearby = await getNearby('ben', 'club', null);
+    expect(nearby.success && nearby.data.people.map((p) => p.id)).toContain('noDob');
+  });
+  it('still shuts out someone with no membership until a date is added', async () => {
+    memdb.tables.profiles.push(profile('stranger', 'No Club', null));
+    expect(await holdFor(admin(), 'stranger')).toBe(HOLD_NEEDS_DOB);
+    const calls = [
+      await getFeed('stranger', 'club'), await getNearby('stranger', 'club', null), await getConnections('stranger'), await listSessions('stranger', 'club', null),
+      await cancelSession('stranger', 'ada-nets'), await listShortages('stranger', 'club'), await closeShortage('stranger', 'ada-game', 'cancelled'),
     ];
     for (const r of calls) expect(r).toEqual({ success: false, error: HOLD_NEEDS_DOB });
-    expect(await getNotifications(admin(), 'noDob')).toEqual({ items: [], unread: 0 });
-    expect(await sendMessage('noDob', 'kn', 'hi')).toEqual({ success: false, error: 'Conversation not found.' });
-    expect((await notificationsGET(req('noDob'))).status).toBe(403);
+    expect(await getNotifications(admin(), 'stranger')).toEqual({ items: [], unread: 0 });
+    expect((await notificationsGET(req('stranger'))).status).toBe(403);
     const nearby = await getNearby('ada', 'club', null);
-    expect(nearby.success && nearby.data.people.map((p) => p.id)).not.toContain('noDob');
+    expect(nearby.success && nearby.data.people.map((p) => p.id)).not.toContain('stranger');
+    expect((await people(admin(), ['stranger'])).get('stranger')).toMatchObject({ cleared: false, hold: HOLD_NEEDS_DOB, junior: false });
   });
 });
 
