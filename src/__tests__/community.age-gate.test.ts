@@ -16,23 +16,29 @@ jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from: (t:
 jest.mock('@/lib/community/moderation', () => ({ checkContent: async () => ({ status: 'live', tell: null, held: false }) }));
 jest.mock('@/lib/scores/context', () => ({ awardScores: jest.fn(async () => ({ ok: true })) }));
 
-import { createPost, getFeed, getNearby, answerPerson, sendMessage } from '@/lib/community/service';
+import { createPost, getFeed, getNearby, answerPerson, sendMessage, getViewer, people } from '@/lib/community/service';
 import { createSession } from '@/lib/community/sessions';
 import { HOLD_NEEDS_DOB, HOLD_NEEDS_GUARDIAN, HOLD_PENDING_PARENT } from '@/lib/community/age';
+import { createAdminClient } from '@/lib/supabase/admin';
 
-const world = (o: { dob: string | null; junior: boolean; parent: boolean; member?: boolean }) => {
+const world = (o: { dob: string | null; junior: boolean; parent: boolean }) => {
   written.length = 0;
   tables = {
     profiles: [{ id: 'me', full_name: 'Me', display_name: null, date_of_birth: o.dob }],
-    club_members: o.member === false ? [] : [{ user_id: 'me', club_id: 'c1', role: 'member', is_junior: o.junior, is_active: true, joined_at: '2026-01-01' }],
+    club_members: [{ user_id: 'me', club_id: 'c1', role: 'member', is_junior: o.junior, is_active: true, joined_at: '2026-01-01' }],
     clubs: [{ id: 'c1', name: 'Fairwick CC', county: null, league: null, ground_lat: null, ground_lng: null }],
     child_profiles: o.parent ? [{ linked_user_id: 'me', parent_child_links: [{ parent_id: 'mum', verified_at: 'x' }] }] : [],
     community_blocks: [],
   };
 };
 
-describe('someone with no club membership and no date of birth', () => {
-  beforeEach(() => world({ dob: null, junior: false, parent: false, member: false }));
+describe('an adult with no date of birth', () => {
+  beforeEach(() => world({ dob: null, junior: false, parent: false }));
+  it('gets needs_dob even when every active club membership is marked adult', async () => {
+    const admin = createAdminClient() as never;
+    expect(await getViewer(admin, 'me')).toMatchObject({ status: 'needs_dob', junior: false, hold: HOLD_NEEDS_DOB, clubIds: [] });
+    expect((await people(admin, ['me'])).get('me')).toMatchObject({ junior: false, cleared: false, hold: HOLD_NEEDS_DOB });
+  });
   it('cannot post, see the feed, find people, connect, message or host', async () => {
     expect(await createPost('me', 'Hello')).toEqual({ success: false, error: HOLD_NEEDS_DOB });
     expect(await getFeed('me', 'all')).toEqual({ success: false, error: HOLD_NEEDS_DOB });
@@ -41,14 +47,6 @@ describe('someone with no club membership and no date of birth', () => {
     expect((await createSession('me', { clubId: 'c1' } as never)).success).toBe(false);
     expect((await sendMessage('me', 'conn', 'hi')).success).toBe(false);
     expect(written).toEqual([]);
-  });
-});
-
-describe('a club-marked adult with no date of birth', () => {
-  beforeEach(() => world({ dob: null, junior: false, parent: false }));
-  it('can post', async () => {
-    expect((await createPost('me', 'Hello')).success).toBe(true);
-    expect(written).toContain('community_posts');
   });
 });
 

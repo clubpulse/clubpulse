@@ -40,7 +40,7 @@ If any step fails, stop and switch it off.
 
 - The phone app has its own flag and is not covered by this checklist.
 - Date of birth is collected at sign-up (and asked for once from existing accounts). Under 18 by date of birth, or marked junior by a club admin, makes someone a junior. The date is declared by the person, not proven, so a false date cannot be ruled out; a club admin's junior mark always wins over a date that says 18 or over.
-- The Community is closed to anyone with no date of birth, unless every active club membership marks them adult (the same rule as the account lock), and to any junior with no verified parent linked to their account (shown as "pending"). They see nobody and nobody sees them. The services refuse them as well as the screens (`src/lib/community/age.ts`, `getViewer`, `people`). No club membership still needs a date of birth. A junior mark, or a date under 18, is unchanged.
+- The Community is closed to anyone with no date of birth, and to any junior with no verified parent linked to their account (shown as "pending"). They see nobody and nobody sees them. The services refuse them as well as the screens (`src/lib/community/age.ts`, `getViewer`, `people`).
 - A club admin links a child record to the junior's own account in Safeguarding → Registered children → Community account, and a parent verifies the link.
 - Feed and Net Challenges stay in the menu while the network is closed. They open a coming-soon page and do not load posts or scores. The other network links appear only when this flag is on.
 
@@ -92,7 +92,7 @@ VALUES ('lead', 'Ishwar Suresh', 'LEAD_EMAIL', NULL);   -- then the deputy: role
 Under-18s can use the Community only while `COMMUNITY_JUNIORS_ENABLED` is exactly `true`. Unset, empty, `TRUE`, `1`, `yes`, `true ` and everything else mean off. **It is off by default, so juniors are shut out until it is set.** Turn it on only with the safeguarding lead's written sign-off. Adults are never affected.
 
 While it is off, enforced in the service layer (so every API route, server action and the mobile app are covered):
-- A junior (club-marked or under 18 by date of birth) is shut out: every action returns "The Community is not open to under-18s yet." and they see no clubs. An account with no date of birth and no adult club mark is shut out the same way, with the date-of-birth message instead.
+- A junior (club-marked or under 18 by date of birth) is shut out like an account with no date of birth: every action returns "The Community is not open to under-18s yet." and they see no clubs.
 - Nobody else sees them or their words (feed, comments, nearby, profiles, connections).
 - Junior sessions are hidden from everyone, and cannot be created or joined.
 - Junior matching and connecting are closed; parent approval of junior connections, adult-to-junior contact (`COMMUNITY_CROSSBAND_ENABLED`) and junior messaging (`COMMUNITY_JUNIOR_DMS`) are closed even if their own flags are `true`. Turning the switch on does not turn those on; each still needs its own flag.
