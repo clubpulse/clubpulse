@@ -48,3 +48,10 @@ next-env.d.ts
 
 # Supabase CLI local state (linked project, pooler URL)
 supabase/.temp/
+
+# Private research files (3D lab): never committed, fetched at runtime from a private bucket
+research-private/
+*.npz
+*.i16.bin
+*.u16.bin
+payload/
