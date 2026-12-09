@@ -1,10 +1,12 @@
 // A public Cricket CV link must never show a junior or someone whose age is not known, and every word saved through the
 // Cricket CV editor goes through the same two-step check as the Player Card. Club names here are made up.
+import fs from 'node:fs';
+import path from 'node:path';
 import { memdb, client } from './helpers/memdb';
 
 const checkContent = jest.fn<Promise<{ status: 'live' } | { status: 'held'; tell: string; held: boolean }>, unknown[]>(async () => ({ status: 'live' }));
 jest.mock('@/lib/community/moderation', () => ({ checkContent: (...a: unknown[]) => checkContent(...a) }));
-jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => client() }));
+jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ ...client(), rpc: async () => ({ data: 'a-slug', error: null }) }) }));
 let me = 'ada';
 jest.mock('@/lib/auth/server', () => ({ requireUser: async () => ({ id: me }) }));
 jest.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ ...client(), rpc: async () => ({ data: 'a-slug', error: null }) }) }));
@@ -73,6 +75,32 @@ describe('words saved through the Cricket CV are checked', () => {
     await upsertCVProfile({ is_public: true, tagline: 'x' } as never);
     const row = memdb.writes.find((w) => w.table === 'cricket_cv_profiles')!.row as Record<string, unknown>;
     expect(row).not.toHaveProperty('is_public');
+  });
+  it('writes only the fields it accepts, and the owner comes from the session, not the input', async () => {
+    await upsertCVProfile({ tagline: 'Opening bat', user_id: 'someone-else', id: 'row-of-someone-else', share_slug: 'taken-slug', is_public: true, updated_at: 'x', batting_style: 'sideways', show_badges: true } as never);
+    const row = memdb.writes.find((w) => w.table === 'cricket_cv_profiles')!.row as Record<string, unknown>;
+    expect(row.user_id).toBe('ada');
+    for (const k of ['id', 'share_slug', 'is_public']) expect(row).not.toHaveProperty(k);
+    expect(row.batting_style).toBeNull(); // not a real style
+    expect(row).toMatchObject({ tagline: 'Opening bat', show_badges: true });
+  });
+  it('adds a season for the signed-in user only, with clean numbers', async () => {
+    await addSeasonStats({ user_id: 'someone-else', season: 2026, club_name: 'Riverside CC', matches_played: 4, runs_scored: -5, wickets_taken: 2, catches: 0, stumpings: 0 } as never);
+    const row = memdb.writes.find((w) => w.table === 'cv_season_stats')!.row as Record<string, unknown>;
+    expect(row).toMatchObject({ user_id: 'ada', season: 2026, club_name: 'Riverside CC', matches_played: 4, runs_scored: 0, wickets_taken: 2 });
+  });
+  it('refuses a season with no club or a silly year', async () => {
+    expect((await addSeasonStats({ season: 1200, club_name: 'x', matches_played: 0, runs_scored: 0, wickets_taken: 0, catches: 0, stumpings: 0 })).success).toBe(false);
+    expect((await addSeasonStats({ season: 2026, club_name: '  ', matches_played: 0, runs_scored: 0, wickets_taken: 0, catches: 0, stumpings: 0 })).success).toBe(false);
+    expect(memdb.writes.filter((w) => w.table === 'cv_season_stats')).toHaveLength(0);
+  });
+  it('writes the CV tables with the service role, never the signed-in client', () => {
+    const src = fs.readFileSync(path.join(process.cwd(), 'src/lib/actions/cricket-cv.ts'), 'utf8');
+    for (const fn of ['upsertCVProfile', 'togglePublic', 'addSeasonStats', 'deleteSeasonStats']) {
+      const body = src.slice(src.indexOf(`export async function ${fn}`)).split('\nexport async function')[0];
+      expect(body).toContain('createAdminClient()');
+      expect(body).not.toContain('createClient()');
+    }
   });
   it('checks a season\'s club name and best bowling, and refreshes Career Innings after adding or deleting', async () => {
     await addSeasonStats({ season: 2026, club_name: 'Riverside CC', matches_played: 1, runs_scored: 1, wickets_taken: 0, catches: 0, stumpings: 0, best_bowling: '1/10' });

@@ -1,10 +1,33 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { BATTING_STYLE_LABELS, BOWLING_STYLE_LABELS, PRIMARY_ROLE_LABELS } from '@/lib/types/cricket-cv';
 import { requireUser } from '@/lib/auth/server';
 import type { ActionResult } from '@/lib/types/action';
 import type { CricketCVProfile, CVSeasonStats, FullCricketCV } from '@/lib/types/cricket-cv';
 import { checkCardText, mayShareCvPublicly, mirrorCvToCard, refreshCareerInnings } from '@/lib/community/player-card';
+
+// Writes to the Cricket CV tables go through the server, after requireUser and the two-step check, using the service role:
+// signed-in users have no insert, update or delete rights on cricket_cv_profiles or cv_season_stats (migration
+// 20261209000001). So each write names exactly the fields it accepts and the owner comes from the session, never the input.
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) || null : null);
+const pick = (labels: Record<string, string>, v: unknown) => (typeof v === 'string' && v in labels ? v : null);
+const int = (v: unknown, min: number, max: number) => (typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : null);
+const dec = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max ? Math.round(v * 100) / 100 : null);
+
+function cvProfileFields(d: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const set = (k: string, v: unknown) => { if (k in d) out[k] = v; };
+  set('display_name', str(d.display_name, 80)); set('tagline', str(d.tagline, 200)); set('personal_statement', str(d.personal_statement, 1000));
+  set('highest_level', str(d.highest_level, 80)); set('clubs_played_for', str(d.clubs_played_for, 200));
+  set('avatar_url', typeof d.avatar_url === 'string' && /^https:\/\//.test(d.avatar_url) ? d.avatar_url.slice(0, 500) : null);
+  set('date_of_birth_year', int(d.date_of_birth_year, 1900, new Date().getUTCFullYear()));
+  set('years_playing', int(d.years_playing, 0, 100));
+  set('primary_role', pick(PRIMARY_ROLE_LABELS, d.primary_role)); set('batting_style', pick(BATTING_STYLE_LABELS, d.batting_style)); set('bowling_style', pick(BOWLING_STYLE_LABELS, d.bowling_style));
+  for (const k of ['show_badges', 'show_qualifications', 'show_scores_balance']) if (k in d) out[k] = d[k] === true;
+  return out;
+}
 
 const NOT_FOR_JUNIORS = 'A public Cricket CV link is for adults only. Your Player Card is still shared inside the Community.';
 
@@ -103,14 +126,13 @@ export async function upsertCVProfile(
   data: Partial<Omit<CricketCVProfile, 'id' | 'user_id' | 'share_slug' | 'updated_at'>>
 ): Promise<ActionResult<CricketCVProfile>> {
   const user = await requireUser();
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   // Words on a Cricket CV can be shared publicly, so they pass the same two-step check as the Player Card
   const verdict = await checkCardText(user.id, [data.display_name, data.tagline, data.personal_statement, data.highest_level, data.clubs_played_for]);
   if (!verdict.ok) return { success: false, error: verdict.error };
-  // The share settings are changed only by togglePublic, which checks age
-  const { is_public: _ignored, ...safe } = data as Record<string, unknown>;
-  void _ignored;
+  // Only these fields are accepted. The share settings (is_public, share_slug) are changed only by togglePublic, which checks age.
+  const safe = cvProfileFields(data as Record<string, unknown>);
 
   const { data: updated, error } = await supabase
     .from('cricket_cv_profiles')
@@ -131,7 +153,7 @@ export async function upsertCVProfile(
 // ---------------------------------------------------------------------------
 export async function togglePublic(isPublic: boolean): Promise<ActionResult<CricketCVProfile>> {
   const user = await requireUser();
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   // Turning a link off is always allowed. Turning one on needs a known adult: never a junior, never an unknown age.
   if (isPublic && !(await mayShareCvPublicly(user.id))) return { success: false, error: NOT_FOR_JUNIORS };
@@ -179,14 +201,23 @@ export async function addSeasonStats(
   data: Omit<CVSeasonStats, 'id' | 'user_id'>
 ): Promise<ActionResult<CVSeasonStats>> {
   const user = await requireUser();
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const verdict = await checkCardText(user.id, [data.club_name, data.best_bowling]);
   if (!verdict.ok) return { success: false, error: verdict.error };
+  const season = int(data.season, 1950, new Date().getUTCFullYear() + 1);
+  const club = str(data.club_name, 80);
+  if (season === null || !club) return { success: false, error: 'Add the year and the club.' };
+  const row = {
+    user_id: user.id, season, club_name: club,
+    matches_played: int(data.matches_played, 0, 999) ?? 0, runs_scored: int(data.runs_scored, 0, 99999) ?? 0, wickets_taken: int(data.wickets_taken, 0, 999) ?? 0,
+    catches: int(data.catches, 0, 999) ?? 0, stumpings: int(data.stumpings, 0, 999) ?? 0, batting_average: dec(data.batting_average, 999), bowling_average: dec(data.bowling_average, 999),
+    highest_score: int(data.highest_score, 0, 999), best_bowling: str(data.best_bowling, 12),
+  };
 
   const { data: inserted, error } = await supabase
     .from('cv_season_stats')
-    .insert({ ...data, user_id: user.id })
+    .insert(row)
     .select()
     .single();
 
@@ -197,7 +228,7 @@ export async function addSeasonStats(
 
 export async function deleteSeasonStats(id: string): Promise<ActionResult<null>> {
   const user = await requireUser();
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { error } = await supabase
     .from('cv_season_stats')

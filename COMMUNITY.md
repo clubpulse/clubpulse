@@ -143,3 +143,7 @@ The same migration adds `applause` to the notification kinds. Until it is applie
 
 The phone adds, changes and removes seasons on your own Player Card through `/api/community/seasons` (GET, POST with an optional `id`, DELETE). A season's club name and best bowling go through the same two-step check as the website; if either is held nothing is saved and the person is told why. Clubs played for is part of the Player Card save. Only your own seasons can be changed, and only while the Community is open to you.
 
+### No direct client writes to the Cricket CV
+
+`cricket_cv_profiles` and `cv_season_stats` used to let any signed-in user insert, update and delete their own rows through the database API, which skipped the two-step check and the adults-only rule. The same migration replaces those policies with owner SELECT only (public CVs keep their existing public read policy) and revokes INSERT, UPDATE, DELETE and TRUNCATE from anon and authenticated. Every write goes through the server with the service role: the website's Cricket CV page (`src/lib/actions/cricket-cv.ts`) and the phone's `/api/community/profile` and `/api/community/seasons`. Those names the fields they accept and take the owner from the session. The phone never wrote these tables directly. **Apply the migration to staging and save a CV, add and delete a season, and switch the link on as an adult before production**; until it is applied the old policies are still in force.
+

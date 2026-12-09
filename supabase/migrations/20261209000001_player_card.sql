@@ -18,8 +18,14 @@
 --    migration may grant to anon (src/__tests__/view-rls.postgres.test.ts). Closing the gap at write time instead means
 --    no public row can exist for a person who is not a known adult. The app also checks on every public read (getPublicCV).
 --
+-- 4. No direct client writes to the Cricket CV tables. The old "own" policies let any signed-in user insert, update and delete
+--    their own rows straight through the database API, which skips the two-step check and the adults-only rule in the app. They
+--    are replaced with owner SELECT only (the app reads its own CV with the user's session; public reads keep the existing
+--    "public read" policies). Every write now goes through the server (src/lib/actions/cricket-cv.ts, src/lib/community/
+--    player-card.ts) with the service role, which is not affected by RLS or by the revoke below.
+--
 -- Roll back: DROP TRIGGER cricket_cv_public_adults_only ON cricket_cv_profiles; DROP TRIGGER cricket_cv_hide_on_dob ON profiles;
---            DROP TRIGGER cricket_cv_hide_on_junior ON club_members; DROP FUNCTION cricket_cv_hide_if_not_adult(); DROP FUNCTION cricket_cv_adults_only(); DROP FUNCTION is_known_adult(UUID);
+--            DROP TRIGGER cricket_cv_hide_on_junior ON club_members; to allow client writes again, recreate the two "own" FOR ALL policies from 20261024000024_cricket_cv.sql and GRANT INSERT, UPDATE, DELETE on both tables to authenticated; DROP FUNCTION cricket_cv_hide_if_not_adult(); DROP FUNCTION cricket_cv_adults_only(); DROP FUNCTION is_known_adult(UUID);
 --            the added columns can stay, and the 'applause' kind can stay in the check.
 
 ALTER TABLE community_profiles
@@ -94,3 +100,17 @@ CREATE TRIGGER cricket_cv_hide_on_junior
 
 UPDATE cricket_cv_profiles SET is_public = FALSE, updated_at = NOW()
  WHERE is_public = TRUE AND NOT public.is_known_adult(user_id);
+
+-- 4. Close direct client writes
+DROP POLICY IF EXISTS "cricket_cv_profiles: own" ON cricket_cv_profiles;
+DROP POLICY IF EXISTS "cricket_cv_profiles: own select" ON cricket_cv_profiles;
+CREATE POLICY "cricket_cv_profiles: own select" ON cricket_cv_profiles FOR SELECT TO authenticated USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "cv_season_stats: own" ON cv_season_stats;
+DROP POLICY IF EXISTS "cv_season_stats: own select" ON cv_season_stats;
+CREATE POLICY "cv_season_stats: own select" ON cv_season_stats FOR SELECT TO authenticated USING (auth.uid() = user_id);
+
+-- With RLS on and no write policy a write is already refused; taking the privilege away as well makes the refusal explicit
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON cricket_cv_profiles FROM PUBLIC, anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON cv_season_stats FROM PUBLIC, anon, authenticated;
+

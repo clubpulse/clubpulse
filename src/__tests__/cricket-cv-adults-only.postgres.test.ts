@@ -38,6 +38,13 @@ maybe('Cricket CV adults only, in the database', () => {
       CREATE TABLE community_profiles (user_id uuid primary key);
       CREATE TABLE community_notifications (id serial, kind text);
       CREATE TABLE cricket_cv_profiles (user_id uuid primary key, is_public boolean not null default false, updated_at timestamptz);
+      CREATE TABLE cv_season_stats (id serial primary key, user_id uuid not null);
+      CREATE SCHEMA IF NOT EXISTS auth;
+      CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid', true), '')::uuid $$;
+      ALTER TABLE cricket_cv_profiles ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE cv_season_stats ENABLE ROW LEVEL SECURITY;
+      CREATE POLICY "cricket_cv_profiles: own" ON cricket_cv_profiles FOR ALL TO authenticated USING (auth.uid() = user_id);
+      CREATE POLICY "cv_season_stats: own" ON cv_season_stats FOR ALL TO authenticated USING (auth.uid() = user_id);
       INSERT INTO profiles VALUES ('${A}','1985-01-01'),('${B}','1985-01-01'),('${C}','1985-01-01'),('${D}','1985-01-01'),('${E}',NULL);
       INSERT INTO club_members (user_id) VALUES ('${A}'),('${B}'),('${C}'),('${D}'),('${E}');
       INSERT INTO cricket_cv_profiles VALUES ('${A}',true,now()),('${B}',true,now()),('${C}',true,now()),('${D}',true,now()),('${E}',true,now());
