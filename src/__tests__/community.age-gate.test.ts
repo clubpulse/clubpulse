@@ -32,6 +32,16 @@ const world = (o: { dob: string | null; junior: boolean; parent: boolean }) => {
   };
 };
 
+describe('one junior mark beside an adult membership', () => {
+  it('is a junior in the Community, for themselves and for everyone else', async () => {
+    world({ dob: '1990-01-01', junior: false, parent: false });
+    tables.club_members.push({ user_id: 'me', club_id: 'c2', role: 'member', is_junior: true, is_active: true, joined_at: '2026-06-01' });
+    const admin = createAdminClient() as never;
+    expect(await getViewer(admin, 'me')).toMatchObject({ junior: true, status: 'pending_parent', hold: HOLD_PENDING_PARENT, clubIds: [] });
+    expect((await people(admin, ['me'])).get('me')).toMatchObject({ junior: true, cleared: false, hold: HOLD_PENDING_PARENT });
+  });
+});
+
 describe('an adult with no date of birth', () => {
   beforeEach(() => world({ dob: null, junior: false, parent: false }));
   it('gets needs_dob even when every active club membership is marked adult', async () => {

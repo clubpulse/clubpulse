@@ -80,10 +80,20 @@ export async function checkCardText(userId: string, parts: Array<string | null |
   return check.status === 'live' ? { ok: true } : { ok: false, error: check.tell };
 }
 
-/** A public Cricket CV is for a known adult only: a date of birth showing 18 or over and no junior club mark. */
+/**
+ * A public Cricket CV is for a known adult only. `is_known_adult` is the rule the database enforces: a date of birth
+ * showing 18 or over, and no junior mark on any club membership, including one that is no longer active. Anything other
+ * than a clear yes (including the function being unreachable) is a no.
+ */
 export async function mayShareCvPublicly(userId: string): Promise<boolean> {
-  const viewer = await getViewer(createAdminClient(), userId);
-  return viewer.status === 'adult' && !viewer.junior;
+  const { data, error } = await createAdminClient().rpc('is_known_adult', { p_user: userId });
+  if (error || data !== true) return false;
+  return true;
+}
+
+/** Names the season a check held, so the writer can see which one to change. */
+export function seasonHeldTell(season: number, tell: string): string {
+  return `The ${season} season was held. ${tell}`;
 }
 
 /** Rebuilds Career Innings on the card from the Cricket CV season stats, after the caller has checked their words. */
@@ -144,8 +154,9 @@ function cvFields(c: PlayerCardInput) {
 }
 
 /**
- * Saves the Player Card. Headline, about, clubs played for and the club names in Career Innings are checked together
- * (rules, then AI). If the check holds them nothing is saved. The Cricket CV is kept in step so there is one set of words.
+ * Saves the Player Card. Headline, about and clubs played for are checked together (rules, then AI). Existing seasons
+ * are left out of that check: a season is checked on its own write, which says which season was held. If the check
+ * holds the card, nothing is saved. The Cricket CV is kept in step so there is one set of words.
  */
 export async function savePlayerCard(userId: string, input: unknown): Promise<Result<Posted>> {
   const admin = createAdminClient();
@@ -156,7 +167,7 @@ export async function savePlayerCard(userId: string, input: unknown): Promise<Re
   const current = await getCardForEditing(userId);
   const card = parsePlayerCard({ ...(current.success ? current.data : {}), ...sent });
   const seasons = await seasonRows(admin, userId);
-  const verdict = await checkCardText(userId, [card.headline, card.about, card.clubsPlayedFor, ...seasons.flatMap((s) => [s.club_name, s.best_bowling])]);
+  const verdict = await checkCardText(userId, [card.headline, card.about, card.clubsPlayedFor]);
   if (!verdict.ok) return ok({ status: 'held', tell: verdict.error });
   const now = new Date().toISOString();
   const { error } = await admin.from('community_profiles').upsert({
@@ -190,7 +201,7 @@ export async function mirrorCvToCard(userId: string, cv: Record<string, unknown>
 
 // ── Seasons, for the phone ──────────────────────────────────────────────────────────────────────────────────────────
 // The website adds seasons through the Cricket CV page. The phone uses these, with the same check: a season's club name
-// and best bowling go through the two-step check, and a held word saves nothing.
+// and best bowling go through the two-step check on their own, and a held word saves nothing and names the season.
 
 export type SeasonInput = { id?: string; season: number; club: string; matches: number; runs: number; wickets: number; catches: number; stumpings: number; highestScore: number | null; bestBowling: string };
 export type SeasonRowOut = CareerSeason & { id: string };
@@ -234,7 +245,7 @@ export async function saveSeason(userId: string, input: unknown): Promise<Result
   const hold = (await getViewer(admin, userId)).hold;
   if (hold) return no(hold);
   const verdict = await checkCardText(userId, [s.club, s.bestBowling]);
-  if (!verdict.ok) return ok({ status: 'held', tell: verdict.error });
+  if (!verdict.ok) return ok({ status: 'held', tell: seasonHeldTell(s.season, verdict.error) });
   const row = { season: s.season, club_name: s.club, matches_played: s.matches, runs_scored: s.runs, wickets_taken: s.wickets, catches: s.catches, stumpings: s.stumpings, highest_score: s.highestScore, best_bowling: s.bestBowling || null };
   if (s.id) {
     const { data: mine } = await admin.from('cv_season_stats').select('id').eq('id', s.id).eq('user_id', userId).maybeSingle();

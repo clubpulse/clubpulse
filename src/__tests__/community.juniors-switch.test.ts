@@ -81,6 +81,17 @@ describe('juniors cannot use the Community while it is off', () => {
     on();
     expect(await getViewer(admin(), 'kid')).toMatchObject({ hold: null, clubIds: ['c1'] });
   });
+  it('counts any active junior mark, and ignores one that is no longer active', async () => {
+    on();
+    memdb.tables.profiles.push(profile('mix', 'Mix Adult', '1990-04-04'), profile('old', 'Old Mark', '1990-04-04'));
+    memdb.tables.club_members.push(
+      member('mix', { is_junior: false }), member('mix', { club_id: 'c2', is_junior: true }),
+      member('old', { is_junior: false }), member('old', { club_id: 'c2', is_junior: true, is_active: false }),
+    );
+    expect(await getViewer(admin(), 'mix')).toMatchObject({ junior: true, status: 'pending_parent' });
+    expect((await people(admin(), ['mix'])).get('mix')).toMatchObject({ junior: true, cleared: false });
+    expect(await getViewer(admin(), 'old')).toMatchObject({ junior: false, status: 'adult', hold: null });
+  });
   it('refuses every junior action server-side: feed, post, nearby, connections, matching, sessions', async () => {
     expect(await getFeed('kid', 'club')).toEqual({ success: false, error: JUNIORS_OFF });
     expect((await getNearby('kid', 'club', null)).success).toBe(false);

@@ -56,7 +56,7 @@ describe('saveSeason', () => {
   });
   it('saves nothing when the check holds a word', async () => {
     checkContent.mockImplementation(async () => ({ status: 'held', tell: 'Please keep it about cricket.', held: false }));
-    expect(await saveSeason('ada', { ...good, club: 'Message me on another app' })).toEqual({ success: true, data: { status: 'held', tell: 'Please keep it about cricket.' } });
+    expect(await saveSeason('ada', { ...good, club: 'Message me on another app' })).toEqual({ success: true, data: { status: 'held', tell: 'The 2025 season was held. Please keep it about cricket.' } });
     expect(memdb.writes).toHaveLength(0);
   });
   it('changes one of your own seasons', async () => {
@@ -108,7 +108,7 @@ describe('/api/community/seasons', () => {
     checkContent.mockImplementation(async () => ({ status: 'held', tell: 'Not allowed.', held: false }));
     const res = await call(POST, 'ada', good);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: 'held', tell: 'Not allowed.' });
+    expect(await res.json()).toEqual({ status: 'held', tell: 'The 2025 season was held. Not allowed.' });
   });
   it('refuses a junior', async () => { expect((await call(POST, 'kid', good)).status).toBeGreaterThanOrEqual(400); });
 });

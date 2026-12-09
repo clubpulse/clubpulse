@@ -36,7 +36,7 @@ export const LOCK_MESSAGES: Record<LockReason, string> = {
 export const LOCKED_ACTION_ERROR = 'Your account is waiting for a parent to confirm.';
 
 export type LockInput = {
-  /** Every club membership is marked junior */
+  /** Any active club membership is marked junior. One junior mark wins. */
   clubJunior: boolean;
   /** Every club membership is marked adult. A missing date of birth does not lock them. */
   clubAdult?: boolean;
@@ -83,7 +83,7 @@ export async function accountLockFor(admin: Admin, userId: string): Promise<Lock
     latest = action === 'withdrawn' ? 'withdrawn' : action === 'granted' ? 'granted' : null;
   }
   return lockStatus({
-    clubJunior: mine.length > 0 && mine.every((m) => m.is_junior === true),
+    clubJunior: mine.some((m) => m.is_junior === true),
     clubAdult: mine.length > 0 && mine.every((m) => m.is_junior === false),
     dob: ((profileRows ?? [])[0] as { date_of_birth?: string | null } | undefined)?.date_of_birth ?? null,
     hasVerifiedParent: parents.length > 0,

@@ -2,11 +2,16 @@
 // Cricket CV editor goes through the same two-step check as the Player Card. Club names here are made up.
 import fs from 'node:fs';
 import path from 'node:path';
-import { memdb, client } from './helpers/memdb';
+import { memdb, client, isKnownAdult } from './helpers/memdb';
 
 const checkContent = jest.fn<Promise<{ status: 'live' } | { status: 'held'; tell: string; held: boolean }>, unknown[]>(async () => ({ status: 'live' }));
 jest.mock('@/lib/community/moderation', () => ({ checkContent: (...a: unknown[]) => checkContent(...a) }));
-jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ ...client(), rpc: async () => ({ data: 'a-slug', error: null }) }) }));
+jest.mock('@/lib/supabase/admin', () => ({
+  createAdminClient: () => ({
+    ...client(),
+    rpc: async (fn: string, args?: { p_user?: string }) => (fn === 'is_known_adult' ? { data: isKnownAdult(args?.p_user), error: null } : { data: 'a-slug', error: null }),
+  }),
+}));
 let me = 'ada';
 jest.mock('@/lib/auth/server', () => ({ requireUser: async () => ({ id: me }) }));
 jest.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ ...client(), rpc: async () => ({ data: 'a-slug', error: null }) }) }));
@@ -55,6 +60,20 @@ describe('togglePublic', () => {
     expect((await togglePublic(true)).success).toBe(true);
     me = 'kid';
     expect((await togglePublic(false)).success).toBe(true);
+  });
+  it('does not say the link is on when the database leaves it private', async () => {
+    memdb.nextWrite = { data: { user_id: 'ada', is_public: false, share_slug: 'ada-cv' }, error: null };
+    const r = await togglePublic(true);
+    expect(r).toEqual({ success: false, error: 'A public Cricket CV link is for adults only. Your Player Card is still shared inside the Community.' });
+  });
+  it('will not switch a public link on when any membership is junior, even an inactive one', async () => {
+    memdb.tables.profiles.push({ id: 'mix', full_name: 'mix', display_name: null, date_of_birth: '1990-01-01', push_token: null });
+    memdb.tables.club_members.push(member('mix', { is_junior: true }), member('mix', { club_id: 'c2', is_junior: false }), member('ada', { club_id: 'c2', is_junior: true, is_active: false }));
+    me = 'mix';
+    expect((await togglePublic(true)).success).toBe(false);
+    me = 'ada';
+    expect((await togglePublic(true)).success).toBe(false);
+    expect(memdb.writes.filter((w) => w.table === 'cricket_cv_profiles')).toHaveLength(0);
   });
 });
 
@@ -113,7 +132,7 @@ describe('words saved through the Cricket CV are checked', () => {
   it('holds a season whose club name is held', async () => {
     checkContent.mockImplementation(async () => ({ status: 'held' as const, tell: 'No.', held: false }));
     const r = await addSeasonStats({ season: 2026, club_name: 'Bad words', matches_played: 1, runs_scored: 1, wickets_taken: 0, catches: 0, stumpings: 0 });
-    expect(r.success).toBe(false);
+    expect(r).toEqual({ success: false, error: 'The 2026 season was held. No.' });
     expect(memdb.writes).toHaveLength(0);
   });
 });

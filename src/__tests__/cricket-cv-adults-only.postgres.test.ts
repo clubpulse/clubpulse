@@ -31,7 +31,7 @@ maybe('Cricket CV adults only, in the database', () => {
       DO $$ BEGIN
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
         IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
-        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; ELSE ALTER ROLE service_role BYPASSRLS; END IF;
       END $$;
       CREATE TABLE profiles (id uuid primary key, date_of_birth date);
       CREATE TABLE club_members (id serial primary key, user_id uuid, is_junior boolean not null default false);
@@ -56,6 +56,13 @@ maybe('Cricket CV adults only, in the database', () => {
   it('applying it switches off CVs that are public for someone who is not a known adult, and leaves adults alone', () => {
     expect(pub(A)).toBe('t');
     expect(pub(E)).toBe('f');
+  });
+
+  it('is not a known adult when any membership is junior, even if another is not', () => {
+    const F = '00000000-0000-0000-0000-0000000000f2';
+    psql(db, `INSERT INTO profiles VALUES ('${F}','1991-04-04'); INSERT INTO club_members (user_id, is_junior) VALUES ('${F}', false), ('${F}', true); INSERT INTO cricket_cv_profiles VALUES ('${F}', true, now())`);
+    expect(psql(db, `select public.is_known_adult('${F}')`).trim()).toBe('f');
+    expect(pub(F)).toBe('f');
   });
 
   it('switches a CV off the moment its owner is marked a junior', () => {
