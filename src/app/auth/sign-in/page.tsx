@@ -25,12 +25,16 @@ export default async function SignInPage({
           Your email is confirmed. Please sign in with your email and password to carry on.
         </p>
       )}
-      {error && (
+      {error === 'social-email-unverified' ? (
+        <p className="mb-4 rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">
+          Google or Apple has not verified that email address, so we could not sign you in with it. Verify it with them, or use your email and password.
+        </p>
+      ) : error ? (
         <p className="mb-4 rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-300">
           That link is invalid or has expired. Please sign in or request a new one.
           {detail && <span className="mt-1 block text-xs text-red-400/80">{detail}</span>}
         </p>
-      )}
+      ) : null}
       <SignInForm redirectTo={safeRedirect(redirectTo)} />
     </AuthShell>
   );

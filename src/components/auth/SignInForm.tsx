@@ -8,13 +8,13 @@ import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useCaptcha } from '@/components/auth/Captcha';
+import { SocialButtons } from '@/components/auth/SocialButtons';
 
 export function SignInForm({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const captcha = useCaptcha();
 
   async function handleSubmit(event: FormEvent) {
@@ -35,20 +35,6 @@ export function SignInForm({ redirectTo }: { redirectTo: string }) {
     router.refresh();
   }
 
-  async function handleGoogle() {
-    setGoogleLoading(true);
-    const { error } = await createClient().auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
-      },
-    });
-    if (error) {
-      setGoogleLoading(false);
-      toast.error(error.message);
-    }
-  }
-
   return (
     <>
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -65,15 +51,7 @@ export function SignInForm({ redirectTo }: { redirectTo: string }) {
         <Button type="submit" loading={loading} className="w-full">Sign in</Button>
       </form>
 
-      <div className="my-6 flex items-center gap-3">
-        <div className="h-px flex-1 bg-neutral-800" />
-        <span className="text-xs uppercase text-neutral-500">or</span>
-        <div className="h-px flex-1 bg-neutral-800" />
-      </div>
-
-      <Button variant="secondary" onClick={handleGoogle} loading={googleLoading} className="w-full">
-        Continue with Google
-      </Button>
+      <SocialButtons mode="sign-in" redirectTo={redirectTo} />
     </>
   );
 }

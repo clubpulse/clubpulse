@@ -15,6 +15,9 @@ export const clubTabEnabled = (): boolean => process.env.NEXT_PUBLIC_CLUB_TAB_EN
 export const clubPaymentsEnabled = (): boolean => process.env.NEXT_PUBLIC_CLUB_PAYMENTS_ENABLED === 'true';
 /** The umpire experience. Deferred to the next update. */
 export const umpireEnabled = (): boolean => process.env.NEXT_PUBLIC_UMPIRE_ENABLED === 'true';
+/** "Continue with Google" and "Continue with Apple" on the sign-in and sign-up pages. Off until the providers are set up
+ *  in the Supabase dashboard (docs/social-login-setup.md). The phone app has its own EXPO_PUBLIC_SOCIAL_LOGIN. */
+export const socialLoginEnabled = (): boolean => process.env.NEXT_PUBLIC_SOCIAL_LOGIN === 'true';
 /** Every menu page outside the launch set (extra sub-tabs). Turned on one at a time by adding to LAUNCH_HREFS or with this. */
 export const extraTabsEnabled = (): boolean => process.env.NEXT_PUBLIC_EXTRA_TABS_ENABLED === 'true';
 

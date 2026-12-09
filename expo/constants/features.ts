@@ -51,3 +51,8 @@ export const RUN_CHASE_ENABLED = process.env.EXPO_PUBLIC_RUN_CHASE_ENABLED === '
 // Ask my coach: a chat between a student and a coach they have booked, readable by a junior's parent.
 // Keep this off until COACH_CHAT_ENABLED is on for the website and the launch_tabs migration is applied.
 export const COACH_CHAT_ENABLED = process.env.EXPO_PUBLIC_COACH_CHAT_ENABLED === 'true';
+
+// "Continue with Apple" and "Continue with Google" on the sign-in and sign-up screens. Off until the providers are
+// enabled in the Supabase dashboard, the Google client IDs are set and a build with the new native modules is out
+// (docs/social-login-setup.md). A new build is needed to change it, because Expo inlines EXPO_PUBLIC_* at build time.
+export const SOCIAL_LOGIN_ENABLED = process.env.EXPO_PUBLIC_SOCIAL_LOGIN === 'true';

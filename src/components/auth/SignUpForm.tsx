@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/Input';
 import { useCaptcha } from '@/components/auth/Captcha';
 import { VOLUNTEERS_ENABLED } from '@/lib/nav/menu';
 import { ageOn, isPlausibleDob } from '@/lib/community/age';
+import { SocialButtons } from '@/components/auth/SocialButtons';
 
 type Role = 'player' | 'volunteer' | 'parent' | 'coach';
 
@@ -113,6 +114,7 @@ export function SignUpForm() {
 
   if (step === 1) {
     return (
+      <>
       <form onSubmit={handleDetails} className="space-y-4">
         <Input label="Full name" required autoComplete="name" value={fullName}
           onChange={(e) => setFullName(e.target.value)} placeholder="Sam Taylor" />
@@ -130,6 +132,8 @@ export function SignUpForm() {
           onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
         <Button type="submit" className="w-full">Continue</Button>
       </form>
+      <SocialButtons mode="sign-up" />
+      </>
     );
   }
 

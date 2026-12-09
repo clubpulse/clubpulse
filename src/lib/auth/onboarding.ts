@@ -2,17 +2,21 @@ import type { User } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isPlausibleDob } from '@/lib/community/age';
 import { requestGuardianConsentFromSignup } from '@/lib/community/guardian-consent';
+import { isSocialOnly } from '@/lib/auth/social-identity';
 
 // Roles a person may pick for themselves at sign-up. club_admin and merchant are never
 // self-assigned: sign-up metadata is user-controlled, so it is filtered here.
-const SELF_SERVE_ROLES = ['player', 'volunteer', 'parent', 'coach'] as const;
+export const SELF_SERVE_ROLES = ['player', 'volunteer', 'parent', 'coach'] as const;
 
 /**
  * Copies a plausible date of birth from the sign-up metadata onto the profile when it has none. The database trigger
  * may have made the profile without one, and someone who signs in with a password after confirming in a different
  * browser never reaches the callback. Never overwrites: a date that is already saved decides who is a junior.
+ * Never used for an account that only has a Google or Apple identity: user_metadata can be edited by the person
+ * and a provider never supplies a date of birth we may trust, so those accounts type theirs into onboarding.
  */
 export async function backfillDateOfBirth(user: User): Promise<void> {
+  if (isSocialOnly(user)) return;
   const dob = (user.user_metadata as { date_of_birth?: unknown } | null | undefined)?.date_of_birth;
   if (!isPlausibleDob(dob)) return;
   await createAdminClient().from('profiles').update({ date_of_birth: dob }).eq('id', user.id).is('date_of_birth', null);
@@ -44,7 +48,7 @@ export async function ensureProfileAndRoles(user: User): Promise<void> {
   // Email confirmation saves the date of birth in the database trigger, which cannot send the guardian email.
   // Ask once here when sign-up collected an address and no confirmation has been stored yet. Roles that already
   // exist must not skip this, or a confirmed account never gets the email.
-  await requestGuardianConsentFromSignup(user);
+  if (!isSocialOnly(user)) await requestGuardianConsentFromSignup(user);
 
   const { data: existing } = await admin.from('user_roles').select('id').eq('user_id', user.id).limit(1);
   if ((existing ?? []).length > 0) return;

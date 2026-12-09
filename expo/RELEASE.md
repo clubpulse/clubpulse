@@ -1,3 +1,14 @@
+# Build 14: Continue with Apple and Google (off by default)
+
+Build 14 adds native **Sign in with Apple** (`expo-apple-authentication`) and **Google** (`@react-native-google-signin/google-signin`) to the sign-in and sign-up screens. Both buttons stay hidden unless `EXPO_PUBLIC_SOCIAL_LOGIN` is exactly `true`; it is not set in `eas.json`. On iOS Google is shown only alongside Apple (App Store guideline 4.8).
+
+- **This needs a new native build.** The new modules, the Apple sign-in entitlement and the Google URL scheme cannot arrive by OTA update.
+- Before the flag is turned on: enable the providers in the Supabase dashboard, set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, and replace the placeholder `iosUrlScheme` in `app.json`. All of it is in `docs/social-login-setup.md`.
+- A new Google or Apple account goes to an onboarding screen (roles, date of birth, parent or guardian email under 18) before it reaches the app. The server decides when (`GET /api/account/onboarding`).
+- This change does not run an EAS build, an OTA update or a store submit.
+
+---
+
 # Build 13: launch parity with the website
 
 This is the Expo side of the December 2026 launch restructure. **This pull request does not run an EAS build, an OTA update or a store submit, and it applies no database migration.** Nothing here is shipped until Ishwar says so.

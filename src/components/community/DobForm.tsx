@@ -12,7 +12,7 @@ export function DobForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const today = new Date().toISOString().slice(0, 10);
-  const under13 = dob ? (ageOn(dob) ?? 99) < 13 : false;
+  const under18 = dob ? (ageOn(dob) ?? 99) < 18 : false;
 
   return (
     <form
@@ -20,7 +20,7 @@ export function DobForm() {
         e.preventDefault();
         setError(null);
         start(async () => {
-          const r = await saveDateOfBirth(dob, under13 ? guardianEmail : undefined);
+          const r = await saveDateOfBirth(dob, under18 ? guardianEmail : undefined);
           if (!r.success) setError(r.error); else router.refresh();
         });
       }}
@@ -31,7 +31,7 @@ export function DobForm() {
         <input type="date" required max={today} value={dob} onChange={(e) => setDob(e.target.value)}
           style={{ padding: 10, borderRadius: 8, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent', color: 'inherit' }} />
       </label>
-      {under13 && (
+      {under18 && (
         <label style={{ display: 'grid', gap: 6 }}>
           <span>Parent or guardian email</span>
           <input type="email" required value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)}
