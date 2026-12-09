@@ -138,8 +138,8 @@ export async function guardianPromptFor(userId: string, fallbackEmail = ''): Pro
   if (profileError || memberError) throw new Error(profileError?.message ?? memberError?.message ?? 'Could not check guardian confirmation.');
   const dob = ((profiles ?? [])[0] as { date_of_birth?: string | null } | undefined)?.date_of_birth;
   const mine = (memberships ?? []) as Array<{ is_junior?: boolean | null }>;
-  // Same rule as the account lock: junior when every active club membership is marked junior.
-  const clubJunior = mine.length > 0 && mine.every((m) => m.is_junior === true);
+  // Same rule as the account lock: any active junior mark makes them a junior.
+  const clubJunior = mine.some((m) => m.is_junior === true);
   const age = ageOn(dob);
   // No date of birth is the date-of-birth form, not this email. Someone 18 or over is done, unless a club
   // has marked them junior: the lock still holds them until a parent confirms, so they must be able to send.

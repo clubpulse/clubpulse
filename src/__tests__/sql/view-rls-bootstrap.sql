@@ -69,6 +69,8 @@ END $$;
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
     CREATE ROLE service_role NOLOGIN BYPASSRLS;
+  ELSE
+    ALTER ROLE service_role BYPASSRLS;
   END IF;
 END $$;
 GRANT anon, authenticated, service_role TO postgres;

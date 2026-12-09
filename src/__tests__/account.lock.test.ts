@@ -88,6 +88,18 @@ describe('with the flag', () => {
     memdb.tables.consent_records.push({ child_id: 'cp1', consent_type: 'general_participation', action: 'granted', created_at: '2026-12-02T11:00:00Z' });
     expect(await isLocked('kid')).toBe(false);
   });
+  it('locks when any active membership is junior, and ignores an inactive junior mark', async () => {
+    world(); process.env.UNDER_18_LOCK_ENABLED = 'true';
+    memdb.tables.profiles.push({ id: 'mix', date_of_birth: years(30) }, { id: 'old', date_of_birth: years(30) });
+    memdb.tables.club_members.push(
+      { user_id: 'mix', club_id: 'c1', is_junior: true, is_active: true },
+      { user_id: 'mix', club_id: 'c2', is_junior: false, is_active: true },
+      { user_id: 'old', club_id: 'c1', is_junior: false, is_active: true },
+      { user_id: 'old', club_id: 'c2', is_junior: true, is_active: false },
+    );
+    expect(await accountLockFor(createAdminClient() as never, 'mix')).toMatchObject({ locked: true, reason: 'needs_parent', junior: true });
+    expect(await accountLockFor(createAdminClient() as never, 'old')).toMatchObject({ locked: false, junior: false, reason: null });
+  });
   it('locks a missing date of birth, and does not lock someone a club has marked adult', async () => {
     world(); process.env.UNDER_18_LOCK_ENABLED = 'true';
     memdb.tables.profiles.push({ id: 'nodob', date_of_birth: null });

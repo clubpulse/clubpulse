@@ -6,7 +6,7 @@ import { BATTING_STYLE_LABELS, BOWLING_STYLE_LABELS, PRIMARY_ROLE_LABELS } from 
 import { requireUser } from '@/lib/auth/server';
 import type { ActionResult } from '@/lib/types/action';
 import type { CricketCVProfile, CVSeasonStats, FullCricketCV } from '@/lib/types/cricket-cv';
-import { checkCardText, mayShareCvPublicly, mirrorCvToCard, refreshCareerInnings } from '@/lib/community/player-card';
+import { checkCardText, mayShareCvPublicly, mirrorCvToCard, refreshCareerInnings, seasonHeldTell } from '@/lib/community/player-card';
 
 // Writes to the Cricket CV tables go through the server, after requireUser and the two-step check, using the service role:
 // signed-in users have no insert, update or delete rights on cricket_cv_profiles or cv_season_stats (migration
@@ -191,7 +191,11 @@ export async function togglePublic(isPublic: boolean): Promise<ActionResult<Cric
     .single();
 
   if (error) return { success: false, error: error.message };
-  return { success: true, data: updated as CricketCVProfile };
+  // The database turns a public link off for anyone who is not a known adult, without returning an error. Say so here,
+  // rather than telling them the link is on when the saved row is still private.
+  const saved = updated as CricketCVProfile | null;
+  if (isPublic && saved?.is_public === false) return { success: false, error: NOT_FOR_JUNIORS };
+  return { success: true, data: saved as CricketCVProfile };
 }
 
 // ---------------------------------------------------------------------------
@@ -204,7 +208,10 @@ export async function addSeasonStats(
   const supabase = createAdminClient();
 
   const verdict = await checkCardText(user.id, [data.club_name, data.best_bowling]);
-  if (!verdict.ok) return { success: false, error: verdict.error };
+  if (!verdict.ok) {
+    const year = Number.isInteger(data.season) ? data.season : null;
+    return { success: false, error: year === null ? verdict.error : seasonHeldTell(year, verdict.error) };
+  }
   const season = int(data.season, 1950, new Date().getUTCFullYear() + 1);
   const club = str(data.club_name, 80);
   if (season === null || !club) return { success: false, error: 'Add the year and the club.' };

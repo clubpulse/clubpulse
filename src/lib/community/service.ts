@@ -69,7 +69,8 @@ export async function getViewer(admin: Admin, userId: string): Promise<Viewer> {
   const mine = rows ?? [];
   const profile = (profileRows ?? [])[0] as { date_of_birth?: string | null; dob_confirmed_by?: string | null; dob_confirmed_at?: string | null } | undefined;
   const age = ageStatus({
-    clubJunior: mine.length > 0 && mine.every((m) => m.is_junior === true),
+    // A club admin's junior mark always wins: one active junior membership is enough, even if another club marked them adult.
+    clubJunior: mine.some((m) => m.is_junior === true),
     dob: (profile?.date_of_birth as string | null | undefined) ?? null,
     hasVerifiedParent: parents.length > 0,
     dobConfirmed: isDobConfirmed(profile), requireDobConfirmation: dobConfirmationRequired(),
@@ -143,9 +144,9 @@ export async function people(admin: Admin, ids: string[]): Promise<Map<string, P
   for (const id of unique) {
     const rows = (members ?? []).filter((m) => m.user_id === id);
     const profile = (profiles ?? []).find((p) => p.id === id);
-    // The same rule as getViewer: a club admin's mark or a date of birth under 18 makes someone a junior
+    // The same rule as getViewer: one active junior mark, or a date of birth under 18, makes someone a junior
     const age = ageStatus({
-      clubJunior: rows.length > 0 && rows.every((m) => m.is_junior === true),
+      clubJunior: rows.some((m) => m.is_junior === true),
       dob: (profile?.date_of_birth as string | null | undefined) ?? null,
       hasVerifiedParent: withParent.has(id),
       dobConfirmed: isDobConfirmed(profile as { dob_confirmed_by?: string | null; dob_confirmed_at?: string | null } | undefined), requireDobConfirmation: dobConfirmationRequired(),

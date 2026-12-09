@@ -222,18 +222,23 @@ describe('resend', () => {
     expect(emailed).toHaveBeenCalledTimes(1);
   });
 
-  it('does not resend once the date says 18 or over unless every active membership is junior', async () => {
+  it('does not resend for an adult membership, or for a junior mark that is no longer active', async () => {
     tables.profiles = [{ id: 'child-1', date_of_birth: yearsAgo(20) }];
     tables.club_members = [{ user_id: 'child-1', club_id: 'c1', is_junior: false, is_active: true }];
-    expect(await resendGuardianConsent('parent@example.com')).toEqual({ success: false, error: 'This account does not need a guardian confirmation.' });
-    tables.club_members = [
-      { user_id: 'child-1', club_id: 'c1', is_junior: true, is_active: true },
-      { user_id: 'child-1', club_id: 'c2', is_junior: false, is_active: true },
-    ];
     expect(await resendGuardianConsent('parent@example.com')).toEqual({ success: false, error: 'This account does not need a guardian confirmation.' });
     tables.club_members = [{ user_id: 'child-1', club_id: 'c1', is_junior: true, is_active: false }];
     expect(await resendGuardianConsent('parent@example.com')).toEqual({ success: false, error: 'This account does not need a guardian confirmation.' });
     expect(emailed).not.toHaveBeenCalled();
+  });
+
+  it('lets a 20 year old resend when any active membership is junior, even beside an adult one', async () => {
+    tables.profiles = [{ id: 'child-1', date_of_birth: yearsAgo(20) }];
+    tables.club_members = [
+      { user_id: 'child-1', club_id: 'c1', is_junior: true, is_active: true },
+      { user_id: 'child-1', club_id: 'c2', is_junior: false, is_active: true },
+    ];
+    expect((await resendGuardianConsent('parent@example.com')).success).toBe(true);
+    expect(emailed).toHaveBeenCalledTimes(1);
   });
 
   it('does not send for an under-13 who already has a verified parent', async () => {

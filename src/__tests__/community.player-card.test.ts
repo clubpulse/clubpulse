@@ -71,16 +71,18 @@ describe('Career Innings', () => {
 });
 
 describe('savePlayerCard', () => {
-  it('checks headline, about, clubs played for and the Career Innings club names together, then saves and keeps the Cricket CV in step', async () => {
+  it('checks headline, about and clubs played for, then saves and keeps the Cricket CV in step', async () => {
     world({ cv_season_stats: [{ user_id: 'ada', season: 2025, club_name: 'Riverside CC', matches_played: 5, runs_scored: 1, wickets_taken: 0, catches: 0, stumpings: 0, highest_score: null, best_bowling: '1/20' }] });
     const r = await savePlayerCard('ada', { headline: 'Opening bat', about: 'Sunday cricket', clubsPlayedFor: 'Hilltop CC', primaryRole: 'batsman', battingStyle: 'right_hand', openToClub: true, standard: 'club' });
     expect(r).toEqual({ success: true, data: { status: 'live', tell: null } });
     expect(checkContent).toHaveBeenCalledTimes(1);
     const checked = String(checkContent.mock.calls[0][0]);
-    for (const word of ['Opening bat', 'Sunday cricket', 'Hilltop CC', 'Riverside CC', '1/20']) expect(checked).toContain(word);
+    for (const word of ['Opening bat', 'Sunday cricket', 'Hilltop CC']) expect(checked).toContain(word);
+    for (const word of ['Riverside CC', '1/20']) expect(checked).not.toContain(word);
     expect(checkContent.mock.calls[0][1]).toMatchObject({ place: 'public', authorJunior: false });
     const card = writesTo('community_profiles')[0].row as Record<string, unknown>;
     expect(card).toMatchObject({ user_id: 'ada', headline: 'Opening bat', about: 'Sunday cricket', open_to_club: true, standard: 'club', primary_role: 'batsman', clubs_played_for: 'Hilltop CC' });
+    expect(card.career_innings).toEqual([expect.objectContaining({ club: 'Riverside CC', bestBowling: '1/20' })]);
     const cv = writesTo('cricket_cv_profiles')[0].row as Record<string, unknown>;
     expect(cv).toMatchObject({ user_id: 'ada', tagline: 'Opening bat', personal_statement: 'Sunday cricket', primary_role: 'batsman', batting_style: 'right_hand', clubs_played_for: 'Hilltop CC' });
   });
@@ -92,12 +94,13 @@ describe('savePlayerCard', () => {
     expect(memdb.writes).toHaveLength(0);
   });
 
-  it('checks a club name that only appears in the Cricket CV seasons', async () => {
+  it('saves the card when an existing season would be held on its own', async () => {
     world({ cv_season_stats: [{ user_id: 'ada', season: 2025, club_name: 'Add me on another app', matches_played: 1, runs_scored: 1, wickets_taken: 0, catches: 0, stumpings: 0, highest_score: null, best_bowling: null }] });
     checkContent.mockImplementation(async (text: unknown) => (String(text).includes('another app') ? { status: 'held' as const, tell: 'No.', held: false } : { status: 'live' as const }));
     const r = await savePlayerCard('ada', { headline: 'Fine' });
-    expect(r).toMatchObject({ data: { status: 'held' } });
-    expect(memdb.writes).toHaveLength(0);
+    expect(r).toEqual({ success: true, data: { status: 'live', tell: null } });
+    expect(String(checkContent.mock.calls[0][0])).not.toContain('another app');
+    expect(writesTo('community_profiles')).toHaveLength(1);
   });
 
   it('keeps the saved cricket fields when an older app sends only the Community fields', async () => {
@@ -152,6 +155,18 @@ describe('public Cricket CV is for known adults', () => {
     expect(await mayShareCvPublicly('kid')).toBe(false);
     expect(await mayShareCvPublicly('noDob')).toBe(false);
     expect(await mayShareCvPublicly('nobody-at-all')).toBe(false);
+  });
+  it('refuses any junior mark, including an inactive one or a second adult membership', async () => {
+    memdb.tables.profiles.push(profile('mix', 'Mix Person', '1990-01-01'), profile('lapsed', 'Lapsed Mark', '1990-01-01'));
+    memdb.tables.club_members.push(
+      member('mix', { is_junior: true }),
+      member('mix', { club_id: 'c2', is_junior: false }),
+      member('lapsed', { is_junior: false }),
+      member('lapsed', { club_id: 'c2', is_junior: true, is_active: false }),
+    );
+    expect(await mayShareCvPublicly('mix')).toBe(false);
+    expect(await mayShareCvPublicly('lapsed')).toBe(false);
+    expect(await mayShareCvPublicly('ada')).toBe(true);
   });
 });
 
