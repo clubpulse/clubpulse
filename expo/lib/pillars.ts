@@ -100,17 +100,16 @@ export const PILLARS: Pillar[] = [
 ];
 
 // With the Community switched on, its page leads with the social side: Feed, Net Challenges,
-// Partnerships (meeting people), My Squad (connections) and My Scorecard (the profile).
+// Partnerships (My Partnerships and Find a Partner) and My Player Card (the profile and Cricket CV).
 const SOCIAL: MenuLink[] = [
   { key: 'feed', label: 'Feed', detail: 'Before and after posts from training.', icon: 'chatbubbles', route: '/community/feed', adult: true },
   { key: 'challenges', label: 'Net Challenges', detail: 'This week\'s net challenges, for 18 and over.', icon: 'flag', route: '/net-challenges', adult: true },
-  { key: 'nearby', label: 'Partnerships', detail: 'Meet cricket people around you', icon: '🤝', route: '/community/nearby' },
+  { key: 'nearby', label: 'Partnerships', detail: 'Your Partners, and cricket people to meet', icon: '🤝', route: '/community/partnerships' },
   { key: 'shortages', label: 'Looking for players', detail: 'Clubs that need players for a game', icon: '📣', route: '/community/shortages' },
-  { key: 'clubs-nearby', label: 'Clubs near you', detail: 'Find a club to join or visit', icon: '🏟️', route: '/community/clubs-nearby' },
+  { key: 'clubs-nearby', label: 'Club Pages', detail: 'Find, follow and visit clubs near you', icon: '🏟️', route: '/community/clubs-nearby' },
   { key: 'notifications', label: 'Notifications', detail: 'Requests and replies', icon: '🔔', route: '/community/notifications' },
   { key: 'sessions', label: 'Nets and Games', detail: 'Nets sessions and pick-up games near you', icon: '🏏', route: '/community/sessions' },
-  { key: 'connections', label: 'My Squad', detail: 'Your connections and messages', icon: '🧢', route: '/community/connections' },
-  { key: 'cv', label: 'My Scorecard', detail: 'Your profile and cricket CV', icon: '📋', route: '/community/profile' },
+  { key: 'cv', label: 'My Player Card', detail: 'Your profile, Career Innings and Cricket CV', icon: '📋', route: '/community/profile' },
   // Only for a parent: yes or no to their child's connection with another young person
   { key: 'approvals', label: 'Approvals', detail: 'Say yes or no to your child’s new connections', icon: '✅', route: '/community/approvals', for: ['parent'], strict: true },
 ];
@@ -118,7 +117,7 @@ const SOCIAL: MenuLink[] = [
 export const pillarByKey = (key: PillarKey): Pillar => {
   const pillar = PILLARS.find((p) => p.key === key)!;
   if (key !== 'community' || !communityAppOpen()) return pillar;
-  return { ...pillar, tagline: 'Meet cricket people, share your game and build your network.', big: 'feed', top: ['challenges', 'nearby', 'connections', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra], soon: undefined };
+  return { ...pillar, tagline: 'Meet cricket people, share your game and build your network.', big: 'feed', top: ['challenges', 'nearby', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra], soon: undefined };
 };
 /** A pillar's tiles for this person: up to four on top, the large one, then the rest. */
 export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; big: MenuLink | null; rest: MenuLink[] } {

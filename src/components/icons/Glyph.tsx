@@ -40,7 +40,7 @@ const MAP: Record<string, Def> = {
   '📚': d(Library, TEAL), '📘': d(Book, BLUE), '📖': d(BookOpen, TEAL), '🛍️': d(ShoppingBag, PINK), '🛒': d(ShoppingCart, PINK), '🔍': d(Search, BLUE), '🕵️': d(ScanSearch, PURPLE),
   '👤': d(User, BLUE), '🧑': d(User, BLUE), '👨': d(User, BLUE), '👧': d(User, PINK), '🧍': d(User, MUTED), '👥': d(Users, BLUE), '👪': d(Users, PURPLE),
   '⚙️': d(Settings, MUTED, 'spin'), '🚶': d(Footprints, GREEN), '🏃': d(Footprints, GREEN), '👟': d(Footprints, GREEN), '🥾': d(Footprints, GREEN),
-  '👋': d(Hand, AMBER, 'wiggle'), '🙋': d(Hand, AMBER, 'wiggle'), '🙌': d(HandHeart, PINK, 'wiggle'), '🤲': d(HandHelping, TEAL),
+  '👋': d(Hand, AMBER, 'wiggle'), '🙋': d(Hand, AMBER, 'wiggle'), '🙌': d(HandHeart, PINK, 'wiggle'), '👏': d(HandHeart, GOLD, 'wiggle'), '🤲': d(HandHelping, TEAL),
   '🧢': d(GraduationCap, ORANGE), '🌀': d(Tornado, BLUE, 'spin'), '🩹': d(Bandage, PINK), '✈️': d(Plane, BLUE), '✈': d(Plane, BLUE),
   '❌': d(X, RED, 'none'), '✕': d(X, RED, 'none'), '✗': d(X, RED, 'none'), '✓': d(Check, GREEN, 'none'), '✅': d(CircleCheck, GREEN, 'none'),
   '🏷️': d(Tag, PINK), '🔁': d(Repeat, BLUE), '🔄': d(RefreshCw, BLUE, 'spin'), '🔗': d(LinkIcon, BLUE), '📝': d(NotebookPen, BLUE), '🗒️': d(StickyNote, AMBER),

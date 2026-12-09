@@ -18,13 +18,13 @@ export default async function NotificationsPage() {
     <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
       <h1>Notifications</h1>
       {unread > 0 && <p><ActionButton quiet label="Mark all as read" run={markNotificationsReadAction} /></p>}
-      {items.length === 0 && <p>Nothing yet. Requests to connect, and people who accept yours, appear here.</p>}
+      {items.length === 0 && <p>Nothing yet. Partnership requests, people who accept yours, and Applause for your posts appear here.</p>}
       {items.map((n) => (
         <div key={n.id} style={{ ...cardStyle, marginBottom: 10, opacity: n.read ? 0.7 : 1 }}>
           <strong>{n.title}</strong>
           {n.body && <p style={{ margin: '4px 0 0' }}>{n.body}</p>}
           <p style={{ margin: '6px 0 0' }}>
-            <Link href={n.kind === 'connect_request' || n.kind === 'connect_accepted' ? '/community/connections' : n.kind === 'parent_connection' ? '/parent/community' : '/community/connections'}>Open</Link>
+            <Link href={n.kind === 'applause' ? '/community/feed' : n.kind === 'parent_connection' ? '/parent/community' : '/community/partnerships'}>Open</Link>
           </p>
         </div>
       ))}

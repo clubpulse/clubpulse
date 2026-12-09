@@ -1,6 +1,6 @@
 # Community: turning it on, and turning it off again
 
-The Community (feed, profiles, connections, follows, messages) is off by default. Nothing in it is live until
+The Community (Feed, Player Cards, Partnerships, Club Pages, Messages) is off by default. Nothing in it is live until
 `COMMUNITY_ENABLED` is exactly `true` in the Vercel environment. Do not flip it from code or from a pull request.
 
 ## Before you turn it on
@@ -26,7 +26,7 @@ enable it there until every box below is ticked and a person who handles safegua
 8. Junior and adult cannot message each other unless the existing rules allow it (see `rules.ts`, `mayMessage`).
 9. Block a person. Expected: their posts vanish from your feed and they cannot message you.
 10. Adult sets up nets at `/community/near`. A junior account must not see it. A coach sets up a junior session; an adult outside that club must not see it, and a junior at another club cannot join it. A place like "my house" is refused.
-11. Linked parent opens `/parent/community`. Expected: sees the child's profile, posts, connections and follows, but no private messages.
+11. Linked parent opens `/parent/community`. Expected: sees the child's Player Card, posts, Partnerships and follows, but no private messages.
 
 If any step fails, stop and switch it off.
 
@@ -93,7 +93,7 @@ Under-18s can use the Community only while `COMMUNITY_JUNIORS_ENABLED` is exactl
 
 While it is off, enforced in the service layer (so every API route, server action and the mobile app are covered):
 - A junior (club-marked or under 18 by date of birth) is shut out like an account with no date of birth: every action returns "The Community is not open to under-18s yet." and they see no clubs.
-- Nobody else sees them or their words (feed, comments, nearby, profiles, connections).
+- Nobody else sees them or their words (Feed, comments, Find a Partner, Player Cards, Partnerships).
 - Junior sessions are hidden from everyone, and cannot be created or joined.
 - Junior matching and connecting are closed; parent approval of junior connections, adult-to-junior contact (`COMMUNITY_CROSSBAND_ENABLED`) and junior messaging (`COMMUNITY_JUNIOR_DMS`) are closed even if their own flags are `true`. Turning the switch on does not turn those on; each still needs its own flag.
 - Reporting, blocking and parents' oversight still work.
@@ -105,3 +105,45 @@ A date of birth is typed in by the family. A club admin can confirm a junior mem
 - Only the server action `confirmDobAction` writes it, and only for a junior who is an active member of a club where the caller is an active club admin, for the exact date the admin was shown, and never for their own. Migration 026 also stops anon and signed-in database roles from setting, changing or clearing it directly. Changing the date of birth clears the confirmation.
 - With `DOB_CONFIRMATION_REQUIRED` exactly `true`, a junior (club-marked or under 18 by date) also needs a confirmed date before any junior feature opens; adults are not affected. Off by default. **Apply migration 026 before turning it on**: only then does the app read the two columns.
 - "Confirmed" means a club admin checked it, not that SHIFTUP has seen a document.
+
+## Names (first version of the network)
+
+The Community reads like a simple professional network with cricket wording. The names are the same on the website and in the app. Rules did not change; only names, and where things sit.
+
+| Name | What it is | Was |
+|---|---|---|
+| Player Card | One profile: headline, about, role and style, standard, availability, Open to a new club, Career Innings. One set of words for the Community and the Cricket CV | Community profile, Scorecard, and the separate Cricket CV words |
+| Career Innings | Section on the Player Card: clubs played for and season stats from the Cricket CV | New |
+| Partnerships | One tab, two views: **My Partnerships** (accepted, mutual) and **Find a Partner** (the people search, with filters) | Connections, My Squad, Find a Teammate |
+| Feed | Text posts, with the same scope filters | Feed |
+| Applause | One per person per post; the author gets an in-app notice once | Like |
+| Messages | Adult to adult, only inside a Partnership. Rules unchanged | Mid-Pitch Chat |
+| Club Pages | Club profile and Follow, on the website and now in the app | Club profile |
+| Open to a new club | A badge on the Player Card and the "Club" filter in Find a Partner | Open to hearing from other clubs |
+
+Old addresses keep working: `/community/connections` and `/community/match` redirect to `/community/partnerships`, and `/api/community/connections` is unchanged. `/api/community/profile` now returns and saves the whole Player Card, and a client that sends only the old fields keeps the cricket fields it already had.
+
+### One profile, and what is checked
+
+- The Player Card is saved by `savePlayerCard` (`src/lib/community/player-card.ts`). Headline, about, clubs played for and the club names in Career Innings go through the two-step check (`moderation.ts`) together; if it holds any of them, nothing is saved. The Cricket CV editor (`upsertCVProfile`, `addSeasonStats`) now uses the same check, so words that can be shared publicly are never unchecked, and copies headline, about, role, styles and clubs onto the card.
+- Words already in a Cricket CV are not copied to anyone's card on their own (that would publish unchecked text). The owner's editor starts from them and they reach others only after the owner saves and the check passes.
+- No existing data is moved or deleted. There is no backfill.
+
+### Public Cricket CV links are for known adults only
+
+A public CV link (`/cv/<slug>`) never shows a junior, and never shows someone whose age is not known. `getPublicCV` and `togglePublic` require an adult with a date of birth (`mayShareCvPublicly`: the same age rules as the rest of the Community), checked on every read, so someone who becomes a junior after sharing disappears at once. Migration `20261209000001_player_card.sql` adds a database trigger so `is_public` can never be set for anyone who is not a known adult (`is_known_adult`), whoever writes it, and switches off any CV that is public today for someone who is not a known adult. Two more triggers (on `profiles.date_of_birth` and on `club_members.is_junior`) switch a CV off in the same statement when its owner is marked a junior or their date of birth is removed or changed to under 18, so nobody has to wait for a page load or a save. Getting back to adult does not switch a CV on again; the person does that. **It is not applied.** Apply it to staging first, check a junior's old link and an adult's link, then production after a backup. Until it is applied the app-level check already hides these CVs, but a direct database read of a public row for someone who stops being an adult would still work. The public read policies are left as they were on purpose: a policy that calls `is_known_adult` would need EXECUTE for anon, and no migration may grant to anon.
+
+Because of the unknown-age rule, an adult with no date of birth loses their public CV link until they add one. The Community needs a date of birth anyway.
+
+### Applause notice needs the migration
+
+The same migration adds `applause` to the notification kinds. Until it is applied the Applause itself works, the author's notice is simply not stored.
+
+### Career Innings on the phone
+
+The phone adds, changes and removes seasons on your own Player Card through `/api/community/seasons` (GET, POST with an optional `id`, DELETE). A season's club name and best bowling go through the same two-step check as the website; if either is held nothing is saved and the person is told why. Clubs played for is part of the Player Card save. Only your own seasons can be changed, and only while the Community is open to you.
+
+### No direct client writes to the Cricket CV
+
+`cricket_cv_profiles` and `cv_season_stats` used to let any signed-in user insert, update and delete their own rows through the database API, which skipped the two-step check and the adults-only rule. The same migration replaces those policies with owner SELECT only (public CVs keep their existing public read policy) and revokes INSERT, UPDATE, DELETE and TRUNCATE from anon and authenticated. Every write goes through the server with the service role: the website's Cricket CV page (`src/lib/actions/cricket-cv.ts`) and the phone's `/api/community/profile` and `/api/community/seasons`. Those names the fields they accept and take the owner from the session. The phone never wrote these tables directly. **Apply the migration to staging and save a CV, add and delete a season, and switch the link on as an adult before production**; until it is applied the old policies are still in force.
+

@@ -116,7 +116,7 @@ describe('Expo Community tiles', () => {
   it('when the app flag is on, keeps Feed and Net Challenges and the wider network, not parked club tiles', () => {
     process.env.EXPO_PUBLIC_COMMUNITY_ENABLED = 'true';
     const got = tileKeys(false);
-    expect(got).toEqual(expect.arrayContaining(['feed', 'challenges', 'nearby', 'connections']));
+    expect(got).toEqual(expect.arrayContaining(['feed', 'challenges', 'nearby', 'cv']));
     expect(got).not.toContain('club');
     expect(got).not.toContain('shifts');
     const junior = tileKeys(true);

@@ -215,13 +215,13 @@ export const WITHIN_MILES = [5, 10, 25] as const;
 export const ROLE_FILTERS = ['player', 'coach'] as const;
 export type RoleFilter = (typeof ROLE_FILTERS)[number];
 
-export type ConnectFilters = { role?: RoleFilter; standard?: Standard; availability?: Availability; within?: number };
+export type ConnectFilters = { role?: RoleFilter; standard?: Standard; availability?: Availability; within?: number; openToClub?: boolean };
 
 export const isStandard = (v: unknown): v is Standard => typeof v === 'string' && (STANDARDS as readonly string[]).includes(v);
 export const isAvailability = (v: unknown): v is Availability => typeof v === 'string' && (AVAILABILITY as readonly string[]).includes(v);
 export const isRole = (v: unknown): v is RoleFilter => typeof v === 'string' && (ROLE_FILTERS as readonly string[]).includes(v);
 
-export type Card = { roles: string[]; standard: Standard | null; availability: Availability[]; miles: number | null };
+export type Card = { roles: string[]; standard: Standard | null; availability: Availability[]; miles: number | null; openToClub?: boolean };
 
 /** Whether a card passes the filters. A card with nothing filled in for a filter does not match it. */
 export function matchesFilters(c: Card, f: ConnectFilters): boolean {
@@ -229,6 +229,7 @@ export function matchesFilters(c: Card, f: ConnectFilters): boolean {
   if (f.standard && c.standard !== f.standard) return false;
   if (f.availability && !c.availability.includes(f.availability)) return false;
   if (f.within !== undefined && (c.miles === null || c.miles > f.within)) return false;
+  if (f.openToClub && c.openToClub !== true) return false;
   return true;
 }
 

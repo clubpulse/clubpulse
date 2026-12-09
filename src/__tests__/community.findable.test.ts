@@ -53,7 +53,7 @@ describe('Community links across clubs', () => {
 
   it('reach the Community page sections and drop the "on the way" line', () => {
     const sections = pillarSections('community', aud(['player']), { community: true });
-    expect(sections.flatMap((s) => s.links.map((l) => l.href))).toContain('/community/connections');
+    expect(sections.flatMap((s) => s.links.map((l) => l.href))).toContain('/community/partnerships');
     const pillar = PILLARS.find((p) => p.key === 'community')!;
     expect(whenOpen(pillar, true).soon.some((s) => s.startsWith('The wider network'))).toBe(false);
     expect(whenOpen(pillar, false)).toBe(pillar);
