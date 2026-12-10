@@ -53,6 +53,9 @@ export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 };
 // has loaded, text set in it shows in the phone's own font.
 export const display = { bold: 'Syne_700Bold', heavy: 'Syne_800ExtraBold' };
 
+// The pillar pages use the website's heading face, Bricolage Grotesque. Other screens keep Syne for now.
+export const pillarDisplay = { bold: 'BricolageGrotesque_700Bold', heavy: 'BricolageGrotesque_800ExtraBold' };
+
 export const fonts = {
   regular: { fontSize: 15, color: colors.text },
   small:   { fontSize: 13, color: colors.textMuted as string },

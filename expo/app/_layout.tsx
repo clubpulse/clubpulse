@@ -10,6 +10,8 @@ import { registerStepsBackgroundSync } from '../lib/backgroundSync';
 import { useFonts } from 'expo-font';
 import { Syne_700Bold } from '@expo-google-fonts/syne/700Bold';
 import { Syne_800ExtraBold } from '@expo-google-fonts/syne/800ExtraBold';
+import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold';
+import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque/800ExtraBold';
 import { useLock } from '../hooks/useLock';
 import { LockedScreen } from '../components/LockedScreen';
 import { AppHeader } from '../components/AppHeader';
@@ -142,7 +144,7 @@ function AuthGate() {
 
 export default function RootLayout() {
   // Headings use the same face as the website. The app does not wait for it to load.
-  useFonts({ Syne_700Bold, Syne_800ExtraBold });
+  useFonts({ Syne_700Bold, Syne_800ExtraBold, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
   return (
     <AuthProvider>
       <StatusBar style="light" />
