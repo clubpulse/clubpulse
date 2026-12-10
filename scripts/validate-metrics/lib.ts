@@ -30,6 +30,8 @@ export type Row = {
   noise: number;
   blur: number;
   stumps: boolean;
+  /** Batting: whether the ball was tracked through the hit. */
+  ball?: boolean;
 };
 
 /** Error in the unit the target is set in: degrees, centimetres, or percent of the true value. */
@@ -61,11 +63,13 @@ export function conditionGrid(seeds: number[]): Condition[] {
 }
 
 /** The conditions the recording guide asks for: the right view for the metric, 60 fps or more, stumps in frame, steady light. */
-export function isReference(c: Pick<Row, 'fps' | 'noise' | 'blur' | 'stumps' | 'view'>, id: AccuracyId): boolean {
+export function isReference(c: Pick<Row, 'fps' | 'noise' | 'blur' | 'stumps' | 'view' | 'ball'>, id: AccuracyId, ballTracked = true): boolean {
   const t = ACCURACY_TARGETS[id];
   const viewOk = t.view === 'either' || t.view === c.view;
   const fpsOk = c.fps >= (t.minFps ?? 60) && c.fps <= (t.maxFps ?? Infinity);
-  return viewOk && fpsOk && c.stumps && c.noise <= 0.008 && c.blur === 0;
+  // A measure that needs the ball is held to its target only with the ball tracked; ballTracked=false selects the same conditions without it.
+  const ballOk = !t.needsBall || (c.ball === true) === ballTracked;
+  return viewOk && fpsOk && c.stumps && c.noise <= 0.008 && c.blur === 0 && ballOk;
 }
 
 const percentile = (v: number[], p: number) => {
@@ -116,7 +120,7 @@ export function fitCalibration(rows: Row[], source: Calibration['source']): Cali
   return { source, k };
 }
 
-export type CiCheck = { metric: AccuracyId; mae: number; limit: number; n: number; ok: boolean; /** True when the metric misses its target and is held to a ceiling instead. */ miss: boolean };
+export type CiCheck = { metric: AccuracyId; mae: number; limit: number; n: number; ok: boolean; /** True when the metric misses its target and is held to a ceiling instead. */ miss: boolean; /** Set for the check on the same conditions without the ball. */ note?: string };
 
 /** The gate CI applies: on the recommended conditions, mean error must stay within 60% of the target. */
 export function ciChecks(rows: Row[]): CiCheck[] {
@@ -131,6 +135,11 @@ export function ciChecks(rows: Row[]): CiCheck[] {
     const miss = ACCURACY_TARGETS[metric].knownMiss;
     const limit = miss ? miss.ceiling : CI_SHARE_OF_TARGET * target;
     out.push({ metric, mae, limit, n: ref.length, ok: mae <= limit, miss: !!miss });
+    const nb = ACCURACY_TARGETS[metric].needsBall;
+    if (nb) {
+      const without = group.filter((r) => isReference(r, metric, false));
+      if (without.length) { const m = summarise(without).mae; out.push({ metric, mae: m, limit: nb.ceiling, n: without.length, ok: m <= nb.ceiling, miss: true, note: 'without the ball' }); }
+    }
   }
   return out;
 }

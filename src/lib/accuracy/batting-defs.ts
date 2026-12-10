@@ -122,13 +122,56 @@ export function batDirection(handle: Vec3, toe: Vec3, axis: PitchAxis): number |
   return a === null ? null : wrap(a - 180);
 }
 
-/** The bat's lean sideways from the vertical, in the plane across the pitch, degrees. */
-export function batFaceTilt(handle: Vec3, toe: Vec3, axis: PitchAxis): number {
+/** The bat's lean sideways from the vertical, in the plane across the pitch, degrees. Kept for the fallback when no blade is tracked; the published face tilt is `bladeRoll`. */
+export function batStickLean(handle: Vec3, toe: Vec3, axis: PitchAxis): number {
   const d = sub(toe, handle);
   // The ground direction across the pitch.
   const lat = [-axis.z, axis.x];
   return Math.atan2(d[0] * lat[0] + d[2] * lat[1], -d[1]) * DEG;
 }
+
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a: Vec3): Vec3 | null => { const l = Math.hypot(a[0], a[1], a[2]); return l < 1e-9 ? null : [a[0] / l, a[1] / l, a[2] / l]; };
+
+/**
+ * The face of the blade: how far the blade is turned about the length of the bat from square to the way the bat is
+ * travelling, in degrees. 0 is a face that leads straight into the swing; positive is turned one way, negative the other.
+ *
+ * `u` is the bat's axis (handle to toe), `tangent` the way the bat's axis is turning (its rate of change, or any vector
+ * along the swing), and `w` the width direction of the blade (from one edge to the other). The width direction has no
+ * sign of its own, so the one that makes the roll smaller than 90 degrees is taken.
+ * It is a property of the bat alone: it does not depend on where the camera is, only on seeing both edges.
+ */
+export function bladeRoll(u: Vec3, tangent: Vec3, w: Vec3): number | null {
+  const un = unit(u);
+  if (!un) return null;
+  const perp = (v: Vec3) => unit([v[0] - un[0] * dot(v, un), v[1] - un[1] * dot(v, un), v[2] - un[2] * dot(v, un)]);
+  const t = perp(tangent), ww = perp(w);
+  if (!t || !ww) return null;
+  const w0 = cross(un, t);
+  let c = dot(ww, w0), s = -dot(ww, t);
+  if (c < 0) { c = -c; s = -s; }
+  return Math.atan2(s, c) * DEG;
+}
+
+/** Blade width, metres: the distance between the two edges the tracker marks. */
+export const BLADE_WIDTH = 0.108;
+/** How far along the bat from the handle the edges are marked, as a share of its length. */
+export const BLADE_AT = 0.6;
+
+/** Left and right landmarks swap places in a mirror image. */
+const MIRROR_PAIRS: [number, number][] = [[1, 4], [2, 5], [3, 6], [7, 8], [9, 10], [11, 12], [13, 14], [15, 16], [17, 18], [19, 20], [21, 22], [23, 24], [25, 26], [27, 28], [29, 30], [31, 32]];
+/**
+ * The mirror image of a pose: across the picture, with left and right landmarks swapped. A left-hander is the mirror image
+ * of a right-hander, so this turns one into the other and back, and every batting measure is worked out as for a right-hander.
+ */
+export function mirrorFrame(f: PoseFrame): PoseFrame {
+  const out = f.map((p) => [-p[0], p[1], p[2]] as Vec3);
+  for (const [a, b] of MIRROR_PAIRS) { const t = out[a]; out[a] = out[b]; out[b] = t; }
+  return out;
+}
+export const mirrorPoint = (p: Vec3): Vec3 => [-p[0], p[1], p[2]];
 
 /** The direction the bat travels at contact: on the ground from the pitch direction, and above or below the horizontal. */
 export function batPath(v: Vec3, axis: PitchAxis): { path: number; attack: number } | null {
