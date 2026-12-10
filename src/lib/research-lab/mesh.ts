@@ -9,6 +9,7 @@ export type Manifest = {
   metrics: { knee: number; fwd: number; side: number }[];
   metricsDef?: Record<string, string>;
   label?: string; licence?: string; credit?: string; overlayNote?: string;
+  eventType?: string; eventLabel?: string; clipId?: string;
 };
 
 export type ModelData = { verts: Int16Array; faces: Uint16Array };
@@ -35,7 +36,7 @@ export function projectionFor(m: Manifest, f: number): number[] {
   return flat.slice(f * 12, f * 12 + 12);
 }
 
-/** Projects every vertex: u, v in the video's own pixels (1280x720), w for depth. */
+/** Projects every vertex: u, v in the video's own pixels (manifest.video width by height), w for depth. */
 export function projectFrame(xyz: Float32Array, P: number[], u: Float32Array, v: Float32Array, w: Float32Array): void {
   const count = xyz.length / 3;
   for (let i = 0; i < count; i++) {
@@ -63,7 +64,7 @@ export function drawOrder(faces: Uint16Array, w: Float32Array, sort: boolean): U
 export function keyFrameList(m: Manifest): { frame: number; label: string }[] {
   const out = new Map<number, string>();
   for (let f = 0; f < m.frames; f += m.keyFrames.deliveryStride) out.set(f, `${f}`);
-  out.set(m.keyFrames.release, 'Release');
+  out.set(m.keyFrames.release, m.eventLabel ?? 'Release');
   out.set(m.keyFrames.followThrough, 'Follow-through');
   return [...out.entries()].sort((a, b) => a[0] - b[0]).map(([frame, label]) => ({ frame, label }));
 }

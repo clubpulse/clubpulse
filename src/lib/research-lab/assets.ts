@@ -1,21 +1,40 @@
-// Where the private research files live. They are never in the repo: the signed-URL route hands out short-lived links.
+// Where the private research files live. They are never in the repo: the signed-URL routes hand out short-lived links.
 export const RESEARCH_BUCKET = 'research-private';
-export const CLIP_ID = 'bumrah-c01';
+export const CATALOG_PATH = 'catalog.json';
+export const DEFAULT_CLIP_ID = 'bumrah-c01';
 export const SIGNED_URL_SECONDS = 600;
+export const MODEL_IDS = ['gvhmr', 'anny'] as const;
+export type ModelId = (typeof MODEL_IDS)[number];
 
-export const ASSET_PATHS = {
-  index: `${CLIP_ID}/index.json`,
-  clip: `${CLIP_ID}/clip.mp4`,
-  gvhmr: { manifest: `${CLIP_ID}/gvhmr/manifest.json`, verts: `${CLIP_ID}/gvhmr/verts.i16.bin`, faces: `${CLIP_ID}/gvhmr/faces.u16.bin` },
-  anny: { manifest: `${CLIP_ID}/anny/manifest.json`, verts: `${CLIP_ID}/anny/verts.i16.bin`, faces: `${CLIP_ID}/anny/faces.u16.bin` },
-} as const;
+const CLIP_ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const isValidClipId = (id: unknown): id is string => typeof id === 'string' && id.length <= 40 && CLIP_ID_RE.test(id);
+
+export type CatalogClip = {
+  id: string;
+  title: string;
+  discipline: string; // bowling or batting
+  view: string; // front-on or side-on
+  viewNote?: string;
+  player: string;
+  credit: string;
+  order: number;
+  models: ModelId[];
+  modelNotes?: Record<string, string>;
+  eventLabel?: string;
+  frames?: number;
+  fps?: number;
+};
+export type Catalog = { private?: boolean; mark?: string; clips: CatalogClip[] };
 
 export type ModelUrls = { manifest: string; verts: string; faces: string };
-export type AssetUrls = { index: string; clip: string; gvhmr: ModelUrls; anny: ModelUrls };
-export type AssetsResponse = { expiresIn: number; urls: AssetUrls };
+export type AssetUrls = { index: string; clip: string; gvhmr?: ModelUrls; anny?: ModelUrls };
+export type AssetsResponse = { expiresIn: number; clipId: string; models: ModelId[]; urls: AssetUrls };
 
-export const ALL_PATHS: string[] = [
-  ASSET_PATHS.index, ASSET_PATHS.clip,
-  ASSET_PATHS.gvhmr.manifest, ASSET_PATHS.gvhmr.verts, ASSET_PATHS.gvhmr.faces,
-  ASSET_PATHS.anny.manifest, ASSET_PATHS.anny.verts, ASSET_PATHS.anny.faces,
+export const modelPaths = (clipId: string, model: ModelId): [string, string, string] => [
+  `${clipId}/${model}/manifest.json`, `${clipId}/${model}/verts.i16.bin`, `${clipId}/${model}/faces.u16.bin`,
 ];
+
+/** index.json and clip.mp4 for the clip, then the three files of each listed model. */
+export function pathsFor(clipId: string, models: readonly ModelId[]): string[] {
+  return [`${clipId}/index.json`, `${clipId}/clip.mp4`, ...models.flatMap((m) => modelPaths(clipId, m))];
+}
