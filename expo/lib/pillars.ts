@@ -36,8 +36,8 @@ export type Pillar = {
   top: string[];
   /** Tiles the menu does not list */
   extra: MenuLink[];
-  /** Shown under the tiles when more is being built */
-  soon?: string;
+  /** Parts that are planned and not built yet, named plainly. Shown as "On the way". Same lists as the website (src/lib/nav/pillars.ts). */
+  soon: string[];
 };
 
 const PLAYING: MenuLink['for'] = ['player', 'coach'];
@@ -52,6 +52,7 @@ export const PILLARS: Pillar[] = [
     top: ['form', 'progress', 'coaching', 'coach-ai'],
     extra: [
     ],
+    soon: ['Front-on ball tracking', 'Your own arm baseline for the bowling check'],
   },
   {
     key: 'community', tab: 'community', title: 'Community', emoji: '🤝', icon: 'people', from: '#60A5FA', to: '#93C5FD',
@@ -61,6 +62,7 @@ export const PILLARS: Pillar[] = [
     extra: [
       { key: 'league', label: 'Points Table', detail: 'Your club league: see where you stand', icon: '🏆', route: '/rewards' },
     ],
+    soon: ['The wider network (feed, connections, nets and games near you) is built and opens once final safety checks are complete', 'Club against club leaderboards'],
   },
   {
     key: 'wellness', tab: 'wellness', title: 'Wellness', emoji: '🧡', icon: 'heart', from: '#F472B6', to: '#F9A8D4',
@@ -82,6 +84,7 @@ export const PILLARS: Pillar[] = [
       { key: 'sharing', label: 'Sharing', detail: 'Choose whether your coach sees your averages', icon: '🔒', route: '/warmup/sharing', for: PLAYING },
       { key: 'check-in', label: 'The Toss', detail: 'Your daily check-in: keep your streak going', icon: '🔥', route: '/rewards' },
     ],
+    soon: ['Support for a bad run of form'],
   },
   {
     key: 'academy', tab: 'learn', title: 'Academy', emoji: '📚', icon: 'school', from: '#2DD4BF', to: '#5EEAD4',
@@ -96,6 +99,7 @@ export const PILLARS: Pillar[] = [
       { key: 'manager', label: 'Season Manager', detail: 'Pick your eleven', icon: '📋', route: '/season-manager' },
       { key: 'auction', label: 'Auction Room', detail: 'Build a squad of 15', icon: '🔨', route: '/auction-room' },
     ],
+    soon: ['Courses written by your own club\u2019s coaches'],
   },
 ];
 
@@ -117,7 +121,7 @@ const SOCIAL: MenuLink[] = [
 export const pillarByKey = (key: PillarKey): Pillar => {
   const pillar = PILLARS.find((p) => p.key === key)!;
   if (key !== 'community' || !communityAppOpen()) return pillar;
-  return { ...pillar, tagline: 'Meet cricket people, share your game and build your network.', big: 'feed', top: ['challenges', 'nearby', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra], soon: undefined };
+  return { ...pillar, tagline: 'Meet cricket people, share your game and build your network.', big: 'feed', top: ['challenges', 'nearby', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra], soon: pillar.soon.filter((x) => !x.startsWith('The wider network')) };
 };
 /** A pillar's tiles for this person: up to four on top, the large one, then the rest. */
 export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; big: MenuLink | null; rest: MenuLink[] } {
