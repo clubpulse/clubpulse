@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../lib/api';
 import { BLUE, SCOPES, type Scope } from '../../lib/community';
-import { Chips } from '../../components/CommunityBits';
+import { Chips, CommunityError } from '../../components/CommunityBits';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 type SessionCard = {
@@ -42,7 +42,7 @@ export default function SessionsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Chips value={scope} onChange={setScope} options={SCOPES.map((s) => ({ key: s.key, label: s.label }))} />
         <Chips value={kind} onChange={setKind} options={[{ key: 'all', label: 'All' }, { key: 'nets', label: 'Nets' }, { key: 'pickup', label: 'Pick-up games' }]} />
-        {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+        {error && <CommunityError message={error} onSaved={load} />}
         {!list && !error && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
         {list && list.length === 0 && !error && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>Nothing coming up here yet.</Text>}
         {list?.map((s) => (

@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { api } from '../../lib/api';
+import { CommunityError } from '../../components/CommunityBits';
 import { BLUE, ago, type Notice } from '../../lib/community';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 
@@ -30,7 +31,7 @@ export default function NotificationsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor={BLUE} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+        {error && <CommunityError message={error} onSaved={load} />}
         {!items && <ActivityIndicator color={BLUE} />}
         {items && items.some((n) => !n.read) && <Pressable onPress={readAll} accessibilityRole="button"><Text style={styles.link}>Mark all as read</Text></Pressable>}
         {items && items.length === 0 && !error && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>Nothing yet. Requests to connect appear here.</Text>}

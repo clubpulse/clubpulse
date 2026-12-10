@@ -1,4 +1,4 @@
-// GET   /api/profile  → { profile, wallet }
+// GET   /api/profile  → { profile, wallet, hasDateOfBirth } (only whether one is saved, never the date itself)
 // PATCH /api/profile  → update full_name / display_name
 // DELETE /api/profile → close the account (see below for what is removed and what is kept)
 // Auth: Bearer access token (Expo) or cookie session (web).
@@ -23,8 +23,11 @@ export async function GET(req: NextRequest) {
   }
   if (!profile.success) return fail(profile.error);
   const wallet = await fetchWallet(supabase, user.id);
+  // The phone's Profile screen shows "saved" or the entry form. A failed lookup says nothing, so the form is not shown by mistake.
+  const { data: dob } = await createAdminClient().from('profiles').select('date_of_birth').eq('id', user.id).maybeSingle();
+  const hasDateOfBirth = dob ? !!dob.date_of_birth : undefined;
 
-  return NextResponse.json({ profile: profile.data, wallet: wallet.success ? wallet.data : null });
+  return NextResponse.json({ profile: profile.data, wallet: wallet.success ? wallet.data : null, ...(hasDateOfBirth === undefined ? {} : { hasDateOfBirth }) });
 }
 
 export async function PATCH(req: NextRequest) {

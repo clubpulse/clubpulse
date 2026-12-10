@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { api } from '../../lib/api';
 import { AVAILABILITY, BLUE, LOOKING_FOR, STANDARDS, availabilityLabel, lookingLabel, standardLabel, BATTING_OPTIONS, BOWLING_OPTIONS, ROLE_OPTIONS, optionLabel, type Availability, type LookingFor, type Posted, type Profile, type Standard } from '../../lib/community';
-import { Avatar, Stopped, safetyMenu } from '../../components/CommunityBits';
+import { Avatar, Stopped, safetyMenu, CommunityError } from '../../components/CommunityBits';
 import { SeasonsEditor } from '../../components/SeasonsEditor';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
@@ -56,7 +56,7 @@ export default function ProfileScreen() {
     setBusy(false);
   };
 
-  if (error) return <SafeAreaView style={styles.safe}><Text style={[fonts.small, { color: colors.danger, padding: spacing.lg }]}>{error}</Text></SafeAreaView>;
+  if (error) return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={{ padding: spacing.lg }}><CommunityError message={error} onSaved={load} /></ScrollView></SafeAreaView>;
   if (!profile) return <SafeAreaView style={styles.safe}><ActivityIndicator color={BLUE} style={{ marginTop: spacing.xxl }} /></SafeAreaView>;
 
   return (

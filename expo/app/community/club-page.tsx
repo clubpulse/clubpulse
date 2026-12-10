@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { api } from '../../lib/api';
+import { CommunityError } from '../../components/CommunityBits';
 import { BLUE, type ClubPage } from '../../lib/community';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
@@ -31,7 +32,7 @@ export default function ClubPageScreen() {
     setBusy(false);
   };
 
-  if (error) return <SafeAreaView style={styles.safe}><Text style={[fonts.small, { color: colors.danger, padding: spacing.lg }]}>{error}</Text></SafeAreaView>;
+  if (error) return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={{ padding: spacing.lg }}><CommunityError message={error} onSaved={load} /></ScrollView></SafeAreaView>;
   if (!club) return <SafeAreaView style={styles.safe}><ActivityIndicator color={BLUE} style={{ marginTop: spacing.xxl }} /></SafeAreaView>;
 
   return (

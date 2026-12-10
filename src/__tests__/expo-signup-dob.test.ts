@@ -56,7 +56,8 @@ describe('the screen sends them', () => {
   it('asks for a date of birth on the locked screen when that is why it is locked', () => {
     const screen = read('components/LockedScreen.tsx');
     expect(screen).toMatch(/reason === 'needs_dob'/);
-    expect(screen).toContain("'/api/account/date-of-birth'");
+    expect(screen).toContain('<DobEntry');
+    expect(read('components/DobEntry.tsx')).toContain("'/api/account/date-of-birth'");
   });
   it('asks for a parent email on the locked screen when a parent has not confirmed', () => {
     const screen = read('components/LockedScreen.tsx');

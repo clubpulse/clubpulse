@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../../components/Card';
+import { DobEntry } from '../../components/DobEntry';
 import { useAuth } from '../../hooks/useAuth';
 import { useRoles } from '../../hooks/useRoles';
 import { ROLE_CONFIG, pendingRoles } from '../../lib/roles';
@@ -19,15 +21,16 @@ export default function ProfileScreen() {
   const { active, roles } = useRoles();
   const pending = pendingRoles(roles);
   const view = useViewRole(active);
-  const [data, setData] = useState<{ profile: Profile; wallet: Wallet | null } | null>(null);
+  const [data, setData] = useState<{ profile: Profile; wallet: Wallet | null; hasDateOfBirth?: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    api<{ profile: Profile; wallet: Wallet | null }>('/api/profile')
+  const load = useCallback(() => {
+    api<{ profile: Profile; wallet: Wallet | null; hasDateOfBirth?: boolean }>('/api/profile')
       .then(setData)
       .catch((e) => setError(e instanceof ApiError ? e.message : 'Could not load your profile'));
   }, []);
+  useEffect(() => { load(); }, [load]);
 
   function confirmSignOut() {
     Alert.alert('Sign out', 'Are you sure?', [
@@ -108,6 +111,25 @@ export default function ProfileScreen() {
               </View>
             </Card>
 
+            {/* Date of birth. The server saves it once, so once it is there this only says so: no edit. */}
+            {data.hasDateOfBirth === true && (
+              <Card style={{ gap: spacing.xs }}>
+                <Text style={fonts.small}>DATE OF BIRTH</Text>
+                <View style={styles.dobSaved}>
+                  <Ionicons name="lock-closed-outline" size={16} color={colors.textMuted as string} />
+                  <Text style={fonts.regular}>Saved and private</Text>
+                </View>
+                <Text style={fonts.small}>To change it, contact support or your club.</Text>
+              </Card>
+            )}
+            {data.hasDateOfBirth === false && (
+              <Card style={{ gap: spacing.sm }}>
+                <Text style={fonts.small}>DATE OF BIRTH</Text>
+                <Text style={fonts.small}>Not added yet. It is saved once and kept private. You need it to use the Community.</Text>
+                <DobEntry onSaved={load} />
+              </Card>
+            )}
+
             {/* Which role Home and the tabs show. Umpire is listed as "Next update". */}
             {view.role && (
               <Card style={{ gap: spacing.sm }}>
@@ -183,6 +205,7 @@ function ProfileLink({ label, onPress }: { label: string; onPress: () => void })
 }
 
 const styles = StyleSheet.create({
+  dobSaved: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg },
   avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },

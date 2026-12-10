@@ -8,7 +8,7 @@ import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../../lib/api';
 import { BLUE, type Message, type Posted } from '../../../lib/community';
-import { Stopped, safetyMenu } from '../../../components/CommunityBits';
+import { Stopped, safetyMenu, CommunityError } from '../../../components/CommunityBits';
 import { colors, fonts, radius, spacing } from '../../../constants/theme';
 
 type Thread = { person: { id: string; name: string; club: string | null }; messages: Message[] };
@@ -48,7 +48,7 @@ export default function ChatScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <ScrollView ref={scroller} contentContainerStyle={styles.content} onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: false })} keyboardShouldPersistTaps="handled">
           <Text style={[fonts.small, { textAlign: 'center' }]}>The Third Umpire checks every message before it is delivered.</Text>
-          {error && <Text style={[fonts.small, { color: colors.danger, textAlign: 'center' }]}>{error}</Text>}
+          {error && <CommunityError message={error} onSaved={load} style={{ textAlign: 'center' }} />}
           {!thread && !error && <ActivityIndicator color={BLUE} />}
           {thread?.messages.map((m) => (
             <Pressable key={m.id} onLongPress={() => !m.mine && safetyMenu('message', m.id, thread.person, () => router.back())} accessibilityHint={m.mine ? undefined : 'Hold to report or block'}

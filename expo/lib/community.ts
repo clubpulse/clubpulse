@@ -93,3 +93,7 @@ export function ago(iso: string): string {
   const days = Math.round(hours / 24);
   return days === 1 ? 'yesterday' : `${days} days ago`;
 }
+
+/** What the server says when a person has no date of birth saved. Same words as HOLD_NEEDS_DOB in src/lib/community/age.ts (a test keeps them equal). */
+export const HOLD_NEEDS_DOB = 'Add your date of birth to your profile to use the Community.';
+export const needsDob = (message: string | null | undefined): boolean => message === HOLD_NEEDS_DOB;

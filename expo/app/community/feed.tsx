@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../../lib/api';
 import { BLUE, SCOPES, ago, type Comment, type Feed, type FeedPost, type Posted, type Scope } from '../../lib/community';
-import { Avatar, Chips, Stopped, safetyMenu } from '../../components/CommunityBits';
+import { Avatar, Chips, Stopped, safetyMenu, CommunityError } from '../../components/CommunityBits';
 import { COMMUNITY_ENABLED } from '../../constants/features';
 import { ApplauseIcon } from '../../components/ApplauseIcon';
 import { CommunitySoon } from '../../components/CommunitySoon';
@@ -70,7 +70,7 @@ function LiveFeed() {
         </View>
         {tell && <Stopped tell={tell} onClose={() => setTell(null)} />}
 
-        {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+        {error && <CommunityError message={error} onSaved={load} />}
         {!feed && !error && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
         {feed && feed.posts.length === 0 && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>Nothing here yet. Be the first to post.</Text>}
 
