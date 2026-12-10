@@ -79,3 +79,20 @@ describe('Profile screen', () => {
     expect(row).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 });
+
+describe('Profile reloads when it comes into focus', () => {
+  const profile = read('app/(tabs)/profile.tsx');
+  it('loads with useFocusEffect, not a one-time useEffect', () => {
+    expect(profile).toMatch(/import \{[^}]*useFocusEffect[^}]*\} from 'expo-router'/);
+    expect(profile).toMatch(/useFocusEffect\(useCallback\(\(\) => \{ load\(\); \}, \[load\]\)\)/);
+    expect(profile).not.toMatch(/useEffect/);
+  });
+  it('still reloads after saving the date of birth', () => {
+    expect(profile).toContain('<DobEntry onSaved={load} />');
+  });
+  it('keeps what is shown on a refocus: the spinner only shows with no data, and a failed refresh leaves the screen alone', () => {
+    expect(profile).toMatch(/!data \? \(\s*<ActivityIndicator/);
+    expect(profile).toMatch(/if \(!shown\.current\) setError/);
+    expect(profile).toMatch(/setData\(d\); setError\(null\)/);
+  });
+});

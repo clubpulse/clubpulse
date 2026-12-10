@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../../components/Card';
@@ -25,12 +25,15 @@ export default function ProfileScreen() {
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const shown = useRef(false);
+  // Runs every time the Profile tab comes into focus (it stays mounted), so a date of birth added elsewhere shows up.
+  // A reload keeps what is on screen: no spinner, and a failed refresh does not replace it with an error.
   const load = useCallback(() => {
     api<{ profile: Profile; wallet: Wallet | null; hasDateOfBirth?: boolean }>('/api/profile')
-      .then(setData)
-      .catch((e) => setError(e instanceof ApiError ? e.message : 'Could not load your profile'));
+      .then((d) => { shown.current = true; setData(d); setError(null); })
+      .catch((e) => { if (!shown.current) setError(e instanceof ApiError ? e.message : 'Could not load your profile'); });
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   function confirmSignOut() {
     Alert.alert('Sign out', 'Are you sure?', [
