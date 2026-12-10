@@ -17,7 +17,7 @@
     "audit:client": "tsx scripts/client-graph.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.131.0",
+    "@anthropic-ai/sdk": "^1.14.0",
     "@mediapipe/tasks-vision": "^1.1.0",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.112.4",
