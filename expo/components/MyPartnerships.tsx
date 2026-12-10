@@ -7,7 +7,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
 import { BLUE, type ConnectionRow } from '../lib/community';
-import { Avatar } from './CommunityBits';
+import { Avatar, CommunityError } from './CommunityBits';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 export function MyPartnerships() {
@@ -32,7 +32,7 @@ export function MyPartnerships() {
   return (
     <View style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor={BLUE} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+        {error && <CommunityError message={error} onSaved={load} />}
         {!rows && !error && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
 
         {group('incoming').length > 0 && <Text style={styles.section} accessibilityRole="header">Want to partner with you</Text>}

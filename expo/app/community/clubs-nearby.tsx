@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { api } from '../../lib/api';
 import { BLUE, SCOPES, WITHIN, type ClubCard, type Scope } from '../../lib/community';
-import { Chips } from '../../components/CommunityBits';
+import { Chips, CommunityError } from '../../components/CommunityBits';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 export default function ClubsNearbyScreen() {
@@ -37,7 +37,7 @@ export default function ClubsNearbyScreen() {
         <Chips value={scope} onChange={setScope} options={SCOPES} />
         <Text style={fonts.small}>Within</Text>
         <Chips value={within} onChange={(k) => setWithin(within === k ? null : k)} options={WITHIN} />
-        {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+        {error && <CommunityError message={error} onSaved={load} />}
         {!clubs && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
         {clubs && clubs.length === 0 && !error && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>No other clubs in this area yet. Try a wider one.</Text>}
         {clubs?.map((c) => (

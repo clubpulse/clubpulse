@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleS
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api';
+import { CommunityError } from '../../components/CommunityBits';
 import { BLUE, approvalMessage, type ApprovalRequest, type ApprovalState } from '../../lib/community';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
@@ -47,7 +48,7 @@ export default function ApprovalsScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor={BLUE} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         <Text style={fonts.small}>Nothing happens unless you approve. Both young people’s parents are asked, and any parent can say no.</Text>
-        {error && <Text accessibilityRole="alert" style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+        {error && <CommunityError message={error} onSaved={load} />}
         {notice && <Text accessibilityRole="alert" style={[fonts.small, { color: colors.success }]}>{notice}</Text>}
         {!items && !error && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
         {items && items.length === 0 && !error && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>Nothing is waiting for you.</Text>}

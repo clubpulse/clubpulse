@@ -8,7 +8,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
 import { AVAILABILITY, BLUE, LOOKING_FOR, ROLES, SCOPES, STANDARDS, WITHIN, availabilityLabel, lookingLabel, standardLabel, type Availability, type LookingFor, type NearbyPerson, type RoleFilter, type Scope, type Standard } from '../lib/community';
-import { Avatar, Chips } from './CommunityBits';
+import { Avatar, Chips, CommunityError } from './CommunityBits';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 export function FindAPartner() {
@@ -71,7 +71,7 @@ export function FindAPartner() {
         <Pressable onPress={() => router.push('/community/clubs-nearby')} accessibilityRole="button"><Text style={styles.link}>See clubs near you</Text></Pressable>
 
         {note && <Text style={styles.note} accessibilityRole="alert">{note}</Text>}
-        {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+        {error && <CommunityError message={error} onSaved={load} />}
         {!people && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
 
         {people && !person && (

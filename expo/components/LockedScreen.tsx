@@ -9,53 +9,9 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../hooks/useAuth';
 import type { LockInfo } from '../hooks/useLock';
 import { api } from '../lib/api';
-import { isPlausibleIso, isUnder13, looksLikeEmail, parseDobInput } from '../lib/dob';
+import { looksLikeEmail } from '../lib/dob';
+import { DobEntry } from './DobEntry';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
-
-function DobEntry({ onSaved }: { onSaved: () => void }) {
-  const [text, setText] = useState('');
-  const [guardianEmail, setGuardianEmail] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const iso = parseDobInput(text);
-  const under13 = isPlausibleIso(iso) && isUnder13(iso);
-
-  async function save() {
-    if (!isPlausibleIso(iso)) {
-      setError('Enter your date of birth as a real date, for example 31/12/1990.');
-      return;
-    }
-    if (under13 && !looksLikeEmail(guardianEmail)) {
-      setError('Under 13s need a parent or guardian email address.');
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    try {
-      await api('/api/account/date-of-birth', { method: 'POST', body: { dob: iso, ...(under13 ? { guardianEmail: guardianEmail.trim() } : {}) } });
-      onSaved();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save your date of birth.');
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <View style={{ gap: spacing.sm }}>
-      <TextInput value={text} onChangeText={setText} placeholder="Date of birth (DD/MM/YYYY)" placeholderTextColor={colors.textMuted}
-        keyboardType="numbers-and-punctuation" autoComplete="birthdate-full" maxLength={10} style={styles.input} />
-      {under13 ? (
-        <TextInput value={guardianEmail} onChangeText={setGuardianEmail} placeholder="Parent or guardian email" placeholderTextColor={colors.textMuted}
-          autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} style={styles.input} />
-      ) : null}
-      {error ? <Text style={{ color: '#f87171' }}>{error}</Text> : null}
-      <Pressable onPress={save} disabled={saving} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.white, alignSelf: 'flex-start' }]}>
-        {saving ? <ActivityIndicator color="#04091A" /> : <Text style={[styles.btnText, { color: '#04091A' }]}>Save</Text>}
-      </Pressable>
-    </View>
-  );
-}
 
 function ParentEmailEntry({ onSaved }: { onSaved: () => void }) {
   const [email, setEmail] = useState('');
