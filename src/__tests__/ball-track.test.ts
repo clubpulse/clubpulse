@@ -1,4 +1,5 @@
-import { type BallColour, createKalman, createTracker, detectBounce, estimateSpeed, findCandidates, isBallColour, measureSwing } from '@/lib/analysis/ball-track';
+import { scaleFromPoints } from '@/lib/analysis/ball-speed';
+import { type BallColour, createKalman, createTracker, detectBounce, findCandidates, isBallColour, measureSwing } from '@/lib/analysis/ball-track';
 
 const W = 480;
 const H = 270;
@@ -90,16 +91,6 @@ describe('measurements', () => {
     expect(measureSwing(path.slice(0, 2), null)).toBe(0);
   });
 
-  it('turns pixels per frame into km/h', () => {
-    // 20 px a frame across a 1000 px frame that is 20 m wide = 0.4 m a frame = 12 m/s at 30 fps
-    const positions = Array.from({ length: 10 }, (_, i) => ({ frame: i, x: i * 20, y: 100, radius: 6, confidence: 1 }));
-    expect(estimateSpeed(positions, 30, 20, 1000)).toBe(43.2);
-    // The same ball seen only every other frame is no faster
-    const gappy = positions.filter((p) => p.frame % 2 === 0).concat({ frame: 10, x: 200, y: 100, radius: 6, confidence: 1 });
-    expect(estimateSpeed(gappy, 30, 20, 1000)).toBe(43.2);
-    expect(estimateSpeed(positions.slice(0, 2), 30, 20, 1000)).toBeNull();
-  });
-
   it('smooths a straight path', () => {
     const kalman = createKalman(0, 0);
     let last = { x: 0, y: 0 };
@@ -115,9 +106,9 @@ describe('measurements', () => {
 });
 
 describe('createTracker', () => {
-  function run(colour: [number, number, number], ball: BallColour, hideFrames: number[] = []) {
+  function run(colour: [number, number, number], ball: BallColour, hideFrames: number[] = [], scale: ReturnType<typeof scaleFromPoints> = null) {
     // Frames are half the size of the "video", to check positions are scaled back up
-    const tracker = createTracker({ videoWidth: W * 2, videoHeight: H * 2, ball });
+    const tracker = createTracker({ videoWidth: W * 2, videoHeight: H * 2, ball, scale });
     const distraction = { x: 440, y: 30, r: 7, colour };
     for (let i = 0; i < 36; i++) {
       const ball = ballAt(i);
@@ -143,7 +134,25 @@ describe('createTracker', () => {
     expect(result.bounce_point!.y).toBeGreaterThan(380);
     expect(result.pitch_map!.py).toBeGreaterThan(0.7);
     expect(result.swing_px).toBeGreaterThan(300);
-    expect(result.speed_kph).toBeGreaterThan(0);
+    // No distance was marked, so there is no speed to report
+    expect(result.speed_kph).toBeNull();
+    expect(result.speed.basis).toBe('uncalibrated');
+    expect(result.calibration).toBeNull();
+  });
+
+  it('reports release speed once a distance is marked', () => {
+    // The ball covers 12.8 px a frame in the small picture, so 25.6 in the full-size one, at 30 fps
+    const scale = scaleFromPoints({ x: 100, y: 500 }, { x: 1000, y: 500 }, 20.12);
+    const expected = 25.6 * 30 * (20.12 / 900) * 3.6;
+    const result = run(RED, 'red', [], scale);
+    expect(result.speed_kph).not.toBeNull();
+    expect(Math.abs((result.speed_kph as number) - expected) / expected).toBeLessThan(0.05);
+    expect(result.calibration).toEqual(scale);
+    expect(result.speed.basis).toBe('calibrated');
+    expect(result.speed.releaseFrame).toBe(result.ball_positions[0].frame);
+    // Mark the same real distance over twice as many pixels: each pixel is worth half as much
+    const longer = scaleFromPoints({ x: 100, y: 500 }, { x: 1900, y: 500 }, 20.12);
+    expect(run(RED, 'red', [], longer).speed_kph as number).toBeCloseTo((result.speed_kph as number) / 2, -1);
   });
 
   it('follows white, pink and yellow balls when told to', () => {

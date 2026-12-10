@@ -2,31 +2,56 @@
 //
 // This is the same pipeline as scripts/cv/ball_tracker.py (colour detection, a Kalman filter
 // to smooth the path, bounce from the change in vertical direction, speed from the early
-// frames, swing from sideways movement), written so it needs no server. The Python version
-// cannot run on the website's hosting, and this way the video never leaves the phone.
+// release speed, swing from sideways movement), written so it needs no server. The Python
+// version cannot run on the website's hosting, and this way the video never leaves the phone.
 //
 // Differences from the Python version:
 //  - Blobs are found by flood fill, not a Hough circle transform (no OpenCV in the browser).
 //  - A blob only counts as the ball if it is moving, which stops a red sign, cone or stump
 //    logo being picked up.
-//  - There is no second-opinion AI detector and no pitch-crease calibration, so speed uses the
-//    same rough rule the Python version falls back to: the frame is about one pitch wide.
+//  - There is no second-opinion AI detector.
+//  - Speed needs the player to mark a known distance on the pitch (see ball-speed.ts). Without
+//    it there is no speed, rather than a guess that depends on how far the phone is zoomed.
+
+import { estimateReleaseSpeed, type Scale, type SpeedEstimate, type TimingTrust } from './ball-speed';
+import type { FrameRateInfo } from './clip-timing';
 
 export type BallPosition = { frame: number; x: number; y: number; radius: number; confidence: number };
 export type Point = { x: number; y: number };
 
 export type TrackResult = {
   frames_processed: number;
+  /** Samples a second of the clip's own timeline: what the frame numbers in ball_positions count. The recording rate is in `timing`. */
   fps: number;
   resolution: { w: number; h: number };
   ball_positions: BallPosition[];
   trajectory: Point[];
   bounce_frame: number | null;
   bounce_point: Point | null;
+  /** Same as speed.kph, kept as its own field for saved results and the coaching read */
   speed_kph: number | null;
+  speed: SpeedEstimate;
   swing_px: number;
   pitch_map: { px: number; py: number } | null;
-  calibration: null;
+  calibration: Scale | null;
+  /** How the clip's frame rate was found and how the speed was read. Missing on results saved before this existed. */
+  timing?: TrackTiming;
+};
+
+export type TrackTiming = {
+  /** Frames a second of real time the clip was recorded at */
+  fps: number;
+  /** Frames a second the clip plays at (lower than fps for slow-motion) */
+  playbackFps: number;
+  source: FrameRateInfo['source'];
+  slowMotion: boolean;
+  variable: boolean;
+  /** 'native' when every frame of the release window was read, 'sampled' when only the 30-a-second sampling was */
+  mode: 'native' | 'sampled';
+  /** Frames read for the speed */
+  framesRead: number;
+  /** Largest frame gap in the clip against the usual gap */
+  maxGapRatio: number;
 };
 
 /** Frames are sampled at this rate whatever the clip was filmed at */
@@ -256,19 +281,6 @@ export function measureSwing(trajectory: Point[], bounceFrame: number | null): n
   return Math.round((trajectory[end].x - trajectory[0].x) * 10) / 10;
 }
 
-/** Speed from the first ten sightings, taking the frame to be one pitch length wide. */
-export function estimateSpeed(positions: BallPosition[], fps: number, pitchLengthM: number, frameWidth: number): number | null {
-  if (positions.length < 3) return null;
-  const early = positions.slice(0, 10);
-  let pixels = 0;
-  for (let i = 1; i < early.length; i++) pixels += Math.hypot(early[i].x - early[i - 1].x, early[i].y - early[i - 1].y);
-  // Sightings can skip frames, so time comes from the frame numbers
-  const seconds = (early[early.length - 1].frame - early[0].frame) / fps;
-  if (seconds <= 0) return null;
-  const metres = pixels / (frameWidth / pitchLengthM);
-  return Math.round((metres / seconds) * 3.6 * 10) / 10;
-}
-
 /* ── The tracker ───────────────────────────────────────────────────────────── */
 
 export type TrackerOptions = {
@@ -277,7 +289,15 @@ export type TrackerOptions = {
   videoHeight: number;
   ball: BallColour;
   fps?: number;
-  pitchLengthM?: number;
+  /** From two points tapped on a known distance. Without it there is no speed. */
+  scale?: Scale | null;
+  /** Doubt about the clip's timing, from clip-timing.ts */
+  timing?: TimingTrust;
+  /**
+   * Where the ball is already known to be in the first frame (video pixels). Used when reading a
+   * short window that starts just before the ball appears, so it does not lock onto something else.
+   */
+  seed?: Point | null;
 };
 
 /**
@@ -286,7 +306,6 @@ export type TrackerOptions = {
  */
 export function createTracker(options: TrackerOptions) {
   const fps = options.fps ?? SAMPLE_FPS;
-  const pitchLengthM = options.pitchLengthM ?? PITCH_LENGTH_M;
   let previous: Uint8Array | null = null;
   let kalman: ReturnType<typeof createKalman> | null = null;
   let frame = 0;
@@ -295,6 +314,11 @@ export function createTracker(options: TrackerOptions) {
   const trajectory: Point[] = [];
 
   return {
+    /** Where the ball was seen so far, as frame numbers counted from the first frame pushed */
+    sightings(): BallPosition[] {
+      return positions.map((p) => ({ ...p }));
+    },
+
     push(rgba: Uint8ClampedArray | Uint8Array, width: number, height: number) {
       const scale = width / options.videoWidth;
       const colour = new Uint8Array(width * height);
@@ -315,6 +339,16 @@ export function createTracker(options: TrackerOptions) {
           let bestDistance = gate;
           for (const candidate of candidates) {
             const distance = Math.hypot(candidate.x / scale - expected.x, candidate.y / scale - expected.y);
+            if (distance < bestDistance) {
+              bestDistance = distance;
+              best = candidate;
+            }
+          }
+        } else if (options.seed) {
+          // Only a blob near where the ball is known to be can start the path
+          let bestDistance = options.videoWidth * 0.15;
+          for (const candidate of candidates) {
+            const distance = Math.hypot(candidate.x / scale - options.seed.x, candidate.y / scale - options.seed.y);
             if (distance < bestDistance) {
               bestDistance = distance;
               best = candidate;
@@ -354,6 +388,7 @@ export function createTracker(options: TrackerOptions) {
       // The path starts at the first sighting; report the bounce as a frame of the video
       const bounceFrame = bounceIndex !== null ? positions[0].frame + bounceIndex : null;
       const round1 = (value: number) => Math.round(value * 10) / 10;
+      const speed = estimateReleaseSpeed(positions, fps, options.scale ?? null, { bounceFrame, timing: options.timing });
       return {
         frames_processed: frame,
         fps,
@@ -362,7 +397,8 @@ export function createTracker(options: TrackerOptions) {
         trajectory: trajectory.map((p) => ({ x: round1(p.x), y: round1(p.y) })),
         bounce_frame: bounceFrame,
         bounce_point: bounce ? { x: round1(bounce.x), y: round1(bounce.y) } : null,
-        speed_kph: estimateSpeed(positions, fps, pitchLengthM, options.videoWidth),
+        speed_kph: speed.kph,
+        speed,
         swing_px: measureSwing(trajectory, bounceIndex),
         pitch_map: bounce
           ? {
@@ -370,88 +406,8 @@ export function createTracker(options: TrackerOptions) {
               py: Math.round((bounce.y / options.videoHeight) * 1000) / 1000,
             }
           : null,
-        calibration: null,
+        calibration: options.scale ?? null,
       };
     },
   };
-}
-
-/* ── Reading a video in the browser ────────────────────────────────────────── */
-
-function once(target: EventTarget, event: string, failEvent = 'error'): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const done = () => {
-      target.removeEventListener(event, done);
-      target.removeEventListener(failEvent, failed);
-      resolve();
-    };
-    const failed = () => {
-      target.removeEventListener(event, done);
-      target.removeEventListener(failEvent, failed);
-      reject(new Error("This video can't be read here. MP4 and MOV clips work best."));
-    };
-    target.addEventListener(event, done);
-    target.addEventListener(failEvent, failed);
-  });
-}
-
-/**
- * Tracks the ball through a video file on this device. Steps through the clip frame by frame,
- * so it takes a few seconds; onProgress is called with 0 to 1 as it goes.
- */
-export async function trackBallInVideo(
-  file: Blob,
-  options: { ball: BallColour; onProgress?: (done: number) => void },
-): Promise<TrackResult> {
-  const url = URL.createObjectURL(file);
-  const video = document.createElement('video');
-  video.muted = true;
-  video.playsInline = true;
-  video.preload = 'auto';
-  try {
-    video.src = url;
-    await once(video, 'loadeddata');
-    // iPhones only hand over frames once the video has started at least once
-    await video.play().catch(() => undefined);
-    video.pause();
-
-    const videoWidth = video.videoWidth;
-    const videoHeight = video.videoHeight;
-    if (!videoWidth || !videoHeight) throw new Error("This video can't be read here. MP4 and MOV clips work best.");
-    const duration = Number.isFinite(video.duration) ? video.duration : MAX_SECONDS;
-    const frames = Math.max(1, Math.min(MAX_SECONDS * SAMPLE_FPS, Math.floor(duration * SAMPLE_FPS)));
-
-    const scale = Math.min(1, PROCESS_WIDTH / videoWidth);
-    const width = Math.round(videoWidth * scale);
-    const height = Math.round(videoHeight * scale);
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) throw new Error('This browser cannot read video frames.');
-
-    const tracker = createTracker({ videoWidth, videoHeight, ball: options.ball });
-    for (let i = 0; i < frames; i++) {
-      // The middle of each frame's time slot, so rounding never lands on a neighbour
-      const time = Math.min(Math.max(0, duration - 0.001), (i + 0.5) / SAMPLE_FPS);
-      if (Math.abs(video.currentTime - time) > 1e-4) {
-        const seeked = once(video, 'seeked');
-        video.currentTime = time;
-        await seeked;
-      }
-      context.drawImage(video, 0, 0, width, height);
-      tracker.push(context.getImageData(0, 0, width, height).data, width, height);
-      if (i % 5 === 0) {
-        options.onProgress?.((i + 1) / frames);
-        // Let the page repaint its progress bar
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
-    }
-    options.onProgress?.(1);
-    return tracker.finish();
-  } finally {
-    video.removeAttribute('src');
-    video.load();
-    URL.revokeObjectURL(url);
-  }
 }
