@@ -31,9 +31,23 @@ Ordinary cricket talk is fine, including competitive banter about a team's perfo
 
 Reply with JSON only: {"allow": true} or {"allow": false, "reason": "<one short plain sentence to show the writer>"}`;
 
+/**
+ * One log line saying why the AI read gave no answer, so a held post can be traced in the server logs.
+ * Never the post text, the key, headers or the reply text: the error message is cut short and has the post text and key removed.
+ */
+function logNoAnswer(reason: 'key_not_set' | 'call_threw' | 'unreadable_reply', text: string, err?: unknown): void {
+  if (reason !== 'call_threw') { console.error(`[community-safety] AI read gave no answer: reason=${reason}`); return; }
+  const e = (err ?? {}) as { name?: unknown; status?: unknown; message?: unknown };
+  const name = typeof e.name === 'string' ? e.name : typeof err;
+  const status = typeof e.status === 'number' ? ` status=${e.status}` : '';
+  let message = typeof e.message === 'string' ? e.message : '';
+  for (const secret of [text, process.env.ANTHROPIC_API_KEY ?? '']) if (secret.length >= 4) message = message.split(secret).join('[removed]');
+  console.error(`[community-safety] AI read gave no answer: reason=call_threw name=${name}${status} message=${message.slice(0, 200)}`);
+}
+
 async function askAi(text: string, context: CheckContext): Promise<Verdict | null> {
   // No key means no AI read. That is treated like the AI being down: the text is held, never let through.
-  if (!process.env.ANTHROPIC_API_KEY) return null;
+  if (!process.env.ANTHROPIC_API_KEY) { logNoAnswer('key_not_set', text); return null; }
   try {
     const message = await getAnthropic().messages.create({
       model: MODEL_FAST,
@@ -45,9 +59,10 @@ async function askAi(text: string, context: CheckContext): Promise<Verdict | nul
       }],
     });
     const parsed = parseJsonObject<{ allow?: boolean; reason?: string }>(extractText(message));
-    if (!parsed || typeof parsed.allow !== 'boolean') return null;
+    if (!parsed || typeof parsed.allow !== 'boolean') { logNoAnswer('unreadable_reply', text); return null; }
     return parsed.allow ? { ok: true } : { ok: false, reason: (parsed.reason ?? '').trim() || 'This did not pass the safety check.' };
-  } catch {
+  } catch (err) {
+    logNoAnswer('call_threw', text, err);
     return null;
   }
 }
