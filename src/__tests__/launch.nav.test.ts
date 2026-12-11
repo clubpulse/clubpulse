@@ -45,10 +45,11 @@ describe('launch bottom bar', () => {
 
 describe('launch menu', () => {
   const all = (a: ReturnType<typeof aud>) => menuFor(a, { community: true }).flatMap((g) => g.links.map((l) => l.href));
+  const closed = (a: ReturnType<typeof aud>) => menuFor(a).flatMap((g) => g.links.map((l) => l.href));
 
   it('holds only launch pages for a player, coach, parent and club admin', () => {
     for (const a of [aud(['player']), aud(['coach']), aud(['parent']), aud([], { admin: true }), aud(['player'], { admin: true })]) {
-      for (const href of all(a)) expect(LAUNCH_HREFS).toContain(href);
+      for (const href of closed(a)) expect(LAUNCH_HREFS).toContain(href);
     }
   });
 
@@ -62,7 +63,7 @@ describe('launch menu', () => {
   });
 
   it('keeps Feed and Net Challenges for an adult while the network flag is off', () => {
-    for (const a of [aud(['player']), aud(['coach']), aud(['parent'])]) {
+    for (const a of [aud(['player']), aud(['coach'])]) {
       const community = menuFor(a).find((g) => g.key === 'community');
       expect(community?.links.map((l) => [l.href, l.label])).toEqual([
         ['/community/feed', 'Feed'],
@@ -70,6 +71,13 @@ describe('launch menu', () => {
       ]);
       expect(pillarSections('community', a).flatMap((s) => s.links.map((l) => l.href))).toEqual(['/community/feed', '/community/challenges']);
     }
+    const parent = aud(['parent']);
+    expect(menuFor(parent).find((g) => g.key === 'community')?.links.map((l) => [l.href, l.label])).toEqual([
+      ['/community/feed', 'Feed'],
+      ['/community/challenges', 'Net Challenges'],
+      ['/parent/juniors', 'My Juniors'],
+    ]);
+    expect(pillarSections('community', parent).flatMap((s) => s.links.map((l) => l.href))).toEqual(['/community/feed', '/community/challenges', '/parent/juniors']);
     expect(pillarCounts(aud(['player'])).community).toBe(2);
     const junior = aud(['player'], { junior: true });
     expect(menuFor(junior).flatMap((g) => g.links.map((l) => l.href)).filter((h) => h.startsWith('/community'))).toEqual([]);
@@ -80,9 +88,17 @@ describe('launch menu', () => {
     expect(menuFor(aud(['player'])).flatMap((g) => g.links.map((l) => l.href))).not.toContain('/community/near');
   });
 
-  it('with the network option on, still only Feed and Net Challenges at launch', () => {
-    expect(all(aud(['player'])).filter((h) => h.startsWith('/community'))).toEqual(['/community/feed', '/community/challenges']);
-    expect(all(aud(['coach'])).filter((h) => h.startsWith('/community'))).toEqual(['/community/feed', '/community/challenges']);
+  it('with the network option on, shows the community network and still hides other extras', () => {
+    const player = all(aud(['player']));
+    expect(player.filter((h) => h.startsWith('/community'))).toEqual(expect.arrayContaining([
+      '/community/feed', '/community/challenges', '/community/partnerships', '/community/clubs', '/community/near', '/community/notifications',
+    ]));
+    expect(player).toContain('/community/partnerships?view=find&want=coach&role=coach');
+    expect(player).not.toContain('/noticeboard');
+    expect(player).not.toContain('/marketplace');
+    expect(player).not.toContain('/clubhouse');
+    const coach = all(aud(['coach'])).filter((h) => h.startsWith('/community') || h.includes('partnerships?'));
+    expect(coach).not.toContain('/community/partnerships?view=find&want=coach&role=coach');
     expect(isParked('/community/near')).toBe(true);
     expect(isParked('/community/challenges')).toBe(false);
     expect(isParked('/community/feed')).toBe(false);

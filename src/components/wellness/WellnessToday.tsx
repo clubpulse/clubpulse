@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import Link from 'next/link';
 import { saveReadiness, setChecklistTick, type WellnessToday as Today } from '@/lib/actions/wellness';
 import { MATCH_DAY_CHECKLISTS } from '@/lib/wellness/content';
 import { READINESS_FIELDS, readinessSummary, MAX_NOTE, type ReadinessKey } from '@/lib/wellness/readiness';
@@ -79,6 +80,8 @@ export function WellnessToday({ initial }: { initial: Today }) {
         )}
         {error && <p role="alert" style={{ margin: '12px 0 0', color: '#FCA5A5', fontSize: 14 }}>{error}</p>}
       </div>
+
+      <p style={{ margin: 0 }}><Link href="/wellness/fitness">Fitness basics</Link> <span style={{ color: 'rgba(255,255,255,0.55)' }}>· strength, mobility and speed, by age group</span></p>
 
       <div style={card}>
         <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Match-day preparation</h2>

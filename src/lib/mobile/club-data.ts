@@ -291,6 +291,37 @@ export type MobileJunior = {
   consents: Record<string, 'granted' | 'withdrawn'>;
 };
 
+export type JuniorSummary = {
+  id: string;
+  full_name: string;
+  link_verified: boolean;
+  consent_given: boolean;
+  relationship: string;
+};
+
+/** The caller's own children. Anyone else gets an empty list. */
+export async function listJuniorsForParent(userId: string): Promise<JuniorSummary[]> {
+  const sb = createAdminClient();
+  const { data, error } = await sb
+    .from('parent_child_links')
+    .select('relationship, verified_at, child_profiles ( id, first_name, last_name, data_consent )')
+    .eq('parent_id', userId);
+  if (error) throw new Error('Could not load juniors');
+  const out: JuniorSummary[] = [];
+  for (const link of data ?? []) {
+    const child = one(link.child_profiles);
+    if (!child) continue;
+    out.push({
+      id: child.id as string,
+      full_name: `${child.first_name} ${child.last_name}`.trim(),
+      link_verified: !!link.verified_at,
+      consent_given: !!child.data_consent,
+      relationship: (link.relationship as string) || 'parent',
+    });
+  }
+  return out.sort((a, b) => a.full_name.localeCompare(b.full_name));
+}
+
 /** A child's record, for a linked parent only. */
 export async function getJuniorForParent(userId: string, childId: string): Promise<MobileJunior | null> {
   const sb = createAdminClient();

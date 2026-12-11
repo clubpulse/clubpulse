@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useRoles } from '../hooks/useRoles';
-import { pillarByKey, pillarTiles, type PillarKey } from '../lib/pillars';
+import { communityHome, pillarByKey, pillarTiles, type PillarKey } from '../lib/pillars';
 import type { MenuLink } from '../lib/menu';
 import { useViewRole, viewerRoles } from '../hooks/useViewRole';
 import { COMMUNITY_ENABLED, DEALS_ENABLED, RUN_CHASE_ENABLED, STORE_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
@@ -37,12 +37,15 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   // Junior accounts are held back by each screen and by the server; no pillar tile is adult-only
   // Only what the role being viewed sees: a Player gets player tiles, a Parent parent tiles
   const { role } = useViewRole(active);
-  const tiles = pillarTiles(key, { roles: viewerRoles(role, active), junior: false, switches: { store: STORE_ENABLED, deals: DEALS_ENABLED, cards: false } });
+  const viewer = { roles: viewerRoles(role, active), junior: false, switches: { store: STORE_ENABLED, deals: DEALS_ENABLED, cards: false } };
+  const tiles = pillarTiles(key, viewer);
+  const groups = key === 'community' ? communityHome(viewer) : null;
 
   // Under-18s see Community as a locked screen: 18+ only, shared with a parent instead
   const lockedForJunior = key === 'community' && isJunior;
   const { top, big, rest, more } = lockedForJunior ? { top: [], big: null, rest: [], more: [] } : tiles;
   const [moreOpen, setMoreOpen] = useState(false);
+  const grouped = lockedForJunior || key !== 'community' ? null : groups;
   // Analysis leads with the thing the pillar is for. The other pillars keep the large tile after the four.
   const main: MenuLink[] = key === 'technique' ? [...(big ? [big] : []), ...top] : [...top, ...(big ? [big] : [])];
 
@@ -52,7 +55,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   };
   const open = (route: string) => router.push(route as never);
   // The header's filled button opens the page this pillar is for (its large tile), else its first card
-  const first = big ?? main[0] ?? rest[0] ?? null;
+  const first = grouped?.[0]?.links[0] ?? big ?? main[0] ?? rest[0] ?? null;
 
   const card = (tile: MenuLink, i: number, tint: string, showDetail = false) => (
     <GlowCard key={tile.key} index={i + 1} onPress={() => open(tile.route)} label={`${tile.label}. ${tile.detail}`} slot={styles.slot} style={{ ...CARD, minHeight: showDetail ? 128 : 112 }}>
@@ -87,6 +90,17 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
 
         {/* Warm-Up opens with the thought for the day */}
         {key === 'wellness' && <DailyThought />}
+        {key === 'wellness' && (
+          <Pressable onPress={() => open('/warmup/fitness')} accessibilityRole="button" accessibilityLabel="Fitness basics. Strength, mobility and speed by age group."
+            style={({ pressed }) => [styles.earn, pressed && { opacity: 0.75 }]}>
+            <Feather name="activity" size={22} color={colors.gold} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.earnTitle}>Fitness basics</Text>
+              <Text style={styles.earnText}>Strength, mobility and speed, by age group.</Text>
+            </View>
+            <Feather name="chevron-right" size={16} color={colors.gold} />
+          </Pressable>
+        )}
 
         {/* Until the Community is open in the app, the page says so instead of showing a lonely card */}
         {lockedForJunior && <JuniorCommunity tint={pillar.from} />}
@@ -97,9 +111,29 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
           </View>
         )}
 
-        {main.length > 0 && <View style={styles.grid}>{main.map((tile, i) => card(tile, i, i % 2 === 0 ? pillar.from : pillar.to, key === 'technique'))}</View>}
+        {grouped && grouped.map((group) => (
+          <View key={group.title ?? 'start'} style={{ gap: 14 }}>
+            {group.title && <Text style={styles.section} accessibilityRole="header">{group.title}</Text>}
+            <View style={styles.grid}>
+              {group.links.map((tile, i) => (
+                <GlowCard key={tile.key} index={i + 1} onPress={() => open(tile.route)} label={`${tile.label}. ${tile.detail}`} slot={styles.slot} style={{ ...CARD, minHeight: 112 }}>
+                  <View style={styles.cardTop}>
+                    <View style={[styles.iconBox, { backgroundColor: `${pillar.from}29`, borderColor: `${pillar.from}57` }]}><Glyph e={tile.icon} size={22} /></View>
+                    {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge} accessibilityLabel={`${waiting[tile.key]} waiting`}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
+                  </View>
+                  <View pointerEvents="none" style={styles.arrow} accessibilityElementsHidden importantForAccessibility="no"><Feather name="arrow-up-right" size={16} color="rgba(255,255,255,0.45)" /></View>
+                  <Text style={styles.cardLabel}>{tile.label}</Text>
+                  <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>
+                  <View pointerEvents="none" style={[styles.tint, { backgroundColor: i % 2 === 0 ? pillar.from : pillar.to }]} />
+                </GlowCard>
+              ))}
+            </View>
+          </View>
+        ))}
 
-        {more.length > 0 && (
+        {!grouped && main.length > 0 && <View style={styles.grid}>{main.map((tile, i) => card(tile, i, i % 2 === 0 ? pillar.from : pillar.to, key === 'technique'))}</View>}
+
+        {!grouped && more.length > 0 && (
           <View>
             <Pressable onPress={() => setMoreOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: moreOpen }}
               accessibilityLabel={`More. ${more.length} more tools`} style={({ pressed }) => [styles.moreBtn, pressed && { opacity: 0.8 }]}>
@@ -127,14 +161,14 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
           </View>
         )}
 
-        {rest.length > 0 && (
+        {!grouped && rest.length > 0 && (
           <>
             <Text style={styles.section} accessibilityRole="header">Extras</Text>
             <View style={styles.grid}>{rest.map((tile, i) => card(tile, main.length + i, (main.length + i) % 2 === 0 ? pillar.from : pillar.to))}</View>
           </>
         )}
 
-        {key !== 'community' && main.length === 0 && rest.length === 0 && (
+        {key !== 'community' && main.length === 0 && rest.length === 0 && more.length === 0 && (
           <View style={styles.empty}><Text style={styles.emptyText}>There is nothing here for your role yet.</Text></View>
         )}
 
@@ -165,7 +199,7 @@ const styles = StyleSheet.create({
   iconBox: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   arrow: { position: 'absolute', top: 18, right: 18 },
   cardLabel: { fontSize: 15, fontWeight: '700', color: colors.white, marginTop: 14 },
-  cardDetail: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.55)', marginTop: 4 },
+  cardDetail: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.62)', marginTop: 4 },
   moreBtn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(9,18,46,0.72)', paddingHorizontal: 16, paddingVertical: 12 },
   moreTitle: { fontSize: 15, fontWeight: '700', color: colors.white },
   moreList: { gap: 8, marginTop: 8 },

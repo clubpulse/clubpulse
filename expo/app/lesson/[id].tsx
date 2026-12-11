@@ -3,8 +3,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Linking } from 'react-native';
 import { api, ApiError } from '../../lib/api';
 import type { AcademyLesson, LessonResult } from '../../lib/academy';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
@@ -99,8 +101,19 @@ export default function LessonScreen() {
         </View>
 
         <View style={[styles.card, { borderColor: colors.success }]}>
-          <Text style={fonts.title}>🎯 Try it</Text>
+          <Text style={fonts.title}>Try it</Text>
           <Text style={[fonts.regular, { marginTop: spacing.sm, lineHeight: 21 }]}>{lesson.tryIt}</Text>
+          <Pressable disabled={!lesson.clip?.url} onPress={() => lesson.clip?.url && Linking.openURL(lesson.clip.url)} style={{ marginTop: spacing.md, minHeight: 120, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brandSky, alignItems: 'center', justifyContent: 'center', padding: spacing.md }}>
+            <Ionicons name="play-circle-outline" size={36} color={colors.brandSky} />
+            <Text style={[fonts.small, { marginTop: 8, textAlign: 'center' }]}>{lesson.clip?.url ? (lesson.clip.title || 'Play clip') : (lesson.clip?.title || 'A short clip from a SHIFTUP session can be played here.')}</Text>
+          </Pressable>
+          {lesson.feedback && (
+            <View style={{ marginTop: spacing.md }}>
+              <Text style={[fonts.small, { color: colors.gold, fontWeight: '700' }]}>From your coach</Text>
+              <Text style={[fonts.regular, { marginTop: 4 }]}>{lesson.feedback.note}</Text>
+              <Text style={[fonts.small, { marginTop: 4 }]}>Focus. {lesson.feedback.focus}</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.card}>

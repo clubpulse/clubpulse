@@ -41,7 +41,7 @@ either side; the Community pages and API refuse them as well. Flags: `NEXT_PUBLI
 | Pillar | On the website | In the app | Still different |
 | --- | --- | --- | --- |
 | Analysis | Video analysis, progress, Coach AI, Cricket CV | Same, plus recording | None to note |
-| Community | Club noticeboard and dressing room (live). Profiles, feed, connections, follows, nets and pick-up games, reports and a moderation inbox are built behind `COMMUNITY_ENABLED` (off) | Feed, Applause, Partnerships (My Partnerships and Find a Partner), Player Card with Career Innings, Club Pages with a Follow button, Messages and **Nets and Games**, all behind `EXPO_PUBLIC_COMMUNITY_ENABLED` (off) | The app has no session hosting. The website has the rest behind its own flag |
+| Community | Feed, Net Challenges, Partnerships, Find a Coach, Looking for players, Nets and Games, My Player Card, Club Pages, Notifications and Messages, Parent approvals, and My Juniors for a parent. The network stays behind `COMMUNITY_ENABLED` (off). My Juniors is live for a parent either way | The same list, behind `EXPO_PUBLIC_COMMUNITY_ENABLED` (off), including Find a Coach. My Juniors stays for a parent while the flag is off. Clubhouse and the Points Table stay with the Club tab | Under-18s still see the locked screen on both. The app has no session hosting |
 | Wellness | Readiness check-in and trend, match-day checklists and routine, mental-skills guides, recovery log, consented coach averages, support page | Warm-Up with guided breathing circle, Mind Nets, match-day checklists, My Routine, Talk to Someone, plus now **Readiness check-in with a four-week trend, Recovery Log and Sharing** (saved to your account) | The app's My Routine is the pre-ball routine and stays on the phone; the website's routine is the match-day checklist. The coach's team-averages page is website only. The website has no animated breathing circle |
 | Academy | Catalogue, lessons marked on the server, progress, practice plan, track and graduate certificates, badges, daily games | Lesson player, practice plan, daily games, and now **certificates** for each finished track and for graduating | Coach-authored courses are not built anywhere |
 
@@ -64,7 +64,10 @@ See `expo/RELEASE.md`. No Expo flag is on in `eas.json`; Community stays off. Bu
 | Feature | Website | App |
 |---|---|---|
 | Partnerships: My Partnerships and Find a Partner (looking for, role, standard, availability, distance, Open to a new club) | Yes | Yes |
-| Club Pages (clubs near you, Follow) | Yes (on Find a Partner) | Yes, with a Follow button |
+| Club Pages (clubs near you, Follow) | Yes, its own page | Yes, with a Follow button |
+| Find a Coach | Yes, coaches in Partnerships | Yes, its own screen, same search |
+| My Juniors | Yes, for a parent | Yes, for a parent |
+| Parent approvals | Yes | Yes |
 | Player Card (one profile with the Cricket CV) and Career Innings (add, change and remove seasons; clubs played for) | Yes | Yes |
 | Applause (one per post, in-app notice) | Yes | Yes |
 | Open to a new club badge | Yes | Yes |

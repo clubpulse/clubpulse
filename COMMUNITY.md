@@ -118,7 +118,10 @@ The Community reads like a simple professional network with cricket wording. The
 | Feed | Text posts, with the same scope filters | Feed |
 | Applause | One per person per post; the author gets an in-app notice once | Like |
 | Messages | Adult to adult, only inside a Partnership. Rules unchanged | Mid-Pitch Chat |
-| Club Pages | Club profile and Follow, on the website and now in the app | Club profile |
+| Club Pages | Club profile and Follow, on the website (`/community/clubs`) and in the app | Club profile |
+| Find a Coach | Coaches near you, on the website and in the app. Same people search, already set to coaches. Adults only | A filtered Find a Partner |
+| My Juniors | A parent's children, consents and safeguarding, on the website (`/parent/juniors`) and in the app. Live even while the network is closed | Safeguarding list |
+| Parent approvals | Yes or no to a child's new connection. Website: `/parent/community`. App: Approvals | Parent Community |
 | Open to a new club | A badge on the Player Card and the "Club" filter in Find a Partner | Open to hearing from other clubs |
 
 Old addresses keep working: `/community/connections` and `/community/match` redirect to `/community/partnerships`, and `/api/community/connections` is unchanged. `/api/community/profile` now returns and saves the whole Player Card, and a client that sends only the old fields keeps the cricket fields it already had.

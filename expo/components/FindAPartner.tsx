@@ -11,11 +11,12 @@ import { AVAILABILITY, BLUE, LOOKING_FOR, ROLES, SCOPES, STANDARDS, WITHIN, avai
 import { Avatar, Chips, CommunityError } from './CommunityBits';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
-export function FindAPartner() {
+export function FindAPartner({ focus }: { focus?: 'coach' }) {
   const router = useRouter();
   const [scope, setScope] = useState<Scope>('miles');
-  const [want, setWant] = useState<LookingFor | null>(null);
-  const [role, setRole] = useState<RoleFilter | null>(null);
+  const [want, setWant] = useState<LookingFor | null>(focus === 'coach' ? 'coach' : null);
+  const [role, setRole] = useState<RoleFilter | null>(focus === 'coach' ? 'coach' : null);
+  const [more, setMore] = useState(false);
   const [standard, setStandard] = useState<Standard | null>(null);
   const [free, setFree] = useState<Availability | null>(null);
   const [within, setWithin] = useState<'5' | '10' | '25' | null>(null);
@@ -53,20 +54,22 @@ export function FindAPartner() {
   return (
     <View style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={fonts.small}>Looking for</Text>
-        <Chips value={want} onChange={(k) => setWant(want === k ? null : k)} options={LOOKING_FOR} />
+        {focus === 'coach' && <Text style={styles.note}>Coaches near you. Two yeses make a Partnership. You can message only after that.</Text>}
+        {focus !== 'coach' && <Text style={fonts.small}>Looking for</Text>}
+        {focus !== 'coach' && <Chips value={want} onChange={(k) => setWant(want === k ? null : k)} options={LOOKING_FOR} />}
         <Text style={fonts.small}>Where</Text>
         <Chips value={scope} onChange={setScope} options={SCOPES} />
-        <Text style={fonts.small}>Who</Text>
-        <Chips value={role} onChange={(k) => setRole(role === k ? null : k)} options={ROLES} />
-        <Text style={fonts.small}>Standard</Text>
-        <Chips value={standard} onChange={(k) => setStandard(standard === k ? null : k)} options={STANDARDS} />
-        <Text style={fonts.small}>Free</Text>
-        <Chips value={free} onChange={(k) => setFree(free === k ? null : k)} options={AVAILABILITY} />
-        <Text style={fonts.small}>Within</Text>
-        <Chips value={within} onChange={(k) => setWithin(within === k ? null : k)} options={WITHIN} />
-        <Text style={fonts.small}>Club</Text>
-        <Chips value={openOnly ? 'open' : null} onChange={() => setOpenOnly(!openOnly)} options={[{ key: 'open', label: 'Open to a new club' }]} />
+        {focus !== 'coach' && <Text style={fonts.small}>Who</Text>}
+        {focus !== 'coach' && <Chips value={role} onChange={(k) => setRole(role === k ? null : k)} options={ROLES} />}
+        {(focus !== 'coach' || more) && <Text style={fonts.small}>Standard</Text>}
+        {(focus !== 'coach' || more) && <Chips value={standard} onChange={(k) => setStandard(standard === k ? null : k)} options={STANDARDS} />}
+        {(focus !== 'coach' || more) && <Text style={fonts.small}>Free</Text>}
+        {(focus !== 'coach' || more) && <Chips value={free} onChange={(k) => setFree(free === k ? null : k)} options={AVAILABILITY} />}
+        {(focus !== 'coach' || more) && <Text style={fonts.small}>Within</Text>}
+        {(focus !== 'coach' || more) && <Chips value={within} onChange={(k) => setWithin(within === k ? null : k)} options={WITHIN} />}
+        {(focus !== 'coach' || more) && <Text style={fonts.small}>Club</Text>}
+        {(focus !== 'coach' || more) && <Chips value={openOnly ? 'open' : null} onChange={() => setOpenOnly(!openOnly)} options={[{ key: 'open', label: 'Open to a new club' }]} />}
+        {focus === 'coach' && <Pressable onPress={() => setMore((v) => !v)} accessibilityRole="button"><Text style={styles.link}>{more ? 'Fewer filters' : 'More filters'}</Text></Pressable>}
         {notice && <Text style={styles.note}>{notice}</Text>}
         <Pressable onPress={() => router.push('/community/clubs-nearby')} accessibilityRole="button"><Text style={styles.link}>See clubs near you</Text></Pressable>
 

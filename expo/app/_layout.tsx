@@ -97,6 +97,14 @@ function AuthGate() {
       <Stack.Screen name="junior/[id]" options={screen('Junior')} />
       <Stack.Screen name="academy" options={screen('Academy')} />
       <Stack.Screen name="academy-plan" options={screen('My practice plan')} />
+      <Stack.Screen name="academy-progress" options={screen('Academy progress')} />
+      <Stack.Screen name="academy-pathways" options={screen('Skill pathways')} />
+      <Stack.Screen name="academy-pathway" options={screen('Pathway')} />
+      <Stack.Screen name="academy-coach" options={screen('Coach desk')} />
+      <Stack.Screen name="academy-junior" options={screen('Junior Academy')} />
+      <Stack.Screen name="qualifications" options={screen('Qualifications')} />
+      <Stack.Screen name="scores-games" options={screen('Daily Scores')} />
+      <Stack.Screen name="warmup/fitness" options={screen('Fitness basics')} />
       <Stack.Screen name="lesson/[id]" options={screen('Lesson')} />
       <Stack.Screen name="web" options={screen('SHIFTUP')} />
       <Stack.Screen name="rewards" options={screen('Rewards')} />
@@ -132,7 +140,9 @@ function AuthGate() {
       <Stack.Screen name="community/clubs-nearby" options={screen('Club Pages')} />
       <Stack.Screen name="community/notifications" options={screen('Notifications')} />
       <Stack.Screen name="community/connections" options={screen('Partnerships')} />
-      <Stack.Screen name="community/approvals" options={screen('Approvals')} />
+      <Stack.Screen name="community/approvals" options={screen('Parent approvals')} />
+      <Stack.Screen name="community/find-coach" options={screen('Find a Coach')} />
+      <Stack.Screen name="community/points" options={screen('Points Table')} />
       <Stack.Screen name="community/profile" options={screen('Player Card')} />
       <Stack.Screen name="community/chat/[id]" options={screen('Messages')} />
     </Stack>

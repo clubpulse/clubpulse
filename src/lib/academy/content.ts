@@ -15,7 +15,24 @@ export type Lesson = {
   /** Something to go and do. */
   tryIt: string;
   quiz: [QuizItem, QuizItem, QuizItem];
+  /**
+   * New coaching content. A qualified coach reviews it before it is treated as ready for a public launch.
+   * The lessons stay in the app so they can be read and checked.
+   */
+  needsCoachReview?: boolean;
 };
+
+/** Lesson ids added in the Academy refinement. A qualified coach reviews these before public launch. */
+export const COACH_REVIEW_LESSON_IDS = [
+  'skills-line-length',
+  'skills-keeping-take',
+  'skills-keeping-up',
+  'skills-keeping-stumping',
+  'game-formats',
+  'game-bowling-changes',
+  'game-captaincy',
+  'game-laws-arguments',
+] as const;
 
 export const TRACKS: Array<{ key: TrackKey; icon: string; title: string; blurb: string }> = [
   { key: 'skills', icon: '🏏', title: 'Cricket skills', blurb: 'Batting, bowling and fielding, with a drill to practise each time.' },
@@ -124,6 +141,90 @@ const WRITTEN: Lesson[] = [
       { q: 'What is backing up in the field?', options: ['Walking in as the bowler runs up', 'Getting behind the stumps in line with a throw', 'Standing behind the umpire'], answer: 1, why: 'Backing up stops overthrows when a throw misses.' },
     ],
   },
+  {
+    id: 'skills-line-length',
+    track: 'skills',
+    title: 'Line and length',
+    minutes: 3,
+    needsCoachReview: true,
+    intro: 'A ball on a good line and length is harder to score off than a faster ball that is wide or short. This is the skill that makes a bowling action useful.',
+    points: [
+      'Line: for a right-hand batter, aim at off stump or just outside it. The batter then has to play at the ball.',
+      'Length: a good length pitches where the batter is unsure whether to play forward or back.',
+      'Use the same mark on the pitch as your target. Look at it once in your run-up, then watch the batter.',
+      'If you are too full, move your target a step shorter. If you are too short, move it a step fuller. Change one thing at a time.',
+      'Count your hits. Six balls on your mark is a better over than one unplayable ball and five loose ones.',
+    ],
+    tryIt: 'Put a towel on a good length, just outside off stump. Bowl 18 balls and count how many pitch on the towel. Write the number down and try to beat it next time.',
+    quiz: [
+      { q: 'What is a useful line to a right-hand batter?', options: ['Down the leg side', 'At off stump or just outside it', 'A metre outside off stump'], answer: 1, why: 'That line makes the batter play. Leg side and very wide balls are easier to leave or hit.' },
+      { q: 'What is a good length?', options: ['A ball that bounces twice', 'A ball so full it is a yorker every time', 'A length where the batter is unsure whether to play forward or back'], answer: 2, why: 'That doubt is what makes the ball hard. A yorker is a different skill for a different moment.' },
+      { q: 'You are bowling too short. What should you change first?', options: ['Bowl as fast as you can', 'Move your target a step fuller', 'Change your whole run-up'], answer: 1, why: 'Change one thing. A fuller target usually fixes a short length without breaking the action.' },
+    ],
+  },
+  {
+    id: 'skills-keeping-take',
+    track: 'skills',
+    title: 'Taking the ball as wicketkeeper',
+    minutes: 3,
+    needsCoachReview: true,
+    intro: 'Wicketkeeping starts with a still head and soft hands. Take the ball cleanly and the stumpings and catches come after.',
+    points: [
+      'Stay low in a comfortable squat, weight on the balls of your feet, so you can move left, right, up or down.',
+      'Gloves together, fingers pointing down for a ball at the stumps, and up only when the ball is above your chest.',
+      'Watch the ball out of the bowler\'s hand all the way into the gloves. Rise with the bounce instead of snatching.',
+      'Give with the ball as it arrives. Soft hands stop it bouncing out.',
+      'Keep your body behind the ball whenever you can, so a miss hits you and not the boundary.',
+    ],
+    tryIt: 'Ask a partner to throw 20 underarm balls at a single stump from ten paces. Take each one with both gloves, staying low until the ball arrives. Count the clean takes.',
+    quiz: [
+      { q: 'Where should your weight be in the keeper\'s squat?', options: ['On your heels', 'On the balls of your feet', 'On your knees'], answer: 1, why: 'On the balls of your feet you can move. Sitting on your heels makes you late.' },
+      { q: 'Which way do your fingers point for a ball at the stumps?', options: ['Down', 'Up', 'Out to the side'], answer: 0, why: 'Fingers down for a low ball. Fingers up is for a ball above the chest.' },
+      { q: 'What do soft hands do?', options: ['They make the ball bounce out', 'They give with the ball so it stays in the gloves', 'They are only for high catches'], answer: 1, why: 'Giving with the ball takes the pace off and keeps it in the gloves.' },
+    ],
+  },
+  {
+    id: 'skills-keeping-up',
+    track: 'skills',
+    title: 'Standing up to the stumps',
+    minutes: 3,
+    needsCoachReview: true,
+    intro: 'Standing up is for spin and slower bowling. You are close to the stumps so you can stump, and you still have to take the ball cleanly.',
+    points: [
+      'Stand close enough that your gloves can break the wicket in one movement, without crowding the batter\'s bat.',
+      'Come up with the bounce. A spinning ball can turn late, so stay down until you see the length.',
+      'Take the ball outside the line of the stumps when you can, so your gloves are not in front of the bails.',
+      'For a stumping, the ball arrives first, then the bails come off. Do not start the stumping before the ball is in the gloves.',
+      'If you are unsure you have the ball, leave the bails on. A missed stumping is better than a dropped catch off the gloves.',
+    ],
+    tryIt: 'With a stump and a soft ball, have a partner throw 15 balls that pitch just outside off stump. Take each one and touch the stump only after the ball is in both gloves. Count how many you complete in one movement.',
+    quiz: [
+      { q: 'When do you stand up to the stumps?', options: ['To every fast bowler', 'To spin and slower bowling', 'Only on the last ball of the over'], answer: 1, why: 'Standing up suits slower bowling, where the batter may leave the crease. Fast bowling is taken standing back.' },
+      { q: 'When do the bails come off in a stumping?', options: ['As the bowler lets go', 'After the ball is in the gloves', 'Before the ball arrives'], answer: 1, why: 'The ball has to be in the gloves first. Breaking the wicket early is not a stumping.' },
+      { q: 'Why take the ball outside the line of the stumps?', options: ['So your gloves are not in front of the bails', 'So the batter cannot see you', 'So the umpire has a better view'], answer: 0, why: 'Gloves in front of the bails get in the way of a clean take and a stumping.' },
+    ],
+  },
+  {
+    id: 'skills-keeping-stumping',
+    track: 'skills',
+    title: 'Standing back, catches and stumpings',
+    minutes: 3,
+    needsCoachReview: true,
+    intro: 'Standing back gives you time against quicker bowling. From there you take edges, stop byes and still complete a stumping when the batter overbalances.',
+    points: [
+      'Stand far enough back that a normal edge arrives around waist height. Move closer if the bowler is slower, deeper if they are quicker.',
+      'Take an edge with soft hands and your body behind the line. Watch it all the way, even when the batter has played.',
+      'Move your feet first for a wide ball. Diving is the last resort, not the first move.',
+      'A stumping from standing back is rare. Gather the ball, then break the wicket with the ball in your gloves if the batter is out of the ground.',
+      'Call for a catch you are taking, so the slip next to you leaves it.',
+    ],
+    tryIt: 'Stand 12 paces behind a stump. A partner throws 10 catches at chest height, then 5 to each side. Feet first, then hands. Count the catches you take without the ball touching the ground.',
+    quiz: [
+      { q: 'How do you choose where to stand back?', options: ['Always on the boundary', 'So a normal edge arrives around waist height', 'Right up behind the batter'], answer: 1, why: 'Waist height gives you time and a comfortable take. Too close and the edge is on you too soon.' },
+      { q: 'What moves first for a wide ball?', options: ['Your feet', 'A dive', 'Your head towards the slips'], answer: 0, why: 'Move your feet first. A dive is for when your feet cannot get you there.' },
+      { q: 'Two of you could catch an edge. What should the keeper do?', options: ['Leave it quietly', 'Call for it if they are taking it', 'Wait to see who gets there'], answer: 1, why: 'A clear call stops two people going for the same ball.' },
+    ],
+  },
 
   // ── Game sense and Laws ────────────────────────────────────────────────────
   {
@@ -225,6 +326,90 @@ const WRITTEN: Lesson[] = [
       { q: 'Your team needs 60 runs from 10 overs. How many an over is that?', options: ['Five', 'Six', 'Ten'], answer: 1, why: '60 divided by 10 is 6 runs an over.' },
       { q: 'Why are singles useful?', options: ['They keep the score moving and unsettle the bowler', 'They tire the fielders out', 'They are worth more late in the game'], answer: 0, why: 'Rotating the strike adds up and stops a bowler building pressure on one batter.' },
       { q: 'What is a sensible way to start an innings?', options: ['Attack the first ball', 'Take a few balls to judge the pitch and bowler', 'Block every ball for ten overs'], answer: 1, why: 'A short look first lets you pick the right balls to score from.' },
+    ],
+  },
+  {
+    id: 'game-formats',
+    track: 'game',
+    title: 'Formats: short, one-day and longer games',
+    minutes: 3,
+    needsCoachReview: true,
+    intro: 'The same skills show up in every format. What changes is how fast you need to score, how you use your bowlers, and how much risk is worth taking.',
+    points: [
+      'A short game, about 20 overs a side, asks for a higher scoring rate. Singles still matter, and wickets in hand let you attack later.',
+      'A one-day game, about 40 or 50 overs, has time to build and then accelerate. The middle overs are where games are often won.',
+      'A longer, timed game rewards patience. A draw is a result. Batting time can be as valuable as batting fast.',
+      'Bowling changes with the format too: in a short game every over is expensive, so your best bowlers are used in shorter spells.',
+      'Know the format before you walk out. Ask how many overs, whether there is a result to chase, and what a good score looks like on this ground.',
+    ],
+    tryIt: 'Pick one format you play. Write down, in one sentence, what a good first ten overs looks like with the bat and with the ball. Then try Umpire\'s Call to practise the decisions that show up in every format.',
+    quiz: [
+      { q: 'What does a short game usually ask of a batter?', options: ['A higher scoring rate, with wickets saved for the end', 'Blocking for the whole innings', 'Never hitting boundaries'], answer: 0, why: 'Fewer overs means the rate has to be higher. Keeping wickets lets the side attack later.' },
+      { q: 'What is different about a longer, timed game?', options: ['Patience can be as valuable as scoring fast', 'There are no Laws', 'Every ball must be hit for four'], answer: 0, why: 'Time is part of the contest. Surviving can be the right plan.' },
+      { q: 'Why are bowling spells often shorter in a 20-over game?', options: ['Bowlers get tired of walking', 'Every over is expensive, so the best bowlers are saved for key moments', 'The Laws ban long spells'], answer: 1, why: 'With so few overs, captains spread their best bowlers rather than bowling them out early.' },
+    ],
+  },
+  {
+    id: 'game-bowling-changes',
+    track: 'game',
+    title: 'Bowling changes',
+    minutes: 3,
+    needsCoachReview: true,
+    intro: 'Changing the bowling is one of the captain\'s main jobs. The aim is to bowl the right person at the right batter, from the right end, before the game runs away.',
+    points: [
+      'Change the bowling when a batter is set against one type, or when a bowler has lost their line for two overs.',
+      'Ends matter. One end may have a breeze, a shorter boundary or a worn patch. Use the end that helps that bowler.',
+      'A change of pace is a bowling change too. A slower ball works once the batter is expecting pace. Do not bowl it every ball.',
+      'Bring your best bowler back for the last few overs of a short game, if they have overs left.',
+      'Tell the bowler the plan in one sentence: the line you want, and the fielder you are attacking.',
+    ],
+    tryIt: 'Watch six overs, live or a recording of a club game. Each time the bowling changes, say out loud why you think it happened. Then bowl one over of your stock ball and one slower ball in six, and note which the batter played worst.',
+    quiz: [
+      { q: 'When is a bowling change worth making?', options: ['Every single ball', 'When a batter is comfortable, or a bowler has lost their line', 'Only after a wicket'], answer: 1, why: 'Change to disturb a set batter or to stop a bowler leaking runs. Changing every ball helps nobody.' },
+      { q: 'Why does the end matter?', options: ['The Laws say bowlers must swap ends every over', 'Wind, boundaries and the pitch can help one bowler more than another', 'It does not matter'], answer: 1, why: 'A breeze or a short boundary changes which bowler you want at which end.' },
+      { q: 'When does a slower ball work best?', options: ['Every ball of the over', 'Once the batter is expecting your normal pace', 'Only to a new batter'], answer: 1, why: 'The surprise is the point. If you bowl it every ball, it is no longer a change.' },
+    ],
+  },
+  {
+    id: 'game-captaincy',
+    track: 'game',
+    title: 'Captaincy',
+    minutes: 3,
+    needsCoachReview: true,
+    intro: 'Captaincy is a series of small decisions: who bowls, where the field stands, and how you talk to people when it goes wrong. You do not have to be the best player to do it well.',
+    points: [
+      'Set a field for the ball you want bowled, not for the ball you fear. Then bowl that ball.',
+      'Give each bowler one plan. "Top of off stump, with a cover sweeper" is enough. Three plans is none.',
+      'Move a fielder after you have seen where the batter scores, not before every ball.',
+      'Your voice sets the tone. A calm word after a drop keeps the next ball a contest.',
+      'Ask for help. A bowler or the wicketkeeper often sees something you cannot from mid-off.',
+    ],
+    tryIt: 'Before your next net or game, write one field and one bowling plan for a batter who keeps hitting square on the off side. If you can, try Season Manager and pick the bowlers to match the plan.',
+    quiz: [
+      { q: 'What should a field be set for?', options: ['The ball you want the bowler to bowl', 'Every possible shot at once', 'Wherever people like to stand'], answer: 0, why: 'A field for the plan, then bowl to the plan. A field for every shot stops you attacking.' },
+      { q: 'How many plans should you give a bowler at once?', options: ['One clear plan', 'As many as you can think of', 'None, let them guess'], answer: 0, why: 'One plan can be followed. A list of plans is noise.' },
+      { q: 'A catch goes down. What helps the team most?', options: ['A loud complaint', 'A calm word and the next ball', 'Taking the bowler off straight away'], answer: 1, why: 'The next ball is the contest. Blame makes the next mistake more likely.' },
+    ],
+  },
+  {
+    id: 'game-laws-arguments',
+    track: 'game',
+    title: 'Laws that cause arguments',
+    minutes: 3,
+    needsCoachReview: true,
+    intro: 'Most arguments come from a handful of Laws: no-balls and wides, leg before wicket, run outs and stumpings, and obstructing the field. Knowing them keeps the game moving.',
+    points: [
+      'A no-ball is a ball the bowler is not allowed to bowl: over the waist on the full for a seam bowler, or over the shoulder for a spinner, or a front-foot no-ball. It is not a wide.',
+      'A wide is a ball out of reach of the batter in a normal stance. The umpire judges it. In a short game the wide lines are usually tighter.',
+      'Leg before wicket is the umpire\'s decision, in a set order: where it pitched, where it hit the batter, and whether it would have hit the stumps. Players do not give it.',
+      'A run out or stumping needs the bails off while the batter is out of their ground, with the ball in the fielder\'s hand as they break the wicket. The batter can be sent back if they were distracted.',
+      'Obstructing the field is rare. It is about unfairly getting in the way of a catch or a run out, not about running hard.',
+    ],
+    tryIt: 'Play Umpire\'s Call and, for each decision, name the Law in your own words before you choose. Then explain one of these five to a teammate without looking at this lesson.',
+    quiz: [
+      { q: 'Who decides a leg before wicket appeal?', options: ['The bowler', 'The umpire', 'The batter, if they are honest'], answer: 1, why: 'LBW is the umpire\'s decision. Players appeal and then accept it.' },
+      { q: 'What is the difference between a wide and a no-ball?', options: ['They are the same thing', 'A wide is out of the batter\'s reach; a no-ball is an illegal delivery', 'A wide is always down the leg side and a no-ball is always a beamer'], answer: 1, why: 'A wide is about where the ball is. A no-ball is about how it was bowled, including the front foot and a high full ball.' },
+      { q: 'When is a batter run out?', options: ['Whenever the ball hits the stumps', 'When the wicket is broken while they are out of their ground', 'Only if they are backing up'], answer: 1, why: 'The wicket must be broken, with the ball in hand, while the batter is out of their ground.' },
     ],
   },
 

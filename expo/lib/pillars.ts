@@ -65,7 +65,7 @@ export const PILLARS: Pillar[] = [
     big: 'club',
     top: ['children'],
     extra: [
-      { key: 'league', label: 'Points Table', detail: 'Your club league: see where you stand', icon: '🏆', route: '/rewards' },
+      { key: 'league', label: 'Points Table', detail: 'Scores at your club. Adults only.', icon: '🏆', route: '/community/points' },
     ],
     soon: ['The wider network (feed, connections, nets and games near you) is built and opens once final safety checks are complete', 'Club against club leaderboards'],
   },
@@ -113,15 +113,44 @@ export const PILLARS: Pillar[] = [
 const SOCIAL: MenuLink[] = [
   { key: 'feed', label: 'Feed', detail: 'Before and after posts from training.', icon: 'chatbubbles', route: '/community/feed', adult: true },
   { key: 'challenges', label: 'Net Challenges', detail: 'This week\'s net challenges, for 18 and over.', icon: 'flag', route: '/net-challenges', adult: true },
-  { key: 'nearby', label: 'Partnerships', detail: 'Your Partners, and cricket people to meet', icon: '🤝', route: '/community/partnerships' },
-  { key: 'shortages', label: 'Looking for players', detail: 'Clubs that need players for a game', icon: '📣', route: '/community/shortages' },
-  { key: 'clubs-nearby', label: 'Club Pages', detail: 'Find, follow and visit clubs near you', icon: '🏟️', route: '/community/clubs-nearby' },
-  { key: 'notifications', label: 'Notifications', detail: 'Requests and replies', icon: '🔔', route: '/community/notifications' },
-  { key: 'sessions', label: 'Nets and Games', detail: 'Nets sessions and pick-up games near you', icon: '🏏', route: '/community/sessions' },
+  { key: 'nearby', label: 'Partnerships', detail: 'Your Partners, and people to meet', icon: '🤝', route: '/community/partnerships' },
+  { key: 'find-coach', label: 'Find a Coach', detail: 'Coaches near you', icon: '🎓', route: '/community/find-coach', for: ['player'], adult: true },
+  { key: 'shortages', label: 'Looking for players', detail: 'Clubs that need players for a game', icon: '📣', route: '/community/shortages', adult: true },
   { key: 'cv', label: 'My Player Card', detail: 'Your profile, Career Innings and Cricket CV', icon: '📋', route: '/community/profile' },
+  { key: 'sessions', label: 'Nets and Games', detail: 'Nets sessions and pick-up games near you', icon: '🏏', route: '/community/sessions' },
+  { key: 'clubs-nearby', label: 'Club Pages', detail: 'Find, follow and visit clubs near you', icon: '🏟️', route: '/community/clubs-nearby' },
+  { key: 'notifications', label: 'Notifications and Messages', detail: 'Requests, replies and conversations', icon: '🔔', route: '/community/notifications' },
   // Only for a parent: yes or no to their child's connection with another young person
-  { key: 'approvals', label: 'Approvals', detail: 'Say yes or no to your child’s new connections', icon: '✅', route: '/community/approvals', for: ['parent'], strict: true },
+  { key: 'approvals', label: 'Parent approvals', detail: 'Yes or no to a new connection for your child', icon: '✅', route: '/community/approvals', for: ['parent'], strict: true },
 ];
+
+export type CommunityGroup = { title: string | null; links: MenuLink[] };
+
+/** Community home, in a few short groups. The same names as the website. */
+export function communityHome(viewer: Viewer): CommunityGroup[] {
+  const see = (l: MenuLink) => canSee(l, viewer);
+  const menu = MENU.find((g) => g.key === 'community');
+  const children = (menu?.links ?? []).filter((l) => l.key === 'children' && see(l));
+  const start = [...LAUNCH_COMMUNITY.filter(see), ...children];
+  const groups: CommunityGroup[] = [];
+  if (start.length) groups.push({ title: null, links: start });
+  if (communityAppOpen()) {
+    const pick = (keys: string[]) => keys.map((k) => SOCIAL.find((l) => l.key === k)).filter((l): l is MenuLink => !!l && see(l));
+    const people = pick(['nearby', 'find-coach', 'shortages', 'cv']);
+    const near = pick(['sessions', 'clubs-nearby']);
+    const inbox = pick(['notifications', 'approvals']);
+    if (people.length) groups.push({ title: 'People', links: people });
+    if (near.length) groups.push({ title: 'Near you', links: near });
+    if (inbox.length) groups.push({ title: 'Inbox', links: inbox });
+  }
+  if (CLUB_TAB_ENABLED) {
+    const club = (menu?.links ?? []).find((l) => l.key === 'club');
+    const points = PILLARS.find((p) => p.key === 'community')?.extra.find((l) => l.key === 'league');
+    const yours = [club, points].filter((l): l is MenuLink => !!l && see(l));
+    if (yours.length) groups.push({ title: 'Your club', links: yours });
+  }
+  return groups;
+}
 
 export const pillarByKey = (key: PillarKey): Pillar => {
   const pillar = PILLARS.find((p) => p.key === key)!;
@@ -149,6 +178,14 @@ export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; 
   const cap = key === 'technique' ? 6 : 4;
   const top = pillar.top.map((k) => pool.find((l) => l.key === k)).filter((l): l is MenuLink => !!l).slice(0, cap);
   const used = new Set([big?.key, ...top.map((l) => l.key)]);
-  // Launch: one large tile, up to four on top (six on Analysis), and no Extras grid unless they are switched on
+  // Community network tiles are the pillar itself, so they show when the network is on.
+  // Other pillars keep Extras behind their own flag. Analysis keeps its quieter tools in More.
+  // Clubhouse and Points Table stay with the Club tab.
+  if (key === 'community' && communityAppOpen()) {
+    const restKeys = ['find-coach', 'shortages', 'sessions', 'clubs-nearby', 'notifications', 'approvals', 'children'];
+    if (CLUB_TAB_ENABLED) restKeys.push('club', 'league');
+    const rest = restKeys.map((k) => all.find((l) => l.key === k)).filter((l): l is MenuLink => !!l && !used.has(l.key));
+    return { top, big, rest, more: [] };
+  }
   return { top, big, rest: TAB_EXTRAS_ENABLED ? pool.filter((l) => !used.has(l.key)) : [], more };
 }

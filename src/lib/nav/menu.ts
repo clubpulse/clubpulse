@@ -3,7 +3,7 @@
 // with Match Day first (the club's Saturday) and Rewards running alongside: Scores are earned in every pillar.
 // Hiding a link is for tidiness only. Each page still checks for itself who may open it.
 
-import { clubPaymentsEnabled, extraTabsEnabled, fixturesEnabled, FIXTURE_HREFS, LAUNCH_HREFS, PAYMENT_HREFS } from '@/lib/flags';
+import { clubPaymentsEnabled, clubTabEnabled, extraTabsEnabled, fixturesEnabled, FIXTURE_HREFS, LAUNCH_HREFS, PAYMENT_HREFS } from '@/lib/flags';
 
 export type Role = 'player' | 'coach' | 'parent' | 'volunteer';
 
@@ -105,6 +105,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/wellness/settings', label: 'Sharing', icon: '🔒', for: ['player'] },
       { href: '/wellness/team', label: 'Team Readiness', icon: '📊', for: ['coach'] },
       { href: '/wellness/support', label: 'Support', icon: '☎️', for: PLAYING },
+      { href: '/wellness/fitness', label: 'Fitness basics', icon: '💪', for: PLAYING },
     ],
   },
   {
@@ -242,6 +243,8 @@ export function playsCricket(audience: Audience): boolean {
 export const LAUNCH_COMMUNITY_LINKS: NavLink[] = [
   { href: '/community/feed', label: 'Feed', icon: '💬', adult: true },
   { href: '/community/challenges', label: 'Net Challenges', icon: '🎯', adult: true },
+  // Live for a parent whether or not the network is open: consents, details and safeguarding.
+  { href: '/parent/juniors', label: 'My Juniors', icon: '👪', for: ['parent'] },
 ];
 
 /**
@@ -251,15 +254,32 @@ export const LAUNCH_COMMUNITY_LINKS: NavLink[] = [
  * keeps the launch copy of that same address so it is not shown twice.
  */
 export const NETWORK_LINKS: NavLink[] = [
-  { href: '/community/feed', label: 'Feed', icon: '💬', for: PLAYING, section: 'Across clubs' },
-  { href: '/community/partnerships', label: 'Partnerships', icon: '🤝', for: PLAYING, section: 'Across clubs' },
-  { href: '/community/shortages', label: 'Looking for players', icon: '📣', for: PLAYING, adult: true, section: 'Across clubs' },
-  { href: '/community/partnerships?view=find&want=coach&role=coach', label: 'Find a Coach', icon: '🎓', for: ['player'], adult: true, section: 'Across clubs' },
-  { href: '/community/near', label: 'Nets and Games', icon: '🏏', for: PLAYING, section: 'Across clubs' },
-  { href: '/community/notifications', label: 'Notifications', icon: '🔔', for: ['player', 'coach', 'parent'], section: 'Across clubs' },
-  { href: '/parent/community', label: 'My Child in Community', icon: '👪', for: ['parent'], section: 'Across clubs' },
-  { href: '/community/profile', label: 'My Player Card', icon: '📋', for: PLAYING, section: 'Across clubs' },
+  { href: '/community/feed', label: 'Feed', icon: '💬', for: PLAYING, section: 'People' },
+  { href: '/community/partnerships', label: 'Partnerships', icon: '🤝', for: PLAYING, section: 'People' },
+  { href: '/community/partnerships?view=find&want=coach&role=coach', label: 'Find a Coach', icon: '🎓', for: ['player'], adult: true, section: 'People' },
+  { href: '/community/shortages', label: 'Looking for players', icon: '📣', for: PLAYING, adult: true, section: 'People' },
+  { href: '/community/profile', label: 'My Player Card', icon: '📋', for: PLAYING, section: 'People' },
+  { href: '/community/near', label: 'Nets and Games', icon: '🏏', for: PLAYING, section: 'Near you' },
+  { href: '/community/clubs', label: 'Club Pages', icon: '🏟️', section: 'Near you' },
+  { href: '/community/notifications', label: 'Notifications and Messages', icon: '🔔', for: ['player', 'coach', 'parent'], section: 'Inbox' },
+  { href: '/parent/community', label: 'Parent approvals', icon: '✅', for: ['parent'], section: 'Inbox' },
 ];
+
+/** Clubhouse and the Points Table. Shown on Community only while the Club tab flag is on. */
+export const CLUB_HOME_LINKS: NavLink[] = [
+  { href: '/clubhouse', label: 'Clubhouse', icon: '🏟️', adult: true, section: 'Your club' },
+  { href: '/points', label: 'Points Table', icon: '🏆', adult: true, section: 'Your club' },
+];
+
+const COMMUNITY_MENU_PATHS = new Set(
+  [...LAUNCH_COMMUNITY_LINKS, ...NETWORK_LINKS, ...CLUB_HOME_LINKS].map((l) => l.href.split('?')[0]),
+);
+
+/** Community entries are gated by the community flag (and, for club home, the club tab), not by extra tabs. */
+function shownInMenu(href: string): boolean {
+  if (COMMUNITY_MENU_PATHS.has(href.split('?')[0])) return true;
+  return !isParked(href);
+}
 
 export function canSee(link: NavLink, audience: Audience): boolean {
   // The player side belongs to people who hold a player-side role, club admins included
@@ -275,9 +295,10 @@ export function menuFor(audience: Audience, options: { showSchool?: boolean; com
     .map((g) => {
       let links = g.links;
       if (g.key === 'community') {
-        // Adults always get Feed and Net Challenges. The rest of the network waits for the flag.
+        // Adults always get Feed and Net Challenges. My Juniors stays for a parent. The rest waits for the flag.
         const network = options.community ? NETWORK_LINKS.filter((l) => l.href !== '/community/feed') : [];
-        links = [...LAUNCH_COMMUNITY_LINKS, ...network, ...links];
+        const club = clubTabEnabled() ? CLUB_HOME_LINKS : [];
+        links = [...LAUNCH_COMMUNITY_LINKS, ...network, ...club, ...links];
       }
       if (g.key === 'community' && options.showSchool) {
         // School sits at the end of its own section, not at the end of the group
@@ -285,7 +306,7 @@ export function menuFor(audience: Audience, options: { showSchool?: boolean; com
         links = [...links.slice(0, after), SCHOOL_LINK, ...links.slice(after)];
       }
       // The club group is the admin's own; every other group is the player side
-      return { ...g, links: links.filter((l) => !isParked(l.href) && (g.adminOnly ? audience.admin : canSee(l, audience))) };
+      return { ...g, links: links.filter((l) => shownInMenu(l.href) && (g.adminOnly ? audience.admin : canSee(l, audience))) };
     })
     .filter((g) => g.links.length > 0);
 }

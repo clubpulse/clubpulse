@@ -38,7 +38,7 @@ describe('Community links across clubs', () => {
 
   it('give a parent their notifications and the page about their child, plus the launch Feed', () => {
     const parent = hrefs(aud(['parent']), true).filter((h) => NETWORK_LINKS.some((l) => l.href === h));
-    expect(parent).toEqual(['/community/feed', '/community/notifications', '/parent/community']);
+    expect(parent).toEqual(['/community/feed', '/community/clubs', '/community/notifications', '/parent/community']);
     expect(parent).not.toContain('/community/near');
   });
 

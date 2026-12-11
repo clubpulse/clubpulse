@@ -1,4 +1,4 @@
-import { LESSONS, TRACKS, getLesson } from '@/lib/academy/content';
+import { LESSONS, getLesson } from '@/lib/academy/content';
 import {
   buildOverview, cleanPlan, levelFor, libraryPlan, mark, parseAnswers, parsePlanRequest, publicLesson, trackComplete,
   type PlanRequest,
@@ -7,10 +7,13 @@ import {
 const REQUEST: PlanRequest = { focus: 'bowling more accurately', role: 'bowler', sessions: 3, minutes: 30 };
 
 describe('academy content', () => {
-  it('has five lessons in each of the four tracks, with unique ids', () => {
-    expect(LESSONS).toHaveLength(20);
-    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(20);
-    TRACKS.forEach((t) => expect(LESSONS.filter((l) => l.track === t.key)).toHaveLength(5));
+  it('keeps the four tracks, with the new wicketkeeping and game-awareness lessons', () => {
+    expect(LESSONS).toHaveLength(28);
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(28);
+    expect(LESSONS.filter((l) => l.track === 'skills')).toHaveLength(9);
+    expect(LESSONS.filter((l) => l.track === 'game')).toHaveLength(9);
+    expect(LESSONS.filter((l) => l.track === 'body')).toHaveLength(5);
+    expect(LESSONS.filter((l) => l.track === 'beyond')).toHaveLength(5);
     LESSONS.forEach((l) => expect(l.id.startsWith(`${l.track}-`)).toBe(true));
   });
 
@@ -65,7 +68,8 @@ describe('progress and levels', () => {
     expect(levelFor(0)).toMatchObject({ title: 'New starter', next: { title: 'Net regular', at: 3 } });
     expect(levelFor(3).title).toBe('Net regular');
     expect(levelFor(11).title).toBe('Second XI');
-    expect(levelFor(20)).toMatchObject({ title: 'Club legend', next: null });
+    expect(levelFor(20).title).toBe('Club captain');
+    expect(levelFor(LESSONS.length)).toMatchObject({ title: 'Club legend', next: null });
   });
 
   it('builds the overview from what has been passed', () => {
@@ -75,7 +79,7 @@ describe('progress and levels', () => {
     ]);
     expect(overview.level.passed).toBe(1);
     const skills = overview.tracks.find((t) => t.key === 'skills')!;
-    expect(skills).toMatchObject({ done: 1, total: 5 });
+    expect(skills).toMatchObject({ done: 1, total: 9 });
     expect(skills.lessons.find((l) => l.id === 'skills-grip-stance')).toMatchObject({ passed: false, bestScore: 1 });
     expect(skills.lessons.find((l) => l.id === 'skills-front-foot-drive')!.bestScore).toBeNull();
   });
