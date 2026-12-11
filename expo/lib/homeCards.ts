@@ -18,7 +18,7 @@ const TARGETS: Record<string, Target> = {
   '/academy/plan': { screen: '/academy-plan' },
   '/play': { screen: '/rewards' },
   '/profile': { screen: '/(tabs)/profile' },
-  '/coaching-history': { web: '/coaching-history', title: 'Coaching history' },
+  '/coaching-history': { screen: '/my-progress' },
   '/coaching?tab=coach': { web: '/coaching?tab=coach', title: 'Coaching' },
   '/parent': { screen: '/safeguarding' },
   '/parent/concern': { screen: '/safeguarding' },

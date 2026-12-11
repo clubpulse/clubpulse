@@ -22,6 +22,7 @@ const bare = (url: string) => url.replace(/^(https?:\/\/)www\./, '$1');
 const IN_APP_PATHS = [
   '/auth', '/analyse', '/highlights', '/coaching-history', '/development', '/player-report', '/log-performance',
   '/coaching', '/qualifications', '/privacy', '/terms', '/api',
+  '/mentor-match', '/opposition-intel', '/cricket-cv', '/form-guide',
 ];
 
 type Source = { uri: string; method: 'POST'; body: string; headers: Record<string, string> };

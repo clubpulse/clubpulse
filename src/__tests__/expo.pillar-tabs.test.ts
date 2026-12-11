@@ -63,7 +63,7 @@ describe('Pillar icons', () => {
     const icons = new Set<string>(PILLARS.map((p) => p.emoji));
     for (const p of PILLARS) {
       const t = pillarTiles(p.key, { roles, junior: false, switches: { store: true, deals: true, cards: true } });
-      for (const tile of [...t.top, ...(t.big ? [t.big] : []), ...t.rest]) icons.add(tile.icon);
+      for (const tile of [...t.top, ...(t.big ? [t.big] : []), ...t.rest, ...t.more]) icons.add(tile.icon);
     }
     icons.add('⭐');
     for (const e of icons) expect({ e, ok: hasGlyph(e) }).toEqual({ e, ok: true });

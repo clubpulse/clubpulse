@@ -21,6 +21,8 @@ export type MenuLink = {
   adult?: boolean;
   /** Needs a feature switch (see constants/features). */
   needs?: 'store' | 'deals' | 'cards';
+  /** Kept off the main grid and opened from More. */
+  shelf?: 'more';
 };
 
 export type MenuGroup = { key: string; label: string; icon: string; tint: string; links: MenuLink[] };
@@ -34,11 +36,13 @@ export const MENU: MenuGroup[] = [
     icon: '🎯',
     tint: '#FBBF24',
     links: [
-      { key: 'analyse', label: 'Action Replay', detail: 'Analyse: film a shot or a delivery and get a mark', icon: '🎥', route: '/web?path=%2Fanalyse&title=Analyse&camera=1', for: PLAYING },
-      { key: 'coaching', label: 'Coaches', detail: 'Find and book a coach', icon: '🧑‍🏫', route: '/coaching', for: ['player', 'coach', 'parent'] },
-      { key: 'form', label: 'Form Guide', detail: "Your players' technique progress", icon: '📊', route: '/player-progress', for: ['coach'], strict: true },
-      { key: 'progress', label: 'My Progress', detail: 'Your technique over time', icon: '📊', route: '/web?path=%2Fcoaching-history&title=Coaching%20history', for: ['player'], strict: true },
-      { key: 'coach-ai', label: 'Twelfth Man', detail: 'Coach AI: ask anything about your game', icon: '🧠', route: '/companion' },
+      { key: 'analyse', label: 'Analyse', detail: 'Film or upload a clip', icon: '🎥', route: '/web?path=%2Fanalyse&title=Analyse&camera=1', for: PLAYING },
+      { key: 'coaching', label: 'Coaching', detail: 'Find and book a coach', icon: '🧑‍🏫', route: '/coaching', for: ['player', 'coach', 'parent'] },
+      { key: 'development', label: 'Development', detail: 'Where your marks are heading', icon: '📈', route: '/development', for: ['player'], strict: true },
+      { key: 'report', label: 'Player Report', detail: 'From your last 10 matches', icon: '📊', route: '/player-report', for: PLAYING },
+      { key: 'form', label: 'Form Guide', detail: "Your players' technique progress", icon: '📈', route: '/player-progress', for: ['coach'], strict: true },
+      { key: 'progress', label: 'My Progress', detail: 'Your technique over time', icon: '📊', route: '/my-progress', for: ['player'], strict: true },
+      { key: 'coach-ai', label: 'Coach AI', detail: 'Ask anything about your game', icon: '🧠', route: '/companion' },
     ],
   },
   {

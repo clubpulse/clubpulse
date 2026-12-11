@@ -20,8 +20,9 @@ export const extraTabsEnabled = (): boolean => process.env.NEXT_PUBLIC_EXTRA_TAB
 
 /** Pages in the menu at launch, per pillar. Anything else is parked unless EXTRA_TABS_ENABLED. */
 export const LAUNCH_HREFS: readonly string[] = [
-  // Analysis: film and report, one fix, my progress
-  '/analyse', '/development', '/player-report', '/coaching',
+  // Analysis. The first seven are the home of the pillar. The last five sit under More so the home stays short.
+  '/analyse', '/coaching', '/development', '/player-report', '/coaching-history', '/form-guide', '/companion',
+  '/highlights', '/log-performance', '/mentor-match', '/opposition-intel', '/cricket-cv',
   // Academy: the home, this week's plan, daily games and the qualifications log
   '/academy', '/academy/plan', '/games', '/qualifications',
   // Wellness: daily check-in, support, fitness basics, and a coach's team readiness
