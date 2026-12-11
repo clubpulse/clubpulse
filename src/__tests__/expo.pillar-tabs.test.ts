@@ -1,5 +1,5 @@
-// The four pillar tabs on the phone follow the website's pillar pages (PillarPageView): header card, two buttons,
-// pillar switcher, two-column cards, "On the way". Checked against the app source, as the other Expo tests do.
+// The four pillar tabs on the phone follow the website's pillar pages (PillarPageView): a compact header card,
+// two-column cards, "On the way". The footer already switches pillars, so the header has no second set of buttons.
 import fs from 'fs';
 import path from 'path';
 import { PILLARS, pillarTiles } from '../../expo/lib/pillars';
@@ -17,13 +17,15 @@ describe('Pillar tab layout', () => {
     expect(screen.indexOf('<PillarHeader')).toBeLessThan(screen.indexOf('main.map'));
     expect(screen.indexOf('main.map')).toBeLessThan(screen.indexOf('styles.soonEyebrow'));
   });
-  it('has the label, live dot, shining title, two buttons and a four-pillar switcher in the header', () => {
+  it('has the label, live dot, shining title and tagline, and no second navigation', () => {
     expect(header).toMatch(/Pillar \{n\} of \{PILLARS\.length\}/);
     expect(header).toMatch(/LiveDot/);
     expect(header).toMatch(/ShineTitle/);
-    expect(header).toMatch(/Back to Home/);
-    expect(header).toMatch(/PILLARS\.map/);
-    expect(header).toMatch(/accessibilityState=\{\{ selected: current \}\}/);
+    expect(header).toMatch(/pillar\.tagline/);
+    expect(header).toMatch(/<Glyph e=\{pillar\.emoji\}/);
+    expect(header).not.toMatch(/Back to Home/);
+    expect(header).not.toMatch(/LeadButton/);
+    expect(header).not.toMatch(/PILLARS\.map/);
     expect(header).toMatch(/Beam/);
     expect(header).toMatch(/Dots/);
   });
@@ -32,14 +34,12 @@ describe('Pillar tab layout', () => {
     expect(screen).toMatch(/index=\{i \+ 1\}/);
     expect(screen).toMatch(/arrow-up-right/);
   });
-  it('keeps every card and button at least 44 pt, with a role and a label', () => {
-    expect(header).toMatch(/minHeight: 44/);
+  it('keeps every card at least 44 pt, with a role and a label', () => {
     expect(screen).toMatch(/width: 44, height: 44/);
     expect(screen).toMatch(/label=\{`\$\{tile\.label\}\. \$\{tile\.detail\}`\}/);
-    expect((header.match(/accessibilityRole="button"/g) ?? []).length).toBeGreaterThanOrEqual(3);
   });
   it('stops its animations when the phone is set to reduce motion', () => {
-    expect(header.match(/useReducedMotion/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(header.match(/useReducedMotion/g)!.length).toBeGreaterThanOrEqual(3);
     expect(glyph).toMatch(/if \(reduced \|\| kind === 'none'\) return/);
   });
   it('keeps the phone-only pieces and the junior lock', () => {

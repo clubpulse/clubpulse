@@ -1,6 +1,6 @@
-// One role's Home, as in the launch designs: a hero card in the role's colour with one button, four stat cards
-// (the role's four cards), and one "Coming up" line. It is the top of Home, and also the screen at /role/<role>.
-// Choosing between roles is on the Profile screen; the greeting and points sit in the top bar.
+// One role's Home, as in the launch designs: a hero card in the role's colour, the day's cricket line,
+// four stat cards, and one "Coming up" line. It is the top of Home, and also the screen at /role/<role>.
+// The role is chosen under the greeting. The greeting and points sit in the top bar.
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -9,6 +9,8 @@ import { api } from '../lib/api';
 import { ROLE_PAGES, type PageRole, type Target } from '../lib/rolePages';
 import { ROLE_NAME, cardTarget, type HomeCard } from '../lib/homeCards';
 import { GlowCard, Hero } from './Magic';
+import { Glyph } from './Glyph';
+import { DailyQuote } from './DailyQuote';
 import type { Child } from './HomeCards';
 import { useRoles } from '../hooks/useRoles';
 import { COACH_CHAT_ENABLED } from '../constants/features';
@@ -104,9 +106,11 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
             <Text style={styles.eyebrow}><Text style={{ color: page.from }}>●</Text>  {firstName ? `${firstName.toUpperCase()}, AS A` : 'AS A'}</Text>
             <Text style={styles.title} accessibilityRole="header">{ROLE_NAME[role]}</Text>
           </View>
-          <Text style={styles.heroIcon} accessibilityElementsHidden importantForAccessibility="no">{page.icon}</Text>
+          <View style={[styles.heroIcon, { shadowColor: page.from }]} accessibilityElementsHidden importantForAccessibility="no">
+            <Glyph e={page.icon} size={48} colour={page.from} />
+          </View>
         </View>
-        <Text style={styles.tagline}>{page.tagline}</Text>
+        <DailyQuote />
 
         {/* A parent switches between up to three children */}
         {role === 'parent' && kids.length > 0 && (
@@ -126,10 +130,6 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
             )}
           </View>
         )}
-
-        <Pressable onPress={() => go(page.action.to)} accessibilityRole="button" style={({ pressed }) => [styles.action, { backgroundColor: page.from }, pressed && { opacity: 0.85 }]}>
-          <Text style={styles.actionText}>{page.action.label}  →</Text>
-        </Pressable>
       </Hero>
 
       {nextSlot}
@@ -141,7 +141,7 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
             return (
               <GlowCard key={card.key} index={i + 1} tint={i % 2 === 0 ? page.from : page.to} slot={styles.stat} onPress={target ? () => go(target) : undefined} label={`${card.title}. ${card.headline}`}>
                 <Text style={styles.statLabel} numberOfLines={2}>{card.title}</Text>
-                <Text style={styles.statValue} numberOfLines={2}>{card.headline}</Text>
+                <Text style={styles.statValue}>{card.headline}</Text>
                 {!!card.detail && <Text style={styles.statHint} numberOfLines={3}>{card.detail}</Text>}
               </GlowCard>
             );
@@ -174,21 +174,18 @@ const styles = StyleSheet.create({
   heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: 'rgba(255,255,255,0.72)' },
   title: { fontFamily: display.heavy, fontSize: 40, color: colors.white, letterSpacing: -1, marginTop: 6, lineHeight: 46 },
-  heroIcon: { fontSize: 48, transform: [{ rotate: '-6deg' }] },
-  tagline: { fontSize: 15, lineHeight: 21, color: 'rgba(255,255,255,0.78)', marginTop: 8 },
+  heroIcon: { transform: [{ rotate: '-6deg' }], shadowOpacity: 0.8, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, paddingTop: 4 },
   switcher: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: spacing.md },
   pill: { borderRadius: radius.pill, paddingHorizontal: 13, paddingVertical: 8, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
   pillOn: { backgroundColor: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.38)' },
   pillText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.75)' },
-  action: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.lg },
-  actionText: { fontSize: 14, fontWeight: '800', color: '#04091A' },
   more: { borderWidth: 1, borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: 16 },
   moreText: { fontSize: 15, fontWeight: '800' },
   link: { fontSize: 14, fontWeight: '700', marginTop: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   stat: { flexBasis: '47%', flexGrow: 1, minWidth: 140 },
   statLabel: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.6)' },
-  statValue: { fontFamily: display.heavy, fontSize: 22, color: colors.white, letterSpacing: -0.4, marginTop: 6 },
+  statValue: { fontFamily: display.heavy, fontSize: 20, lineHeight: 26, color: colors.white, letterSpacing: -0.3, marginTop: 6 },
   statHint: { fontSize: 12.5, lineHeight: 17, color: 'rgba(255,255,255,0.5)', marginTop: 4 },
   comingEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
   comingTitle: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3, marginTop: 6 },

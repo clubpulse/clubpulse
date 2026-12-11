@@ -54,8 +54,6 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
     children: juniors.filter((j) => j.link_status === 'pending' || !j.consent_given).length,
   };
   const open = (route: string) => router.push(route as never);
-  // The header's filled button opens the page this pillar is for (its large tile), else its first card
-  const first = grouped?.[0]?.links[0] ?? big ?? main[0] ?? rest[0] ?? null;
 
   const card = (tile: MenuLink, i: number, tint: string, showDetail = false) => (
     <GlowCard key={tile.key} index={i + 1} onPress={() => open(tile.route)} label={`${tile.label}. ${tile.detail}`} slot={styles.slot} style={{ ...CARD, minHeight: showDetail ? 128 : 112 }}>
@@ -73,8 +71,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
-        <PillarHeader pillar={pillar} lead={first ? { label: first.label, route: first.route } : null} onOpen={open}
-          onHome={() => router.navigate('/(tabs)' as never)} onSwitch={(p) => router.navigate(`/(tabs)/${p.tab}` as never)} />
+        <PillarHeader pillar={pillar} />
 
         {/* Rewards run through every pillar: what is done here counts towards the Run Chase */}
         {RUN_CHASE_ENABLED && <Pressable onPress={() => open('/rewards')} accessibilityRole="button" accessibilityLabel={`Run Chase. ${EARN[key]} Open your tasks`}

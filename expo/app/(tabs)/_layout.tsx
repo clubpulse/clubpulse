@@ -1,69 +1,128 @@
-import { Tabs } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Tabs, useRouter, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRoles } from '../../hooks/useRoles';
+import { useViewRole } from '../../hooks/useViewRole';
 import { Wide, WideWithSwipeBack } from '../../components/Wide';
-import { PILLARS } from '../../lib/pillars';
-import { playsCricket } from '../../lib/menu';
+import { ROLE_TAB_NAMES, tabsFor, type TabIcon } from '../../lib/roleTabs';
 import { colors } from '../../constants/theme';
-import { CLUB_TAB_ENABLED } from '../../constants/features';
 
-// The footer: Home, then the four pillars, each in its own colour. Every other tab screen stays
-// in the navigator so it can be opened from Home and from the pillars.
-const HIDDEN = ['coaching', 'shifts', 'games', 'profile', 'coaches', 'wallet', 'marketplace', 'companion'];
+// Screens that stay in the navigator so Home and the pillars can open them, but never sit on the footer.
+const HIDDEN = ['coaching', 'shifts', 'games', 'profile', 'wallet', 'marketplace', 'companion'];
+
+const ICONS: Record<TabIcon, keyof typeof Ionicons.glyphMap> = {
+  home: 'home',
+  analytics: 'analytics',
+  people: 'people',
+  heart: 'heart',
+  school: 'school',
+  film: 'film',
+  calendar: 'calendar',
+  shield: 'shield',
+  'shield-checkmark': 'shield-checkmark',
+};
+
+function RoleTabBar({ state, navigation }: { state: { index: number; routes: Array<{ key: string; name: string }> }; navigation: { navigate: (name: string) => void } }) {
+  const insets = useSafeAreaInsets();
+  const { active, juniors, approvalQueue } = useRoles();
+  const { role } = useViewRole(active);
+  const tabs = tabsFor(role);
+  const waiting = juniors.filter((j) => j.link_status === 'pending' || !j.consent_given).length;
+  const focused = state.routes[state.index]?.name;
+
+  const badge = (name: string) => {
+    if (role === 'parent' && name === 'children') return waiting;
+    if (role === 'admin' && name === 'welfare') return approvalQueue.length;
+    if (name === 'community' && role !== 'parent') return waiting;
+    return 0;
+  };
+
+  return (
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 6) }]}>
+      {tabs.map((tab) => {
+        const on = focused === tab.name;
+        const n = badge(tab.name);
+        return (
+          <Pressable
+            key={tab.name}
+            onPress={() => { if (!on) navigation.navigate(tab.name); }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={n > 0 ? `${tab.title}, ${n} waiting` : tab.title}
+            style={styles.item}
+          >
+            <View>
+              <Ionicons name={ICONS[tab.icon]} color={on ? tab.color : (colors.textMuted as string)} size={22} />
+              {n > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{n}</Text></View>}
+            </View>
+            <Text style={[styles.label, { color: on ? tab.color : (colors.textMuted as string) }]} numberOfLines={1}>{tab.title}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 export default function TabsLayout() {
-  const { isAdmin, juniors, approvalQueue, active } = useRoles();
-  // The player side and the club side are apart: players get the four pillars, a club admin gets
-  // the Club tab, and an admin who also plays gets both.
-  const playerSide = playsCricket(active);
-  // What is waiting for this person in Community: members to approve, children's consents
-  const waiting = juniors.filter((j) => j.link_status === 'pending' || !j.consent_given).length;
+  const { active } = useRoles();
+  const { role } = useViewRole(active);
+  const router = useRouter();
+  const segments = useSegments();
+  const screen = segments[0] === '(tabs)' ? ((segments as string[])[1] ?? 'index') : null;
+  const visible = new Set(tabsFor(role).map((t) => t.name));
+  const roleRef = useRef(role);
+
+  // When the role changes, leave a footer screen that role does not have. A screen opened on
+  // purpose (Coaches, say) stays put while the role stays the same.
+  useEffect(() => {
+    if (roleRef.current === role) return;
+    roleRef.current = role;
+    if (screen && ROLE_TAB_NAMES.includes(screen) && !tabsFor(role).some((t) => t.name === screen)) router.navigate('/(tabs)');
+  }, [screen, role, router]);
+
+  const show = (name: string) => (visible.has(name) ? {} : { href: null as null });
 
   return (
     <Tabs
-      // Back returns to the tab you were on before, not always to Home
+      tabBar={(props) => <RoleTabBar state={props.state} navigation={props.navigation} />}
       backBehavior="history"
-      // On an iPad each page sits in a centred column. Every page but Home also goes back on a
-      // swipe in from the left edge.
       screenLayout={({ children, route }) =>
         route.name === 'index' ? <Wide>{children}</Wide> : <WideWithSwipeBack>{children}</WideWithSwipeBack>}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.brandSky,
-        tabBarInactiveTintColor: colors.textMuted as string,
-        tabBarLabelStyle: { fontSize: 10.5, fontWeight: '600' },
-        tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.border as string },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} /> }} />
-      {PILLARS.map((pillar) => (
-        <Tabs.Screen
-          key={pillar.tab}
-          name={pillar.tab}
-          options={{
-            // Juniors see the Community tab too, as a locked "18+ only, shared with your parent instead" screen
-            // (the pages and API still refuse them)
-            ...(playerSide ? {} : { href: null }),
-            title: pillar.title,
-            tabBarActiveTintColor: pillar.from,
-            tabBarIcon: ({ color, size }) => <Ionicons name={pillar.icon} color={color} size={size} />,
-            ...(pillar.key === 'community' && waiting > 0 ? { tabBarBadge: waiting } : {}),
-          }}
-        />
-      ))}
-      <Tabs.Screen
-        name="club"
-        options={{
-          // Not on the launch bar. The screen stays; a club admin opens it from Home.
-          ...(CLUB_TAB_ENABLED && isAdmin ? {} : { href: null }),
-          title: 'Club',
-          tabBarActiveTintColor: '#F87171',
-          tabBarIcon: ({ color, size }) => <Ionicons name="shield-checkmark" color={color} size={size} />,
-          ...(isAdmin && approvalQueue.length > 0 ? { tabBarBadge: approvalQueue.length } : {}),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Home', ...show('index') }} />
+      <Tabs.Screen name="technique" options={{ title: 'Analysis', ...show('technique') }} />
+      <Tabs.Screen name="clips" options={{ title: 'Clips', ...show('clips') }} />
+      <Tabs.Screen name="students" options={{ title: 'Students', ...show('students') }} />
+      <Tabs.Screen name="sessions" options={{ title: 'Sessions', ...show('sessions') }} />
+      <Tabs.Screen name="children" options={{ title: 'Children', ...show('children') }} />
+      <Tabs.Screen name="club" options={{ title: 'Members', ...show('club') }} />
+      <Tabs.Screen name="coaches" options={{ title: 'Coaches', ...show('coaches') }} />
+      <Tabs.Screen name="wellness" options={{ title: 'Wellness', ...show('wellness') }} />
+      <Tabs.Screen name="safety" options={{ title: 'Safety', ...show('safety') }} />
+      <Tabs.Screen name="welfare" options={{ title: 'Welfare', ...show('welfare') }} />
+      <Tabs.Screen name="community" options={{ title: 'Community', ...show('community') }} />
+      <Tabs.Screen name="learn" options={{ title: 'Academy', ...show('learn') }} />
       {HIDDEN.map((name) => <Tabs.Screen key={name} name={name} options={{ href: null }} />)}
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row', backgroundColor: colors.background, borderTopWidth: 1, borderTopColor: colors.border as string,
+    paddingTop: 6,
+  },
+  item: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  label: { fontSize: 10.5, fontWeight: '600' },
+  badge: {
+    position: 'absolute', top: -4, right: -10, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3,
+    backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center',
+  },
+  badgeText: { color: '#fff', fontSize: 9, fontWeight: '700' },
+});

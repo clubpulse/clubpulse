@@ -1,16 +1,16 @@
 // The launch tab designs (shiftup-launch-tabs.pdf), checked against the app source.
 import fs from 'fs';
 import path from 'path';
-import { ROLE_PAGES } from '../../expo/lib/rolePages';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '../../expo', p), 'utf8');
 
 describe('Home frame', () => {
-  it('has one button per role hero, named as in the designs', () => {
-    expect(ROLE_PAGES.player.action.label).toBe('Film & report');
-    expect(ROLE_PAGES.coach.action.label).toBe('Review clips');
-    expect(ROLE_PAGES.parent.action.label).toBe('Open My Juniors');
-    expect(ROLE_PAGES.admin.action.label).toBe('Club progress');
+  it('puts the day\'s quote in the role hero, with a vector icon and no film button', () => {
+    const s = read('components/RoleDashboard.tsx');
+    expect(s).toMatch(/DailyQuote/);
+    expect(s).toMatch(/<Glyph e=\{page\.icon\}/);
+    expect(s).not.toMatch(/page\.action/);
+    expect(s).not.toMatch(/Film & report/);
   });
   it('shows four stat cards in a grid, a Coming up line, and a child switcher for parents', () => {
     const s = read('components/RoleDashboard.tsx');

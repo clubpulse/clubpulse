@@ -87,7 +87,8 @@ export async function DashboardShell({ user, children }: { user: User; children:
   const audience = isPlatformAdmin ? asStaff(baseAudience) : adminCtx.adminClubIds.length > 0 ? asAdmin(baseAudience) : baseAudience;
 
   // An under-18 account waits for a parent (UNDER_18_LOCK_ENABLED). The parent's own pages are for adults and are unaffected.
-  const roleTitle = homeRole(audience, undefined, jar.get(ROLE_COOKIE)?.value)?.title;
+  const home = homeRole(audience, undefined, jar.get(ROLE_COOKIE)?.value);
+  const roleTitle = home?.title;
 
   return (
     <div className="min-h-screen text-white" style={{ background: 'var(--background)' }}>
@@ -98,7 +99,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
           <div className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:pb-10">{body}</div>
         </main>
       </div>
-      <BottomNav audience={audience} isPlatformAdmin={isPlatformAdmin} />
+      <BottomNav audience={audience} isPlatformAdmin={isPlatformAdmin} viewed={home?.role ?? null} />
     </div>
   );
 }
