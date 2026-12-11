@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
 import { getAcademy, getAcademyLesson } from '@/lib/academy/service';
 import { LessonPlayer } from '@/components/academy/LessonPlayer';
+import { DrillClip } from '@/components/academy/DrillClip';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Academy lesson' };
@@ -24,6 +25,14 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
       <ul>{lesson.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
       <h2>Try it</h2>
       <p>{lesson.tryIt}</p>
+      <DrillClip clip={lesson.clip} />
+      {lesson.feedback && (
+        <aside style={{ marginTop: 16, padding: 14, borderRadius: 12, border: '1px solid rgba(239,200,74,0.35)', background: 'rgba(239,200,74,0.08)' }}>
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#EFC84A' }}>From your coach</p>
+          <p style={{ margin: '8px 0 0' }}>{lesson.feedback.note}</p>
+          <p style={{ margin: '6px 0 0' }}><strong>Focus.</strong> {lesson.feedback.focus}</p>
+        </aside>
+      )}
       <LessonPlayer id={lesson.id} questions={lesson.questions} passed={lesson.passed} trackKey={lesson.track} scores={academy.scores.lesson} />
     </article>
   );

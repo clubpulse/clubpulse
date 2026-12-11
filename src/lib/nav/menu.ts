@@ -101,6 +101,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/wellness/settings', label: 'Sharing', icon: '🔒', for: ['player'] },
       { href: '/wellness/team', label: 'Team Readiness', icon: '📊', for: ['coach'] },
       { href: '/wellness/support', label: 'Support', icon: '☎️', for: PLAYING },
+      { href: '/wellness/fitness', label: 'Fitness basics', icon: '💪', for: PLAYING },
     ],
   },
   {

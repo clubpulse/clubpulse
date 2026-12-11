@@ -12,7 +12,7 @@ import { formatScores } from '@/lib/utils/format';
 import { card, cardTitle, muted, pill, primaryBtn } from '@/components/play/ui';
 
 const META: Record<GameKey, { icon: string; name: string; blurb: string; prize: (g: GameInfo) => string }> = {
-  spin:   { icon: '🎡', name: 'Daily Spin',      blurb: 'One free spin a day',  prize: (g) => `Win up to ${g.value}` },
+  spin:   { icon: '🎡', name: 'Daily Spin',      blurb: 'One spin a day',  prize: (g) => `Win up to ${g.value}` },
   quiz:   { icon: '🧠', name: 'Cricket Quiz',    blurb: 'Three questions',      prize: (g) => `+${g.value} each` },
   timing: { icon: '🏏', name: 'Middle It',       blurb: 'Time three shots',     prize: (g) => `Up to +${g.value * TIMING_BALLS}` },
   hilo:   { icon: '📊', name: 'Higher or Lower', blurb: 'Club stats showdown',  prize: (g) => `+${g.value} each` },
@@ -25,7 +25,7 @@ const won = (amount: number, capped: boolean) =>
 // ── Daily Spin ───────────────────────────────────────────────────────────────
 function Spin({ game, onDone }: { game: GameInfo; onDone: () => void }) {
   const [angle, setAngle] = useState(0);
-  const [msg, setMsg] = useState('One free spin every day.');
+  const [msg, setMsg] = useState('One spin every day.');
   const [busy, setBusy] = useState(false);
 
   async function spin() {

@@ -11,6 +11,7 @@ import {
   PLAN_LIMIT_PER_WEEK, badgesEarned, buildOverview, cleanPlan, libraryPlan, mark, publicLesson, trackComplete,
   GRADUATE, type CertificateKey, type Overview, type Plan, type PlanRequest, type Progress,
 } from '@/lib/academy/logic';
+import { gameHintFor, lessonExtras, loadAcademyExtras, type AcademyExtras } from '@/lib/academy/refine';
 
 type Admin = ReturnType<typeof createAdminClient>;
 type Failure = { ok: false; error: string; status: number };
@@ -18,7 +19,7 @@ const RULE_LESSON = 'academy_lesson';
 const RULE_TRACK = 'academy_track';
 
 export type StoredPlan = Plan & { focus: string; createdAt: string; fromCoachAi: boolean };
-export type AcademyResponse = Overview & {
+export type AcademyResponse = Overview & AcademyExtras & {
   /** Set when the database change for the Academy has not been applied yet. */
   unavailable: string | null;
   /** Scores for passing a lesson for the first time, and for finishing a track. 0 when the person has no club. */
@@ -69,8 +70,11 @@ export async function getAcademy(userId: string): Promise<AcademyResponse> {
   const admin = createAdminClient();
   const [{ progress, missing }, clubId] = await Promise.all([loadProgress(admin, userId), getPrimaryClubId(userId)]);
   const [scores, plans] = await Promise.all([ruleValues(admin, clubId), loadPlans(admin, userId)]);
+  const overview = buildOverview(progress);
+  const extras = await loadAcademyExtras(userId, progress, plans.latest?.focus ?? null);
   return {
-    ...buildOverview(progress),
+    ...overview,
+    ...extras,
     unavailable: missing ? 'The Academy is not switched on yet. You can read the lessons, but progress will not be saved.' : null,
     scores,
     plan: plans.latest,
@@ -87,7 +91,14 @@ export async function getAcademyLesson(userId: string, lessonId: string) {
     .eq('user_id', userId)
     .eq('lesson_id', lessonId)
     .maybeSingle();
-  return { ...publicLesson(lesson), passed: (data?.passed as boolean | undefined) ?? false, bestScore: (data?.best_score as number | undefined) ?? null };
+  const extra = await lessonExtras(userId, lessonId);
+  return {
+    ...publicLesson(lesson),
+    passed: (data?.passed as boolean | undefined) ?? false,
+    bestScore: (data?.best_score as number | undefined) ?? null,
+    feedback: extra.feedback,
+    clip: extra.clip,
+  };
 }
 
 export async function submitLesson(userId: string, lessonId: string, answers: number[]) {
@@ -165,11 +176,12 @@ Rules:
 - Do not give weight-loss, supplement or diet-restriction advice.
 - Stay on cricket and general fitness for cricket. If the player's request is about something else, plan around basic all-round cricket skills instead.
 - Where an Academy lesson from the list fits a session, put its id in lessonId. Otherwise use null. Prefer lessons the player has not passed yet.
+- When latestAnalysis is present, start the week from that lowest mark and the development trend. The player's own words still shape the week. Do not invent marks that were not given.
 
 Reply with JSON only, in exactly this shape:
 {"summary": "one or two sentences on what the week is for", "days": [{"title": "short title", "activity": "what to do, 2 to 4 sentences", "lessonId": "an id from the list, or null"}]}`;
 
-async function coachAiPlan(request: PlanRequest, passedIds: ReadonlySet<string>): Promise<Plan | null> {
+async function coachAiPlan(request: PlanRequest, passedIds: ReadonlySet<string>, hint: { lessonId: string; line: string } | null): Promise<Plan | null> {
   const catalogue = LESSONS.map((l) => ({ id: l.id, title: l.title, passed: passedIds.has(l.id) }));
   try {
     const response = await getAnthropic().messages.create({
@@ -184,6 +196,7 @@ async function coachAiPlan(request: PlanRequest, passedIds: ReadonlySet<string>)
             iAmA: request.role === 'new' ? 'someone new to cricket' : request.role,
             sessionsThisWeek: request.sessions,
             minutesPerSession: request.minutes,
+            latestAnalysis: hint ? { line: hint.line, startWithLessonId: hint.lessonId } : null,
           }),
         },
       ],
@@ -202,8 +215,10 @@ export async function createPlan(userId: string, request: PlanRequest): Promise<
   }
 
   const passedIds = new Set(progress.filter((p) => p.passed).map((p) => p.lessonId));
-  const fromAi = await coachAiPlan(request, passedIds);
-  const plan = fromAi ?? libraryPlan(request, passedIds);
+  const hint = await gameHintFor(userId);
+  const fromAi = await coachAiPlan(request, passedIds, hint);
+  const plan = fromAi ?? libraryPlan(request, passedIds, hint);
+  if (hint?.line) plan.gameNote = hint.line;
 
   const { data, error } = await admin
     .from('academy_plans')

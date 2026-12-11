@@ -22,10 +22,10 @@ export const extraTabsEnabled = (): boolean => process.env.NEXT_PUBLIC_EXTRA_TAB
 export const LAUNCH_HREFS: readonly string[] = [
   // Analysis: film and report, one fix, my progress
   '/analyse', '/development', '/player-report', '/coaching',
-  // Wellness: daily check-in, support, and a coach's team readiness
-  '/wellbeing', '/wellness/support', '/wellness/team',
-  // Academy: my plan
-  '/academy/plan',
+  // Academy: the home, this week's plan, daily games and the qualifications log
+  '/academy', '/academy/plan', '/games', '/qualifications',
+  // Wellness: daily check-in, support, fitness basics, and a coach's team readiness
+  '/wellbeing', '/wellness/support', '/wellness/fitness', '/wellness/team',
   // Rewards: earn Scores
   '/play',
   // Community (adults): Feed and Net Challenges. Nets and Games stays at /community/near, behind the network flag.

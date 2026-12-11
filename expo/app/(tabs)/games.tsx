@@ -7,12 +7,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
-const GAMES: Array<{ key: string; icon: string; title: string; detail: string; when: string; tint: string; route: string; params?: Record<string, string> }> = [
-  { key: 'umpire', icon: '☝️', title: "Umpire's Call", detail: 'Five decisions. What would you give?', when: 'Daily', tint: '#60A5FA', route: '/knowledge/[game]', params: { game: 'umpire' } },
-  { key: 'whoami', icon: '🕵️', title: 'Who Am I?', detail: 'Name three cricketers from as few clues as you can.', when: 'Daily', tint: '#A78BFA', route: '/knowledge/[game]', params: { game: 'whoami' } },
-  { key: 'scorecard', icon: '🔢', title: 'Scorecard Detective', detail: 'Five scorecards with a number missing.', when: 'Daily', tint: '#22C55E', route: '/knowledge/[game]', params: { game: 'scorecard' } },
-  { key: 'manager', icon: '📋', title: 'Season Manager', detail: 'Pick your eleven, manage tired legs, win the league.', when: 'One match a day', tint: '#F97316', route: '/season-manager' },
-  { key: 'auction', icon: '🔨', title: 'Auction Room', detail: 'Build a squad of 15 at a T20 franchise auction.', when: 'Daily', tint: '#EFC84A', route: '/auction-room' },
+const GAMES: Array<{ key: string; icon: keyof typeof Ionicons.glyphMap; title: string; detail: string; when: string; tint: string; route: string; params?: Record<string, string> }> = [
+  { key: 'umpire', icon: 'hand-left-outline', title: "Umpire's Call", detail: 'Five decisions. What would you give?', when: 'Daily', tint: '#60A5FA', route: '/knowledge/[game]', params: { game: 'umpire' } },
+  { key: 'whoami', icon: 'search-outline', title: 'Who Am I?', detail: 'Name three cricketers from as few clues as you can.', when: 'Daily', tint: '#A78BFA', route: '/knowledge/[game]', params: { game: 'whoami' } },
+  { key: 'scorecard', icon: 'grid-outline', title: 'Scorecard Detective', detail: 'Five scorecards with a number missing.', when: 'Daily', tint: '#22C55E', route: '/knowledge/[game]', params: { game: 'scorecard' } },
+  { key: 'manager', icon: 'clipboard-outline', title: 'Season Manager', detail: 'Pick your eleven and see where you finish.', when: 'One match a day', tint: '#F97316', route: '/season-manager' },
+  { key: 'auction', icon: 'hammer-outline', title: 'Auction Room', detail: 'Build a squad of 15.', when: 'Daily', tint: '#EFC84A', route: '/auction-room' },
 ];
 
 export default function GamesScreen() {
@@ -23,8 +23,18 @@ export default function GamesScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <View>
           <Text style={fonts.heading}>Games</Text>
-          <Text style={[fonts.small, { marginTop: 2 }]}>Free to play. You earn Scores for doing well, and nothing is ever staked.</Text>
+          <Text style={[fonts.small, { marginTop: 2 }]}>You earn Scores for doing well, and nothing is ever staked.</Text>
         </View>
+        <Pressable onPress={() => router.push('/scores-games')} accessibilityRole="button" style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]}>
+          <View style={[styles.icon, { backgroundColor: '#EFC84A26', borderColor: '#EFC84A66' }]}>
+            <Ionicons name="star-outline" size={22} color="#EFC84A" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={fonts.title}>Daily Scores</Text>
+            <Text style={fonts.small}>Spin, quiz, timing, higher or lower</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />
+        </Pressable>
         {GAMES.map((g) => (
           <Pressable
             key={g.key}
@@ -33,7 +43,7 @@ export default function GamesScreen() {
             style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]}
           >
             <View style={[styles.icon, { backgroundColor: `${g.tint}26`, borderColor: `${g.tint}66` }]}>
-              <Text style={{ fontSize: 22 }}>{g.icon}</Text>
+              <Ionicons name={g.icon} size={22} color={g.tint} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={fonts.title}>{g.title}</Text>

@@ -84,6 +84,17 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
 
         {/* Warm-Up opens with the thought for the day */}
         {key === 'wellness' && <DailyThought />}
+        {key === 'wellness' && (
+          <Pressable onPress={() => open('/warmup/fitness')} accessibilityRole="button" accessibilityLabel="Fitness basics. Strength, mobility and speed by age group."
+            style={({ pressed }) => [styles.earn, pressed && { opacity: 0.75 }]}>
+            <Feather name="activity" size={22} color={colors.gold} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.earnTitle}>Fitness basics</Text>
+              <Text style={styles.earnText}>Strength, mobility and speed, by age group.</Text>
+            </View>
+            <Feather name="chevron-right" size={16} color={colors.gold} />
+          </Pressable>
+        )}
 
         {/* Until the Community is open in the app, the page says so instead of showing a lonely card */}
         {lockedForJunior && <JuniorCommunity tint={pillar.from} />}
