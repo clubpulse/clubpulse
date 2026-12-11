@@ -28,8 +28,9 @@ export const LAUNCH_HREFS: readonly string[] = [
   '/wellbeing', '/wellness/support', '/wellness/fitness', '/wellness/team',
   // Rewards: earn Scores
   '/play',
-  // Community (adults): Feed and Net Challenges. Nets and Games stays at /community/near, behind the network flag.
-  '/community/feed', '/community/challenges',
+  // Community (adults): Feed and Net Challenges. My Juniors is a parent's own children, live even while the network is closed.
+  // Nets and Games stays at /community/near, behind the network flag.
+  '/community/feed', '/community/challenges', '/parent/juniors',
   // Club admin
   '/admin/club', '/admin/club/members', '/admin/club/safeguarding', '/admin/club/coaches',
 ];

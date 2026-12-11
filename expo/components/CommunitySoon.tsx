@@ -18,6 +18,11 @@ const COPY = {
     title: 'Net Challenges',
     body: 'This week\'s net challenges, for people aged 18 and over, will show here. Nothing to enter until the network opens.',
   },
+  coach: {
+    icon: 'school' as const,
+    title: 'Find a Coach',
+    body: 'Coaches near you will show here once the network opens. Nothing to search until then.',
+  },
 };
 
 export function CommunitySoon({ kind }: { kind: keyof typeof COPY }) {

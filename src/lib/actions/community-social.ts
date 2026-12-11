@@ -36,7 +36,9 @@ export const savePlayerCardAction = saveMyProfileAction;
 
 export async function followAction(subject: string, subjectId: string, on: boolean): Promise<R> {
   const u = await requireUser(); if (!communityOpen()) return CLOSED;
-  return done(await setFollow(u.id, subject, subjectId, on), on ? 'Following.' : 'Unfollowed.', subject === 'club' ? `/community/clubs/${subjectId}` : `/community/people/${subjectId}`);
+  const path = subject === 'club' ? `/community/clubs/${subjectId}` : `/community/people/${subjectId}`;
+  if (subject === 'club') revalidatePath('/community/clubs');
+  return done(await setFollow(u.id, subject, subjectId, on), on ? 'Following.' : 'Unfollowed.', path);
 }
 
 export async function connectAction(userId: string, yes: boolean): Promise<R> {
