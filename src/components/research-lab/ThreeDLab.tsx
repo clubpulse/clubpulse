@@ -4,9 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { Box, Eye, EyeOff, Info, Pause, Play, SkipForward } from 'lucide-react';
+import { Box, Columns2, Eye, EyeOff, Info, Pause, Play, SkipForward, TrendingUp, Video } from 'lucide-react';
 import { MODEL_IDS, type AssetsResponse, type AssetUrls, type Catalog, type CatalogClip, type ModelId } from '@/lib/research-lab/assets';
 import { clampFrame, decodeFrame, drawOrder, keyFrameList, projectFrame, projectionFor, type Manifest, type ModelData } from '@/lib/research-lab/mesh';
+import BeforeAfter from './BeforeAfter';
 
 type Index = { credit?: string; mark?: string; notes?: string | string[]; video?: { path?: string } };
 type Info = { mark?: string; credit?: string } | null;
@@ -19,6 +20,107 @@ const COLOUR: Record<ModelId, string> = { gvhmr: SKY, anny: GOLD };
 const NAME: Record<ModelId, string> = { gvhmr: 'GVHMR', anny: 'Anny' };
 const REFRESH_MS = 480_000; // signed links last 600 s: ask for new ones well before that
 const PANEL: React.CSSProperties = { background: '#0B1330', border: '1px solid #1E2A52', borderRadius: 12 };
+
+type ViewMode = 'both' | '2d' | '3d';
+type ScreenTab = 'watch' | 'compare';
+
+const VIEW_MODES: { id: ViewMode; label: string; Icon: typeof Box }[] = [
+  { id: 'both', label: 'Both', Icon: Columns2 },
+  { id: '2d', label: '2D', Icon: Video },
+  { id: '3d', label: '3D', Icon: Box },
+];
+const SCREEN_TABS: { id: ScreenTab; label: string; Icon: typeof Box }[] = [
+  { id: 'watch', label: 'Watch', Icon: Play },
+  { id: 'compare', label: 'Before vs Now', Icon: TrendingUp },
+];
+
+function segStyle(on: boolean): React.CSSProperties {
+  return {
+    display: 'inline-flex', alignItems: 'center', gap: 6,
+    padding: '8px 14px', borderRadius: 999,
+    border: `1px solid ${on ? GOLD : '#1E2A52'}`,
+    background: on ? '#1B2447' : 'transparent',
+    color: on ? GOLD : '#CBD5E1',
+    cursor: 'pointer', fontSize: 14, fontWeight: 600,
+  };
+}
+
+/** Keeps a single panel from growing taller than the screen, using the clip's own picture size. */
+function frameStyle(w: number, h: number): React.CSSProperties {
+  return {
+    ...PANEL, position: 'relative', overflow: 'hidden', aspectRatio: `${w} / ${h}`,
+    width: `min(100%, calc(70vh * ${w} / ${h}))`, maxWidth: '100%', minWidth: 0,
+  };
+}
+
+function PanelTag({ children }: { children: string }) {
+  return (
+    <span style={{
+      position: 'absolute', top: 10, left: 10, zIndex: 2, pointerEvents: 'none',
+      background: '#04091Acc', color: GOLD, border: '1px solid #EFC84A73',
+      borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 700, letterSpacing: 0.4,
+    }}>{children}</span>
+  );
+}
+
+function ScreenTabs({ tab, onTab }: { tab: ScreenTab; onTab: (tab: ScreenTab) => void }) {
+  return (
+    <div role="tablist" aria-label="Research screen" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      {SCREEN_TABS.map(({ id, label, Icon }) => {
+        const on = tab === id;
+        return (
+          <button
+            key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={on} aria-controls={`panel-${id}`}
+            onClick={() => onTab(id)}
+            style={{ ...segStyle(on), padding: '10px 16px', fontSize: 15, fontFamily: 'var(--font-syne)' }}
+          >
+            <span className={on ? 'gl gl-float' : 'gl'} style={{ display: 'inline-flex' }}>
+              <Icon size={18} color={id === 'compare' ? GOLD : 'currentColor'} aria-hidden />
+            </span>
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ViewBar({ view, onView, outline, onOutline, canOutline }: {
+  view: ViewMode; onView: (view: ViewMode) => void; outline: boolean; onOutline: (on: boolean) => void; canOutline: boolean;
+}) {
+  const showOutline = canOutline && view !== '3d';
+  return (
+    <div style={{ ...PANEL, padding: 12, display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+      <div role="group" aria-label="Show" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <span style={{ color: '#94A3B8', fontSize: 13 }}>Show</span>
+        {VIEW_MODES.map(({ id, label, Icon }) => {
+          const on = view === id;
+          return (
+            <button key={id} type="button" aria-pressed={on} onClick={() => onView(id)} style={segStyle(on)}>
+              <span className={on ? 'gl gl-float' : 'gl'} style={{ display: 'inline-flex' }}>
+                <Icon size={16} aria-hidden />
+              </span>
+              {label}
+            </button>
+          );
+        })}
+      </div>
+      {showOutline ? (
+        <div role="group" aria-label="2D outline on the video" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <span style={{ color: '#94A3B8', fontSize: 13 }}>2D outline</span>
+          <button type="button" aria-pressed={outline} onClick={() => onOutline(true)} style={segStyle(outline)}>
+            <span className={outline ? 'gl gl-float' : 'gl'} style={{ display: 'inline-flex' }}><Eye size={15} aria-hidden /></span>
+            On
+          </button>
+          <button type="button" aria-pressed={!outline} onClick={() => onOutline(false)} style={segStyle(!outline)}>
+            <span className={!outline ? 'gl gl-float' : 'gl'} style={{ display: 'inline-flex' }}><EyeOff size={15} aria-hidden /></span>
+            Off
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 async function getJson<T>(url: string): Promise<T> {
   const r = await fetch(url, { cache: 'no-store' });
@@ -77,6 +179,8 @@ export default function ThreeDLab() {
   const [error, setError] = useState<string | null>(null);
   const [clipId, setClipId] = useState<string | null>(null);
   const [info, setInfo] = useState<Info>(null);
+  const [tab, setTab] = useState<ScreenTab>('watch');
+  const [view, setView] = useState<ViewMode>('both');
 
   useEffect(() => {
     let dead = false;
@@ -101,10 +205,7 @@ export default function ThreeDLab() {
 
   const mark = info?.mark ?? catalog?.mark ?? DEFAULT_MARK;
   const credit = info ? (info.credit ?? 'Credit missing') : '';
-
-  if (error) return <Shell credit={credit} mark={mark}><p style={{ color: '#F87171', padding: 24 }}>{error}</p></Shell>;
-  if (!catalog || !clip) return <Shell credit={credit} mark={mark}><div style={{ ...PANEL, height: 360, maxWidth: 1200, margin: '48px auto 16px' }} /><p style={{ textAlign: 'center', color: '#CBD5E1' }}>Loading private research data</p></Shell>;
-
+  const showWatch = tab === 'watch';
   const chip = (on: boolean): React.CSSProperties => ({ textAlign: 'left', padding: '6px 12px', borderRadius: 10, border: `1px solid ${on ? GOLD : '#1E2A52'}`, background: on ? '#1B2447' : 'transparent', color: on ? GOLD : '#CBD5E1', cursor: 'pointer', fontSize: 14, lineHeight: 1.25 });
 
   return (
@@ -113,36 +214,53 @@ export default function ThreeDLab() {
         <Box className="gl gl-float" size={22} color={SKY} aria-hidden />
         <h1 style={{ fontFamily: 'var(--font-syne)', fontSize: 24, margin: 0 }}>3D research</h1>
       </header>
-      <main style={{ maxWidth: 1200, margin: '0 auto', padding: '8px 16px 80px', display: 'grid', gap: 16 }}>
-        <nav aria-label="Clips" style={{ ...PANEL, padding: 16, display: 'grid', gap: 14 }}>
-          {groups.map((g) => (
-            <div key={g.discipline} style={{ display: 'grid', gap: 8 }}>
-              <h2 style={{ fontFamily: 'var(--font-syne)', fontSize: 16, margin: 0, color: GOLD }}>{cap(g.discipline)}</h2>
-              {g.views.map((v) => (
-                <div key={v.view} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-                  <span style={{ width: 70, color: '#94A3B8', fontSize: 12 }}>{cap(v.view)}</span>
-                  {v.clips.map((c) => (
-                    <button key={c.id} style={chip(c.id === clip.id)} onClick={() => pick(c.id)} aria-pressed={c.id === clip.id}>
-                      <span style={{ display: 'block' }}>{c.player}</span>
-                      <span style={{ display: 'block', fontSize: 11, color: '#94A3B8' }}>{viewTag(c)}</span>
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
-          ))}
-        </nav>
-        <div>
-          <div style={{ fontFamily: 'var(--font-syne)', fontSize: 20 }}>{clip.title}</div>
-          <div style={{ color: '#94A3B8', fontSize: 14 }}>{clip.player} · {cap(clip.discipline)} · {viewTag(clip)}</div>
+      <main style={{ maxWidth: 1200, margin: '0 auto', padding: '8px 16px 80px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <ScreenTabs tab={tab} onTab={setTab} />
+        <div role="tabpanel" id="panel-watch" aria-labelledby="tab-watch" inert={!showWatch} style={{ display: showWatch ? 'flex' : 'none', flexDirection: 'column', gap: 16 }}>
+          {error ? <p style={{ color: '#F87171', padding: 24 }}>{error}</p> : null}
+          {!error && (!catalog || !clip) ? (
+            <>
+              <div style={{ ...PANEL, height: 360 }} />
+              <p style={{ textAlign: 'center', color: '#CBD5E1' }}>Loading private research data</p>
+            </>
+          ) : null}
+          {!error && catalog && clip ? (
+            <>
+              <nav aria-label="Clips" style={{ ...PANEL, padding: 16, display: 'grid', gap: 14 }}>
+                {groups.map((g) => (
+                  <div key={g.discipline} style={{ display: 'grid', gap: 8 }}>
+                    <h2 style={{ fontFamily: 'var(--font-syne)', fontSize: 16, margin: 0, color: GOLD }}>{cap(g.discipline)}</h2>
+                    {g.views.map((v) => (
+                      <div key={v.view} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                        <span style={{ width: 70, color: '#94A3B8', fontSize: 12 }}>{cap(v.view)}</span>
+                        {v.clips.map((c) => (
+                          <button key={c.id} type="button" style={chip(c.id === clip.id)} onClick={() => pick(c.id)} aria-pressed={c.id === clip.id}>
+                            <span style={{ display: 'block' }}>{c.player}</span>
+                            <span style={{ display: 'block', fontSize: 11, color: '#94A3B8' }}>{viewTag(c)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </nav>
+              <div>
+                <div style={{ fontFamily: 'var(--font-syne)', fontSize: 20 }}>{clip.title}</div>
+                <div style={{ color: '#94A3B8', fontSize: 14 }}>{clip.player} · {cap(clip.discipline)} · {viewTag(clip)}</div>
+              </div>
+              <ClipView key={clip.id} clip={clip} onInfo={onInfo} view={view} onView={setView} />
+            </>
+          ) : null}
         </div>
-        <ClipView key={clip.id} clip={clip} onInfo={onInfo} />
+        <div role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" inert={tab !== 'compare'} style={{ display: tab === 'compare' ? 'block' : 'none' }}>
+          <BeforeAfter />
+        </div>
       </main>
     </Shell>
   );
 }
 
-function ClipView({ clip, onInfo }: { clip: CatalogClip; onInfo: (i: Info) => void }) {
+function ClipView({ clip, onInfo, view, onView }: { clip: CatalogClip; onInfo: (i: Info) => void; view: ViewMode; onView: (view: ViewMode) => void }) {
   const models = clip.models.filter((m) => MODEL_IDS.includes(m)); // only what the catalog lists
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState<Index | null>(null);
@@ -155,6 +273,9 @@ function ClipView({ clip, onInfo }: { clip: CatalogClip; onInfo: (i: Info) => vo
   const [rate, setRate] = useState(1);
   const [clipUrl, setClipUrl] = useState<string | null>(null);
   const [vsize, setVsize] = useState<{ w: number; h: number } | null>(null);
+  const [boxPx, setBoxPx] = useState({ w: 0, h: 0 });
+  const show2d = view !== '3d';
+  const show3d = view !== '2d';
 
   const urlsRef = useRef<AssetUrls | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -244,6 +365,20 @@ function ClipView({ clip, onInfo }: { clip: CatalogClip; onInfo: (i: Info) => vo
 
   useEffect(() => { if (videoRef.current) videoRef.current.playbackRate = rate; }, [rate, clipUrl]);
 
+  // Redraw the outline when the video box changes size (Both, 2D, or a window resize).
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const measure = () => {
+      const w = box.clientWidth, h = box.clientHeight;
+      setBoxPx((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [clipUrl, view]);
+
   const seek = (f: number) => { const v = videoRef.current; if (!v || !fps) return; const c = clampFrame(f, frames); v.currentTime = c / fps; frameRef.current = c; setFrame(c); };
   const toggle = () => { const v = videoRef.current; if (!v) return; if (v.paused) void v.play(); else v.pause(); };
   const jumpEvent = () => { if (!ref) return; videoRef.current?.pause(); seek(ref.keyFrames.release); };
@@ -256,6 +391,7 @@ function ClipView({ clip, onInfo }: { clip: CatalogClip; onInfo: (i: Info) => vo
     const data = model ? meshes[model] : undefined;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = box.clientWidth, H = box.clientHeight;
+    if (W < 2 || H < 2) return;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const ctx = cv.getContext('2d');
     if (!ctx) return;
@@ -280,9 +416,9 @@ function ClipView({ clip, onInfo }: { clip: CatalogClip; onInfo: (i: Info) => vo
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-  }, [frame, overlay, model, meshes, manifest]);
+  }, [frame, overlay, model, meshes, manifest, show2d, boxPx.w, boxPx.h]);
 
-  const stage = useMemo(() => {
+  const bounds = useMemo(() => {
     const d = model ? meshes[model] : undefined;
     if (!d || !manifest) return null;
     const xyz = decodeFrame(d, manifest, 0, new Float32Array(manifest.vertexCount * 3));
@@ -293,12 +429,13 @@ function ClipView({ clip, onInfo }: { clip: CatalogClip; onInfo: (i: Info) => vo
 
   const keys = useMemo(() => (ref ? keyFrameList(ref) : []), [ref]);
 
-  if (error) return <p style={{ color: '#F87171', padding: 24 }}>{error}</p>;
+  const bar = <ViewBar view={view} onView={onView} outline={overlay} onOutline={setOverlay} canOutline={models.length > 0} />;
+  if (error) return <>{bar}<p style={{ color: '#F87171', padding: 24 }}>{error}</p></>;
   // Loading panel until the index, the video link and (when the clip has 3D) a manifest are in.
-  if (!index || !clipUrl || (models.length > 0 && !ref)) return <><div style={{ ...PANEL, height: 360 }} /><p style={{ textAlign: 'center', color: '#CBD5E1' }}>Loading private research data</p></>;
+  if (!index || !clipUrl || (models.length > 0 && !ref)) return <>{bar}<div style={{ ...PANEL, height: 360 }} /><p style={{ textAlign: 'center', color: '#CBD5E1' }}>Loading private research data</p></>;
 
+  // Manifest size when the clip has 3D. Otherwise the video's own size, once it has loaded.
   const size = ref?.video ?? (vsize ? { width: vsize.w, height: vsize.h } : { width: 16, height: 9 });
-  const aspect = `${size.width} / ${size.height}`;
   const m = manifest && manifest.metrics[Math.min(frame, manifest.metrics.length - 1)];
   const label = eventLabel.toLowerCase();
   const btn = (on: boolean): React.CSSProperties => ({ padding: '6px 12px', borderRadius: 8, border: `1px solid ${on ? GOLD : '#1E2A52'}`, background: on ? '#1B2447' : 'transparent', color: on ? GOLD : '#CBD5E1', cursor: 'pointer', fontSize: 14 });
@@ -306,31 +443,50 @@ function ClipView({ clip, onInfo }: { clip: CatalogClip; onInfo: (i: Info) => vo
 
   return (
     <>
+      {bar}
       <p style={{ margin: 0, color: '#94A3B8', fontSize: 13 }}>Credit: {index.credit ?? 'Credit missing'}</p>
-      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
-        <div ref={boxRef} style={{ ...PANEL, position: 'relative', aspectRatio: aspect, overflow: 'hidden' }}>
+      {models.length === 0 && view === '2d' ? (
+        <p style={{ color: '#94A3B8', margin: 0, display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span className="gl gl-float" style={{ display: 'inline-flex' }}><Info size={18} aria-hidden /></span>
+          3D did not run on this clip
+        </p>
+      ) : null}
+      <div style={{ display: 'grid', position: 'relative', gap: 16, width: '100%', alignItems: 'start', justifyItems: 'center', gridTemplateColumns: show2d && show3d ? 'repeat(auto-fit, minmax(280px, 1fr))' : '1fr' }}>
+        {/* In 3D-only mode the video stays on screen, invisible, so it can keep time for the body. */}
+        <div
+          ref={boxRef}
+          aria-hidden={show2d ? undefined : true}
+          style={show2d ? frameStyle(size.width, size.height) : { position: 'absolute', inset: 0, zIndex: 0, opacity: 0, pointerEvents: 'none', overflow: 'hidden' }}
+        >
           <video ref={videoRef} src={clipUrl} playsInline muted loop crossOrigin="anonymous" preload="auto" controlsList="nodownload noremoteplayback" disablePictureInPicture
             onContextMenu={(e) => e.preventDefault()} style={{ width: '100%', height: '100%', display: 'block', background: '#000' }} />
-          <canvas ref={overlayRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
+          {show2d && models.length > 0 ? <canvas ref={overlayRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} /> : null}
+          {show2d ? <PanelTag>2D</PanelTag> : null}
         </div>
-        <div style={{ ...PANEL, aspectRatio: aspect, overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
-          {models.length === 0 ? (
-            <p style={{ color: '#94A3B8', padding: 24, margin: 0, display: 'flex', gap: 8, alignItems: 'center' }}><Info size={18} className="gl gl-float" aria-hidden /> 3D did not run on this clip</p>
-          ) : stage && model && meshes[model] ? (
-            <Canvas key={model} style={{ width: '100%', height: '100%' }} camera={{ up: [0, 0, 1], position: [stage.centre[0] + 2.6, stage.centre[1] - 3.2, stage.centre[2] + 1.2], fov: 40 }}>
-              <color attach="background" args={[NAVY]} />
-              <ambientLight intensity={0.7} />
-              <directionalLight position={[3, -4, 6]} intensity={1.6} />
-              <Body data={meshes[model]!} manifest={manifest!} frameRef={frameRef} colour={COLOUR[model]} />
-              <mesh position={[stage.centre[0], stage.centre[1], stage.floor - 0.002]}>
-                <planeGeometry args={[8, 8]} />
-                <meshStandardMaterial color="#0B1330" roughness={1} />
-              </mesh>
-              <gridHelper args={[8, 16, '#1E2A52', '#16204A']} rotation={[Math.PI / 2, 0, 0]} position={[stage.centre[0], stage.centre[1], stage.floor]} />
-              <OrbitControls makeDefault target={stage.centre} enableDamping />
-            </Canvas>
-          ) : <p style={{ color: '#CBD5E1', padding: 24 }}>Loading {model ? NAME[model] : ''} mesh</p>}
-        </div>
+        {show3d ? (
+          <div style={{ ...frameStyle(size.width, size.height), display: 'grid', placeItems: 'center', position: 'relative', zIndex: 1 }}>
+            <PanelTag>3D</PanelTag>
+            {models.length === 0 ? (
+              <p style={{ color: '#94A3B8', padding: 24, margin: 0, display: 'flex', gap: 8, alignItems: 'center' }}>
+                <span className="gl gl-float" style={{ display: 'inline-flex' }}><Info size={18} aria-hidden /></span>
+                3D did not run on this clip
+              </p>
+            ) : bounds && model && meshes[model] ? (
+              <Canvas key={model} style={{ width: '100%', height: '100%' }} camera={{ up: [0, 0, 1], position: [bounds.centre[0] + 2.6, bounds.centre[1] - 3.2, bounds.centre[2] + 1.2], fov: 40 }}>
+                <color attach="background" args={[NAVY]} />
+                <ambientLight intensity={0.7} />
+                <directionalLight position={[3, -4, 6]} intensity={1.6} />
+                <Body data={meshes[model]!} manifest={manifest!} frameRef={frameRef} colour={COLOUR[model]} />
+                <mesh position={[bounds.centre[0], bounds.centre[1], bounds.floor - 0.002]}>
+                  <planeGeometry args={[8, 8]} />
+                  <meshStandardMaterial color="#0B1330" roughness={1} />
+                </mesh>
+                <gridHelper args={[8, 16, '#1E2A52', '#16204A']} rotation={[Math.PI / 2, 0, 0]} position={[bounds.centre[0], bounds.centre[1], bounds.floor]} />
+                <OrbitControls makeDefault target={bounds.centre} enableDamping />
+              </Canvas>
+            ) : <p style={{ color: '#CBD5E1', padding: 24 }}>Loading {model ? NAME[model] : ''} mesh</p>}
+          </div>
+        ) : null}
       </div>
 
       <section style={{ ...PANEL, padding: 16, display: 'grid', gap: 12 }}>
@@ -340,10 +496,8 @@ function ClipView({ clip, onInfo }: { clip: CatalogClip; onInfo: (i: Info) => vo
           </button>
           {[0.25, 0.5, 1].map((r) => <button key={r} style={btn(rate === r)} onClick={() => setRate(r)}>{r}x</button>)}
           {ref && <button style={btn(false)} onClick={jumpEvent}><SkipForward size={16} style={{ verticalAlign: -3 }} aria-hidden /> Jump to {label}</button>}
-          {models.length > 0 && <button style={btn(overlay)} onClick={() => setOverlay((o) => !o)}>
-            {overlay ? <Eye size={16} style={{ verticalAlign: -3 }} className="gl" aria-hidden /> : <EyeOff size={16} style={{ verticalAlign: -3 }} aria-hidden />} Overlay {overlay ? 'on' : 'off'}
-          </button>}
           <span style={{ flex: 1 }} />
+          {models.length > 0 ? <span style={{ color: '#94A3B8', fontSize: 13 }}>Body</span> : null}
           {models.map((id) => <button key={id} style={{ ...btn(model === id), borderColor: model === id ? COLOUR[id] : '#1E2A52', color: model === id ? COLOUR[id] : '#CBD5E1' }} onClick={() => setModel(id)}>{NAME[id]}</button>)}
         </div>
         {timing && <>
