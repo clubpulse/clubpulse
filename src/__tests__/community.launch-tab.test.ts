@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { pillarTiles } from '../../expo/lib/pillars';
+import { communityHome, pillarTiles } from '../../expo/lib/pillars';
 
 const mockAudience = { roles: ['player'] as string[], junior: false, admin: false };
 const mockGetFeed = jest.fn();
@@ -116,11 +116,32 @@ describe('Expo Community tiles', () => {
   it('when the app flag is on, keeps Feed and Net Challenges and the wider network, not parked club tiles', () => {
     process.env.EXPO_PUBLIC_COMMUNITY_ENABLED = 'true';
     const got = tileKeys(false);
-    expect(got).toEqual(expect.arrayContaining(['feed', 'challenges', 'nearby', 'cv']));
+    expect(got).toEqual(expect.arrayContaining(['feed', 'challenges', 'nearby', 'cv', 'find-coach', 'clubs-nearby']));
     expect(got).not.toContain('club');
     expect(got).not.toContain('shifts');
     const junior = tileKeys(true);
     expect(junior).not.toContain('feed');
     expect(junior).not.toContain('challenges');
+    expect(junior).not.toContain('find-coach');
+  });
+
+  it('groups the phone Community home the same way for a player and a parent', () => {
+    const labels = (role: 'player' | 'parent', open: boolean) => {
+      if (open) process.env.EXPO_PUBLIC_COMMUNITY_ENABLED = 'true';
+      else delete process.env.EXPO_PUBLIC_COMMUNITY_ENABLED;
+      return communityHome({ roles: [role], junior: false, switches: sw }).flatMap((g) => g.links.map((l) => l.label));
+    };
+    expect(labels('player', false)).toEqual(['Feed', 'Net Challenges']);
+    expect(labels('parent', false)).toEqual(expect.arrayContaining(['Feed', 'Net Challenges', 'My Juniors']));
+    const open = labels('player', true);
+    for (const name of ['Feed', 'Net Challenges', 'Partnerships', 'Find a Coach', 'Looking for players', 'My Player Card', 'Nets and Games', 'Club Pages', 'Notifications and Messages']) {
+      expect(open).toContain(name);
+    }
+    expect(open).not.toContain('My Juniors');
+    expect(open).not.toContain('Parent approvals');
+    expect(open).not.toContain('Clubhouse');
+    const parent = labels('parent', true);
+    expect(parent).toEqual(expect.arrayContaining(['My Juniors', 'Parent approvals', 'Notifications and Messages', 'Club Pages']));
+    expect(parent).not.toContain('Find a Coach');
   });
 });

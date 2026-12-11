@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useRoles } from '../hooks/useRoles';
-import { pillarByKey, pillarTiles, type PillarKey } from '../lib/pillars';
+import { communityHome, pillarByKey, pillarTiles, type PillarKey } from '../lib/pillars';
 import type { MenuLink } from '../lib/menu';
 import { useViewRole, viewerRoles } from '../hooks/useViewRole';
 import { COMMUNITY_ENABLED, DEALS_ENABLED, RUN_CHASE_ENABLED, STORE_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
@@ -36,11 +36,14 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   // Junior accounts are held back by each screen and by the server; no pillar tile is adult-only
   // Only what the role being viewed sees: a Player gets player tiles, a Parent parent tiles
   const { role } = useViewRole(active);
-  const tiles = pillarTiles(key, { roles: viewerRoles(role, active), junior: false, switches: { store: STORE_ENABLED, deals: DEALS_ENABLED, cards: false } });
+  const viewer = { roles: viewerRoles(role, active), junior: false, switches: { store: STORE_ENABLED, deals: DEALS_ENABLED, cards: false } };
+  const tiles = pillarTiles(key, viewer);
+  const groups = key === 'community' ? communityHome(viewer) : null;
 
   // Under-18s see Community as a locked screen: 18+ only, shared with a parent instead
   const lockedForJunior = key === 'community' && isJunior;
   const { top, big, rest } = lockedForJunior ? { top: [], big: null, rest: [] } : tiles;
+  const grouped = lockedForJunior || key !== 'community' ? null : groups;
   // The cards in the order the app has always shown them: the four, then the large one, then the extras
   const main: MenuLink[] = [...top, ...(big ? [big] : [])];
 
@@ -50,7 +53,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   };
   const open = (route: string) => router.push(route as never);
   // The header's filled button opens the page this pillar is for (its large tile), else its first card
-  const first = big ?? main[0] ?? rest[0] ?? null;
+  const first = grouped?.[0]?.links[0] ?? big ?? main[0] ?? rest[0] ?? null;
 
   const card = (tile: MenuLink, i: number, tint: string) => (
     <GlowCard key={tile.key} index={i + 1} onPress={() => open(tile.route)} label={`${tile.label}. ${tile.detail}`} slot={styles.slot} style={{ ...CARD, minHeight: 112 }}>
@@ -94,9 +97,29 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
           </View>
         )}
 
-        {main.length > 0 && <View style={styles.grid}>{main.map((tile, i) => card(tile, i, i % 2 === 0 ? pillar.from : pillar.to))}</View>}
+        {grouped && grouped.map((group) => (
+          <View key={group.title ?? 'start'} style={{ gap: 14 }}>
+            {group.title && <Text style={styles.section} accessibilityRole="header">{group.title}</Text>}
+            <View style={styles.grid}>
+              {group.links.map((tile, i) => (
+                <GlowCard key={tile.key} index={i + 1} onPress={() => open(tile.route)} label={`${tile.label}. ${tile.detail}`} slot={styles.slot} style={{ ...CARD, minHeight: 112 }}>
+                  <View style={styles.cardTop}>
+                    <View style={[styles.iconBox, { backgroundColor: `${pillar.from}29`, borderColor: `${pillar.from}57` }]}><Glyph e={tile.icon} size={22} /></View>
+                    {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge} accessibilityLabel={`${waiting[tile.key]} waiting`}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
+                  </View>
+                  <View pointerEvents="none" style={styles.arrow} accessibilityElementsHidden importantForAccessibility="no"><Feather name="arrow-up-right" size={16} color="rgba(255,255,255,0.45)" /></View>
+                  <Text style={styles.cardLabel}>{tile.label}</Text>
+                  <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>
+                  <View pointerEvents="none" style={[styles.tint, { backgroundColor: i % 2 === 0 ? pillar.from : pillar.to }]} />
+                </GlowCard>
+              ))}
+            </View>
+          </View>
+        ))}
 
-        {rest.length > 0 && (
+        {!grouped && main.length > 0 && <View style={styles.grid}>{main.map((tile, i) => card(tile, i, i % 2 === 0 ? pillar.from : pillar.to))}</View>}
+
+        {!grouped && rest.length > 0 && (
           <>
             <Text style={styles.section} accessibilityRole="header">Extras</Text>
             <View style={styles.grid}>{rest.map((tile, i) => card(tile, main.length + i, (main.length + i) % 2 === 0 ? pillar.from : pillar.to))}</View>
@@ -134,6 +157,7 @@ const styles = StyleSheet.create({
   iconBox: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   arrow: { position: 'absolute', top: 18, right: 18 },
   cardLabel: { fontSize: 15, fontWeight: '700', color: colors.white, marginTop: 14 },
+  cardDetail: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.62)', marginTop: 4 },
   tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 2, opacity: 0.55 },
   badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 12, fontWeight: '800', color: colors.white },

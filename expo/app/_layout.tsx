@@ -129,7 +129,9 @@ function AuthGate() {
       <Stack.Screen name="community/clubs-nearby" options={screen('Club Pages')} />
       <Stack.Screen name="community/notifications" options={screen('Notifications')} />
       <Stack.Screen name="community/connections" options={screen('Partnerships')} />
-      <Stack.Screen name="community/approvals" options={screen('Approvals')} />
+      <Stack.Screen name="community/approvals" options={screen('Parent approvals')} />
+      <Stack.Screen name="community/find-coach" options={screen('Find a Coach')} />
+      <Stack.Screen name="community/points" options={screen('Points Table')} />
       <Stack.Screen name="community/profile" options={screen('Player Card')} />
       <Stack.Screen name="community/chat/[id]" options={screen('Messages')} />
     </Stack>
