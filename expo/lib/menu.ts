@@ -36,7 +36,7 @@ export const MENU: MenuGroup[] = [
     icon: '🎯',
     tint: '#FBBF24',
     links: [
-      { key: 'analyse', label: 'Analyse', detail: 'Film or upload a clip', icon: '🎥', route: '/web?path=%2Fanalyse&title=Analyse&camera=1', for: PLAYING },
+      { key: 'analyse', label: 'Analyse', detail: 'Technique and Net Lab', icon: '🎥', route: '/analyse', for: PLAYING },
       { key: 'coaching', label: 'Coaching', detail: 'Find and book a coach', icon: '🧑‍🏫', route: '/coaching', for: ['player', 'coach', 'parent'] },
       { key: 'development', label: 'Development', detail: 'Where your marks are heading', icon: '📈', route: '/development', for: ['player'], strict: true },
       { key: 'report', label: 'Player Report', detail: 'From your last 10 matches', icon: '📊', route: '/player-report', for: PLAYING },

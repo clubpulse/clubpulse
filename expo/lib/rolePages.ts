@@ -25,7 +25,7 @@ export type RolePageConfig = {
   tools: RoleTool[];
 };
 
-const analyse: Target = { web: '/analyse', title: 'Analyse', camera: true };
+const analyse: Target = { screen: '/analyse' };
 
 export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
   player: {

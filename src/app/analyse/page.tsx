@@ -7,7 +7,7 @@ import { DashboardShell } from '@/components/layout/DashboardShell';
 export const metadata: Metadata = { title: 'Analyse', description: 'AI-powered cricket motion analysis' };
 
 // Lives outside (dashboard) because that layout redirects signed-out visitors, who get a public landing page here.
-export default async function AnalysePage() {
+export default async function AnalysePage({ searchParams }: { searchParams: Promise<{ part?: string }> }) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -15,10 +15,12 @@ export default async function AnalysePage() {
 
   if (!user) return <AnalyseLanding />;
 
+  const { part } = await searchParams;
   // Technique analysis runs on the phone. A Free account is not sent to the paid-plan screen.
+  // part=pose is the phone's Technique tab, so Net Lab is not shown twice.
   return (
     <DashboardShell user={user}>
-      <AnalyseClient />
+      <AnalyseClient poseOnly={part === 'pose'} />
     </DashboardShell>
   );
 }

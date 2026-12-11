@@ -47,7 +47,7 @@ export default function DevelopmentScreen() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const film = () => router.push({ pathname: '/web', params: { path: '/analyse', title: 'Analyse', camera: '1' } });
+  const film = () => router.push('/analyse');
 
   return (
     <Screen title="Development" intro="Where each mark is heading over your next 5 sessions." onRefresh={load}>
