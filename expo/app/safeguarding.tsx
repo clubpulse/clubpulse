@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useSegments } from 'expo-router';
 import { Card } from '../components/Card';
 import { useAuth } from '../hooks/useAuth';
 import { useRoles } from '../hooks/useRoles';
@@ -29,6 +29,7 @@ export default function SafeguardingScreen() {
   const { user } = useAuth();
   // Linked children come with the roles; see GET /api/profile/roles
   const { isAdmin, isParent, juniors, refresh: refreshRoles } = useRoles();
+  const inTab = useSegments()[0] === '(tabs)';
   const [dbsRecords, setDbsRecords] = useState<DbsRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -64,16 +65,16 @@ export default function SafeguardingScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />
+      <SafeAreaView style={styles.safe} edges={inTab ? ['top'] : undefined}>
+        {!inTab && <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />}
         <View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />
+    <SafeAreaView style={styles.safe} edges={inTab ? ['top'] : ['bottom']}>
+      {!inTab && <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />}
       <FlatList
         data={sections}
         keyExtractor={(s) => s.key}

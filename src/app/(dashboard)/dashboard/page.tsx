@@ -21,6 +21,7 @@ import { PILLARS, pillarCounts } from '@/lib/nav/pillars';
 import { getPillarFacts } from '@/lib/nav/pillar-facts';
 import { MagicCard } from '@/components/magic/MagicCard';
 import { getHomeCards, type HomeRole } from '@/lib/home/cards';
+import { HomeGreeting } from '@/components/home/HomeGreeting';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
 const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.5)', margin: '4px 0 0' };
@@ -75,7 +76,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', fontFamily: "'Inter', sans-serif" }}>
       {/* The dashboard for the role this person is using. Someone with none of the four roles gets a greeting. */}
       {page && roleData ? (
-        <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
+        <>
+          <HomeGreeting greeting={`${greeting}${name ? `, ${name}` : ''}`} role={page.role} pages={pages} />
+          <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
+        </>
       ) : (
         <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '26px', color: '#fff', margin: '4px 0 6px', letterSpacing: '-0.3px' }}>
           {greeting}, {name}

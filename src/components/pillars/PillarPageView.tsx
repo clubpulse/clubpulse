@@ -14,7 +14,6 @@ type Props = { pillar: Pillar; sections: Array<{ title: string | null; links: Na
 
 export function PillarPageView({ pillar, sections, lead }: Props) {
   const colours = { '--mg-from': pillar.from, '--mg-to': pillar.to } as CSSProperties;
-  const first = sections[0]?.links[0] ?? null;
   // Where each section's cards start in the order they appear, so they fade in one after another
   const starts = sections.map((_, i) => sections.slice(0, i).reduce((n, sec) => n + sec.links.length, 0));
   const total = sections.reduce((n, sec) => n + sec.links.length, 0);
@@ -33,20 +32,9 @@ export function PillarPageView({ pillar, sections, lead }: Props) {
               {pillar.title}
             </h1>
             <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>{pillar.tagline}</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '22px' }}>
-              {first && <Link href={first.href} className="mg-btn">{first.label} <span aria-hidden>→</span></Link>}
-              <Link href="/dashboard" className="mg-pill">Back to Home</Link>
-            </div>
           </div>
           <div aria-hidden style={{ fontSize: 'clamp(54px, 9vw, 96px)', lineHeight: 1, filter: `drop-shadow(0 12px 34px ${pillar.from})`, transform: 'rotate(-6deg)' }}><Glyph e={pillar.icon} /></div>
         </div>
-        <nav aria-label="The four pillars" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '26px' }}>
-          {PILLARS.map((p) => (
-            <Link key={p.key} href={p.href} className="mg-pill" aria-current={p.key === pillar.key ? 'page' : undefined}>
-              <span aria-hidden><Glyph e={p.icon} /></span> {p.title}
-            </Link>
-          ))}
-        </nav>
       </section>
       {lead}
 

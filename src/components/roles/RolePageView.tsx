@@ -12,6 +12,7 @@ import { AddPlayerSide } from '@/components/roles/AddPlayerSide';
 import type { RolePage, RoleTool } from '@/lib/nav/role-pages';
 import type { RoleData } from '@/lib/roles/data';
 import type { HomeCard } from '@/lib/home/cards';
+import { quoteForZone } from '@/lib/cricket/quotes';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
 
@@ -37,6 +38,7 @@ type Props = {
 export function RolePageView({ page, pages, name, data, tools, home = false, cards }: Props) {
   const colours = { '--mg-from': page.from, '--mg-to': page.to } as CSSProperties;
   const next = data.next;
+  const quote = home ? quoteForZone('Europe/London') : null;
 
   return (
     <div style={{ ...colours, display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
@@ -57,18 +59,27 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
             <h1 className="mg-shine" style={{ fontFamily: SYNE, fontWeight: 800, fontSize: 'clamp(34px, 6.5vw, 68px)', lineHeight: 1, overflowWrap: 'anywhere', letterSpacing: '-0.03em', margin: '10px 0 12px' }}>
               {page.title}
             </h1>
-            <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>{page.tagline}</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '22px' }}>
-              <Link href={data.action.href} className="mg-btn">{data.action.label} <span aria-hidden>→</span></Link>
-              {!home && <Link href="/dashboard" className="mg-pill">Back to Home</Link>}
-            </div>
+            {quote ? (
+              <figure style={{ margin: '8px 0 0' }}>
+                <blockquote style={{ margin: 0, fontSize: '16px', lineHeight: 1.45, color: 'rgba(255,255,255,0.88)' }}>{quote.text}</blockquote>
+                <figcaption style={{ marginTop: '8px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(255,255,255,0.55)' }}>{quote.author}</figcaption>
+              </figure>
+            ) : (
+              <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>{page.tagline}</p>
+            )}
+            {!home && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '22px' }}>
+                <Link href={data.action.href} className="mg-btn">{data.action.label} <span aria-hidden>→</span></Link>
+                <Link href="/dashboard" className="mg-pill">Back to Home</Link>
+              </div>
+            )}
           </div>
           <div aria-hidden style={{
             fontSize: 'clamp(54px, 9vw, 96px)', lineHeight: 1, filter: `drop-shadow(0 12px 34px ${page.from})`, transform: 'rotate(-6deg)',
           }}><Glyph e={page.icon} /></div>
         </div>
 
-        {pages.length > 1 && (
+        {!home && pages.length > 1 && (
           <nav aria-label="Your pages" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '26px' }}>
             {pages.map((p) => (
               <Link key={p.role} href={home ? `/dashboard?as=${p.role}` : p.href} className="mg-pill" aria-current={p.role === page.role ? 'page' : undefined}>
@@ -84,7 +95,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
           {cards.map((c, i) => (
             <MagicCard key={c.key} href={c.href} tint={i % 2 === 0 ? page.from : page.to} index={i + 1} style={{ padding: '22px' }}>
               <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{c.title}</p>
-              <p style={{ fontFamily: SYNE, fontWeight: 800, fontSize: 'clamp(22px, 5vw, 30px)', lineHeight: 1.1, letterSpacing: '-0.02em', margin: '12px 0 8px', color: c.empty ? 'rgba(255,255,255,0.7)' : '#fff' }}>{c.headline}</p>
+              <p style={{ fontFamily: SYNE, fontWeight: 800, fontSize: c.headline.length > 18 ? 'clamp(18px, 4.2vw, 24px)' : 'clamp(22px, 5vw, 30px)', lineHeight: 1.2, letterSpacing: '-0.02em', margin: '12px 0 8px', color: c.empty ? 'rgba(255,255,255,0.7)' : '#fff' }}>{c.headline}</p>
               <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.55)' }}>{c.detail}</p>
               <p style={{ margin: '14px 0 0', fontSize: '14px', fontWeight: 700, color: '#fff' }}>{c.cta} <span aria-hidden>→</span></p>
             </MagicCard>

@@ -1,5 +1,5 @@
-// The launch structure: with the launch flags off (the default), everyone gets the same bottom bar, juniors have
-// no Community, there is no Club or Fixtures tab, and the menu and role pages hold only launch tools.
+// The launch structure: the footer follows the role being viewed. A junior has no Community tab.
+// Fixtures stay behind their flag. The menu and role pages hold only launch tools.
 import { bottomLinksFor } from '@/lib/nav/bottom';
 import { buildAudience, menuFor, isParked } from '@/lib/nav/menu';
 import { pillarCounts, pillarSections } from '@/lib/nav/pillars';
@@ -16,29 +16,44 @@ afterAll(clear);
 const aud = (userRoles: string[], extra: Partial<{ memberRoles: string[]; junior: boolean; admin: boolean }> = {}) =>
   buildAudience({ userRoles, memberRoles: [], junior: false, admin: false, ...extra });
 const labels = (a: ReturnType<typeof aud>) => bottomLinksFor(a).map((l) => l.label);
-const LAUNCH_BAR = ['Home', 'Analysis', 'Academy', 'Wellness', 'Community'];
+const PLAYER_BAR = ['Home', 'Analysis', 'Community', 'Wellness', 'Academy'];
 
 describe('launch bottom bar', () => {
-  it.each([['player', aud(['player'])], ['coach', aud(['coach'])], ['parent', aud(['parent'])], ['club admin', aud([], { admin: true })], ['player and coach', aud(['player', 'coach'])]])(
-    'is Home, Analysis, Academy, Wellness, Community for a %s', (_n, a) => { expect(labels(a)).toEqual(LAUNCH_BAR); });
+  it('is Home, Analysis, Community, Wellness and Academy for a player, including one who also coaches', () => {
+    expect(labels(aud(['player']))).toEqual(PLAYER_BAR);
+    expect(labels(aud(['player', 'coach']))).toEqual(PLAYER_BAR);
+  });
+
+  it('gives a coach, a parent and a club admin their own tabs', () => {
+    expect(labels(aud(['coach']))).toEqual(['Home', 'Clips', 'Students', 'Sessions', 'Community']);
+    expect(labels(aud(['parent']))).toEqual(['Home', 'Children', 'Wellness', 'Safety', 'Community']);
+    expect(labels(aud([], { admin: true }))).toEqual(['Home', 'Members', 'Coaches', 'Welfare', 'Community']);
+  });
+
+  it('follows the role being viewed when someone holds more than one', () => {
+    const both = aud(['player', 'coach']);
+    expect(bottomLinksFor(both, 'coach').map((l) => l.label)).toEqual(['Home', 'Clips', 'Students', 'Sessions', 'Community']);
+    expect(bottomLinksFor(both, 'player').map((l) => l.label)).toEqual(PLAYER_BAR);
+  });
 
   it('has no Community for a junior, and nothing else changes', () => {
-    expect(labels(aud(['player'], { junior: true }))).toEqual(['Home', 'Analysis', 'Academy', 'Wellness']);
+    expect(labels(aud(['player'], { junior: true }))).toEqual(['Home', 'Analysis', 'Wellness', 'Academy']);
     expect(labels(aud([], { junior: true }))).not.toContain('Community');
   });
 
-  it('never has Profile, Fixtures, Club, Members, Finance or Rewards on the bar', () => {
-    for (const a of [aud(['player']), aud(['parent']), aud(['coach']), aud([], { admin: true }), aud([], { junior: true })]) {
-      const hrefs = bottomLinksFor(a).map((l) => l.href);
+  it('keeps Profile, Fixtures and club admin off the player bar', () => {
+    for (const a of [aud(['player']), aud(['parent']), aud(['coach']), aud([], { junior: true })]) {
+      const hrefs = bottomLinksFor(a).map((l) => l.href.split('?')[0]);
       for (const bad of ['/profile', '/match-day', '/admin/club', '/admin/club/members', '/admin/club/finance', '/marketplace', '/noticeboard']) expect(hrefs).not.toContain(bad);
     }
+    expect(bottomLinksFor(aud([], { admin: true })).map((l) => l.href)).toEqual(expect.arrayContaining(['/admin/club/members', '/admin/club/safeguarding']));
+    expect(bottomLinksFor(aud([], { admin: true })).map((l) => l.href)).not.toContain('/admin/club/finance');
   });
 
-  it('brings Fixtures and the Club tab back only behind their flags', () => {
+  it('brings Fixtures back only behind its flag, and only on the player bar', () => {
     process.env.NEXT_PUBLIC_FIXTURES_ENABLED = 'true';
     expect(labels(aud(['player']))).toContain('Fixtures');
-    process.env.NEXT_PUBLIC_CLUB_TAB_ENABLED = 'true';
-    expect(labels(aud([], { admin: true }))).toContain('Club');
+    expect(labels(aud(['coach']))).not.toContain('Fixtures');
     expect(labels(aud(['player']))).not.toContain('Club');
   });
 });
@@ -145,11 +160,13 @@ describe('direct addresses', () => {
 
 describe('the app tab bar', () => {
   const layout = fs.readFileSync(path.join(__dirname, '../../expo/app/(tabs)/_layout.tsx'), 'utf8');
-  it('is Home plus the four pillars, with no Club tab unless its flag is on, and Community shown to a junior as a locked screen', () => {
+  it('is Home plus the role\'s own tabs, and the app footer follows the role being viewed', () => {
     expect(layout).toMatch(/title: 'Home'/);
     expect(layout).not.toMatch(/Home Ground/);
-    expect(layout).toMatch(/CLUB_TAB_ENABLED && isAdmin \? \{\} : \{ href: null \}/);
+    expect(layout).toMatch(/tabsFor\(role\)/);
     expect(layout).not.toMatch(/isJunior && pillar\.key === 'community'/);
-    expect(fs.readFileSync(path.join(__dirname, '../../expo/constants/features.ts'), 'utf8')).toMatch(/CLUB_TAB_ENABLED = process\.env\.EXPO_PUBLIC_CLUB_TAB_ENABLED === 'true'/);
+    expect(fs.readFileSync(path.join(__dirname, '../../expo/lib/roleTabs.ts'), 'utf8')).toMatch(/name: 'clips'/);
+    expect(fs.readFileSync(path.join(__dirname, '../../expo/lib/roleTabs.ts'), 'utf8')).toMatch(/name: 'children'/);
+    expect(fs.readFileSync(path.join(__dirname, '../../expo/lib/roleTabs.ts'), 'utf8')).toMatch(/name: 'welfare'/);
   });
 });

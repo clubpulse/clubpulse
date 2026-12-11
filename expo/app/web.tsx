@@ -27,8 +27,11 @@ const IN_APP_PATHS = [
 
 type Source = { uri: string; method: 'POST'; body: string; headers: Record<string, string> };
 
-export default function WebScreen() {
-  const { path, title, camera } = useLocalSearchParams<{ path: string; title?: string; camera?: string }>();
+export default function WebScreen({ path: pathProp, title: titleProp, camera: cameraProp }: { path?: string; title?: string; camera?: boolean } = {}) {
+  const params = useLocalSearchParams<{ path?: string; title?: string; camera?: string }>();
+  const path = pathProp ?? (typeof params.path === 'string' ? params.path : undefined);
+  const title = titleProp ?? (typeof params.title === 'string' ? params.title : undefined);
+  const camera = cameraProp ? '1' : params.camera;
   const navigation = useNavigation();
   const router = useRouter();
   const web = useRef<WebView>(null);
@@ -95,7 +98,7 @@ export default function WebScreen() {
   }, [router]);
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
+    <SafeAreaView style={styles.safe} edges={pathProp ? [] : ['bottom']}>
       {source && !error && (
         <WebView
           ref={web}

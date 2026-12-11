@@ -1,6 +1,9 @@
 // The thought for the day. One line a day, the same for everyone, about the mind side of
 // cricket: mindset, getting ready, staying present. Written for SHIFTUP, so none of these are
 // borrowed from a player or a book and none needs a name under it.
+// The day count is shared with the Home quote (src/lib/cricket/quotes.ts).
+
+import { dayNumber } from '../../src/lib/cricket/quotes';
 
 export const THOUGHTS: string[] = [
   'The next ball is the only one you can play.',
@@ -49,11 +52,6 @@ export const THOUGHTS: string[] = [
   'Field as if the ball is coming to you, every ball.',
   'Start again. Batters do it every single delivery.',
 ];
-
-/** Days since a fixed date, counted on this device's own calendar, so the line changes at midnight. */
-function dayNumber(now: Date): number {
-  return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
-}
 
 /** Today's thought. Everyone gets the same one on the same date. */
 export function thoughtFor(now: Date = new Date()): string {

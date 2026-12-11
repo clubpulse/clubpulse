@@ -5,10 +5,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { bottomLinksFor } from '@/lib/nav/bottom';
 import type { Audience } from '@/lib/nav/menu';
+import type { PageRole } from '@/lib/nav/role-pages';
+import { useViewedRole } from '@/lib/nav/viewed-role';
 
-export function BottomNav({ audience }: { audience: Audience; isPlatformAdmin?: boolean }) {
+export function BottomNav({ audience, viewed = null }: { audience: Audience; isPlatformAdmin?: boolean; viewed?: PageRole | null }) {
   const pathname = usePathname();
-  const BOTTOM_LINKS = bottomLinksFor(audience);
+  const role = useViewedRole(viewed);
+  const BOTTOM_LINKS = bottomLinksFor(audience, role);
 
   return (
     <nav
@@ -34,7 +37,8 @@ export function BottomNav({ audience }: { audience: Audience; isPlatformAdmin?: 
         listStyle: 'none',
       }}>
         {BOTTOM_LINKS.map((link) => {
-          const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+          const path = link.href.split('?')[0];
+          const active = pathname === path || (path !== '/dashboard' && pathname.startsWith(`${path}/`));
           return (
             <li key={link.href}>
               <Link

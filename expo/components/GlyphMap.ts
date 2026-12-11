@@ -18,6 +18,7 @@ export const GLYPHS: Record<string, Def> = {
   '🏏': m('cricket', AMBER, 'wiggle'), '🏟️': m('bank-outline', BLUE), '🏷️': f('tag', PINK), '👁️': f('eye', BLUE),
   '👛': m('wallet-outline', GREEN), '👪': f('users', PURPLE), '💬': f('message-circle', BLUE), '📈': f('trending-up', GREEN),
   '📊': f('bar-chart-2', TEAL), '📋': f('clipboard', BLUE), '📚': m('bookshelf', TEAL), '📣': m('bullhorn-outline', ORANGE, 'wiggle'),
+  '🛡️': f('shield', RED),
   '🔁': f('repeat', BLUE), '🔒': f('lock', MUTED, 'none'), '🔔': f('bell', GOLD, 'ring'), '🔢': f('hash', BLUE),
   '🔥': m('fire', ORANGE, 'flicker'), '🔨': m('hammer', AMBER, 'wiggle'), '🕵️': m('magnify-scan', PURPLE), '🕹️': m('gamepad-variant-outline', PURPLE),
   '🗓️': f('calendar', BLUE), '🙌': m('hand-heart-outline', PINK, 'wiggle'), '🤝': m('handshake-outline', BLUE), '🧑‍🏫': m('human-male-board', TEAL),

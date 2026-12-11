@@ -1,0 +1,97 @@
+'use client';
+
+// Good afternoon, and the role under it. The same place as on the phone. Choosing a role
+// stays on Home and changes which dashboard, and which tab bar, you see.
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ChevronDown } from 'lucide-react';
+import type { PageRole, RolePage } from '@/lib/nav/role-pages';
+import { setViewedRole } from '@/lib/nav/viewed-role';
+
+const SYNE = "'Bricolage Grotesque', sans-serif";
+
+export function HomeGreeting({ greeting, role, pages }: { greeting: string; role: PageRole; pages: RolePage[] }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const current = pages.find((p) => p.role === role) ?? pages[0] ?? null;
+
+  useEffect(() => { setViewedRole(role); }, [role]);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+
+  const choose = (next: PageRole) => {
+    setOpen(false);
+    if (next === role) return;
+    setViewedRole(next);
+    router.push(`/dashboard?as=${next}`);
+  };
+
+  return (
+    <div ref={box} style={{ position: 'relative' }}>
+      <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '22px', color: '#fff', margin: 0, letterSpacing: '-0.3px' }}>{greeting}</h1>
+      {current && pages.length > 1 ? (
+        <>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-haspopup="listbox"
+            aria-label={`${current.title}. Switch role`}
+            onClick={() => setOpen((v) => !v)}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '2px', padding: '2px 0', minHeight: '28px',
+              background: 'none', border: 'none', cursor: 'pointer', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em',
+              textTransform: 'uppercase', color: 'rgba(232,237,245,0.55)',
+            }}
+          >
+            {current.title}
+            <ChevronDown size={14} aria-hidden />
+          </button>
+          {open && (
+            <ul
+              role="listbox"
+              aria-label="Switch role"
+              style={{
+                position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 30, minWidth: '200px', listStyle: 'none', margin: 0, padding: '6px',
+                borderRadius: '14px', background: '#0A1330', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 18px 44px rgba(0,0,0,0.55)',
+              }}
+            >
+              {pages.map((p) => {
+                const on = p.role === role;
+                return (
+                  <li key={p.role}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={on}
+                      onClick={() => choose(p.role)}
+                      style={{
+                        display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
+                        padding: '10px 12px', border: 'none', borderRadius: '10px', cursor: 'pointer', textAlign: 'left',
+                        fontSize: '15px', fontWeight: 700, color: on ? '#fff' : 'rgba(255,255,255,0.75)',
+                        background: on ? `color-mix(in srgb, ${p.from} 22%, transparent)` : 'transparent',
+                      }}
+                    >
+                      {p.title}
+                      {on && <span aria-hidden style={{ color: p.from }}>●</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      ) : current ? (
+        <p style={{ margin: '2px 0 0', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(232,237,245,0.55)' }}>{current.title}</p>
+      ) : null}
+    </div>
+  );
+}

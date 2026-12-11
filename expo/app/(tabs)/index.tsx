@@ -1,6 +1,6 @@
-// Home at launch: a greeting and the role name, that role's four cards, then Today's Steps. Nothing else.
+// Home at launch: a greeting and the role, that role's four cards, then Today's Steps. Nothing else.
 // The streak, Bonus Points, the Scorebook list, Rewards and the next-fixture card are parked behind flags
-// (HOME_EXTRAS_ENABLED, FIXTURES_ENABLED). Choosing between roles is on the Profile screen.
+// (HOME_EXTRAS_ENABLED, FIXTURES_ENABLED). The role under the greeting switches what Home and the footer show.
 
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -19,7 +19,7 @@ import { menuFor, type MenuGroup } from '../../lib/menu';
 import { useViewRole } from '../../hooks/useViewRole';
 import { RoleDashboard, useRolePage } from '../../components/RoleDashboard';
 import { useHomeCards } from '../../components/HomeCards';
-import { ROLE_NAME } from '../../lib/homeCards';
+import { RoleSwitch } from '../../components/RoleSwitch';
 import { firstNameOf } from '../../lib/names';
 import { UpsellBanner } from '../../components/UpsellBanner';
 import { DEALS_ENABLED, FIXTURES_ENABLED, HOME_EXTRAS_ENABLED, PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED, VOLUNTEERS_ENABLED } from '../../constants/features';
@@ -61,7 +61,7 @@ export default function HomeScreen() {
   const [open, setOpen] = useState<string | null>('scores');
 
   // The role being viewed: the one chosen on Profile (remembered on this phone), or the first one held
-  const { role: viewRole, pages } = useViewRole(active);
+  const { role: viewRole, pages, setRole } = useViewRole(active);
   const role = rolesLoading && active.length === 0 ? null : viewRole;
   const rolePage = useRolePage(role);
   const loadRolePage = rolePage.load;
@@ -191,7 +191,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.greeting}>Good {getGreeting()}{firstName ? `, ${firstName}` : ''}</Text>
-            {role && <Text style={styles.roleName}>{ROLE_NAME[role]}</Text>}
+            {role && <RoleSwitch role={role} pages={pages} onPick={setRole} />}
           </View>
           <Pressable onPress={() => router.push('/launch-scores')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open your Scores`}>
             <Text style={styles.scoreBadgeText}>⭐ {num(balance)}</Text>
@@ -355,7 +355,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  roleName: { fontSize: 12, fontWeight: '700', letterSpacing: 1, color: colors.textMuted as string, textTransform: 'uppercase', marginTop: 2 },
   greeting: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3 },
   profileBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   scoreBadge: {
