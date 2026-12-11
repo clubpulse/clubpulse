@@ -28,7 +28,7 @@ export default function ClearFix() {
         <GlowCard tint="#38BDF8">
           <Text style={fonts.title}>No clip yet</Text>
           <Text style={[fonts.small, { marginTop: 4 }]}>Film one clip and you get one clear fix.</Text>
-          <Pressable onPress={() => router.push({ pathname: '/web', params: { path: '/analyse', title: 'Film & report', camera: '1' } })} accessibilityRole="button" style={btn('#38BDF8')}><Text style={btnText}>Film & report</Text></Pressable>
+          <Pressable onPress={() => router.push('/analyse')} accessibilityRole="button" style={btn('#38BDF8')}><Text style={btnText}>Film & report</Text></Pressable>
         </GlowCard>
       )}
       {fix && !fix.empty && (

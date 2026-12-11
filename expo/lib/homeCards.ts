@@ -8,7 +8,7 @@ export type HomeCard = { key: string; title: string; headline: string; detail: s
 /** What the top of Home calls each role. */
 export const ROLE_NAME: Record<PageRole, string> = { player: 'Player', coach: 'Coach', parent: 'Parent', admin: 'Club Admin' };
 
-const analyse: Target = { web: '/analyse', title: 'Analyse', camera: true };
+const analyse: Target = { screen: '/analyse' };
 
 // A card's href is a website path. These are the app's own screens for each one, or the web page in the in-app view.
 const TARGETS: Record<string, Target> = {

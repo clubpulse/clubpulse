@@ -59,7 +59,7 @@ export default function MyProgressScreen() {
           <Glyph e="📊" size={28} />
           <Text style={[fonts.title, { marginTop: 10 }]}>Nothing saved yet</Text>
           <Text style={[fonts.small, { marginTop: 4 }]}>Film a shot or a delivery. Each mark lands here, newest first.</Text>
-          <Pressable onPress={() => router.push({ pathname: '/web', params: { path: '/analyse', title: 'Analyse', camera: '1' } })} accessibilityRole="button" accessibilityLabel="Analyse a clip" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.brandPrimary }}>
+          <Pressable onPress={() => router.push('/analyse')} accessibilityRole="button" accessibilityLabel="Analyse a clip" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.brandPrimary }}>
             <Text style={{ color: colors.white, fontWeight: '700' }}>Analyse a clip</Text>
           </Pressable>
         </GlowCard>

@@ -15,7 +15,7 @@ type Row = {
   detail: string;
   /** A page on the website, or a screen in the app */
   path?: string;
-  screen?: '/(tabs)/coaches' | '/academy' | '/development' | '/my-progress' | '/player-report';
+  screen?: '/(tabs)/coaches' | '/academy' | '/development' | '/my-progress' | '/player-report' | '/analyse';
   camera?: boolean;
 };
 
@@ -27,8 +27,7 @@ const SECTIONS: { heading: string; rows: Row[] }[] = [
         icon: 'videocam',
         title: 'Analyse my technique',
         detail: 'Film your batting or bowling live, or upload a clip. Get a score out of 100 with tips for each part of your action.',
-        path: '/analyse',
-        camera: true,
+        screen: '/analyse',
       },
       {
         icon: 'film',
@@ -138,7 +137,7 @@ export default function CoachingScreen() {
           </View>
         ))}
         <Text style={[fonts.small, styles.note]}>
-          Video analysis reads your video on this phone. Only your scores and your highlight clips are saved.
+          Technique clips stay on this phone. Net Lab saves each delivery in your private library.
         </Text>
       </ScrollView>
     </SafeAreaView>

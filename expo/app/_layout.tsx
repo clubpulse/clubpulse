@@ -106,6 +106,7 @@ function AuthGate() {
       <Stack.Screen name="scores-games" options={screen('Daily Scores')} />
       <Stack.Screen name="warmup/fitness" options={screen('Fitness basics')} />
       <Stack.Screen name="lesson/[id]" options={screen('Lesson')} />
+      <Stack.Screen name="analyse" options={screen('Analyse')} />
       <Stack.Screen name="web" options={screen('SHIFTUP')} />
       <Stack.Screen name="rewards" options={screen('Rewards')} />
       <Stack.Screen name="badges" options={screen('Honours Board')} />

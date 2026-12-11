@@ -11,7 +11,8 @@ import { Card } from '@/components/ui/Card';
 import { createClient } from '@/lib/supabase/client';
 import { HIGHLIGHT_UPLOAD_ENABLED, HIGHLIGHTS_BUCKET, MAX_CLIPS, SEGMENT_SECONDS } from '@/lib/highlights';
 import { seedDemoHighlights } from '@/app/analyse/actions';
-import { BallTrackClient } from '@/components/analyse/BallTrackClient';
+import { NetLabClient } from '@/components/analyse/NetLabClient';
+import { Target, User } from 'lucide-react';
 import { PoseFigure } from '@/components/analyse/PoseFigure';
 import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib/analysis/reference';
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
@@ -37,7 +38,7 @@ type PastAnalysis = SavedAnalysis & { token: string };
 import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-detect';
 import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type ShotWindow } from '@/lib/analysis/shot-split';
 
-type AnalyseTab = 'pose' | 'ball';
+type AnalyseTab = 'pose' | 'net';
 
 const GOLD   = '#EFC84A';
 const CRIMSON = '#1D4ED8';
@@ -257,7 +258,7 @@ function Toggle<T extends string>({ value, options, onChange, disabled, label }:
   );
 }
 
-export function AnalyseClient() {
+export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
   const [tab, setTab] = useState<AnalyseTab>('pose');
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -1201,40 +1202,50 @@ export function AnalyseClient() {
     <div className="space-y-6">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-semibold" style={{ fontFamily: "'Inter', sans-serif" }}>Analyse</h1>
+        <h1 className="text-2xl font-semibold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>Analyse</h1>
         <p className="mt-1 text-sm text-neutral-400">
-          Technique analysis and ball tracking in one place. Your video stays on your phone.
+          {poseOnly
+            ? 'Film your batting or bowling. The technique clip stays on this phone.'
+            : 'Technique, and Net Lab for a ball-by-ball net. Technique clips stay on this phone. Net Lab clips are stored privately.'}
         </p>
       </div>
 
-      {/* Tab switcher */}
-      <div style={{ display: 'flex', gap: '4px', padding: '4px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '12px', width: 'fit-content' }}>
-        {([['pose', '🧍 Pose & Technique'], ['ball', '🏏 Ball Tracking']] as [AnalyseTab, string][]).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            style={{
-              padding:      '8px 20px',
-              borderRadius: '9px',
-              border:       'none',
-              fontSize:     '13px',
-              fontWeight:   600,
-              cursor:       'pointer',
-              background:   tab === key ? '#111' : 'transparent',
-              color:        tab === key ? '#f0ece4' : 'rgba(240,236,228,0.45)',
-              boxShadow:    tab === key ? '0 1px 4px rgba(0,0,0,0.4)' : 'none',
-              transition:   'all 0.15s',
-              fontFamily:   "'Inter', sans-serif",
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {!poseOnly && (
+        <div style={{ display: 'flex', gap: '4px', padding: '4px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '12px', width: 'fit-content' }}>
+          {([
+            ['pose', 'Technique', User],
+            ['net', 'Net Lab', Target],
+          ] as const).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                minHeight: 44,
+                padding: '8px 20px',
+                borderRadius: '9px',
+                border: 'none',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                background: tab === key ? '#111' : 'transparent',
+                color: tab === key ? '#f0ece4' : 'rgba(240,236,228,0.45)',
+                boxShadow: tab === key ? '0 1px 4px rgba(0,0,0,0.4)' : 'none',
+                transition: 'all 0.15s',
+                fontFamily: "'Inter', sans-serif",
+              }}
+            >
+              <Icon size={16} aria-hidden />
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
-      {/* Ball tracking tab */}
-      {tab === 'ball' && <BallTrackClient />}
+      {tab === 'net' && !poseOnly && <NetLabClient />}
 
       {/* Pose tab — existing content */}
       {tab === 'pose' && <>

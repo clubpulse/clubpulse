@@ -52,6 +52,14 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "SHIFTUP uses your photo library so you can choose one delivery for Net Lab.",
+          "cameraPermission": "SHIFTUP uses the camera to film your batting or bowling, and one delivery at a time in Net Lab.",
+          "microphonePermission": "SHIFTUP uses the microphone only if you record a delivery with sound."
+        }
+      ],
+      [
         "expo-sensors",
         {
           "motionPermission": "SHIFTUP uses your phone's motion sensors to count your daily steps and reward you with Scores."
