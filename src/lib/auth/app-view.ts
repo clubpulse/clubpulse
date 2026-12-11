@@ -14,6 +14,11 @@ const APP_PATHS = [
   '/log-performance',
   '/coaching',
   '/qualifications',
+  '/mentor-match',
+  '/opposition-intel',
+  '/cricket-cv',
+  '/form-guide',
+  '/companion',
 ];
 
 /** The page to land on: an allowed path with its query string, never another site. */

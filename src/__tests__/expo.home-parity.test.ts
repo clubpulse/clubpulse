@@ -68,7 +68,7 @@ describe('Expo tabs show only what the viewed role sees', () => {
     for (const key of ['technique', 'community', 'wellness', 'academy'] as const) {
       const t = tiles(key, 'player');
       expect(t.rest).toEqual([]);
-      expect(t.top.length).toBeLessThanOrEqual(4);
+      expect(t.top.length).toBeLessThanOrEqual(key === 'technique' ? 6 : 4);
     }
     expect(tiles('technique', 'player').all).not.toContain('plan');
     expect(tiles('academy', 'player').all).toContain('plan');
@@ -97,7 +97,7 @@ describe('Expo polish round 2', () => {
   it('shows one Coaches card in Analysis, and no "approved by your club" anywhere in the app', () => {
     const t = pillarTiles('technique', { roles: ['player'], junior: false, switches: { store: false, deals: false, cards: false } });
     const coaches = [...t.top, ...(t.big ? [t.big] : [])].filter((l) => /coach/i.test(l.label) && l.key !== 'coach-ai');
-    expect(coaches.map((l) => [l.label, l.detail])).toEqual([['Coaches', 'Find and book a coach']]);
+    expect(coaches.map((l) => [l.label, l.detail])).toEqual([['Coaching', 'Find and book a coach']]);
     const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.name !== 'node_modules').flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : /\.(tsx?|md)$/.test(e.name) ? [path.join(d, e.name)] : []);
     for (const f of walk(expo)) expect(fs.readFileSync(f, 'utf8')).not.toMatch(/approved by your club/i);
   });

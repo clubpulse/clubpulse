@@ -149,13 +149,13 @@ export default function PlayerReportPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
             {report.battingAnalysis && (
               <div style={{ background: 'rgba(96,165,250,0.05)', border: '1px solid rgba(96,165,250,0.12)', borderRadius: '14px', padding: '20px' }}>
-                <p style={{ fontSize: '12px', fontWeight: 700, color: '#60A5FA', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>🏏 Batting</p>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: '#60A5FA', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🏏" size={14} /> Batting</p>
                 <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: 0 }}>{report.battingAnalysis}</p>
               </div>
             )}
             {report.bowlingAnalysis && (
               <div style={{ background: 'rgba(239,200,74,0.05)', border: '1px solid rgba(239,200,74,0.12)', borderRadius: '14px', padding: '20px' }}>
-                <p style={{ fontSize: '12px', fontWeight: 700, color: '#EFC84A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>⚡ Bowling</p>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: '#EFC84A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🎯" size={14} /> Bowling</p>
                 <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: 0 }}>{report.bowlingAnalysis}</p>
               </div>
             )}
@@ -164,7 +164,7 @@ export default function PlayerReportPage() {
           {/* Strengths & Focus areas */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
             <div style={{ background: 'rgba(46,204,113,0.05)', border: '1px solid rgba(46,204,113,0.12)', borderRadius: '14px', padding: '20px' }}>
-              <p style={{ fontSize: '12px', fontWeight: 700, color: '#2ecc71', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }}>✓ Key Strengths</p>
+              <p style={{ fontSize: '12px', fontWeight: 700, color: '#2ecc71', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }}>Key strengths</p>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {report.keyStrengths.map((s, i) => (
                   <li key={i} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
@@ -175,7 +175,7 @@ export default function PlayerReportPage() {
               </ul>
             </div>
             <div style={{ background: 'rgba(249,115,22,0.05)', border: '1px solid rgba(249,115,22,0.12)', borderRadius: '14px', padding: '20px' }}>
-              <p style={{ fontSize: '12px', fontWeight: 700, color: '#f97316', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }}>↗ Focus Areas</p>
+              <p style={{ fontSize: '12px', fontWeight: 700, color: '#f97316', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }}>Focus</p>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {report.focusAreas.map((f, i) => (
                   <li key={i} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
@@ -202,7 +202,7 @@ export default function PlayerReportPage() {
             disabled={loading}
             style={{ alignSelf: 'flex-start', padding: '10px 20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: 'rgba(255,255,255,0.5)', fontSize: '13px', cursor: 'pointer' }}
           >
-            {loading ? 'Refreshing…' : '↺ Refresh report'}
+            {loading ? 'Refreshing…' : 'Refresh report'}
           </button>
         </div>
       )}

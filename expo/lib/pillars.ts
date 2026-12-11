@@ -49,8 +49,13 @@ export const PILLARS: Pillar[] = [
     key: 'technique', tab: 'technique', title: 'Analysis', emoji: '🎯', icon: 'analytics', from: '#FBBF24', to: '#FDE68A',
     tagline: 'Film your batting or bowling and see exactly what to work on.',
     big: 'analyse',
-    top: ['form', 'progress', 'coaching', 'coach-ai'],
+    top: ['coaching', 'development', 'report', 'progress', 'form', 'coach-ai'],
     extra: [
+      { key: 'highlights', label: 'Highlights', detail: 'The best clips from a session', icon: '🎬', route: '/web?path=%2Fhighlights&title=Highlights', for: PLAYING, shelf: 'more' },
+      { key: 'log-game', label: 'Log Game', detail: 'Record how a game went', icon: '📋', route: '/web?path=%2Flog-performance&title=Log%20Game', for: ['player'], strict: true, shelf: 'more' },
+      { key: 'mentor', label: 'Mentor Match', detail: 'Find a mentor', icon: '🤝', route: '/web?path=%2Fmentor-match&title=Mentor%20Match', for: PLAYING, shelf: 'more' },
+      { key: 'opposition', label: 'Opposition Intel', detail: 'A short briefing before you play', icon: '🕵️', route: '/web?path=%2Fopposition-intel&title=Opposition%20Intel', for: PLAYING, shelf: 'more' },
+      { key: 'cv', label: 'My Cricket CV', detail: 'Your playing record', icon: '📄', route: '/web?path=%2Fcricket-cv&title=My%20Cricket%20CV', for: PLAYING, shelf: 'more' },
     ],
     soon: ['Front-on ball tracking', 'Your own arm baseline for the bowling check'],
   },
@@ -124,7 +129,7 @@ export const pillarByKey = (key: PillarKey): Pillar => {
   return { ...pillar, tagline: 'Meet cricket people, share your game and build your network.', big: 'feed', top: ['challenges', 'nearby', 'cv', 'club'], extra: [...SOCIAL, ...pillar.extra], soon: pillar.soon.filter((x) => !x.startsWith('The wider network')) };
 };
 /** A pillar's tiles for this person: up to four on top, the large one, then the rest. */
-export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; big: MenuLink | null; rest: MenuLink[] } {
+export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; big: MenuLink | null; rest: MenuLink[]; more: MenuLink[] } {
   const pillar = pillarByKey(key);
   const group = MENU.find((g) => g.key === key);
   // Club tiles (Clubhouse, Points Table) are parked with the Club tab
@@ -135,11 +140,15 @@ export function pillarTiles(key: PillarKey, viewer: Viewer): { top: MenuLink[]; 
     const children = all.filter((l) => l.key === 'children');
     const big = launch.find((l) => l.key === 'feed') ?? null;
     const top = [...launch.filter((l) => l.key !== 'feed'), ...children].slice(0, 4);
-    return { top, big, rest: [] };
+    return { top, big, rest: [], more: [] };
   }
-  const big = all.find((l) => l.key === pillar.big) ?? null;
-  const top = pillar.top.map((k) => all.find((l) => l.key === k)).filter((l): l is MenuLink => !!l).slice(0, 4);
+  // "More" stays off the main grid on every pillar, and is not gated by the extras flag.
+  const pool = all.filter((l) => l.shelf !== 'more');
+  const more = all.filter((l) => l.shelf === 'more');
+  const big = pool.find((l) => l.key === pillar.big) ?? null;
+  const cap = key === 'technique' ? 6 : 4;
+  const top = pillar.top.map((k) => pool.find((l) => l.key === k)).filter((l): l is MenuLink => !!l).slice(0, cap);
   const used = new Set([big?.key, ...top.map((l) => l.key)]);
-  // Launch: one large tile, up to four on top, and no Extras unless they are switched on
-  return { top, big, rest: TAB_EXTRAS_ENABLED ? all.filter((l) => !used.has(l.key)) : [] };
+  // Launch: one large tile, up to four on top (six on Analysis), and no Extras grid unless they are switched on
+  return { top, big, rest: TAB_EXTRAS_ENABLED ? pool.filter((l) => !used.has(l.key)) : [], more };
 }

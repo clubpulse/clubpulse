@@ -14,7 +14,7 @@ const m = (name: string, colour: string, motion: Motion = 'float'): Def => ({ se
 export const GLYPHS: Record<string, Def> = {
   '☝️': m('hand-pointing-up', AMBER, 'wiggle'), '✅': f('check-circle', GREEN, 'none'), '✨': m('shimmer', GOLD, 'twinkle'), '➕': f('plus', GREEN),
   '⭐': m('star', GOLD, 'twinkle'), '🎁': f('gift', GOLD, 'wiggle'), '🎓': m('school', TEAL), '🎟️': m('ticket-confirmation-outline', GOLD),
-  '🎥': f('video', AMBER), '🎯': f('target', RED), '🏅': f('award', GOLD, 'wiggle'), '🏆': m('trophy-outline', GOLD, 'wiggle'),
+  '🎥': f('video', AMBER), '🎬': f('film', AMBER), '📄': f('file-text', BLUE), '🎯': f('target', RED), '🏅': f('award', GOLD, 'wiggle'), '🏆': m('trophy-outline', GOLD, 'wiggle'),
   '🏏': m('cricket', AMBER, 'wiggle'), '🏟️': m('bank-outline', BLUE), '🏷️': f('tag', PINK), '👁️': f('eye', BLUE),
   '👛': m('wallet-outline', GREEN), '👪': f('users', PURPLE), '💬': f('message-circle', BLUE), '📈': f('trending-up', GREEN),
   '📊': f('bar-chart-2', TEAL), '📋': f('clipboard', BLUE), '📚': m('bookshelf', TEAL), '📣': m('bullhorn-outline', ORANGE, 'wiggle'),

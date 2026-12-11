@@ -5,6 +5,9 @@ describe('safeAppPath', () => {
     expect(safeAppPath('/analyse')).toBe('/analyse');
     expect(safeAppPath('/highlights?id=abc')).toBe('/highlights?id=abc');
     expect(safeAppPath('/coaching?tab=bookings#top')).toBe('/coaching?tab=bookings');
+    expect(safeAppPath('/mentor-match')).toBe('/mentor-match');
+    expect(safeAppPath('/opposition-intel')).toBe('/opposition-intel');
+    expect(safeAppPath('/cricket-cv')).toBe('/cricket-cv');
   });
 
   it('falls back for anything else', () => {

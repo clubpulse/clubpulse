@@ -58,7 +58,30 @@ export function PillarPageView({ pillar, sections, lead }: Props) {
         </MagicCard>
       )}
 
-      {sections.map((section, at) => (
+      {sections.map((section, at) => {
+        if (section.title === 'More') {
+          return (
+            <details key="more" className="analysis-more mg-in" style={{ '--mg-i': starts[at] + 1, borderRadius: '18px', border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(9,18,46,0.72)' } as CSSProperties}>
+              <style>{`.analysis-more > summary{list-style:none} .analysis-more > summary::-webkit-details-marker{display:none}`}</style>
+              <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', minHeight: '56px', padding: '14px 18px', fontWeight: 700, color: '#fff' }}>
+                <span>More <span style={{ fontWeight: 500, color: 'rgba(255,255,255,0.5)' }}>{section.links.length} more tools</span></span>
+                <span aria-hidden style={{ color: 'rgba(255,255,255,0.45)' }}>▾</span>
+              </summary>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '0 8px 10px' }}>
+                {section.links.map((link) => (
+                  <Link key={link.href} href={link.href} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '52px', padding: '8px 10px', borderRadius: '12px', textDecoration: 'none', color: '#fff' }}>
+                    <span aria-hidden style={{ display: 'inline-grid', placeItems: 'center', width: '36px', height: '36px', borderRadius: '10px', background: `color-mix(in srgb, ${pillar.from} 16%, transparent)` }}><Glyph e={link.icon} size={18} /></span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontSize: '14px', fontWeight: 700 }}>{link.label}</span>
+                      {link.hint && <span style={{ display: 'block', fontSize: '13px', color: 'rgba(255,255,255,0.55)' }}>{link.hint}</span>}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </details>
+          );
+        }
+        return (
         <section key={section.title ?? 'main'} aria-label={section.title ?? pillar.title}>
           {section.title && (
             <h2 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '18px', color: '#fff', margin: '6px 0 12px', letterSpacing: '-0.01em' }}>{section.title}</h2>
@@ -74,12 +97,14 @@ export function PillarPageView({ pillar, sections, lead }: Props) {
                   }}><Glyph e={link.icon} /></span>
                   <span aria-hidden style={{ position: 'absolute', top: '18px', right: '18px', fontSize: '16px', color: 'rgba(255,255,255,0.35)' }}>↗</span>
                   <p style={{ margin: '14px 0 0', fontSize: '15px', fontWeight: 700, color: '#fff' }}>{link.label}</p>
+                  {link.hint && <p style={{ margin: '4px 0 0', fontSize: '13px', lineHeight: 1.4, color: 'rgba(255,255,255,0.55)' }}>{link.hint}</p>}
                 </MagicCard>
               );
             })}
           </div>
         </section>
-      ))}
+        );
+      })}
 
       {pillar.soon.length > 0 && (
         <section aria-label="On the way" className="mg-in" style={{ '--mg-i': total + 1, padding: '22px', borderRadius: '22px', border: '1px dashed rgba(255,255,255,0.16)' } as CSSProperties}>

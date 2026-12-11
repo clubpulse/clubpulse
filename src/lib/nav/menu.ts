@@ -28,6 +28,8 @@ export type NavLink = {
   adult?: boolean;
   /** A sub-heading inside a long group. Links with the same one sit together. */
   section?: string;
+  /** One short line under the label on a pillar card. */
+  hint?: string;
 };
 
 export type NavGroup = { key: string; label: string; icon: string; tint: string; adminOnly?: boolean; links: NavLink[] };
@@ -54,16 +56,18 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: '🎯',
     tint: '#FBBF24',
     links: [
-      { href: '/analyse', label: 'Analyse', icon: '🎥', for: PLAYING },
-      { href: '/highlights', label: 'Highlights', icon: '🎬', for: PLAYING },
-      { href: '/development', label: 'Development', icon: '📈', for: ['player'] },
-      { href: '/player-report', label: 'Player Report', icon: '📊', for: PLAYING },
-      { href: '/log-performance', label: 'Log Game', icon: '📋', for: ['player'] },
-      { href: '/coaching', label: 'Coaching', icon: '🎓', for: ['player', 'coach', 'parent'] },
-      { href: '/companion', label: 'Coach AI', icon: '🧠' },
-      { href: '/mentor-match', label: 'Mentor Match', icon: '🤝', for: PLAYING },
-      { href: '/opposition-intel', label: 'Opposition Intel', icon: '🕵️', for: PLAYING },
-      { href: '/cricket-cv', label: 'My Cricket CV', icon: '📄', for: PLAYING },
+      { href: '/analyse', label: 'Analyse', icon: '🎥', hint: 'Film or upload a clip', for: PLAYING },
+      { href: '/coaching', label: 'Coaching', icon: '🎓', hint: 'Find and book a coach', for: ['player', 'coach', 'parent'] },
+      { href: '/development', label: 'Development', icon: '📈', hint: 'Where your marks are heading', for: ['player'] },
+      { href: '/player-report', label: 'Player Report', icon: '📊', hint: 'From your last 10 matches', for: PLAYING },
+      { href: '/coaching-history', label: 'My Progress', icon: '📊', hint: 'Your technique over time', for: ['player'] },
+      { href: '/form-guide', label: 'Form Guide', icon: '📈', hint: "Your players' technique progress", for: ['coach'] },
+      { href: '/companion', label: 'Coach AI', icon: '🧠', hint: 'Ask anything about your game' },
+      { href: '/highlights', label: 'Highlights', icon: '🎬', hint: 'The best clips from a session', for: PLAYING, section: 'More' },
+      { href: '/log-performance', label: 'Log Game', icon: '📋', hint: 'Record how a game went', for: ['player'], section: 'More' },
+      { href: '/mentor-match', label: 'Mentor Match', icon: '🤝', hint: 'Find a mentor', for: PLAYING, section: 'More' },
+      { href: '/opposition-intel', label: 'Opposition Intel', icon: '🕵️', hint: 'A short briefing before you play', for: PLAYING, section: 'More' },
+      { href: '/cricket-cv', label: 'My Cricket CV', icon: '📄', hint: 'Your playing record', for: PLAYING, section: 'More' },
     ],
   },
   {

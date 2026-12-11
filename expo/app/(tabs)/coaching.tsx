@@ -15,7 +15,7 @@ type Row = {
   detail: string;
   /** A page on the website, or a screen in the app */
   path?: string;
-  screen?: '/(tabs)/coaches' | '/academy';
+  screen?: '/(tabs)/coaches' | '/academy' | '/development' | '/my-progress' | '/player-report';
   camera?: boolean;
 };
 
@@ -49,21 +49,21 @@ const SECTIONS: { heading: string; rows: Row[] }[] = [
     rows: [
       {
         icon: 'trending-up',
-        title: 'Development tracking',
-        detail: 'Where each skill is heading, based on your analysis sessions.',
-        path: '/development',
+        title: 'Development',
+        detail: 'Where each mark is heading over your next 5 sessions.',
+        screen: '/development',
       },
       {
         icon: 'time',
-        title: 'Coaching history',
-        detail: 'Past scores, speed trends and the feedback you were given.',
-        path: '/coaching-history',
+        title: 'My Progress',
+        detail: 'Your technique marks over time.',
+        screen: '/my-progress',
       },
       {
         icon: 'document-text',
-        title: 'Player report',
-        detail: 'A written report on your recent matches: strengths, focus areas and a target for next time.',
-        path: '/player-report',
+        title: 'Player Report',
+        detail: 'A note on your last 10 matches: strengths, focus, and a target.',
+        screen: '/player-report',
       },
       {
         icon: 'school',
