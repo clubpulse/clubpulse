@@ -91,7 +91,7 @@ export function trackComplete(track: TrackKey, passedIds: ReadonlySet<string>): 
 
 export type PlanRequest = { focus: string; role: PlayerRole; sessions: number; minutes: number };
 export type PlanDay = { day: number; title: string; minutes: number; activity: string; lessonId: string | null; lessonTitle: string | null };
-export type Plan = { summary: string; days: PlanDay[] };
+export type Plan = { summary: string; days: PlanDay[]; /** Set when the week was started from Analyse marks and the Development trend. */ gameNote?: string | null };
 
 export function parsePlanRequest(body: unknown): PlanRequest | string {
   const b = (body ?? {}) as Record<string, unknown>;
@@ -130,15 +130,18 @@ export function cleanPlan(raw: unknown, request: PlanRequest): Plan | null {
 
 const ROLE_LESSONS: Record<PlayerRole, string[]> = {
   batter: ['skills-grip-stance', 'skills-front-foot-drive', 'game-running', 'game-building-an-innings', 'body-calm-under-pressure'],
-  bowler: ['skills-bowling-action', 'body-bowling-workload', 'game-field-settings', 'game-lbw', 'body-warm-up'],
+  bowler: ['skills-bowling-action', 'skills-line-length', 'body-bowling-workload', 'game-bowling-changes', 'body-warm-up'],
   'all-rounder': ['skills-front-foot-drive', 'skills-bowling-action', 'skills-ground-fielding', 'game-building-an-innings', 'body-rest-recovery'],
-  keeper: ['skills-catching', 'skills-ground-fielding', 'game-ways-out', 'body-warm-up', 'body-calm-under-pressure'],
+  keeper: ['skills-keeping-take', 'skills-keeping-up', 'skills-keeping-stumping', 'skills-catching', 'body-warm-up'],
   new: ['skills-grip-stance', 'skills-catching', 'skills-bowling-action', 'game-ways-out', 'game-running'],
 };
 const FOCUS_WORDS: Array<[RegExp, string]> = [
   [/driv|front foot|batt|shot|runs/i, 'skills-front-foot-drive'],
   [/grip|stance|set.?up|backlift/i, 'skills-grip-stance'],
   [/bowl|pace|seam|line|length|accura|yorker|wide/i, 'skills-bowling-action'],
+  [/keep|glove|stump/i, 'skills-keeping-take'],
+  [/format|t20|one-day|one day/i, 'game-formats'],
+  [/captaincy|captain the/i, 'game-captaincy'],
   [/catch|drop/i, 'skills-catching'],
   [/field|throw/i, 'skills-ground-fielding'],
   [/run out|running|single|call/i, 'game-running'],
@@ -151,9 +154,12 @@ const FOCUS_WORDS: Array<[RegExp, string]> = [
   [/sleep|tired|recover/i, 'body-rest-recovery'],
 ];
 
+export type GameHint = { lessonId: string; line: string };
+
 /** A plan built from the lesson library alone, used when the AI is unavailable or returns something unusable. */
-export function libraryPlan(request: PlanRequest, passedIds: ReadonlySet<string>): Plan {
+export function libraryPlan(request: PlanRequest, passedIds: ReadonlySet<string>, hint?: GameHint | null): Plan {
   const wanted = [
+    ...(hint?.lessonId ? [hint.lessonId] : []),
     ...FOCUS_WORDS.filter(([pattern]) => pattern.test(request.focus)).map(([, id]) => id),
     ...ROLE_LESSONS[request.role],
     ...LESSONS.map((l) => l.id),
@@ -172,8 +178,10 @@ export function libraryPlan(request: PlanRequest, passedIds: ReadonlySet<string>
       lessonTitle: lesson.title,
     };
   });
+  const summary = `A ${request.sessions}-session week built from Academy lessons that fit what you asked for. Do one a day, in any order, with a rest day in between where you can.`;
   return {
-    summary: `A ${request.sessions}-session week built from Academy lessons that fit what you asked for. Do one a day, in any order, with a rest day in between where you can.`,
+    summary: hint?.line ? `${hint.line} ${summary}` : summary,
+    gameNote: hint?.line ?? null,
     days,
   };
 }

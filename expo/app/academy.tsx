@@ -15,6 +15,7 @@ export default function AcademyScreen() {
   const [data, setData] = useState<Academy | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -39,6 +40,12 @@ export default function AcademyScreen() {
   };
 
   const openLesson = (id: string) => router.push({ pathname: '/lesson/[id]', params: { id } });
+  const openNext = (href: string) => {
+    const lesson = href.match(/\/academy\/lessons\/([^/]+)/);
+    if (lesson) return openLesson(lesson[1]);
+    if (href === '/academy/plan') return router.push('/academy-plan');
+    router.push('/academy-plan');
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
@@ -64,92 +71,75 @@ export default function AcademyScreen() {
               </View>
             )}
 
-            {/* Level */}
-            <View style={[styles.card, { borderColor: colors.goldBorder }]}>
-              <Text style={fonts.small}>Your level</Text>
-              <Text style={styles.level}>{data.level.title}</Text>
-              <View style={styles.track}>
-                <View style={[styles.fill, { width: `${Math.round((data.level.passed / data.level.total) * 100)}%` }]} />
+            {data.next && (
+              <View style={[styles.card, { borderColor: colors.goldBorder }]}>
+                <Text style={[fonts.small, { color: colors.gold, fontWeight: '700' }]}>{data.next.kicker}</Text>
+                <Text style={styles.level}>{data.next.title}</Text>
+                <Text style={[fonts.small, { marginTop: 4 }]}>{data.next.detail}</Text>
+                <Pressable onPress={() => openNext(data.next!.href)} style={styles.primaryBtn}>
+                  <Text style={styles.primaryBtnText}>{data.next.button}</Text>
+                </Pressable>
               </View>
-              <Text style={[fonts.small, { marginTop: 6 }]}>
-                {data.level.passed} of {data.level.total} lessons passed
-                {data.level.next ? ` · ${data.level.next.at - data.level.passed} more to reach ${data.level.next.title}` : ' · every lesson done'}
-              </Text>
-              {data.scores.lesson > 0 && (
-                <Text style={[fonts.small, { marginTop: 4 }]}>
-                  ⭐ {data.scores.lesson} Scores the first time you pass a lesson, {data.scores.track} more for finishing a track.
-                </Text>
-              )}
-            </View>
-
-            {/* Personal plan */}
-            <View style={styles.card}>
-              <View style={styles.headRow}>
-                <Text style={fonts.title}>My practice plan</Text>
-                {data.plan && <Text style={fonts.small}>{data.plan.days.length} sessions</Text>}
-              </View>
-              {data.plan ? (
-                <>
-                  <Text style={[fonts.small, { marginTop: 4 }]}>For: {data.plan.focus}</Text>
-                  <Text style={[fonts.regular, { marginTop: spacing.sm }]}>{data.plan.summary}</Text>
-                  <Pressable onPress={() => router.push('/academy-plan')} style={styles.primaryBtn}>
-                    <Text style={styles.primaryBtnText}>Open my plan</Text>
-                  </Pressable>
-                </>
-              ) : (
-                <>
-                  <Text style={[fonts.small, { marginTop: 4 }]}>
-                    Tell Coach AI what you want to get better at and get a week of sessions built around it.
-                  </Text>
-                  <Pressable onPress={() => router.push('/academy-plan')} style={styles.primaryBtn}>
-                    <Text style={styles.primaryBtnText}>Make my plan</Text>
-                  </Pressable>
-                </>
-              )}
-            </View>
-
-            {data.tracks.length > 0 && data.tracks.every((t) => t.total > 0 && t.done === t.total) && (
-              <Pressable onPress={() => router.push({ pathname: '/academy-certificate', params: { track: 'graduate' } })} accessibilityRole="button" style={styles.primaryBtn}>
-                <Text style={styles.primaryBtnText}>🎓 Academy Graduate certificate</Text>
-              </Pressable>
             )}
 
-            {/* Tracks */}
-            {data.tracks.map((t) => (
-              <View key={t.key} style={styles.card}>
-                <View style={styles.headRow}>
-                  <Text style={fonts.title}>
-                    {t.icon} {t.title}
-                  </Text>
-                  <Text style={[fonts.small, t.done === t.total && { color: colors.success, fontWeight: '700' }]}>
-                    {t.done}/{t.total}
-                  </Text>
-                </View>
-                <Text style={[fonts.small, { marginTop: 4 }]}>{t.blurb}</Text>
-                {t.done === t.total && t.total > 0 && (
-                  <Pressable onPress={() => router.push({ pathname: '/academy-certificate', params: { track: t.key } })} accessibilityRole="button" style={styles.outlineBtn}>
-                    <Text style={styles.outlineBtnText}>🎓 View your certificate</Text>
-                  </Pressable>
-                )}
-                {t.lessons.map((l) => (
-                  <Pressable key={l.id} onPress={() => openLesson(l.id)} style={styles.lessonRow}>
-                    <Ionicons
-                      name={l.passed ? 'checkmark-circle' : 'ellipse-outline'}
-                      size={20}
-                      color={l.passed ? colors.success : colors.textSubtle}
-                    />
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.lessonTitle}>{l.title}</Text>
-                      <Text style={fonts.small}>
-                        {l.minutes} min read
-                        {l.passed ? ` · passed ${l.bestScore}/3` : l.bestScore !== null ? ` · best ${l.bestScore}/3, try again` : ''}
-                      </Text>
-                    </View>
+            <View style={styles.card}>
+              <Text style={fonts.small}>Your level</Text>
+              <Text style={styles.level}>{data.level.title}</Text>
+              <Text style={[fonts.small, { marginTop: 6 }]}>{data.level.passed} of {data.level.total} lessons passed</Text>
+              <Pressable onPress={() => router.push('/academy-progress')} style={styles.outlineBtn}>
+                <Text style={styles.outlineBtnText}>Your progress</Text>
+              </Pressable>
+            </View>
+
+            {(data.assignments ?? []).slice(0, 2).length > 0 && (
+              <View style={styles.card}>
+                <Text style={fonts.title}>From your coach</Text>
+                {(data.assignments ?? []).slice(0, 2).map((a) => (
+                  <Pressable key={a.id} onPress={() => a.lessonId ? openLesson(a.lessonId) : router.push('/academy-plan')} style={styles.lessonRow}>
+                    <Text style={[styles.lessonTitle, { flex: 1 }]}>{a.title}</Text>
                     <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />
                   </Pressable>
                 ))}
               </View>
-            ))}
+            )}
+
+            <View style={styles.card}>
+              <Text style={fonts.title}>Lessons</Text>
+              {data.tracks.map((t) => (
+                <View key={t.key}>
+                  <Pressable onPress={() => setOpen(open === t.key ? null : t.key)} style={styles.lessonRow} accessibilityRole="button">
+                    <Text style={[styles.lessonTitle, { flex: 1 }]}>{t.title}</Text>
+                    <Text style={fonts.small}>{t.done}/{t.total}</Text>
+                  </Pressable>
+                  {open === t.key && t.lessons.map((l) => (
+                    <Pressable key={l.id} onPress={() => openLesson(l.id)} style={[styles.lessonRow, { paddingLeft: spacing.md }]}>
+                      <Ionicons name={l.passed ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={l.passed ? colors.success : colors.textSubtle} />
+                      <Text style={[styles.lessonTitle, { flex: 1 }]}>{l.title}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.card}>
+              <Pressable onPress={() => router.push('/academy-pathways')} style={styles.lessonRow}><Text style={styles.lessonTitle}>Skill pathways</Text><Ionicons name="chevron-forward" size={16} color={colors.textSubtle} /></Pressable>
+              <Pressable onPress={() => router.push('/games')} style={styles.lessonRow}><Text style={styles.lessonTitle}>Play</Text><Ionicons name="chevron-forward" size={16} color={colors.textSubtle} /></Pressable>
+              <Pressable onPress={() => router.push('/scores-games')} style={styles.lessonRow}><Text style={styles.lessonTitle}>Daily Scores games</Text><Ionicons name="chevron-forward" size={16} color={colors.textSubtle} /></Pressable>
+              <Pressable onPress={() => router.push('/qualifications')} style={styles.lessonRow}><Text style={styles.lessonTitle}>Qualifications</Text><Ionicons name="chevron-forward" size={16} color={colors.textSubtle} /></Pressable>
+              {data.coach && <Pressable onPress={() => router.push('/academy-coach')} style={styles.lessonRow}><Text style={styles.lessonTitle}>Coach desk</Text><Ionicons name="chevron-forward" size={16} color={colors.textSubtle} /></Pressable>}
+            </View>
+
+            {(data.juniors ?? []).length > 0 && (
+              <View style={styles.card}>
+                <Text style={fonts.title}>Your juniors</Text>
+                {(data.juniors ?? []).map((j) => (
+                  <Pressable key={j.userId} onPress={() => router.push({ pathname: '/academy-junior', params: { id: j.userId } })} style={styles.lessonRow}>
+                    <Text style={[styles.lessonTitle, { flex: 1 }]}>{j.name}</Text>
+                    <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />
+                  </Pressable>
+                ))}
+              </View>
+            )}
           </>
         )}
       </ScrollView>

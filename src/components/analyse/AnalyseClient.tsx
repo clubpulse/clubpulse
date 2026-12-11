@@ -14,6 +14,7 @@ import { seedDemoHighlights } from '@/app/analyse/actions';
 import { BallTrackClient } from '@/components/analyse/BallTrackClient';
 import { PoseFigure } from '@/components/analyse/PoseFigure';
 import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib/analysis/reference';
+import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
   LOW_CONFIDENCE_MESSAGE, capConfidence, choosePose, overallScore, segmentScore, weakestMeasure,
@@ -1528,6 +1529,13 @@ export function AnalyseClient() {
                 {!hidden && fix && (
                   <p className="mt-2 text-sm leading-relaxed text-white">
                     <span className="text-[#BEBEC4]">One fix. </span>{fix.fix}
+                  </p>
+                )}
+                {!hidden && weak && (
+                  <p className="mt-2 text-sm leading-relaxed text-white">
+                    <Link href={`/academy/lessons/${lessonIdForMark(weak.key, mode)}`} className="font-medium text-sky-400 underline-offset-2 hover:underline">
+                      Academy drill for {weak.label}
+                    </Link>
                   </p>
                 )}
                 {!hidden && !fix && weak && (

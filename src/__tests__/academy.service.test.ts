@@ -59,8 +59,8 @@ describe('submitLesson', () => {
 
   it('awards the track badge once, when the last lesson in the track is first passed', async () => {
     const lessons = LESSONS.filter((l) => l.track === 'skills');
-    passAll(lessons.slice(0, 4).map((l) => l.id));
-    const last = lessons[4].id;
+    passAll(lessons.slice(0, -1).map((l) => l.id));
+    const last = lessons[lessons.length - 1].id;
     const r = await submitLesson('u', last, right(last));
     expect(r).toMatchObject({ ok: true, trackDone: 'Cricket skills', badges: ['academy-skills'] });
     expect(rpc).toHaveBeenCalledTimes(1);
