@@ -14,6 +14,18 @@ const analyseBall = jest.fn();
 const updateBall = jest.fn();
 const deleteBall = jest.fn();
 
+jest.mock('@/lib/supabase/admin', () => ({
+  createAdminClient: () => ({ from: () => ({ select: () => ({}) }) }),
+}));
+
+jest.mock('@/lib/account/lock', () => {
+  const actual = jest.requireActual('@/lib/account/lock') as typeof import('@/lib/account/lock');
+  return {
+    ...actual,
+    accountLockFor: async () => ({ locked: false, reason: null, junior: false, message: null }),
+  };
+});
+
 jest.mock('@/lib/net-lab/service', () => {
   const actual = jest.requireActual('@/lib/net-lab/service') as typeof import('@/lib/net-lab/service');
   return {
@@ -32,7 +44,7 @@ jest.mock('@/lib/net-lab/service', () => {
 import { GET as list, POST as create } from '@/app/api/net-lab/sessions/route';
 import { DELETE as removeSession } from '@/app/api/net-lab/sessions/[id]/route';
 import { POST as prepare } from '@/app/api/net-lab/sessions/[id]/balls/route';
-import { PATCH as patchBall } from '@/app/api/net-lab/balls/[id]/route';
+import { DELETE as removeBall, PATCH as patchBall } from '@/app/api/net-lab/balls/[id]/route';
 import { POST as analyse } from '@/app/api/net-lab/balls/[id]/analyse/route';
 
 const user = { supabase: { from: jest.fn() }, user: { id: 'user-1' } };
@@ -110,5 +122,154 @@ describe('Net Lab API', () => {
     const res = await removeSession(json(`http://localhost/api/net-lab/sessions/${sessionId}`, 'DELETE'), { params: Promise.resolve({ id: sessionId }) });
     expect(res.status).toBe(200);
     expect(deleteSession).toHaveBeenCalledWith(user.supabase, 'user-1', sessionId);
+  });
+});
+
+type Row = Record<string, unknown>;
+
+/** In-memory Net Lab tables. Inserts honour UNIQUE (session_id, ball_index), as the migration does. */
+function netLabDb(options?: { insertError?: { code: string; message: string } }) {
+  const sessions: Row[] = [];
+  const balls: Row[] = [];
+  const tables: Record<string, Row[]> = { net_lab_sessions: sessions, net_lab_balls: balls };
+
+  function from(table: string) {
+    const rows = tables[table] ?? [];
+    const preds: Array<(row: Row) => boolean> = [];
+    let mode: 'select' | 'insert' | 'delete' = 'select';
+    let payload: Row | null = null;
+
+    const execute = () => {
+      const matched = () => rows.filter((row) => preds.every((pred) => pred(row)));
+      if (mode === 'delete') {
+        const drop = new Set(matched());
+        const kept = rows.filter((row) => !drop.has(row));
+        rows.splice(0, rows.length, ...kept);
+        return { data: null, error: null };
+      }
+      if (mode === 'insert' && payload) {
+        if (options?.insertError) return { data: null, error: options.insertError };
+        const clash = rows.some((row) => row.session_id === payload?.session_id && row.ball_index === payload?.ball_index);
+        if (clash) {
+          return {
+            data: null,
+            error: {
+              code: '23505',
+              message: 'duplicate key value violates unique constraint "net_lab_balls_session_id_ball_index_key"',
+            },
+          };
+        }
+        rows.push({ ...payload });
+        return { data: null, error: null };
+      }
+      return { data: matched(), error: null };
+    };
+
+    const chain: Record<string, unknown> = {};
+    chain.select = () => chain;
+    chain.eq = (key: string, value: unknown) => { preds.push((row) => row[key] === value); return chain; };
+    chain.is = (key: string, value: unknown) => {
+      preds.push((row) => (value === null ? row[key] == null : row[key] === value));
+      return chain;
+    };
+    chain.order = () => chain;
+    chain.insert = (row: Row) => { mode = 'insert'; payload = row; return chain; };
+    chain.delete = () => { mode = 'delete'; return chain; };
+    chain.maybeSingle = () => {
+      const result = execute();
+      const list = Array.isArray(result.data) ? result.data : [];
+      if (result.error) return Promise.resolve(result);
+      if (list.length > 1) {
+        return Promise.resolve({ data: null, error: { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' } });
+      }
+      return Promise.resolve({ data: list[0] ?? null, error: null });
+    };
+    chain.then = (resolve: (value: unknown) => unknown, reject?: (reason: unknown) => unknown) => (
+      Promise.resolve(execute()).then(resolve, reject)
+    );
+    return chain;
+  }
+
+  return {
+    balls,
+    from,
+    storage: {
+      from: () => ({
+        createSignedUploadUrl: async (path: string) => ({ data: { path, token: 'token', signedUrl: `https://uploads.example/${path}` }, error: null }),
+        remove: async () => ({ data: [], error: null }),
+      }),
+    },
+    seedSession() {
+      sessions.push({
+        id: sessionId,
+        user_id: 'user-1',
+        over_choice: '5',
+        handedness: 'RHB',
+        camera_end: 'bowler',
+        started_at: '2026-12-12T08:00:00.000Z',
+        ends_at: null,
+      });
+    },
+  };
+}
+
+describe('Net Lab ball numbers after a deletion', () => {
+  const real = jest.requireActual('@/lib/net-lab/service') as typeof import('@/lib/net-lab/service');
+
+  beforeEach(() => {
+    prepareBall.mockImplementation((...args: unknown[]) => real.prepareBall(args[0] as never, args[1] as string, args[2] as string, args[3] as string));
+    deleteBall.mockImplementation((...args: unknown[]) => real.deleteBall(args[0] as never, args[1] as string, args[2] as string));
+  });
+
+  it('uploads three balls, deletes the middle one, and the next prepare succeeds', async () => {
+    const db = netLabDb();
+    db.seedSession();
+    getRequestAuth.mockResolvedValue({ supabase: db, user: { id: 'user-1' } });
+    const sessionCtx = { params: Promise.resolve({ id: sessionId }) };
+
+    for (let n = 0; n < 3; n += 1) {
+      const res = await prepare(json(`http://localhost/api/net-lab/sessions/${sessionId}/balls`, 'POST', { contentType: 'video/mp4' }), sessionCtx);
+      expect(res.status).toBe(200);
+      const body = await res.json() as { ballId: string };
+      const ball = db.balls.find((row) => row.id === body.ballId);
+      expect(ball?.ball_index).toBe(n);
+      if (ball) ball.uploaded_at = '2026-12-12T08:05:00.000Z';
+    }
+
+    const middle = db.balls.find((row) => row.ball_index === 1);
+    expect(middle?.id).toEqual(expect.any(String));
+    const removed = await removeBall(
+      json(`http://localhost/api/net-lab/balls/${middle?.id}`, 'DELETE'),
+      { params: Promise.resolve({ id: String(middle?.id) }) },
+    );
+    expect(removed.status).toBe(200);
+    expect(db.balls.map((row) => row.ball_index).sort()).toEqual([0, 2]);
+
+    const again = await prepare(json(`http://localhost/api/net-lab/sessions/${sessionId}/balls`, 'POST', { contentType: 'video/mp4' }), sessionCtx);
+    expect(again.status).toBe(200);
+    const created = await again.json() as { ballId?: string; error?: string };
+    expect(created.error).toBeUndefined();
+    expect(JSON.stringify(created)).not.toMatch(/duplicate key|unique constraint|net_lab_balls/);
+    const ball = db.balls.find((row) => row.id === created.ballId);
+    expect(ball?.ball_index).toBe(3);
+    expect(new Set(db.balls.map((row) => row.ball_index)).size).toBe(db.balls.length);
+  });
+
+  it('does not show a raw database error when a ball cannot be saved', async () => {
+    const db = netLabDb({
+      insertError: { code: '23505', message: 'duplicate key value violates unique constraint "net_lab_balls_session_id_ball_index_key"' },
+    });
+    db.seedSession();
+    getRequestAuth.mockResolvedValue({ supabase: db, user: { id: 'user-1' } });
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const res = await prepare(
+      json(`http://localhost/api/net-lab/sessions/${sessionId}/balls`, 'POST', { contentType: 'video/mp4' }),
+      { params: Promise.resolve({ id: sessionId }) },
+    );
+    const body = await res.json() as { error?: string };
+    spy.mockRestore();
+    expect(res.status).toBe(400);
+    expect(body.error).toBe('That did not work.');
+    expect(JSON.stringify(body)).not.toMatch(/duplicate key|unique constraint|net_lab_balls/);
   });
 });

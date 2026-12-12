@@ -7,7 +7,10 @@
  *
  * Security: Anthropic API key never reaches the client.
  *
- * Body: { userId?: string }  — omit to use the authenticated user's own data
+ * Body: { userId?: string }  — omit to use the authenticated user's own data.
+ * Another player's report is returned only when the caller may see that player:
+ * a club admin or coach of a club the player actively belongs to, or a coach
+ * with a confirmed booking. The service-role read happens after that check.
  * Response: {
  *   report: {
  *     summary: string
@@ -28,6 +31,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { refuseIfLocked } from '@/lib/account/lock';
+import { playerAllowed } from '@/lib/academy/player-access';
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -38,22 +42,13 @@ export async function POST(req: NextRequest) {
     { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
     const body = await req.json().catch(() => ({})) as { userId?: string };
-    // Only allow fetching own report (or admin fetching any player's)
     const targetUserId = body.userId ?? user.id;
 
     const admin = createAdminClient();
 
-    // If requesting another player's report, verify admin role
-    if (targetUserId !== user.id) {
-      const { data: membership } = await admin
-        .from('club_members')
-        .select('role')
-        .eq('user_id', user.id)
-        .eq('is_active', true)
-        .maybeSingle();
-      if (!membership || !['club_admin', 'coach'].includes(membership.role)) {
-        return NextResponse.json({ error: 'Admin access required to view other players\' reports' }, { status: 403 });
-      }
+    // Own report is always allowed. Anyone else must coach that player.
+    if (targetUserId !== user.id && !(await playerAllowed(admin, user.id, targetUserId))) {
+      return NextResponse.json({ error: 'You can only view a report for a player you coach.' }, { status: 403 });
     }
 
     // ── Fetch last 10 match performances ────────────────────────────────────
