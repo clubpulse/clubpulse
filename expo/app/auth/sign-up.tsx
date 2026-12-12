@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -7,7 +7,7 @@ import { PRIVACY_URL, TERMS_URL } from '../../constants/features';
 import { Turnstile, type TurnstileHandle } from '../../components/Turnstile';
 import { captchaRequired } from '../../lib/captcha';
 import { useAuth } from '../../hooks/useAuth';
-import { colors, display, fonts, radius, spacing } from '../../constants/theme';
+import { colors, fonts, radius, spacing } from '../../constants/theme';
 import { isPlausibleIso, isUnder18, looksLikeEmail, parseDobInput } from '../../lib/dob';
 
 export default function SignUpScreen() {
@@ -68,7 +68,7 @@ export default function SignUpScreen() {
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-          <Text style={styles.logo}>SHIFTUP</Text>
+          <Image source={require('../../assets/brand/logo-horizontal.png')} style={styles.logo} resizeMode="contain" accessibilityLabel="SHIFTUP" />
           <Text style={[fonts.small, { textAlign: 'center', marginBottom: spacing.xl }]}>Create your account</Text>
 
           <TextInput value={fullName} onChangeText={setFullName} placeholder="Full name" placeholderTextColor={colors.textMuted}
@@ -113,7 +113,7 @@ export default function SignUpScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.navy },
   container: { flexGrow: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
-  logo: { color: colors.white, fontFamily: display.heavy, fontSize: 34, textAlign: 'center' },
+  logo: { width: 260, height: 59, alignSelf: 'center', marginBottom: spacing.sm },
   input: {
     backgroundColor: colors.navyLight, color: colors.white, borderRadius: radius.md, borderWidth: 1,
     borderColor: colors.navyBorder, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, fontSize: 16,
