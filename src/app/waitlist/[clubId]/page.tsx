@@ -1,6 +1,7 @@
 import { Glyph } from '@/components/icons/Glyph';
 import { createClient } from '@/lib/supabase/server';
 import { JoinForm } from '@/components/waiting-list/JoinForm';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 interface PageProps {
   params: Promise<{ clubId: string }>;
@@ -93,7 +94,7 @@ export default async function WaitlistJoinPage({ params }: PageProps) {
             marginBottom: '20px',
           }}>
             <span><Glyph e="🏏" /></span>
-            <span>SHIFTUP</span>
+            <BrandLogo variant="compact" height={20} />
           </div>
 
           <h1 style={{

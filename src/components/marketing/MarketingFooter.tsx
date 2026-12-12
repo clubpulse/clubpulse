@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { FOR_CLUBS_HREF, FOR_PLAYERS_HREF, PILLAR_LINKS } from '@/lib/marketing/routes';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 const GROUPS: { title: string; links: { href: string; label: string }[] }[] = [
   {
@@ -51,7 +52,7 @@ export default function MarketingFooter() {
       <div className="mk-foot-inner">
         <div className="mk-foot-cols">
           <div className="mk-foot-col-brand">
-            <Link href="/" className="mk-foot-brand">SHIFT<span>UP</span></Link>
+            <Link href="/" className="mk-foot-brand"><BrandLogo variant="compact" height={34} /></Link>
             <p className="mk-foot-tag">From Grassroots to Greatness.</p>
           </div>
           {GROUPS.map((g) => (
