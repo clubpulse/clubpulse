@@ -48,7 +48,7 @@ function cardColour(title: string): string {
   for (const [key, col] of Object.entries(BRAND_COLOURS)) {
     if (t.includes(key)) return col;
   }
-  return '#2563EB';
+  return '#C6FF1A';
 }
 
 export default function GiftCardsPage() {
@@ -117,11 +117,11 @@ export default function GiftCardsPage() {
 
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#04091A', margin: 0 }}>Gift Cards</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0A1024', margin: 0 }}>Gift Cards</h1>
         <p style={{ color: '#6b7280', margin: '6px 0 0', fontSize: 14 }}>
           Redeem your Scores for real gift cards
           {balance !== null && (
-            <> · <strong style={{ color: '#2563EB' }}>{balance.toLocaleString()} Scores available</strong></>
+            <> · <strong style={{ color: '#D0112B' }}>{balance.toLocaleString()} Scores available</strong></>
           )}
         </p>
       </div>
@@ -160,13 +160,13 @@ export default function GiftCardsPage() {
                   <span style={{ fontSize: 20 }}><Glyph e="🎁" /></span>
                 </div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: '#04091A' }}>{card.title}</p>
+                  <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: '#0A1024' }}>{card.title}</p>
                   {card.description && (
                     <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6b7280' }}>{card.description}</p>
                   )}
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                  <p style={{ margin: 0, fontWeight: 800, fontSize: 16, color: '#2563EB' }}>
+                  <p style={{ margin: 0, fontWeight: 800, fontSize: 16, color: '#D0112B' }}>
                     {card.creds_cost.toLocaleString()}
                   </p>
                   <p style={{ margin: 0, fontSize: 11, color: '#9ca3af' }}>Scores</p>
@@ -183,7 +183,7 @@ export default function GiftCardsPage() {
           <div style={{
             background:   cardColour(selected.title),
             borderRadius: 16, padding: '28px 24px', marginBottom: 20,
-            textAlign:    'center', color: '#fff',
+            textAlign:    'center', color: cardColour(selected.title) === '#C6FF1A' ? '#0A1024' : '#fff',
           }}>
             <p style={{ margin: '0 0 8px', fontSize: 36 }}><Glyph e="🎁" /></p>
             <p style={{ margin: '0 0 4px', fontSize: 22, fontWeight: 800 }}>{selected.title}</p>
@@ -193,11 +193,11 @@ export default function GiftCardsPage() {
           <div style={{ background: '#f9fafb', borderRadius: 12, padding: '14px 16px', marginBottom: 20, border: '1.5px solid #e5e7eb' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <span style={{ fontSize: 14, color: '#374151' }}>Cost</span>
-              <span style={{ fontWeight: 700, color: '#2563EB' }}>{selected.creds_cost.toLocaleString()} Scores</span>
+              <span style={{ fontWeight: 700, color: '#D0112B' }}>{selected.creds_cost.toLocaleString()} Scores</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ fontSize: 14, color: '#374151' }}>Balance after</span>
-              <span style={{ fontWeight: 700, color: '#04091A' }}>{((balance ?? 0) - selected.creds_cost).toLocaleString()} Scores</span>
+              <span style={{ fontWeight: 700, color: '#0A1024' }}>{((balance ?? 0) - selected.creds_cost).toLocaleString()} Scores</span>
             </div>
           </div>
 
@@ -211,7 +211,7 @@ export default function GiftCardsPage() {
               disabled={loading}
               style={{
                 flex: 1, padding: '13px', borderRadius: 10, border: 'none',
-                background: '#2563EB', color: '#fff', fontWeight: 700, fontSize: 15,
+                background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 15,
                 cursor: 'pointer', opacity: loading ? 0.6 : 1,
               }}
             >
@@ -243,15 +243,15 @@ export default function GiftCardsPage() {
         <div>
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
             <p style={{ fontSize: 48, margin: '0 0 8px' }}><Glyph e="🎉" /></p>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#04091A', margin: '0 0 4px' }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#0A1024', margin: '0 0 4px' }}>
               {voucher.manual ? 'Gift card ordered!' : 'Gift card issued!'}
             </h2>
             <p style={{ color: '#6b7280', fontSize: 14 }}>{voucher.scores_spent.toLocaleString()} Scores spent</p>
           </div>
 
           {voucher.manual && (
-            <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: 14, padding: '16px 18px', marginBottom: 16, textAlign: 'center' }}>
-              <p style={{ margin: 0, fontSize: 14, color: '#1E3A8A' }}>
+            <div style={{ background: '#F7FFE0', border: '1px solid #F1FFC4', borderRadius: 14, padding: '16px 18px', marginBottom: 16, textAlign: 'center' }}>
+              <p style={{ margin: 0, fontSize: 14, color: '#2A3A08' }}>
                 {voucher.message ?? 'We will email your gift card to you within 2 working days.'}
               </p>
             </div>
@@ -259,7 +259,7 @@ export default function GiftCardsPage() {
 
           {voucher.voucher.token && (
             <div style={{
-              background: '#04091A', borderRadius: 14, padding: '20px 20px',
+              background: '#0A1024', borderRadius: 14, padding: '20px 20px',
               marginBottom: 16, textAlign: 'center',
             }}>
               <p style={{ margin: '0 0 8px', fontSize: 12, color: 'rgba(255,255,255,0.5)', letterSpacing: 1, textTransform: 'uppercase' }}>Your code</p>
@@ -270,8 +270,8 @@ export default function GiftCardsPage() {
                 onClick={() => copyToken(voucher.voucher.token!)}
                 style={{
                   padding: '8px 20px', borderRadius: 8, border: 'none',
-                  background: copied ? '#16a34a' : '#2563EB',
-                  color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer',
+                  background: copied ? '#16a34a' : '#C6FF1A',
+                  color: '#0A1024', fontWeight: 700, fontSize: 13, cursor: 'pointer',
                 }}
               >
                 {copied ? '✓ Copied' : 'Copy code'}
@@ -302,7 +302,7 @@ export default function GiftCardsPage() {
             onClick={() => { setStep('browse'); setVoucher(null); setSelected(null); }}
             style={{
               width: '100%', padding: '12px', borderRadius: 10, border: 'none',
-              background: '#2563EB', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer',
+              background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 15, cursor: 'pointer',
             }}
           >
             Redeem another
@@ -319,7 +319,7 @@ export default function GiftCardsPage() {
             onClick={() => { setStep('browse'); setError(''); setSelected(null); }}
             style={{
               padding: '12px 32px', borderRadius: 10, border: 'none',
-              background: '#2563EB', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer',
+              background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 16, cursor: 'pointer',
             }}
           >
             Back to gift cards

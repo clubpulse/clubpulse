@@ -38,7 +38,7 @@ export function CardStack({ people }: { people: CardPerson[] }) {
           <p style={{ opacity: 0.75, margin: '4px 0 12px' }}>{[p.roles.map((r) => r[0].toUpperCase() + r.slice(1)).join(' and '), p.club, p.distance].filter(Boolean).join(' · ')}</p>
           {p.headline && <p>{p.headline}</p>}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-            {p.openToClub && <span style={{ ...pill, background: '#60A5FA', color: '#0B1220', fontWeight: 600 }}>Open to a new club</span>}
+            {p.openToClub && <span style={{ ...pill, background: '#60A5FA', color: '#0E1530', fontWeight: 600 }}>Open to a new club</span>}
             {p.standard && <span style={pill}>{LABEL[p.standard] ?? p.standard}</span>}
             {p.lookingFor.map((k) => <span key={k} style={pill}>{LABEL[k] ?? k}</span>)}
             {p.availability.map((k) => <span key={k} style={pill}>{LABEL[k] ?? k}</span>)}
@@ -46,7 +46,7 @@ export function CardStack({ people }: { people: CardPerson[] }) {
           <p><Link href={`/community/people/${p.id}`}>See full profile</Link></p>
           <div style={{ display: 'flex', gap: 12 }}>
             <button type="button" disabled={pending} onClick={() => answer(false)} style={{ flex: 1, padding: 12, borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent', color: 'inherit', fontWeight: 600 }}>Not now</button>
-            <button type="button" disabled={pending} onClick={() => answer(true)} style={{ flex: 1, padding: 12, borderRadius: 999, border: 0, background: '#60A5FA', color: '#0B1220', fontWeight: 700 }}>Connect</button>
+            <button type="button" disabled={pending} onClick={() => answer(true)} style={{ flex: 1, padding: 12, borderRadius: 999, border: 0, background: '#60A5FA', color: '#0E1530', fontWeight: 700 }}>Connect</button>
           </div>
           <p style={{ fontSize: 13, opacity: 0.7, marginBottom: 0 }}>{people.length - index - 1} more after this. Distance is rough and club to club.</p>
         </div>

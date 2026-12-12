@@ -13,7 +13,7 @@ export function ClubProfileEditor({ initial, onSave }: { initial: V; onSave: (v:
       <label>Headline<input style={field} maxLength={80} value={v.headline} onChange={(e) => setV({ ...v, headline: e.target.value })} /></label>
       <label>About the club<textarea style={{ ...field, minHeight: 80 }} maxLength={600} value={v.about} onChange={(e) => setV({ ...v, about: e.target.value })} /></label>
       <label>Nets notes<textarea style={{ ...field, minHeight: 60 }} maxLength={300} value={v.netsNotes} onChange={(e) => setV({ ...v, netsNotes: e.target.value })} /></label>
-      <button type="submit" disabled={pending} style={{ background: '#60A5FA', color: '#0B1220', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Saving…' : 'Save'}</button>
+      <button type="submit" disabled={pending} style={{ background: '#60A5FA', color: '#0E1530', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Saving…' : 'Save'}</button>
       {note && <p role="status">{note}</p>}
     </form>
   );

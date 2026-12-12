@@ -46,7 +46,7 @@ export function DobEntry({ onSaved }: { onSaved: () => void }) {
       ) : null}
       {error ? <Text style={{ color: '#f87171' }}>{error}</Text> : null}
       <Pressable onPress={save} disabled={saving} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.white, alignSelf: 'flex-start' }]}>
-        {saving ? <ActivityIndicator color="#04091A" /> : <Text style={[styles.btnText, { color: '#04091A' }]}>Save</Text>}
+        {saving ? <ActivityIndicator color="#0A1024" /> : <Text style={[styles.btnText, { color: '#0A1024' }]}>Save</Text>}
       </Pressable>
     </View>
   );

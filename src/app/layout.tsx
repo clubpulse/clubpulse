@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Bricolage_Grotesque } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
@@ -8,11 +8,11 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-// Headings: var(--font-syne). The variable keeps its old name so nothing that uses it has to change.
+// Headings: var(--font-syne), which is Bricolage Grotesque. The variable keeps its old name so nothing that uses it has to change.
 const syne = Bricolage_Grotesque({
   variable: "--font-syne",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["800"],
 });
 
 export const metadata: Metadata = {
@@ -20,8 +20,20 @@ export const metadata: Metadata = {
   alternates: { canonical: "./" },
   title: { default: "SHIFTUP: From Grassroots to Greatness", template: "%s | SHIFTUP" },
   description: "SHIFTUP: From Grassroots to Greatness. Four pillars to help every grassroots cricketer get better: Player Analysis, Community, Wellness and Academy, for players and their clubs.",
+  icons: {
+    icon: [
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+      { url: "/brand/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/brand/favicon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: [{ url: "/brand/app-icon-1024.png", sizes: "1024x1024", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
   openGraph: { siteName: "SHIFTUP", title: "SHIFTUP: From Grassroots to Greatness", description: "From Grassroots to Greatness." },
 };
+
+export const viewport: Viewport = { themeColor: "#0A1024" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

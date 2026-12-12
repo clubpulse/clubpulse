@@ -118,57 +118,57 @@ export default function PricingPage() {
     <>
       <style>{`
         :root {
-          --cp-bg: #04091A;
-          --cp-bg2: #07102B;
-          --cp-bg3: #0C1A38;
+          --cp-bg: #0A1024;
+          --cp-bg2: #111936;
+          --cp-bg3: #182349;
           --cp-fg: #F0ECE4;
           --cp-fg2: rgba(240,236,228,0.7);
           --cp-muted: rgba(240,236,228,0.3);
           --cp-border: rgba(255,255,255,0.07);
-          --cp-blue: #2563EB;
-          --cp-sky: #60A5FA;
+          --cp-blue: #C6FF1A;
+          --cp-sky: #C6FF1A;
           --cp-gold: #EFC84A;
-          --cp-featured-bg: #1a2f6e;
+          --cp-featured-bg: #2A3A08;
           --cp-featured-fg: #ffffff;
-          --cp-nav-bg: rgba(4,9,26,0.92);
+          --cp-nav-bg: rgba(10,16,36,0.92);
           --cp-nav-border: rgba(255,255,255,0.07);
           --cp-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.3);
           color-scheme: dark;
         }
         @media (prefers-color-scheme: dark) {
           :root:not([data-theme="light"]) {
-            --cp-bg: #04091A;
-            --cp-bg2: #07102B;
-            --cp-bg3: #0C1A38;
+            --cp-bg: #0A1024;
+            --cp-bg2: #111936;
+            --cp-bg3: #182349;
             --cp-fg: #F0ECE4;
             --cp-fg2: rgba(240,236,228,0.7);
             --cp-muted: rgba(240,236,228,0.3);
             --cp-border: rgba(255,255,255,0.07);
-            --cp-blue: #2563EB;
-            --cp-sky: #60A5FA;
+            --cp-blue: #C6FF1A;
+            --cp-sky: #C6FF1A;
             --cp-gold: #EFC84A;
-            --cp-featured-bg: #1a2f6e;
+            --cp-featured-bg: #2A3A08;
             --cp-featured-fg: #ffffff;
-            --cp-nav-bg: rgba(4,9,26,0.92);
+            --cp-nav-bg: rgba(10,16,36,0.92);
             --cp-nav-border: rgba(255,255,255,0.07);
             --cp-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.3);
             color-scheme: dark;
           }
         }
         :root[data-theme="dark"] {
-          --cp-bg: #04091A;
-          --cp-bg2: #07102B;
-          --cp-bg3: #0C1A38;
+          --cp-bg: #0A1024;
+          --cp-bg2: #111936;
+          --cp-bg3: #182349;
           --cp-fg: #F0ECE4;
           --cp-fg2: rgba(240,236,228,0.7);
           --cp-muted: rgba(240,236,228,0.3);
           --cp-border: rgba(255,255,255,0.07);
-          --cp-blue: #2563EB;
-          --cp-sky: #60A5FA;
+          --cp-blue: #C6FF1A;
+          --cp-sky: #C6FF1A;
           --cp-gold: #EFC84A;
-          --cp-featured-bg: #1a2f6e;
+          --cp-featured-bg: #2A3A08;
           --cp-featured-fg: #ffffff;
-          --cp-nav-bg: rgba(4,9,26,0.92);
+          --cp-nav-bg: rgba(10,16,36,0.92);
           --cp-nav-border: rgba(255,255,255,0.07);
           --cp-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.3);
           color-scheme: dark;
@@ -217,7 +217,7 @@ export default function PricingPage() {
         .cp-nav-cta {
           padding: 8px 18px;
           background: var(--cp-blue);
-          color: #fff !important;
+          color: #0A1024 !important;
           border-radius: 8px;
           font-size: 13px !important;
           font-weight: 700 !important;
@@ -278,8 +278,8 @@ export default function PricingPage() {
         }
         .cp-audience-btn.active {
           background: var(--cp-blue);
-          color: #fff;
-          box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+          color: #0A1024;
+          box-shadow: 0 2px 8px rgba(198,255,26,0.3);
         }
 
         /* TIER CARDS */
@@ -319,7 +319,7 @@ export default function PricingPage() {
         .cp-tier-chip {
           position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
           background: var(--cp-blue);
-          color: #fff;
+          color: #0A1024;
           font-size: 11px; font-weight: 700;
           letter-spacing: 0.06em; text-transform: uppercase;
           padding: 4px 12px; border-radius: 20px;
@@ -362,7 +362,7 @@ export default function PricingPage() {
           transition: all 0.15s;
         }
         .cp-tier-cta.primary {
-          background: var(--cp-blue); color: #fff;
+          background: var(--cp-blue); color: #0A1024;
         }
         .cp-tier-cta.primary:hover { opacity: 0.9; }
         .cp-tier-cta.ghost {
@@ -396,7 +396,7 @@ export default function PricingPage() {
           transition: all 0.15s;
         }
         .cp-table-toggle-btn:hover {
-          background: rgba(37,99,235,0.07);
+          background: rgba(198,255,26,0.07);
           border-color: var(--cp-blue);
         }
 
@@ -438,7 +438,7 @@ export default function PricingPage() {
         }
         .cp-feature-table thead th.featured-col {
           color: var(--cp-sky);
-          background: rgba(37,99,235,0.08);
+          background: rgba(198,255,26,0.08);
         }
         .cp-feature-table tbody tr {
           border-bottom: 1px solid var(--cp-border);
@@ -456,7 +456,7 @@ export default function PricingPage() {
           text-align: left;
         }
         .cp-feature-table tbody td.featured-col {
-          background: rgba(37,99,235,0.04);
+          background: rgba(198,255,26,0.04);
         }
         .cp-feat-label {
           font-weight: 600;
@@ -506,7 +506,7 @@ export default function PricingPage() {
           display: inline-block;
           padding: 12px 28px;
           background: var(--cp-blue);
-          color: #fff;
+          color: #0A1024;
           border-radius: 9px;
           font-size: 14px; font-weight: 700;
           text-decoration: none;

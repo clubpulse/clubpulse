@@ -13,7 +13,7 @@ function track(event: PointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty('--my', `${event.clientY - box.top}px`);
 }
 
-export function MagicCard({ href, tint = '#60A5FA', index = 0, className = '', style, children }: Props) {
+export function MagicCard({ href, tint = '#C6FF1A', index = 0, className = '', style, children }: Props) {
   const all = { ...style, '--mg-tint': tint, '--mg-i': index } as CSSProperties;
   const classes = `mg-card mg-in ${className}`;
   return href

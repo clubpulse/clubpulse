@@ -38,7 +38,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
-    background: '#04091A',
+    background: '#0A1024',
     border: '1px solid rgba(255,255,255,0.1)',
     borderRadius: '10px',
     padding: '10px 12px',
@@ -96,7 +96,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
           step={5}
           value={distance}
           onChange={e => setDistance(Number(e.target.value))}
-          style={{ width: '100%', accentColor: '#1D4ED8' }}
+          style={{ width: '100%', accentColor: '#C6FF1A' }}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'rgba(255,255,255,0.25)', marginTop: '4px' }}>
           <span>0 mi</span><span>150 mi</span><span>300 mi</span>
@@ -118,8 +118,8 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
                 gap: '6px',
                 padding: '8px 14px',
                 borderRadius: '20px',
-                border: mode === key ? '1.5px solid #1D4ED8' : '1.5px solid rgba(255,255,255,0.1)',
-                background: mode === key ? 'rgba(37,99,235,0.18)' : 'transparent',
+                border: mode === key ? '1.5px solid #C6FF1A' : '1.5px solid rgba(255,255,255,0.1)',
+                background: mode === key ? 'rgba(198,255,26,0.18)' : 'transparent',
                 color: mode === key ? '#fff' : 'rgba(255,255,255,0.45)',
                 fontSize: '13px',
                 cursor: 'pointer',
@@ -147,8 +147,8 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
 
       {/* Live Scores preview */}
       <div style={{
-        background: 'rgba(37,99,235,0.10)',
-        border: '1px solid rgba(37,99,235,0.22)',
+        background: 'rgba(198,255,26,0.10)',
+        border: '1px solid rgba(198,255,26,0.22)',
         borderRadius: '12px',
         padding: '14px 16px',
         display: 'flex',
@@ -198,7 +198,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
             padding: '11px',
             borderRadius: '10px',
             border: 'none',
-            background: isPending ? 'rgba(29,78,216,0.4)' : '#1D4ED8',
+            background: isPending ? 'rgba(198,255,26,0.4)' : '#C6FF1A',
             color: '#fff',
             fontSize: '14px',
             fontWeight: 600,

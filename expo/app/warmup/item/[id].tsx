@@ -186,11 +186,11 @@ function Player({ item }: { item: Guided }) {
 
       <View style={styles.controls}>
         {finished ? (
-          <Pressable onPress={restart} accessibilityRole="button" style={styles.primary}><Ionicons name="refresh" size={20} color="#04091A" /><Text style={styles.primaryText}>Again</Text></Pressable>
+          <Pressable onPress={restart} accessibilityRole="button" style={styles.primary}><Ionicons name="refresh" size={20} color="#0A1024" /><Text style={styles.primaryText}>Again</Text></Pressable>
         ) : (
           <>
             <Pressable onPress={() => setRunning(!running)} accessibilityRole="button" style={styles.primary}>
-              <Ionicons name={running ? 'pause' : 'play'} size={20} color="#04091A" />
+              <Ionicons name={running ? 'pause' : 'play'} size={20} color="#0A1024" />
               <Text style={styles.primaryText}>{running ? 'Pause' : index === 0 && left === item.steps[0].seconds ? 'Start' : 'Carry on'}</Text>
             </Pressable>
             <Pressable onPress={skip} accessibilityRole="button" accessibilityLabel="Next step" style={styles.ghost}><Ionicons name="play-skip-forward" size={20} color={colors.white} /></Pressable>
@@ -229,6 +229,6 @@ const styles = StyleSheet.create({
   fill: { height: 6, backgroundColor: PINK },
   controls: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
   primary: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: PINK, borderRadius: radius.pill, paddingHorizontal: 28, minHeight: 52 },
-  primaryText: { color: '#04091A', fontWeight: '800', fontSize: 16 },
+  primaryText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
   ghost: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
 });

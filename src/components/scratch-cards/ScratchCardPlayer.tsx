@@ -22,7 +22,7 @@ const PRIZE_EMOJI: Record<string, string> = {
 };
 
 const PRIZE_COLOR: Record<string, string> = {
-  scores:      '#2563EB',
+  scores:      '#C6FF1A',
   gift_card:   '#7c3aed',
   club_reward: '#d97706',
   try_again:   'rgba(255,255,255,0.3)',
@@ -168,7 +168,7 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
 
         {/* Scratch area */}
         <div style={{
-          background: 'linear-gradient(135deg, #0f1f3d 0%, #07102B 100%)',
+          background: 'linear-gradient(135deg, #0f1f3d 0%, #111936 100%)',
           height: '160px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           position: 'relative',
@@ -234,7 +234,7 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
           <div style={{ height: '3px', background: 'rgba(255,255,255,0.1)' }}>
             <div style={{
               height: '100%', width: `${scratchProgress * 2}%`,
-              background: '#2563EB', transition: 'width 0.1s',
+              background: '#C6FF1A', transition: 'width 0.1s',
             }} />
           </div>
         )}

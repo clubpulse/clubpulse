@@ -14,7 +14,7 @@ export function AwinMerchantCard({ merchant, userId }: { merchant: AwinMerchant;
         gap: '8px',
         borderRadius: '16px',
         border: '1px solid rgba(255,255,255,0.07)',
-        background: '#07102B',
+        background: '#111936',
         padding: '16px',
         textDecoration: 'none',
         transition: 'border-color 0.15s',

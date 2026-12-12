@@ -67,7 +67,7 @@ export default function PlayerReportScreen() {
           <Glyph e="📊" size={28} />
           <Text style={[fonts.title, { marginTop: 10 }]}>Get your performance breakdown</Text>
           <Text style={[fonts.small, { marginTop: 4, lineHeight: 20 }]}>Strengths, what to work on, and one target for next time. Generated when you ask, from matches you have logged.</Text>
-          <Pressable onPress={generate} disabled={loading} accessibilityRole="button" accessibilityLabel="Generate my report" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: loading ? 'rgba(37,99,235,0.45)' : colors.brandPrimary }}>
+          <Pressable onPress={generate} disabled={loading} accessibilityRole="button" accessibilityLabel="Generate my report" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: loading ? 'rgba(198,255,26,0.45)' : colors.brandPrimary }}>
             {loading ? <ActivityIndicator color={colors.white} /> : <Text style={{ color: colors.white, fontWeight: '700' }}>Generate my report</Text>}
           </Pressable>
         </GlowCard>

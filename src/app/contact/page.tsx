@@ -49,7 +49,7 @@ export default function ContactPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#04091A', color: '#f0ece4', fontFamily: "'Inter', sans-serif", overflowX: 'hidden' }}>
+    <div style={{ minHeight: '100vh', background: '#0A1024', color: '#f0ece4', fontFamily: "'Inter', sans-serif", overflowX: 'hidden' }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
@@ -57,15 +57,15 @@ export default function ContactPage() {
         /* Nav */
         .cp-nav { display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; padding: 24px 32px }
         .cp-logo { display: flex; align-items: center; gap: 10px; text-decoration: none }
-        .cp-logo-mark {width:36px;height:36px;border-radius:8px;background:linear-gradient(145deg,#0F1F5C 0%,#1D4ED8 50%,#3B82F6 100%);box-shadow:0 0 0 1px rgba(96,165,250,0.25),0 0 16px rgba(29,78,216,0.4);display:grid;place-items:center;}
-        .cp-logo-name {font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;} .cp-logo-name .club {color:#f0ece4;} .cp-logo-name .pulse {color:#60A5FA;}
+        .cp-logo-mark {width:36px;height:36px;border-radius:8px;background:linear-gradient(145deg,#26330A 0%,#C6FF1A 50%,#D6FF5A 100%);box-shadow:0 0 0 1px rgba(198,255,26,0.25),0 0 16px rgba(198,255,26,0.4);display:grid;place-items:center;}
+        .cp-logo-name {font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;} .cp-logo-name .club {color:#f0ece4;} .cp-logo-name .pulse {color:#C6FF1A;}
         .cp-menu { display: flex; align-items: center; gap: 24px }
         .cp-menu a { font-size: 14px; font-weight: 500; color: #fff; text-decoration: none; opacity: 0.55; transition: opacity 0.15s }
         .cp-menu a:hover, .cp-menu a.active { opacity: 1 }
         @media(max-width: 767px) { .cp-menu { display: none } .cp-signin { padding: 9px 10px } .cp-cta-sm { padding: 9px 14px } }
         .cp-nav-ctas { display: flex; align-items: center; gap: 8px }
         .cp-signin { white-space: nowrap; padding: 9px 18px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgba(240,236,228,0.5); text-decoration: none }
-        .cp-cta-sm { white-space: nowrap; padding: 9px 20px; border-radius: 8px; background: #1D4ED8; font-size: 14px; font-weight: 600; color: #fff; text-decoration: none }
+        .cp-cta-sm { white-space: nowrap; padding: 9px 20px; border-radius: 8px; background: #C6FF1A; font-size: 14px; font-weight: 600; color: #0A1024; text-decoration: none }
 
         /* Layout */
         .page-wrap { max-width: 1100px; margin: 0 auto; padding: 72px 32px 96px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: start }
@@ -77,7 +77,7 @@ export default function ContactPage() {
         .page-sub { font-size: 16px; color: rgba(240,236,228,0.4); line-height: 1.75; margin-bottom: 40px }
 
         .contact-method { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px }
-        .method-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.22); display: grid; place-items: center; font-size: 17px; flex-shrink: 0 }
+        .method-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(198,255,26,0.12); border: 1px solid rgba(198,255,26,0.22); display: grid; place-items: center; font-size: 17px; flex-shrink: 0 }
         .method-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(240,236,228,0.25); margin-bottom: 4px }
         .method-val { font-size: 15px; font-weight: 500; color: #f0ece4 }
         .method-note { font-size: 13px; color: rgba(240,236,228,0.3); margin-top: 3px; line-height: 1.4 }
@@ -91,7 +91,7 @@ export default function ContactPage() {
         .step-text strong { color: rgba(240,236,228,0.8); font-weight: 500 }
 
         /* Form */
-        .form-card { background: #07102B; border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 36px }
+        .form-card { background: #111936; border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 36px }
         .form-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 700; color: #f0ece4; margin-bottom: 6px }
         .form-subtitle { font-size: 13px; color: rgba(240,236,228,0.3); margin-bottom: 28px; line-height: 1.5 }
 
@@ -111,7 +111,7 @@ export default function ContactPage() {
           transition: border-color 0.15s;
           width: 100%;
         }
-        .field input:focus, .field select:focus, .field textarea:focus { border-color: rgba(37,99,235,0.55) }
+        .field input:focus, .field select:focus, .field textarea:focus { border-color: rgba(198,255,26,0.55) }
         .field input::placeholder, .field textarea::placeholder { color: rgba(240,236,228,0.2) }
         .field select option { background: #111; color: #f0ece4 }
         .field textarea { resize: vertical; min-height: 110px; line-height: 1.55 }
@@ -119,8 +119,8 @@ export default function ContactPage() {
         .submit-btn {
           width: 100%;
           padding: 14px;
-          background: #1D4ED8;
-          color: #fff;
+          background: #C6FF1A;
+          color: #0A1024;
           border: none;
           border-radius: 10px;
           font-size: 15px;
@@ -138,7 +138,7 @@ export default function ContactPage() {
         @media(max-width: 560px) { .needs { grid-template-columns: 1fr } }
         .needs legend { font-size: 12px; font-weight: 600; color: rgba(240,236,228,0.4); letter-spacing: 0.04em; margin-bottom: 10px; padding: 0 }
         .need { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); font-size: 13px; color: rgba(240,236,228,0.8); cursor: pointer }
-        .need input { width: 16px; height: 16px; accent-color: #2563EB; flex-shrink: 0 }
+        .need input { width: 16px; height: 16px; accent-color: #C6FF1A; flex-shrink: 0 }
         .success-icon { font-size: 48px; margin-bottom: 20px }
         .success-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; color: #f0ece4; margin-bottom: 10px }
         .success-p { font-size: 15px; color: rgba(240,236,228,0.4); line-height: 1.65 }

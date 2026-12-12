@@ -16,12 +16,12 @@ type Role = 'BAT' | 'WK' | 'AR' | 'PACE' | 'SPIN';
 const KIT: Record<string, [string, string]> = {
   India: ['#1E66D0', '#F28C28'],
   Australia: ['#F2C01D', '#0B6B3A'],
-  England: ['#1B3A8C', '#D7263D'],
+  England: ['#2A3A08', '#D7263D'],
   'New Zealand': ['#1A1A1A', '#B8C0CC'],
   'South Africa': ['#0B7A4B', '#F2C01D'],
   'West Indies': ['#7B1E3A', '#F2C01D'],
   Afghanistan: ['#0F5CC0', '#D7263D'],
-  'Sri Lanka': ['#102A6B', '#F2B01D'],
+  'Sri Lanka': ['#2A3A08', '#F2B01D'],
 };
 
 const ROLE_ICON: Record<Role, keyof typeof MaterialCommunityIcons.glyphMap> = {
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   price: { fontFamily: display.heavy, fontSize: 38, color: colors.gold, textAlign: 'center' },
   stamp: {
     position: 'absolute', alignSelf: 'center', top: '44%', borderWidth: 4, borderRadius: radius.md,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: 'rgba(4,9,26,0.88)', alignItems: 'center', maxWidth: '88%',
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: 'rgba(10,16,36,0.88)', alignItems: 'center', maxWidth: '88%',
   },
   stampText: { fontSize: 34, fontWeight: '900', letterSpacing: 4 },
   stampLine: { fontSize: 13, fontWeight: '700', marginTop: 2 },

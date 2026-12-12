@@ -23,7 +23,7 @@ export function PitchMap({ balls, hand, selected, onSelect }: {
     <figure style={frame}>
       <figcaption style={caption}>Pitch map</figcaption>
       <svg viewBox="0 0 160 250" aria-label={`Pitch map for a ${hand}. ${placed.length} balls placed.`}>
-        <rect x="46" y="18" width="68" height="210" rx="4" fill="rgba(96,165,250,0.08)" stroke={LINE} />
+        <rect x="46" y="18" width="68" height="210" rx="4" fill="rgba(198,255,26,0.08)" stroke={LINE} />
         <line x1="46" y1="46" x2="114" y2="46" stroke={LINE} />
         <line x1="46" y1="200" x2="114" y2="200" stroke={LINE} />
         {[70, 80, 90].map((x) => <line key={`b${x}`} x1={x} y1="14" x2={x} y2="22" stroke={INK} strokeWidth="1.4" />)}
@@ -36,7 +36,7 @@ export function PitchMap({ balls, hand, selected, onSelect }: {
           return (
             <g key={ball.id} role="button" tabIndex={0} aria-label={ball.label} onClick={() => onSelect(ball.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(ball.id); } }} style={{ cursor: 'pointer' }}>
               <circle cx={x} cy={y} r={on ? 7 : 5.5} fill={ball.colour} stroke={on ? '#fff' : 'transparent'} strokeWidth="1.5" />
-              <text x={x} y={y + 2.4} textAnchor="middle" fontSize="6" fill="#04091A" fontWeight="700">{ball.label}</text>
+              <text x={x} y={y + 2.4} textAnchor="middle" fontSize="6" fill="#0A1024" fontWeight="700">{ball.label}</text>
             </g>
           );
         })}
@@ -59,7 +59,7 @@ export function WagonWheel({ balls, hand, selected, onSelect }: {
     <figure style={frame}>
       <figcaption style={caption}>Wagon wheel</figcaption>
       <svg viewBox="0 0 220 220" aria-label="Wagon wheel. Simulated, projected shots.">
-        <ellipse cx="110" cy="110" rx="96" ry="96" fill="rgba(96,165,250,0.06)" stroke={LINE} />
+        <ellipse cx="110" cy="110" rx="96" ry="96" fill="rgba(198,255,26,0.06)" stroke={LINE} />
         <ellipse cx="110" cy="110" rx="62" ry="78" fill="none" stroke={LINE} />
         <rect x="102" y="78" width="16" height="64" rx="2" fill="rgba(239,200,74,0.18)" stroke={LINE} />
         <text x="110" y="28" textAnchor="middle" fill={QUIET} fontSize="8">Straight</text>
@@ -81,7 +81,7 @@ export function WagonWheel({ balls, hand, selected, onSelect }: {
 
 const frame: CSSProperties = {
   margin: 0,
-  background: '#07102B',
+  background: '#111936',
   border: '1px solid rgba(255,255,255,0.08)',
   borderRadius: 16,
   padding: 12,

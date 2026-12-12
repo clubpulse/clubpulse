@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     marginTop: spacing.xs,
   },
-  priceBtnText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  priceBtnText: { color: colors.ink, fontWeight: '700', fontSize: 14 },
 
   categoryGrid: {
     flexDirection: 'row',
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   },
 
   browseDealsCta: {
-    backgroundColor: 'rgba(37,99,235,0.1)',
+    backgroundColor: 'rgba(198,255,26,0.1)',
     borderWidth: 1,
     borderColor: colors.brandPrimary,
     borderRadius: radius.md,

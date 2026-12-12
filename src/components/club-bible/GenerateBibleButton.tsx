@@ -27,7 +27,7 @@ export function GenerateBibleButton({ clubId, generationCount }: Props) {
         onClick={handleClick}
         disabled={isPending}
         style={{
-          background: isPending ? 'rgba(29,78,216,0.4)' : 'linear-gradient(135deg, #0F1F5C 0%, #1D4ED8 50%, #3B82F6 100%)',
+          background: isPending ? 'rgba(198,255,26,0.4)' : 'linear-gradient(135deg, #26330A 0%, #C6FF1A 50%, #D6FF5A 100%)',
           color: '#fff',
           border: 'none',
           borderRadius: '12px',

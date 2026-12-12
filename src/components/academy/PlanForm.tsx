@@ -18,7 +18,7 @@ export function PlanForm({ left }: { left: number }) {
       <select style={field} value={v.role} onChange={(e) => setV({ ...v, role: e.target.value })}>{ROLES.map((r) => <option key={r} value={r}>{r === 'new' ? 'New to cricket' : r}</option>)}</select>
       <select style={field} value={v.sessions} onChange={(e) => setV({ ...v, sessions: Number(e.target.value) })}>{[2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} sessions a week</option>)}</select>
       <select style={field} value={v.minutes} onChange={(e) => setV({ ...v, minutes: Number(e.target.value) })}>{[15, 30, 45].map((n) => <option key={n} value={n}>{n} minutes a session</option>)}</select>
-      <button type="submit" disabled={pending || left < 1} style={{ background: '#2DD4BF', color: '#0B1220', border: 0, borderRadius: 10, padding: '10px 16px', fontWeight: 600 }}>{pending ? 'Making your plan…' : 'Make my plan'}</button>
+      <button type="submit" disabled={pending || left < 1} style={{ background: '#2DD4BF', color: '#0E1530', border: 0, borderRadius: 10, padding: '10px 16px', fontWeight: 600 }}>{pending ? 'Making your plan…' : 'Make my plan'}</button>
       <p style={{ fontSize: 13, opacity: 0.8 }}>{left} plan{left === 1 ? '' : 's'} left this week.</p>
       {error && <p role="alert">{error}</p>}
     </form>

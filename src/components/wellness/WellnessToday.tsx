@@ -47,7 +47,7 @@ export function WellnessToday({ initial }: { initial: Today }) {
             <p style={{ margin: 0, fontSize: 13.5, color: 'rgba(255,255,255,0.65)' }}>
               Sleep {saved.sleep}/5 · Mood {saved.mood}/5 · Soreness {saved.soreness}/5 · Stress {saved.stress}/5
             </p>
-            <button type="button" onClick={() => setEditing(true)} style={{ marginTop: 12, background: 'none', color: '#60A5FA', border: 0, cursor: 'pointer', fontSize: 14, padding: 0 }}>Change today&apos;s answers</button>
+            <button type="button" onClick={() => setEditing(true)} style={{ marginTop: 12, background: 'none', color: '#C6FF1A', border: 0, cursor: 'pointer', fontSize: 14, padding: 0 }}>Change today&apos;s answers</button>
           </div>
         ) : (
           <div style={{ display: 'grid', gap: 14 }}>

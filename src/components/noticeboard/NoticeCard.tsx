@@ -8,10 +8,10 @@ interface NoticeCardProps {
 export function NoticeCard({ notice }: NoticeCardProps) {
   const cfg = PRIORITY_CONFIG[notice.priority];
 
-  const cardBg = notice.priority === 'urgent' ? '#fff5f5' : notice.priority === 'info' ? '#eff6ff' : '#fff';
-  const borderColor = notice.priority === 'urgent' ? '#fca5a5' : notice.priority === 'info' ? '#bfdbfe' : '#e5e7eb';
+  const cardBg = notice.priority === 'urgent' ? '#fff5f5' : notice.priority === 'info' ? '#F7FFE0' : '#fff';
+  const borderColor = notice.priority === 'urgent' ? '#fca5a5' : notice.priority === 'info' ? '#F1FFC4' : '#e5e7eb';
   const badgeBg = notice.priority === 'urgent' ? '#fee2e2' : notice.priority === 'info' ? '#dbeafe' : '#f3f4f6';
-  const badgeColor = notice.priority === 'urgent' ? '#1D4ED8' : notice.priority === 'info' ? '#1d4ed8' : '#374151';
+  const badgeColor = notice.priority === 'urgent' ? '#C6FF1A' : notice.priority === 'info' ? '#C6FF1A' : '#374151';
 
   const postedDate = new Date(notice.created_at).toLocaleDateString('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric',

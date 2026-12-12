@@ -8,10 +8,10 @@ export type LegalSection = { heading: string; body: ReactNode };
 // are opened from inside the app as well as on the website.
 export function LegalPage({ title, updated, intro, sections }: { title: string; updated: string; intro: ReactNode; sections: LegalSection[] }) {
   return (
-    <div className="min-h-screen bg-[#04091A] text-neutral-200">
+    <div className="min-h-screen bg-[#0A1024] text-neutral-200">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-6">
         <Link href="/" className="text-lg font-bold text-white no-underline">
-          <BrandLogo variant="compact" height={30} />
+          <BrandLogo variant="horizontal" height={30} />
         </Link>
         <nav className="flex gap-5 text-sm text-neutral-400">
           <Link href="/privacy" className="hover:text-white">Privacy</Link>
@@ -26,7 +26,7 @@ export function LegalPage({ title, updated, intro, sections }: { title: string; 
         {sections.map((section, i) => (
           <section key={section.heading} className="mt-9">
             <h2 className="text-xl font-semibold text-white">{i + 1}. {section.heading}</h2>
-            <div className="mt-3 space-y-3 text-[15px] leading-relaxed [&_a]:text-sky-400 [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">
+            <div className="mt-3 space-y-3 text-[15px] leading-relaxed [&_a]:text-[#C6FF1A] [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">
               {section.body}
             </div>
           </section>

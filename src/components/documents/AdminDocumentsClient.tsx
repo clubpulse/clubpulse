@@ -139,8 +139,8 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
             alignSelf: 'flex-start',
             padding: '9px 18px',
             borderRadius: '10px',
-            border: '1px solid rgba(37,99,235,0.55)',
-            background: 'rgba(37,99,235,0.22)',
+            border: '1px solid rgba(198,255,26,0.55)',
+            background: 'rgba(198,255,26,0.22)',
             color: '#fff',
             fontSize: '13px',
             fontFamily: "'Inter', sans-serif",
@@ -221,7 +221,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
               type="checkbox"
               checked={form.is_mandatory}
               onChange={(e) => setForm((f) => ({ ...f, is_mandatory: e.target.checked }))}
-              style={{ width: '16px', height: '16px', accentColor: '#1D4ED8', cursor: 'pointer' }}
+              style={{ width: '16px', height: '16px', accentColor: '#C6FF1A', cursor: 'pointer' }}
             />
             <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', fontFamily: "'Inter', sans-serif" }}>
               Mandatory — members must acknowledge they have read this
@@ -240,7 +240,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                 padding: '8px 20px',
                 borderRadius: '8px',
                 border: 'none',
-                background: isPending ? 'rgba(29,78,216,0.4)' : '#1D4ED8',
+                background: isPending ? 'rgba(198,255,26,0.4)' : '#C6FF1A',
                 color: '#fff',
                 fontSize: '13px',
                 fontFamily: "'Inter', sans-serif",

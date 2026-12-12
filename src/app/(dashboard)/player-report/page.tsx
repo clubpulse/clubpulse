@@ -26,7 +26,7 @@ type Report = {
 
 const RATING_CONFIG: Record<FormRating, { label: string; color: string; bg: string }> = {
   excellent: { label: 'Excellent form', color: '#2ecc71', bg: 'rgba(46,204,113,0.1)' },
-  good:      { label: 'Good form',      color: '#60A5FA', bg: 'rgba(96,165,250,0.1)' },
+  good:      { label: 'Good form',      color: '#C6FF1A', bg: 'rgba(198,255,26,0.1)' },
   average:   { label: 'Average form',   color: '#EFC84A', bg: 'rgba(239,200,74,0.1)' },
   poor:      { label: 'Needs work',     color: '#f97316', bg: 'rgba(249,115,22,0.1)' },
 };
@@ -87,7 +87,7 @@ export default function PlayerReportPage() {
 
       {/* Generate button */}
       {!generated && (
-        <div style={{ background: 'rgba(37,99,235,0.07)', border: '1px solid rgba(37,99,235,0.15)', borderRadius: '14px', padding: '28px', textAlign: 'center' }}>
+        <div style={{ background: 'rgba(198,255,26,0.07)', border: '1px solid rgba(198,255,26,0.15)', borderRadius: '14px', padding: '28px', textAlign: 'center' }}>
           <div style={{ fontSize: '44px', marginBottom: '14px' }}><Glyph e="📊" /></div>
           <p style={{ fontSize: '16px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>
             Get your performance breakdown
@@ -98,7 +98,7 @@ export default function PlayerReportPage() {
           <button
             onClick={generate}
             disabled={loading}
-            style={{ padding: '14px 32px', background: loading ? 'rgba(37,99,235,0.4)' : '#2563EB', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '15px', fontWeight: 700, cursor: loading ? 'wait' : 'pointer' }}
+            style={{ padding: '14px 32px', background: loading ? 'rgba(198,255,26,0.4)' : '#C6FF1A', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '15px', fontWeight: 700, cursor: loading ? 'wait' : 'pointer' }}
           >
             {loading ? (
               <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -115,7 +115,7 @@ export default function PlayerReportPage() {
         <div style={{ padding: '14px 18px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: '10px', fontSize: '14px', color: '#fca5a5' }}>
           {error}
           {error.includes('No match data') && (
-            <span> <a href="/log-performance" style={{ color: '#60A5FA', textDecoration: 'underline' }}>Log a performance</a> to get started.</span>
+            <span> <a href="/log-performance" style={{ color: '#C6FF1A', textDecoration: 'underline' }}>Log a performance</a> to get started.</span>
           )}
         </div>
       )}
@@ -148,8 +148,8 @@ export default function PlayerReportPage() {
           {/* Batting & Bowling */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
             {report.battingAnalysis && (
-              <div style={{ background: 'rgba(96,165,250,0.05)', border: '1px solid rgba(96,165,250,0.12)', borderRadius: '14px', padding: '20px' }}>
-                <p style={{ fontSize: '12px', fontWeight: 700, color: '#60A5FA', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🏏" size={14} /> Batting</p>
+              <div style={{ background: 'rgba(198,255,26,0.05)', border: '1px solid rgba(198,255,26,0.12)', borderRadius: '14px', padding: '20px' }}>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🏏" size={14} /> Batting</p>
                 <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: 0 }}>{report.battingAnalysis}</p>
               </div>
             )}
@@ -188,10 +188,10 @@ export default function PlayerReportPage() {
           </div>
 
           {/* Next match target */}
-          <div style={{ background: 'rgba(37,99,235,0.08)', border: '1px solid rgba(37,99,235,0.2)', borderRadius: '14px', padding: '20px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+          <div style={{ background: 'rgba(198,255,26,0.08)', border: '1px solid rgba(198,255,26,0.2)', borderRadius: '14px', padding: '20px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
             <div style={{ fontSize: '28px', flexShrink: 0 }}><Glyph e="🎯" /></div>
             <div>
-              <p style={{ fontSize: '12px', fontWeight: 700, color: '#60A5FA', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Next Match Target</p>
+              <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Next Match Target</p>
               <p style={{ fontSize: '15px', color: '#fff', fontWeight: 600, lineHeight: 1.5, margin: 0 }}>{report.nextMatchTarget}</p>
             </div>
           </div>

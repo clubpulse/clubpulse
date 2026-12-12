@@ -46,16 +46,16 @@ export default function MarketingNav() {
         .mk-dd { position: relative; display: inline-flex; }
         .mk-panel { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); padding-top: 10px; z-index: 90; min-width: 320px; }
         .mk-dd:hover .mk-panel, .mk-dd:focus-within .mk-panel { display: block; }
-        .mk-card { background: #0B1220; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .mk-card { background: #0E1530; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
         .mk-card a { display: block; padding: 11px 14px; border-radius: 10px; color: #E8EDF5; text-decoration: none; font-size: 14px; font-weight: 600; }
-        .mk-card a:hover { background: rgba(96,165,250,0.12); }
+        .mk-card a:hover { background: rgba(198,255,26,0.12); }
         .mk-card a small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: rgba(232,237,245,0.55); }
-        .mk-card a.mk-all { margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.07); border-radius: 0 0 10px 10px; color: #60A5FA; font-size: 13px; }
+        .mk-card a.mk-all { margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.07); border-radius: 0 0 10px 10px; color: #C6FF1A; font-size: 13px; }
         .mk-caret { margin-left: 5px; font-size: 9px; opacity: 0.7; }
         .mk-ctas { display: flex; gap: 8px; flex-shrink: 0; }
         .mk-ghost { padding: 8px 16px; font-size: 13px; font-weight: 500; color: rgba(226,232,240,0.85); text-decoration: none; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); }
         .mk-ghost:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
-        .mk-primary { padding: 8px 18px; font-size: 13px; font-weight: 600; color: #fff; background: #2563EB; text-decoration: none; border-radius: 8px; box-shadow: 0 0 20px rgba(37,99,235,0.35); }
+        .mk-primary { padding: 8px 18px; font-size: 13px; font-weight: 600; color: #0A1024; background: #C6FF1A; text-decoration: none; border-radius: 8px; box-shadow: 0 0 20px rgba(198,255,26,0.35); }
         .mk-primary:hover { opacity: 0.9; }
         .mk-burger { display: none; margin-left: auto; width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: none; cursor: pointer; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
         .mk-burger span { display: block; width: 18px; height: 2px; background: #E2E8F0; border-radius: 2px; transition: transform .15s, opacity .15s; }
@@ -67,7 +67,7 @@ export default function MarketingNav() {
         .mk-mobile .mk-sub a { padding-left: 18px; font-size: 15px; color: rgba(226,232,240,0.8); }
         .mk-mobile .mk-m-ctas { display: grid; gap: 10px; margin-top: 16px; }
         .mk-mobile .mk-m-ctas a { justify-content: center; border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 13px; font-weight: 600; }
-        .mk-mobile .mk-m-ctas a.mk-primary { background: #2563EB; border-color: #2563EB; }
+        .mk-mobile .mk-m-ctas a.mk-primary { background: #C6FF1A; border-color: #C6FF1A; }
         @media (max-width: 900px) {
           .mk-links, .mk-ctas { display: none; }
           .mk-burger { display: flex; }
@@ -77,7 +77,7 @@ export default function MarketingNav() {
       `}</style>
       <div className="mk-inner">
         <Link href="/" className="mk-logo" aria-label="SHIFTUP home">
-          <BrandLogo variant="compact" height={34} />
+          <BrandLogo variant="horizontal" height={34} />
         </Link>
 
         <nav className="mk-links" aria-label="Main">

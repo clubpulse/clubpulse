@@ -93,8 +93,8 @@ function MemberRow({ summary }: { summary: ClubQualificationSummary }) {
               fontWeight: 600,
               padding: '2px 8px',
               borderRadius: 20,
-              background: 'rgba(59,130,246,0.15)',
-              color: '#93c5fd',
+              background: 'rgba(198,255,26,0.15)',
+              color: '#E4FF8F',
             }}>
               🏏 Coaching L{summary.coaching_level}
             </span>
