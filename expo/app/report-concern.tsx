@@ -37,7 +37,7 @@ export default function ReportConcern() {
         {CATEGORIES.map(([k, label]) => (
           <Pressable key={k} onPress={() => setCategory(k)} accessibilityRole="button" accessibilityState={{ selected: category === k }}
             style={{ borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: category === k ? '#F87171' : 'rgba(255,255,255,0.1)' }}>
-            <Text style={{ fontWeight: '700', color: category === k ? '#04091A' : colors.white }}>{label}</Text>
+            <Text style={{ fontWeight: '700', color: category === k ? '#0A1024' : colors.white }}>{label}</Text>
           </Pressable>
         ))}
       </View>
@@ -47,7 +47,7 @@ export default function ReportConcern() {
           {kids.map((k) => (
             <Pressable key={k.id} onPress={() => setChild(child === k.id ? null : k.id)} accessibilityRole="button" accessibilityState={{ selected: child === k.id }}
               style={{ borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: child === k.id ? colors.white : 'rgba(255,255,255,0.1)' }}>
-              <Text style={{ fontWeight: '700', color: child === k.id ? '#04091A' : colors.white }}>{k.name}</Text>
+              <Text style={{ fontWeight: '700', color: child === k.id ? '#0A1024' : colors.white }}>{k.name}</Text>
             </Pressable>
           ))}
         </View>
@@ -57,7 +57,7 @@ export default function ReportConcern() {
       {!!note && <Text style={fonts.small} accessibilityLiveRegion="polite">{note}</Text>}
       <Pressable onPress={send} disabled={state === 'busy' || text.trim().length < 10} accessibilityRole="button"
         style={{ alignSelf: 'flex-start', backgroundColor: '#F87171', borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12, opacity: state === 'busy' || text.trim().length < 10 ? 0.5 : 1 }}>
-        <Text style={{ fontWeight: '800', color: '#04091A' }}>{state === 'busy' ? 'Sending…' : 'Send to safeguarding lead'}</Text>
+        <Text style={{ fontWeight: '800', color: '#0A1024' }}>{state === 'busy' ? 'Sending…' : 'Send to safeguarding lead'}</Text>
       </Pressable>
     </Screen>
   );

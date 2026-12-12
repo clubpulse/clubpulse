@@ -52,7 +52,7 @@ export function QualificationBadge({ qual }: { qual: MemberQualification }) {
             fontWeight: 600,
             padding: '2px 8px',
             borderRadius: 20,
-            background: 'rgba(37,99,235,0.35)',
+            background: 'rgba(198,255,26,0.35)',
             color: '#f87171',
           }}>
             +{qual.creds_awarded} Scores

@@ -167,7 +167,7 @@ function CoachCard({ coach }: { coach: Coach }) {
       {coach.specialisations.length > 0 && (
         <View style={[styles.badgeRow, { marginTop: spacing.sm }]}>
           {coach.specialisations.slice(0, 3).map((s) => (
-            <View key={s} style={[styles.badge, { backgroundColor: 'rgba(37,99,235,0.12)' }]}>
+            <View key={s} style={[styles.badge, { backgroundColor: 'rgba(198,255,26,0.12)' }]}>
               <Text style={[styles.badgeText, { color: colors.brandSky }]}>{s}</Text>
             </View>
           ))}
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: 'rgba(37,99,235,0.15)',
+    backgroundColor: 'rgba(198,255,26,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(96,165,250,0.12)',
+    backgroundColor: 'rgba(198,255,26,0.12)',
   },
   badgeText: { fontSize: 11, fontWeight: '600', color: colors.brandSky },
   successDim: { backgroundColor: 'rgba(34,197,94,0.12)' },

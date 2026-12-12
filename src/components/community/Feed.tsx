@@ -16,7 +16,7 @@ function Composer({ placeholder, send, max }: { placeholder: string; send: (t: s
   return (
     <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await send(text); setNote(r.success ? (r.message ?? null) : (r.error ?? 'Not posted.')); if (r.success) setText(''); }); }}>
       <textarea style={{ ...field, minHeight: 60 }} maxLength={max} placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />
-      <button type="submit" disabled={pending || !text.trim()} style={{ marginTop: 8, background: '#60A5FA', color: '#0B1220', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Checking…' : 'Post'}</button>
+      <button type="submit" disabled={pending || !text.trim()} style={{ marginTop: 8, background: '#60A5FA', color: '#0E1530', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Checking…' : 'Post'}</button>
       {note && <p role="status" style={{ fontSize: 13 }}>{note}</p>}
     </form>
   );

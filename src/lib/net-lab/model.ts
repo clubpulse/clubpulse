@@ -61,9 +61,9 @@ export const CAMERA_LABEL: Record<CameraEnd, string> = {
 /** Colour of a bounce or a wagon ray. A wicket wins over the runs. */
 export const RUN_COLOUR: Record<RunValue, string> = {
   0: '#94A3B8',
-  1: '#93C5FD',
-  2: '#60A5FA',
-  3: '#2563EB',
+  1: '#E4FF8F',
+  2: '#C6FF1A',
+  3: '#C6FF1A',
   4: '#EFC84A',
   6: '#FDE68A',
 };

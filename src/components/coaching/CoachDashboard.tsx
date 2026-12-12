@@ -206,7 +206,7 @@ function ActionBtn({ label, color, loading, onClick }: { label: string; color: s
 
 function statusColor(status: string) {
   if (status === 'confirmed') return '#4ade80';
-  if (status === 'completed') return '#60a5fa';
+  if (status === 'completed') return '#C6FF1A';
   if (status === 'cancelled' || status === 'no_show') return '#f87171';
   return 'rgba(255,255,255,0.5)';
 }

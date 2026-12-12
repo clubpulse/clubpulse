@@ -38,7 +38,7 @@ export default function SupportScreen() {
             <Text style={styles.name}>{s.name}</Text>
             <Text style={styles.who}>{s.who}</Text>
             <Text style={styles.para}>{s.how}</Text>
-            <Pressable onPress={() => open(s.url)} accessibilityRole="button" style={styles.btn}><Ionicons name={s.icon} size={18} color="#04091A" /><Text style={styles.btnText}>{s.action}</Text></Pressable>
+            <Pressable onPress={() => open(s.url)} accessibilityRole="button" style={styles.btn}><Ionicons name={s.icon} size={18} color="#0A1024" /><Text style={styles.btnText}>{s.action}</Text></Pressable>
           </View>
         ))}
 
@@ -67,5 +67,5 @@ const styles = StyleSheet.create({
   name: { fontFamily: display.bold, fontSize: 18, color: colors.white },
   who: { fontSize: 13, fontWeight: '700', color: PINK },
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: PINK, borderRadius: radius.pill, minHeight: 48, marginTop: spacing.sm },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 15 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
 });

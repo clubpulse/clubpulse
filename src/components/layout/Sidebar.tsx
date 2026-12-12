@@ -89,8 +89,8 @@ const rowStyle = (active: boolean, folded: boolean): React.CSSProperties => ({
   padding: folded ? '8px 0' : '8px 12px',
   borderRadius: '12px',
   border: 'none',
-  borderLeft: active ? '2px solid #60A5FA' : '2px solid transparent',
-  background: active ? 'rgba(37,99,235,0.18)' : 'transparent',
+  borderLeft: active ? '2px solid #C6FF1A' : '2px solid transparent',
+  background: active ? 'rgba(198,255,26,0.18)' : 'transparent',
   color: active ? '#fff' : 'rgba(255,255,255,0.55)',
   fontFamily: "'Inter', sans-serif",
   fontSize: '14px',
@@ -154,8 +154,8 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
             <span
               title="The menu shows what is useful for your role"
               style={{
-                fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', color: '#93C5FD', background: 'rgba(37,99,235,0.16)',
-                border: '1px solid rgba(96,165,250,0.3)', borderRadius: '999px', padding: '4px 10px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', color: '#E4FF8F', background: 'rgba(198,255,26,0.16)',
+                border: '1px solid rgba(198,255,26,0.3)', borderRadius: '999px', padding: '4px 10px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
               }}
             >
               {audienceLabel(audience)}

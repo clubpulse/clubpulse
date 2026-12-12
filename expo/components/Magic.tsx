@@ -116,7 +116,7 @@ export function GlowCard({ index = 0, tint, onPress, label, style, slot, childre
 }
 
 const styles = StyleSheet.create({
-  hero: { overflow: 'hidden', borderRadius: 26, borderWidth: 1, backgroundColor: '#060D24', padding: 22 },
+  hero: { overflow: 'hidden', borderRadius: 26, borderWidth: 1, backgroundColor: '#0E1530', padding: 22 },
   blob: { position: 'absolute', width: BLOB, height: BLOB },
   card: { backgroundColor: colors.surface1, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: 16 },
 });

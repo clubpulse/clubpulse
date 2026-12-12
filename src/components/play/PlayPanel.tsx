@@ -74,7 +74,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
         </div>
         {weekly.cap !== null && (
           <>
-            <Meter value={weekly.used} max={weekly.cap} color="#60A5FA" />
+            <Meter value={weekly.used} max={weekly.cap} color="#C6FF1A" />
             <p style={{ ...muted, fontSize: '11px', marginTop: '6px' }}>
               {capLeft === 0
                 ? 'You have reached this week\'s limit for check-ins, challenges and games. It resets on Monday.'
@@ -193,7 +193,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
           {league.map((r, i) => (
             <div key={`${r.rank}-${i}`} style={{
               display: 'flex', alignItems: 'center', gap: '10px', padding: '7px 8px', borderRadius: '8px', fontSize: '13px',
-              background: r.isMe ? 'rgba(37,99,235,0.16)' : 'transparent', color: r.isMe ? '#fff' : 'rgba(255,255,255,0.6)',
+              background: r.isMe ? 'rgba(198,255,26,0.16)' : 'transparent', color: r.isMe ? '#fff' : 'rgba(255,255,255,0.6)',
             }}>
               <span style={{ width: '22px', fontWeight: 700, color: r.rank <= 3 ? '#EFC84A' : 'rgba(255,255,255,0.35)' }}>{r.rank}</span>
               <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>

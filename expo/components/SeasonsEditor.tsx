@@ -76,7 +76,7 @@ export function SeasonsEditor({ onChanged }: { onChanged: () => void }) {
           {tell && <Stopped tell={tell} onClose={() => setTell(null)} />}
           <View style={styles.buttons}>
             <Pressable onPress={() => { setDraft(null); setTell(null); }} style={[styles.btn, styles.ghost]} accessibilityRole="button"><Text style={styles.ghostText}>Cancel</Text></Pressable>
-            <Pressable onPress={save} disabled={busy} style={[styles.btn, { backgroundColor: BLUE }]} accessibilityRole="button">{busy ? <ActivityIndicator color="#04091A" /> : <Text style={styles.btnText}>Save season</Text>}</Pressable>
+            <Pressable onPress={save} disabled={busy} style={[styles.btn, { backgroundColor: BLUE }]} accessibilityRole="button">{busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.btnText}>Save season</Text>}</Pressable>
           </View>
         </View>
       )}
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   addText: { color: BLUE, fontWeight: '700' },
   buttons: { flexDirection: 'row', gap: spacing.md },
   btn: { flex: 1, minHeight: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 16 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
   ghost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   ghostText: { color: colors.white, fontWeight: '700', fontSize: 15 },
 });

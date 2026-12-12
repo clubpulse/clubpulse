@@ -46,7 +46,7 @@ export default async function KitDiscountsPage() {
         </h2>
 
         {rewards.length === 0 ? (
-          <div style={{ padding: '48px 24px', textAlign: 'center', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.07)', background: '#07102B' }}>
+          <div style={{ padding: '48px 24px', textAlign: 'center', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.07)', background: '#111936' }}>
             <p style={{ fontSize: '32px', margin: '0 0 12px' }} aria-hidden><Glyph e="🏏" /></p>
             <p style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 600, color: '#fff' }}>
               No kit deals available right now — check back soon

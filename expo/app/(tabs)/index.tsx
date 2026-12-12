@@ -160,7 +160,7 @@ export default function HomeScreen() {
                 accessibilityState={{ selected: available }}
                 style={[styles.heroBtn, { backgroundColor: available ? colors.success : colors.white }]}
               >
-                <Text style={[styles.heroBtnText, { color: available ? '#052E16' : '#1E3A8A' }]}>{available ? '✓ You are available' : "I'm available"}</Text>
+                <Text style={[styles.heroBtnText, { color: available ? '#052E16' : '#2A3A08' }]}>{available ? '✓ You are available' : "I'm available"}</Text>
               </Pressable>
               {!available && (
                 <Pressable onPress={() => reply('unavailable')} disabled={saving} accessibilityRole="button" style={[styles.heroBtn, styles.heroBtnGhost]}>
@@ -369,8 +369,8 @@ const styles = StyleSheet.create({
   promptTitle: { fontSize: 15, fontWeight: '700', color: colors.gold },
   notice: { backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border as string, padding: spacing.md },
 
-  hero: { backgroundColor: '#1D4ED8', borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(96,165,250,0.45)', padding: spacing.xl },
-  heroEyebrow: { color: '#BFDBFE', fontSize: 13, fontWeight: '600' },
+  hero: { backgroundColor: '#C6FF1A', borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(198,255,26,0.45)', padding: spacing.xl },
+  heroEyebrow: { color: '#F1FFC4', fontSize: 13, fontWeight: '600' },
   heroTitle: { color: colors.white, fontFamily: display.heavy, fontSize: 20, letterSpacing: -0.5, marginTop: 4 },
   heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 6 },
   heroButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },

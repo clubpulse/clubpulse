@@ -18,7 +18,7 @@ export default function PartnershipsScreen() {
       <View style={styles.tabs} accessibilityRole="tablist">
         {([['mine', 'My Partnerships'], ['find', 'Find a Partner']] as const).map(([key, label]) => (
           <Pressable key={key} onPress={() => setView(key)} accessibilityRole="tab" accessibilityState={{ selected: view === key }} style={[styles.tab, view === key && { backgroundColor: BLUE }]}>
-            <Text style={[styles.tabText, view === key && { color: '#04091A' }]}>{label}</Text>
+            <Text style={[styles.tabText, view === key && { color: '#0A1024' }]}>{label}</Text>
           </Pressable>
         ))}
       </View>

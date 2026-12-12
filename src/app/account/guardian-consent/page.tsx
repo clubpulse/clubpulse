@@ -21,7 +21,7 @@ const pageStyle = {
   minHeight: '100vh',
   display: 'grid',
   placeItems: 'center',
-  background: '#04091A',
+  background: '#0A1024',
   fontFamily: "'Inter', sans-serif",
   padding: 24,
 } as const;
@@ -73,7 +73,7 @@ export default async function GuardianConsentPage({
         {code === 'unavailable' ? <p role="alert" style={{ margin: 0, color: '#f87171' }}>{COPY.unavailable}</p> : null}
         <form action="/api/account/guardian-consent" method="post">
           <input type="hidden" name="token" value={token} />
-          <button type="submit" style={{ padding: '12px 16px', borderRadius: 8, border: 0, background: '#60a5fa', color: '#0a0a0a', fontWeight: 600, cursor: 'pointer' }}>
+          <button type="submit" style={{ padding: '12px 16px', borderRadius: 8, border: 0, background: '#C6FF1A', color: '#0a0a0a', fontWeight: 600, cursor: 'pointer' }}>
             Confirm this account
           </button>
         </form>

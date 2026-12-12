@@ -32,7 +32,7 @@ function economy(runs: number, overs: number): string {
 const EVENT_COLOURS: Record<string, string> = {
   milestone: '#facc15',
   wicket: '#f87171',
-  boundary: '#60a5fa',
+  boundary: '#C6FF1A',
   six: '#c084fc',
   result: '#4ade80',
   update: 'rgba(255,255,255,0.55)',
@@ -109,7 +109,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Main scoreboard */}
       <div style={{
-        background: 'linear-gradient(135deg, rgba(37,99,235,0.35) 0%, rgba(30,30,40,0.95) 100%)',
+        background: 'linear-gradient(135deg, rgba(198,255,26,0.35) 0%, rgba(30,30,40,0.95) 100%)',
         border: '1px solid rgba(220,38,38,0.2)', borderRadius: '20px', padding: '28px 24px',
       }}>
         <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px', fontWeight: 600, letterSpacing: '0.08em', margin: '0 0 6px 0', textTransform: 'uppercase' }}>
@@ -285,7 +285,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
       {isAdmin && shareUrl && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', background: 'rgba(255,255,255,0.04)', borderRadius: 12, padding: '10px 14px' }}>
           <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', flex: 1, minWidth: 180 }}>Share a read-only live scorecard. No sign-in needed.</span>
-          <button type="button" onClick={copyLink} style={{ padding: '8px 14px', borderRadius: 10, border: '1px solid rgba(96,165,250,0.4)', background: 'rgba(37,99,235,0.15)', color: '#93C5FD', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>
+          <button type="button" onClick={copyLink} style={{ padding: '8px 14px', borderRadius: 10, border: '1px solid rgba(198,255,26,0.4)', background: 'rgba(198,255,26,0.15)', color: '#E4FF8F', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>
             {copied ? 'Copied ✓' : 'Copy public link'}
           </button>
         </div>

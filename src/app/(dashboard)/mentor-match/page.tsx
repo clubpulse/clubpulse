@@ -92,7 +92,7 @@ export default async function MentorMatchPage() {
 
       {myMentorProfile ? (
         <section>
-          <div style={{ ...cardStyle, borderColor: 'rgba(37,99,235,0.35)' }}>
+          <div style={{ ...cardStyle, borderColor: 'rgba(198,255,26,0.35)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
               <h2 style={{ ...sectionHeadingStyle, margin: 0 }}>Your mentor profile</h2>
               <span style={{

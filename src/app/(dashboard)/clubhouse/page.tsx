@@ -23,10 +23,10 @@ export default async function ClubhousePage() {
           <p style={{ opacity: 0.75 }}>{club.members} {club.members === 1 ? 'member' : 'members'}</p>
           {club.admin && (
             <p style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-              <Link href="/admin/club" style={{ color: '#60A5FA' }}>Club home</Link>
-              <Link href="/admin/club/members" style={{ color: '#60A5FA' }}>Members</Link>
-              <Link href="/admin/club/safeguarding" style={{ color: '#60A5FA' }}>Safeguarding</Link>
-              <Link href="/admin/club/coaches" style={{ color: '#60A5FA' }}>Coaches</Link>
+              <Link href="/admin/club" style={{ color: '#C6FF1A' }}>Club home</Link>
+              <Link href="/admin/club/members" style={{ color: '#C6FF1A' }}>Members</Link>
+              <Link href="/admin/club/safeguarding" style={{ color: '#C6FF1A' }}>Safeguarding</Link>
+              <Link href="/admin/club/coaches" style={{ color: '#C6FF1A' }}>Coaches</Link>
             </p>
           )}
           {!club.admin && <p style={{ marginBottom: 0, opacity: 0.75 }}>Invites and member requests are handled by your club admin.</p>}

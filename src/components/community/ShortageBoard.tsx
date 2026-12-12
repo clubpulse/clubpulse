@@ -67,7 +67,7 @@ export function ShortageForm({ clubs }: { clubs: Array<{ id: string; name: strin
       <input style={field} type="number" min={1} max={6} value={v.need} onChange={(e) => setV({ ...v, need: Number(e.target.value) })} aria-label="Players needed" />
       <input style={field} placeholder="Where (club ground or public venue)" maxLength={120} value={v.place} onChange={(e) => setV({ ...v, place: e.target.value })} />
       <textarea style={{ ...field, minHeight: 60 }} placeholder="Anything players should know (standard, kit, directions)" maxLength={300} value={v.note} onChange={(e) => setV({ ...v, note: e.target.value })} />
-      <button type="submit" disabled={pending} style={{ background: '#60A5FA', color: '#0B1220', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Checking…' : 'Post the game'}</button>
+      <button type="submit" disabled={pending} style={{ background: '#60A5FA', color: '#0E1530', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Checking…' : 'Post the game'}</button>
       {msg && <p role="status">{msg}</p>}
     </form>
   );

@@ -35,7 +35,7 @@ export type AwinDeal = {
 };
 
 export const AWIN_CATEGORIES: Record<AwinCategory, { label: string; icon: string; color: string }> = {
-  sports_apparel:   { label: 'Sports Apparel',   icon: '👕', color: '#3B82F6' },
+  sports_apparel:   { label: 'Sports Apparel',   icon: '👕', color: '#D6FF5A' },
   sports_equipment: { label: 'Sports Equipment', icon: '🏏', color: '#22C55E' },
   groceries:        { label: 'Groceries',        icon: '🛒', color: '#F97316' },
   electronics:      { label: 'Electronics',      icon: '📱', color: '#8B5CF6' },

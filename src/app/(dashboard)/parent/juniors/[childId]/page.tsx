@@ -23,7 +23,7 @@ export default async function JuniorPage({ params }: { params: Promise<{ childId
     : 'Not given';
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, fontFamily: "'Inter', sans-serif" }}>
-      <p><Link href="/parent/juniors" style={{ color: '#60A5FA' }}>My Juniors</Link></p>
+      <p><Link href="/parent/juniors" style={{ color: '#C6FF1A' }}>My Juniors</Link></p>
       <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 4 }}>{junior.full_name}</h1>
       <p style={{ marginTop: 0, opacity: 0.75 }}>{junior.link_verified ? 'Linked' : 'Waiting for the club to confirm this link'} · {junior.relationship}</p>
       <div style={cardStyle}>

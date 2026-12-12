@@ -32,7 +32,7 @@ export function SessionForm({ clubs, canHostJunior, adults }: { clubs: Array<{ i
       <input style={field} type="datetime-local" value={v.startsAt} onChange={(e) => setV({ ...v, startsAt: e.target.value })} />
       <input style={field} type="number" min={2} max={30} value={v.capacity} onChange={(e) => setV({ ...v, capacity: Number(e.target.value) })} />
       <textarea style={{ ...field, minHeight: 60 }} placeholder="Anything people should know" maxLength={300} value={v.note} onChange={(e) => setV({ ...v, note: e.target.value })} />
-      <button type="submit" disabled={pending} style={{ background: '#60A5FA', color: '#0B1220', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Checking…' : 'Create session'}</button>
+      <button type="submit" disabled={pending} style={{ background: '#60A5FA', color: '#0E1530', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Checking…' : 'Create session'}</button>
       {note && <p role="status">{note}</p>}
     </form>
   );

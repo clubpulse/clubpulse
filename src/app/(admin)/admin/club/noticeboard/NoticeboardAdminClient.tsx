@@ -72,7 +72,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
   }
 
   const inputStyle: React.CSSProperties = {
-    background: '#07102B',
+    background: '#111936',
     border: '1px solid rgba(255,255,255,0.1)',
     borderRadius: '8px',
     color: '#fff',
@@ -110,7 +110,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
 
       {/* Post form */}
       <form onSubmit={handleCreate} style={{
-        background: '#07102B',
+        background: '#111936',
         border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: '16px',
         padding: '24px',
@@ -175,7 +175,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
             type="checkbox"
             checked={isPinned}
             onChange={(e) => setIsPinned(e.target.checked)}
-            style={{ width: '16px', height: '16px', accentColor: '#1D4ED8' }}
+            style={{ width: '16px', height: '16px', accentColor: '#C6FF1A' }}
           />
           <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.7)' }}>📌 Pin to top of noticeboard</span>
         </label>
@@ -191,8 +191,8 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
           type="submit"
           disabled={isPending}
           style={{
-            background: '#2563EB',
-            color: '#fff',
+            background: '#C6FF1A',
+            color: '#0A1024',
             border: 'none',
             borderRadius: '8px',
             padding: '10px 20px',
@@ -227,7 +227,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
           const isExpired = notice.expires_at ? new Date(notice.expires_at) < new Date() : false;
           return (
             <div key={notice.id} style={{
-              background: '#07102B',
+              background: '#111936',
               border: `1px solid ${isExpired ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.08)'}`,
               borderRadius: '12px',
               padding: '16px 20px',
@@ -269,7 +269,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
                   disabled={isPending}
                   title={notice.is_pinned ? 'Unpin' : 'Pin'}
                   style={{
-                    background: notice.is_pinned ? 'rgba(37,99,235,0.22)' : 'rgba(255,255,255,0.06)',
+                    background: notice.is_pinned ? 'rgba(198,255,26,0.22)' : 'rgba(255,255,255,0.06)',
                     border: '1px solid rgba(255,255,255,0.1)',
                     borderRadius: '8px',
                     color: '#fff',

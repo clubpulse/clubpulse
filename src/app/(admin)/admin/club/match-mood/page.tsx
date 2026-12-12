@@ -150,7 +150,7 @@ export default async function AdminMatchMoodPage() {
                               width: `${pct}%`,
                               borderRadius: '99px',
                               background: mood === 'pumped' ? '#f97316'
-                                : mood === 'focused' ? '#3b82f6'
+                                : mood === 'focused' ? '#D6FF5A'
                                 : mood === 'nervous' ? '#eab308'
                                 : mood === 'tired' ? '#94a3b8'
                                 : mood === 'injured' ? '#ef4444'

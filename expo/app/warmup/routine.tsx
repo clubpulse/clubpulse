@@ -50,7 +50,7 @@ export default function RoutineScreen() {
             <View style={styles.ideas}>
               {part.ideas.map((idea) => (
                 <Pressable key={idea} onPress={() => set(part.key, idea)} accessibilityRole="button" style={[styles.idea, routine[part.key] === idea && { backgroundColor: PINK, borderColor: PINK }]}>
-                  <Text style={[styles.ideaText, routine[part.key] === idea && { color: '#04091A' }]}>{idea}</Text>
+                  <Text style={[styles.ideaText, routine[part.key] === idea && { color: '#0A1024' }]}>{idea}</Text>
                 </Pressable>
               ))}
             </View>
@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
   idea: { paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)' },
   ideaText: { fontSize: 13, fontWeight: '600', color: colors.text },
   btn: { backgroundColor: PINK, borderRadius: radius.pill, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 16 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
 });

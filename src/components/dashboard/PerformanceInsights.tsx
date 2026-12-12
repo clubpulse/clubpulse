@@ -35,7 +35,7 @@ export function PerformanceInsights() {
 
   return (
     <div style={{
-      background: '#07102B',
+      background: '#111936',
       border: '1px solid rgba(255,255,255,0.07)',
       borderRadius: '16px',
       padding: '20px',
@@ -54,8 +54,8 @@ export function PerformanceInsights() {
         </div>
         <span style={{
           fontSize: '10px', fontWeight: 600, textTransform: 'uppercase',
-          letterSpacing: '0.5px', color: '#3B82F6',
-          border: '1px solid rgba(29,78,216,0.4)',
+          letterSpacing: '0.5px', color: '#D6FF5A',
+          border: '1px solid rgba(198,255,26,0.4)',
           borderRadius: '6px', padding: '2px 7px',
         }}>AI</span>
       </div>

@@ -11,7 +11,7 @@ interface Props {
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  background: '#04091A',
+  background: '#0A1024',
   border: '1px solid rgba(255,255,255,0.1)',
   borderRadius: '10px',
   padding: '10px 12px',
@@ -109,7 +109,7 @@ function CreateTourForm({ clubId, onCreated }: { clubId: string; onCreated: (t: 
           padding: '10px 18px',
           borderRadius: '10px',
           border: 'none',
-          background: isPending ? 'rgba(29,78,216,0.4)' : '#1D4ED8',
+          background: isPending ? 'rgba(198,255,26,0.4)' : '#C6FF1A',
           color: '#fff',
           fontSize: '14px',
           fontWeight: 600,
@@ -145,7 +145,7 @@ function AwardParticipationRow({ tour }: { tour: ClubTour }) {
 
   return (
     <div style={{
-      background: '#07102B',
+      background: '#111936',
       border: '1px solid rgba(255,255,255,0.07)',
       borderRadius: '12px',
       padding: '14px 16px',
@@ -182,8 +182,8 @@ function AwardParticipationRow({ tour }: { tour: ClubTour }) {
             padding: '10px 14px',
             borderRadius: '10px',
             border: 'none',
-            background: '#2563EB',
-            color: '#fff',
+            background: '#C6FF1A',
+            color: '#0A1024',
             fontSize: '13px',
             fontWeight: 600,
             cursor: isPending ? 'not-allowed' : 'pointer',
@@ -231,7 +231,7 @@ export function AdminTravelPanel({ clubId, tours: initialTours }: Props) {
         </div>
         {showCreate && (
           <div style={{
-            background: '#07102B',
+            background: '#111936',
             border: '1px solid rgba(255,255,255,0.07)',
             borderRadius: '14px',
             padding: '20px',

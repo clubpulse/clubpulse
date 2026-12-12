@@ -76,7 +76,7 @@ const SPARK_METRICS: {
   { key: 'total_members', label: 'Members', color: '#818cf8' },
   { key: 'avg_availability_rate', label: 'Availability %', color: '#34d399', unit: '%' },
   { key: 'total_scores_earned', label: 'Scores earned', color: '#EFC84A', unit: 'pts' },
-  { key: 'fixtures_played', label: 'Fixtures', color: '#60a5fa' },
+  { key: 'fixtures_played', label: 'Fixtures', color: '#C6FF1A' },
 ];
 
 export function HealthTrendChart({ snapshots }: Props) {
@@ -89,7 +89,7 @@ export function HealthTrendChart({ snapshots }: Props) {
     return (
       <div
         style={{
-          background: '#07102B',
+          background: '#111936',
           border: '1px solid rgba(255,255,255,0.06)',
           borderRadius: '16px',
           padding: '32px',
@@ -122,7 +122,7 @@ export function HealthTrendChart({ snapshots }: Props) {
   return (
     <div
       style={{
-        background: '#07102B',
+        background: '#111936',
         border: '1px solid rgba(255,255,255,0.06)',
         borderRadius: '16px',
         padding: '20px 24px',

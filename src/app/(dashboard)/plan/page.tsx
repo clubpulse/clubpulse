@@ -58,14 +58,14 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         <div style={card}>
           <p style={cardTitle}>Online payment opens soon</p>
           <p style={muted}>
-            Until then, <Link href="/contact" style={{ color: '#60A5FA' }}>tell us which plan you would like</Link> and we will set it up for you.
+            Until then, <Link href="/contact" style={{ color: '#C6FF1A' }}>tell us which plan you would like</Link> and we will set it up for you.
           </p>
         </div>
       )}
 
       <p style={muted}>
-        Individual players can ask for a refund within 14 days: see our <Link href="/refunds" style={{ color: '#60A5FA' }}>refund policy</Link>.
-        Clubs do not pay here. <Link href="/contact" style={{ color: '#60A5FA' }}>Contact us</Link> about a club plan.
+        Individual players can ask for a refund within 14 days: see our <Link href="/refunds" style={{ color: '#C6FF1A' }}>refund policy</Link>.
+        Clubs do not pay here. <Link href="/contact" style={{ color: '#C6FF1A' }}>Contact us</Link> about a club plan.
       </p>
     </div>
   );

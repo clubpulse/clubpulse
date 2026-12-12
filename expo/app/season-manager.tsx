@@ -29,7 +29,7 @@ type PlayResult = { report: Report; amount: number; bonus: number; capped: boole
 const TEAM = 11;
 const MIN_BOWLERS = 5;
 const ROLE: Record<Role, { label: string; color: string }> = {
-  bat: { label: 'Batter', color: '#60A5FA' },
+  bat: { label: 'Batter', color: '#C6FF1A' },
   bowl: { label: 'Bowler', color: '#F97316' },
   all: { label: 'All-rounder', color: '#A78BFA' },
   keep: { label: 'Keeper', color: '#22C55E' },
@@ -183,7 +183,7 @@ export default function SeasonManagerScreen() {
             <View style={styles.tabs}>
               {(['team', 'table', 'results'] as const).map((t) => (
                 <Pressable key={t} onPress={() => setTab(t)} style={[styles.tab, tab === t && styles.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === t }}>
-                  <Text style={[styles.tabText, tab === t && { color: colors.white }]}>{t === 'team' ? 'Squad' : t === 'table' ? 'League' : 'Results'}</Text>
+                  <Text style={[styles.tabText, tab === t && { color: colors.ink }]}>{t === 'team' ? 'Squad' : t === 'table' ? 'League' : 'Results'}</Text>
                 </Pressable>
               ))}
             </View>
@@ -299,8 +299,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border as string, padding: spacing.lg },
   h1: { color: colors.white, fontFamily: display.heavy, fontSize: 20 },
   scoreline: { color: colors.white, fontSize: 16, fontWeight: '700', marginVertical: 6 },
-  hero: { backgroundColor: '#1D4ED8', borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(96,165,250,0.45)', padding: spacing.xl },
-  heroEyebrow: { color: '#BFDBFE', fontSize: 13, fontWeight: '600' },
+  hero: { backgroundColor: '#C6FF1A', borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(198,255,26,0.45)', padding: spacing.xl },
+  heroEyebrow: { color: '#F1FFC4', fontSize: 13, fontWeight: '600' },
   heroTitle: { color: colors.white, fontFamily: display.heavy, fontSize: 20, letterSpacing: -0.5, marginTop: 4 },
   heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 4 },
   goldBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.md },
