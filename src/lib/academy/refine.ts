@@ -16,7 +16,8 @@ import {
   PATHWAYS, TIER_LABEL, currentStep, isPathwayKey, isTier, pathwayBadge, pathwayByKey, pathwaySecure, stepDetail,
   type PathwayKey, type StepMark, type Tier,
 } from '@/lib/academy/pathways';
-import { PARENT_VIEW_MESSAGE, coachMayWorkWith, parentMayViewJunior, type ConsentAction } from '@/lib/academy/access';
+import { PARENT_VIEW_MESSAGE, parentMayViewJunior, type ConsentAction } from '@/lib/academy/access';
+import { playerAllowed } from '@/lib/academy/player-access';
 
 type Admin = ReturnType<typeof createAdminClient>;
 type DbError = { code?: string; message?: string } | null;
@@ -261,18 +262,6 @@ export async function lessonExtras(userId: string, lessonId: string): Promise<{ 
 // ── Coach writes ─────────────────────────────────────────────────────────────
 
 type Failure = { ok: false; error: string; status: number };
-
-async function playerAllowed(admin: Admin, coachId: string, playerId: string): Promise<boolean> {
-  if (playerId === coachId) return false;
-  const [coachClubs, playerClubs, bookings] = await Promise.all([
-    readRows<{ club_id: string; role: string }>(admin.from('club_members').select('club_id, role').eq('user_id', coachId).eq('is_active', true)),
-    readRows<{ club_id: string }>(admin.from('club_members').select('club_id').eq('user_id', playerId).eq('is_active', true)),
-    readRows<{ id: string }>(admin.from('coaching_bookings').select('id').eq('coach_user_id', coachId).eq('player_user_id', playerId).in('status', ['confirmed', 'completed'])),
-  ]);
-  const coachClubIds = new Set(coachClubs.filter((c) => c.role === 'coach' || c.role === 'club_admin').map((c) => c.club_id));
-  const shared = playerClubs.some((c) => coachClubIds.has(c.club_id));
-  return coachMayWorkWith({ sharedClubCoach: shared, confirmedBooking: bookings.length > 0 });
-}
 
 export async function listCoachDesk(coachId: string) {
   const admin = createAdminClient();
