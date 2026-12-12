@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
   tabBtn: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: radius.sm },
   tabActive: { backgroundColor: colors.brandPrimary },
   tabText: { color: colors.textMuted as string, fontWeight: '600', fontSize: 13 },
-  tabTextActive: { color: '#fff' },
+  tabTextActive: { color: colors.ink },
 
   quickRow: { flexDirection: 'row', gap: spacing.sm },
   quickCard: {

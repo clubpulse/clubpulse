@@ -21,7 +21,7 @@ const COPY = {
 export function ComingSoon({ kind }: { kind: keyof typeof COPY }) {
   const copy = COPY[kind];
   return (
-    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", ['--mg-from' as string]: '#60A5FA', ['--mg-to' as string]: '#EFC84A' }}>
+    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", ['--mg-from' as string]: '#F8509A', ['--mg-to' as string]: '#EFC84A' }}>
       <section className="mg-hero mg-in" style={{ padding: '28px 24px' }}>
         <div className="mg-dots" aria-hidden />
         <div className="mg-beam" aria-hidden />

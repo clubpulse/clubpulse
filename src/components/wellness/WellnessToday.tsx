@@ -47,7 +47,7 @@ export function WellnessToday({ initial }: { initial: Today }) {
             <p style={{ margin: 0, fontSize: 13.5, color: 'rgba(255,255,255,0.65)' }}>
               Sleep {saved.sleep}/5 · Mood {saved.mood}/5 · Soreness {saved.soreness}/5 · Stress {saved.stress}/5
             </p>
-            <button type="button" onClick={() => setEditing(true)} style={{ marginTop: 12, background: 'none', color: '#60A5FA', border: 0, cursor: 'pointer', fontSize: 14, padding: 0 }}>Change today&apos;s answers</button>
+            <button type="button" onClick={() => setEditing(true)} style={{ marginTop: 12, background: 'none', color: '#C6FF1A', border: 0, cursor: 'pointer', fontSize: 14, padding: 0 }}>Change today&apos;s answers</button>
           </div>
         ) : (
           <div style={{ display: 'grid', gap: 14 }}>
@@ -59,7 +59,7 @@ export function WellnessToday({ initial }: { initial: Today }) {
                     const on = scores[f.key] === n;
                     return (
                       <button key={n} type="button" aria-pressed={on} onClick={() => setScores((s) => ({ ...s, [f.key]: n }))}
-                        style={{ width: 44, height: 44, borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer', border: on ? '2px solid #F472B6' : '1px solid rgba(255,255,255,0.2)', background: on ? 'rgba(244,114,182,0.18)' : 'transparent', color: '#fff' }}>{n}</button>
+                        style={{ width: 44, height: 44, borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer', border: on ? '2px solid #F0E2BE' : '1px solid rgba(255,255,255,0.2)', background: on ? 'rgba(240,226,190,0.18)' : 'transparent', color: '#fff' }}>{n}</button>
                     );
                   })}
                 </div>
@@ -72,7 +72,7 @@ export function WellnessToday({ initial }: { initial: Today }) {
             </label>
             <div>
               <button type="button" onClick={submit} disabled={pending || READINESS_FIELDS.some((f) => !scores[f.key])}
-                style={{ padding: '11px 20px', borderRadius: 10, border: 0, fontWeight: 700, fontSize: 15, cursor: 'pointer', background: '#F472B6', color: '#1A0A14', opacity: pending || READINESS_FIELDS.some((f) => !scores[f.key]) ? 0.5 : 1 }}>
+                style={{ padding: '11px 20px', borderRadius: 10, border: 0, fontWeight: 700, fontSize: 15, cursor: 'pointer', background: '#F0E2BE', color: '#1A0A14', opacity: pending || READINESS_FIELDS.some((f) => !scores[f.key]) ? 0.5 : 1 }}>
                 Save today&apos;s check-in
               </button>
             </div>

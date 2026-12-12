@@ -17,7 +17,7 @@ const DETAILS: Record<string, { label: string; detail: string }> = {
 const CONSENT_TYPES = Object.keys(DETAILS);
 
 const field = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', color: 'inherit', marginTop: 4 } as const;
-const btn = { background: '#60A5FA', color: '#04091A', border: 0, borderRadius: 999, padding: '10px 16px', fontWeight: 800, cursor: 'pointer' } as const;
+const btn = { background: '#F8509A', color: '#0A1024', border: 0, borderRadius: 999, padding: '10px 16px', fontWeight: 800, cursor: 'pointer' } as const;
 
 export function JuniorConsents({ childId, initial }: { childId: string; initial: Record<string, 'granted' | 'withdrawn'> }) {
   const [consents, setConsents] = useState(initial);
@@ -48,7 +48,7 @@ export function JuniorConsents({ childId, initial }: { childId: string; initial:
               <div style={{ fontWeight: 700 }}>{copy?.label ?? type}</div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>{copy?.detail}</div>
             </div>
-            <button type="button" disabled={pending} onClick={() => set(type, !on)} style={{ ...btn, background: on ? 'transparent' : '#60A5FA', color: on ? '#fff' : '#04091A', border: on ? '1px solid rgba(255,255,255,0.25)' : 0 }}>
+            <button type="button" disabled={pending} onClick={() => set(type, !on)} style={{ ...btn, background: on ? 'transparent' : '#F8509A', color: on ? '#fff' : '#0A1024', border: on ? '1px solid rgba(255,255,255,0.25)' : 0 }}>
               {on ? 'Granted' : 'Not granted'}
             </button>
           </div>

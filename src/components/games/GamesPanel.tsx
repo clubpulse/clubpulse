@@ -45,7 +45,7 @@ function Spin({ game, onDone }: { game: GameInfo; onDone: () => void }) {
         <div aria-hidden style={{ position: 'absolute', left: '50%', top: '-10px', transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '10px solid transparent', borderRight: '10px solid transparent', borderTop: '18px solid #fff', zIndex: 2 }} />
         <div className="cp-wheel" style={{
           position: 'absolute', inset: 0, borderRadius: '50%', border: '4px solid #EFC84A', transform: `rotate(${angle}deg)`,
-          background: 'conic-gradient(#12306b 0 45deg,#0c1a38 45deg 90deg,#12306b 90deg 135deg,#0c1a38 135deg 180deg,#12306b 180deg 225deg,#0c1a38 225deg 270deg,#12306b 270deg 315deg,#7a5c10 315deg 360deg)',
+          background: 'conic-gradient(#2A3A08 0 45deg,#182349 45deg 90deg,#2A3A08 90deg 135deg,#182349 135deg 180deg,#2A3A08 180deg 225deg,#182349 225deg 270deg,#2A3A08 270deg 315deg,#7a5c10 315deg 360deg)',
         }}>
           {SPIN_SEGMENTS.map((f, i) => (
             <b key={i} style={{ position: 'absolute', left: '50%', top: '50%', width: 0, height: 0, transform: `rotate(${i * 45 + 22.5}deg)` }}>
@@ -108,8 +108,8 @@ function Quiz({ onDone }: { onDone: () => void }) {
                 style={{
                   display: 'block', width: '100%', textAlign: 'left', fontFamily: 'inherit', fontSize: '13px', padding: '10px 12px', marginTop: '6px',
                   borderRadius: '9px', color: '#fff', cursor: result ? 'default' : 'pointer',
-                  background: right ? 'rgba(34,197,94,0.14)' : wrong ? 'rgba(248,113,113,0.12)' : picked ? 'rgba(37,99,235,0.2)' : 'rgba(255,255,255,0.04)',
-                  border: `1px solid ${right ? '#22C55E' : wrong ? '#f87171' : picked ? '#60A5FA' : 'rgba(255,255,255,0.1)'}`,
+                  background: right ? 'rgba(34,197,94,0.14)' : wrong ? 'rgba(248,113,113,0.12)' : picked ? 'rgba(198,255,26,0.2)' : 'rgba(255,255,255,0.04)',
+                  border: `1px solid ${right ? '#22C55E' : wrong ? '#f87171' : picked ? '#C6FF1A' : 'rgba(255,255,255,0.1)'}`,
                 }}
               >
                 {o}{right ? ' ✓' : wrong ? ' ✗' : ''}
@@ -279,8 +279,8 @@ export function GamesPanel({ state }: { state: GamesState }) {
                 aria-pressed={open === k}
                 style={{
                   fontFamily: 'inherit', textAlign: 'center', padding: '16px 10px 12px', borderRadius: '12px', color: 'inherit', cursor: 'pointer', minWidth: 0,
-                  background: open === k ? 'rgba(37,99,235,0.14)' : 'rgba(255,255,255,0.03)',
-                  border: `1px solid ${open === k ? '#60A5FA' : 'rgba(255,255,255,0.08)'}`, opacity: off && open !== k ? 0.6 : 1,
+                  background: open === k ? 'rgba(198,255,26,0.14)' : 'rgba(255,255,255,0.03)',
+                  border: `1px solid ${open === k ? '#C6FF1A' : 'rgba(255,255,255,0.08)'}`, opacity: off && open !== k ? 0.6 : 1,
                 }}
               >
                 <span aria-hidden style={{ display: 'block', fontSize: '34px', lineHeight: 1, marginBottom: '8px' }}><Glyph e={m.icon} /></span>

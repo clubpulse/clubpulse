@@ -66,7 +66,7 @@ export default async function AvailabilityPage() {
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.35)' }}>
           {clubName} · Next 4 weeks
           {canSelect && (
-            <> · <Link href="/team-selection" style={{ color: '#60A5FA', fontWeight: 600 }}>Select the XI</Link></>
+            <> · <Link href="/team-selection" style={{ color: '#C6FF1A', fontWeight: 600 }}>Select the XI</Link></>
           )}
         </p>
       </div>

@@ -8,7 +8,7 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-// Headings: var(--font-syne). The variable keeps its old name so nothing that uses it has to change.
+// Headings: var(--font-syne), which is Bricolage Grotesque. The variable keeps its old name so nothing that uses it has to change.
 const syne = Bricolage_Grotesque({
   variable: "--font-syne",
   subsets: ["latin"],

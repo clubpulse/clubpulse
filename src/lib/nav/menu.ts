@@ -54,7 +54,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: 'technique',
     label: 'Analysis',
     icon: '🎯',
-    tint: '#FBBF24',
+    tint: '#C6FF1A',
     links: [
       { href: '/analyse', label: 'Analyse', icon: '🎥', hint: 'Film or upload a clip', for: PLAYING },
       { href: '/coaching', label: 'Coaching', icon: '🎓', hint: 'Find and book a coach', for: ['player', 'coach', 'parent'] },
@@ -74,7 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: 'community',
     label: 'Community',
     icon: '🤝',
-    tint: '#60A5FA',
+    tint: '#F8509A',
     links: [
       { href: '/noticeboard', label: 'Noticeboard', icon: '📌', section: 'My club' },
       { href: '/dressing-room', label: 'Dressing Room', icon: '👕', for: PLAYING, section: 'My club' },
@@ -94,7 +94,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: 'wellness',
     label: 'Wellness',
     icon: '🧡',
-    tint: '#F472B6',
+    tint: '#F0E2BE',
     links: [
       { href: '/wellness/skills', label: 'Mental Skills', icon: '🧘', for: PLAYING },
       { href: '/wellness/routine', label: 'My Routine', icon: '✅', for: ['player'] },
@@ -112,7 +112,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: 'academy',
     label: 'Academy',
     icon: '📚',
-    tint: '#2DD4BF',
+    tint: '#F0364F',
     links: [
       { href: '/academy/plan', label: 'Practice Plan', icon: '🗓️' },
       { href: '/games', label: 'Games', icon: '🎲' },

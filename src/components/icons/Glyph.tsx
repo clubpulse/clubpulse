@@ -20,7 +20,7 @@ import {
 type Motion = 'float' | 'beat' | 'twinkle' | 'ring' | 'flicker' | 'wiggle' | 'spin' | 'none';
 type Def = { icon: LucideIcon | 'bat' | 'dot'; colour: string; motion: Motion; fill?: boolean };
 
-const GOLD = '#EFC84A', BLUE = '#60A5FA', GREEN = '#22C55E', RED = '#F87171', ORANGE = '#F97316', PINK = '#F472B6', TEAL = '#2DD4BF', PURPLE = '#A78BFA', AMBER = '#FBBF24', MUTED = '#94A3B8';
+const GOLD = '#EFC84A', BLUE = '#F8509A', GREEN = '#22C55E', RED = '#F87171', ORANGE = '#F97316', PINK = '#F0E2BE', TEAL = '#F0364F', PURPLE = '#A78BFA', AMBER = '#C6FF1A', MUTED = '#94A3B8';
 
 const d = (icon: Def['icon'], colour: string, motion: Motion = 'float', fill = false): Def => ({ icon, colour, motion, fill });
 

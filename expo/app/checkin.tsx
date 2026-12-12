@@ -36,15 +36,15 @@ export default function CheckIn() {
   return (
     <Screen title="Daily check-in" intro="Three taps. Private to you.">
       {QUESTIONS.map((q) => (
-        <GlowCard key={q.key} tint="#F472B6">
+        <GlowCard key={q.key} tint="#F0E2BE">
           <Text style={fonts.title}>{q.label}</Text>
           <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md, flexWrap: 'wrap' }}>
             {q.options.map(([label, v]) => {
               const on = a[q.key] === v;
               return (
                 <Pressable key={label} onPress={() => pick(q.key, v)} accessibilityRole="button" accessibilityState={{ selected: on }}
-                  style={{ borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: on ? '#F472B6' : 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: on ? '#F472B6' : 'rgba(255,255,255,0.2)' }}>
-                  <Text style={{ fontWeight: '700', color: on ? '#04091A' : colors.white }}>{label}</Text>
+                  style={{ borderRadius: radius.pill, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: on ? '#F0E2BE' : 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: on ? '#F0E2BE' : 'rgba(255,255,255,0.2)' }}>
+                  <Text style={{ fontWeight: '700', color: on ? '#0A1024' : colors.white }}>{label}</Text>
                 </Pressable>
               );
             })}

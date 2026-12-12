@@ -103,7 +103,7 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
             onChange={handleChange}
             style={{
               flex: 1,
-              background: '#07102B',
+              background: '#111936',
               border: '1px solid rgba(255,255,255,0.12)',
               borderRadius: '10px',
               padding: '10px 14px',
@@ -147,7 +147,7 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
 
       {/* Live preview */}
       <div style={{
-        background: '#07102B',
+        background: '#111936',
         border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: '12px',
         padding: '16px',
@@ -179,7 +179,7 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
         onClick={handleSubmit}
         disabled={scores <= 0 || isPending}
         style={{
-          background: scores > 0 ? 'linear-gradient(135deg, #1D4ED8 0%, #EFC84A 100%)' : 'rgba(255,255,255,0.06)',
+          background: scores > 0 ? 'linear-gradient(135deg, #C6FF1A 0%, #EFC84A 100%)' : 'rgba(255,255,255,0.06)',
           border: 'none',
           borderRadius: '12px',
           padding: '14px',

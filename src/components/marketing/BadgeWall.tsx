@@ -8,7 +8,7 @@ import { Glyph } from '@/components/icons/Glyph';
 import { Marquee, ShimmerButton } from '@/components/magic';
 import { BADGE_DEFS, type BadgeGroup } from '@/lib/mobile/badges-logic';
 
-const TINT: Record<BadgeGroup, string> = { technique: '#FBBF24', wellness: '#F472B6', academy: '#2DD4BF', club: '#60A5FA', scores: '#EFC84A' };
+const TINT: Record<BadgeGroup, string> = { technique: '#C6FF1A', wellness: '#F0E2BE', academy: '#F0364F', club: '#F8509A', scores: '#EFC84A' };
 const COLUMNS = 6;
 
 // Spread the badges over the columns in a mixed order so neighbours differ
@@ -18,7 +18,7 @@ BADGE_DEFS.forEach((b, i) => columns[(i * 7) % COLUMNS].push(b));
 function Card({ b }: { b: (typeof BADGE_DEFS)[number] }) {
   const c = TINT[b.group];
   return (
-    <div style={{ width: 230, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 16, border: `1px solid ${c}44`, background: `linear-gradient(135deg, ${c}1F, rgba(7,16,43,0.92))` }}>
+    <div style={{ width: 230, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 16, border: `1px solid ${c}44`, background: `linear-gradient(135deg, ${c}1F, rgba(17,25,54,0.92))` }}>
       <span style={{ width: 44, height: 44, borderRadius: 22, border: `2px solid ${c}`, background: `${c}22`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <Glyph e={b.icon} size={22} motion="none" />
       </span>

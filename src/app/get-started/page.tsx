@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function GetStartedPage() {
   return (
-    <div style={{ background: '#060A16', color: '#E2E8F0', minHeight: '100vh', fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div style={{ background: '#0A1024', color: '#E2E8F0', minHeight: '100vh', fontFamily: "'Inter', system-ui, sans-serif" }}>
       <MarketingNav />
       <main style={{ maxWidth: 880, margin: '0 auto', padding: '72px 24px 96px' }}>
         <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 800, lineHeight: 1.1, margin: 0 }}>
@@ -34,7 +34,7 @@ export default function GetStartedPage() {
           </Link>
         </div>
         <p style={{ marginTop: 28, fontSize: 14, color: 'rgba(226,232,240,0.55)' }}>
-          Already have an account? <Link href="/auth/sign-in" style={{ color: '#60A5FA' }}>Sign in</Link>
+          Already have an account? <Link href="/auth/sign-in" style={{ color: '#C6FF1A' }}>Sign in</Link>
         </p>
       </main>
       <MarketingFooter />
@@ -46,7 +46,7 @@ const card: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: 10, padding: 26, borderRadius: 18, textDecoration: 'none', color: 'inherit',
   background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)',
 };
-const eyebrow: React.CSSProperties = { fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#60A5FA', fontWeight: 600 };
+const eyebrow: React.CSSProperties = { fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#C6FF1A', fontWeight: 600 };
 const title: React.CSSProperties = { fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 800 };
 const body: React.CSSProperties = { fontSize: 15, lineHeight: 1.6, color: 'rgba(226,232,240,0.7)' };
 const cta: React.CSSProperties = { marginTop: 8, fontSize: 14, fontWeight: 600, color: '#fff' };

@@ -104,7 +104,7 @@ export function CreateScoutForm({ clubId }: Props) {
           alignItems: 'center',
           justifyContent: 'center',
           gap: '6px',
-          background: isPending ? 'rgba(29,78,216,0.4)' : '#1D4ED8',
+          background: isPending ? 'rgba(198,255,26,0.4)' : '#C6FF1A',
           color: '#fff',
           border: 'none',
           borderRadius: '10px',

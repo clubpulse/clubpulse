@@ -72,7 +72,7 @@ export default async function MyProgressPage() {
               : `${report.count} session${report.count === 1 ? '' : 's'} · ${report.poseCount} technique · ${report.ballCount} ball track`}
           </p>
         </div>
-        <Link href="/analyse" style={{ padding: '10px 20px', background: '#2563EB', borderRadius: '10px', color: '#fff', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>New session</Link>
+        <Link href="/analyse" style={{ padding: '10px 20px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>New session</Link>
       </div>
 
       {report.count === 0 ? (
@@ -80,14 +80,14 @@ export default async function MyProgressPage() {
           <div style={{ marginBottom: '16px' }}><Glyph e="📊" size={40} /></div>
           <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', margin: '0 0 8px' }}>Nothing saved yet</p>
           <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.45)', margin: '0 0 24px' }}>Film a shot or a delivery. Each mark lands here, newest first.</p>
-          <Link href="/analyse" style={{ display: 'inline-block', padding: '12px 24px', background: '#2563EB', borderRadius: '10px', color: '#fff', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Analyse a clip</Link>
+          <Link href="/analyse" style={{ display: 'inline-block', padding: '12px 24px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Analyse a clip</Link>
         </div>
       ) : (
         <>
           {(report.marks.length >= 2 || report.speeds.length >= 2) && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
               <Series label="Technique mark" values={report.marks} unit="/100" color="#22C55E" />
-              <Series label="Delivery speed" values={report.speeds} unit="km/h" color="#60A5FA" />
+              <Series label="Delivery speed" values={report.speeds} unit="km/h" color="#C6FF1A" />
             </div>
           )}
           <section style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '8px 18px 4px' }}>
@@ -98,7 +98,7 @@ export default async function MyProgressPage() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'baseline' }}>
                     <span style={{ fontSize: '14px', fontWeight: 700, color: '#fff' }}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</span>
-                    <span style={{ fontSize: '13px', fontWeight: 700, color: s.kind === 'ball' ? '#60A5FA' : '#22C55E' }}>{s.headline}</span>
+                    <span style={{ fontSize: '13px', fontWeight: 700, color: s.kind === 'ball' ? '#C6FF1A' : '#22C55E' }}>{s.headline}</span>
                     <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>{formatDate(s.at)}</span>
                   </div>
                   {s.note && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.5, margin: '8px 0 0' }}>{s.note}</p>}

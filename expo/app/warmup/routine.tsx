@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EMPTY_ROUTINE, getRoutine, saveRoutine, type Routine } from '../../lib/warmupStore';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
-const PINK = '#F472B6';
+const PINK = '#F0E2BE';
 
 const PARTS: Array<{ key: keyof Routine; title: string; why: string; ideas: string[] }> = [
   { key: 'breath', title: '1. Breath', why: 'Lets the last ball go.', ideas: ['One slow breath out', 'In for four, out for six', 'Two normal breaths'] },
@@ -50,7 +50,7 @@ export default function RoutineScreen() {
             <View style={styles.ideas}>
               {part.ideas.map((idea) => (
                 <Pressable key={idea} onPress={() => set(part.key, idea)} accessibilityRole="button" style={[styles.idea, routine[part.key] === idea && { backgroundColor: PINK, borderColor: PINK }]}>
-                  <Text style={[styles.ideaText, routine[part.key] === idea && { color: '#04091A' }]}>{idea}</Text>
+                  <Text style={[styles.ideaText, routine[part.key] === idea && { color: '#0A1024' }]}>{idea}</Text>
                 </Pressable>
               ))}
             </View>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   title: { fontFamily: display.heavy, fontSize: 26, color: colors.white },
   para: { fontSize: 15, lineHeight: 23, color: colors.text },
-  summary: { borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(244,114,182,0.45)', backgroundColor: 'rgba(244,114,182,0.10)', padding: spacing.lg, gap: 6 },
+  summary: { borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(240,226,190,0.45)', backgroundColor: 'rgba(240,226,190,0.10)', padding: spacing.lg, gap: 6 },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: PINK },
   line: { fontFamily: display.bold, fontSize: 16, lineHeight: 23, color: colors.white },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
   idea: { paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)' },
   ideaText: { fontSize: 13, fontWeight: '600', color: colors.text },
   btn: { backgroundColor: PINK, borderRadius: radius.pill, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 16 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
 });

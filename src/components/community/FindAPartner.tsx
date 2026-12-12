@@ -21,7 +21,7 @@ export async function FindAPartner({ userId, sp }: { userId: string; sp: FindQ }
     for (const [k, v] of Object.entries(change)) { if (v === null) delete next[k]; else if (v !== undefined) next[k] = v; }
     return `/community/partnerships?${new URLSearchParams({ view: 'find', ...next }).toString()}`;
   };
-  const chip = (on: boolean) => ({ padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: on ? 'rgba(96,165,250,0.25)' : 'transparent' }) as const;
+  const chip = (on: boolean) => ({ padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: on ? 'rgba(248,80,154,0.25)' : 'transparent' }) as const;
   const group = (title: string, items: Array<{ label: string; to: string; on: boolean }>) => (
     <div style={{ marginBottom: 10 }}>
       <span style={{ fontSize: 13, opacity: 0.7, marginRight: 8 }}>{title}</span>

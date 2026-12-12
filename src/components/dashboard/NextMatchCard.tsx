@@ -26,15 +26,15 @@ export function NextMatchCard({ fixture, clubName, canPlay = true }: { fixture: 
   const shell: React.CSSProperties = {
     borderRadius: '20px',
     padding: '26px 28px',
-    background: 'linear-gradient(120deg, #1D4ED8 0%, #1E3A8A 55%, #172554 100%)',
-    border: '1px solid rgba(96,165,250,0.35)',
+    background: 'linear-gradient(120deg, #C6FF1A 0%, #2A3A08 55%, #172554 100%)',
+    border: '1px solid rgba(198,255,26,0.35)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '20px',
     flexWrap: 'wrap',
   };
-  const eyebrow: React.CSSProperties = { fontSize: '13px', fontWeight: 600, color: '#93C5FD', margin: '0 0 6px' };
+  const eyebrow: React.CSSProperties = { fontSize: '13px', fontWeight: 600, color: '#E4FF8F', margin: '0 0 6px' };
   const title: React.CSSProperties = {
     fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 'clamp(22px, 3.4vw, 34px)', color: '#fff', margin: 0, letterSpacing: '-0.5px', lineHeight: 1.1,
   };
@@ -98,7 +98,7 @@ export function NextMatchCard({ fixture, clubName, canPlay = true }: { fixture: 
               style={{
                 ...ghost,
                 background: available ? '#22C55E' : '#fff',
-                color: available ? '#052E16' : '#1E3A8A',
+                color: available ? '#052E16' : '#2A3A08',
                 border: 'none',
                 opacity: pending ? 0.7 : 1,
               }}

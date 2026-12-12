@@ -30,8 +30,8 @@ export function CommunitySoon({ kind }: { kind: keyof typeof COPY }) {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <View style={styles.pad}>
-        <GlowCard tint="#60A5FA">
-          <MotionIcon name={copy.icon} color="#60A5FA" size={36} />
+        <GlowCard tint="#F8509A">
+          <MotionIcon name={copy.icon} color="#F8509A" size={36} />
           <Text style={styles.eyebrow}>OPENS SOON</Text>
           <Text style={styles.title} accessibilityRole="header">{copy.title}</Text>
           <Text style={styles.body}>{copy.body}</Text>

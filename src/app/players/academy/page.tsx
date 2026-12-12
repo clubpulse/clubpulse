@@ -10,7 +10,7 @@ export default function AcademyPage() {
   return (
     <PillarPage
       eyebrow="Academy"
-      colour="#2DD4BF"
+      colour="#F0364F"
       title="Learn the game in two minutes at a time."
       lead="Short lessons, a practice plan, certificates and knowledge games, on the website and in the app."
       cta={{ href: '/auth/sign-up', label: 'Join as a player' }}

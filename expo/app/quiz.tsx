@@ -38,7 +38,7 @@ export default function Quiz() {
               const bg = result ? (right ? '#34D399' : chosen ? '#F87171' : 'rgba(255,255,255,0.08)') : chosen ? '#A78BFA' : 'rgba(255,255,255,0.08)';
               return (
                 <Pressable key={oi} onPress={() => pick(qi, oi)} accessibilityRole="button" accessibilityState={{ selected: chosen }} style={{ backgroundColor: bg, borderRadius: radius.md, padding: 12 }}>
-                  <Text style={{ color: bg.startsWith('rgba') ? colors.white : '#04091A', fontWeight: '600' }}>{o}</Text>
+                  <Text style={{ color: bg.startsWith('rgba') ? colors.white : '#0A1024', fontWeight: '600' }}>{o}</Text>
                 </Pressable>
               );
             })}

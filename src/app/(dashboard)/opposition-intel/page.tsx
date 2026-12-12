@@ -120,7 +120,7 @@ export default function OppositionIntelPage() {
         @keyframes spin  { to { transform: rotate(360deg); } }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         .fade-in { animation: fadeIn 0.3s ease; }
-        select option { background: #0C1A38; color: #fff; }
+        select option { background: #182349; color: #fff; }
       `}</style>
 
       {/* Header */}
@@ -150,7 +150,7 @@ export default function OppositionIntelPage() {
                   fontSize: '13px',
                   fontWeight: 600,
                   cursor: 'pointer',
-                  background: (mode === 'manual') === useManual ? '#2563EB' : 'rgba(255,255,255,0.05)',
+                  background: (mode === 'manual') === useManual ? '#C6FF1A' : 'rgba(255,255,255,0.05)',
                   color: (mode === 'manual') === useManual ? '#fff' : 'rgba(255,255,255,0.4)',
                   transition: 'all 0.15s',
                 }}
@@ -170,7 +170,7 @@ export default function OppositionIntelPage() {
                 <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '13px' }}>Loading fixtures…</div>
               ) : fixtures.length === 0 ? (
                 <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '13px' }}>
-                  No upcoming fixtures found. <button onClick={() => setUseManual(true)} style={{ background: 'none', border: 'none', color: '#60A5FA', cursor: 'pointer', fontSize: '13px', padding: 0 }}>Enter manually →</button>
+                  No upcoming fixtures found. <button onClick={() => setUseManual(true)} style={{ background: 'none', border: 'none', color: '#C6FF1A', cursor: 'pointer', fontSize: '13px', padding: 0 }}>Enter manually →</button>
                 </div>
               ) : (
                 <select
@@ -253,7 +253,7 @@ export default function OppositionIntelPage() {
             disabled={loading || (!useManual && !selectedFixtureId) || (useManual && !manualOpponent.trim())}
             style={{
               padding: '14px 24px',
-              background: loading ? 'rgba(37,99,235,0.4)' : '#2563EB',
+              background: loading ? 'rgba(198,255,26,0.4)' : '#C6FF1A',
               border: 'none',
               borderRadius: '12px',
               color: '#fff',
@@ -280,7 +280,7 @@ export default function OppositionIntelPage() {
 
           {/* Match info bar */}
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ padding: '10px 16px', background: 'rgba(37,99,235,0.1)', border: '1px solid rgba(37,99,235,0.2)', borderRadius: '10px' }}>
+            <div style={{ padding: '10px 16px', background: 'rgba(198,255,26,0.1)', border: '1px solid rgba(198,255,26,0.2)', borderRadius: '10px' }}>
               <span style={{ fontSize: '15px', fontWeight: 700, color: '#fff' }}>vs {result.opponent}</span>
             </div>
             {result.matchDate && (
@@ -299,8 +299,8 @@ export default function OppositionIntelPage() {
           </div>
 
           {/* Headline */}
-          <div style={{ background: 'rgba(37,99,235,0.07)', border: '1px solid rgba(37,99,235,0.15)', borderRadius: '14px', padding: '20px 24px' }}>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: '#60A5FA', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 8px' }}>Captain&apos;s Headline</p>
+          <div style={{ background: 'rgba(198,255,26,0.07)', border: '1px solid rgba(198,255,26,0.15)', borderRadius: '14px', padding: '20px 24px' }}>
+            <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 8px' }}>Captain&apos;s Headline</p>
             <p style={{ fontSize: '17px', fontWeight: 700, color: '#fff', lineHeight: 1.5, margin: 0 }}>{result.briefing.headline}</p>
           </div>
 
@@ -353,10 +353,10 @@ export default function OppositionIntelPage() {
 
           {/* Target score */}
           {result.briefing.targetScore && (
-            <div style={{ background: 'rgba(37,99,235,0.08)', border: '1px solid rgba(37,99,235,0.2)', borderRadius: '14px', padding: '20px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+            <div style={{ background: 'rgba(198,255,26,0.08)', border: '1px solid rgba(198,255,26,0.2)', borderRadius: '14px', padding: '20px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
               <div style={{ fontSize: '28px', flexShrink: 0 }}><Glyph e="🎯" /></div>
               <div>
-                <p style={{ fontSize: '12px', fontWeight: 700, color: '#60A5FA', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 6px' }}>Target Score</p>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 6px' }}>Target Score</p>
                 <p style={{ fontSize: '15px', color: '#fff', fontWeight: 600, lineHeight: 1.5, margin: 0 }}>{result.briefing.targetScore}</p>
               </div>
             </div>

@@ -61,7 +61,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
               aria-label="Switch role"
               style={{
                 position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 30, minWidth: '200px', listStyle: 'none', margin: 0, padding: '6px',
-                borderRadius: '14px', background: '#0A1330', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 18px 44px rgba(0,0,0,0.55)',
+                borderRadius: '14px', background: '#111936', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 18px 44px rgba(0,0,0,0.55)',
               }}
             >
               {pages.map((p) => {

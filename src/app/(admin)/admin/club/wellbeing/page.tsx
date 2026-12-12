@@ -82,8 +82,8 @@ export default async function AdminWellbeingPage() {
 
       {/* Privacy banner */}
       <div style={{
-        background: 'rgba(37,99,235,0.10)',
-        border: '1px solid rgba(37,99,235,0.35)',
+        background: 'rgba(198,255,26,0.10)',
+        border: '1px solid rgba(198,255,26,0.35)',
         borderRadius: '12px',
         padding: '14px 16px',
         marginBottom: '24px',
@@ -115,7 +115,7 @@ export default async function AdminWellbeingPage() {
       {/* Week cards */}
       {result.success && result.data.length === 0 && (
         <div style={{
-          background: '#07102B',
+          background: '#111936',
           border: '1px solid rgba(255,255,255,0.07)',
           borderRadius: '14px',
           padding: '28px',
@@ -135,7 +135,7 @@ export default async function AdminWellbeingPage() {
         }) ? '16px' : '0' }}>
           {result.data.map((week) => (
             <div key={week.check_week} style={{
-              background: '#07102B',
+              background: '#111936',
               border: '1px solid rgba(255,255,255,0.07)',
               borderRadius: '14px',
               padding: '18px 20px',

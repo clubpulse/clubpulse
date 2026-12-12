@@ -34,7 +34,7 @@ export const MENU: MenuGroup[] = [
     key: 'technique',
     label: 'The Nets',
     icon: '🎯',
-    tint: '#FBBF24',
+    tint: '#C6FF1A',
     links: [
       { key: 'analyse', label: 'Analyse', detail: 'Technique and Net Lab', icon: '🎥', route: '/analyse', for: PLAYING },
       { key: 'coaching', label: 'Coaching', detail: 'Find and book a coach', icon: '🧑‍🏫', route: '/coaching', for: ['player', 'coach', 'parent'] },
@@ -49,7 +49,7 @@ export const MENU: MenuGroup[] = [
     key: 'community',
     label: 'Pavilion',
     icon: '🤝',
-    tint: '#60A5FA',
+    tint: '#F8509A',
     links: [
       { key: 'club', label: 'Clubhouse', detail: 'Your club, members and invites', icon: '🏟️', route: '/(tabs)/club' },
       { key: 'shifts', label: 'Volunteer shifts', detail: 'Sign up to help out', icon: '🙌', route: '/(tabs)/shifts' },
@@ -62,7 +62,7 @@ export const MENU: MenuGroup[] = [
     key: 'wellness',
     label: 'Warm-Up',
     icon: '🧡',
-    tint: '#F472B6',
+    tint: '#F0E2BE',
     links: [
       { key: 'soul', label: 'My Sporting Soul', detail: 'What kind of cricketer are you?', icon: '✨', route: '/sporting-soul', for: PLAYING },
     ],
@@ -71,7 +71,7 @@ export const MENU: MenuGroup[] = [
     key: 'academy',
     label: 'Academy',
     icon: '📚',
-    tint: '#2DD4BF',
+    tint: '#F0364F',
     links: [
       { key: 'academy', label: 'Coaching Manual', detail: 'Two-minute lessons and a practice plan', icon: '🎓', route: '/academy', for: PLAYING },
       { key: 'games', label: 'Match Play', detail: "Games: Umpire's Call, Who Am I?, Season Manager and more", icon: '🕹️', route: '/games' },

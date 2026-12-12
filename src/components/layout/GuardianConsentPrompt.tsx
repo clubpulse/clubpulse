@@ -15,7 +15,7 @@ export function GuardianConsentPrompt({ initialEmail }: { initialEmail: string }
   const [pending, start] = useTransition();
 
   return (
-    <section aria-label="Parent or guardian confirmation" style={{ margin: '0 0 16px', padding: 16, borderRadius: 12, border: '1px solid rgba(96,165,250,0.4)', background: 'rgba(96,165,250,0.1)', display: 'grid', gap: 10 }}>
+    <section aria-label="Parent or guardian confirmation" style={{ margin: '0 0 16px', padding: 16, borderRadius: 12, border: '1px solid rgba(198,255,26,0.4)', background: 'rgba(198,255,26,0.1)', display: 'grid', gap: 10 }}>
       <h2 style={{ margin: 0, fontSize: 18 }}>A parent or guardian needs to confirm</h2>
       <p style={{ margin: 0, opacity: 0.85 }}>Under 18s need a parent or guardian to confirm by email before this account can be used. Enter their email and we will send a link. Nothing is confirmed until they press the button on that page.</p>
       <form
@@ -41,7 +41,7 @@ export function GuardianConsentPrompt({ initialEmail }: { initialEmail: string }
         </label>
         {error ? <p role="alert" style={{ color: '#f87171', margin: 0 }}>{error}</p> : null}
         {sent ? <p role="status" style={{ margin: 0 }}>We have emailed them a confirmation link.</p> : null}
-        <button type="submit" disabled={pending || !email.trim()} style={{ padding: '10px 14px', borderRadius: 8, border: 0, background: '#60a5fa', color: '#0a0a0a', fontWeight: 600 }}>
+        <button type="submit" disabled={pending || !email.trim()} style={{ padding: '10px 14px', borderRadius: 8, border: 0, background: '#C6FF1A', color: '#0a0a0a', fontWeight: 600 }}>
           {pending ? 'Sending…' : 'Send confirmation'}
         </button>
       </form>

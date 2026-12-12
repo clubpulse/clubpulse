@@ -10,7 +10,7 @@ interface Props {
 const RARITY_COLOURS: Record<string, string> = {
   common: '#6b7280',
   uncommon: '#16a34a',
-  rare: '#2563eb',
+  rare: '#C6FF1A',
   epic: '#7c3aed',
   legendary: '#d97706',
 };
@@ -25,7 +25,7 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
   return (
     <div
       style={{
-        background: 'linear-gradient(135deg, #04091A 0%, #111827 100%)',
+        background: 'linear-gradient(135deg, #0A1024 0%, #111827 100%)',
         border: '1px solid #1f2937',
         borderRadius: '16px',
         overflow: 'hidden',
@@ -36,7 +36,7 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
       {/* Header band */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #0F1F5C 0%, #1D4ED8 50%, #3B82F6 100%)',
+          background: 'linear-gradient(135deg, #26330A 0%, #C6FF1A 50%, #D6FF5A 100%)',
           padding: '28px 28px 20px',
         }}
       >
@@ -312,7 +312,7 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
             Built with{' '}
             <a
               href={APP_URL}
-              style={{ color: '#3B82F6', textDecoration: 'none', fontWeight: 600 }}
+              style={{ color: '#D6FF5A', textDecoration: 'none', fontWeight: 600 }}
               target="_blank"
               rel="noopener noreferrer"
             >

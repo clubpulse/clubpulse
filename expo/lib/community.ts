@@ -1,7 +1,7 @@
 // What the Community screens share: the shapes the server sends, the region sizes and the
 // "looking for" choices. The rules themselves live on the server (src/lib/community).
 
-export const BLUE = '#60A5FA';
+export const BLUE = '#F8509A';
 
 export type Scope = 'club' | 'miles' | 'league' | 'county' | 'all';
 export const SCOPES: Array<{ key: Scope; label: string }> = [

@@ -16,7 +16,7 @@ export default function FindCoachScreen() {
     return <SafeAreaView style={styles.safe} edges={['bottom']}><View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View></SafeAreaView>;
   }
   if (isJunior) {
-    return <SafeAreaView style={styles.safe} edges={['bottom']}><View style={styles.pad}><JuniorCommunity tint="#60A5FA" /></View></SafeAreaView>;
+    return <SafeAreaView style={styles.safe} edges={['bottom']}><View style={styles.pad}><JuniorCommunity tint="#F8509A" /></View></SafeAreaView>;
   }
   if (!COMMUNITY_ENABLED) return <CommunitySoon kind="coach" />;
   return (

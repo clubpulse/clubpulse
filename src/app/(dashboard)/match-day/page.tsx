@@ -67,7 +67,7 @@ export default async function MatchDayPage() {
           Fixtures 🏏
         </h1>
         {isAdmin && (
-          <Link href="/team-selection" style={{ fontSize: '13px', color: '#60A5FA', fontWeight: 600, textDecoration: 'none' }}>
+          <Link href="/team-selection" style={{ fontSize: '13px', color: '#C6FF1A', fontWeight: 600, textDecoration: 'none' }}>
             Select the XI →
           </Link>
         )}

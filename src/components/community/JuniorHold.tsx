@@ -7,7 +7,7 @@ const DISPLAY = "'Bricolage Grotesque', sans-serif";
 
 export function JuniorHold() {
   return (
-    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", ['--mg-from' as string]: '#60A5FA', ['--mg-to' as string]: '#93C5FD' }}>
+    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", ['--mg-from' as string]: '#F8509A', ['--mg-to' as string]: '#FBA3C9' }}>
       <section className="mg-hero mg-in" style={{ padding: '28px 24px' }}>
         <div className="mg-dots" aria-hidden />
         <div className="mg-beam" aria-hidden />

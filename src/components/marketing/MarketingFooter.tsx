@@ -40,7 +40,7 @@ export default function MarketingFooter() {
         .mk-foot-inner { max-width: 1200px; margin: 0 auto; padding: 44px 28px 30px; }
         .mk-foot-cols { display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); gap: 28px; }
         .mk-foot-brand { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 17px; color: #F1F5F9; text-decoration: none; }
-        .mk-foot-brand span { color: #60A5FA; }
+        .mk-foot-brand span { color: #C6FF1A; }
         .mk-foot-tag { margin-top: 10px; font-size: 13px; line-height: 1.6; max-width: 240px; }
         .mk-foot h4 { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(226,232,240,0.5); margin: 0 0 12px; font-weight: 600; }
         .mk-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }

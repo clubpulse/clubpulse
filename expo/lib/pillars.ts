@@ -46,7 +46,7 @@ const CLUB_TILES = ['club', 'league'];
 
 export const PILLARS: Pillar[] = [
   {
-    key: 'technique', tab: 'technique', title: 'Analysis', emoji: '🎯', icon: 'analytics', from: '#FBBF24', to: '#FDE68A',
+    key: 'technique', tab: 'technique', title: 'Analysis', emoji: '🎯', icon: 'analytics', from: '#C6FF1A', to: '#E4FF8F',
     tagline: 'Film your batting or bowling and see exactly what to work on.',
     big: 'analyse',
     top: ['coaching', 'development', 'report', 'progress', 'form', 'coach-ai'],
@@ -60,7 +60,7 @@ export const PILLARS: Pillar[] = [
     soon: ['Front-on ball tracking', 'Your own arm baseline for the bowling check'],
   },
   {
-    key: 'community', tab: 'community', title: 'Community', emoji: '🤝', icon: 'people', from: '#60A5FA', to: '#93C5FD',
+    key: 'community', tab: 'community', title: 'Community', emoji: '🤝', icon: 'people', from: '#F8509A', to: '#FBA3C9',
     tagline: 'Cricket people you train and play with.',
     big: 'club',
     top: ['children'],
@@ -70,7 +70,7 @@ export const PILLARS: Pillar[] = [
     soon: ['The wider network (feed, connections, nets and games near you) is built and opens once final safety checks are complete', 'Club against club leaderboards'],
   },
   {
-    key: 'wellness', tab: 'wellness', title: 'Wellness', emoji: '🧡', icon: 'heart', from: '#F472B6', to: '#F9A8D4',
+    key: 'wellness', tab: 'wellness', title: 'Wellness', emoji: '🧡', icon: 'heart', from: '#F0E2BE', to: '#F8F0DC',
     tagline: 'Your mindset, getting ready and being mentally prepared to play.',
     big: 'training',
     top: ['mindfulness', 'meditation', 'mindset', 'support'],
@@ -92,7 +92,7 @@ export const PILLARS: Pillar[] = [
     soon: ['Support for a bad run of form'],
   },
   {
-    key: 'academy', tab: 'learn', title: 'Academy', emoji: '📚', icon: 'school', from: '#2DD4BF', to: '#5EEAD4',
+    key: 'academy', tab: 'learn', title: 'Academy', emoji: '📚', icon: 'school', from: '#F0364F', to: '#FF8A99',
     tagline: 'Learn the game: its Laws, its tactics and its skills.',
     big: 'academy',
     top: ['games', 'plan'],

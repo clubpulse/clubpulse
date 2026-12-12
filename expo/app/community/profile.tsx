@@ -72,7 +72,7 @@ export default function ProfileScreen() {
           </View>
           {!editing && (
             <View style={styles.tags}>
-              {profile.openToClub && <View style={[styles.tag, { backgroundColor: BLUE }]}><Text style={[styles.tagText, { color: '#04091A' }]}>Open to a new club</Text></View>}
+              {profile.openToClub && <View style={[styles.tag, { backgroundColor: BLUE }]}><Text style={[styles.tagText, { color: '#0A1024' }]}>Open to a new club</Text></View>}
               {profile.standard && <View style={styles.tag}><Text style={styles.tagText}>{standardLabel(profile.standard)}</Text></View>}
               {profile.lookingFor.map((k) => <View key={k} style={styles.tag}><Text style={styles.tagText}>{lookingLabel(k)}</Text></View>)}
               {profile.availability.map((k) => <View key={k} style={styles.tag}><Text style={styles.tagText}>{availabilityLabel(k)}</Text></View>)}
@@ -127,7 +127,7 @@ export default function ProfileScreen() {
             <View style={styles.tags}>
               {ROLE_OPTIONS.map((o) => (
                 <Pressable key={o.key} onPress={() => setRole(role === o.key ? null : o.key)} accessibilityRole="radio" accessibilityState={{ selected: role === o.key }} style={[styles.tag, styles.pick, role === o.key && { backgroundColor: BLUE }]}>
-                  <Text style={[styles.tagText, role === o.key && { color: '#04091A' }]}>{o.label}</Text>
+                  <Text style={[styles.tagText, role === o.key && { color: '#0A1024' }]}>{o.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -135,7 +135,7 @@ export default function ProfileScreen() {
             <View style={styles.tags}>
               {BATTING_OPTIONS.map((o) => (
                 <Pressable key={o.key} onPress={() => setBatting(batting === o.key ? null : o.key)} accessibilityRole="radio" accessibilityState={{ selected: batting === o.key }} style={[styles.tag, styles.pick, batting === o.key && { backgroundColor: BLUE }]}>
-                  <Text style={[styles.tagText, batting === o.key && { color: '#04091A' }]}>{o.label}</Text>
+                  <Text style={[styles.tagText, batting === o.key && { color: '#0A1024' }]}>{o.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -143,7 +143,7 @@ export default function ProfileScreen() {
             <View style={styles.tags}>
               {BOWLING_OPTIONS.map((o) => (
                 <Pressable key={o.key} onPress={() => setBowling(bowling === o.key ? null : o.key)} accessibilityRole="radio" accessibilityState={{ selected: bowling === o.key }} style={[styles.tag, styles.pick, bowling === o.key && { backgroundColor: BLUE }]}>
-                  <Text style={[styles.tagText, bowling === o.key && { color: '#04091A' }]}>{o.label}</Text>
+                  <Text style={[styles.tagText, bowling === o.key && { color: '#0A1024' }]}>{o.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -156,7 +156,7 @@ export default function ProfileScreen() {
                 return (
                   <Pressable key={o.key} onPress={() => setLooking(on ? looking.filter((k) => k !== o.key) : [...looking, o.key])} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
                     style={[styles.tag, styles.pick, on && { backgroundColor: BLUE }]}>
-                    <Text style={[styles.tagText, on && { color: '#04091A' }]}>{o.label}</Text>
+                    <Text style={[styles.tagText, on && { color: '#0A1024' }]}>{o.label}</Text>
                   </Pressable>
                 );
               })}
@@ -165,7 +165,7 @@ export default function ProfileScreen() {
             <View style={styles.row}>
               {STANDARDS.map((o) => (
                 <Pressable key={o.key} onPress={() => setStandard(standard === o.key ? null : o.key)} accessibilityRole="radio" accessibilityState={{ selected: standard === o.key }} style={[styles.tag, styles.pick, standard === o.key && { backgroundColor: BLUE }]}>
-                  <Text style={[styles.tagText, standard === o.key && { color: '#04091A' }]}>{o.label}</Text>
+                  <Text style={[styles.tagText, standard === o.key && { color: '#0A1024' }]}>{o.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -175,7 +175,7 @@ export default function ProfileScreen() {
                 const on = availability.includes(o.key);
                 return (
                   <Pressable key={o.key} onPress={() => setAvailability(on ? availability.filter((k) => k !== o.key) : [...availability, o.key])} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={[styles.tag, styles.pick, on && { backgroundColor: BLUE }]}>
-                    <Text style={[styles.tagText, on && { color: '#04091A' }]}>{o.label}</Text>
+                    <Text style={[styles.tagText, on && { color: '#0A1024' }]}>{o.label}</Text>
                   </Pressable>
                 );
               })}
@@ -194,7 +194,7 @@ export default function ProfileScreen() {
           editing ? (
             <View style={styles.row}>
               <Pressable onPress={() => { setEditing(false); setTell(null); }} style={[styles.btn, styles.btnGhost]} accessibilityRole="button"><Text style={styles.btnGhostText}>Cancel</Text></Pressable>
-              <Pressable onPress={save} disabled={busy} style={[styles.btn, { backgroundColor: BLUE }]} accessibilityRole="button">{busy ? <ActivityIndicator color="#04091A" /> : <Text style={styles.btnText}>Save</Text>}</Pressable>
+              <Pressable onPress={save} disabled={busy} style={[styles.btn, { backgroundColor: BLUE }]} accessibilityRole="button">{busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.btnText}>Save</Text>}</Pressable>
             </View>
           ) : (
             <Pressable onPress={() => setEditing(true)} style={[styles.btn, { backgroundColor: BLUE, flex: 0 }]} accessibilityRole="button"><Text style={styles.btnText}>Edit my Player Card</Text></Pressable>
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   value: { fontSize: 15, lineHeight: 22, color: colors.text },
   input: { color: colors.white, fontSize: 15, lineHeight: 21, minHeight: 46, backgroundColor: colors.background, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10 },
   btn: { flex: 1, minHeight: 50, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 16 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
   btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 15 },
 });

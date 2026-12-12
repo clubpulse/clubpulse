@@ -29,7 +29,7 @@ const GROUPS: Array<{ key: Group; title: string; tint: string }> = [
   { key: 'technique', title: 'The Nets', tint: '#FBBF24' },
   { key: 'wellness', title: 'Warm-Up', tint: '#F472B6' },
   { key: 'academy', title: 'Academy', tint: '#2DD4BF' },
-  { key: 'club', title: 'Pavilion', tint: '#60A5FA' },
+  { key: 'club', title: 'Pavilion', tint: '#C6FF1A' },
   { key: 'scores', title: 'Bonus Points', tint: colors.gold },
 ];
 

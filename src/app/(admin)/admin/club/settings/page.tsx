@@ -65,7 +65,7 @@ export default async function ClubSettingsPage() {
           <div
             key={stat.label}
             style={{
-              background: '#07102B',
+              background: '#111936',
               border: '1px solid rgba(255,255,255,0.07)',
               borderRadius: '12px',
               padding: '14px',

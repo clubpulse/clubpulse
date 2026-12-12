@@ -15,7 +15,7 @@ export default async function PartnershipsPage({ searchParams }: { searchParams:
   if (!communityOpen()) return <ClosedNotice />;
   const sp = await searchParams;
   const view = sp.view === 'find' ? 'find' : 'mine';
-  const tab = (on: boolean) => ({ padding: '8px 16px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: on ? 'rgba(96,165,250,0.25)' : 'transparent', fontWeight: 600, display: 'inline-block' }) as const;
+  const tab = (on: boolean) => ({ padding: '8px 16px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: on ? 'rgba(248,80,154,0.25)' : 'transparent', fontWeight: 600, display: 'inline-block' }) as const;
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16 }}>
       <h1>Partnerships</h1>

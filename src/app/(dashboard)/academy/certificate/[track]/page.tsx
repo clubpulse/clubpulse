@@ -25,7 +25,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ tr
   const date = new Date(cert.completedOn).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: 16 }}>
-      <div style={{ border: '3px double #2DD4BF', borderRadius: 16, padding: '48px 32px', textAlign: 'center', background: 'rgba(45,212,191,0.06)' }}>
+      <div style={{ border: '3px double #F0364F', borderRadius: 16, padding: '48px 32px', textAlign: 'center', background: 'rgba(240,54,79,0.06)' }}>
         <p style={{ letterSpacing: '0.2em', textTransform: 'uppercase', margin: 0, fontWeight: 700 }}>SHIFTUP Academy</p>
         <p style={{ margin: '24px 0 4px' }}>This certifies that</p>
         <h1 style={{ margin: '4px 0', fontSize: 'clamp(28px, 6vw, 44px)' }}>{cert.name}</h1>

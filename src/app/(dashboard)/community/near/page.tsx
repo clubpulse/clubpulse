@@ -26,7 +26,7 @@ export default async function NearPage({ searchParams }: { searchParams: Promise
     admin.from('club_members').select('role, club_id').eq('user_id', user.id).eq('is_active', true).in('role', ['coach', 'club_admin']),
   ]);
   const adults = await responsibleAdultOptions(admin, [...new Set((staff ?? []).map((m) => m.club_id as string))]);
-  const chip = (href: string, label: string, on: boolean) => <Link key={href} href={href} style={{ padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: on ? 'rgba(96,165,250,0.25)' : 'transparent' }}>{label}</Link>;
+  const chip = (href: string, label: string, on: boolean) => <Link key={href} href={href} style={{ padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: on ? 'rgba(248,80,154,0.25)' : 'transparent' }}>{label}</Link>;
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16 }}>
       <h1>Nets and games near me</h1>

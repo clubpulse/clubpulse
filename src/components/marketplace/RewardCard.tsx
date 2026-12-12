@@ -10,7 +10,7 @@ export function RewardCard({ reward, balance }: { reward: Reward; balance: numbe
   return (
     <Link
       href={`/marketplace/${reward.id}`}
-      style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.07)', background: '#07102B', transition: 'border-color 0.15s' }}
+      style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.07)', background: '#111936', transition: 'border-color 0.15s' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', aspectRatio: '4/3', background: '#161616', overflow: 'hidden' }}>
         {reward.image_url ? (

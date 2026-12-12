@@ -10,7 +10,7 @@ export default function CommunityPage() {
   return (
     <PillarPage
       eyebrow="Community"
-      colour="#60A5FA"
+      colour="#F8509A"
       title="Your club today. Cricket's network next."
       lead="Inside your club, Community is live: a noticeboard, a dressing room and the club's shared documents. The wider cricket network is built: profiles, a feed, connections, and nets and games near you, with moderation and rules to keep under-18s safe. We are switching it on once the final safety checks are complete."
       cta={{ href: '/contact', label: 'Ask about early access' }}

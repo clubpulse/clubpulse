@@ -78,10 +78,10 @@ export function UpsellBanner({ trigger, context, config: overrideConfig, compact
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: 'rgba(96,165,250,0.06)',
+    backgroundColor: 'rgba(198,255,26,0.06)',
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: 'rgba(96,165,250,0.2)',
+    borderColor: 'rgba(198,255,26,0.2)',
     padding: spacing.md,
     gap: spacing.xs,
   },
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
-  ctaBtnText: { color: colors.white, fontWeight: '700', fontSize: 13 },
+  ctaBtnText: { color: colors.ink, fontWeight: '700', fontSize: 13 },
   altBtn: {
     backgroundColor: colors.surface2,
     borderRadius: radius.md,

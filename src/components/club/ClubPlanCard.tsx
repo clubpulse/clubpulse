@@ -8,7 +8,7 @@ import { card } from '@/components/play/ui';
 
 const label: CSSProperties = { fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(240,236,228,0.4)', margin: '0 0 6px' };
 const button: CSSProperties = {
-  display: 'inline-block', padding: '10px 18px', borderRadius: '9px', background: '#1D4ED8', color: '#fff',
+  display: 'inline-block', padding: '10px 18px', borderRadius: '9px', background: '#C6FF1A', color: '#0A1024',
   fontWeight: 600, fontSize: '14px', textDecoration: 'none',
 };
 

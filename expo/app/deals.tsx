@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border as string,
   },
   filterChipActive: {
-    backgroundColor: 'rgba(37,99,235,0.15)',
+    backgroundColor: 'rgba(198,255,26,0.15)',
     borderColor: colors.brandPrimary,
   },
   filterText: { fontSize: 12, color: colors.textMuted as string, fontWeight: '500' },
@@ -189,5 +189,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
   },
-  retryText: { color: colors.white, fontWeight: '600' },
+  retryText: { color: colors.ink, fontWeight: '600' },
 });

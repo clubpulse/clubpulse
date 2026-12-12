@@ -35,7 +35,7 @@ export function RoutineBuilder({ initialIds, initialTicks }: { initialIds: strin
         const ordered = MATCH_DAY_CHECKLISTS.flatMap((c) => c.items.map((i) => i.id)).filter((id) => ids.has(id));
         const r = await saveMyRoutine(ordered);
         if (r.success) { setSaved(ordered); setMsg('Saved.'); } else setMsg(r.error);
-      })} style={{ background: '#F472B6', color: '#0B1220', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>Save my routine</button>
+      })} style={{ background: '#F0E2BE', color: '#0E1530', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>Save my routine</button>
       {msg && <p role="status">{msg}</p>}
     </div>
   );

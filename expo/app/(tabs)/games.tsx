@@ -8,7 +8,7 @@ import { colors, fonts, radius, spacing } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
 const GAMES: Array<{ key: string; icon: keyof typeof Ionicons.glyphMap; title: string; detail: string; when: string; tint: string; route: string; params?: Record<string, string> }> = [
-  { key: 'umpire', icon: 'hand-left-outline', title: "Umpire's Call", detail: 'Five decisions. What would you give?', when: 'Daily', tint: '#60A5FA', route: '/knowledge/[game]', params: { game: 'umpire' } },
+  { key: 'umpire', icon: 'hand-left-outline', title: "Umpire's Call", detail: 'Five decisions. What would you give?', when: 'Daily', tint: '#C6FF1A', route: '/knowledge/[game]', params: { game: 'umpire' } },
   { key: 'whoami', icon: 'search-outline', title: 'Who Am I?', detail: 'Name three cricketers from as few clues as you can.', when: 'Daily', tint: '#A78BFA', route: '/knowledge/[game]', params: { game: 'whoami' } },
   { key: 'scorecard', icon: 'grid-outline', title: 'Scorecard Detective', detail: 'Five scorecards with a number missing.', when: 'Daily', tint: '#22C55E', route: '/knowledge/[game]', params: { game: 'scorecard' } },
   { key: 'manager', icon: 'clipboard-outline', title: 'Season Manager', detail: 'Pick your eleven and see where you finish.', when: 'One match a day', tint: '#F97316', route: '/season-manager' },

@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { thoughtFor } from '../lib/quotes';
 import { colors, display, radius, spacing } from '../constants/theme';
 
-const PINK = '#F472B6';
+const PINK = '#F0E2BE';
 
 export function DailyThought() {
   const thought = thoughtFor();
@@ -18,7 +18,7 @@ export function DailyThought() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(244,114,182,0.45)', backgroundColor: 'rgba(244,114,182,0.10)', padding: spacing.lg, gap: 6 },
+  card: { borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(240,226,190,0.45)', backgroundColor: 'rgba(240,226,190,0.10)', padding: spacing.lg, gap: 6 },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: PINK },
   text: { fontFamily: display.bold, fontSize: 17, lineHeight: 24, color: colors.white },
 });

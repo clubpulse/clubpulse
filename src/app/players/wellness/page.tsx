@@ -10,7 +10,7 @@ export default function WellnessPage() {
   return (
     <PillarPage
       eyebrow="Wellness"
-      colour="#F472B6"
+      colour="#F0E2BE"
       title="Arrive ready to play."
       lead="Look after your body and your head. Check in before a match, follow your trend, learn mental skills and keep a private recovery log, all on the website."
       cta={{ href: '/auth/sign-up', label: 'Join as a player' }}

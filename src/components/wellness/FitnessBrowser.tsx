@@ -10,7 +10,7 @@ export function FitnessBrowser({ initial }: { initial: AgeBand | null }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <label htmlFor="age-band" style={{ fontWeight: 700 }}>Age group</label>
       <select id="age-band" value={band ?? ''} onChange={(e) => setBand((e.target.value || null) as AgeBand | null)}
-        style={{ maxWidth: 280, padding: 10, borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: '#07102B', color: '#fff' }}>
+        style={{ maxWidth: 280, padding: 10, borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: '#111936', color: '#fff' }}>
         <option value="">Choose an age group</option>
         {AGE_BANDS.map((key) => {
           const item = FITNESS.find((b) => b.key === key)!;

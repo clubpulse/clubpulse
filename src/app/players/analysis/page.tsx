@@ -10,7 +10,7 @@ export default function AnalysisPage() {
   return (
     <PillarPage
       eyebrow="Player Analysis"
-      colour="#FBBF24"
+      colour="#C6FF1A"
       title="See exactly what to work on."
       lead="Film a shot or a delivery and see what to work on. Your stats and development tracker show how your game changes over a season. This pillar is the furthest along, and it works on the website today."
       cta={{ href: '/auth/sign-up', label: 'Join as a player' }}

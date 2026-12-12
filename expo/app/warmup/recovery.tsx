@@ -8,7 +8,7 @@ import { api } from '../../lib/api';
 import { SERIOUS_NUDGE, SERIOUS_WORDS, prettyDate, type RecoveryRow } from '../../lib/wellness';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
-const PINK = '#F472B6';
+const PINK = '#F0E2BE';
 
 export default function RecoveryScreen() {
   const [rows, setRows] = useState<RecoveryRow[] | null>(null);
@@ -51,13 +51,13 @@ export default function RecoveryScreen() {
           <View style={styles.scale}>
             {[1, 2, 3, 4, 5].map((n) => (
               <Pressable key={n} onPress={() => setSoreness(n === soreness ? null : n)} accessibilityRole="button" accessibilityLabel={`Soreness ${n} of 5`} accessibilityState={{ selected: soreness === n }}
-                style={[styles.dot, soreness === n && { backgroundColor: PINK, borderColor: PINK }]}><Text style={[styles.dotText, soreness === n && { color: '#04091A' }]}>{n}</Text></Pressable>
+                style={[styles.dot, soreness === n && { backgroundColor: PINK, borderColor: PINK }]}><Text style={[styles.dotText, soreness === n && { color: '#0A1024' }]}>{n}</Text></Pressable>
             ))}
           </View>
           <View style={styles.ends}><Text style={fonts.small}>Very sore</Text><Text style={fonts.small}>Fresh</Text></View>
           <TextInput value={activity} onChangeText={setActivity} placeholder="What did you do? (match, nets, gym…)" placeholderTextColor={colors.textSubtle} maxLength={200} style={styles.input} accessibilityLabel="Activity" />
           <TextInput value={notes} onChangeText={setNotes} placeholder="Notes (optional)" placeholderTextColor={colors.textSubtle} multiline maxLength={500} style={[styles.input, { minHeight: 70, textAlignVertical: 'top' }]} accessibilityLabel="Notes" />
-          <Pressable onPress={save} disabled={busy} accessibilityRole="button" style={[styles.btn, busy && { opacity: 0.4 }]}>{busy ? <ActivityIndicator color="#04091A" /> : <Text style={styles.btnText}>Save today</Text>}</Pressable>
+          <Pressable onPress={save} disabled={busy} accessibilityRole="button" style={[styles.btn, busy && { opacity: 0.4 }]}>{busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.btnText}>Save today</Text>}</Pressable>
           {note && <Text style={[fonts.small, { color: colors.white }]} accessibilityRole="alert">{note}</Text>}
         </View>
 
@@ -93,5 +93,5 @@ const styles = StyleSheet.create({
   ends: { flexDirection: 'row', justifyContent: 'space-between' },
   input: { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, color: colors.text, padding: spacing.md },
   btn: { backgroundColor: PINK, borderRadius: radius.pill, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 15 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
 });

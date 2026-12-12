@@ -25,7 +25,7 @@ export default async function ShortagesPage({ searchParams }: { searchParams: Pr
     admin.from('club_members').select('club_id, clubs ( id, name )').eq('user_id', user.id).eq('is_active', true).in('role', ['coach', 'club_admin']),
   ]);
   const clubs = (staffClubs ?? []).flatMap((m) => { const c = (Array.isArray(m.clubs) ? m.clubs[0] : m.clubs) as { id: string; name: string } | null; return c ? [c] : []; });
-  const chip = (href: string, label: string, on: boolean) => <Link key={href} href={href} style={{ padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: on ? 'rgba(96,165,250,0.25)' : 'transparent' }}>{label}</Link>;
+  const chip = (href: string, label: string, on: boolean) => <Link key={href} href={href} style={{ padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: on ? 'rgba(248,80,154,0.25)' : 'transparent' }}>{label}</Link>;
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16 }}>
       <h1>Looking for players</h1>

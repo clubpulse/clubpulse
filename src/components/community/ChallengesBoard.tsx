@@ -68,7 +68,7 @@ export function ChallengesBoard() {
   if (closed) return <ComingSoon kind="challenges" />;
 
   return (
-    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", display: 'grid', gap: 16, ['--mg-from' as string]: '#60A5FA', ['--mg-to' as string]: '#EFC84A' }}>
+    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", display: 'grid', gap: 16, ['--mg-from' as string]: '#F8509A', ['--mg-to' as string]: '#EFC84A' }}>
       <section className="mg-hero mg-in" style={{ padding: '28px 24px' }}>
         <div className="mg-dots" aria-hidden />
         <div className="mg-beam" aria-hidden />
@@ -81,7 +81,7 @@ export function ChallengesBoard() {
       {!!note && <p role="status" style={{ margin: 0, color: 'rgba(255,255,255,0.74)' }}>{note}</p>}
       {list?.length === 0 && <p style={{ margin: 0, color: 'rgba(255,255,255,0.7)' }}>No challenge is open this week. Check back on Monday.</p>}
       {list?.map((c) => (
-        <section key={c.id} className="mg-card mg-in" style={{ padding: 20, ['--mg-tint' as string]: '#60A5FA' }}>
+        <section key={c.id} className="mg-card mg-in" style={{ padding: 20, ['--mg-tint' as string]: '#F8509A' }}>
           <h2 style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 22, margin: '0 0 6px', color: '#fff' }}>{c.title}</h2>
           {!!c.detail && <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>{c.detail}</p>}
           <p style={{ margin: '0 0 12px', color: 'rgba(255,255,255,0.8)' }}>{c.mine !== null ? `Your best: ${c.mine} ${c.unit}${c.rank ? `, #${c.rank} of ${c.entries}` : ''}` : `${c.entries} entered so far`}</p>

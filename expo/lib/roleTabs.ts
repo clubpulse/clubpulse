@@ -17,14 +17,14 @@ export type TabIcon =
 
 export type RoleTab = { name: string; title: string; icon: TabIcon; color: string };
 
-const HOME: RoleTab = { name: 'index', title: 'Home', icon: 'home', color: '#60A5FA' };
+const HOME: RoleTab = { name: 'index', title: 'Home', icon: 'home', color: '#F8509A' };
 
 const PLAYER: RoleTab[] = [
   HOME,
-  { name: 'technique', title: 'Analysis', icon: 'analytics', color: '#FBBF24' },
-  { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
-  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6' },
-  { name: 'learn', title: 'Academy', icon: 'school', color: '#2DD4BF' },
+  { name: 'technique', title: 'Analysis', icon: 'analytics', color: '#C6FF1A' },
+  { name: 'community', title: 'Community', icon: 'people', color: '#F8509A' },
+  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F0E2BE' },
+  { name: 'learn', title: 'Academy', icon: 'school', color: '#F0364F' },
 ];
 
 const COACH: RoleTab[] = [
@@ -32,15 +32,15 @@ const COACH: RoleTab[] = [
   { name: 'clips', title: 'Clips', icon: 'film', color: '#F97316' },
   { name: 'students', title: 'Students', icon: 'people', color: '#F97316' },
   { name: 'sessions', title: 'Sessions', icon: 'calendar', color: '#F97316' },
-  { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
+  { name: 'community', title: 'Community', icon: 'people', color: '#F8509A' },
 ];
 
 const PARENT: RoleTab[] = [
   HOME,
   { name: 'children', title: 'Children', icon: 'people', color: '#A78BFA' },
-  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6' },
+  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F0E2BE' },
   { name: 'safety', title: 'Safety', icon: 'shield-checkmark', color: '#A78BFA' },
-  { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
+  { name: 'community', title: 'Community', icon: 'people', color: '#F8509A' },
 ];
 
 const ADMIN: RoleTab[] = [
@@ -48,7 +48,7 @@ const ADMIN: RoleTab[] = [
   { name: 'club', title: 'Members', icon: 'people', color: '#F87171' },
   { name: 'coaches', title: 'Coaches', icon: 'school', color: '#F97316' },
   { name: 'welfare', title: 'Welfare', icon: 'shield', color: '#F87171' },
-  { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
+  { name: 'community', title: 'Community', icon: 'people', color: '#F8509A' },
 ];
 
 /** Tab screens that belong to one role's footer. Home is always there. Profile and the rest stay off the bar. */

@@ -83,7 +83,7 @@ export default function AdminQueryPage() {
   if (isAdmin === null) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '50vh' }}>
-        <div style={{ width: '28px', height: '28px', border: '3px solid rgba(255,255,255,0.1)', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+        <div style={{ width: '28px', height: '28px', border: '3px solid rgba(255,255,255,0.1)', borderTopColor: '#C6FF1A', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       </div>
     );
@@ -147,15 +147,15 @@ export default function AdminQueryPage() {
             <div key={i} className="msg-enter" style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', flexDirection: m.role === 'user' ? 'row-reverse' : 'row' }}>
               <div style={{
                 width: '28px', height: '28px', borderRadius: '8px', flexShrink: 0,
-                background: m.role === 'user' ? '#2563EB' : 'rgba(96,165,250,0.12)',
+                background: m.role === 'user' ? '#C6FF1A' : 'rgba(198,255,26,0.12)',
                 display: 'grid', placeItems: 'center', fontSize: '13px',
               }}>
                 {m.role === 'user' ? '👤' : '🤖'}
               </div>
               <div style={{ maxWidth: '85%' }}>
                 <div style={{
-                  background: m.role === 'user' ? 'rgba(37,99,235,0.15)' : 'rgba(255,255,255,0.05)',
-                  border: `1px solid ${m.role === 'user' ? 'rgba(37,99,235,0.3)' : 'rgba(255,255,255,0.08)'}`,
+                  background: m.role === 'user' ? 'rgba(198,255,26,0.15)' : 'rgba(255,255,255,0.05)',
+                  border: `1px solid ${m.role === 'user' ? 'rgba(198,255,26,0.3)' : 'rgba(255,255,255,0.08)'}`,
                   borderRadius: m.role === 'user' ? '14px 4px 14px 14px' : '4px 14px 14px 14px',
                   padding: '12px 16px',
                   fontSize: '14px',
@@ -177,12 +177,12 @@ export default function AdminQueryPage() {
 
         {loading && (
           <div className="msg-enter" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <div style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(96,165,250,0.12)', display: 'grid', placeItems: 'center', fontSize: '13px' }}>
+            <div style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(198,255,26,0.12)', display: 'grid', placeItems: 'center', fontSize: '13px' }}>
               <Glyph e="🤖" />
             </div>
             <div style={{ display: 'flex', gap: '5px', padding: '14px 16px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px 14px 14px 14px', border: '1px solid rgba(255,255,255,0.08)' }}>
               {[0, 1, 2].map(d => (
-                <div key={d} style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#60A5FA', animation: `bounce 1s ${d * 0.2}s infinite` }} />
+                <div key={d} style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#C6FF1A', animation: `bounce 1s ${d * 0.2}s infinite` }} />
               ))}
               <style>{`@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }`}</style>
             </div>
@@ -227,7 +227,7 @@ export default function AdminQueryPage() {
           disabled={loading || !input.trim()}
           style={{
             padding: '12px 20px',
-            background: loading || !input.trim() ? 'rgba(37,99,235,0.3)' : '#2563EB',
+            background: loading || !input.trim() ? 'rgba(198,255,26,0.3)' : '#C6FF1A',
             border: 'none',
             borderRadius: '12px',
             color: '#fff',
@@ -264,7 +264,7 @@ export default function AdminQueryPage() {
                   textAlign: 'left',
                   transition: 'all 0.15s',
                 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(37,99,235,0.1)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(37,99,235,0.3)'; (e.currentTarget as HTMLButtonElement).style.color = '#60A5FA'; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(198,255,26,0.1)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(198,255,26,0.3)'; (e.currentTarget as HTMLButtonElement).style.color = '#C6FF1A'; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255,255,255,0.08)'; (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.6)'; }}
               >
                 {q}

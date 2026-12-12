@@ -9,7 +9,7 @@ import { api } from '../../lib/api';
 import type { ShareClub } from '../../lib/wellness';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
-const PINK = '#F472B6';
+const PINK = '#F0E2BE';
 
 export default function SharingScreen() {
   const [clubs, setClubs] = useState<ShareClub[] | null>(null);

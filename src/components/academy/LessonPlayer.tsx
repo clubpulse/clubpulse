@@ -30,7 +30,7 @@ export function LessonPlayer({ id, questions, passed, trackKey, scores }: Props)
         </fieldset>
       ))}
       {!done && (
-        <button type="button" disabled={!ready || pending} style={{ background: '#2DD4BF', color: '#0B1220', border: 0, borderRadius: 10, padding: '10px 16px', fontWeight: 600 }}
+        <button type="button" disabled={!ready || pending} style={{ background: '#F0364F', color: '#0E1530', border: 0, borderRadius: 10, padding: '10px 16px', fontWeight: 600 }}
           onClick={() => start(async () => { setError(null); const r = await submitLessonAction(id, picked as number[]); if (r.ok) setDone(r); else setError(r.error); })}>
           {pending ? 'Marking…' : 'Check my answers'}
         </button>

@@ -30,7 +30,7 @@ export function CVTabs({ cv }: { cv: FullCricketCV }) {
           gap: '4px',
           marginBottom: '20px',
           padding: '4px',
-          background: '#04091A',
+          background: '#0A1024',
           border: '1px solid #1f2937',
           borderRadius: '10px',
           width: 'fit-content',

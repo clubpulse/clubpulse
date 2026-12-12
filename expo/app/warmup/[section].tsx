@@ -10,7 +10,7 @@ import { sectionByKey, type Item } from '../../lib/warmup';
 import { getDoneWeeks } from '../../lib/warmupStore';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
-const PINK = '#F472B6';
+const PINK = '#F0E2BE';
 const KIND: Record<Item['kind'], string> = { guided: 'Guided', read: 'Read', checklist: 'Checklist', tips: 'Tips', week: 'Lesson and drill' };
 
 export default function WarmupSection() {
@@ -75,9 +75,9 @@ const styles = StyleSheet.create({
   plain: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: PINK },
   intro: { fontSize: 15, lineHeight: 22, color: colors.text },
   progress: { fontSize: 13, fontWeight: '700', color: PINK },
-  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(244,114,182,0.25)', padding: spacing.lg },
+  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(240,226,190,0.25)', padding: spacing.lg },
   title: { fontFamily: display.bold, fontSize: 17, color: colors.white },
   meta: { fontSize: 12, fontWeight: '600', color: PINK, marginTop: 2 },
-  support: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(244,114,182,0.45)' },
+  support: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(240,226,190,0.45)' },
   supportText: { fontSize: 14, fontWeight: '600', color: colors.white },
 });
