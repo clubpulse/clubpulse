@@ -13,12 +13,13 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const chosen = parsePlanSlug(plan);
   return (
     <AuthShell
-      title="Create your account"
-      subtitle={chosen ? `Free to create. Next: secure checkout for ${chosen.label}.` : 'Free to start. Upgrade any time.'}
+      title="Start free with SHIFTUP"
+      subtitle="Film one net session. Get one clear fix."
+      planLabel={chosen ? `${chosen.label.toUpperCase()} PLAN` : undefined}
       footer={
         <>
           Already have an account?{' '}
-          <Link href={chosen ? `/checkout/start?plan=${plan}` : dest && dest !== '/dashboard' ? `/auth/sign-in?redirectTo=${encodeURIComponent(dest)}` : '/auth/sign-in'} className="text-brand-gold hover:underline">Sign in</Link>
+          <Link href={chosen ? `/checkout/start?plan=${plan}` : dest && dest !== '/dashboard' ? `/auth/sign-in?redirectTo=${encodeURIComponent(dest)}` : '/auth/sign-in'} >Sign in</Link>
         </>
       }
     >
