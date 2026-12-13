@@ -471,24 +471,25 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
   const cs = new SplitType(center.querySelector('[data-lchars]'), { types: 'lines,chars', tagName: 'span', lineClass: 'e-line' });
   g.set(cs.chars, { yPercent: 100, scaleY: 1.5, opacity: 0, transformOrigin: '50% 100%' });
   const above = c0[1], below = c0[3];
-  /* About a second end to end: name in, hold, name swap, zoom out (the beats in PRELOADER_STEPS), and never past the hard cap. */
+  /* About 5.5 seconds end to end, slow on purpose so Grassroots and Greatness can be read: the beats are PRELOADER_STEPS, and it never runs past the hard cap. Click or any key skips it. */
   const run = async () => {
-    g.set(center, { opacity: 1 }); byChars(center, 0.22, 0.02, 0, cs);
-    g.set(above, { opacity: 1 }); byLines(above, 0.3);
-    g.set(below, { opacity: 1 }); byLines(below, 0.3);
+    g.set(center, { opacity: 1 }); byChars(center, 0.8, 0.08, 0, cs);
+    g.set(above, { opacity: 1 }); byLines(above, 1.1);
+    g.set(below, { opacity: 1 }); byLines(below, 1.1);
+    await pause(1900); if (skipped || isDead()) return;
+    g.to(items.filter((it) => it !== center), { opacity: 0, duration: 0.5 });
     await pause(300); if (skipped || isDead()) return;
-    g.to(items.filter((it) => it !== center), { opacity: 0, duration: 0.15 });
-    await pause(100); if (skipped || isDead()) return;
-    await new Promise<void>((r) => g.to(cs.chars, { yPercent: -100, opacity: 0, duration: 0.12, stagger: 0.008, ease: 'power3.in', onComplete: r }));
+    await new Promise<void>((r) => g.to(cs.chars, { yPercent: -100, opacity: 0, duration: 0.4, stagger: 0.04, ease: 'power3.in', onComplete: r }));
     if (skipped || isDead()) return;
     const lc = center.querySelector<HTMLElement>('[data-lchars]')!; cs.revert(); lc.textContent = 'Greatness'; lc.style.color = '#C6FF1A';
     const cs2 = new SplitType(lc, { types: 'lines,chars', tagName: 'span', lineClass: 'e-line' });
     g.set(cs2.chars, { yPercent: 100, opacity: 0 });
-    await new Promise<void>((r) => g.to(cs2.chars, { yPercent: 0, opacity: 1, duration: 0.16, stagger: 0.01, ease: 'back.out(2)', onComplete: r }));
+    await new Promise<void>((r) => g.to(cs2.chars, { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: 'back.out(2)', onComplete: r }));
     if (skipped || isDead()) return;
-    g.to(center, { scale: 100, opacity: 0, duration: 0.35, ease: 'power3.inOut', transformOrigin: '50% 50%' });
-    g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 0.35, ease: 'power3.inOut' });
-    await pause(340);
+    await pause(500); if (skipped || isDead()) return;
+    g.to(center, { scale: 100, opacity: 0, duration: 0.7, ease: 'power3.inOut', transformOrigin: '50% 50%' });
+    g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 0.7, ease: 'power3.inOut' });
+    await pause(700);
   };
   /* Hard cap, counted from page start so a slow script load cannot stretch the overlay, but always leaving 0.5s so it never just blinks. */
   const cap = wait(Math.max(500, PRELOADER_HARD_CAP_MS - performance.now())).then(skip);
