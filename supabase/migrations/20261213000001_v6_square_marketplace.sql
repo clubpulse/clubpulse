@@ -1,6 +1,6 @@
 -- SHIFTUP v6: Square UK payments, verified club members, coaching marketplace, small-group sessions.
 --
--- New tables: club_enquiries, club_memberships, promo_codes, promo_redemptions, payments,
+-- New tables: club_enquiries, club_memberships, promo_codes, promo_redemptions, square_payments,
 --   coach_pricing_sheets, coach_payout_accounts, coach_payout_audit, coach_payout_ledger,
 --   small_group_sessions, small_group_bookings, small_group_interest.
 -- Changed: clubs gets a rotatable join code and invite token. player_subscriptions gets Square columns.
@@ -105,7 +105,7 @@ DROP POLICY IF EXISTS promo_redemptions_admin ON promo_redemptions;
 CREATE POLICY promo_redemptions_admin ON promo_redemptions FOR SELECT USING (public.is_shiftup_admin());
 
 -- 4. Every Square checkout. The server records the exact breakdown it charged.
-CREATE TABLE IF NOT EXISTS payments (
+CREATE TABLE IF NOT EXISTS square_payments (
   id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id              UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   kind                 TEXT NOT NULL CHECK (kind IN ('plan', 'analysis_review', 'one_to_one', 'small_group')),
@@ -120,11 +120,11 @@ CREATE TABLE IF NOT EXISTS payments (
   created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   paid_at              TIMESTAMPTZ
 );
-CREATE UNIQUE INDEX IF NOT EXISTS payments_square_order_key ON payments (square_order_id) WHERE square_order_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS payments_user_idx ON payments (user_id, created_at DESC);
-ALTER TABLE payments ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS payments_own_read ON payments;
-CREATE POLICY payments_own_read ON payments FOR SELECT USING (user_id = auth.uid() OR public.is_shiftup_admin());
+CREATE UNIQUE INDEX IF NOT EXISTS square_payments_square_order_key ON square_payments (square_order_id) WHERE square_order_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS square_payments_user_idx ON square_payments (user_id, created_at DESC);
+ALTER TABLE square_payments ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS square_payments_own_read ON square_payments;
+CREATE POLICY square_payments_own_read ON square_payments FOR SELECT USING (user_id = auth.uid() OR public.is_shiftup_admin());
 
 -- Coach and Parent plans. Player plans stay in player_subscriptions, which the app already reads.
 CREATE TABLE IF NOT EXISTS plan_subscriptions (
@@ -194,7 +194,7 @@ CREATE TABLE IF NOT EXISTS coach_payout_ledger (
   coach_user_id      UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   source_kind        TEXT NOT NULL CHECK (source_kind IN ('analysis_review', 'one_to_one', 'small_group')),
   source_id          UUID NOT NULL,
-  payment_id         UUID REFERENCES payments(id) ON DELETE SET NULL,
+  payment_id         UUID REFERENCES square_payments(id) ON DELETE SET NULL,
   gross_pence        INTEGER NOT NULL CHECK (gross_pence >= 0),
   fee_pence          INTEGER NOT NULL CHECK (fee_pence >= 0),
   amount_pence       INTEGER NOT NULL CHECK (amount_pence >= 0),
@@ -236,7 +236,7 @@ CREATE TABLE IF NOT EXISTS small_group_bookings (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   session_id  UUID NOT NULL REFERENCES small_group_sessions(id) ON DELETE CASCADE,
   user_id     UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  payment_id  UUID REFERENCES payments(id) ON DELETE SET NULL,
+  payment_id  UUID REFERENCES square_payments(id) ON DELETE SET NULL,
   status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'refunded')),
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (session_id, user_id)
