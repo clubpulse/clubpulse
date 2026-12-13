@@ -12,11 +12,12 @@ export default async function SignInPage({
 
   return (
     <AuthShell
-      title="Sign in to your account"
+      title="Welcome back"
+      subtitle="Sign in to pick up where you left off."
       footer={
         <>
           Don&apos;t have an account?{' '}
-          <Link href="/auth/sign-up" className="text-brand-gold hover:underline">Sign up</Link>
+          <Link href="/auth/sign-up" >Sign up</Link>
         </>
       }
     >
