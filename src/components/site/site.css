@@ -176,14 +176,24 @@
 .su-coach-nav { flex: none; display: grid; padding: 10px 4px 22px; border-top: 1px solid rgba(255,255,255,.12); background: #0A1024; }
 .su-coach-nav button { border: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; min-height: 44px; font: 600 11px/1 var(--font-inter), system-ui, sans-serif; }
 
+/* Safeguarding band and role crossover */
+.su-safety { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px clamp(16px, 1vw, 24px); align-items: center; border-radius: 20px; background: #F0E2BE; color: #0A1024; padding: clamp(32px, 5vw, 80px); }
+.su-safety > :first-child { grid-column: 1 / span 5; }
+.su-safety > :last-child { grid-column: 6 / span 7; }
+.su-safety:hover { transform: none; }
+.su-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(16px, 1vw, 24px); margin-top: clamp(32px, 4vw, 56px); }
+.su-roles-item { display: flex; flex-direction: column; gap: 12px; padding: 24px 0 28px; border-top: 1px solid rgba(255,255,255,.12); text-decoration: none; color: #fff; }
+.su-roles-item:hover { color: #C6FF1A; }
+
 @media (max-width: 1059px) {
+  .su-safety > :first-child, .su-safety > :last-child { grid-column: 1 / -1; }
   .su-coach-show > :first-child, .su-coach-show > :last-child, .su-cta-grid > :first-child, .su-cta-grid > :last-child { grid-column: 1 / -1; }
   .su-cta-grid > :last-child { align-items: stretch; }
   .su-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .su-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 768px) {
-  .su-steps, .su-benefits, .su-plans { grid-template-columns: 1fr; }
+  .su-steps, .su-benefits, .su-plans, .su-roles { grid-template-columns: 1fr; }
   .su-btn.su-cta-btn { width: 100%; }
   .su-coach-stage { padding: 24px 0; }
   .su-coach-phone { zoom: .85; }

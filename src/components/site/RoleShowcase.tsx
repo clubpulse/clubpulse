@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { BlockView, Icon } from '@/components/site/PhoneMock';
 import type { PageContent } from '@/lib/marketing/site-content';
 
-/** Coaches app showcase: numbered tab list on the left (the open tab expands), a large phone on the right. */
-export function CoachesShowcase({ page }: { page: PageContent }) {
+/** App showcase for role and pillar pages: numbered tab list on the left (the open tab expands), a large phone on the right. */
+export function RoleShowcase({ page }: { page: PageContent }) {
   const [i, setI] = useState(0);
   const screens = page.screens;
   const s = screens[i] ?? screens[0];
@@ -43,6 +43,12 @@ export function CoachesShowcase({ page }: { page: PageContent }) {
             );
           })}
         </div>
+        {page.film ? (
+          <div className="su-keep" style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <span className="su-eyebrow" style={{ color: 'rgba(255,255,255,.72)' }}>How to film</span>
+            <img src="/site/media/how-to-film.png" alt="How to film: phone on a tripod, level at chest height, side on, with the whole bowling action in frame" style={{ width: '100%', aspectRatio: '3 / 2', objectFit: 'cover', display: 'block', borderRadius: 16 }} />
+          </div>
+        ) : null}
       </div>
       <div className="su-coach-stage">
         <div className="su-coach-phone" aria-label={`${s.label} screen preview`}>
