@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -15,6 +15,7 @@ import { LockedScreen } from '../components/LockedScreen';
 import { AppHeader } from '../components/AppHeader';
 import { Wide } from '../components/Wide';
 import { colors } from '../constants/theme';
+import { OpeningAnimation } from '../components/OpeningAnimation';
 
 // Every screen opened from a tab gets the app's own top bar with a back button (AppHeader)
 const screen = (title: string) => ({
@@ -156,11 +157,16 @@ function AuthGate() {
 
 export default function RootLayout() {
   // Headings use the same face as the website. The app does not wait for it to load.
-  useFonts({ BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
+  const [fontsLoaded] = useFonts({ BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
+  // The opening plays once per launch over the app, which loads underneath it
+  const [opening, setOpening] = useState(true);
   return (
     <AuthProvider>
       <StatusBar style="light" />
-      <AuthGate />
+      <View style={{ flex: 1 }}>
+        <AuthGate />
+        {opening ? <OpeningAnimation ready={fontsLoaded} onDone={() => setOpening(false)} /> : null}
+      </View>
     </AuthProvider>
   );
 }
