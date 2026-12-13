@@ -468,7 +468,12 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
     g.set(it, { left: innerWidth / 2 - cr.left, xPercent: -50, opacity: 0 });
     g.set(it.querySelectorAll('.line-inner'), { yPercent: 100, opacity: 0 });
   });
-  const cs = new SplitType(center.querySelector('[data-lchars]'), { types: 'lines,chars', tagName: 'span', lineClass: 'e-line' });
+  /* Greatness and Grassroots sit together in the centre from the first frame: they rise in together and leave together. */
+  const w1 = center.querySelector<HTMLElement>('[data-lchars]')!;
+  w1.style.display = 'block';
+  const w2 = w1.cloneNode(false) as HTMLElement; w2.textContent = 'Greatness'; w2.style.color = '#C6FF1A'; w2.setAttribute('data-lchars2', '');
+  center.insertBefore(w2, w1);
+  const cs = new SplitType([w2, w1], { types: 'lines,chars', tagName: 'span', lineClass: 'e-line' });
   g.set(cs.chars, { yPercent: 100, scaleY: 1.5, opacity: 0, transformOrigin: '50% 100%' });
   const above = c0[1], below = c0[3];
   /* The Flashform sequence, about 5.5 seconds end to end and slow on purpose: the name rises in letter by letter, a word lands above and below,
@@ -486,13 +491,8 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
     items.filter((it) => it !== center && it !== above && it !== below).forEach((it, i) => setTimeout(() => { if (skipped || isDead()) return; g.set(it, { opacity: 1 }); byLines(it, 0.8); }, i * 20));
     await pause(650); if (skipped || isDead()) return;
     g.to(items.filter((it) => it !== center), { opacity: 0, duration: 0.5 });
-    await new Promise<void>((r) => g.to(cs.chars, { yPercent: -100, opacity: 0, duration: 0.4, stagger: 0.035, ease: 'power3.in', onComplete: r }));
-    if (skipped || isDead()) return;
-    const lc = center.querySelector<HTMLElement>('[data-lchars]')!; cs.revert(); lc.textContent = 'Greatness'; lc.style.color = '#C6FF1A';
-    const cs2 = new SplitType(lc, { types: 'lines,chars', tagName: 'span', lineClass: 'e-line' });
-    g.set(cs2.chars, { yPercent: 100, opacity: 0 });
-    await new Promise<void>((r) => g.to(cs2.chars, { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: 'back.out(2)', onComplete: r }));
-    await pause(400); if (skipped || isDead()) return;
+    g.to(center, { left: innerWidth / 2 - center.parentElement!.getBoundingClientRect().left, xPercent: -50, duration: 0.9, ease: 'power2.inOut', delay: 0.3 });
+    await pause(1900); if (skipped || isDead()) return;
     g.to(center, { scale: 100, opacity: 0, duration: 0.8, ease: 'power3.inOut', transformOrigin: '50% 50%' });
     g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 0.8, ease: 'power3.inOut' });
     await pause(700);
