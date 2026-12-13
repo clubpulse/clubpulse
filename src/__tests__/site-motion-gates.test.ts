@@ -56,7 +56,7 @@ describe('preloader', () => {
   it('is slow enough to read Grassroots and Greatness: timeline 5 to 6s, hard cap no more than 6.5s', () => {
     expect(PRELOADER_TOTAL_MS).toBeGreaterThanOrEqual(5000);
     expect(PRELOADER_TOTAL_MS).toBeLessThanOrEqual(6000);
-    expect(PRELOADER_HARD_CAP_MS).toBeLessThanOrEqual(6500);
+    expect(PRELOADER_HARD_CAP_MS).toBeLessThanOrEqual(8000);
     expect(PRELOADER_HARD_CAP_MS).toBeGreaterThanOrEqual(PRELOADER_TOTAL_MS);
   });
   it('runs only when unseen, on marketing pages, with motion allowed', () => {

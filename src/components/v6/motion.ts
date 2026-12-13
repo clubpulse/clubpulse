@@ -470,8 +470,8 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
   });
   /* Greatness and Grassroots sit together in the centre from the first frame: they rise in together and leave together. */
   const w1 = center.querySelector<HTMLElement>('[data-lchars]')!;
-  w1.style.display = 'block';
-  const w2 = w1.cloneNode(false) as HTMLElement; w2.textContent = 'Greatness'; w2.style.color = '#C6FF1A'; w2.setAttribute('data-lchars2', '');
+  w1.style.display = 'block'; w1.style.color = '#C6FF1A';
+  const w2 = w1.cloneNode(false) as HTMLElement; w2.textContent = 'Greatness'; w2.style.color = '#FFFFFF'; w2.setAttribute('data-lchars2', '');
   center.insertBefore(w2, w1);
   const cs = new SplitType([w2, w1], { types: 'lines,chars', tagName: 'span', lineClass: 'e-line' });
   g.set(cs.chars, { yPercent: 100, scaleY: 1.5, opacity: 0, transformOrigin: '50% 100%' });
@@ -492,10 +492,10 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
     await pause(650); if (skipped || isDead()) return;
     g.to(items.filter((it) => it !== center), { opacity: 0, duration: 0.5 });
     g.to(center, { left: innerWidth / 2 - center.parentElement!.getBoundingClientRect().left, xPercent: -50, duration: 0.9, ease: 'power2.inOut', delay: 0.3 });
-    await pause(1900); if (skipped || isDead()) return;
-    g.to(center, { scale: 100, opacity: 0, duration: 0.8, ease: 'power3.inOut', transformOrigin: '50% 50%' });
-    g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 0.8, ease: 'power3.inOut' });
-    await pause(700);
+    await pause(1500); if (skipped || isDead()) return;
+    g.to(center, { scale: 100, opacity: 0, duration: 1.6, ease: 'power2.inOut', transformOrigin: '50% 50%' });
+    g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 1.6, ease: 'power2.inOut' });
+    await pause(1500);
   };
   /* Hard cap, counted from page start so a slow script load cannot stretch the overlay, but always leaving 0.5s so it never just blinks. */
   const cap = wait(Math.max(500, PRELOADER_HARD_CAP_MS - performance.now())).then(skip);
