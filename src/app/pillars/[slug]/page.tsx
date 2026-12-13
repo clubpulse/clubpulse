@@ -1,22 +1,20 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { SiteChrome } from '@/components/site/SiteChrome';
-import { SubPage } from '@/components/site/SubPage';
-import { PAGES } from '@/lib/marketing/site-content';
+import SubpageV6 from '@/components/v6/SubpageV6';
+import { SUSite } from '@/components/v6/site-content';
 
-const SLUGS = ['analysis','academy','wellness','community'];
+const SLUGS = ['analysis', 'academy', 'wellness', 'community'];
 export const dynamicParams = false;
 export function generateStaticParams() { return SLUGS.map((slug) => ({ slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = PAGES[slug];
+  const p = SUSite.pages[slug];
   return p ? { title: `${p.badge}: ${p.h1a} ${p.h1b}`, description: p.lede } : {};
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const page = SLUGS.includes(slug) ? PAGES[slug] : undefined;
-  if (!page) notFound();
-  return (<SiteChrome><SubPage slug={slug} page={page} /></SiteChrome>);
+  if (!SLUGS.includes(slug) || !SUSite.pages[slug]) notFound();
+  return <SubpageV6 page={slug} />;
 }

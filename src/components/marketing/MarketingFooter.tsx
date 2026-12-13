@@ -40,6 +40,8 @@ export default function MarketingFooter() {
           <Link href="/contact">Contact</Link>
         </span>
       </div>
+      {/* Decorative: the letters of SHIFTUP drop in on desktop with a mouse (see site/motion). Hidden everywhere else. Sits below every link. */}
+      <canvas className="su-foot-physics" data-physics aria-hidden="true" />
     </footer>
   );
 }

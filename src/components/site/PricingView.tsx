@@ -11,7 +11,7 @@ const ROLES = [['players', 'Players'], ['coaches', 'Coaches'], ['parents', 'Pare
 type RoleKey = (typeof ROLES)[number][0];
 
 // Plan slug sent to /auth/sign-up?plan=. Matches parsePlanSlug in src/lib/payments/plans.ts.
-function slugFor(role: RoleKey, c: PriceCard): string | null {
+export function slugFor(role: RoleKey, c: PriceCard): string | null {
   if (c.tier === 'free') return null;
   const n = c.name.toLowerCase();
   if (role === 'players') return n; // pro | elite | legend
@@ -109,7 +109,7 @@ export function PricingView() {
 
 const FIELD: React.CSSProperties = { width: '100%', minHeight: 48, padding: '0 14px', borderRadius: 10, border: '1px solid rgba(255,255,255,.25)', background: '#0A1024', color: '#fff', font: 'inherit', boxSizing: 'border-box' };
 
-function EnquiryModal({ onClose }: { onClose: () => void }) {
+export function EnquiryModal({ onClose }: { onClose: () => void }) {
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
   const first = useRef<HTMLInputElement>(null);
