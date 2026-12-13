@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { FOR_CLUBS_HREF as FOR_CLUBS, FOR_PLAYERS_HREF as FOR_PLAYERS, PILLAR_LINKS } from '@/lib/marketing/routes';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 /**
  * The one public header, used on every marketing page.
@@ -37,11 +38,6 @@ export default function MarketingNav() {
           border-bottom: 1px solid rgba(255,255,255,0.08); font-family: 'Inter', system-ui, sans-serif; }
         .mk-inner { max-width: 1200px; margin: 0 auto; padding: 0 28px; height: 64px; display: flex; align-items: center; gap: 24px; }
         .mk-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
-        .mk-logo-mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
-          background: linear-gradient(145deg,#0F1F5C 0%,#1D4ED8 50%,#3B82F6 100%);
-          box-shadow: 0 0 0 1px rgba(96,165,250,0.3), 0 0 18px rgba(37,99,235,0.5); }
-        .mk-logo-name { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 17px; color: #F1F5F9; }
-        .mk-logo-name span { color: #60A5FA; }
         .mk-links { display: flex; gap: 2px; flex: 1; justify-content: center; align-items: center; }
         .mk-link { padding: 7px 13px; font-size: 14px; color: rgba(226,232,240,0.78); text-decoration: none; border-radius: 8px;
           background: none; border: 0; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; }
@@ -81,20 +77,7 @@ export default function MarketingNav() {
       `}</style>
       <div className="mk-inner">
         <Link href="/" className="mk-logo" aria-label="SHIFTUP home">
-          <span className="mk-logo-mark">
-            <svg width="21" height="21" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <defs>
-                <linearGradient id="mkNavPulse" x1="0" y1="0" x2="36" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#7F1D1D" />
-                  <stop offset="40%" stopColor="#DC2626" />
-                  <stop offset="100%" stopColor="#1D4ED8" />
-                </linearGradient>
-              </defs>
-              <path d="M8 19.5 L18 9.5 L28 19.5" stroke="white" strokeWidth="3.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-<path d="M8 28.5 L18 18.5 L28 28.5" stroke="url(#mkNavPulse)" strokeWidth="3.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </span>
-          <span className="mk-logo-name">SHIFT<span>UP</span></span>
+          <BrandLogo variant="compact" height={34} />
         </Link>
 
         <nav className="mk-links" aria-label="Main">

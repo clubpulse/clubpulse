@@ -1,5 +1,6 @@
 import { Glyph } from '@/components/icons/Glyph';
 import Link from 'next/link';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 const GOLD = '#EFC84A';
 const CRIMSON = '#1D4ED8';
@@ -49,9 +50,7 @@ export function AnalyseLanding() {
     <div className="min-h-screen bg-[#0B0B0B] text-white" style={{ fontFamily: "'Inter', sans-serif" }}>
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6">
         <Link href="/" className="flex items-center gap-2.5 no-underline">
-          <span className="grid h-9 w-9 place-items-center rounded-lg text-base font-extrabold text-white"
-            style={{ background: CRIMSON }}>C</span>
-          <span className="text-lg font-bold text-white">SHIFTUP</span>
+          <BrandLogo variant="compact" height={34} />
         </Link>
         <Link href="/auth/sign-in?redirectTo=/analyse" className="text-sm font-medium text-neutral-400 hover:text-white">
           Sign in

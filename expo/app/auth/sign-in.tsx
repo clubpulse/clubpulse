@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import { Turnstile, type TurnstileHandle } from '../../components/Turnstile';
 import { captchaRequired } from '../../lib/captcha';
 import { useAuth } from '../../hooks/useAuth';
-import { colors, display, fonts, radius, spacing } from '../../constants/theme';
+import { colors, fonts, radius, spacing } from '../../constants/theme';
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
@@ -32,7 +32,7 @@ export default function SignInScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Text style={styles.logo}>SHIFTUP</Text>
+        <Image source={require('../../assets/brand/logo-horizontal.png')} style={styles.logo} resizeMode="contain" accessibilityLabel="SHIFTUP" />
         <Text style={[fonts.small, { textAlign: 'center', marginBottom: spacing.xl }]}>Sign in to earn Scores</Text>
 
         <TextInput
@@ -64,7 +64,7 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.navy },
   container: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
-  logo: { color: colors.white, fontFamily: display.heavy, fontSize: 34, textAlign: 'center' },
+  logo: { width: 260, height: 59, alignSelf: 'center', marginBottom: spacing.sm },
   input: {
     backgroundColor: colors.navyLight, color: colors.white, borderRadius: radius.md, borderWidth: 1,
     borderColor: colors.navyBorder, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, fontSize: 16,

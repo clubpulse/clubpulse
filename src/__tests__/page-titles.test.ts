@@ -24,11 +24,12 @@ describe('page titles', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('shows SHIFTUP on the sign-in wordmark used by /login', () => {
+  it('shows the SHIFTUP logo on the sign-in page used by /login', () => {
     const shell = fs.readFileSync(path.join(__dirname, '../components/auth/AuthShell.tsx'), 'utf8');
-    expect(shell).toContain('>SHIFT<');
-    expect(shell).toContain('>UP<');
+    expect(shell).toContain('<BrandLogo');
     expect(shell).not.toContain('>Shift<');
     expect(shell).not.toContain('>Up<');
+    const logo = fs.readFileSync(path.join(__dirname, '../components/brand/BrandLogo.tsx'), 'utf8');
+    expect(logo).toContain('alt="SHIFTUP"');
   });
 });

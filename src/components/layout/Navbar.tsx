@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import type { RolePage } from '@/lib/nav/role-pages';
 import { Avatar } from '@/components/ui/Avatar';
 import { formatScores } from '@/lib/utils/format';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 interface NavbarProps {
   name: string;
@@ -90,28 +91,7 @@ export function Navbar({ name, balance, showAdmin, pages = [], roleTitle }: Navb
       }}>
         {/* Logo */}
         <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '9px', textDecoration: 'none', flexShrink: 0 }}>
-          <span style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: '30px', height: '30px',
-            borderRadius: '7px',
-            background: 'linear-gradient(145deg, #0F1F5C 0%, #1D4ED8 50%, #3B82F6 100%)',
-            flexShrink: 0,
-          }}>
-            <svg width="20" height="20" viewBox="0 0 36 36" fill="none">
-              <defs>
-                <linearGradient id="navPulse" x1="0" y1="0" x2="36" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#7F1D1D"/>
-                  <stop offset="40%" stopColor="#DC2626"/>
-                  <stop offset="100%" stopColor="#1D4ED8"/>
-                </linearGradient>
-              </defs>
-              <path d="M8 19.5 L18 9.5 L28 19.5" stroke="white" strokeWidth="3.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-<path d="M8 28.5 L18 18.5 L28 28.5" stroke="url(#navPulse)" strokeWidth="3.6" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </span>
-          <span style={{ fontWeight: 800, fontSize: '16px', color: '#fff', letterSpacing: '-0.3px', fontFamily: 'var(--font-syne), sans-serif' }}>
-            SHIFT<span style={{ color: '#60A5FA' }}>UP</span>
-          </span>
+          <BrandLogo variant="compact" height={28} />
         </Link>
 
         {/* Right side */}

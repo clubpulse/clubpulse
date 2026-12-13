@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getPublicScorecard } from '@/lib/match-day/public';
 import { AutoRefresh } from '@/components/match-day/AutoRefresh';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -34,9 +35,7 @@ export default async function LiveScorecardPage({ params }: { params: Promise<{ 
       <AutoRefresh active={live} />
       <div style={{ maxWidth: 720, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 18 }}>
-            SHIFT<span style={{ color: '#60A5FA' }}>UP</span>
-          </span>
+          <BrandLogo variant="compact" height={30} />
           <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 99, background: live ? 'rgba(220,38,38,0.3)' : 'rgba(34,197,94,0.2)', color: live ? '#fca5a5' : '#4ade80' }}>
             {live ? '● Live' : 'Completed'}
           </span>
