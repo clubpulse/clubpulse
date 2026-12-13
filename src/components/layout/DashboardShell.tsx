@@ -13,7 +13,6 @@ import { BottomNav } from '@/components/layout/BottomNav';
 import { SectionTabs } from '@/components/layout/SectionTabs';
 import { Suspense } from 'react';
 import { getAudience } from '@/lib/nav/audience';
-import { communityOpen } from '@/lib/community/service';
 import { asAdmin, asStaff } from '@/lib/nav/menu';
 import { ROLE_COOKIE, homeRole, rolePagesFor } from '@/lib/nav/role-pages';
 import { accountLockFor, underEighteenLockEnabled } from '@/lib/account/lock';
@@ -54,32 +53,14 @@ export async function DashboardShell({ user, children }: { user: User; children:
 
   const supabase = await createClient();
 
-  const [profile, wallet, adminCtx, platformAdmin, membershipRow, baseAudience] = await Promise.all([
+  const [profile, wallet, adminCtx, platformAdmin, baseAudience] = await Promise.all([
     fetchProfile(supabase, user.id),
     fetchWallet(supabase, user.id),
     getAdminContext(user.id),
     getAdminSession(),
-    supabase
-      .from('club_members')
-      .select('club_id')
-      .eq('user_id', user.id)
-      .limit(1)
-      .maybeSingle(),
     getAudience(user.id),
   ]);
   const isPlatformAdmin = platformAdmin?.id === user.id;
-
-  // Show School nav link only when the user's club has an active school programme
-  let showSchool = false;
-  if (membershipRow.data?.club_id) {
-    const { data: sp } = await supabase
-      .from('school_programs')
-      .select('id')
-      .eq('club_id', membershipRow.data.club_id)
-      .eq('is_active', true)
-      .maybeSingle();
-    showSchool = !!sp;
-  }
 
   const name = profile.success
     ? profile.data.display_name || profile.data.full_name
@@ -96,7 +77,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
   return (
     <div className="app-v6 min-h-screen text-white" style={{ background: 'var(--background)' }}>
       <div className="flex min-h-screen">
-        <Sidebar audience={audience} isPlatformAdmin={isPlatformAdmin} showSchool={showSchool} community={communityOpen()} />
+        <Sidebar audience={audience} isPlatformAdmin={isPlatformAdmin} viewed={home?.role ?? null} />
         <div className="flex min-w-0 flex-1 flex-col">
           <Navbar name={name} balance={balance} showAdmin={adminCtx.adminClubIds.length > 0} pages={rolePagesFor(audience)} roleTitle={roleTitle} />
           <main className="min-w-0 flex-1">

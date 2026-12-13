@@ -7,6 +7,10 @@ import type { PageRole } from './role-pages';
 
 export type BottomLink = { href: string; label: string; icon: string; color?: string };
 
+export function viewedRoleFor(audience: Audience, viewed?: PageRole | null): PageRole {
+  return !viewed || viewed === 'volunteer' ? infer(audience) : viewed;
+}
+
 function infer(audience: Audience): PageRole {
   if (audience.junior || audience.roles.includes('player')) return 'player';
   if (audience.roles.includes('coach')) return 'coach';

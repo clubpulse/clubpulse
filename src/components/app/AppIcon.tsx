@@ -23,6 +23,7 @@ export const APP_ICON: Record<string, string> = {
   chevron: 'M6 9l6 6 6-6',
   close: 'M6 6l12 12M18 6L6 18',
   check: 'M5 12l5 5 9-10',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
   arrow: 'M5 12h14M13 6l6 6-6 6',
 };
 
@@ -30,7 +31,7 @@ export const APP_ICON: Record<string, string> = {
 const BY_LABEL: Record<string, string> = {
   home: 'home', analysis: 'scan', academy: 'cap', wellness: 'pulse', 'coach ai': 'chat', community: 'users', students: 'users',
   reviews: 'clip', sessions: 'cal', messages: 'chat', 'my juniors': 'users', juniors: 'users', fixtures: 'cal', profile: 'user',
-  rewards: 'star', player: 'flame', coach: 'cap', parent: 'users', 'club admin': 'shield', volunteering: 'star', 'platform admin': 'shield', scores: 'coins', calendar: 'cal', profile_: 'user',
+  rewards: 'star', progress: 'chart', safety: 'shield', consent: 'shield', discover: 'search', members: 'users', coaches: 'cap', welfare: 'shield', player: 'flame', coach: 'cap', parent: 'users', 'club admin': 'shield', volunteering: 'star', 'platform admin': 'shield', scores: 'coins', calendar: 'cal', profile_: 'user',
 };
 
 export function iconFor(label: string): string | null {
