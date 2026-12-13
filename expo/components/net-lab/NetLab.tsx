@@ -4,6 +4,7 @@ import { WebView } from 'react-native-webview';
 import * as ImagePicker from 'expo-image-picker';
 import { Feather } from '@expo/vector-icons';
 import { api, ApiError } from '../../lib/api';
+import { useUploadConsent } from './UploadConsentSheet';
 import {
   CAMERA_LABEL, OVER_LABEL, uploadNetLabClip,
   type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionSummary,
@@ -26,6 +27,8 @@ export function NetLab() {
   const [busy, setBusy] = useState<string | null>(null);
   const [armed, setArmed] = useState<'session' | 'ball' | null>(null);
   const [kept, setKept] = useState(false);
+  // Nothing is filmed, chosen or uploaded until the safeguarding consent is recorded on the server
+  const consent = useUploadConsent('netlab');
 
   const loadPast = useCallback(async () => {
     const data = await api<{ sessions: SessionSummary[] }>('/api/net-lab/sessions');
@@ -58,7 +61,7 @@ export function NetLab() {
     setBusy('Starting');
     setError(null);
     try {
-      const data = await api<{ session: NetLabSession }>('/api/net-lab/sessions', { method: 'POST', body: { overs, handedness: hand, cameraEnd } });
+      const data = await api<{ session: NetLabSession }>('/api/net-lab/sessions', { method: 'POST', body: { overs, handedness: hand, cameraEnd }, headers: consent.headers() });
       setSession(data.session);
       setSelected(null);
       setStep('record');
@@ -86,7 +89,7 @@ export function NetLab() {
     const asset = result.assets[0];
     setBusy('Uploading');
     try {
-      const saved = await uploadNetLabClip(session.id, { uri: asset.uri, mimeType: asset.mimeType });
+      const saved = await uploadNetLabClip(session.id, { uri: asset.uri, mimeType: asset.mimeType }, consent.headers());
       setKept(!saved.cleared);
       await openSession(session.id, 'review');
     } catch (err) {
@@ -137,6 +140,7 @@ export function NetLab() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl }}>
+      {consent.sheet}
       <Text style={{ fontFamily: pillarDisplay.heavy, fontSize: 28, color: colors.white }}>Net Lab</Text>
       <Text style={fonts.small}>One delivery at a time. The scorecard, pitch map and wagon wheel are a simulation.</Text>
       {!!error && <Text style={{ color: colors.danger }}>{error}</Text>}
@@ -153,7 +157,7 @@ export function NetLab() {
           <Text style={kicker}>Camera</Text>
           <Chips value={cameraEnd} onChange={setCameraEnd} options={[['bowler', 'Behind bowler'], ['batter', 'Behind batter']]} />
           {cameraEnd === 'bowler' && <Text style={fonts.small}>Behind bowler is the recommended view.</Text>}
-          <Pressable accessibilityRole="button" onPress={start} disabled={!!busy} style={primary}><Text style={primaryText}>Start session</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => consent.run(() => { void start(); })} disabled={!!busy} style={primary}><Text style={primaryText}>Start session</Text></Pressable>
           {past.map((item) => (
             <Pressable key={item.id} accessibilityRole="button" onPress={() => openSession(item.id).catch((err: unknown) => setError(message(err)))} style={row}>
               <Text style={{ color: colors.text, flex: 1 }}>{OVER_LABEL[item.overs]} · {item.handedness} · {item.balls} balls · {item.runs} runs</Text>
@@ -168,11 +172,11 @@ export function NetLab() {
           <Text style={fonts.small}>{OVER_LABEL[session.overs]} · {session.handedness} · {CAMERA_LABEL[session.cameraEnd]}</Text>
           <Text style={titleSm}>Ball {ballName(session.balls.length)}</Text>
           {session.fullReason && <Text style={fonts.small}>{session.fullReason}</Text>}
-          <Pressable accessibilityRole="button" accessibilityLabel="Record one delivery" onPress={() => pick(true)} disabled={!!busy || session.full} style={primary}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Record one delivery" onPress={() => consent.run(() => { void pick(true); })} disabled={!!busy || session.full} style={primary}>
             <Feather name="video" size={16} color={colors.navy} />
             <Text style={primaryText}>Record</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Choose a clip" onPress={() => pick(false)} disabled={!!busy || session.full} style={secondary}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Choose a clip" onPress={() => consent.run(() => { void pick(false); })} disabled={!!busy || session.full} style={secondary}>
             <Feather name="upload" size={16} color={colors.white} />
             <Text style={{ color: colors.white, fontWeight: '700' }}>Choose a clip</Text>
           </Pressable>

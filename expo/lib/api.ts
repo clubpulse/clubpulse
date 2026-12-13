@@ -16,7 +16,7 @@ export class ApiError extends Error {
 // Calls the Next.js API with the Supabase access token as a Bearer token
 export async function api<T>(
   path: string,
-  options: { method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; body?: unknown } = {}
+  options: { method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; body?: unknown; headers?: Record<string, string> } = {}
 ): Promise<T> {
   if (!BASE_URL) throw new ApiError('EXPO_PUBLIC_API_URL is not set', 0);
 
@@ -29,6 +29,7 @@ export async function api<T>(
     headers: {
       'Content-Type': 'application/json',
       ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+      ...(options.headers ?? {}),
     },
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   };

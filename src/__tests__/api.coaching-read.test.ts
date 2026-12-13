@@ -23,6 +23,8 @@ jest.mock('@anthropic-ai/sdk', () => {
 
 const mockAuth = jest.fn();
 const mockAccess = jest.fn();
+// The consent gate has its own tests (upload-consent.test.ts); these tests are about what the route does after it
+jest.mock('@/lib/safeguarding/upload-consent-server', () => ({ requireUploadConsent: async () => null }));
 jest.mock('@/lib/supabase/request-auth', () => ({ getRequestAuth: (...args: unknown[]) => mockAuth(...args) }));
 jest.mock('@/lib/billing/access', () => ({ getPaidAccess: (...args: unknown[]) => mockAccess(...args) }));
 

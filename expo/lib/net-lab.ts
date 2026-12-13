@@ -13,11 +13,12 @@ export {
 
 import { CLIP_BYTES, NET_LAB_BUCKET, clipType } from '../../src/lib/net-lab/model';
 
-export async function uploadNetLabClip(sessionId: string, file: { uri: string; mimeType?: string | null }): Promise<{ cleared: boolean }> {
+export async function uploadNetLabClip(sessionId: string, file: { uri: string; mimeType?: string | null }, consentHeaders: Record<string, string> = {}): Promise<{ cleared: boolean }> {
   const contentType = clipType(file.mimeType ?? '') ?? 'video/mp4';
   const prep = await api<{ ballId: string; path: string; token: string }>(`/api/net-lab/sessions/${sessionId}/balls`, {
     method: 'POST',
     body: { contentType },
+    headers: consentHeaders,
   });
   const response = await fetch(file.uri);
   const blob = await response.blob();
@@ -30,7 +31,7 @@ export async function uploadNetLabClip(sessionId: string, file: { uri: string; m
     await api(`/api/net-lab/balls/${prep.ballId}`, { method: 'DELETE' }).catch(() => undefined);
     throw new Error(uploaded.error.message);
   }
-  await api(`/api/net-lab/balls/${prep.ballId}/analyse`, { method: 'POST' });
+  await api(`/api/net-lab/balls/${prep.ballId}/analyse`, { method: 'POST', headers: consentHeaders });
   try {
     await deleteAsync(file.uri, { idempotent: true });
     return { cleared: true };
