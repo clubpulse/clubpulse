@@ -127,3 +127,13 @@
 .app-v6 main :is([style*="background: rgb(17, 25, 54)"], [style*="background:#111936"], [style*="background: #111936"], [style*="background: rgba(9,18,46,0.72)"], [style*="background:rgba(9,18,46,0.72)"]) { background: #121A36 !important; }
 .app-v6 main :is(.bg-surface-1, .bg-surface-2, .bg-neutral-900, .bg-neutral-950) { background-color: #121A36; }
 .app-v6 main :is(.border-neutral-800, .border-neutral-700) { border-color: rgba(255,255,255,.12); }
+
+/* Admin shell: sidebar from 768px up, menu bar under it */
+.admin-v6 .admin-side { display: none; }
+.admin-v6 .admin-top { display: flex; }
+.admin-v6 .admin-main { padding: 24px 18px 56px; }
+@media (min-width: 768px) {
+  .admin-v6 .admin-side { display: flex; }
+  .admin-v6 .admin-top { display: none; }
+  .admin-v6 .admin-main { padding: 32px clamp(20px, 3vw, 40px) 56px; }
+}

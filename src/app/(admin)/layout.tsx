@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AdminShell } from '@/components/admin-shell/AdminShell';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { requireUser } from '@/lib/auth/server';
@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         {
           label: 'Scores & Rewards',
           links: [
-            { href: '/admin/club/scores-rules', label: 'Scores controls 🎛️' },
+            { href: '/admin/club/scores-rules', label: 'Scores controls' },
             { href: '/admin/club/attendance', label: 'Training and fees' },
             { href: '/admin/club/multipliers', label: 'Multipliers' },
             { href: '/admin/club/sport-configs', label: 'Earning rules' },
@@ -37,7 +37,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             { href: '/admin/club/community-pot', label: 'Community pot' },
             { href: '/admin/club/sponsor-a-kid', label: 'Sponsor a kid' },
             ...(RAFFLES_ENABLED ? [{ href: '/admin/club/raffle', label: 'Raffle' }] : []),
-            { href: '/admin/club/scratch-cards', label: 'Scratch cards 🎰' },
+            { href: '/admin/club/scratch-cards', label: 'Scratch cards' },
           ],
         },
         {
@@ -72,7 +72,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             { href: '/admin/club/documents', label: 'Documents' },
             { href: '/admin/club/club-bible', label: 'Club Bible' },
             { href: '/admin/club/charity', label: 'Charity' },
-            { href: '/admin/club/curse-the-pitch', label: 'Curse the pitch ⚡' },
+            { href: '/admin/club/curse-the-pitch', label: 'Curse the pitch' },
           ],
         },
         {
@@ -93,106 +93,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   // SHIFTUP staff: gift cards waiting to be ordered by hand while Tango API access is off
   if (ctx.isPlatformAdmin) {
-    sections.push({ label: 'SHIFTUP staff', links: [{ href: '/admin/gift-cards', label: 'Gift card orders 🎁' }, { href: '/admin/merchandise', label: 'Merchandise orders 🧢' }] });
+    sections.push({ label: 'SHIFTUP staff', links: [{ href: '/admin/gift-cards', label: 'Gift card orders' }, { href: '/admin/merchandise', label: 'Merchandise orders' }] });
   }
 
-  return (
-    <div style={{ minHeight: '100vh', background: '#0A1024', color: '#fff', fontFamily: "'Inter', sans-serif" }}>
-      <style>{`.admin-nav-link{color:rgba(255,255,255,0.65);background:transparent;transition:background .12s,color .12s}.admin-nav-link:hover{background:rgba(255,255,255,0.05);color:#fff}`}</style>
-
-      {/* Top bar */}
-      <header style={{
-        borderBottom: '1px solid rgba(255,255,255,0.07)',
-        background: '#0A1024',
-        position: 'sticky', top: 0, zIndex: 50,
-      }}>
-        <div style={{
-          maxWidth: '1200px', margin: '0 auto',
-          display: 'flex', alignItems: 'center', gap: '16px',
-          padding: '0 24px', height: '52px',
-        }}>
-          <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
-            <span style={{
-              width: '28px', height: '28px', borderRadius: '7px',
-              background: '#C6FF1A', display: 'flex', alignItems: 'center',
-              justifyContent: 'center', fontSize: '13px', fontWeight: 800, color: '#0A1024',
-              fontFamily: "'Bricolage Grotesque', sans-serif",
-            }}>C</span>
-            <span style={{ fontWeight: 700, fontSize: '14px', color: '#fff' }}>Admin</span>
-          </Link>
-
-          <span style={{ color: 'rgba(255,255,255,0.15)', fontSize: '16px' }}>·</span>
-          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', letterSpacing: '0.3px' }}>
-            Club admin dashboard — Hari Anna review
-          </span>
-
-          <Link
-            href="/dashboard"
-            style={{ marginLeft: 'auto', fontSize: '12px', color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}
-          >
-            ← Back to app
-          </Link>
-        </div>
-      </header>
-
-      <div style={{ display: 'flex', maxWidth: '1200px', margin: '0 auto' }}>
-
-        {/* Sidebar nav */}
-        <aside style={{
-          width: '220px', flexShrink: 0,
-          borderRight: '1px solid rgba(255,255,255,0.07)',
-          minHeight: 'calc(100vh - 52px)',
-          padding: '20px 0',
-          position: 'sticky', top: '52px', alignSelf: 'flex-start',
-          overflowY: 'auto',
-        }}>
-          {sections.map((section) => (
-            <div key={section.label} style={{ marginBottom: '24px', padding: '0 12px' }}>
-              <p style={{
-                fontSize: '9.5px', fontWeight: 700,
-                textTransform: 'uppercase', letterSpacing: '1px',
-                color: 'rgba(255,255,255,0.25)', margin: '0 4px 8px',
-              }}>
-                {section.label}
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
-                {section.links.map((link) => (
-                  <Link key={link.href} href={link.href} style={{ textDecoration: 'none' }}>
-                    {/* Hover is plain CSS (admin-nav-link below): a Server Component cannot pass event handlers */}
-                    <div className="admin-nav-link" style={{
-                      padding: '7px 10px',
-                      borderRadius: '8px',
-                      fontSize: '13px',
-                    }}>
-                      {link.label}
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
-
-          {/* Feature count badge */}
-          <div style={{ padding: '0 16px', marginTop: '8px' }}>
-            <div style={{
-              background: 'rgba(198,255,26,0.1)', border: '1px solid rgba(198,255,26,0.2)',
-              borderRadius: '8px', padding: '10px',
-              fontSize: '11px', color: 'rgba(255,255,255,0.4)',
-              lineHeight: '16px',
-            }}>
-              <span style={{ color: '#C6FF1A', fontWeight: 700 }}>
-                {sections.reduce((n, s) => n + s.links.length, 0)} admin features
-              </span>
-              {' '}across {sections.length} modules — tap any to review
-            </div>
-          </div>
-        </aside>
-
-        {/* Page content */}
-        <main style={{ flex: 1, padding: '32px 32px', minWidth: 0 }}>
-          {children}
-        </main>
-      </div>
-    </div>
-  );
+  return <AdminShell area="Club admin" sections={sections} exact={['/admin/club']}>{children}</AdminShell>;
 }
