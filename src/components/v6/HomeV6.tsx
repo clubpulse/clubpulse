@@ -79,11 +79,11 @@ function appVals(role: Role, cur: number, setState: (p: { appTab?: number; roleF
 const PILLAR = (href: string, title: string, color: string, n: string, alt: string, tagline: string, body: string, icon: string) => ({ href, title, adultTag: '', color, src: PHOTO(n), alt, tagline, body, icon });
 
 export default function HomeV6() {
-  const [st, setSt] = useState({ wide: true, mobile: false, vw: 0, ready: false, role: 'player' as Role, appTab: 0, roleFade: false });
+  const [st, setSt] = useState({ wide: true, mobile: false, fine: false, vw: 0, ready: false, role: 'player' as Role, appTab: 0, roleFade: false });
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onResize = () => setSt((p) => ({ ...p, wide: window.innerWidth >= 1060, mobile: window.innerWidth <= 768, vw: window.innerWidth, ready: true }));
+    const onResize = () => setSt((p) => ({ ...p, wide: window.innerWidth >= 1060, mobile: window.innerWidth <= 768, fine: window.matchMedia('(pointer:fine)').matches, vw: window.innerWidth, ready: true }));
     onResize();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
@@ -148,7 +148,8 @@ export default function HomeV6() {
   const C = {
     A,
     SiteNav: (p: any) => <V6Nav {...p} />,
-    SiteFooter: (p: any) => <V6Footer {...p} />,
+    // The falling-letters canvas exists only on desktop with a mouse: never created on phones or tablets.
+    SiteFooter: (p: any) => <V6Footer {...p} physics={Boolean(p.physics) && st.ready && st.wide && st.fine} />,
   };
   return (
     <div ref={rootRef} className="v6">

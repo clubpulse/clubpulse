@@ -22,6 +22,19 @@ export function V6Nav({ onHome = false, current = '' }: Props) {
     return () => { window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); };
   }, []);
 
+  // An open menu closes on a tap or click outside the nav (the mobile panel, and the desktop dropdowns).
+  const anyOpen = s.menu || s.open !== null;
+  useEffect(() => {
+    if (!anyOpen) return;
+    const onDown = (e: Event) => {
+      const t = e.target as Element | null;
+      if (t && t.closest && t.closest('[data-nav]')) return;
+      setS((p) => ({ ...p, open: null, menu: false }));
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [anyOpen]);
+
   const cur = current;
   const G = [
     { k: 'pillars', label: 'Pillars', items: [
@@ -52,6 +65,9 @@ export function V6Nav({ onHome = false, current = '' }: Props) {
     groups: G.map((g) => {
       const on = s.open === g.k, here = g.items.some((i) => i.id === cur);
       return {
+        vis: on ? 'visible' : 'hidden', visDelay: on ? '0s' : '.3s',
+        focus: (e: any) => { if (s.wide && e.target?.matches?.(':focus-visible')) setS((p) => ({ ...p, open: g.k })); },
+        blur: (e: any) => { if (s.wide && !e.currentTarget.contains(e.relatedTarget)) setS((p) => (p.open === g.k ? { ...p, open: null } : p)); },
         label: g.label, exp: String(on), rot: on ? 'rotate(180deg)' : 'none', o: on ? 1 : 0, t: on ? 'none' : 'translateY(-6px)', pe: on ? 'auto' : 'none', rows: on ? '1fr' : '0fr',
         fg: here || on ? '#C6FF1A' : 'rgba(255,255,255,.8)',
         open: () => { if (s.wide) setS((p) => ({ ...p, open: g.k })); },
@@ -61,6 +77,7 @@ export function V6Nav({ onHome = false, current = '' }: Props) {
     }),
     toggleMenu: () => setS((p) => ({ ...p, menu: !p.menu })),
     closeMenu: () => setS((p) => ({ ...p, menu: false, open: null })),
+    menuVis: s.menu ? 'visible' : 'hidden', menuVisDelay: s.menu ? '0s' : '.5s',
     menuExp: String(s.menu), menuT: s.menu ? 'none' : 'translateY(60px)', menuO: s.menu ? 1 : 0, menuPE: s.menu ? 'auto' : 'none', burgerMid: s.menu ? 'scale(1.6) rotate(180deg)' : 'none',
   };
 

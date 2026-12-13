@@ -52,6 +52,11 @@ export function AuthShell({ title, subtitle, planLabel, children, footer }: {
         .auth-card button.rounded-xl.border-brand-gold { border-color: #C6FF1A !important; background: rgba(198,255,26,.1) !important; }
         .auth-card button.rounded-xl .bg-brand-gold { background: #C6FF1A !important; color: #0A1024 !important; }
         .auth-card button.rounded-xl .text-neutral-500 { color: rgba(255,255,255,.7) !important; }
+        .auth-card .text-neutral-300 { color: rgba(255,255,255,.85) !important; }
+        /* Phones: links under and inside the forms are 44px tall (padding, not font size). */
+        @media (max-width: 768px) {
+          .auth-footer a, .auth-card form a, .auth-card .auth-link { display: inline-flex; align-items: center; min-height: 44px; }
+        }
         @keyframes auth-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { .auth-card { animation: none; } .auth-card * { transition: none !important; } }
       `}</style>

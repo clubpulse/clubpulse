@@ -213,7 +213,7 @@ export function renderHome(v: any, C: any) {
               </div>
             </div>
           </section>
-          <section id="app" data-screen-label="The app" style={css(`position:relative;z-index:3;background:var(--su-ink);padding:15.625vw max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) 0`)}>
+          <section id="app" data-screen-label="The app" style={css(`position:relative;z-index:3;overflow-x:clip;background:var(--su-ink);padding:15.625vw max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) 0`)}>
             <div data-in-view="0.7">
               <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>

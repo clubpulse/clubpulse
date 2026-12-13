@@ -8,20 +8,20 @@ export type LegalSection = { heading: string; body: ReactNode };
 // are opened from inside the app as well as on the website.
 export function LegalPage({ title, updated, intro, sections }: { title: string; updated: string; intro: ReactNode; sections: LegalSection[] }) {
   return (
-    <div className="min-h-screen bg-[#0A1024] text-neutral-200">
+    <div className="min-h-screen bg-[#0A1024] text-white/90">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-6">
         <Link href="/" className="text-lg font-bold text-white no-underline">
           <BrandLogo variant="horizontal" height={40} />
         </Link>
-        <nav className="flex gap-5 text-sm text-neutral-400">
-          <Link href="/privacy" className="hover:text-white">Privacy</Link>
-          <Link href="/terms" className="hover:text-white">Terms</Link>
-          <Link href="/refunds" className="hover:text-white">Refunds</Link>
+        <nav className="flex gap-5 text-sm text-white/80">
+          <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white">Privacy</Link>
+          <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-white">Terms</Link>
+          <Link href="/refunds" className="inline-flex min-h-11 items-center hover:text-white">Refunds</Link>
         </nav>
       </header>
       <main className="mx-auto max-w-3xl px-5 pb-20">
         <h1 className="text-3xl font-bold text-white">{title}</h1>
-        <p className="mt-2 text-sm text-neutral-500">Last updated {updated}</p>
+        <p className="mt-2 text-sm text-white/75">Last updated {updated}</p>
         <div className="mt-6 space-y-3 text-[15px] leading-relaxed">{intro}</div>
         {sections.map((section, i) => (
           <section key={section.heading} className="mt-9">
