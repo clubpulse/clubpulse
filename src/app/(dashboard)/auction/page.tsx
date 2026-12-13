@@ -88,7 +88,7 @@ export default async function AuctionPage() {
       {/* No open auction */}
       {!activeAuction && (
         <div style={{
-          background: 'rgba(255,255,255,0.03)',
+          background: '#121A36',
           border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '16px',
           padding: '40px 24px',

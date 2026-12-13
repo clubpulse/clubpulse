@@ -32,7 +32,7 @@ export function PollCard({ post, currentUserId, onUpdate }: PollCardProps) {
 
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.04)',
+      background: '#121A36',
       border: '1px solid rgba(255,255,255,0.1)',
       borderRadius: '14px',
       padding: '16px 18px',

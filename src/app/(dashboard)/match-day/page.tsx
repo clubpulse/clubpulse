@@ -35,7 +35,7 @@ export default async function MatchDayPage() {
           color: '#fff', margin: 0, letterSpacing: '-0.3px',
         }}>Fixtures</h1>
         <div style={{
-          background: 'rgba(255,255,255,0.05)', borderRadius: '16px',
+          background: '#121A36', borderRadius: '16px',
           padding: '32px', textAlign: 'center', color: 'rgba(255,255,255,0.72)',
         }}>
           You are not a member of any club yet.
@@ -108,7 +108,7 @@ export default async function MatchDayPage() {
 
           {!isAdmin && (
             <div style={{
-              background: 'rgba(255,255,255,0.04)', borderRadius: '16px',
+              background: '#121A36', borderRadius: '16px',
               padding: '40px 24px', textAlign: 'center',
             }}>
               <div style={{ fontSize: '48px', marginBottom: '12px' }}><Glyph e="🏏" /></div>

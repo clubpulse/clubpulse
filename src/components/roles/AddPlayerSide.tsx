@@ -23,7 +23,7 @@ export function AddPlayerSide() {
   }
 
   return (
-    <section aria-label="Add the player side" style={{ border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', borderRadius: '16px', padding: '16px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+    <section aria-label="Add the player side" style={{ border: '1px solid rgba(255,255,255,0.12)', background: '#121A36', borderRadius: '16px', padding: '16px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#fff' }}>Do you play for the club too?</p>
         <p style={{ margin: '3px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>Add the player side and it sits next to the club side: Scores, analysis, wellness and the rest.</p>

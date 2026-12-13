@@ -52,7 +52,7 @@ export function RaffleCard({ raffle, userBalance, onPurchased }: Props) {
 
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.04)',
+      background: '#121A36',
       border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '16px',
       padding: '20px',
@@ -184,7 +184,7 @@ interface DrawnRaffleCardProps {
 export function DrawnRaffleCard({ raffle, winners }: DrawnRaffleCardProps) {
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.03)',
+      background: '#121A36',
       border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '14px',
       padding: '16px 20px',

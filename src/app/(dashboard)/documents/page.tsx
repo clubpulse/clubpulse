@@ -243,7 +243,7 @@ export default async function DocumentsPage() {
         <div style={{
           textAlign: 'center',
           padding: '48px 24px',
-          background: 'rgba(255,255,255,0.03)',
+          background: '#121A36',
           borderRadius: '14px',
           border: '1px dashed rgba(255,255,255,0.1)',
         }}>

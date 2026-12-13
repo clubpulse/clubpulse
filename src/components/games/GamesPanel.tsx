@@ -178,7 +178,7 @@ function Timing({ onDone }: { onDone: () => void }) {
     <div style={center}>
       <p style={{ ...cardTitle, margin: 0 }}>Middle It · {over ? 'Over' : `Ball ${ball + 1} of ${TIMING_BALLS}`}</p>
       <p style={muted}>Play the shot when the marker is in the green. Each ball is quicker.</p>
-      <div style={{ position: 'relative', width: '100%', maxWidth: '460px', height: '34px', borderRadius: '17px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+      <div style={{ position: 'relative', width: '100%', maxWidth: '460px', height: '34px', borderRadius: '17px', background: '#121A36', border: '1px solid rgba(255,255,255,0.1)', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: 0, bottom: 0, left: '30%', width: '40%', background: 'rgba(239,200,74,0.18)' }} />
         <div style={{ position: 'absolute', top: 0, bottom: 0, left: '43%', width: '14%', background: 'rgba(34,197,94,0.45)' }} />
         <div ref={mark} style={{ position: 'absolute', top: '2px', bottom: '2px', width: '6px', marginLeft: '-3px', borderRadius: '3px', background: '#fff' }} />

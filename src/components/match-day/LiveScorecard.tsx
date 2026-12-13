@@ -191,7 +191,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
         </div>
 
         {tab === 'batting' && (
-          <div style={{ background: 'rgba(255,255,255,0.04)', borderRadius: '14px', overflow: 'hidden' }}>
+          <div style={{ background: '#121A36', borderRadius: '14px', overflow: 'hidden' }}>
             {batters.length === 0 ? (
               <p style={{ color: 'rgba(255,255,255,0.72)', textAlign: 'center', padding: '24px', margin: 0, fontSize: '14px' }}>
                 No batting data yet
@@ -224,7 +224,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
         )}
 
         {tab === 'bowling' && (
-          <div style={{ background: 'rgba(255,255,255,0.04)', borderRadius: '14px', overflow: 'hidden' }}>
+          <div style={{ background: '#121A36', borderRadius: '14px', overflow: 'hidden' }}>
             {bowlers.length === 0 ? (
               <p style={{ color: 'rgba(255,255,255,0.72)', textAlign: 'center', padding: '24px', margin: 0, fontSize: '14px' }}>
                 No bowling data yet

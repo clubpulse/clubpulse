@@ -80,7 +80,7 @@ export default async function RafflePage() {
         </h2>
         {activeRaffles.length === 0 ? (
           <div style={{
-            background: 'rgba(255,255,255,0.03)',
+            background: '#121A36',
             border: '1px dashed rgba(255,255,255,0.08)',
             borderRadius: '14px',
             padding: '32px',

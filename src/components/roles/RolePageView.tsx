@@ -172,7 +172,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
                     )}
                   </>
                 );
-                const rowStyle: CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 13px', borderRadius: '14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', textDecoration: 'none' };
+                const rowStyle: CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 13px', borderRadius: '14px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', textDecoration: 'none' };
                 return <li key={i}>{row.href ? <Link href={row.href} style={rowStyle}>{inner}</Link> : <div style={rowStyle}>{inner}</div>}</li>;
               })}
             </ul>

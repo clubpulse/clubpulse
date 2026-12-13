@@ -7,7 +7,7 @@ import { RegisterMentorForm } from '@/components/mentor/RegisterMentorForm';
 import { LogSessionForm } from '@/components/mentor/LogSessionForm';
 
 const cardStyle: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.04)',
+  background: '#121A36',
   border: '1px solid rgba(255,255,255,0.12)',
   borderRadius: '20px',
   padding: '24px',

@@ -255,7 +255,7 @@ export default function AdminQueryPage() {
                 disabled={loading}
                 style={{
                   padding: '8px 14px',
-                  background: 'rgba(255,255,255,0.04)',
+                  background: '#121A36',
                   border: '1px solid rgba(255,255,255,0.12)',
                   borderRadius: '20px',
                   color: 'rgba(255,255,255,0.6)',

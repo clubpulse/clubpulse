@@ -80,7 +80,7 @@ export default async function LeaderboardPage() {
           Club Scores Ranking
         </h2>
         <div style={{
-          background: 'rgba(255,255,255,0.03)',
+          background: '#121A36',
           border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '16px',
           overflow: 'hidden',
@@ -108,7 +108,7 @@ export default async function LeaderboardPage() {
 
         {myBadgesThisSeason.length === 0 ? (
           <div style={{
-            background: 'rgba(255,255,255,0.03)',
+            background: '#121A36',
             border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             padding: '24px',

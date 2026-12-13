@@ -124,7 +124,7 @@ function ImprovementTips({ components }: { components: PulseScoreComponents }) {
 }
 
 const card: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.04)',
+  background: '#121A36',
   borderRadius: '16px',
   border: '1px solid rgba(255,255,255,0.12)',
   padding: '24px',

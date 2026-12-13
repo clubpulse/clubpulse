@@ -32,7 +32,7 @@ function Series({ label, values, unit, color }: { label: string; values: number[
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   return (
-    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '18px' }}>
+    <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '18px' }}>
       <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, margin: '0 0 4px' }}>{label}</p>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '12px' }}>
         <span style={{ fontSize: '28px', fontWeight: 800, color: '#fff', fontFamily: SYNE }}>{unit === '/100' ? Math.round(latest) : latest.toFixed(1)}</span>
@@ -76,7 +76,7 @@ export default async function MyProgressPage() {
       </div>
 
       {report.count === 0 ? (
-        <div style={{ textAlign: 'center', padding: '48px 24px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px' }}>
+        <div style={{ textAlign: 'center', padding: '48px 24px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px' }}>
           <div style={{ marginBottom: '16px' }}><Glyph e="📊" size={40} /></div>
           <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', margin: '0 0 8px' }}>Nothing saved yet</p>
           <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 24px' }}>Film a shot or a delivery. Each mark lands here, newest first.</p>
@@ -90,7 +90,7 @@ export default async function MyProgressPage() {
               <Series label="Delivery speed" values={report.speeds} unit="km/h" color="#C6FF1A" />
             </div>
           )}
-          <section style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '8px 18px 4px' }}>
+          <section style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '8px 18px 4px' }}>
             <h2 style={{ fontFamily: SYNE, fontSize: '16px', fontWeight: 800, color: '#fff', margin: '12px 0' }}>Sessions</h2>
             {report.sessions.map((s, i) => (
               <div key={s.id} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.12)' }}>

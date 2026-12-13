@@ -56,7 +56,7 @@ function MetricCard({ metric, color }: { metric: DevMetric; color: string }) {
   const tone = trendTone(metric.word);
   const delta = metric.projected - metric.current;
   return (
-    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
+    <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '12px' }}>
         <div>
           <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, margin: '0 0 4px' }}>{metric.label}</p>
@@ -114,7 +114,7 @@ export default async function DevelopmentPage() {
       </div>
 
       {report.sessionCount === 0 ? (
-        <div style={{ textAlign: 'center', padding: '48px 24px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px' }}>
+        <div style={{ textAlign: 'center', padding: '48px 24px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px' }}>
           <div style={{ marginBottom: '16px' }}><Glyph e="📈" size={40} /></div>
           <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', margin: '0 0 8px' }}>No sessions yet</p>
           <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 24px' }}>Analyse a shot or a delivery twice, and your trajectory shows up here.</p>
@@ -150,7 +150,7 @@ export default async function DevelopmentPage() {
           })}
 
           {report.timeline.length > 0 && (
-            <section style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '8px 18px' }}>
+            <section style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '8px 18px' }}>
               <h2 style={{ fontFamily: SYNE, fontSize: '16px', fontWeight: 800, color: '#fff', margin: '12px 0' }}>Recent sessions</h2>
               {report.timeline.map((s, i) => (
                 <div key={s.id} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '12px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.12)' }}>

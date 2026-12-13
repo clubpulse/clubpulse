@@ -59,13 +59,14 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Balance and weekly limit */}
-      <div style={card}>
+      <div style={{ ...card, padding: '20px', borderRadius: '20px', border: '1px solid rgba(198,255,26,0.35)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: weekly.cap === null ? 0 : '12px' }}>
           <div>
-            <p style={cardTitle}>Your balance</p>
-            <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '34px', color: '#EFC84A', lineHeight: 1 }}>
-              {formatScores(summary.balance)} <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 500, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>Scores</span>
+            <p style={{ ...cardTitle, color: '#C6FF1A' }}>Live balance</p>
+            <p style={{ margin: '6px 0 0', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '48px', color: '#fff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+              {formatScores(summary.balance)}
             </p>
+            <p style={{ margin: '6px 0 0', fontSize: '14px', color: 'rgba(255,255,255,0.8)' }}>Worth £{(summary.balance / 500).toFixed(2)} · 500 Scores = £1</p>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <Link href="/games" style={pill('blue')}><Glyph e="🎮" size={16} /> Games</Link>
@@ -75,7 +76,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
         {weekly.cap !== null && (
           <>
             <Meter value={weekly.used} max={weekly.cap} color="#C6FF1A" />
-            <p style={{ ...muted, fontSize: '11px', marginTop: '6px' }}>
+            <p style={{ ...muted, fontSize: '12px', marginTop: '6px' }}>
               {capLeft === 0
                 ? 'You have reached this week\'s limit for check-ins, challenges and games. It resets on Monday.'
                 : `${formatScores(weekly.used)} of ${formatScores(weekly.cap)} Scores earned this week from check-ins, challenges and games`}

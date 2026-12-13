@@ -152,7 +152,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
         </button>
       ) : (
         <div style={{
-          background: 'rgba(255,255,255,0.04)',
+          background: '#121A36',
           border: '1px solid rgba(255,255,255,0.1)',
           borderRadius: '14px',
           padding: '20px',
@@ -275,7 +275,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
         <div style={{
           textAlign: 'center',
           padding: '48px 24px',
-          background: 'rgba(255,255,255,0.03)',
+          background: '#121A36',
           borderRadius: '14px',
           border: '1px dashed rgba(255,255,255,0.1)',
         }}>
@@ -312,7 +312,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                           {doc.version}
                         </span>
                       )}
-                      <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
+                      <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '20px', background: '#121A36', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
                         {cat.label}
                       </span>
                       {doc.is_mandatory && (

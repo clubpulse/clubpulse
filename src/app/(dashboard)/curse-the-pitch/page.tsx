@@ -165,7 +165,7 @@ export default async function CurseThePitchPage() {
             Ground history
           </h2>
           <div style={{
-            background: 'rgba(255,255,255,0.04)',
+            background: '#121A36',
             border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             overflow: 'hidden',
@@ -199,7 +199,7 @@ export default async function CurseThePitchPage() {
             Past predictions
           </h2>
           <div style={{
-            background: 'rgba(255,255,255,0.04)',
+            background: '#121A36',
             border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             overflow: 'hidden',

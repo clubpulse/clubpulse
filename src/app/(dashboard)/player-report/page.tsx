@@ -140,7 +140,7 @@ export default function PlayerReportPage() {
           </div>
 
           {/* Summary */}
-          <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
+          <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
             <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>Overall Assessment</p>
             <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.85)', lineHeight: 1.65, margin: 0 }}>{report.summary}</p>
           </div>

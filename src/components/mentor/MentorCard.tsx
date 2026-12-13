@@ -56,7 +56,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
   return (
     <>
       <div style={{
-        background: 'rgba(255,255,255,0.04)',
+        background: '#121A36',
         border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '20px',

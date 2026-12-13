@@ -64,7 +64,7 @@ export default async function RivalryPage({ params }: { params: Promise<{ oppone
 
       {/* Timeline */}
       {encounters.length > 0 && (
-        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px 24px', marginBottom: '24px' }}>
+        <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px 24px', marginBottom: '24px' }}>
           <div style={{ fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '16px' }}><Glyph e="📋" size={16} /> Encounter Timeline</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {encounters.slice(0, 10).map((e) => {

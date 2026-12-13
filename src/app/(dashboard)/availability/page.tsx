@@ -74,7 +74,7 @@ export default async function AvailabilityPage() {
       {fixtures.length === 0 ? (
         <div
           style={{
-            background: 'rgba(255,255,255,0.04)',
+            background: '#121A36',
             border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             padding: '32px 20px',

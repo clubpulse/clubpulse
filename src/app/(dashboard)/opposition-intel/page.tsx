@@ -135,7 +135,7 @@ export default function OppositionIntelPage() {
 
       {/* Setup card */}
       {!generated && (
-        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
           {/* Toggle */}
           <div style={{ display: 'flex', gap: '8px' }}>
@@ -305,7 +305,7 @@ export default function OppositionIntelPage() {
           </div>
 
           {/* Recent form */}
-          <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
+          <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
             <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 8px' }}>Recent Form</p>
             <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.65, margin: 0 }}>{result.briefing.recentForm}</p>
           </div>

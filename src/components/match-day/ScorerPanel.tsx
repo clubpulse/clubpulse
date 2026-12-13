@@ -159,7 +159,7 @@ export function ScorerPanel({ scorecard, players, onUpdate }: Props) {
   };
 
   const sectionStyle: React.CSSProperties = {
-    background: 'rgba(255,255,255,0.04)', borderRadius: '14px', padding: '18px',
+    background: '#121A36', borderRadius: '14px', padding: '18px',
     display: 'flex', flexDirection: 'column', gap: '12px',
   };
 
