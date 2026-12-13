@@ -8,39 +8,37 @@ import type { CSSProperties } from 'react';
 // Rules enforced here:
 //  - horizontal lockup is never narrower than 120px
 //  - stacked lockup is never narrower than 96px, which keeps its ring at 40px or more
-//  - the dotted ring is only used when the ring is at least 40px tall; below that the solid ring cut is used
+//  - the horizontal and stacked lockups always use the official kit artwork (dotted ring, breaking-out ball), at every size
+//  - the symbol uses the solid ring cut only below 40px (favicons); headers and footers never do
 //  - clear space equal to the lime ball width (about 0.2 of the lockup height) when `clearSpace` is set
 //  - `tone` picks the artwork for the surface: "dark" for Ink and other dark surfaces, "light" for light ones
 export type BrandLogoVariant = 'horizontal' | 'stacked' | 'symbol';
 export type BrandLogoTone = 'dark' | 'light';
 
-const MIN_RING = 40;
+const MIN_DOTTED_SYMBOL = 40;
 const MIN_HORIZONTAL_WIDTH = 120;
 const MIN_STACKED_WIDTH = 96;
 const MIN_SYMBOL = 16;
 
-// Aspect ratios (width / height) of the SVG files and how much of the height the ring takes up.
-const HORIZONTAL = { ratio: 998 / 252, ringShare: 166 / 252 };
-const HORIZONTAL_COMPACT = { ratio: 966 / 220, ringShare: 165 / 220 };
-const STACKED = { ratio: 372 / 327, ringShare: 166 / 327 };
-const SYMBOL = { ratio: 1, ringShare: 166 / 194 };
+// Aspect ratios (width / height) of the SVG files.
+const HORIZONTAL = { ratio: 998 / 252 };
+const STACKED = { ratio: 372 / 327 };
+const SYMBOL = { ratio: 1 };
 
 function pick(variant: BrandLogoVariant, tone: BrandLogoTone, height: number): { src: string; ratio: number; width: number; height: number } {
   if (variant === 'symbol') {
     const size = Math.max(height, MIN_SYMBOL);
-    const dotted = size * SYMBOL.ringShare >= MIN_RING;
-    const name = dotted ? `symbol_colour-on-${tone}` : `symbol-compact_colour-on-${tone}`;
-    return { src: `/brand/${name}.svg`, ratio: SYMBOL.ratio, width: size, height: size };
+    const dotted = size >= MIN_DOTTED_SYMBOL;
+    // Below 40px the solid-ring cut is the favicon artwork. It is never used in a header or footer.
+    const src = dotted ? `/brand/symbol_colour-on-${tone}.svg` : '/brand/favicon.svg';
+    return { src, ratio: SYMBOL.ratio, width: size, height: size };
   }
   if (variant === 'stacked') {
     const width = Math.max(height * STACKED.ratio, MIN_STACKED_WIDTH);
     return { src: `/brand/logo-stacked_colour-on-${tone}.svg`, ratio: STACKED.ratio, width, height: width / STACKED.ratio };
   }
-  const bigEnough = Math.max(height, MIN_HORIZONTAL_WIDTH / HORIZONTAL.ratio) * HORIZONTAL.ringShare >= MIN_RING;
-  const spec = bigEnough ? HORIZONTAL : HORIZONTAL_COMPACT;
-  const width = Math.max(height * spec.ratio, MIN_HORIZONTAL_WIDTH);
-  const name = bigEnough ? `logo-horizontal_colour-on-${tone}` : `logo-horizontal-compact_colour-on-${tone}`;
-  return { src: `/brand/${name}.svg`, ratio: spec.ratio, width, height: width / spec.ratio };
+  const width = Math.max(height * HORIZONTAL.ratio, MIN_HORIZONTAL_WIDTH);
+  return { src: `/brand/logo-horizontal_colour-on-${tone}.svg`, ratio: HORIZONTAL.ratio, width, height: width / HORIZONTAL.ratio };
 }
 
 export function BrandLogo({

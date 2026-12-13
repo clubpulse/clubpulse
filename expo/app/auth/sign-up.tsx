@@ -113,7 +113,7 @@ export default function SignUpScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.navy },
   container: { flexGrow: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
-  logo: { width: 260, height: 59, alignSelf: 'center', marginBottom: spacing.sm },
+  logo: { width: 260, height: 66, alignSelf: 'center', marginBottom: spacing.sm },
   input: {
     backgroundColor: colors.navyLight, color: colors.white, borderRadius: radius.md, borderWidth: 1,
     borderColor: colors.navyBorder, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, fontSize: 16,

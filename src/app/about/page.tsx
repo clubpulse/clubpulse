@@ -2,6 +2,8 @@ import { Glyph } from '@/components/icons/Glyph';
 import Link from 'next/link';
 import MarketingNav from '@/components/marketing/MarketingNav';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { ScrollReveal } from '@/components/site/ScrollReveal';
+import '@/components/site/site.css';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -18,9 +20,6 @@ export default function AboutPage() {
 
         /* Nav */
         .cp-nav { display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; padding: 24px 32px }
-        .cp-logo { display: flex; align-items: center; gap: 10px; text-decoration: none }
-        .cp-logo-mark {width:36px;height:36px;border-radius:8px;background:linear-gradient(145deg,#26330A 0%,#C6FF1A 50%,#D6FF5A 100%);box-shadow:0 0 0 1px rgba(198,255,26,0.25),0 0 16px rgba(198,255,26,0.4);display:grid;place-items:center;}
-        .cp-logo-name {font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;} .cp-logo-name .club {color:#f0ece4;} .cp-logo-name .pulse {color:#C6FF1A;}
         .cp-menu { display: flex; align-items: center; gap: 24px }
         .cp-menu a { font-size: 14px; font-weight: 500; color: #fff; text-decoration: none; opacity: 0.55; transition: opacity 0.15s }
         .cp-menu a:hover, .cp-menu a.active { opacity: 1 }
@@ -95,9 +94,9 @@ export default function AboutPage() {
 
       {/* ── Hero ── */}
       <section className="about-hero">
-        <p className="section-tag">About SHIFTUP</p>
-        <h1 className="hero-h">Made by people who play on Saturdays.</h1>
-        <p className="hero-sub">SHIFTUP gives every player four pillars to get better with: Player Analysis, Community, Wellness and Academy. Clubs get a dashboard to look after all four for their players. Scores are earned by taking part.</p>
+        <p className="section-tag su-zoom">About SHIFTUP</p>
+        <h1 className="hero-h su-zoom d1">Made by people who play on Saturdays.</h1>
+        <p className="hero-sub su-zoom d2">SHIFTUP gives every player four pillars to get better with: Player Analysis, Community, Wellness and Academy. Clubs get a dashboard to look after all four for their players. Scores are earned by taking part.</p>
         <p style={{ marginTop: 14 }}><Link href="/our-story" style={{ color: '#EFC84A', textDecoration: 'none', fontWeight: 600, fontSize: 15 }}>Read our story →</Link></p>
       </section>
 
@@ -136,6 +135,7 @@ export default function AboutPage() {
 
       {/* ── Footer ── */}
         <MarketingFooter />
+        <ScrollReveal selector=".value-card, .values-h, .cta-section, .su-foot" />
     </div>
   );
 }

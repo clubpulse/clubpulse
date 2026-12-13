@@ -24,12 +24,36 @@
 .su-hero { display: grid; gap: clamp(28px, 4vw, 64px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: center; }
 .su-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; display: block; }
 
-/* Signature entrance: eyebrow and hero title zoom in. Replays when the logo is clicked. */
-@keyframes su-zoom { from { opacity: 0; transform: scale(.88); filter: blur(6px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
-.su-zoom { animation: su-zoom .85s cubic-bezier(.16, 1, .3, 1) both; transform-origin: 0% 60%; }
-.su-zoom.d1 { animation-delay: .12s; }
-.su-zoom.d2 { animation-delay: .26s; }
-@media (prefers-reduced-motion: reduce) { .su-zoom { animation: none; } * { scroll-behavior: auto !important; } }
+/* Signature entrance: eyebrow, hero title, sub and hero visual ease and zoom in. Replays when the logo is clicked. */
+@-webkit-keyframes su-zoom { from { opacity: 0; -webkit-transform: translate3d(0, 22px, 0) scale(.9); transform: translate3d(0, 22px, 0) scale(.9); -webkit-filter: blur(8px); filter: blur(8px); } to { opacity: 1; -webkit-transform: translate3d(0, 0, 0) scale(1); transform: translate3d(0, 0, 0) scale(1); -webkit-filter: blur(.01px); filter: blur(.01px); } }
+@keyframes su-zoom { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.9); filter: blur(8px); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(.01px); } }
+.su-zoom { -webkit-animation: su-zoom 1s cubic-bezier(.16, 1, .3, 1) both; animation: su-zoom 1s cubic-bezier(.16, 1, .3, 1) both; -webkit-transform-origin: 0% 60%; transform-origin: 0% 60%; }
+.su-zoom.d1 { -webkit-animation-delay: .15s; animation-delay: .15s; }
+.su-zoom.d2 { -webkit-animation-delay: .32s; animation-delay: .32s; }
+.su-zoom.d3, .su-hero > :last-child:not(:first-child) { -webkit-animation: su-zoom 1.1s cubic-bezier(.16, 1, .3, 1) .5s both; animation: su-zoom 1.1s cubic-bezier(.16, 1, .3, 1) .5s both; -webkit-transform-origin: 50% 50%; transform-origin: 50% 50%; }
+
+/* Scroll reveal. The hidden state only exists after ScrollReveal has mounted and added .su-rv, so no JS means no hiding. */
+@-webkit-keyframes su-rise { from { opacity: 0; -webkit-transform: translate3d(0, 16px, 0); transform: translate3d(0, 16px, 0); } to { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); } }
+@keyframes su-rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+.su-rv:not(.in) { opacity: 0; -webkit-transform: translate3d(0, 16px, 0); transform: translate3d(0, 16px, 0); }
+.su-rv.in { -webkit-animation: su-rise .6s cubic-bezier(.16, 1, .3, 1) var(--rv-d, 0s) backwards; animation: su-rise .6s cubic-bezier(.16, 1, .3, 1) var(--rv-d, 0s) backwards; }
+
+/* Hover: a light lift and a lime edge glow on cards, a small lift on buttons */
+.su-card { -webkit-transition: -webkit-transform .25s ease, border-color .25s ease, box-shadow .25s ease; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.su-card:hover { -webkit-transform: translate3d(0, -3px, 0); transform: translate3d(0, -3px, 0); border-color: rgba(198,255,26,.5); box-shadow: 0 14px 34px -18px rgba(198,255,26,.45); }
+.su-btn { -webkit-transition: -webkit-transform .2s ease, box-shadow .2s ease, background-color .2s ease; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.su-btn:hover { -webkit-transform: translate3d(0, -2px, 0); transform: translate3d(0, -2px, 0); box-shadow: 0 10px 24px -12px rgba(198,255,26,.55); }
+.su-btn:active { -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+.su-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); margin-bottom: 12px; font-size: 22px; }
+
+/* Reduced motion: everything shows at once, nothing moves */
+@media (prefers-reduced-motion: reduce) {
+  .su-zoom, .su-zoom.d3, .su-hero > :last-child:not(:first-child), .su-rv.in { -webkit-animation: none !important; animation: none !important; }
+  .su-rv:not(.in) { opacity: 1 !important; -webkit-transform: none !important; transform: none !important; }
+  .su-card, .su-btn { -webkit-transition: none; transition: none; }
+  .su-card:hover, .su-btn:hover { -webkit-transform: none; transform: none; }
+  * { scroll-behavior: auto !important; }
+}
 
 /* Navigation */
 .su-nav { position: fixed; top: 12px; left: max(clamp(12px, 5.2vw, 64px), calc((100vw - 1200px) / 2)); right: max(clamp(12px, 5.2vw, 64px), calc((100vw - 1200px) / 2)); z-index: 60; }

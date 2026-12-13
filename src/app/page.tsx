@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SiteChrome } from '@/components/site/SiteChrome';
+import { Glyph } from '@/components/icons/Glyph';
 import { HeroIntro } from '@/components/site/HeroIntro';
 import { FOR_CLUBS_HREF, PILLAR_LINKS, ROLE_LINKS } from '@/lib/marketing/routes';
 
@@ -15,6 +16,8 @@ const STEPS = [
   ['Step 03', 'Improve', 'Work the fix with short drills and quick wellness check-ins.'],
   ['Step 04', 'Earn Scores', 'Every role earns and redeems Scores. 500 Scores = £1.'],
 ];
+const STEP_ICONS = ['🎥', '🔍', '📈', '🪙'];
+const PILLAR_ICONS: Record<string, string> = { analysis: '🎯', academy: '📚', wellness: '🧡', community: '🤝' };
 const PILLARS = [
   { ...PILLAR_LINKS[0], color: '#FBBF24', photo: '/site/photos/02.webp', alt: 'Bowler at release in a floodlit net', body: 'Turn performance information into one clear fix.' },
   { ...PILLAR_LINKS[1], color: '#2DD4BF', photo: '/site/photos/03.webp', alt: 'Cricket ball beside training cones', body: 'Short drill plans matched to your fix.' },
@@ -56,8 +59,9 @@ export default function HomePage() {
         <h2 className="su-h2 su-keep" style={{ marginTop: 12 }}>One clip. One plan.</h2>
         <p className="su-lede" style={{ marginTop: 12 }}>Film one net session on your phone and get one clear fix to work on before your next match. No complicated setup, no wall of numbers.</p>
         <div className="su-grid" style={{ marginTop: 32 }}>
-          {STEPS.map(([n, t, b]) => (
+          {STEPS.map(([n, t, b], i) => (
             <div key={n} className="su-card">
+              <span className="su-icon" aria-hidden="true"><Glyph e={STEP_ICONS[i]} size="1em" /></span>
               <div className="su-eyebrow su-keep" style={{ color: '#C6FF1A' }}>{n}</div>
               <h3 className="su-keep" style={{ fontSize: 24, marginTop: 8 }}>{t}</h3>
               <p style={{ margin: '10px 0 0', color: 'rgba(255,255,255,.85)', fontSize: 15, lineHeight: 1.55 }}>{b}</p>
@@ -74,6 +78,7 @@ export default function HomePage() {
             <Link key={p.key} href={p.href} className="su-card" style={{ padding: 0, overflow: 'hidden', textDecoration: 'none', color: '#fff', display: 'flex', flexDirection: 'column' }}>
               <img src={p.photo} alt={p.alt} style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }} />
               <div style={{ padding: 20 }}>
+                <span className="su-icon" aria-hidden="true"><Glyph e={PILLAR_ICONS[p.key]} size="1em" colour={p.color} /></span>
                 <h3 className="su-keep" style={{ fontSize: 22, color: p.color }}>{p.label}</h3>
                 <b className="su-keep" style={{ display: 'block', marginTop: 6 }}>{p.note}</b>
                 <p style={{ margin: '8px 0 0', fontSize: 14, color: 'rgba(255,255,255,.85)', lineHeight: 1.5 }}>{p.body}</p>
