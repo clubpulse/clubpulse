@@ -38,7 +38,7 @@ type PastAnalysis = SavedAnalysis & { token: string };
 import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-detect';
 import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type ShotWindow } from '@/lib/analysis/shot-split';
 
-type AnalyseTab = 'pose' | 'net';
+export type AnalyseTab = 'pose' | 'net';
 
 const GOLD   = '#EFC84A';
 const CRIMSON = '#C6FF1A';
@@ -258,8 +258,8 @@ function Toggle<T extends string>({ value, options, onChange, disabled, label }:
   );
 }
 
-export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
-  const [tab, setTab] = useState<AnalyseTab>('pose');
+export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseOnly?: boolean; initialTab?: AnalyseTab }) {
+  const [tab, setTab] = useState<AnalyseTab>(initialTab);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const landmarkerRef = useRef<PoseLandmarker | null>(null);

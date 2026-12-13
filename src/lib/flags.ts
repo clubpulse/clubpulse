@@ -33,7 +33,7 @@ export const LAUNCH_HREFS: readonly string[] = [
   // Nets and Games stays at /community/near, behind the network flag.
   '/community/feed', '/community/challenges', '/parent/juniors',
   // Club admin
-  '/admin/club', '/admin/club/members', '/admin/club/safeguarding', '/admin/club/coaches',
+  '/admin/club', '/admin/club/members', '/admin/club/join', '/admin/club/safeguarding', '/admin/club/coaches',
 ];
 
 /** Pages that belong to a flag. */

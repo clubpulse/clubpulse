@@ -154,6 +154,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/admin/club/safeguarding', label: 'Safeguarding', icon: '🧷' },
       { href: '/admin/club/noticeboard', label: 'Noticeboard', icon: '📌', section: 'More' },
       { href: '/admin/club/coaches', label: 'Coaches', icon: '🎓', section: 'More' },
+      { href: '/admin/club/join', label: 'Join & invites', icon: '🔗', section: 'More' },
       { href: '/admin/club/scores-rules', label: 'Scores rules', icon: '⭐', section: 'More' },
       { href: '/admin/club/scratch-cards', label: 'Scratch cards', icon: '🎟️', section: 'More' },
       { href: '/admin-query', label: 'Club Intelligence', icon: '🤖', section: 'More' },

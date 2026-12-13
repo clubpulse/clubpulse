@@ -1,19 +1,19 @@
-// POST /api/player/plan/portal → { url } of Stripe's page for changing the card or cancelling
+// POST /api/player/plan/cancel → ends the plan at the end of the month already paid for (Square subscription)
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
-import { createPlayerPortal } from '@/lib/billing/player';
+import { cancelPlayerPlan } from '@/lib/billing/player';
 import { fail, unauthorized } from '@/lib/utils/http';
 
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
   try {
-    const res = await createPlayerPortal(user.id);
+    const res = await cancelPlayerPlan(user.id);
     if (!res.ok) return fail(res.error, res.status);
-    return NextResponse.json({ url: res.url });
+    return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error('[player/plan] portal failed:', err);
-    return fail('Could not open your plan settings. Please try again.', 502);
+    console.error('[player/plan] cancel failed:', err);
+    return fail('Could not cancel your plan. Please try again.', 502);
   }
 }

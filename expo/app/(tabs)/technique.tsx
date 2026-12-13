@@ -1,5 +1,5 @@
-import { PillarScreen } from '../../components/PillarScreen';
+import { HubScreen } from '../../components/HubScreen';
 
-export default function Screen() {
-  return <PillarScreen pillar="technique" />;
+export default function Tab() {
+  return <HubScreen tab="analysis" camera />;
 }

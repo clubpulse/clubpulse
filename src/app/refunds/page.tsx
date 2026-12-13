@@ -22,7 +22,7 @@ const SECTIONS: LegalSection[] = [
           <strong>Clubs are different.</strong> A club uses SHIFTUP under a signed agreement for a fixed period. What the club pays,
           for how long, and what happens if it wants to leave early are set out in that agreement, not here. See section 4.
         </p>
-        <p>Payments are taken by Stripe. We never see or store card numbers.</p>
+        <p>Payments are taken by Square. We never see or store card numbers.</p>
       </>
     ),
   },

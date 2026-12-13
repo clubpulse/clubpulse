@@ -1,15 +1,15 @@
 // Server-only. A player's own paid plan: what they can buy, checkout, and managing it.
 // The caller has already verified the user id.
 
-import { getStripe } from '@/lib/stripe/client';
+import { cancelSubscription, squareConfigured } from '@/lib/square/client';
+import { startCheckout } from '@/lib/payments/checkout';
+import { mapSquareSubscription } from '@/lib/payments/subscription';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPrimaryClubId } from '@/lib/scores/context';
 import type { SubscriptionTier } from '@/lib/types/subscription';
-import { isLive, isPlayerPlan, lookupKey, offerFor, type Offer, type PlanKind, type PlayerPlan } from '@/lib/billing/player-plans';
+import { isLive, isPlayerPlan, PLAYER_PLANS, type Offer, type PlanKind, type PlayerPlan } from '@/lib/billing/player-plans';
 
-const SITE = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://shiftup.club').replace(/\/$/, '');
-
-/** Online payment stays off until this is set to "on" in Vercel. The Stripe key there is a live one. */
+/** Online payment stays off until this is set to "on" in Vercel. Square takes the payment; the app only links out to the web. */
 export const playerCheckoutEnabled = (): boolean => process.env.NEXT_PUBLIC_PLAYER_CHECKOUT === 'on';
 
 export type CurrentPlan = {
@@ -25,102 +25,65 @@ export type PlayerPlanView = {
   /** A junior cannot buy: a parent or guardian does it for them. */
   junior: boolean;
   offer: Offer;
+  /** True for a verified club member: the 20% club saving stacks on every price shown. */
+  verifiedClubMember: boolean;
   current: CurrentPlan | null;
 };
 
 type Row = {
   plan: string | null; kind: string | null; status: string; price_pence: number | null;
-  stripe_customer_id: string | null; current_period_end: string | null; cancel_at_period_end: boolean;
+  square_subscription_id: string | null; current_period_end: string | null; cancel_at_period_end: boolean;
 };
 
-async function loadOffer(userId: string): Promise<{ offer: Offer; junior: boolean }> {
+async function loadOffer(userId: string): Promise<{ offer: Offer; junior: boolean; verifiedClubMember: boolean }> {
   const admin = createAdminClient();
-  const clubId = await getPrimaryClubId(userId);
-  const [{ data: junior }, { data: club }] = await Promise.all([
+  const [{ data: junior }, { data: verified }] = await Promise.all([
     admin.from('club_members').select('club_id').eq('user_id', userId).eq('is_junior', true).limit(1),
-    clubId
-      ? admin.from('club_subscriptions').select('tier, status').eq('club_id', clubId).maybeSingle()
-      : Promise.resolve({ data: null }),
+    admin.rpc('is_verified_club_member', { uid: userId }),
   ]);
-  const tier = (club?.tier as SubscriptionTier | undefined) ?? null;
-  return { offer: offerFor(tier, isLive(club?.status as string | undefined)), junior: (junior ?? []).length > 0 };
+  // One simple set of individual plans. A verified club member's 20% saving is taken off at checkout, not sold as a separate add-on.
+  const offer: Offer = { kind: 'individual', options: (Object.keys(PLAYER_PLANS) as PlayerPlan[]).map((p) => ({ plan: p, label: PLAYER_PLANS[p].label, pence: PLAYER_PLANS[p].pence })) };
+  return { offer, junior: (junior ?? []).length > 0, verifiedClubMember: !!verified };
 }
 
 async function loadRow(userId: string): Promise<Row | null> {
   const { data } = await createAdminClient()
     .from('player_subscriptions')
-    .select('plan, kind, status, price_pence, stripe_customer_id, current_period_end, cancel_at_period_end')
+    .select('plan, kind, status, price_pence, square_subscription_id, current_period_end, cancel_at_period_end')
     .eq('user_id', userId)
     .maybeSingle();
   return (data as Row | null) ?? null;
 }
 
 export async function getPlayerPlan(userId: string): Promise<PlayerPlanView> {
-  const [{ offer, junior }, row] = await Promise.all([loadOffer(userId), loadRow(userId)]);
+  const [{ offer, junior, verifiedClubMember }, row] = await Promise.all([loadOffer(userId), loadRow(userId)]);
   const current: CurrentPlan | null =
     row && isLive(row.status) && isPlayerPlan(row.plan) && (row.kind === 'individual' || row.kind === 'club_addon')
       ? { plan: row.plan, kind: row.kind, status: row.status, pence: row.price_pence, renews: row.current_period_end, endsAtPeriodEnd: row.cancel_at_period_end }
       : null;
-  return { enabled: playerCheckoutEnabled(), junior, offer, current };
+  return { enabled: playerCheckoutEnabled(), junior, offer, verifiedClubMember, current };
 }
 
 type Result = { ok: true; url: string } | { ok: false; error: string; status: number };
 
-/** Starts a monthly card subscription in Stripe Checkout and returns the page to send the player to. */
-export async function createPlayerCheckout(userId: string, email: string | null, plan: unknown): Promise<Result> {
+/** Starts a monthly plan in Square checkout. The price, the 20% club saving and any promo are all worked out on the server. */
+export async function createPlayerCheckout(userId: string, email: string | null, plan: unknown, extra: { promoCode?: string | null; scores?: number } = {}): Promise<Result> {
   if (!playerCheckoutEnabled()) return { ok: false, error: 'Online payment is not open yet.', status: 403 };
   if (!isPlayerPlan(plan)) return { ok: false, error: 'Choose a plan.', status: 400 };
-
-  const [{ offer, junior }, row] = await Promise.all([loadOffer(userId), loadRow(userId)]);
-  if (junior) return { ok: false, error: 'Ask your parent or guardian to do this for you.', status: 403 };
-  if (row && isLive(row.status)) return { ok: false, error: 'You already have a plan. Use "Manage my plan" to change or cancel it.', status: 409 };
-
-  const option = offer.options.find((o) => o.plan === plan);
-  if (!option) return { ok: false, error: 'That plan is not available to you.', status: 400 };
-
-  const stripe = getStripe();
-  const admin = createAdminClient();
-
-  let customerId = row?.stripe_customer_id ?? null;
-  if (!customerId) {
-    const customer = await stripe.customers.create({ email: email ?? undefined, metadata: { user_id: userId, platform: 'shiftup', type: 'player' } });
-    customerId = customer.id;
-    await admin.from('player_subscriptions').upsert({ user_id: userId, stripe_customer_id: customerId, status: 'none' }, { onConflict: 'user_id' });
-  }
-
-  // One price per kind, plan and amount. `list` by lookup key is immediate; `search` lags by up to a minute.
-  const key = lookupKey(offer.kind, option.plan, option.pence);
-  const found = await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 });
-  let priceId = found.data[0]?.id;
-  if (!priceId) {
-    const product = await stripe.products.create({
-      name: `SHIFTUP ${option.label}`,
-      metadata: { platform: 'clubpulse', type: 'player', kind: offer.kind, plan: option.plan },
-    });
-    const price = await stripe.prices.create({
-      product: product.id, unit_amount: option.pence, currency: 'gbp', recurring: { interval: 'month' }, lookup_key: key,
-    });
-    priceId = price.id;
-  }
-
-  const metadata = { type: 'player_subscription', user_id: userId, plan: option.plan, kind: offer.kind, price_pence: String(option.pence) };
-  const session = await stripe.checkout.sessions.create({
-    customer: customerId,
-    mode: 'subscription',
-    line_items: [{ price: priceId, quantity: 1 }],
-    success_url: `${SITE}/plan?paid=1`,
-    cancel_url: `${SITE}/plan`,
-    metadata,
-    subscription_data: { metadata },
-  });
-  if (!session.url) return { ok: false, error: 'Could not start the payment. Please try again.', status: 502 };
-  return { ok: true, url: session.url };
+  const row = await loadRow(userId);
+  if (row && isLive(row.status)) return { ok: false, error: 'You already have a plan. Use "Cancel my plan" to change it.', status: 409 };
+  const res = await startCheckout(userId, email, { kind: 'plan', role: 'player', plan, promoCode: extra.promoCode ?? null, scores: extra.scores ?? 0 });
+  return res.ok ? { ok: true, url: res.url } : res;
 }
 
-/** Stripe's own page for changing the card, seeing invoices or cancelling. */
-export async function createPlayerPortal(userId: string): Promise<Result> {
+/** Ends the plan at the end of the month already paid for. Square keeps it live until then. */
+export async function cancelPlayerPlan(userId: string): Promise<Result> {
   const row = await loadRow(userId);
-  if (!row?.stripe_customer_id) return { ok: false, error: 'You do not have a plan to manage.', status: 404 };
-  const session = await getStripe().billingPortal.sessions.create({ customer: row.stripe_customer_id, return_url: `${SITE}/plan` });
-  return { ok: true, url: session.url };
+  if (!row || !isLive(row.status)) return { ok: false, error: 'You do not have a plan to cancel.', status: 404 };
+  if (!row.square_subscription_id) return { ok: false, error: 'We could not find your subscription yet. Please try again shortly or contact hello@shiftup.club.', status: 409 };
+  if (!squareConfigured()) return { ok: false, error: 'Online payment is not switched on yet.', status: 503 };
+  const sub = await cancelSubscription(row.square_subscription_id);
+  const state = mapSquareSubscription({ id: row.square_subscription_id, status: sub.status ?? 'ACTIVE', canceled_date: sub.canceled_date, charged_through_date: sub.charged_through_date });
+  await createAdminClient().from('player_subscriptions').update({ status: state.status, cancel_at_period_end: state.cancelAtPeriodEnd, current_period_end: state.periodEnd }).eq('user_id', userId);
+  return { ok: true, url: `/plan` };
 }

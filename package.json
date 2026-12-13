@@ -22,6 +22,7 @@
     "@mediapipe/tasks-vision": "^1.1.0",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.112.4",
+    "@types/three": "^0.187.0",
     "lucide-react": "^1.77.0",
     "next": "16.4.6",
     "qrcode": "^1.5.4",
@@ -29,6 +30,7 @@
     "react-dom": "19.2.8",
     "sonner": "^2.0.8",
     "stripe": "^23.1.0",
+    "three": "^0.187.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {

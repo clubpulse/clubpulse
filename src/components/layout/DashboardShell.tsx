@@ -10,6 +10,8 @@ import { totalBalance } from '@/lib/types/scores';
 import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { BottomNav } from '@/components/layout/BottomNav';
+import { SectionTabs } from '@/components/layout/SectionTabs';
+import { Suspense } from 'react';
 import { getAudience } from '@/lib/nav/audience';
 import { communityOpen } from '@/lib/community/service';
 import { asAdmin, asStaff } from '@/lib/nav/menu';
@@ -96,10 +98,21 @@ export async function DashboardShell({ user, children }: { user: User; children:
       <div className="flex">
         <Sidebar audience={audience} isPlatformAdmin={isPlatformAdmin} showSchool={showSchool} community={communityOpen()} />
         <main className="min-w-0 flex-1">
-          <div className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:pb-10">{body}</div>
+          <div className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:pb-10">
+            {lock?.locked ? null : <Suspense fallback={null}><SectionTabs role={sectionRole(audience)} junior={audience.junior} viewed={home?.role ?? null} /></Suspense>}
+            {body}
+          </div>
         </main>
       </div>
       <BottomNav audience={audience} isPlatformAdmin={isPlatformAdmin} viewed={home?.role ?? null} />
     </div>
   );
+}
+
+function sectionRole(a: { roles: string[]; junior: boolean; admin: boolean }): 'player' | 'coach' | 'parent' | 'admin' {
+  if (a.junior || a.roles.includes('player')) return 'player';
+  if (a.roles.includes('coach')) return 'coach';
+  if (a.roles.includes('parent')) return 'parent';
+  if (a.admin) return 'admin';
+  return 'player';
 }

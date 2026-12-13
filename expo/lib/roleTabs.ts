@@ -11,6 +11,7 @@ export type TabIcon =
   | 'heart'
   | 'school'
   | 'film'
+  | 'chat'
   | 'calendar'
   | 'shield'
   | 'shield-checkmark';
@@ -18,29 +19,31 @@ export type TabIcon =
 export type RoleTab = { name: string; title: string; icon: TabIcon; color: string };
 
 const HOME: RoleTab = { name: 'index', title: 'Home', icon: 'home', color: '#60A5FA' };
+// A coach's first tab is Students (their home), so Home is reached from there.
+const HOME_COACH: RoleTab = { name: 'students', title: 'Students', icon: 'people', color: '#F97316' };
 
 const PLAYER: RoleTab[] = [
   HOME,
   { name: 'technique', title: 'Analysis', icon: 'analytics', color: '#FBBF24' },
-  { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
-  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6' },
   { name: 'learn', title: 'Academy', icon: 'school', color: '#2DD4BF' },
+  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6' },
+  { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
 ];
 
 const COACH: RoleTab[] = [
-  HOME,
-  { name: 'clips', title: 'Clips', icon: 'film', color: '#F97316' },
-  { name: 'students', title: 'Students', icon: 'people', color: '#F97316' },
+  HOME_COACH,
+  { name: 'clips', title: 'Reviews', icon: 'film', color: '#F97316' },
   { name: 'sessions', title: 'Sessions', icon: 'calendar', color: '#F97316' },
+  { name: 'messages', title: 'Messages', icon: 'chat', color: '#F97316' },
   { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
 ];
 
 const PARENT: RoleTab[] = [
-  HOME,
-  { name: 'children', title: 'Children', icon: 'people', color: '#A78BFA' },
-  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6' },
-  { name: 'safety', title: 'Safety', icon: 'shield-checkmark', color: '#A78BFA' },
+  { name: 'children', title: 'My Juniors', icon: 'people', color: '#A78BFA' },
+  { name: 'progress', title: 'Progress', icon: 'analytics', color: '#A78BFA' },
+  { name: 'messages', title: 'Messages', icon: 'chat', color: '#A78BFA' },
   { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
+  { name: 'safety', title: 'Safety', icon: 'shield-checkmark', color: '#A78BFA' },
 ];
 
 const ADMIN: RoleTab[] = [
@@ -51,7 +54,7 @@ const ADMIN: RoleTab[] = [
   { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
 ];
 
-/** Tab screens that belong to one role's footer. Home is always there. Profile and the rest stay off the bar. */
+/** Tab screens that belong to one role's footer. Profile and the rest stay off the bar. Coaches start on Students, parents on My Juniors. */
 export function tabsFor(role: PageRole | null): RoleTab[] {
   switch (role) {
     case 'coach': return COACH;
