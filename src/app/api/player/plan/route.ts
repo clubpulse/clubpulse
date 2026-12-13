@@ -1,5 +1,5 @@
 // GET  /api/player/plan            → what this player can buy and what they have
-// POST /api/player/plan  { plan }  → { url } of the Stripe page to pay on
+// POST /api/player/plan  { plan }  { plan, promoCode?, scores? } → { url } of the Square page to pay on
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
@@ -16,9 +16,12 @@ export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
 
-  const plan = ((await readJson(req)) as { plan?: unknown } | null)?.plan;
+  const body = (await readJson(req)) as { plan?: unknown; promoCode?: unknown; scores?: unknown } | null;
+  const plan = body?.plan;
+  const promoCode = typeof body?.promoCode === 'string' && body.promoCode.trim() ? body.promoCode.trim() : null;
+  const scores = typeof body?.scores === 'number' && body.scores > 0 ? Math.floor(body.scores) : 0;
   try {
-    const res = await createPlayerCheckout(user.id, user.email ?? null, plan);
+    const res = await createPlayerCheckout(user.id, user.email ?? null, plan, { promoCode, scores });
     if (!res.ok) return fail(res.error, res.status);
     return NextResponse.json({ url: res.url });
   } catch (err) {

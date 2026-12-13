@@ -62,6 +62,17 @@ export async function refundPayment(paymentId: string, pence: number, idempotenc
   await call('POST', '/v2/refunds', { idempotency_key: idempotencyKey, payment_id: paymentId, amount_money: { amount: pence, currency: 'GBP' }, reason });
 }
 
+export async function getInvoiceOrderId(invoiceId: string): Promise<string | null> {
+  const out = await call<{ invoice?: { order_id?: string } }>('GET', `/v2/invoices/${encodeURIComponent(invoiceId)}`);
+  return out.invoice?.order_id ?? null;
+}
+
+/** Ends a subscription at the end of the month already paid for. Square keeps it ACTIVE with a canceled_date until then. */
+export async function cancelSubscription(subscriptionId: string): Promise<{ status?: string; canceled_date?: string | null; charged_through_date?: string | null }> {
+  const out = await call<{ subscription?: { status?: string; canceled_date?: string | null; charged_through_date?: string | null } }>('POST', `/v2/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, {});
+  return out.subscription ?? {};
+}
+
 /** Square signs notificationUrl + rawBody with HMAC-SHA256 and sends it base64 in x-square-hmacsha256-signature. */
 export function verifyWebhookSignature(rawBody: string, signature: string | null, key = process.env.SQUARE_WEBHOOK_SIGNATURE_KEY, url = process.env.SQUARE_WEBHOOK_URL): boolean {
   if (!signature || !key || !url) return false;

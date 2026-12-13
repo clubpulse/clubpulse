@@ -19,9 +19,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       <div>
         <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>My plan</h1>
         <p style={muted}>
-          {offer.kind === 'club_addon'
-            ? 'Your club is on a SHIFTUP plan. Add analysis on your own phone, with coaching and AI analysis sessions.'
-            : 'Choose a plan for yourself. You can change or cancel it at any time.'}
+          {view.verifiedClubMember ? 'You are a verified club member, so 20% comes off every plan below.' : 'Choose a plan for yourself. You can cancel it at any time.'}
         </p>
       </div>
 
@@ -53,7 +51,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
           <p style={muted}>A parent or guardian needs to choose and pay for a plan. Ask them to sign in to their own account.</p>
         </div>
       ) : view.enabled ? (
-        <PlanOptions offer={offer} />
+        <PlanOptions offer={offer} verifiedClubMember={view.verifiedClubMember} />
       ) : (
         <div style={card}>
           <p style={cardTitle}>Online payment opens soon</p>

@@ -41,7 +41,7 @@ const SECTIONS: LegalSection[] = [
         <p><strong>Volunteering.</strong> The shifts you sign up for and whether you were checked in. We do not collect your location.</p>
         <p><strong>Coaching.</strong> Sessions you book or offer, and qualifications you record.</p>
         <p><strong>Notifications.</strong> If you allow notifications, an identifier for your phone so we can send them.</p>
-        <p><strong>Payments.</strong> If you pay for something on the website, the payment is handled by Stripe. We receive confirmation and the amount. We never see or store your card number.</p>
+        <p><strong>Payments.</strong> If you pay for something on the website, the payment is handled by Square. We receive confirmation and the amount. We never see or store your card number.</p>
         <p><strong>Technical information.</strong> Basic details needed to run the service securely, such as sign-in times and error reports.</p>
       </>
     ),
@@ -82,7 +82,7 @@ const SECTIONS: LegalSection[] = [
         <p>We share it only with:</p>
         <ul>
           <li><strong>Your club.</strong> Club admins, coaches and welfare officers see what they need for their role.</li>
-          <li><strong>Companies that run the service for us</strong>, under contract and only on our instructions: Supabase (database, sign-in and file storage), Vercel (website hosting), Anthropic (the AI model behind Coach AI and written feedback), Expo (sending notifications), and Stripe (payments on the website).</li>
+          <li><strong>Companies that run the service for us</strong>, under contract and only on our instructions: Supabase (database, sign-in and file storage), Vercel (website hosting), Anthropic (the AI model behind Coach AI and written feedback), Expo (sending notifications), and Square (payments on the website).</li>
           <li><strong>The authorities</strong>, where the law requires it or where it is needed to protect a child or another person from harm.</li>
         </ul>
         <p>
