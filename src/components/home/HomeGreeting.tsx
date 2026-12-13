@@ -5,9 +5,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import type { PageRole, RolePage } from '@/lib/nav/role-pages';
 import { setViewedRole } from '@/lib/nav/viewed-role';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
 
@@ -36,8 +37,10 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
   };
 
   return (
-    <div ref={box} style={{ position: 'relative' }}>
-      <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '22px', color: '#fff', margin: 0, letterSpacing: '-0.3px' }}>{greeting}</h1>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+    <span className="app-mark"><BrandLogo variant="symbol" height={40} /></span>
+    <div ref={box} style={{ position: 'relative', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <h1 style={{ order: 2, fontFamily: SYNE, fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0, letterSpacing: '-0.02em' }}>{greeting}</h1>
       {current && pages.length > 1 ? (
         <>
           <button
@@ -47,9 +50,9 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
             aria-label={`${current.title}. Switch role`}
             onClick={() => setOpen((v) => !v)}
             style={{
-              display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '2px', padding: '2px 0', minHeight: '28px',
-              background: 'none', border: 'none', cursor: 'pointer', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em',
-              textTransform: 'uppercase', color: 'rgba(232,237,245,0.55)',
+              order: 1, alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 0', minHeight: '28px',
+              background: 'none', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: 500,
+              color: 'rgba(255,255,255,0.75)',
             }}
           >
             {current.title}
@@ -60,8 +63,8 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
               role="listbox"
               aria-label="Switch role"
               style={{
-                position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 30, minWidth: '200px', listStyle: 'none', margin: 0, padding: '6px',
-                borderRadius: '14px', background: '#111936', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 18px 44px rgba(0,0,0,0.55)',
+                position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 30, order: 3, minWidth: '200px', listStyle: 'none', margin: 0, padding: '6px',
+                borderRadius: '14px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 18px 44px rgba(0,0,0,0.55)',
               }}
             >
               {pages.map((p) => {
@@ -81,7 +84,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
                       }}
                     >
                       {p.title}
-                      {on && <span aria-hidden style={{ color: p.from }}>●</span>}
+                      {on && <Check size={16} aria-hidden style={{ color: '#C6FF1A' }} />}
                     </button>
                   </li>
                 );
@@ -90,8 +93,9 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
           )}
         </>
       ) : current ? (
-        <p style={{ margin: '2px 0 0', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(232,237,245,0.55)' }}>{current.title}</p>
+        <p style={{ order: 1, margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.75)' }}>{current.title}</p>
       ) : null}
+    </div>
     </div>
   );
 }

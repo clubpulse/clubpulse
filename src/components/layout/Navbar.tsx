@@ -1,13 +1,15 @@
 'use client';
-import { Glyph } from '@/components/icons/Glyph';
-import { useRef } from 'react';
+
+// The top bar inside the content column, as in the SHIFTUP App Dashboard design: the account and
+// role button on the left, the Scores pill on the right, and an account sheet that holds the roles.
+// Sign out stays one tap away on the bar.
+
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { RolePage } from '@/lib/nav/role-pages';
-import { Avatar } from '@/components/ui/Avatar';
 import { formatScores } from '@/lib/utils/format';
-import { BrandLogo } from '@/components/brand/BrandLogo';
-import { Check, ChevronDown, Compass, LogOut, Star } from 'lucide-react';
+import { AppIcon } from '@/components/app/AppIcon';
 
 interface NavbarProps {
   name: string;
@@ -19,134 +21,106 @@ interface NavbarProps {
   roleTitle?: string;
 }
 
-/**
- * Moves between a person's role pages from anywhere. It shows the role page they are on, or
- * "My pages" elsewhere, and opens a short list of the roles they hold.
- */
-function RoleSwitcher({ pages, roleTitle }: { pages: RolePage[]; roleTitle?: string }) {
-  const pathname = usePathname();
-  const menu = useRef<HTMLDetailsElement>(null);
-  const current = pages.find((p) => p.href === pathname) ?? pages.find((p) => p.title === roleTitle) ?? null;
-  if (pages.length === 0) return null;
+// Role colours from the design: Player lime, Coach amber, Parent cream
+const ROLE_DOT: Record<string, string> = { player: '#C6FF1A', coach: '#FBBF24', parent: '#F0E2BE' };
+const dot = (page: RolePage) => ROLE_DOT[page.role] ?? page.from;
+
+const sheetLink = { display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', borderBottom: '1px solid rgba(255,255,255,0.08)', color: '#fff', textDecoration: 'none', background: 'none', border: 0, width: '100%', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' } as const;
+
+function AccountSheet({ pages, name, showAdmin, current, onClose }: { pages: RolePage[]; name: string; showAdmin: boolean; current: RolePage | null; onClose: () => void }) {
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    first.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   return (
-    <details ref={menu} className="cp-roles" style={{ position: 'relative' }}>
-      <summary
-        aria-label="Switch between your role pages"
-        style={{
-          display: 'flex', alignItems: 'center', gap: '6px', padding: '0 12px', minHeight: '40px', borderRadius: '999px', cursor: 'pointer', listStyle: 'none',
-          fontSize: '13px', fontWeight: 600, color: '#fff', whiteSpace: 'nowrap',
-          background: 'rgba(255,255,255,0.04)',
-          border: '1px solid rgba(255,255,255,0.12)',
-        }}
-      >
-        <span aria-hidden style={{ display: 'inline-flex' }}>{current ? <Glyph e={current.icon} /> : <Compass size={16} />}</span>
-        <span className="cp-roles-label">{current ? current.title : roleTitle ?? 'My pages'}</span>
-        <ChevronDown size={14} aria-hidden style={{ opacity: 0.6 }} />
-      </summary>
-      <ul style={{
-        position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 60, minWidth: '190px', listStyle: 'none', margin: 0, padding: '6px',
-        borderRadius: '14px', background: '#111936', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 18px 44px rgba(0,0,0,0.55)',
-      }}>
-        {pages.map((page) => (
-          <li key={page.role}>
-            <Link
-              href={page.href}
-              aria-current={page.href === pathname ? 'page' : undefined}
-              onClick={() => menu.current?.removeAttribute('open')}
-              className="cp-roles-item"
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 11px', borderRadius: '10px', textDecoration: 'none',
-                fontSize: '14px', fontWeight: 600, color: page.href === pathname ? '#fff' : 'rgba(255,255,255,0.75)',
-                background: page.href === pathname ? `color-mix(in srgb, ${page.from} 20%, transparent)` : 'transparent',
-              }}
-            >
-              <span aria-hidden style={{ fontSize: '17px' }}><Glyph e={page.icon} /></span>
-              {page.title}
-              {page.href === pathname && <Check size={16} aria-hidden style={{ marginLeft: 'auto', color: page.from }} />}
+    <>
+      <div onClick={onClose} className="app-scrim" aria-hidden />
+      <div role="dialog" aria-modal="true" aria-label="Account and roles" className="app-sheet">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', letterSpacing: '-0.02em' }}>Account and roles</span>
+          <button ref={first} type="button" onClick={onClose} aria-label="Close" className="app-sheet-close"><AppIcon name="close" size={16} stroke={2.2} draw={false} /></button>
+        </div>
+        <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.75)' }}>ACTIVE ROLES · ONE ACCOUNT</span>
+        {pages.length > 0 && (
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {pages.map((page) => {
+              const on = current?.role === page.role;
+              return (
+                <li key={page.role}>
+                  <Link
+                    href={page.href}
+                    onClick={onClose}
+                    aria-current={on ? 'page' : undefined}
+                    style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', padding: '0 14px', borderRadius: '14px', textDecoration: 'none', color: '#fff', border: `1px solid ${on ? '#C6FF1A' : 'rgba(255,255,255,0.12)'}`, background: on ? 'rgba(198,255,26,0.08)' : '#0A1024' }}
+                  >
+                    <span aria-hidden style={{ flex: 'none', width: '12px', height: '12px', borderRadius: '50%', background: dot(page) }} />
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontSize: '15px', fontWeight: 700 }}>{page.title}</span>
+                      <span style={{ display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.75)' }}>{page.tagline}</span>
+                    </span>
+                    {on && <span style={{ color: '#C6FF1A', display: 'inline-flex' }}><AppIcon name="check" size={18} stroke={2.4} draw={false} /></span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <div style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+          <Link href="/profile" onClick={onClose} style={sheetLink}>
+            <span style={{ display: 'inline-flex' }}><AppIcon name="user" size={18} stroke={1.8} draw={false} /></span>
+            <span style={{ flex: 1 }}><span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>Profile</span><span style={{ display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.75)' }}>{name}</span></span>
+          </Link>
+          {showAdmin && (
+            <Link href="/admin/club" onClick={onClose} style={sheetLink}>
+              <span style={{ display: 'inline-flex', color: '#C6FF1A' }}><AppIcon name="shield" size={18} stroke={1.8} draw={false} /></span>
+              <span style={{ flex: 1 }}><span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>Club admin</span></span>
             </Link>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
-
-export function Navbar({ name, balance, showAdmin, pages = [], roleTitle }: NavbarProps) {
-  return (
-    <header style={{
-      position: 'sticky',
-      top: 0,
-      zIndex: 50,
-      backgroundColor: 'rgba(10,16,36,0.96)',
-      backdropFilter: 'blur(20px)',
-      WebkitBackdropFilter: 'blur(20px)',
-      borderBottom: '1px solid rgba(255,255,255,0.08)',
-    }}>
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        height: '52px',
-        padding: '0 20px',
-        gap: '12px',
-      }}>
-        {/* Logo */}
-        <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '9px', textDecoration: 'none', flexShrink: 0 }}>
-          <BrandLogo variant="horizontal" height={40} className="app-logo" />
-        </Link>
-
-        {/* Right side */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
-          <style>{`.cp-roles summary::-webkit-details-marker{display:none}.cp-roles-item:hover{background:rgba(255,255,255,0.07)!important;color:#fff!important}`}</style>
-          <RoleSwitcher pages={pages} roleTitle={roleTitle} />
-
-          {/* Scores balance */}
-          <Link
-            href="/play"
-            style={{
-              display: 'flex', alignItems: 'center', gap: '6px',
-              padding: '0 12px', minHeight: '40px',
-              borderRadius: '999px',
-              textDecoration: 'none',
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              fontSize: '13px', fontWeight: 700, color: '#fff', fontVariantNumeric: 'tabular-nums',
-            }}
-            aria-label={`Scores ${formatScores(balance)}`}
-          >
-            <Star size={15} aria-hidden fill="#C6FF1A" color="#C6FF1A" /> {formatScores(balance)}
-          </Link>
-
-          {/* Profile avatar */}
-          <Link
-            href="/profile"
-            style={{
-              display: 'flex', alignItems: 'center', gap: '7px',
-              padding: '4px 12px 4px 4px', minHeight: '40px',
-              borderRadius: '999px',
-              textDecoration: 'none',
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.12)',
-            }}
-            aria-label="Your profile"
-          >
-            <Avatar name={name} size="sm" />
-            <span className="app-name" style={{ fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.85)' }}>{name.split(' ')[0]}</span>
-          </Link>
-
-          {/* Sign out */}
+          )}
           <form action="/auth/signout" method="post">
-            <button
-              type="submit"
-              className="app-signout"
-              aria-label="Sign out"
-            >
-              <LogOut size={16} aria-hidden />
-              <span className="app-signout-label">Sign out</span>
+            <button type="submit" style={sheetLink}>
+              <span style={{ display: 'inline-flex' }}><AppIcon name="out" size={18} stroke={1.8} draw={false} /></span>
+              <span style={{ flex: 1 }}><span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>Sign out</span></span>
             </button>
           </form>
         </div>
+        <span style={{ fontSize: '12px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>One shared Scores wallet across every role on this account. 500 Scores = £1.</span>
       </div>
+    </>
+  );
+}
+
+export function Navbar({ name, balance, showAdmin = false, pages = [], roleTitle }: NavbarProps) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const current = pages.find((p) => p.href === pathname) ?? pages.find((p) => p.title === roleTitle) ?? null;
+  const label = current?.title ?? roleTitle ?? 'Account';
+  const initial = (name.trim()[0] ?? 'A').toUpperCase();
+  const close = () => { setOpen(false); opener.current?.focus(); };
+
+  return (
+    <header className="app-topbar">
+      <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-label="Account and roles" className="app-account">
+        <span className="app-avatar" style={{ background: current ? dot(current) : '#C6FF1A' }}>{initial}</span>
+        <span style={{ fontSize: '14px', fontWeight: 700 }}>{label}</span>
+        <AppIcon name="chevron" size={14} stroke={2.4} draw={false} />
+      </button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
+        <Link href="/play" className="app-scores" aria-label={`Scores ${formatScores(balance)}`}>
+          <AppIcon name="coins" size={16} stroke={2.2} draw={false} />{formatScores(balance)}
+        </Link>
+        <form action="/auth/signout" method="post">
+          <button type="submit" className="app-signout" aria-label="Sign out">
+            <AppIcon name="out" size={16} draw={false} />
+            <span className="app-signout-label">Sign out</span>
+          </button>
+        </form>
+      </div>
+      {open && <AccountSheet pages={pages} name={name} showAdmin={showAdmin} current={current} onClose={close} />}
     </header>
   );
 }

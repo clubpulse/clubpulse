@@ -5,7 +5,7 @@ import { barFor } from './hubs';
 import type { Audience } from './menu';
 import type { PageRole } from './role-pages';
 
-export type BottomLink = { href: string; label: string; icon: string };
+export type BottomLink = { href: string; label: string; icon: string; color?: string };
 
 function infer(audience: Audience): PageRole {
   if (audience.junior || audience.roles.includes('player')) return 'player';

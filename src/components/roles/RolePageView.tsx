@@ -6,6 +6,7 @@ import { Glyph } from '@/components/icons/Glyph';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { MagicCard } from '@/components/magic/MagicCard';
+import { AppIcon } from '@/components/app/AppIcon';
 import { NumberTicker } from '@/components/magic/NumberTicker';
 import { RememberRole } from '@/components/roles/RememberRole';
 import { AddPlayerSide } from '@/components/roles/AddPlayerSide';
@@ -15,6 +16,14 @@ import type { HomeCard } from '@/lib/home/cards';
 import { quoteForZone } from '@/lib/cricket/quotes';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
+
+// The four Home cards take these colours in turn, as the tiles do in the SHIFTUP App Dashboard design
+const TILE = [
+  { color: '#2DD4BF', border: 'rgba(45,212,191,.35)', icon: 'cap' },
+  { color: '#C6FF1A', border: 'rgba(198,255,26,.3)', icon: 'coins' },
+  { color: '#FBBF24', border: 'rgba(251,191,36,.35)', icon: 'clip' },
+  { color: '#F472B6', border: 'rgba(244,114,182,.35)', icon: 'pulse' },
+];
 
 // Fixed positions, so the page renders the same on the server and in the browser
 const METEORS = [
@@ -43,7 +52,16 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
   return (
     <div style={{ ...colours, display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
       <RememberRole role={page.role} />
-      {/* Header */}
+      {home ? (
+        page.role !== 'player' && quote ? (
+          <figure className="app-card app-cream" style={{ margin: 0 }}>
+            <span className="app-eyebrow">CRICKET QUOTE OF THE DAY</span>
+            <blockquote className="app-big" style={{ margin: 0, textWrap: 'pretty' }}>{quote.text}</blockquote>
+            <figcaption style={{ marginTop: 'auto', fontSize: '13px', fontWeight: 600 }}>{quote.author}</figcaption>
+          </figure>
+        ) : null
+      ) : (
+      <>
       <section className="mg-hero mg-in" style={{ padding: 'clamp(22px, 4vw, 40px)' }}>
         <div className="mg-dots" aria-hidden />
         <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: -1 }}>
@@ -90,16 +108,22 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
         )}
       </section>
 
+      </>
+      )}
+
       {cards ? (
-        <section className="mg-bento mg-two" aria-label="Your four cards">
-          {cards.map((c, i) => (
-            <MagicCard key={c.key} href={c.href} tint={i % 2 === 0 ? page.from : page.to} index={i + 1} style={{ padding: '22px' }}>
-              <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{c.title}</p>
-              <p style={{ fontFamily: SYNE, fontWeight: 800, fontSize: c.headline.length > 18 ? 'clamp(18px, 4.2vw, 24px)' : 'clamp(22px, 5vw, 30px)', lineHeight: 1.2, letterSpacing: '-0.02em', margin: '12px 0 8px', color: c.empty ? 'rgba(255,255,255,0.7)' : '#fff' }}>{c.headline}</p>
-              <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.55)' }}>{c.detail}</p>
-              <p className="app-cta" style={{ margin: '14px 0 0', fontSize: '14px', fontWeight: 700 }}>{c.cta} <span aria-hidden>→</span></p>
-            </MagicCard>
-          ))}
+        <section className="app-tiles" aria-label="Your four cards">
+          {cards.map((c, i) => {
+            const t = TILE[i % TILE.length];
+            return (
+              <Link key={c.key} href={c.href} className="app-tile" style={{ '--tile': t.color, '--tile-border': t.border } as CSSProperties}>
+                <span className="app-tile-label"><AppIcon name={t.icon} size={16} stroke={1.9} />{c.title.toUpperCase()}</span>
+                <span className="app-tile-title" style={{ opacity: c.empty ? 0.8 : 1 }}>{c.headline}</span>
+                <span className="app-tile-sub">{c.detail}</span>
+                <span className="app-cta">{c.cta} <span aria-hidden>→</span></span>
+              </Link>
+            );
+          })}
         </section>
       ) : (<>
       {/* Figures */}
@@ -162,17 +186,14 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
 
       {/* Tools */}
       <section aria-label={`${page.title} tools`}>
-        <h2 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '20px', color: '#fff', margin: '10px 0 12px', letterSpacing: '-0.01em' }}>Your {page.title.toLowerCase()} tools</h2>
-        <div className="mg-bento mg-two">
-          {tools.map((tool, i) => (
-            <MagicCard key={tool.href} href={tool.href} tint={tool.tint} index={7 + i} className={i < 2 ? 'mg-wide' : ''} style={{ padding: i < 2 ? '24px' : '18px' }}>
-              <span aria-hidden className="app-ico" style={{
-                display: 'inline-grid', placeItems: 'center', width: i < 2 ? '52px' : '42px', height: i < 2 ? '52px' : '42px', borderRadius: '14px', fontSize: i < 2 ? '26px' : '21px',
-                background: `color-mix(in srgb, ${tool.tint} 16%, transparent)`, border: `1px solid color-mix(in srgb, ${tool.tint} 34%, transparent)`,
-              }}><Glyph e={tool.icon} /></span>
-              <span aria-hidden className="app-cta" style={{ position: 'absolute', top: i < 2 ? '24px' : '18px', right: i < 2 ? '24px' : '18px', fontSize: '16px' }}>↗</span>
-              <p style={{ margin: '14px 0 0', fontSize: i < 2 ? '18px' : '15px', fontWeight: 700, color: '#fff' }}>{tool.label}</p>
-            </MagicCard>
+        <h2 className="app-section">Your {page.title.toLowerCase()} tools</h2>
+        <div className="app-tiles">
+          {tools.map((tool) => (
+            <Link key={tool.href} href={tool.href} className="app-tile" style={{ '--tile': tool.tint, '--tile-border': `color-mix(in srgb, ${tool.tint} 35%, transparent)` } as CSSProperties}>
+              <span aria-hidden className="app-ico" style={{ display: 'inline-grid', placeItems: 'center', width: '40px', height: '40px', borderRadius: '12px', fontSize: '20px', background: `color-mix(in srgb, ${tool.tint} 16%, transparent)`, border: `1px solid color-mix(in srgb, ${tool.tint} 34%, transparent)` }}><Glyph e={tool.icon} /></span>
+              <span className="app-tile-title" style={{ fontSize: '15px', fontWeight: 700 }}>{tool.label}</span>
+              <span aria-hidden className="app-cta app-tile-go">→</span>
+            </Link>
           ))}
         </div>
       </section>

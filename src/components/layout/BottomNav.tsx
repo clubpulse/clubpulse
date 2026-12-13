@@ -7,6 +7,7 @@ import { bottomLinksFor } from '@/lib/nav/bottom';
 import type { Audience } from '@/lib/nav/menu';
 import type { PageRole } from '@/lib/nav/role-pages';
 import { useViewedRole } from '@/lib/nav/viewed-role';
+import { AppIcon, iconFor } from '@/components/app/AppIcon';
 
 export function BottomNav({ audience, viewed = null }: { audience: Audience; isPlatformAdmin?: boolean; viewed?: PageRole | null }) {
   const pathname = usePathname();
@@ -15,16 +16,7 @@ export function BottomNav({ audience, viewed = null }: { audience: Audience; isP
 
   return (
     <nav
-      style={{
-        position: 'fixed',
-        inset: 'auto 0 0 0',
-        zIndex: 40,
-        borderTop: '1px solid rgba(255,255,255,0.08)',
-        background: 'rgba(10,16,36,0.97)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        fontFamily: "'Inter', sans-serif",
-      }}
+      style={{ position: 'fixed', inset: 'auto 0 0 0', zIndex: 40, borderTop: '1px solid rgba(255,255,255,0.12)', background: '#0A1024', fontFamily: "'Inter', sans-serif" }}
       className="md:hidden"
       aria-label="Main"
     >
@@ -33,7 +25,7 @@ export function BottomNav({ audience, viewed = null }: { audience: Audience; isP
         gridTemplateColumns: `repeat(${BOTTOM_LINKS.length}, 1fr)`,
         maxWidth: '480px',
         margin: '0 auto',
-        padding: '0 0 env(safe-area-inset-bottom, 0px)',
+        padding: '8px 4px calc(8px + env(safe-area-inset-bottom, 0px))',
         listStyle: 'none',
       }}>
         {BOTTOM_LINKS.map((link) => {
@@ -44,23 +36,10 @@ export function BottomNav({ audience, viewed = null }: { audience: Audience; isP
               <Link
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '3px',
-                  justifyContent: 'center',
-                  minHeight: '56px',
-                  padding: '8px 4px',
-                  fontSize: '11px',
-                  fontWeight: active ? 700 : 500,
-                  textDecoration: 'none',
-                  boxShadow: active ? 'inset 0 2px 0 #C6FF1A' : 'none',
-                  color: active ? '#fff' : 'rgba(255,255,255,0.7)',
-                  transition: 'color 0.15s',
-                }}
+                className="app-tab"
+                style={{ color: active ? (link.color ?? '#C6FF1A') : 'rgba(255,255,255,0.72)' }}
               >
-                <span style={{ fontSize: '20px', lineHeight: 1 }} aria-hidden><Glyph e={link.icon} /></span>
+                <span aria-hidden style={{ display: 'inline-flex' }}>{iconFor(link.label) ? <AppIcon name={iconFor(link.label)!} size={22} /> : <Glyph e={link.icon} />}</span>
                 {link.label}
               </Link>
             </li>

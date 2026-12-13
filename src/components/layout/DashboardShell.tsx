@@ -95,15 +95,17 @@ export async function DashboardShell({ user, children }: { user: User; children:
 
   return (
     <div className="app-v6 min-h-screen text-white" style={{ background: 'var(--background)' }}>
-      <Navbar name={name} balance={balance} showAdmin={adminCtx.adminClubIds.length > 0} pages={rolePagesFor(audience)} roleTitle={roleTitle} />
-      <div className="flex">
+      <div className="flex min-h-screen">
         <Sidebar audience={audience} isPlatformAdmin={isPlatformAdmin} showSchool={showSchool} community={communityOpen()} />
-        <main className="min-w-0 flex-1">
-          <div className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:pb-10">
-            {lock?.locked ? null : <Suspense fallback={null}><SectionTabs role={sectionRole(audience)} junior={audience.junior} viewed={home?.role ?? null} /></Suspense>}
-            {body}
-          </div>
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Navbar name={name} balance={balance} showAdmin={adminCtx.adminClubIds.length > 0} pages={rolePagesFor(audience)} roleTitle={roleTitle} />
+          <main className="min-w-0 flex-1">
+            <div className="app-content pb-24 md:pb-10">
+              {lock?.locked ? null : <Suspense fallback={null}><SectionTabs role={sectionRole(audience)} junior={audience.junior} viewed={home?.role ?? null} /></Suspense>}
+              {body}
+            </div>
+          </main>
+        </div>
       </div>
       <BottomNav audience={audience} isPlatformAdmin={isPlatformAdmin} viewed={home?.role ?? null} />
     </div>

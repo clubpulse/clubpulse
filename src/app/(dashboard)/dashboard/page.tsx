@@ -75,12 +75,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ? play.data.recent.slice(0, 5).map((r) => ({ id: r.id, title: r.label, amount: r.amount }))
     : activity.map((a) => ({ id: a.id, title: a.title, amount: a.amount }));
 
+  // Home > Today for a player (laid out above the role cards, as in the design)
+  const todayCards = page?.role === 'player' ? (
+    <TodayPlayer
+      userId={user.id}
+      scoresThisWeek={play.success ? play.data.recent.filter((r) => r.created_at >= daysAgoIso(7)).reduce((n, r) => n + Math.max(0, r.amount), 0) : 0}
+      nextUp={fixtures[0] ? { title: `Next match v ${(fixtures[0] as { opponent?: string | null }).opponent ?? 'TBC'}`, detail: String((fixtures[0] as { match_date?: string }).match_date ?? ''), href: '/availability' } : (() => { const n = nextStep({ clipToday: false }); return { title: n.title, detail: n.detail, href: n.href }; })()}
+    />
+  ) : null;
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', fontFamily: "'Inter', sans-serif" }}>
       {/* The dashboard for the role this person is using. Someone with none of the four roles gets a greeting. */}
       {page && roleData ? (
         <>
           <HomeGreeting greeting={`${greeting}${name ? `, ${name}` : ''}`} role={page.role} pages={pages} />
+          {todayCards}
           <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
         </>
       ) : (
@@ -88,14 +98,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           {greeting}, {name}
         </h1>
       )}
-
-      {page?.role === 'player' ? (
-        <TodayPlayer
-          userId={user.id}
-          scoresThisWeek={play.success ? play.data.recent.filter((r) => r.created_at >= daysAgoIso(7)).reduce((n, r) => n + Math.max(0, r.amount), 0) : 0}
-          nextUp={fixtures[0] ? { title: `Next match v ${(fixtures[0] as { opponent?: string | null }).opponent ?? 'TBC'}`, detail: String((fixtures[0] as { match_date?: string }).match_date ?? ''), href: '/availability' } : (() => { const n = nextStep({ clipToday: false }); return { title: n.title, detail: n.detail, href: n.href }; })()}
-        />
-      ) : null}
+      {page && !roleData ? todayCards : null}
 
       {playerSide && !cards && <NextMatchCard fixture={fixtures[0] ?? null} clubName={clubName} canPlay={plays} />}
 

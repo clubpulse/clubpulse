@@ -34,12 +34,12 @@ export function SectionTabs({ role, junior, viewed }: { role: HubRole; junior: b
         </details>
       ) : null}
       {segments.length > 0 ? (
-        <ul role="tablist" className="m-0 flex list-none flex-wrap gap-1 rounded-full border border-white/10 bg-[#121A36] p-1">
+        <ul role="tablist" className="m-0 grid w-full max-w-[520px] list-none p-1" style={{ gridTemplateColumns: `repeat(${segments.length}, 1fr)`, borderRadius: 14, background: '#121A36' }}>
           {segments.map((s) => {
             const on = found?.segment?.key === s.key;
             return (
               <li key={s.key} role="presentation">
-                <Link role="tab" aria-selected={on} href={s.web} className="flex min-h-[44px] items-center rounded-full px-5 text-sm font-bold no-underline transition-colors duration-300" style={on ? { background: '#C6FF1A', color: '#0A1024' } : { color: 'rgba(255,255,255,.85)' }}>{s.label}</Link>
+                <Link role="tab" aria-selected={on} href={s.web} className="flex min-h-[44px] items-center justify-center text-center text-xs font-bold uppercase no-underline transition-colors duration-300" style={{ borderRadius: 10, letterSpacing: '.08em', ...(on ? { background: '#C6FF1A', color: '#0A1024' } : { color: 'rgba(255,255,255,.8)' }) }}>{s.label}</Link>
               </li>
             );
           })}

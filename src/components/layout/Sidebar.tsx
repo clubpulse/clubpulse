@@ -2,6 +2,8 @@
 
 import { Glyph } from '@/components/icons/Glyph';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { AppIcon, iconFor } from '@/components/app/AppIcon';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { Fragment, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -87,19 +89,19 @@ const rowStyle = (active: boolean, folded: boolean): React.CSSProperties => ({
   justifyContent: folded ? 'center' : 'flex-start',
   gap: '12px',
   width: '100%',
-  padding: folded ? '10px 0' : '10px 12px',
+  minHeight: '46px',
+  padding: folded ? '0' : '0 12px',
   borderRadius: '12px',
   border: 'none',
-  borderLeft: active ? '2px solid #C6FF1A' : '2px solid transparent',
-  background: active ? 'rgba(255,255,255,0.06)' : 'transparent',
-  color: active ? '#fff' : 'rgba(255,255,255,0.7)',
+  background: active ? 'rgba(198,255,26,0.1)' : 'transparent',
+  color: active ? '#C6FF1A' : 'rgba(255,255,255,0.8)',
   fontFamily: "'Inter', sans-serif",
   fontSize: '14px',
-  fontWeight: 500,
+  fontWeight: 600,
   textDecoration: 'none',
   textAlign: 'left',
   cursor: 'pointer',
-  transition: 'background 0.15s, color 0.15s',
+  transition: 'background 0.2s, color 0.2s',
 });
 
 function NavItem({ link, pathname, folded = false, small = false }: { link: NavLink; pathname: string; folded?: boolean; small?: boolean }) {
@@ -112,9 +114,9 @@ function NavItem({ link, pathname, folded = false, small = false }: { link: NavL
         aria-label={folded ? link.label : undefined}
         title={folded ? link.label : undefined}
         className="cp-nav-row"
-        style={{ ...rowStyle(active, folded), ...(small ? { fontSize: '13px', padding: '7px 12px', gap: '10px' } : {}) }}
+        style={{ ...rowStyle(active, folded), ...(small ? { fontSize: '13px', minHeight: '40px', padding: '0 12px', gap: '10px' } : {}) }}
       >
-        <span aria-hidden style={{ fontSize: small ? '14px' : '17px', lineHeight: 1 }}><Glyph e={link.icon} /></span>
+        <span aria-hidden style={{ fontSize: small ? '14px' : '17px', lineHeight: 1, display: 'inline-flex' }}>{iconFor(link.label) ? <AppIcon name={iconFor(link.label)!} size={small ? 16 : 20} /> : <Glyph e={link.icon} />}</span>
         {!folded && link.label}
       </Link>
     </li>
@@ -144,12 +146,15 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
 
   return (
     <nav
-      className="hidden shrink-0 md:block"
+      className="app-sidebar hidden shrink-0 md:block"
       aria-label="Main"
-      style={{ width: folded ? '68px' : '232px', borderRight: '1px solid rgba(255,255,255,0.08)', transition: 'width 0.15s' }}
+      style={{ width: folded ? '76px' : '248px', transition: 'width 0.15s' }}
     >
       <style>{`.cp-nav-row:hover{background:rgba(255,255,255,0.04)!important;color:rgba(255,255,255,0.85)!important}`}</style>
-      <div className="sticky top-[52px] flex h-[calc(100vh-52px)] flex-col overflow-y-auto px-2.5 py-3">
+      <div className="sticky top-0 flex h-screen flex-col overflow-y-auto" style={{ padding: folded ? '24px 10px' : '24px 16px' }}>
+        <Link href="/dashboard" aria-label="SHIFTUP home" style={{ display: 'flex', justifyContent: folded ? 'center' : 'flex-start', margin: folded ? '0 0 20px' : '0 8px 20px' }}>
+          {folded ? <BrandLogo variant="symbol" height={40} /> : <BrandLogo variant="horizontal" height={40} className="app-logo" />}
+        </Link>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: folded ? 'center' : 'space-between', gap: '8px', marginBottom: '10px', paddingLeft: folded ? 0 : '6px' }}>
           {!folded && (
             <span
