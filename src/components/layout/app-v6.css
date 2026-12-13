@@ -1,0 +1,62 @@
+/* SHIFTUP V6 look for the signed-in app. Scoped to .app-v6 so nothing else changes.
+   Tokens: Ink #0A1024, Lime #C6FF1A (on dark only), Cream #F0E2BE, white/8% borders. */
+
+/* Top bar */
+.app-v6 .app-logo { width: 158px !important; height: 40px !important; }
+@media (max-width: 959px) { .app-v6 .app-logo { width: 143px !important; height: 36px !important; } }
+.app-v6 .app-signout { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  background: transparent; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 13px; font-weight: 700; transition: background .2s, border-color .2s; }
+.app-v6 .app-signout:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.6); }
+.app-v6 :is(a, button, summary):focus-visible { outline: 2px solid #C6FF1A; outline-offset: 2px; }
+@media (max-width: 767px) {
+  .app-v6 header > div { padding: 0 12px !important; gap: 6px !important; }
+  .app-v6 header > div > div { gap: 6px !important; }
+  .app-v6 .app-signout-label, .app-v6 .app-name, .app-v6 .cp-roles-label { display: none; }
+  .app-v6 .app-signout { width: 44px; padding: 0; justify-content: center; }
+  .app-v6 header a[href='/profile'] { padding: 2px !important; min-width: 44px; min-height: 44px !important; justify-content: center; }
+  .app-v6 header summary { min-width: 40px; min-height: 44px !important; justify-content: center; padding: 0 6px !important; gap: 2px !important; }
+  .app-v6 header > div > div { gap: 4px !important; }
+  .app-v6 header .app-signout, .app-v6 header a[href='/play'] { min-height: 44px; }
+  .app-v6 header { overflow-x: clip; }
+  .app-v6 main { overflow-x: clip; }
+}
+
+/* Sidebar: lime bar on the active row is set inline; quiet hover */
+.app-v6 .cp-nav-row:hover { background: rgba(255,255,255,.04) !important; }
+
+/* Home hero: Ink card, one soft lime glow, the dot motif */
+.app-v6 .mg-hero { background: #0A1024; border-radius: 24px; border-color: rgba(255,255,255,.08); }
+.app-v6 .mg-hero::before { background: #C6FF1A; opacity: .1; filter: blur(90px); }
+.app-v6 .mg-hero::after, .app-v6 .mg-meteor { display: none; }
+.app-v6 .mg-beam { background: conic-gradient(from var(--mg-angle), transparent 0 80%, rgba(198,255,26,.55) 92%, transparent 100%); }
+.app-v6 .mg-shine { background: none; -webkit-text-fill-color: #fff; color: #fff; animation: none; }
+.app-v6 .mg-live { background: #C6FF1A; box-shadow: 0 0 12px #C6FF1A; }
+.app-v6 .mg-btn { background: #C6FF1A; box-shadow: none; color: #0A1024; }
+.app-v6 .mg-btn::after { display: none; }
+.app-v6 .mg-pill { min-height: 44px; }
+.app-v6 .mg-pill[aria-current='page'] { background: #C6FF1A; color: #0A1024; border-color: #C6FF1A; }
+
+/* One card: radius, border white/8%, hover lift, lime arrow link, animated icon on hover */
+.app-v6 .mg-card { border-radius: 20px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+.app-v6 .mg-card::before { background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(198,255,26,.08), transparent 62%); }
+.app-v6 a.mg-card { transition: transform .25s cubic-bezier(.16,1,.3,1), border-color .25s, background .25s; }
+.app-v6 a.mg-card:hover, .app-v6 a.mg-card:focus-visible { transform: translateY(-3px); border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.05); box-shadow: 0 18px 40px -22px rgba(0,0,0,.7); }
+.app-v6 .app-cta { color: #C6FF1A; }
+.app-v6 .app-ico { transition: transform .25s cubic-bezier(.16,1,.3,1); }
+.app-v6 a.mg-card:hover .app-ico, .app-v6 a.mg-card:focus-visible .app-ico { transform: translateY(-2px) rotate(-6deg) scale(1.06); }
+
+/* Fast, subtle reveal (under 400ms) */
+.app-v6 .mg-in { animation-duration: .3s; animation-delay: calc(min(var(--mg-i, 0), 6) * 35ms); }
+@keyframes app-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.app-v6 .app-today > * { animation: app-rise .3s cubic-bezier(.16,1,.3,1) both; }
+.app-v6 .app-today > *:nth-child(2) { animation-delay: 40ms; }
+.app-v6 .app-today > *:nth-child(3) { animation-delay: 80ms; }
+.app-v6 .app-today > *:nth-child(4) { animation-delay: 120ms; }
+.app-v6 .app-today > *:nth-child(5) { animation-delay: 160ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-v6 .mg-hero::before, .app-v6 .mg-beam { animation: none; }
+  .app-v6 .mg-in, .app-v6 .app-today > * { animation: none; opacity: 1; transform: none; }
+  .app-v6 .app-ico, .app-v6 a.mg-card { transition: none; }
+  .app-v6 a.mg-card:hover, .app-v6 a.mg-card:focus-visible, .app-v6 a.mg-card:hover .app-ico { transform: none; }
+}

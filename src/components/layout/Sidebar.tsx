@@ -1,6 +1,7 @@
 'use client';
 
 import { Glyph } from '@/components/icons/Glyph';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Fragment, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -86,12 +87,12 @@ const rowStyle = (active: boolean, folded: boolean): React.CSSProperties => ({
   justifyContent: folded ? 'center' : 'flex-start',
   gap: '12px',
   width: '100%',
-  padding: folded ? '8px 0' : '8px 12px',
+  padding: folded ? '10px 0' : '10px 12px',
   borderRadius: '12px',
   border: 'none',
   borderLeft: active ? '2px solid #C6FF1A' : '2px solid transparent',
-  background: active ? 'rgba(198,255,26,0.18)' : 'transparent',
-  color: active ? '#fff' : 'rgba(255,255,255,0.55)',
+  background: active ? 'rgba(255,255,255,0.06)' : 'transparent',
+  color: active ? '#fff' : 'rgba(255,255,255,0.7)',
   fontFamily: "'Inter', sans-serif",
   fontSize: '14px',
   fontWeight: 500,
@@ -154,8 +155,8 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
             <span
               title="The menu shows what is useful for your role"
               style={{
-                fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', color: '#E4FF8F', background: 'rgba(198,255,26,0.16)',
-                border: '1px solid rgba(198,255,26,0.3)', borderRadius: '999px', padding: '4px 10px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(255,255,255,0.85)', background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.12)', borderRadius: '999px', padding: '5px 12px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
               }}
             >
               {audienceLabel(audience)}
@@ -167,11 +168,11 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
             aria-label={folded ? 'Open the menu' : 'Fold the menu away'}
             title={folded ? 'Open the menu' : 'Fold the menu away'}
             style={{
-              width: '30px', height: '30px', borderRadius: '9px', border: '1px solid rgba(255,255,255,0.08)',
-              background: 'rgba(255,255,255,0.04)', color: 'rgba(255,255,255,0.6)', cursor: 'pointer', fontSize: '14px', lineHeight: 1,
+              width: '32px', height: '32px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.12)', display: 'grid', placeItems: 'center',
+              background: 'rgba(255,255,255,0.04)', color: 'rgba(255,255,255,0.75)', cursor: 'pointer', lineHeight: 1,
             }}
           >
-            {folded ? '›' : '‹'}
+            {folded ? <ChevronRight size={16} aria-hidden /> : <ChevronLeft size={16} aria-hidden />}
           </button>
         </div>
 
@@ -208,8 +209,8 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
                   {!folded && (
                     <>
                       <span style={{ flex: 1, color: isOpen || holdsPage ? '#fff' : undefined, fontWeight: isOpen || holdsPage ? 600 : 500 }}>{group.label}</span>
-                      <span style={{ fontSize: '11px', fontWeight: 700, color: group.tint, opacity: 0.9 }}>{group.links.length}</span>
-                      <span aria-hidden style={{ fontSize: '11px', opacity: 0.6, transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s' }}>❯</span>
+                      <span style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.5)', fontVariantNumeric: 'tabular-nums' }}>{group.links.length}</span>
+                      <ChevronRight size={14} aria-hidden style={{ opacity: 0.6, transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s' }} />
                     </>
                   )}
                 </button>
@@ -226,7 +227,7 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
                     {group.links.map((link, i) => (
                       <Fragment key={link.href}>
                         {link.section && link.section !== group.links[i - 1]?.section && (
-                          <li aria-hidden style={{ padding: '8px 12px 2px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)' }}>
+                          <li aria-hidden style={{ padding: '8px 12px 2px', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)' }}>
                             {link.section}
                           </li>
                         )}

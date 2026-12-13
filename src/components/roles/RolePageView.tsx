@@ -61,8 +61,8 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
             </h1>
             {quote ? (
               <figure style={{ margin: '8px 0 0' }}>
-                <blockquote style={{ margin: 0, fontSize: '16px', lineHeight: 1.45, color: 'rgba(255,255,255,0.88)' }}>{quote.text}</blockquote>
-                <figcaption style={{ marginTop: '8px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(255,255,255,0.55)' }}>{quote.author}</figcaption>
+                <blockquote style={{ margin: 0, fontSize: '16px', lineHeight: 1.45, color: '#F0E2BE' }}>{quote.text}</blockquote>
+                <figcaption style={{ marginTop: '8px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(240,226,190,0.75)' }}>{quote.author}</figcaption>
               </figure>
             ) : (
               <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>{page.tagline}</p>
@@ -97,7 +97,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
               <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{c.title}</p>
               <p style={{ fontFamily: SYNE, fontWeight: 800, fontSize: c.headline.length > 18 ? 'clamp(18px, 4.2vw, 24px)' : 'clamp(22px, 5vw, 30px)', lineHeight: 1.2, letterSpacing: '-0.02em', margin: '12px 0 8px', color: c.empty ? 'rgba(255,255,255,0.7)' : '#fff' }}>{c.headline}</p>
               <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.55)' }}>{c.detail}</p>
-              <p style={{ margin: '14px 0 0', fontSize: '14px', fontWeight: 700, color: '#fff' }}>{c.cta} <span aria-hidden>→</span></p>
+              <p className="app-cta" style={{ margin: '14px 0 0', fontSize: '14px', fontWeight: 700 }}>{c.cta} <span aria-hidden>→</span></p>
             </MagicCard>
           ))}
         </section>
@@ -127,7 +127,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
             {next ? next.title : data.nothingNext.title}
           </h2>
           <p style={{ margin: 0, fontSize: '15px', color: 'rgba(255,255,255,0.65)' }}>{next ? next.detail : data.nothingNext.detail}</p>
-          <p style={{ margin: '20px 0 0', fontSize: '14px', fontWeight: 700, color: '#fff' }}>{next ? next.cta : data.nothingNext.cta} <span aria-hidden>→</span></p>
+          <p className="app-cta" style={{ margin: '20px 0 0', fontSize: '14px', fontWeight: 700 }}>{next ? next.cta : data.nothingNext.cta} <span aria-hidden>→</span></p>
         </MagicCard>
 
         <MagicCard tint={page.to} index={6} className="mg-wide" style={{ padding: '26px' }}>
@@ -166,11 +166,11 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
         <div className="mg-bento mg-two">
           {tools.map((tool, i) => (
             <MagicCard key={tool.href} href={tool.href} tint={tool.tint} index={7 + i} className={i < 2 ? 'mg-wide' : ''} style={{ padding: i < 2 ? '24px' : '18px' }}>
-              <span aria-hidden style={{
+              <span aria-hidden className="app-ico" style={{
                 display: 'inline-grid', placeItems: 'center', width: i < 2 ? '52px' : '42px', height: i < 2 ? '52px' : '42px', borderRadius: '14px', fontSize: i < 2 ? '26px' : '21px',
                 background: `color-mix(in srgb, ${tool.tint} 16%, transparent)`, border: `1px solid color-mix(in srgb, ${tool.tint} 34%, transparent)`,
               }}><Glyph e={tool.icon} /></span>
-              <span aria-hidden style={{ position: 'absolute', top: i < 2 ? '24px' : '18px', right: i < 2 ? '24px' : '18px', fontSize: '16px', color: 'rgba(255,255,255,0.35)' }}>↗</span>
+              <span aria-hidden className="app-cta" style={{ position: 'absolute', top: i < 2 ? '24px' : '18px', right: i < 2 ? '24px' : '18px', fontSize: '16px' }}>↗</span>
               <p style={{ margin: '14px 0 0', fontSize: i < 2 ? '18px' : '15px', fontWeight: 700, color: '#fff' }}>{tool.label}</p>
             </MagicCard>
           ))}

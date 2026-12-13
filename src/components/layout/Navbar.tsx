@@ -7,6 +7,7 @@ import type { RolePage } from '@/lib/nav/role-pages';
 import { Avatar } from '@/components/ui/Avatar';
 import { formatScores } from '@/lib/utils/format';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { Check, ChevronDown, Compass, LogOut, Star } from 'lucide-react';
 
 interface NavbarProps {
   name: string;
@@ -33,15 +34,15 @@ function RoleSwitcher({ pages, roleTitle }: { pages: RolePage[]; roleTitle?: str
       <summary
         aria-label="Switch between your role pages"
         style={{
-          display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 11px', borderRadius: '8px', cursor: 'pointer', listStyle: 'none',
+          display: 'flex', alignItems: 'center', gap: '6px', padding: '0 12px', minHeight: '40px', borderRadius: '999px', cursor: 'pointer', listStyle: 'none',
           fontSize: '13px', fontWeight: 600, color: '#fff', whiteSpace: 'nowrap',
-          background: current ? `color-mix(in srgb, ${current.from} 18%, transparent)` : 'rgba(255,255,255,0.06)',
-          border: `1px solid ${current ? `color-mix(in srgb, ${current.from} 45%, transparent)` : 'rgba(255,255,255,0.12)'}`,
+          background: 'rgba(255,255,255,0.04)',
+          border: '1px solid rgba(255,255,255,0.12)',
         }}
       >
-        <span aria-hidden>{current ? current.icon : '🧭'}</span>
+        <span aria-hidden style={{ display: 'inline-flex' }}>{current ? <Glyph e={current.icon} /> : <Compass size={16} />}</span>
         <span className="cp-roles-label">{current ? current.title : roleTitle ?? 'My pages'}</span>
-        <span aria-hidden style={{ fontSize: '10px', opacity: 0.6 }}>▾</span>
+        <ChevronDown size={14} aria-hidden style={{ opacity: 0.6 }} />
       </summary>
       <ul style={{
         position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 60, minWidth: '190px', listStyle: 'none', margin: 0, padding: '6px',
@@ -62,7 +63,7 @@ function RoleSwitcher({ pages, roleTitle }: { pages: RolePage[]; roleTitle?: str
             >
               <span aria-hidden style={{ fontSize: '17px' }}><Glyph e={page.icon} /></span>
               {page.title}
-              {page.href === pathname && <span aria-hidden style={{ marginLeft: 'auto', color: page.from }}>●</span>}
+              {page.href === pathname && <Check size={16} aria-hidden style={{ marginLeft: 'auto', color: page.from }} />}
             </Link>
           </li>
         ))}
@@ -91,7 +92,7 @@ export function Navbar({ name, balance, showAdmin, pages = [], roleTitle }: Navb
       }}>
         {/* Logo */}
         <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '9px', textDecoration: 'none', flexShrink: 0 }}>
-          <BrandLogo variant="horizontal" height={28} />
+          <BrandLogo variant="horizontal" height={40} className="app-logo" />
         </Link>
 
         {/* Right side */}
@@ -103,16 +104,17 @@ export function Navbar({ name, balance, showAdmin, pages = [], roleTitle }: Navb
           <Link
             href="/play"
             style={{
-              display: 'flex', alignItems: 'center', gap: '5px',
-              padding: '5px 11px',
-              borderRadius: '8px',
+              display: 'flex', alignItems: 'center', gap: '6px',
+              padding: '0 12px', minHeight: '40px',
+              borderRadius: '999px',
               textDecoration: 'none',
-              background: 'rgba(239,200,74,0.10)',
-              border: '1px solid rgba(239,200,74,0.25)',
-              fontSize: '13px', fontWeight: 600, color: '#EFC84A',
+              background: 'rgba(255,255,255,0.04)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              fontSize: '13px', fontWeight: 700, color: '#fff', fontVariantNumeric: 'tabular-nums',
             }}
+            aria-label={`Scores ${formatScores(balance)}`}
           >
-            ⭐ {formatScores(balance)}
+            <Star size={15} aria-hidden fill="#C6FF1A" color="#C6FF1A" /> {formatScores(balance)}
           </Link>
 
           {/* Profile avatar */}
@@ -120,32 +122,27 @@ export function Navbar({ name, balance, showAdmin, pages = [], roleTitle }: Navb
             href="/profile"
             style={{
               display: 'flex', alignItems: 'center', gap: '7px',
-              padding: '4px 10px 4px 4px',
-              borderRadius: '20px',
+              padding: '4px 12px 4px 4px', minHeight: '40px',
+              borderRadius: '999px',
               textDecoration: 'none',
               background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.07)',
+              border: '1px solid rgba(255,255,255,0.12)',
             }}
+            aria-label="Your profile"
           >
             <Avatar name={name} size="sm" />
-            <span style={{ fontSize: '13px', fontWeight: 500, color: 'rgba(255,255,255,0.7)' }}>{name.split(' ')[0]}</span>
+            <span className="app-name" style={{ fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.85)' }}>{name.split(' ')[0]}</span>
           </Link>
 
           {/* Sign out */}
           <form action="/auth/signout" method="post">
             <button
               type="submit"
-              style={{
-                background: 'transparent',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: '7px',
-                padding: '5px 9px',
-                fontSize: '12px',
-                color: 'rgba(255,255,255,0.3)',
-                cursor: 'pointer',
-              }}
+              className="app-signout"
+              aria-label="Sign out"
             >
-              Sign out
+              <LogOut size={16} aria-hidden />
+              <span className="app-signout-label">Sign out</span>
             </button>
           </form>
         </div>

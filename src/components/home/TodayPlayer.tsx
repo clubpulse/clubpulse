@@ -5,8 +5,8 @@ import { pickFix } from '@/lib/launch/fix';
 import { daysAgoIso } from '@/lib/utils/dates';
 import { momentumLine, quoteFor } from '@/lib/home/today';
 
-const card = { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, padding: 18 } as const;
-const eyebrow = { fontSize: 11, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', margin: 0 } as const;
+const card = { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 20, padding: 20 } as const;
+const eyebrow = { fontSize: 11, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)', margin: 0 } as const;
 const heading = { fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, letterSpacing: '-0.02em', color: '#fff', margin: '6px 0 0' } as const;
 const link = { display: 'inline-flex', alignItems: 'center', minHeight: 44, marginTop: 10, color: '#C6FF1A', fontWeight: 700, textDecoration: 'none' } as const;
 
@@ -26,10 +26,10 @@ export async function TodayPlayer({ userId, scoresThisWeek, nextUp }: { userId: 
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
 
   return (
-    <section aria-label="Today" style={{ display: 'grid', gap: 12 }}>
+    <section aria-label="Today" className="app-today" style={{ display: 'grid', gap: 14 }}>
       <div style={card}>
         <p style={eyebrow}>Cricket quote of the day</p>
-        <p style={{ ...heading, fontSize: 22, lineHeight: 1.25 }}>{quoteFor(today)}</p>
+        <p style={{ ...heading, fontSize: 22, lineHeight: 1.25, color: '#F0E2BE' }}>{quoteFor(today)}</p>
       </div>
       <div style={card}>
         <p style={eyebrow}>Your one fix</p>
