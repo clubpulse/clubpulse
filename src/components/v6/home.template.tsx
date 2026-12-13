@@ -59,11 +59,11 @@ export function renderHome(v: any, C: any) {
           <div data-scrollthumb="" style={css(`width:6px;height:80px;margin-right:3px;border-radius:6px;background:rgba(255,255,255,.7);opacity:0`)}></div>
         </div>
         <div id="scroll-container" style={css(`position:absolute;inset:0;overflow-y:auto;scrollbar-width:none`)}>
-          <section id="top" data-hero="" data-screen-label="Hero" style={css(`position:relative;height:200vh`)}>
+          <section id="top" data-hero="" data-screen-label="Hero" style={css(`position:relative;height:200vh;--hero-fs:clamp(40px,min(7.8125vw,12vh),240px);--hero-pad:max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2));--hero-k:5.6`)}>
             <div style={css(`position:sticky;top:0;height:100vh;overflow:hidden`)}>
               {notMobile ? (
                 <>
-                <div id="gl" data-a-o="" aria-hidden="true" style={css(`position:absolute;top:max(132px,15vh);bottom:max(40px,8vh);right:max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2));width:min(42vw,62vh);pointer-events:none;display:flex;align-items:center;justify-content:flex-end`)}>
+                <div id="gl" data-a-o="" aria-hidden="true" style={css(`position:absolute;top:max(132px,15vh);bottom:max(40px,8vh);right:max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2));width:max(0px,min(42vw,62vh,calc(100vw - 2 * var(--hero-pad) - var(--hero-k) * var(--hero-fs) - 2.5vw)));pointer-events:none;display:flex;align-items:center;justify-content:flex-end`)}>
                   <img data-hero-symbol="" src="/brand/symbol_colour-on-dark.svg" alt="" style={css(`width:100%;height:auto;max-height:100%;display:block;will-change:transform`)} />
                 </div>
                 </>
@@ -82,8 +82,10 @@ export function renderHome(v: any, C: any) {
                     From Grassroots to Greatness
                   </span>
                 </span>
-                <h1 data-a-h="" style={css(`flex:none;margin:0;max-width:${heroH1Max};font-family:var(--font-display);font-weight:800;font-size:clamp(40px,min(7.8125vw,12vh),240px);line-height:1;letter-spacing:-.02em;max-width:12ch`)}>
-                  {"Greatness starts "}
+                <h1 data-a-h="" style={css(`flex:none;margin:0;font-family:var(--font-display);font-weight:800;font-size:var(--hero-fs);line-height:1;letter-spacing:-.02em;white-space:nowrap`)}>
+                  {"Greatness"}
+                  <br />
+                  {"starts "}
                   <em style={css(`font-family:var(--font-body);font-weight:500;letter-spacing:-.05em;color:var(--su-lime)`)}>
                     here.
                   </em>
