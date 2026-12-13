@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { SiteChrome } from '@/components/site/SiteChrome';
 import { SubPage } from '@/components/site/SubPage';
+import { CoachesPage } from '@/components/site/CoachesPage';
 import { PAGES } from '@/lib/marketing/site-content';
 
 const SLUGS = ['players','coaches','parents'];
@@ -18,5 +19,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const { slug } = await params;
   const page = SLUGS.includes(slug) ? PAGES[slug] : undefined;
   if (!page) notFound();
-  return (<SiteChrome><SubPage slug={slug} page={page} /></SiteChrome>);
+  return (<SiteChrome>{slug === 'coaches' ? <CoachesPage page={page} /> : <SubPage slug={slug} page={page} />}</SiteChrome>);
 }
