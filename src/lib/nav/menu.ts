@@ -57,10 +57,12 @@ export const NAV_GROUPS: NavGroup[] = [
     tint: '#FBBF24',
     links: [
       { href: '/analyse', label: 'Analyse', icon: '🎥', hint: 'Film or upload a clip', for: PLAYING },
+      { href: '/small-group', label: 'Small-group sessions', icon: '👥', hint: 'Fixed-price group coaching', for: ['player', 'coach', 'parent'], adult: true },
       { href: '/coaching', label: 'Coaching', icon: '🎓', hint: 'Find and book a coach', for: ['player', 'coach', 'parent'] },
       { href: '/development', label: 'Development', icon: '📈', hint: 'Where your marks are heading', for: ['player'] },
       { href: '/player-report', label: 'Player Report', icon: '📊', hint: 'From your last 10 matches', for: PLAYING },
       { href: '/coaching-history', label: 'My Progress', icon: '📊', hint: 'Your technique over time', for: ['player'] },
+      { href: '/coach/payouts', label: 'Payouts & Pricing', icon: '💷', hint: 'Price sheets, bank details, earnings', for: ['coach'] },
       { href: '/form-guide', label: 'Form Guide', icon: '📈', hint: "Your players' technique progress", for: ['coach'] },
       { href: '/companion', label: 'Coach AI', icon: '🧠', hint: 'Ask anything about your game' },
       { href: '/highlights', label: 'Highlights', icon: '🎬', hint: 'The best clips from a session', for: PLAYING, section: 'More' },

@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { parseAdminStats } from '@/lib/platform-admin';
 import { ErrorNote, PageHeader, StatCard } from '@/components/platform-admin/ui';
 import { ledgerTotals, pounds } from '@/lib/payments/pricing';
+import { daysAgoIso } from '@/lib/utils/dates';
 
 export const metadata: Metadata = { title: 'Admin' };
 
@@ -14,7 +15,7 @@ export default async function AdminDashboardPage() {
 
   // v6 marketplace KPIs. Each query is best-effort: before the v6 migration is applied they simply read as zero.
   const db = createAdminClient();
-  const since = new Date(Date.now() - 30 * 86400000).toISOString();
+  const since = daysAgoIso(30);
   const [paid, ledger, groups, enquiries, dbs] = await Promise.all([
     db.from('payments').select('total_pence').eq('status', 'paid').gte('paid_at', since),
     db.from('coach_payout_ledger').select('state, amount_pence'),

@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { displayName, formatDate, profilesById } from '@/lib/platform-admin';
 import { Cell, EmptyState, PageHeader, StatCard, Table } from '@/components/platform-admin/ui';
 import { ActionButton } from '@/components/platform-admin/ActionButton';
+import { msFromNow } from '@/lib/utils/dates';
 
 export const metadata: Metadata = { title: 'Safeguarding & DBS Verification' };
 
@@ -16,7 +17,7 @@ export default async function SafeguardingAdmin() {
   const clubIds = [...new Set((checks ?? []).map((c) => c.club_id as string))];
   const { data: clubs } = clubIds.length ? await db.from('clubs').select('id, name').in('id', clubIds) : { data: [] };
   const clubName = new Map((clubs ?? []).map((c) => [c.id as string, c.name as string]));
-  const soon = Date.now() + 30 * 86400000;
+  const soon = msFromNow(30);
   const pending = (checks ?? []).filter((c) => c.status === 'pending');
   const expiring = (checks ?? []).filter((c) => c.status === 'valid' && c.expiry_date && new Date(c.expiry_date as string).getTime() < soon);
   const { count: openReports } = await db.from('community_reports').select('id', { count: 'exact', head: true }).eq('status', 'open');

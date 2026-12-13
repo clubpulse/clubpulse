@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @typescript-eslint/no-explicit-any -- block shapes come from the design export JSON */
 
 import { useState } from 'react';
 import { asset, type Block, type PageContent } from '@/lib/marketing/site-content';
@@ -56,7 +57,7 @@ export function PhoneMock({ page }: { page: PageContent }) {
       </div>
       <div className="su-phone" aria-label={`${s.label} screen preview`}>
         <div className="su-phone-body">{s.blocks.map((b, n) => <BlockView key={n} b={b} />)}</div>
-        <div className="su-phone-nav">{(page.phoneNav ?? page.screens.map((x, n) => ({ label: x.short, d: x.d, idx: [n] }))).map((n) => { const on = n.idx.includes(i); return (<span key={n.label} style={{ color: on ? s.color : undefined }}><Icon d={n.d} size={15} />{n.label}</span>); })}</div>
+        <div className="su-phone-nav">{(page.phoneNav ?? page.screens.map((x, n): { label: string; d: string; idx?: number[]; on?: boolean } => ({ label: x.short, d: x.d, idx: [n] }))).map((n) => { const on = n.idx ? n.idx.includes(i) : !!n.on; return (<span key={n.label} style={{ color: on ? s.color : undefined }}><Icon d={n.d} size={15} />{n.label}</span>); })}</div>
       </div>
     </div>
   );

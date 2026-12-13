@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- block shapes come from the design export JSON */
 import data from './site-data.json';
 
 // Copy and screens ported from the approved v6 design export. Image paths in the export are relative
@@ -7,7 +8,7 @@ export type Screen = { label: string; short: string; color: string; d: string; d
 export type PageContent = {
   kind: 'pillar' | 'role'; accent: string; badge: string; h1a: string; h1b: string; photo: string; photoAlt: string;
   lede: string; bandEyebrow: string; bandTitle: string; steps: { n: string; t: string; b: string }[];
-  appTitle: string; screens: Screen[]; phoneNav?: { label: string; d: string; idx: number[] }[];
+  appTitle: string; screens: Screen[]; phoneNav?: { label: string; d: string; idx?: number[]; on?: boolean }[];
   benefitsEyebrow: string; benefitsTitle: string; benefits: { tag?: string; t: string; b: string }[];
   crossover?: { role: string; href: string; color: string; t: string }[];
   safety?: boolean; safetyTitle?: string; safetyBody?: string; ctaTitle: string; priceTitle?: string; priceRole?: string; film?: boolean;
