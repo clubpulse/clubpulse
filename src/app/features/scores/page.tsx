@@ -21,9 +21,6 @@ export default function ScoresPage() {
 
         .sr-nav { position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border);background:rgba(8,8,8,0.92);backdrop-filter:blur(16px); }
         .sr-nav-inner { max-width:1200px;margin:0 auto;padding:0 40px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:24px; }
-        .sr-logo { display:flex;align-items:center;gap:8px;text-decoration:none; }
-        .sr-logo-mark {width:30px;height:30px;border-radius:7px;background:linear-gradient(145deg,#26330A 0%,#C6FF1A 50%,#D6FF5A 100%);box-shadow:0 0 0 1px rgba(198,255,26,0.25),0 0 16px rgba(198,255,26,0.4);display:grid;place-items:center;}
-        .sr-logo-name {font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;} .sr-logo-name .club {color:#f0ece4;} .sr-logo-name .pulse {color:#C6FF1A;}
         .sr-nav-back { font-size:13px;color:var(--fg3);text-decoration:none;transition:color 0.15s; }
         .sr-nav-back:hover { color:var(--fg); }
         .sr-nav-cta { padding:9px 20px;font-size:13px;font-weight:700;background:var(--red);color:#0A1024;text-decoration:none;border-radius:9px;transition:opacity 0.12s; }
