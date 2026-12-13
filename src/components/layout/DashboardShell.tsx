@@ -13,12 +13,12 @@ import { BottomNav } from '@/components/layout/BottomNav';
 import { SectionTabs } from '@/components/layout/SectionTabs';
 import { Suspense } from 'react';
 import { getAudience } from '@/lib/nav/audience';
-import { communityOpen } from '@/lib/community/service';
 import { asAdmin, asStaff } from '@/lib/nav/menu';
 import { ROLE_COOKIE, homeRole, rolePagesFor } from '@/lib/nav/role-pages';
 import { accountLockFor, underEighteenLockEnabled } from '@/lib/account/lock';
 import { guardianPromptFor } from '@/lib/community/guardian-consent';
 import { LockedAccount } from '@/components/layout/LockedAccount';
+import './app-v6.css';
 
 // Signed-in app chrome, shared by the (dashboard) layout and public routes that also serve signed-in users.
 export async function DashboardShell({ user, children }: { user: User; children: ReactNode }) {
@@ -45,7 +45,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
   // so the website's navigation is left out.
   if (jar.get(APP_VIEW_COOKIE)?.value === '1') {
     return (
-      <div className="min-h-screen bg-[#0B0B0B] text-white">
+      <div className="app-v6 min-h-screen bg-[#0A1024] text-white">
         <main className="mx-auto max-w-3xl px-4 py-5 pb-10">{body}</main>
       </div>
     );
@@ -53,32 +53,14 @@ export async function DashboardShell({ user, children }: { user: User; children:
 
   const supabase = await createClient();
 
-  const [profile, wallet, adminCtx, platformAdmin, membershipRow, baseAudience] = await Promise.all([
+  const [profile, wallet, adminCtx, platformAdmin, baseAudience] = await Promise.all([
     fetchProfile(supabase, user.id),
     fetchWallet(supabase, user.id),
     getAdminContext(user.id),
     getAdminSession(),
-    supabase
-      .from('club_members')
-      .select('club_id')
-      .eq('user_id', user.id)
-      .limit(1)
-      .maybeSingle(),
     getAudience(user.id),
   ]);
   const isPlatformAdmin = platformAdmin?.id === user.id;
-
-  // Show School nav link only when the user's club has an active school programme
-  let showSchool = false;
-  if (membershipRow.data?.club_id) {
-    const { data: sp } = await supabase
-      .from('school_programs')
-      .select('id')
-      .eq('club_id', membershipRow.data.club_id)
-      .eq('is_active', true)
-      .maybeSingle();
-    showSchool = !!sp;
-  }
 
   const name = profile.success
     ? profile.data.display_name || profile.data.full_name
@@ -93,16 +75,18 @@ export async function DashboardShell({ user, children }: { user: User; children:
   const roleTitle = home?.title;
 
   return (
-    <div className="min-h-screen text-white" style={{ background: 'var(--background)' }}>
-      <Navbar name={name} balance={balance} showAdmin={adminCtx.adminClubIds.length > 0} pages={rolePagesFor(audience)} roleTitle={roleTitle} />
-      <div className="flex">
-        <Sidebar audience={audience} isPlatformAdmin={isPlatformAdmin} showSchool={showSchool} community={communityOpen()} />
-        <main className="min-w-0 flex-1">
-          <div className="mx-auto max-w-5xl px-4 py-6 pb-24 md:px-8 md:pb-10">
-            {lock?.locked ? null : <Suspense fallback={null}><SectionTabs role={sectionRole(audience)} junior={audience.junior} viewed={home?.role ?? null} /></Suspense>}
-            {body}
-          </div>
-        </main>
+    <div className="app-v6 min-h-screen text-white" style={{ background: 'var(--background)' }}>
+      <div className="flex min-h-screen">
+        <Sidebar audience={audience} isPlatformAdmin={isPlatformAdmin} viewed={home?.role ?? null} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Navbar name={name} balance={balance} showAdmin={adminCtx.adminClubIds.length > 0} pages={rolePagesFor(audience)} roleTitle={roleTitle} />
+          <main className="min-w-0 flex-1">
+            <div className="app-content pb-24 md:pb-10">
+              {lock?.locked ? null : <Suspense fallback={null}><SectionTabs role={sectionRole(audience)} junior={audience.junior} viewed={home?.role ?? null} /></Suspense>}
+              {body}
+            </div>
+          </main>
+        </div>
       </div>
       <BottomNav audience={audience} isPlatformAdmin={isPlatformAdmin} viewed={home?.role ?? null} />
     </div>

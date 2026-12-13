@@ -112,6 +112,6 @@ export function locate(role: HubRole, pathname: string, search: string, opts: { 
 }
 
 /** The tabs as the phone bar on the website shows them. */
-export function barFor(role: HubRole, opts: { junior?: boolean } = {}): { href: string; label: string; icon: string }[] {
-  return tabsFor(role, opts).map((t) => ({ href: t.web, label: t.label, icon: t.icon }));
+export function barFor(role: HubRole, opts: { junior?: boolean } = {}): { href: string; label: string; icon: string; color: string }[] {
+  return tabsFor(role, opts).map((t) => ({ href: t.web, label: t.label, icon: t.icon, color: t.color }));
 }
