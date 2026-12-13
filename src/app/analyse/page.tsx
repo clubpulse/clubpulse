@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { AnalyseClient } from '@/components/analyse/AnalyseClient';
 import { AnalyseLanding } from '@/components/analyse/AnalyseLanding';
+import { ClipViewToggle } from '@/components/replay/ClipViewToggle';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 
 export const metadata: Metadata = { title: 'Analyse', description: 'AI-powered cricket motion analysis' };
@@ -21,6 +22,7 @@ export default async function AnalysePage({ searchParams }: { searchParams: Prom
   // part=pose is the phone's Technique tab, so Net Lab is not shown twice.
   return (
     <DashboardShell user={user}>
+      {initialTab === 'pose' ? <ClipViewToggle active="2d" /> : null}
       <AnalyseClient key={initialTab} poseOnly={part === 'pose'} initialTab={initialTab} />
     </DashboardShell>
   );

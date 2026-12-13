@@ -22,6 +22,9 @@ import { getPillarFacts } from '@/lib/nav/pillar-facts';
 import { MagicCard } from '@/components/magic/MagicCard';
 import { getHomeCards, type HomeRole } from '@/lib/home/cards';
 import { HomeGreeting } from '@/components/home/HomeGreeting';
+import { TodayPlayer } from '@/components/home/TodayPlayer';
+import { nextStep } from '@/lib/home/cards';
+import { daysAgoIso } from '@/lib/utils/dates';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
 const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.5)', margin: '4px 0 0' };
@@ -85,6 +88,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           {greeting}, {name}
         </h1>
       )}
+
+      {page?.role === 'player' ? (
+        <TodayPlayer
+          userId={user.id}
+          scoresThisWeek={play.success ? play.data.recent.filter((r) => r.created_at >= daysAgoIso(7)).reduce((n, r) => n + Math.max(0, r.amount), 0) : 0}
+          nextUp={fixtures[0] ? { title: `Next match v ${(fixtures[0] as { opponent?: string | null }).opponent ?? 'TBC'}`, detail: String((fixtures[0] as { match_date?: string }).match_date ?? ''), href: '/availability' } : (() => { const n = nextStep({ clipToday: false }); return { title: n.title, detail: n.detail, href: n.href }; })()}
+        />
+      ) : null}
 
       {playerSide && !cards && <NextMatchCard fixture={fixtures[0] ?? null} clubName={clubName} canPlay={plays} />}
 
