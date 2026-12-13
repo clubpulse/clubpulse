@@ -57,7 +57,7 @@ function LiveChallenges() {
           {!!c.detail && <Text style={[fonts.small, { marginTop: 4, lineHeight: 19 }]}>{c.detail}</Text>}
           <Text style={[fonts.regular, { marginTop: spacing.sm }]}>{c.mine !== null ? `Your best: ${c.mine} ${c.unit}${c.rank ? ` · #${c.rank} of ${c.entries}` : ''}` : `${c.entries} entered so far`}</Text>
           <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md }}>
-            <TextInput value={score[c.id] ?? ''} onChangeText={(v) => setScore((s) => ({ ...s, [c.id]: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder={c.unit} placeholderTextColor="rgba(255,255,255,0.4)"
+            <TextInput value={score[c.id] ?? ''} onChangeText={(v) => setScore((s) => ({ ...s, [c.id]: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder={c.unit} placeholderTextColor="rgba(255,255,255,0.72)"
               style={{ flex: 1, color: colors.white, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: radius.md, padding: 12 }} />
             <Pressable onPress={() => enter(c.id)} disabled={!score[c.id]} accessibilityRole="button" style={{ backgroundColor: '#A78BFA', borderRadius: radius.md, paddingHorizontal: 16, justifyContent: 'center', opacity: score[c.id] ? 1 : 0.5 }}>
               <Text style={{ fontWeight: '800', color: '#0A1024' }}>Enter</Text>

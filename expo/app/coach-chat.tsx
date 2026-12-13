@@ -36,7 +36,7 @@ export default function CoachChat() {
       {messages.map((m) => {
         const mine = m.sender_id === user?.id;
         return (
-          <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', backgroundColor: mine ? 'rgba(239,200,74,0.22)' : 'rgba(255,255,255,0.08)', borderRadius: radius.md, padding: 12 }}>
+          <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', backgroundColor: mine ? 'rgba(198,255,26,0.22)' : 'rgba(255,255,255,0.08)', borderRadius: radius.md, padding: 12 }}>
             <Text style={fonts.regular}>{m.body}</Text>
           </View>
         );
@@ -44,7 +44,7 @@ export default function CoachChat() {
       {!!note && <Text style={fonts.small} accessibilityLiveRegion="polite">{note}</Text>}
       {!readOnly && (
         <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-end' }}>
-          <TextInput value={text} onChangeText={setText} placeholder="Ask a question" placeholderTextColor="rgba(255,255,255,0.4)" multiline maxLength={1000}
+          <TextInput value={text} onChangeText={setText} placeholder="Ask a question" placeholderTextColor="rgba(255,255,255,0.72)" multiline maxLength={1000}
             style={{ flex: 1, color: colors.white, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: radius.md, padding: 12, minHeight: 44 }} />
           <Pressable onPress={send} accessibilityRole="button" style={{ backgroundColor: colors.gold, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12 }}>
             <Text style={{ fontWeight: '800', color: '#0A1024' }}>Send</Text>

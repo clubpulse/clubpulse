@@ -81,7 +81,7 @@ export const MENU: MenuGroup[] = [
     key: 'scores',
     label: 'Bonus Points',
     icon: '⭐',
-    tint: '#EFC84A',
+    tint: '#C6FF1A',
     links: [
       { key: 'rewards', label: 'Run Chase', detail: 'Earn Scores: daily, weekly and monthly goals', icon: '🎁', route: '/rewards' },
       { key: 'badges', label: 'Honours Board', detail: 'Badges you have earned, to share', icon: '🏅', route: '/badges' },

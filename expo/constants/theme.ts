@@ -2,14 +2,14 @@
 export const colors = {
   // Backgrounds
   background:   '#0A1024',     // --background (root bg)
-  surface1:     '#111936',     // --surface-1 (cards)
+  surface1:     '#121A36',     // --surface-1 (cards)
   surface2:     '#182349',     // --surface-2 (elevated)
   surface3:     'rgba(255,255,255,0.04)', // --surface-3
 
   // Legacy aliases (keep existing code working)
   navy:         '#0A1024',
-  navyLight:    '#111936',
-  navyBorder:   '#2A3358',
+  navyLight:    '#121A36',
+  navyBorder:   'rgba(255,255,255,0.12)',
 
   // Brand primary (blue)
   brandPrimary:      '#C6FF1A',  // --brand-primary
@@ -19,10 +19,10 @@ export const colors = {
   brandSky:          '#C6FF1A',  // --brand-sky (accent, "Pulse" colour)
 
   // Brand gold (Scores)
-  gold:             '#EFC84A',  // --brand-gold
-  goldMuted:        '#C8A63E',  // --brand-gold-muted
-  goldDim:          'rgba(239,200,74,0.12)',  // --brand-gold-dim
-  goldBorder:       'rgba(239,200,74,0.25)',
+  gold:             '#C6FF1A',  // --brand-gold
+  goldMuted:        '#A6D61A',  // --brand-gold-muted
+  goldDim:          'rgba(198,255,26,0.12)',  // --brand-gold-dim
+  goldBorder:       'rgba(198,255,26,0.35)',
 
   // Status
   success:    '#22C55E',   // --brand-green
@@ -38,11 +38,11 @@ export const colors = {
   white:       '#FFFFFF',
   ink:         '#0A1024',      // text on lime
   text:        '#E8EDF5',      // --foreground
-  textMuted:   'rgba(232,237,245,0.55)', // --fg-muted
-  textSubtle:  'rgba(232,237,245,0.3)',  // --fg-subtle
+  textMuted:   'rgba(255,255,255,0.72)', // --fg-muted
+  textSubtle:  'rgba(255,255,255,0.6)',  // --fg-subtle
 
   // Borders
-  border:      'rgba(255,255,255,0.08)', // --border
+  border:      'rgba(255,255,255,0.12)', // --border
   border2:     'rgba(255,255,255,0.04)', // --border2
 };
 

@@ -12,7 +12,7 @@ const GAMES: Array<{ key: string; icon: keyof typeof Ionicons.glyphMap; title: s
   { key: 'whoami', icon: 'search-outline', title: 'Who Am I?', detail: 'Name three cricketers from as few clues as you can.', when: 'Daily', tint: '#A78BFA', route: '/knowledge/[game]', params: { game: 'whoami' } },
   { key: 'scorecard', icon: 'grid-outline', title: 'Scorecard Detective', detail: 'Five scorecards with a number missing.', when: 'Daily', tint: '#22C55E', route: '/knowledge/[game]', params: { game: 'scorecard' } },
   { key: 'manager', icon: 'clipboard-outline', title: 'Season Manager', detail: 'Pick your eleven and see where you finish.', when: 'One match a day', tint: '#F97316', route: '/season-manager' },
-  { key: 'auction', icon: 'hammer-outline', title: 'Auction Room', detail: 'Build a squad of 15.', when: 'Daily', tint: '#EFC84A', route: '/auction-room' },
+  { key: 'auction', icon: 'hammer-outline', title: 'Auction Room', detail: 'Build a squad of 15.', when: 'Daily', tint: '#C6FF1A', route: '/auction-room' },
 ];
 
 export default function GamesScreen() {
@@ -26,8 +26,8 @@ export default function GamesScreen() {
           <Text style={[fonts.small, { marginTop: 2 }]}>You earn Scores for doing well, and nothing is ever staked.</Text>
         </View>
         <Pressable onPress={() => router.push('/scores-games')} accessibilityRole="button" style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]}>
-          <View style={[styles.icon, { backgroundColor: '#EFC84A26', borderColor: '#EFC84A66' }]}>
-            <Ionicons name="star-outline" size={22} color="#EFC84A" />
+          <View style={[styles.icon, { backgroundColor: '#C6FF1A26', borderColor: '#C6FF1A66' }]}>
+            <Ionicons name="star-outline" size={22} color="#C6FF1A" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={fonts.title}>Daily Scores</Text>

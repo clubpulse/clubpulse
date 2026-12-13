@@ -61,7 +61,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
         <View style={[styles.iconBox, { backgroundColor: `${pillar.from}29`, borderColor: `${pillar.from}57` }]}><Glyph e={tile.icon} size={22} /></View>
         {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge} accessibilityLabel={`${waiting[tile.key]} waiting`}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
       </View>
-      <View pointerEvents="none" style={styles.arrow} accessibilityElementsHidden importantForAccessibility="no"><Feather name="arrow-up-right" size={16} color="rgba(255,255,255,0.45)" /></View>
+      <View pointerEvents="none" style={styles.arrow} accessibilityElementsHidden importantForAccessibility="no"><Feather name="arrow-up-right" size={16} color="rgba(255,255,255,0.72)" /></View>
       <Text style={styles.cardLabel}>{tile.label}</Text>
       {showDetail && <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>}
       <View pointerEvents="none" style={[styles.tint, { backgroundColor: tint }]} />
@@ -118,7 +118,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
                     <View style={[styles.iconBox, { backgroundColor: `${pillar.from}29`, borderColor: `${pillar.from}57` }]}><Glyph e={tile.icon} size={22} /></View>
                     {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge} accessibilityLabel={`${waiting[tile.key]} waiting`}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
                   </View>
-                  <View pointerEvents="none" style={styles.arrow} accessibilityElementsHidden importantForAccessibility="no"><Feather name="arrow-up-right" size={16} color="rgba(255,255,255,0.45)" /></View>
+                  <View pointerEvents="none" style={styles.arrow} accessibilityElementsHidden importantForAccessibility="no"><Feather name="arrow-up-right" size={16} color="rgba(255,255,255,0.72)" /></View>
                   <Text style={styles.cardLabel}>{tile.label}</Text>
                   <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>
                   <View pointerEvents="none" style={[styles.tint, { backgroundColor: i % 2 === 0 ? pillar.from : pillar.to }]} />
@@ -138,7 +138,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
                 <Text style={styles.moreTitle}>More</Text>
                 <Text style={styles.cardDetail}>{more.length} more tools</Text>
               </View>
-              <Feather name={moreOpen ? 'chevron-up' : 'chevron-down'} size={18} color="rgba(255,255,255,0.55)" />
+              <Feather name={moreOpen ? 'chevron-up' : 'chevron-down'} size={18} color="rgba(255,255,255,0.72)" />
             </Pressable>
             {moreOpen && (
               <View style={styles.moreList}>
@@ -150,7 +150,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
                       <Text style={styles.moreTitle}>{tile.label}</Text>
                       <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>
                     </View>
-                    <Feather name="chevron-right" size={16} color="rgba(255,255,255,0.45)" />
+                    <Feather name="chevron-right" size={16} color="rgba(255,255,255,0.72)" />
                   </Pressable>
                 ))}
               </View>
@@ -185,7 +185,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: 18, paddingBottom: spacing.xxl },
-  earn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(239,200,74,0.35)', backgroundColor: 'rgba(239,200,74,0.08)', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  earn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(198,255,26,0.35)', backgroundColor: 'rgba(198,255,26,0.08)', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   earnTitle: { fontSize: 13, fontWeight: '800', color: colors.gold, letterSpacing: 0.3 },
   earnText: { fontSize: 13, lineHeight: 18, color: colors.text },
   earnLink: { fontSize: 13, fontWeight: '700', color: colors.gold },

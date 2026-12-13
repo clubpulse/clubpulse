@@ -21,7 +21,7 @@ type Report = {
   ballNote: string | null; poseNote: string | null; metrics: Metric[]; timeline: Session[];
 };
 
-const TONE: Record<Word, string> = { Improving: colors.success, Steady: 'rgba(255,255,255,0.45)', Slipping: colors.danger };
+const TONE: Record<Word, string> = { Improving: colors.success, Steady: 'rgba(255,255,255,0.72)', Slipping: colors.danger };
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 function Bars({ values, projected, color }: { values: number[]; projected: number; color: string }) {

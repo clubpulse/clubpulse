@@ -31,7 +31,7 @@ const RATING: Record<Rating, { label: string; color: string }> = {
 };
 const TREND: Record<Trend, { label: string; color: string }> = {
   rising: { label: 'Rising', color: colors.success },
-  steady: { label: 'Steady', color: 'rgba(255,255,255,0.55)' },
+  steady: { label: 'Steady', color: 'rgba(255,255,255,0.72)' },
   falling: { label: 'Falling', color: colors.orange },
 };
 
