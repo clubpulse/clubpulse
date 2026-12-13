@@ -433,12 +433,14 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
 
   /* preloader */
   setup();
-  await preload(loader, g, byChars, byLines, SplitType, () => ctl.cancelled, t0);
-  if (ctl.cancelled) return;
+  const dotOv = await preload(loader, g, byChars, byLines, SplitType, () => ctl.cancelled, t0);
+  if (ctl.cancelled) { dotOv?.remove(); return; }
   ss.fixed = false; setup();
   splitP();
   g.to(sc, { opacity: 1, duration: 0.5 });
   heroIn();
+  /* The zoomed-out logo hands over to the live hero symbol: it fades while the hero's own symbol comes in underneath. */
+  if (dotOv) g.to(dotOv, { opacity: 0, duration: 0.9, delay: 0.2, ease: 'power2.out', onComplete: () => dotOv.remove() });
   if (shader) shader.intro();
   const traj = root.querySelector('[data-hero-traj]');
   if (traj) g.fromTo(traj, { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 1.6, delay: 0.4, ease: 'expo.out' });
@@ -447,10 +449,10 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
 
 }
 
-async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines: any, SplitType: any, isDead: () => boolean, t0: number) {
-  if (!loader) return;
+async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines: any, SplitType: any, isDead: () => boolean, t0: number): Promise<HTMLElement | null> {
+  if (!loader) return null;
   let seen = false; try { seen = sessionStorage.getItem(PRELOADER_KEY) === '1'; } catch (e) { seen = true; }
-  if (seen) { loader.remove(); return; }
+  if (seen) { loader.remove(); return null; }
   let skipped = false, release: () => void = () => {};
   const skipP = new Promise<void>((r) => { release = r; });
   const btn = loader.querySelector('[data-skip]');
@@ -479,6 +481,7 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
   /* The Flashform sequence, about 5.5 seconds end to end and slow on purpose: the name rises in letter by letter, a word lands above and below,
      the columns spread out, the grid fills, everything but the centre fades, the name swaps to Greatness, then it zooms through to the page.
      It never runs past the hard cap, and a click or any key skips it. */
+  let ov: HTMLImageElement | null = null;
   const run = async () => {
     g.set(center, { opacity: 1 }); byChars(center, 0.6, 0.06, 0, cs);
     await pause(600); if (skipped || isDead()) return;
@@ -493,18 +496,37 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
     g.to(items.filter((it) => it !== center), { opacity: 0, duration: 0.5 });
     g.to(center, { left: innerWidth / 2 - center.parentElement!.getBoundingClientRect().left, xPercent: -50, duration: 0.9, ease: 'power2.inOut', delay: 0.3 });
     await pause(700); if (skipped || isDead()) return;
-    g.to(center, { scale: 100, opacity: 0, duration: 1.6, ease: 'power2.inOut', transformOrigin: '50% 50%' });
-    g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 1.6, ease: 'power2.inOut' });
-    await pause(1500);
+    /* The words rush past the camera, then the camera pulls back out of the biggest dot of the logo: the dots spiral into the symbol and land where the hero's symbol sits. */
+    /* The symbol itself is scaled to nothing while the hero waits, so measure the holder it will land in. */
+    const tgt = document.querySelector<HTMLElement>('#gl');
+    const hr = tgt ? tgt.getBoundingClientRect() : null;
+    const side = hr ? Math.min(hr.width, hr.height) : 0;
+    const tr = hr && side > 40 ? { left: hr.left, top: hr.top, width: side } : null;
+    if (tr) {
+      ov = document.createElement('img'); ov.src = '/brand/symbol_colour-on-dark.svg'; ov.alt = ''; ov.setAttribute('aria-hidden', 'true');
+      ov.style.cssText = `position:fixed;left:${tr.left}px;top:${tr.top}px;width:${tr.width}px;height:${tr.width}px;pointer-events:none;z-index:1;opacity:0;transform-origin:50.5% 90.7%`;
+      loader.insertBefore(ov, loader.firstChild);
+      const S = (Math.max(innerWidth, innerHeight) * 1.6) / ((2 * 3.6 / 194) * tr.width);
+      g.set(ov, { scale: S });
+      g.to(ov, { opacity: 1, duration: 0.4, delay: 0.5, ease: 'power1.out' });
+      g.to(ov, { scale: 1, duration: 1.8, delay: 0.6, ease: 'power3.inOut' });
+      g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 0.9, delay: 1.7, ease: 'power2.inOut' });
+    } else {
+      g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 1.6, ease: 'power2.inOut' });
+    }
+    g.to(center, { scale: 100, opacity: 0, duration: ov ? 1 : 1.6, ease: ov ? 'power2.in' : 'power2.inOut', transformOrigin: '50% 50%' });
+    await pause(ov ? 2400 : 1500);
   };
   /* Hard cap, counted from page start so a slow script load cannot stretch the overlay, but always leaving 0.5s so it never just blinks. */
   const cap = wait(Math.max(500, PRELOADER_HARD_CAP_MS - performance.now())).then(skip);
   await Promise.race([run(), cap]);
   unhook();
-  if (isDead()) return;
+  if (isDead()) return null;
   if (skipped) { g.killTweensOf(items); await new Promise<void>((r) => g.to(loader, { opacity: 0, duration: 0.2, onComplete: r })); }
   try { sessionStorage.setItem(PRELOADER_KEY, '1'); } catch (e) {}
+  if (ov && !skipped) { ov.style.zIndex = '5'; document.body.appendChild(ov); } else ov = null;
   loader.remove();
+  return ov;
 }
 
 async function heroGL(holder: HTMLElement, g: any, on: any, undo: Array<() => void>) {
