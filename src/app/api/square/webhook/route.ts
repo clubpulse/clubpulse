@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     if (!userId && sub.invoice_ids?.[0]) {
       try {
         const orderId = await getInvoiceOrderId(sub.invoice_ids[0]);
-        const { data: row } = orderId ? await admin.from('payments').select('user_id, plan').eq('square_order_id', orderId).maybeSingle() : { data: null };
+        const { data: row } = orderId ? await admin.from('square_payments').select('user_id, plan').eq('square_order_id', orderId).maybeSingle() : { data: null };
         if (row?.user_id) {
           userId = row.user_id;
           const role = String(row.plan ?? '').split(':')[0];
