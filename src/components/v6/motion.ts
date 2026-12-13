@@ -453,80 +453,105 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
   if (!loader) return null;
   let seen = false; try { seen = sessionStorage.getItem(PRELOADER_KEY) === '1'; } catch (e) { seen = true; }
   if (seen) { loader.remove(); return null; }
-  let skipped = false, release: () => void = () => {};
-  const skipP = new Promise<void>((r) => { release = r; });
+  let skipped = false;
   const btn = loader.querySelector('[data-skip]');
-  const skip = () => { skipped = true; release(); };
+  const skip = () => { skipped = true; };
   if (btn) btn.addEventListener('click', skip);
   /* Any click or key press skips it as well. */
   window.addEventListener('pointerdown', skip); window.addEventListener('keydown', skip);
   const unhook = () => { btn?.removeEventListener('click', skip); window.removeEventListener('pointerdown', skip); window.removeEventListener('keydown', skip); };
-  const pause = (t: number) => Promise.race([wait(t), skipP]);
-  const items = [...loader.querySelectorAll<HTMLElement>('[data-litem]')];
-  const center = loader.querySelector<HTMLElement>('[data-lcenter]')!;
-  const c0 = [...loader.querySelector('[data-lcol]')!.querySelectorAll<HTMLElement>('[data-litem]')];
-  items.forEach((it) => {
-    const cr = it.parentElement!.getBoundingClientRect();
-    g.set(it, { left: innerWidth / 2 - cr.left, xPercent: -50, opacity: 0 });
-    g.set(it.querySelectorAll('.line-inner'), { yPercent: 100, opacity: 0 });
+  loader.querySelectorAll<HTMLElement>('[data-lcol]').forEach((el) => { el.style.display = 'none'; });
+
+  /* The opening: Greatness (white) and Grassroots (lime) either side of the logo symbol. They multiply down the sides, then slide away and fade.
+     The symbol breaks into smaller dots that fly out past the camera, and the hero is revealed behind them. About 5 seconds, one rAF timeline. */
+  const vw = innerWidth, vh = innerHeight, narrow = vw < 700;
+  const fs = narrow ? Math.max(17, vw * 0.062) : Math.max(26, Math.min(vw * 0.052, vh * 0.09, 84));
+  const side = narrow ? vw * 0.26 : Math.max(120, Math.min(vw * 0.3, vh * 0.42, 380));
+  const gap = fs * 0.5, ROWS = 7, MID = 3, TOTAL = 5000;
+  const stage = document.createElement('div');
+  stage.style.cssText = 'position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none';
+  loader.insertBefore(stage, loader.firstChild);
+  const mk = (word: string, color: string, left: boolean) => Array.from({ length: ROWS }, (_, r) => {
+    const w = document.createElement('div');
+    w.style.cssText = `position:absolute;top:calc(50% + ${((r - MID) * fs * 1.12).toFixed(1)}px);transform:translateY(-50%);overflow:hidden;font-family:var(--font-display);font-weight:800;font-size:${fs}px;line-height:1.08;letter-spacing:-.02em;white-space:nowrap;color:${color};${left ? 'right' : 'left'}:calc(50% + ${(side / 2 + gap).toFixed(1)}px)`;
+    const i = document.createElement('div'); i.textContent = word; i.style.cssText = 'will-change:transform,opacity;opacity:0';
+    w.appendChild(i); stage.appendChild(w); return i;
   });
-  /* Greatness and Grassroots sit together in the centre from the first frame: they rise in together and leave together. */
-  const w1 = center.querySelector<HTMLElement>('[data-lchars]')!;
-  w1.style.display = 'block'; w1.style.color = '#C6FF1A';
-  const w2 = w1.cloneNode(false) as HTMLElement; w2.textContent = 'Greatness'; w2.style.color = '#FFFFFF'; w2.setAttribute('data-lchars2', '');
-  center.insertBefore(w2, w1);
-  const cs = new SplitType([w2, w1], { types: 'lines,chars', tagName: 'span', lineClass: 'e-line' });
-  g.set(cs.chars, { yPercent: 100, scaleY: 1.5, opacity: 0, transformOrigin: '50% 100%' });
-  const above = c0[1], below = c0[3];
-  /* The Flashform sequence, about 5.5 seconds end to end and slow on purpose: the name rises in letter by letter, a word lands above and below,
-     the columns spread out, the grid fills, everything but the centre fades, the name swaps to Greatness, then it zooms through to the page.
-     It never runs past the hard cap, and a click or any key skips it. */
-  let ov: HTMLImageElement | null = null;
-  const run = async () => {
-    g.set(center, { opacity: 1 }); byChars(center, 0.6, 0.06, 0, cs);
-    await pause(600); if (skipped || isDead()) return;
-    g.set(above, { opacity: 1 }); byLines(above, 0.9);
-    await pause(100); if (skipped || isDead()) return;
-    g.set(below, { opacity: 1 }); byLines(below, 0.9);
-    await pause(300); if (skipped || isDead()) return;
-    g.to(items, { left: 0, xPercent: 0, duration: 1, ease: 'power2.inOut', stagger: 0.01 });
-    await pause(550); if (skipped || isDead()) return;
-    items.filter((it) => it !== center && it !== above && it !== below).forEach((it, i) => setTimeout(() => { if (skipped || isDead()) return; g.set(it, { opacity: 1 }); byLines(it, 0.8); }, i * 20));
-    await pause(550); if (skipped || isDead()) return;
-    g.to(items.filter((it) => it !== center), { opacity: 0, duration: 0.5 });
-    g.to(center, { left: innerWidth / 2 - center.parentElement!.getBoundingClientRect().left, xPercent: -50, duration: 0.9, ease: 'power2.inOut', delay: 0.3 });
-    await pause(700); if (skipped || isDead()) return;
-    /* The words rush past the camera, then the camera pulls back out of the biggest dot of the logo: the dots spiral into the symbol and land where the hero's symbol sits. */
-    /* The symbol itself is scaled to nothing while the hero waits, so measure the holder it will land in. */
-    const tgt = document.querySelector<HTMLElement>('#gl');
-    const hr = tgt ? tgt.getBoundingClientRect() : null;
-    const side = hr ? Math.min(hr.width, hr.height) : 0;
-    const tr = hr && side > 40 ? { left: hr.left, top: hr.top, width: side } : null;
-    if (tr) {
-      ov = document.createElement('img'); ov.src = '/brand/symbol_colour-on-dark.svg'; ov.alt = ''; ov.setAttribute('aria-hidden', 'true');
-      ov.style.cssText = `position:fixed;left:${tr.left}px;top:${tr.top}px;width:${tr.width}px;height:${tr.width}px;pointer-events:none;z-index:1;opacity:0;transform-origin:50.5% 90.7%`;
-      loader.insertBefore(ov, loader.firstChild);
-      const S = (Math.max(innerWidth, innerHeight) * 1.6) / ((2 * 3.6 / 194) * tr.width);
-      g.set(ov, { scale: S });
-      g.to(ov, { opacity: 1, duration: 0.4, delay: 0.5, ease: 'power1.out' });
-      g.to(ov, { scale: 1, duration: 1.8, delay: 0.6, ease: 'power3.inOut' });
-      g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 0.9, delay: 1.7, ease: 'power2.inOut' });
-    } else {
-      g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 1.6, ease: 'power2.inOut' });
+  const L = mk('Greatness', '#FFFFFF', true), Rr = mk('Grassroots', '#C6FF1A', false);
+
+  let dots: Array<{ x: number; y: number; r: number; d: number; k: number; subs: SVGCircleElement[]; main: SVGCircleElement; a: number[] }> = [];
+  let cx0 = 115, cy0 = 141, host: SVGSVGElement | null = null;
+  try {
+    const txt = await (await fetch('/brand/symbol_colour-on-dark.svg')).text();
+    const wrap = document.createElement('div'); wrap.innerHTML = txt.replace(/<metadata[\s\S]*?<\/metadata>/, '');
+    const src = wrap.querySelector('svg');
+    if (src) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const vb = src.viewBox.baseVal; cx0 = vb.x + vb.width / 2; cy0 = vb.y + vb.height / 2;
+      host = document.createElementNS(NS, 'svg'); host.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.width} ${vb.height}`); host.setAttribute('aria-hidden', 'true');
+      host.style.cssText = `position:absolute;left:calc(50% - ${side / 2}px);top:calc(50% - ${side / 2}px);width:${side}px;height:${side}px;overflow:visible`;
+      const cs = [...src.querySelectorAll('circle')];
+      cs.forEach((c, i) => {
+        const mkc = (fill: string) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('fill', fill); e.setAttribute('r', '0'); host!.appendChild(e); return e; };
+        const fill = c.getAttribute('fill') || '#fff';
+        dots.push({ x: +c.getAttribute('cx')!, y: +c.getAttribute('cy')!, r: +c.getAttribute('r')!, d: (i / cs.length) * 0.7, k: Math.random(), main: mkc(fill), subs: [mkc(fill), mkc(fill), mkc(fill)], a: [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28] });
+      });
+      stage.appendChild(host);
     }
-    g.to(center, { scale: 100, opacity: 0, duration: ov ? 1 : 1.6, ease: ov ? 'power2.in' : 'power2.inOut', transformOrigin: '50% 50%' });
-    await pause(ov ? 2400 : 1500);
+  } catch (e) {}
+
+  const cl = (u: number) => Math.max(0, Math.min(1, u));
+  const e3 = (u: number) => 1 - Math.pow(1 - u, 3), ei = (u: number) => u * u * u, eio = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+  const reach = Math.max(vw, vh) * 0.55;
+  let faded = false;
+  const draw = (ms: number) => {
+    for (let r = 0; r < ROWS; r++) {
+      const dist = Math.abs(r - MID);
+      const inn = dist === 0 ? e3(cl((ms - 200) / 800)) : e3(cl((ms - 1500 - dist * 170) / 650));
+      const out = ei(cl((ms - 2500 - dist * 70) / 900));
+      const target = dist === 0 ? 1 : 1 - dist * 0.18;
+      const o = inn * target * (1 - out), x = out * reach;
+      const ty = (1 - inn) * 100;
+      L[r].style.opacity = String(o); L[r].style.transform = `translate(${(-x).toFixed(1)}px,${ty.toFixed(1)}%)`;
+      Rr[r].style.opacity = String(o); Rr[r].style.transform = `translate(${x.toFixed(1)}px,${ty.toFixed(1)}%)`;
+    }
+    const brk = cl((ms - 2500) / 2300);
+    for (const d of dots) {
+      const inn = e3(cl((ms - 100 - d.d * 700) / 600));
+      const u = cl(brk * 1.3 - d.k * 0.3);
+      const split = e3(cl(u / 0.25)), zoom = eio(cl((u - 0.12) / 0.88));
+      const k = 1 + zoom * 22, rs = 1 + zoom * 13;
+      const op = inn * (1 - cl((u - 0.6) / 0.4));
+      const px = cx0 + (d.x - cx0) * k, py = cy0 + (d.y - cy0) * k;
+      d.main.setAttribute('cx', px.toFixed(2)); d.main.setAttribute('cy', py.toFixed(2));
+      d.main.setAttribute('r', (d.r * inn * (1 - split * 0.45) * rs).toFixed(2)); d.main.setAttribute('opacity', op.toFixed(2));
+      d.subs.forEach((sc, j) => {
+        const off = d.r * 2.1 * split * k * (0.8 + j * 0.25);
+        sc.setAttribute('cx', (px + Math.cos(d.a[j]) * off).toFixed(2)); sc.setAttribute('cy', (py + Math.sin(d.a[j]) * off).toFixed(2));
+        sc.setAttribute('r', (d.r * 0.5 * split * rs).toFixed(2)); sc.setAttribute('opacity', op.toFixed(2));
+      });
+    }
+    if (!faded && ms >= 3500) { faded = true; g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 1, ease: 'power2.inOut' }); }
   };
+  const play = () => new Promise<void>((res) => {
+    const t = performance.now();
+    const tick = (now: number) => {
+      if (skipped || isDead()) { res(); return; }
+      const ms = now - t; draw(ms);
+      if (ms >= TOTAL) { res(); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   /* Hard cap, counted from page start so a slow script load cannot stretch the overlay, but always leaving 0.5s so it never just blinks. */
   const cap = wait(Math.max(500, PRELOADER_HARD_CAP_MS - performance.now())).then(skip);
-  await Promise.race([run(), cap]);
+  await Promise.race([play(), cap]);
   unhook();
   if (isDead()) return null;
-  if (skipped) { g.killTweensOf(items); await new Promise<void>((r) => g.to(loader, { opacity: 0, duration: 0.2, onComplete: r })); }
+  if (skipped) { g.killTweensOf(loader); await new Promise<void>((r) => g.to(loader, { opacity: 0, duration: 0.2, onComplete: r })); }
   try { sessionStorage.setItem(PRELOADER_KEY, '1'); } catch (e) {}
-  if (ov && !skipped) { ov.style.zIndex = '5'; document.body.appendChild(ov); } else ov = null;
   loader.remove();
-  return ov;
+  return null;
 }
 
 async function heroGL(holder: HTMLElement, g: any, on: any, undo: Array<() => void>) {
