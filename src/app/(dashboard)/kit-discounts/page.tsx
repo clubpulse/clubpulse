@@ -23,16 +23,14 @@ export default async function KitDiscountsPage() {
       <section>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '4px' }}>
           <div>
-            <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>
-              🏏 Kit &amp; Equipment Discounts
-            </h1>
-            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+            <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>Kit &amp; Equipment Discounts</h1>
+            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
               Spend your Scores on cricket kit deals from top brands
             </p>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>Your balance</p>
-            <p style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#EFC84A', fontVariantNumeric: 'tabular-nums' }}>
+            <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Your balance</p>
+            <p style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>
               {balance.toLocaleString('en-GB')} Scores
             </p>
           </div>
@@ -46,12 +44,12 @@ export default async function KitDiscountsPage() {
         </h2>
 
         {rewards.length === 0 ? (
-          <div style={{ padding: '48px 24px', textAlign: 'center', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.07)', background: '#111936' }}>
+          <div style={{ padding: '48px 24px', textAlign: 'center', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.12)', background: '#121A36' }}>
             <p style={{ fontSize: '32px', margin: '0 0 12px' }} aria-hidden><Glyph e="🏏" /></p>
             <p style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 600, color: '#fff' }}>
               No kit deals available right now — check back soon
             </p>
-            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
               We&apos;re negotiating new deals with kit suppliers for club members.
             </p>
           </div>

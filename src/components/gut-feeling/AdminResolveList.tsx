@@ -23,12 +23,12 @@ export function AdminResolveList({ fixtures }: { fixtures: PendingFixture[] }) {
   if (fixtures.length === 0) {
     return (
       <div style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '32px',
         textAlign: 'center',
-        color: 'rgba(255,255,255,0.3)',
+        color: 'rgba(255,255,255,0.72)',
         fontSize: '14px',
       }}>
         No fixtures with pending predictions right now.
@@ -75,8 +75,8 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
 
   return (
     <div style={{
-      background: '#111936',
-      border: resolved ? '1px solid rgba(34,197,94,0.25)' : '1px solid rgba(255,255,255,0.07)',
+      background: '#121A36',
+      border: resolved ? '1px solid rgba(34,197,94,0.25)' : '1px solid rgba(255,255,255,0.12)',
       borderRadius: '16px',
       padding: '20px',
       display: 'flex',
@@ -87,13 +87,13 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <div style={{ fontSize: '16px', fontWeight: 700, color: '#fff' }}>vs {fixture.opponent}</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', marginTop: '2px' }}>{formatted}</div>
+          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>{formatted}</div>
         </div>
         <div style={{
           fontSize: '12px',
-          color: 'rgba(255,255,255,0.35)',
+          color: 'rgba(255,255,255,0.72)',
           background: 'rgba(255,255,255,0.05)',
-          border: '1px solid rgba(255,255,255,0.08)',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '8px',
           padding: '4px 10px',
         }}>
@@ -111,7 +111,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
           return (
             <div key={o.value} style={{
               background: 'rgba(255,255,255,0.03)',
-              border: '1px solid rgba(255,255,255,0.07)',
+              border: '1px solid rgba(255,255,255,0.12)',
               borderRadius: '10px',
               padding: '10px 8px',
               textAlign: 'center',
@@ -120,7 +120,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
               <div style={{ fontSize: '18px', fontWeight: 800, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif", marginTop: '4px' }}>
                 {count}
               </div>
-              <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+              <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
                 {pct}%
               </div>
             </div>
@@ -132,7 +132,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
       {!resolved ? (
         <>
           <div>
-            <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
               Actual result
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>

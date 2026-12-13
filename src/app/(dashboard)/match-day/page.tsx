@@ -33,12 +33,10 @@ export default async function MatchDayPage() {
         <h1 style={{
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '26px',
           color: '#fff', margin: 0, letterSpacing: '-0.3px',
-        }}>
-          Fixtures 🏏
-        </h1>
+        }}>Fixtures</h1>
         <div style={{
-          background: 'rgba(255,255,255,0.05)', borderRadius: '16px',
-          padding: '32px', textAlign: 'center', color: 'rgba(255,255,255,0.5)',
+          background: '#121A36', borderRadius: '16px',
+          padding: '32px', textAlign: 'center', color: 'rgba(255,255,255,0.72)',
         }}>
           You are not a member of any club yet.
         </div>
@@ -63,15 +61,13 @@ export default async function MatchDayPage() {
         <h1 style={{
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '26px',
           color: '#fff', margin: 0, letterSpacing: '-0.3px',
-        }}>
-          Fixtures 🏏
-        </h1>
+        }}>Fixtures</h1>
         {isAdmin && (
           <Link href="/team-selection" style={{ fontSize: '13px', color: '#C6FF1A', fontWeight: 600, textDecoration: 'none' }}>
             Select the XI →
           </Link>
         )}
-        <Link href="/scorecard" style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', textDecoration: 'underline' }}>
+        <Link href="/scorecard" style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', textDecoration: 'underline' }}>
           Upload a paper scorecard
         </Link>
         {todaysMatch && (
@@ -112,7 +108,7 @@ export default async function MatchDayPage() {
 
           {!isAdmin && (
             <div style={{
-              background: 'rgba(255,255,255,0.04)', borderRadius: '16px',
+              background: '#121A36', borderRadius: '16px',
               padding: '40px 24px', textAlign: 'center',
             }}>
               <div style={{ fontSize: '48px', marginBottom: '12px' }}><Glyph e="🏏" /></div>
@@ -137,7 +133,7 @@ export default async function MatchDayPage() {
                       <p style={{ color: '#fff', fontWeight: 600, margin: '0 0 2px 0', fontSize: '14px' }}>
                         vs {match.opposition}
                       </p>
-                      <p style={{ color: 'rgba(255,255,255,0.4)', margin: 0, fontSize: '12px' }}>
+                      <p style={{ color: 'rgba(255,255,255,0.72)', margin: 0, fontSize: '12px' }}>
                         {match.match_date}{match.venue ? ` · ${match.venue}` : ''}
                       </p>
                     </div>
@@ -150,7 +146,7 @@ export default async function MatchDayPage() {
                           {match.result}
                         </p>
                       )}
-                      <p style={{ color: 'rgba(255,255,255,0.4)', margin: '2px 0 0 0', fontSize: '12px' }}>
+                      <p style={{ color: 'rgba(255,255,255,0.72)', margin: '2px 0 0 0', fontSize: '12px' }}>
                         {(match.our_innings as { runs: number; wickets: number; overs: string }).runs}/{(match.our_innings as { runs: number; wickets: number; overs: string }).wickets} ({(match.our_innings as { runs: number; wickets: number; overs: string }).overs} ov)
                       </p>
                     </div>

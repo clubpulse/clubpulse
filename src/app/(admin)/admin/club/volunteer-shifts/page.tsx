@@ -30,7 +30,7 @@ export default async function VolunteerShiftsPage() {
         <Tile label="Volunteers" value={analytics.total_volunteers} />
         <Tile label="Active This Month" value={analytics.active_this_month} />
         <Tile label="Hours (Month)" value={`${analytics.total_hours_this_month}h`} />
-        <Tile label="Scores Awarded" value={analytics.total_scores_awarded} color="#EFC84A" />
+        <Tile label="Scores Awarded" value={analytics.total_scores_awarded} color="#C6FF1A" />
         <Tile label="Upcoming Shifts" value={analytics.upcoming_shifts} />
         <Tile label="Unfilled Spots" value={analytics.unfilled_spots} color={analytics.unfilled_spots > 0 ? '#ff5252' : undefined} />
         <Tile label="No-Show Rate" value={`${analytics.no_show_rate}%`} color={analytics.no_show_rate > 15 ? '#ff5252' : undefined} />

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { cardStyle } from '@/components/community/ui';
+import { Note, PageTitle } from '@/components/app/blocks';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Progress' };
@@ -30,20 +30,23 @@ export default async function ParentProgress() {
     }
   }
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, fontFamily: "'Inter', sans-serif" }}>
-      <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 32, letterSpacing: '-0.03em', margin: '8px 0' }}>Progress</h1>
-      <p style={{ marginTop: 0, opacity: 0.75 }}>Technique clips and marks. Wellbeing check-ins and recovery stay private to your child.</p>
-      {kids.length === 0 ? <div style={cardStyle}><p style={{ margin: 0 }}>No linked juniors yet. <Link href="/parent/juniors/new" style={{ color: '#C6FF1A' }}>Add a junior</Link>.</p></div> : null}
+    <div style={{ maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <PageTitle>Progress</PageTitle>
+      <Note>Technique clips and marks. Wellbeing check-ins and recovery stay private to your child.</Note>
+      {kids.length === 0 && <Note>No linked juniors yet. <Link href="/parent/juniors/new" style={{ color: '#C6FF1A', fontWeight: 700 }}>Add a junior</Link>.</Note>}
       {kids.map((k) => {
         const list = (k.linked_user_id && marks.get(k.linked_user_id)) || [];
         const latest = list.find((m) => m.overall !== null);
         return (
-          <div key={k.id} style={{ ...cardStyle, marginBottom: 12 }}>
-            <strong>{`${k.first_name} ${k.last_name}`.trim()}</strong>
+          <div key={k.id} className="app-card" style={{ border: '1px solid rgba(96,165,250,0.35)', borderRadius: 16, padding: 16, gap: 6 }}>
+            <span className="app-eyebrow" style={{ color: '#60A5FA' }}>{`${k.first_name} ${k.last_name}`.trim()}</span>
             {latest ? (
-              <p style={{ margin: '6px 0 0' }}>Latest technique mark {latest.overall}. {list.length} {list.length === 1 ? 'clip' : 'clips'} analysed.</p>
+              <>
+                <span style={{ fontSize: 15, fontWeight: 600 }}>Latest technique mark {latest.overall}</span>
+                <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>{list.length} {list.length === 1 ? 'clip' : 'clips'} analysed.</span>
+              </>
             ) : (
-              <p style={{ margin: '6px 0 0', opacity: 0.8 }}>No clips yet. Marks appear after the first analysed clip.</p>
+              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>No clips yet. Marks appear after the first analysed clip.</span>
             )}
           </div>
         );

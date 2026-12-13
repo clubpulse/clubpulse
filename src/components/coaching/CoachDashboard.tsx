@@ -57,11 +57,11 @@ export function CoachDashboard({ bookings, totalScoresEarned }: Props) {
           { label: 'Scores earned', value: formatScores(totalScoresEarned) },
         ].map(({ label, value }) => (
           <div key={label} style={{
-            background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)',
+            background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '12px', padding: '14px', textAlign: 'center',
           }}>
-            <p style={{ margin: '0 0 4px', fontSize: '20px', fontWeight: 700, color: '#EFC84A' }}>{value}</p>
-            <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>{label}</p>
+            <p style={{ margin: '0 0 4px', fontSize: '20px', fontWeight: 700, color: '#C6FF1A' }}>{value}</p>
+            <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{label}</p>
           </div>
         ))}
       </div>
@@ -126,7 +126,7 @@ export function CoachDashboard({ bookings, totalScoresEarned }: Props) {
           {completed.map((b) => (
             <BookingRow key={b.id} booking={b} message={messages[b.id]}>
               {b.player_rating != null && (
-                <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#EFC84A' }}>
+                <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#C6FF1A' }}>
                   ⭐ {b.player_rating}/5{b.player_feedback ? ` — "${b.player_feedback}"` : ''}
                 </p>
               )}
@@ -136,7 +136,7 @@ export function CoachDashboard({ bookings, totalScoresEarned }: Props) {
       )}
 
       {pending.length === 0 && confirmed.length === 0 && completed.length === 0 && (
-        <p style={{ textAlign: 'center', fontSize: '13px', color: 'rgba(255,255,255,0.35)', padding: '32px 0' }}>
+        <p style={{ textAlign: 'center', fontSize: '13px', color: 'rgba(255,255,255,0.72)', padding: '32px 0' }}>
           No bookings yet. Create a listing to start receiving requests.
         </p>
       )}
@@ -157,7 +157,7 @@ function BookingRow({ booking, message, children }: { booking: CoachingBooking; 
   const typeConfig = booking.listing ? COACHING_TYPE_CONFIG[booking.listing.coaching_type] : null;
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)',
+      background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '12px', padding: '14px',
     }}>
       <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
@@ -168,13 +168,13 @@ function BookingRow({ booking, message, children }: { booking: CoachingBooking; 
           <p style={{ margin: '0 0 2px', fontWeight: 600, fontSize: '13px', color: '#fff' }}>
             {booking.listing?.title ?? 'Session'}
           </p>
-          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             {booking.session_date}
             {booking.session_time ? ` at ${booking.session_time}` : ''}
             {' · '}
             <span style={{ color: statusColor(booking.status) }}>{BOOKING_STATUS_LABEL[booking.status]}</span>
             {booking.scores_paid > 0 && (
-              <span style={{ marginLeft: '6px', color: '#EFC84A' }}>· {formatScores(booking.scores_paid)} Scores paid</span>
+              <span style={{ marginLeft: '6px', color: '#C6FF1A' }}>· {formatScores(booking.scores_paid)} Scores paid</span>
             )}
           </p>
         </div>

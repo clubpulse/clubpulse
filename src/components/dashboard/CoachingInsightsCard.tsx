@@ -7,7 +7,7 @@ import type { CoachingInsight } from '@/lib/types/coaching-insights';
 const SHOWN = 3;
 
 const TYPE_STYLES: Record<string, { label: string; color: string; bg: string }> = {
-  strength:   { label: 'Strength',   color: '#EFC84A', bg: 'rgba(239,200,74,0.12)' },
+  strength:   { label: 'Strength',   color: '#C6FF1A', bg: 'rgba(198,255,26,0.12)' },
   focus_area: { label: 'Focus area', color: '#f87171', bg: 'rgba(198,255,26,0.22)' },
   trend:      { label: 'Trend',      color: '#7dd3fc', bg: 'rgba(56,189,248,0.12)' },
   technique:  { label: 'Technique',  color: '#c4b5fd', bg: 'rgba(167,139,250,0.14)' },
@@ -55,7 +55,7 @@ export function CoachingInsightsCard({ playerId, initialInsights }: { playerId: 
   return (
     <section
       aria-labelledby="coaching-insights-heading"
-      style={{ background: '#0A1024', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '20px', fontFamily: "var(--font-inter), 'Inter', sans-serif" }}
+      style={{ background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '20px', fontFamily: "var(--font-inter), 'Inter', sans-serif" }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '14px' }}>
         <h2
@@ -64,11 +64,11 @@ export function CoachingInsightsCard({ playerId, initialInsights }: { playerId: 
         >
           Coaching insights
         </h2>
-        <span style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#EFC84A' }}>AI coach</span>
+        <span style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#C6FF1A' }}>AI coach</span>
       </div>
 
       {insights.length === 0 ? (
-        <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'rgba(255,255,255,0.5)' }}>
+        <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'rgba(255,255,255,0.72)' }}>
           Your first coaching insights will appear after your next match
         </p>
       ) : (
@@ -89,11 +89,11 @@ export function CoachingInsightsCard({ playerId, initialInsights }: { playerId: 
                 </span>
                 <p style={{ margin: '10px 0 6px', fontSize: '14px', lineHeight: 1.55, color: '#fff' }}>{insight.finding}</p>
                 <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.55, color: 'rgba(255,255,255,0.6)' }}>
-                  <span style={{ color: '#EFC84A', fontWeight: 600 }}>Try: </span>{insight.recommendation}
+                  <span style={{ color: '#C6FF1A', fontWeight: 600 }}>Try: </span>{insight.recommendation}
                 </p>
                 <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'flex-end' }}>
                   {insight.acknowledged ? (
-                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>✓ Noted</span>
+                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>✓ Noted</span>
                   ) : (
                     <button
                       type="button"

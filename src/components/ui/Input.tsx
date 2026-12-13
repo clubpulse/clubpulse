@@ -14,17 +14,17 @@ export function Input({ label, error, className = '', id, ...props }: InputProps
   return (
     <div>
       {label && (
-        <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-neutral-300">
+        <label htmlFor={inputId} className="mb-1.5 block text-sm font-semibold text-white/85">
           {label}
         </label>
       )}
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
-        className={`w-full rounded-lg border bg-neutral-900 px-3 py-2 text-white placeholder-neutral-500 outline-none focus:ring-1 ${
+        className={`w-full min-h-[44px] rounded-xl border bg-[#121A36] px-3.5 py-2 text-white placeholder-white/50 outline-none focus:ring-2 ${
           error
             ? 'border-red-700 focus:border-red-600 focus:ring-red-600'
-            : 'border-neutral-800 focus:border-brand-primary-light focus:ring-brand-primary-light'
+            : 'border-white/20 focus:border-[#C6FF1A] focus:ring-[#C6FF1A]/40'
         } ${className}`}
         {...props}
       />

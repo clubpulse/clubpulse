@@ -24,7 +24,7 @@ function DocCard({ doc }: { doc: ClubDocument }) {
   return (
     <div style={{
       background: 'rgba(255,255,255,0.04)',
-      border: '1px solid rgba(255,255,255,0.08)',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '12px',
       padding: '16px',
       display: 'flex',
@@ -44,7 +44,7 @@ function DocCard({ doc }: { doc: ClubDocument }) {
                 padding: '1px 7px',
                 borderRadius: '20px',
                 background: 'rgba(255,255,255,0.08)',
-                color: 'rgba(255,255,255,0.5)',
+                color: 'rgba(255,255,255,0.72)',
                 fontFamily: "'Inter', sans-serif",
               }}>
                 {doc.version}
@@ -70,7 +70,7 @@ function DocCard({ doc }: { doc: ClubDocument }) {
             <p style={{
               margin: '4px 0 0',
               fontSize: '12px',
-              color: 'rgba(255,255,255,0.45)',
+              color: 'rgba(255,255,255,0.72)',
               fontFamily: "'Inter', sans-serif",
               lineHeight: 1.5,
             }}>
@@ -143,10 +143,8 @@ export default async function DocumentsPage() {
           color: '#fff',
           margin: '0 0 6px',
           letterSpacing: '-0.3px',
-        }}>
-          📄 Club Documents
-        </h1>
-        <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
+        }}>Club Documents</h1>
+        <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
           Official club documents — constitutions, policies and meeting minutes.
         </p>
       </div>
@@ -169,7 +167,7 @@ export default async function DocumentsPage() {
           }}>
             You must read these
           </h2>
-          <p style={{ margin: '0 0 16px', fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>
+          <p style={{ margin: '0 0 16px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             {pendingMandatory.length} document{pendingMandatory.length !== 1 ? 's' : ''} awaiting your acknowledgement.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -197,14 +195,14 @@ export default async function DocumentsPage() {
                             padding: '1px 7px',
                             borderRadius: '20px',
                             background: 'rgba(255,255,255,0.08)',
-                            color: 'rgba(255,255,255,0.5)',
+                            color: 'rgba(255,255,255,0.72)',
                           }}>
                             {doc.version}
                           </span>
                         )}
                       </div>
                       {doc.description && (
-                        <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>
+                        <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
                           {doc.description}
                         </p>
                       )}
@@ -245,11 +243,11 @@ export default async function DocumentsPage() {
         <div style={{
           textAlign: 'center',
           padding: '48px 24px',
-          background: 'rgba(255,255,255,0.03)',
+          background: '#121A36',
           borderRadius: '14px',
           border: '1px dashed rgba(255,255,255,0.1)',
         }}>
-          <p style={{ margin: 0, color: 'rgba(255,255,255,0.3)', fontSize: '14px' }}>
+          <p style={{ margin: 0, color: 'rgba(255,255,255,0.72)', fontSize: '14px' }}>
             No documents have been added yet.
           </p>
         </div>
@@ -275,7 +273,7 @@ export default async function DocumentsPage() {
                   <span style={{
                     fontSize: '11px',
                     fontWeight: 400,
-                    color: 'rgba(255,255,255,0.3)',
+                    color: 'rgba(255,255,255,0.72)',
                     background: 'rgba(255,255,255,0.07)',
                     padding: '1px 8px',
                     borderRadius: '20px',

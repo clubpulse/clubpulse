@@ -6,7 +6,7 @@ type Def = { set: 'f' | 'm'; name: string; colour: string; motion: Motion };
 
 // The website's palette
 export const MUTED_COLOUR = '#94A3B8';
-const GOLD = '#EFC84A', BLUE = '#60A5FA', GREEN = '#22C55E', ORANGE = '#F97316', PINK = '#F472B6', TEAL = '#2DD4BF', PURPLE = '#A78BFA', AMBER = '#FBBF24', MUTED = '#94A3B8', RED = '#F87171';
+const GOLD = '#C6FF1A', BLUE = '#60A5FA', GREEN = '#22C55E', ORANGE = '#F97316', PINK = '#F472B6', TEAL = '#2DD4BF', PURPLE = '#A78BFA', AMBER = '#FBBF24', MUTED = '#94A3B8', RED = '#F87171';
 const f = (name: string, colour: string, motion: Motion = 'float'): Def => ({ set: 'f', name, colour, motion });
 const m = (name: string, colour: string, motion: Motion = 'float'): Def => ({ set: 'm', name, colour, motion });
 

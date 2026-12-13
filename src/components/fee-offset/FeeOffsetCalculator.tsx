@@ -60,10 +60,10 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
           Offset applied!
         </p>
         <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.6)', margin: '0 0 4px' }}>
-          You spent <strong style={{ color: '#EFC84A' }}>{result.scores_applied.toLocaleString()} Scores</strong> for a{' '}
+          You spent <strong style={{ color: '#C6FF1A' }}>{result.scores_applied.toLocaleString()} Scores</strong> for a{' '}
           <strong style={{ color: '#4ade80' }}>£{result.pounds_offset.toFixed(2)} discount</strong>.
         </p>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Pending admin approval — you&apos;ll be notified when confirmed.
         </p>
       </div>
@@ -74,8 +74,8 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Conversion info */}
       <div style={{
-        background: 'rgba(239,200,74,0.08)',
-        border: '1px solid rgba(239,200,74,0.2)',
+        background: 'rgba(198,255,26,0.08)',
+        border: '1px solid rgba(198,255,26,0.2)',
         borderRadius: '12px',
         padding: '14px 16px',
         display: 'flex',
@@ -84,14 +84,14 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
       }}>
         <span style={{ fontSize: '18px' }}><Glyph e="💡" /></span>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.65)' }}>
-          <strong style={{ color: '#EFC84A' }}>{settings.scores_per_pound.toLocaleString()} Scores = £1.00 off</strong>
+          <strong style={{ color: '#C6FF1A' }}>{settings.scores_per_pound.toLocaleString()} Scores = £1.00 off</strong>
           {' '}· Up to {settings.max_offset_percent}% of your annual fee
         </p>
       </div>
 
       {/* Scores input */}
       <div>
-        <label style={{ display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.45)', marginBottom: '8px', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+        <label style={{ display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginBottom: '8px', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
           Scores to apply
         </label>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -103,7 +103,7 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
             onChange={handleChange}
             style={{
               flex: 1,
-              background: '#111936',
+              background: '#121A36',
               border: '1px solid rgba(255,255,255,0.12)',
               borderRadius: '10px',
               padding: '10px 14px',
@@ -117,13 +117,13 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
           <button
             onClick={handleMax}
             style={{
-              background: 'rgba(239,200,74,0.15)',
-              border: '1px solid rgba(239,200,74,0.3)',
+              background: 'rgba(198,255,26,0.15)',
+              border: '1px solid rgba(198,255,26,0.3)',
               borderRadius: '10px',
               padding: '10px 16px',
               fontSize: '13px',
               fontWeight: 600,
-              color: '#EFC84A',
+              color: '#C6FF1A',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
             }}
@@ -137,9 +137,9 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
           max={maxApplicable}
           value={scores}
           onChange={handleSlider}
-          style={{ width: '100%', marginTop: '10px', accentColor: '#EFC84A' }}
+          style={{ width: '100%', marginTop: '10px', accentColor: '#C6FF1A' }}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'rgba(255,255,255,0.3)', marginTop: '2px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>
           <span>0</span>
           <span>{maxApplicable.toLocaleString()} max</span>
         </div>
@@ -147,8 +147,8 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
 
       {/* Live preview */}
       <div style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '12px',
         padding: '16px',
         display: 'grid',
@@ -156,13 +156,13 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
         gap: '12px',
       }}>
         <div>
-          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores to spend</p>
-          <p style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: scores > 0 ? '#EFC84A' : 'rgba(255,255,255,0.2)', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores to spend</p>
+          <p style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: scores > 0 ? '#C6FF1A' : 'rgba(255,255,255,0.2)', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
             {scores.toLocaleString()}
           </p>
         </div>
         <div>
-          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fee discount</p>
+          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fee discount</p>
           <p style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: scores > 0 ? '#4ade80' : 'rgba(255,255,255,0.2)', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
             £{poundsValue}
           </p>
@@ -179,7 +179,7 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
         onClick={handleSubmit}
         disabled={scores <= 0 || isPending}
         style={{
-          background: scores > 0 ? 'linear-gradient(135deg, #C6FF1A 0%, #EFC84A 100%)' : 'rgba(255,255,255,0.06)',
+          background: scores > 0 ? 'linear-gradient(135deg, #C6FF1A 0%, #C6FF1A 100%)' : 'rgba(255,255,255,0.06)',
           border: 'none',
           borderRadius: '12px',
           padding: '14px',

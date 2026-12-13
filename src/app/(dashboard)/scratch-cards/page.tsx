@@ -43,9 +43,9 @@ export default async function ScratchCardsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
       <div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '4px' }}>
-          <h1 style={h1}>🎟️ Scratch Cards</h1>
-          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
-            Balance: <span style={{ fontWeight: 700, color: '#EFC84A' }}>{formatScores(balance)} Scores</span>
+          <h1 style={h1}>Scratch Cards</h1>
+          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
+            Balance: <span style={{ fontWeight: 700, color: '#C6FF1A' }}>{formatScores(balance)} Scores</span>
           </p>
         </div>
         <p style={muted}>Scratch the silver panel with your finger or mouse to find your prize</p>
@@ -71,7 +71,7 @@ export default async function ScratchCardsPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
             <div style={card}>
               <p style={cardTitle}>Your cards</p>
-              <div style={{ ...row, borderBottom: 'none' }}><span style={{ flex: 1, fontSize: '13px', color: 'rgba(255,255,255,0.7)' }}>Cards ready to open</span><strong style={{ color: '#EFC84A' }}>{unscratched.length}</strong></div>
+              <div style={{ ...row, borderBottom: 'none' }}><span style={{ flex: 1, fontSize: '13px', color: 'rgba(255,255,255,0.7)' }}>Cards ready to open</span><strong style={{ color: '#C6FF1A' }}>{unscratched.length}</strong></div>
               <p style={{ ...muted, marginTop: '8px' }}>Scratch cards are earned, never bought. Keep a seven-day check-in streak, complete the tasks your club rewards, or be awarded one by your club.</p>
               <p style={{ ...muted, marginTop: '8px' }}><a href="/scratch-card-rules" style={{ color: '#C6FF1A' }}>Read the official rules</a></p>
               {config.milestone_scores ? (
@@ -115,7 +115,7 @@ export default async function ScratchCardsPage() {
                   {c.voucher_token && c.voucher_instructions && <p style={{ ...muted, fontSize: '11px', marginTop: '2px' }}>{c.voucher_instructions}</p>}
                 </div>
                 {waiting && (
-                  <span style={{ fontSize: '11px', color: '#EFC84A', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: '11px', color: '#C6FF1A', whiteSpace: 'nowrap' }}>
                     {prize.type === 'club_reward' ? 'Claim at the club' : 'Being issued'}
                   </span>
                 )}

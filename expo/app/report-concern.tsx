@@ -52,7 +52,7 @@ export default function ReportConcern() {
           ))}
         </View>
       )}
-      <TextInput value={text} onChangeText={setText} multiline maxLength={2000} placeholder="What happened?" placeholderTextColor="rgba(255,255,255,0.4)"
+      <TextInput value={text} onChangeText={setText} multiline maxLength={2000} placeholder="What happened?" placeholderTextColor="rgba(255,255,255,0.72)"
         style={{ minHeight: 140, color: colors.white, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: radius.md, padding: 12, textAlignVertical: 'top' }} />
       {!!note && <Text style={fonts.small} accessibilityLiveRegion="polite">{note}</Text>}
       <Pressable onPress={send} disabled={state === 'busy' || text.trim().length < 10} accessibilityRole="button"

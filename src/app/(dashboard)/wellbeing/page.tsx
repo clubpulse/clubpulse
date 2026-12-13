@@ -49,18 +49,16 @@ export default async function WellbeingPage() {
           color: '#fff',
           margin: '0 0 6px',
           letterSpacing: '-0.3px',
-        }}>
-          🧡 Wellbeing Check-in
-        </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+        }}>Wellbeing Check-in</h1>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           A private weekly check-in — only you see your responses. Your coach sees only anonymous group averages.
         </p>
       </div>
 
       {/* This week's check-in */}
       <div style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '20px',
         marginBottom: '24px',
@@ -85,7 +83,7 @@ export default async function WellbeingPage() {
             <p style={{ margin: '0 0 6px', fontWeight: 600, color: '#10b981', fontSize: '14px' }}>
               ✓ Checked in — thank you
             </p>
-            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
               Physical: {thisWeek.physical_rating}/5 · Mental: {thisWeek.mental_rating}/5
             </p>
           </div>
@@ -96,8 +94,8 @@ export default async function WellbeingPage() {
 
       {/* History */}
       <div style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '20px',
         marginBottom: '20px',
@@ -117,7 +115,7 @@ export default async function WellbeingPage() {
       {/* Privacy note */}
       <div style={{
         background: 'rgba(255,255,255,0.02)',
-        border: '1px solid rgba(255,255,255,0.05)',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '12px',
         padding: '14px 16px',
         display: 'flex',
@@ -125,8 +123,8 @@ export default async function WellbeingPage() {
         alignItems: 'flex-start',
       }}>
         <span style={{ fontSize: '16px', flexShrink: 0 }}><Glyph e="🔒" /></span>
-        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)', lineHeight: 1.6 }}>
-          <strong style={{ color: 'rgba(255,255,255,0.5)' }}>Your privacy is protected.</strong>{' '}
+        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.6 }}>
+          <strong style={{ color: 'rgba(255,255,255,0.72)' }}>Your privacy is protected.</strong>{' '}
           Only you see your responses. Your coach sees only group averages (e.g. &ldquo;6 players rated physical below 3 this week&rdquo;) — never your individual rating, never your name.
         </p>
       </div>

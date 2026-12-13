@@ -23,11 +23,11 @@ export default async function MarketplacePage() {
             <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>
               Marketplace
             </h1>
-            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>Redeem your Scores for rewards</p>
+            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Redeem your Scores for rewards</p>
           </div>
-          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
+          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             You have{' '}
-            <span style={{ fontWeight: 700, color: '#EFC84A' }}>{formatScores(balance)} Scores</span>
+            <span style={{ fontWeight: 700, color: '#C6FF1A' }}>{formatScores(balance)} Scores</span>
           </p>
         </div>
         {rewards.success ? (
@@ -42,7 +42,7 @@ export default async function MarketplacePage() {
           <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: '0 0 4px' }}>
             Shop and earn Scores
           </h2>
-          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: '0 0 14px' }}>
+          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '0 0 14px' }}>
             Buy kit from our partners through these links and earn Scores on every order.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '12px' }}>

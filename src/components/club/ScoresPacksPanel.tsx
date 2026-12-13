@@ -45,7 +45,7 @@ export function ScoresPacksPanel({ clubId, packs, poolBalance, recentPurchases }
               fontFamily: "'Bricolage Grotesque', sans-serif",
               fontWeight: 800,
               fontSize: '36px',
-              color: '#EFC84A',
+              color: '#C6FF1A',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -75,8 +75,8 @@ export function ScoresPacksPanel({ clubId, packs, poolBalance, recentPurchases }
             <div
               key={pack.id}
               style={{
-                background: 'rgba(239,200,74,0.04)',
-                border: '1px solid rgba(239,200,74,0.15)',
+                background: 'rgba(198,255,26,0.04)',
+                border: '1px solid rgba(198,255,26,0.15)',
                 borderRadius: '14px',
                 padding: '16px',
                 display: 'flex',
@@ -92,12 +92,12 @@ export function ScoresPacksPanel({ clubId, packs, poolBalance, recentPurchases }
                   fontSize: '22px',
                   fontWeight: 800,
                   fontFamily: "'Bricolage Grotesque', sans-serif",
-                  color: '#EFC84A',
+                  color: '#C6FF1A',
                 }}
               >
                 {pack.scores_amount.toLocaleString()}
               </span>
-              <span style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.45)' }}>
+              <span style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.72)' }}>
                 {pack.description}
               </span>
               <button
@@ -138,14 +138,14 @@ export function ScoresPacksPanel({ clubId, packs, poolBalance, recentPurchases }
                   alignItems: 'center',
                   gap: '10px',
                   padding: '8px 0',
-                  borderBottom: '1px solid rgba(255,255,255,0.05)',
+                  borderBottom: '1px solid rgba(255,255,255,0.12)',
                   fontSize: '12.5px',
                 }}
               >
-                <span style={{ color: '#EFC84A', fontWeight: 600, minWidth: '70px' }}>
+                <span style={{ color: '#C6FF1A', fontWeight: 600, minWidth: '70px' }}>
                   +{p.scores_amount.toLocaleString()}
                 </span>
-                <span style={{ color: 'rgba(255,255,255,0.5)', flex: 1 }}>
+                <span style={{ color: 'rgba(255,255,255,0.72)', flex: 1 }}>
                   £{(p.price_pence / 100).toFixed(2)}
                 </span>
                 <span
@@ -170,7 +170,7 @@ export function ScoresPacksPanel({ clubId, packs, poolBalance, recentPurchases }
                 >
                   {p.payment_status}
                 </span>
-                <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: '11px' }}>
+                <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: '11px' }}>
                   {new Date(p.created_at).toLocaleDateString('en-GB', {
                     day: 'numeric',
                     month: 'short',

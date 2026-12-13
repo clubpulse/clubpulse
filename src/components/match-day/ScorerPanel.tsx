@@ -154,12 +154,12 @@ export function ScorerPanel({ scorecard, players, onUpdate }: Props) {
   };
 
   const labelStyle: React.CSSProperties = {
-    color: 'rgba(255,255,255,0.45)', fontSize: '11px', fontWeight: 600,
+    color: 'rgba(255,255,255,0.72)', fontSize: '11px', fontWeight: 600,
     textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '4px', display: 'block',
   };
 
   const sectionStyle: React.CSSProperties = {
-    background: 'rgba(255,255,255,0.04)', borderRadius: '14px', padding: '18px',
+    background: '#121A36', borderRadius: '14px', padding: '18px',
     display: 'flex', flexDirection: 'column', gap: '12px',
   };
 

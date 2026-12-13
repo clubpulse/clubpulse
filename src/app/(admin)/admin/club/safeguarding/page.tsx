@@ -36,11 +36,11 @@ export default async function SafeguardingPage() {
         <Tile label="Consent Coverage" value={`${dashboard.consent_coverage}%`}
           color={dashboard.consent_coverage < 80 ? '#ff5252' : '#00C853'} />
         <Tile label="Open Incidents" value={dashboard.open_incidents}
-          color={dashboard.open_incidents > 0 ? '#EFC84A' : undefined} />
+          color={dashboard.open_incidents > 0 ? '#C6FF1A' : undefined} />
         <Tile label="Critical" value={dashboard.critical_incidents}
           color={dashboard.critical_incidents > 0 ? '#ff5252' : undefined} />
         <Tile label="Pending Verifications" value={dashboard.pending_verifications}
-          color={dashboard.pending_verifications > 0 ? '#EFC84A' : undefined} />
+          color={dashboard.pending_verifications > 0 ? '#C6FF1A' : undefined} />
         <Tile label="DBS Expiring (30d)" value={dashboard.expiring_dbs}
           color={dashboard.expiring_dbs > 0 ? '#ff5252' : undefined} />
       </div>

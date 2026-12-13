@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import { card, cardTitle, input, primaryBtn } from '@/components/play/ui';
+import { Glyph } from '@/components/icons/Glyph';
 
 type ClubProfileFormProps = {
   clubId: string;
@@ -18,7 +19,7 @@ type ClubProfileFormProps = {
 const label: CSSProperties = {
   fontSize: '12px',
   fontWeight: 600,
-  color: 'rgba(255,255,255,0.55)',
+  color: 'rgba(255,255,255,0.72)',
   marginBottom: '4px',
 };
 
@@ -79,11 +80,11 @@ export function ClubProfileForm({ clubId, club }: ClubProfileFormProps) {
 
   return (
     <div style={card}>
-      <p style={cardTitle}>🏏 Club profile</p>
+      <p style={cardTitle}><Glyph e="🏏" size={16} /> Club profile</p>
       <p
         style={{
           fontSize: '12px',
-          color: 'rgba(255,255,255,0.4)',
+          color: 'rgba(255,255,255,0.72)',
           margin: '0 0 16px',
         }}
       >

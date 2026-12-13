@@ -1,5 +1,6 @@
 import type { Notice } from '@/lib/types/notices';
 import { PRIORITY_CONFIG } from '@/lib/types/notices';
+import { Glyph } from '@/components/icons/Glyph';
 
 interface NoticeCardProps {
   notice: Notice;
@@ -56,7 +57,7 @@ export function NoticeCard({ notice }: NoticeCardProps) {
             alignItems: 'center',
             gap: '3px',
           }}>
-            📌 Pinned
+            <Glyph e="📌" size={16} /> Pinned
           </span>
         )}
       </div>

@@ -56,10 +56,10 @@ function MetricCard({ metric, color }: { metric: DevMetric; color: string }) {
   const tone = trendTone(metric.word);
   const delta = metric.projected - metric.current;
   return (
-    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '20px' }}>
+    <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '12px' }}>
         <div>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, margin: '0 0 4px' }}>{metric.label}</p>
+          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, margin: '0 0 4px' }}>{metric.label}</p>
           <span style={{ fontSize: '28px', fontWeight: 800, color: '#fff', fontFamily: SYNE }}>{metric.current.toFixed(1)}{metric.unit}</span>
         </div>
         <div style={{ textAlign: 'right' }}>
@@ -69,7 +69,7 @@ function MetricCard({ metric, color }: { metric: DevMetric; color: string }) {
       </div>
       <Sparkline values={metric.values} color={color} projected={metric.projected} />
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px' }}>
-        <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>{metric.values.length} sessions · {metric.fit}% fit</span>
+        <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{metric.values.length} sessions · {metric.fit}% fit</span>
         <span style={{ fontSize: '11px', color, fontWeight: 600 }}>{metric.projected.toFixed(1)}{metric.unit} next</span>
       </div>
     </div>
@@ -106,7 +106,7 @@ export default async function DevelopmentPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
       <div>
         <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '26px', color: '#fff', margin: '0 0 6px', letterSpacing: '-0.3px' }}>Development</h1>
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.45)', margin: 0 }}>
+        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           {report.sessionCount === 0
             ? 'Film two sessions and you can see where each mark is heading.'
             : `From your last ${report.sessionCount} session${report.sessionCount === 1 ? '' : 's'}. The dashed point is 5 sessions ahead if this rate holds.`}
@@ -114,10 +114,10 @@ export default async function DevelopmentPage() {
       </div>
 
       {report.sessionCount === 0 ? (
-        <div style={{ textAlign: 'center', padding: '48px 24px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' }}>
+        <div style={{ textAlign: 'center', padding: '48px 24px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px' }}>
           <div style={{ marginBottom: '16px' }}><Glyph e="📈" size={40} /></div>
           <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', margin: '0 0 8px' }}>No sessions yet</p>
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.45)', margin: '0 0 24px' }}>Analyse a shot or a delivery twice, and your trajectory shows up here.</p>
+          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 24px' }}>Analyse a shot or a delivery twice, and your trajectory shows up here.</p>
           <Link href="/analyse" style={{ display: 'inline-block', padding: '12px 24px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Start analysing</Link>
         </div>
       ) : (
@@ -140,7 +140,7 @@ export default async function DevelopmentPage() {
                   </div>
                 )}
                 {gap > 0 && count > 0 && (
-                  <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.45)', margin: list.length ? '14px 0 0' : 0 }}>
+                  <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: list.length ? '14px 0 0' : 0 }}>
                     {gap} more {group === 'bowling' ? 'ball-track' : 'technique'} session{gap === 1 ? '' : 's'} and this trend unlocks.
                   </p>
                 )}
@@ -150,14 +150,14 @@ export default async function DevelopmentPage() {
           })}
 
           {report.timeline.length > 0 && (
-            <section style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '8px 18px' }}>
+            <section style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '8px 18px' }}>
               <h2 style={{ fontFamily: SYNE, fontSize: '16px', fontWeight: 800, color: '#fff', margin: '12px 0' }}>Recent sessions</h2>
               {report.timeline.map((s, i) => (
-                <div key={s.id} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '12px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.05)' }}>
+                <div key={s.id} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '12px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.12)' }}>
                   <Glyph e={s.kind === 'ball' ? '🎯' : '🏏'} size={18} />
                   <div style={{ flex: 1 }}>
                     <span style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</span>
-                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', marginLeft: '8px' }}>{formatDate(s.at)}</span>
+                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginLeft: '8px' }}>{formatDate(s.at)}</span>
                   </div>
                   <span style={{ fontSize: '14px', fontWeight: 700, color: s.kind === 'ball' ? '#C6FF1A' : '#22C55E' }}>{s.summary}</span>
                 </div>
@@ -168,7 +168,7 @@ export default async function DevelopmentPage() {
           <div style={{ background: 'rgba(198,255,26,0.08)', border: '1px solid rgba(198,255,26,0.18)', borderRadius: '14px', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
             <div>
               <p style={{ fontSize: '14px', fontWeight: 700, color: '#C6FF1A', margin: '0 0 4px' }}>Want a plain explanation of this trend?</p>
-              <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', margin: 0 }}>Coach AI can say what to work on next.</p>
+              <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Coach AI can say what to work on next.</p>
             </div>
             <Link href="/companion" style={{ padding: '10px 20px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Ask Coach AI</Link>
           </div>

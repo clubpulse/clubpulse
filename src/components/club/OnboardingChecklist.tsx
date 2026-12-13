@@ -98,7 +98,7 @@ export function OnboardingChecklist({ steps }: Props) {
                   style={{
                     margin: '1px 0 0',
                     fontSize: '11.5px',
-                    color: 'rgba(255,255,255,0.35)',
+                    color: 'rgba(255,255,255,0.72)',
                   }}
                 >
                   {step.description}

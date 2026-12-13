@@ -97,7 +97,7 @@ export default async function CoachManagementPage() {
         >
           <div style={card}>
             <p style={cardTitle}>Scores flowed</p>
-            <p style={{ margin: '6px 0 0', fontWeight: 700, color: '#EFC84A', fontSize: '18px' }}>
+            <p style={{ margin: '6px 0 0', fontWeight: 700, color: '#C6FF1A', fontSize: '18px' }}>
               {formatScores(analytics.totalScoresFlowed)}
             </p>
           </div>

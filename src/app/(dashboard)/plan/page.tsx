@@ -31,7 +31,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       )}
 
       {current ? (
-        <div style={{ ...card, borderColor: '#EFC84A' }}>
+        <div style={{ ...card, borderColor: '#C6FF1A' }}>
           <p style={cardTitle}>
             {PLAYER_PLANS[current.plan].label}{current.kind === 'club_addon' ? ' member add-on' : ''}
             {current.pence ? ` · ${pounds(current.pence)} a month` : ''}

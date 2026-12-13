@@ -31,7 +31,7 @@ function StatChip({ label, value }: { label: string; value: number }) {
       <span style={{ fontSize: 16, fontWeight: 700, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
         {value.toLocaleString()}
       </span>
-      <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+      <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
         {label}
       </span>
     </div>
@@ -47,7 +47,7 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
       background: isLegend
         ? 'linear-gradient(135deg, rgba(20,16,0,0.95) 0%, rgba(30,22,2,0.95) 100%)'
         : 'rgba(255,255,255,0.04)',
-      border: isLegend ? '1.5px solid rgba(212,175,55,0.5)' : '1px solid rgba(255,255,255,0.08)',
+      border: isLegend ? '1.5px solid rgba(212,175,55,0.5)' : '1px solid rgba(255,255,255,0.12)',
       borderRadius: 16, padding: 24,
       display: 'flex', flexDirection: 'column', gap: 16,
       position: 'relative', overflow: 'hidden',
@@ -78,12 +78,12 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
               {legacy.display_name}
             </h3>
             {legacy.nickname && (
-              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', fontStyle: 'italic' }}>
+              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', fontStyle: 'italic' }}>
                 &ldquo;{legacy.nickname}&rdquo;
               </span>
             )}
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.55)' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>
             {legacy.primary_role}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
@@ -95,7 +95,7 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
             }}>
               {cfg.emoji} {cfg.label}
             </span>
-            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)' }}>{legacy.years_at_club}</span>
+            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>{legacy.years_at_club}</span>
           </div>
         </div>
       </div>
@@ -110,7 +110,7 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
           borderLeft: `3px solid ${isLegend ? 'rgba(212,175,55,0.6)' : 'rgba(198,255,26,0.6)'}`,
           borderRadius: '0 8px 8px 0', padding: '8px 12px',
         }}>
-          <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>
+          <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>
             Career highlight
           </p>
           <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>{legacy.career_highlight}</p>
@@ -126,8 +126,8 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
       )}
 
       {legacy.best_season && (
-        <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>
-          <span style={{ color: 'rgba(255,255,255,0.3)', marginRight: 4 }}>Best season:</span>
+        <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
+          <span style={{ color: 'rgba(255,255,255,0.72)', marginRight: 4 }}>Best season:</span>
           {legacy.best_season}
         </p>
       )}
@@ -151,7 +151,7 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
         <blockquote style={{
           margin: '4px 0 0', padding: '10px 14px',
           background: 'rgba(255,255,255,0.03)', borderRadius: 10, borderLeft: 'none',
-          fontStyle: 'italic', fontSize: 13, color: 'rgba(255,255,255,0.5)', lineHeight: 1.6,
+          fontStyle: 'italic', fontSize: 13, color: 'rgba(255,255,255,0.72)', lineHeight: 1.6,
         }}>
           &ldquo;{legacy.quote}&rdquo;
         </blockquote>

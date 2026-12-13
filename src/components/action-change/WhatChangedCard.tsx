@@ -19,7 +19,7 @@ function clock(time: number): string {
 
 function FindingRow({ finding, onSeek }: { finding: Finding; onSeek?: (time: number) => void }) {
   return (
-    <li style={{ listStyle: 'none', padding: '10px 0', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+    <li style={{ listStyle: 'none', padding: '10px 0', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
       <div style={{ fontWeight: 600 }}>{finding.title}</div>
       <div style={{ ...quiet, marginTop: 2 }}>{finding.detail}</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
@@ -30,7 +30,7 @@ function FindingRow({ finding, onSeek }: { finding: Finding; onSeek?: (time: num
             onClick={() => onSeek?.(frame.time)}
             disabled={!onSeek || frame.source === 'baseline'}
             title={frame.source === 'baseline' ? 'A moment from one of your baseline clips' : 'Jump to this moment in your clip'}
-            style={{ background: 'transparent', border: '1px solid rgba(239,200,74,0.5)', color: '#EFC84A', borderRadius: 999, padding: '4px 10px', fontSize: 12, cursor: onSeek && frame.source === 'clip' ? 'pointer' : 'default', opacity: frame.source === 'baseline' ? 0.7 : 1 }}
+            style={{ background: 'transparent', border: '1px solid rgba(198,255,26,0.5)', color: '#C6FF1A', borderRadius: 999, padding: '4px 10px', fontSize: 12, cursor: onSeek && frame.source === 'clip' ? 'pointer' : 'default', opacity: frame.source === 'baseline' ? 0.7 : 1 }}
           >
             {frame.label} · {clock(frame.time)}
           </button>

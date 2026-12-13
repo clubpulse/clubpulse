@@ -58,16 +58,14 @@ export function AdminSponsorShell({ clubId }: { clubId: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: '0 0 4px' }}>
-          💝 Sponsor a Kid — Admin
-        </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: '0 0 4px' }}>Sponsor a Kid — Admin</h1>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Manage packages, add anonymous junior slots, and mark sponsorships as fulfilled.
         </p>
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '4px', background: '#111936', borderRadius: '10px', padding: '4px', width: 'fit-content' }}>
+      <div style={{ display: 'flex', gap: '4px', background: '#121A36', borderRadius: '10px', padding: '4px', width: 'fit-content' }}>
         {tabs.map(t => (
           <button
             key={t.key}
@@ -85,7 +83,7 @@ export function AdminSponsorShell({ clubId }: { clubId: string }) {
       </div>
 
       {loading ? (
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)' }}>Loading…</p>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>Loading…</p>
       ) : (
         <>
           {tab === 'packages' && <PackagesTab clubId={clubId} packages={packages} onReload={reload} />}
@@ -157,7 +155,7 @@ function PackagesTab({ clubId, packages, onReload }: { clubId: string; packages:
               <span style={{ fontSize: '22px' }}>{cfg.emoji}</span>
               <div>
                 <p style={{ fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>{pkg.title}</p>
-                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: '2px 0 0' }}>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '2px 0 0' }}>
                   {pkg.scores_cost.toLocaleString()} Scores · {pkg.slots_available != null ? `${pkg.slots_filled}/${pkg.slots_available} slots` : 'Unlimited'} · {cfg.label}
                 </p>
               </div>
@@ -242,7 +240,7 @@ function SlotsTab({ clubId, slots, onReload }: { clubId: string; slots: JuniorSl
         <div key={slot.id} style={rowCardStyle}>
           <div style={{ flex: 1 }}>
             <p style={{ fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>{slot.anonymous_label}</p>
-            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: '2px 0 0' }}>
+            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '2px 0 0' }}>
               {AGE_GROUP_LABELS[slot.age_group]}{slot.about ? ` · ${slot.about}` : ''}
             </p>
           </div>
@@ -265,7 +263,7 @@ function SponsorshipsTab({ sponsorships, onReload }: { sponsorships: Sponsorship
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
       {sponsorships.length === 0 && (
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', padding: '20px 0' }}>No sponsorships yet.</p>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', padding: '20px 0' }}>No sponsorships yet.</p>
       )}
       {sponsorships.map(s => {
         const pkgCfg = s.package ? BENEFIT_TYPE_CONFIG[s.package.benefit_type] : null;
@@ -279,12 +277,12 @@ function SponsorshipsTab({ sponsorships, onReload }: { sponsorships: Sponsorship
                   {s.package?.title ?? 'Sponsorship'} — {s.scores_paid.toLocaleString()} Scores
                 </p>
               </div>
-              <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+              <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
                 {date}
                 {s.junior_slot && ` · ${s.junior_slot.anonymous_label} (${AGE_GROUP_LABELS[s.junior_slot.age_group]})`}
               </p>
               {s.message && (
-                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', margin: '4px 0 0', fontStyle: 'italic' }}>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0', fontStyle: 'italic' }}>
                   &ldquo;{s.message}&rdquo;
                 </p>
               )}
@@ -318,7 +316,7 @@ function StatusBadge({ status }: { status: Sponsorship['status'] }) {
   const cfg = {
     active: { label: 'Active', color: '#fbbf24', bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.2)' },
     fulfilled: { label: 'Fulfilled', color: '#4ade80', bg: 'rgba(74,222,128,0.08)', border: 'rgba(74,222,128,0.2)' },
-    cancelled: { label: 'Cancelled', color: 'rgba(255,255,255,0.3)', bg: 'rgba(255,255,255,0.04)', border: 'rgba(255,255,255,0.08)' },
+    cancelled: { label: 'Cancelled', color: 'rgba(255,255,255,0.72)', bg: 'rgba(255,255,255,0.04)', border: 'rgba(255,255,255,0.08)' },
   }[status];
   return (
     <span style={{
@@ -368,11 +366,11 @@ const inputStyle: React.CSSProperties = {
   fontFamily: "'Inter', sans-serif", boxSizing: 'border-box',
 };
 const formCardStyle: React.CSSProperties = {
-  background: '#111936', border: '1px solid rgba(255,255,255,0.1)',
+  background: '#121A36', border: '1px solid rgba(255,255,255,0.1)',
   borderRadius: '14px', padding: '18px',
 };
 const rowCardStyle: React.CSSProperties = {
-  background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
+  background: '#121A36', border: '1px solid rgba(255,255,255,0.12)',
   borderRadius: '12px', padding: '14px 16px',
   display: 'flex', alignItems: 'center', gap: '12px',
 };
@@ -385,7 +383,7 @@ const addBtnStyle: React.CSSProperties = {
 const cancelBtnStyle: React.CSSProperties = {
   flex: 1, padding: '8px', borderRadius: '8px',
   border: '1px solid rgba(255,255,255,0.1)', background: 'transparent',
-  color: 'rgba(255,255,255,0.5)', fontFamily: "'Inter', sans-serif",
+  color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif",
   fontSize: '13px', cursor: 'pointer',
 };
 const confirmBtnStyle: React.CSSProperties = {

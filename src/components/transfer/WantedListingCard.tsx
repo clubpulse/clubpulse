@@ -18,19 +18,19 @@ export function WantedListingCard({ listing, alreadyApplied = false }: Props) {
   }
   return (
     <>
-      <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
           <div>
-            <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{listing.club?.name ?? 'Unknown club'}</p>
+            <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{listing.club?.name ?? 'Unknown club'}</p>
             <h3 style={{ margin: '2px 0 0', fontSize: '15px', fontWeight: 700, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif" }}>{listing.position}</h3>
           </div>
           <span style={{ padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 600, background: 'rgba(198,255,26,0.28)', color: '#f87171', whiteSpace: 'nowrap' }}>{listing.level_required}</span>
         </div>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          {listing.age_range && <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>Age: {listing.age_range}</span>}
-          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>{listing.applications_count} applicant{listing.applications_count !== 1 ? 's' : ''}</span>
+          {listing.age_range && <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Age: {listing.age_range}</span>}
+          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{listing.applications_count} applicant{listing.applications_count !== 1 ? 's' : ''}</span>
         </div>
-        {listing.description && <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.5 }}>{listing.description}</p>}
+        {listing.description && <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>{listing.description}</p>}
         <button onClick={() => setOpen(true)} disabled={applied} style={{ marginTop: '4px', padding: '9px 18px', borderRadius: '10px', border: 'none', cursor: applied ? 'default' : 'pointer', background: applied ? 'rgba(255,255,255,0.06)' : '#C6FF1A', color: applied ? 'rgba(255,255,255,0.4)' : '#fff', fontSize: '13px', fontWeight: 600, alignSelf: 'flex-start' }}>
           {applied ? 'Applied' : 'Apply'}
         </button>
@@ -40,10 +40,10 @@ export function WantedListingCard({ listing, alreadyApplied = false }: Props) {
           <div onClick={(e) => e.stopPropagation()} style={{ background: '#111', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '28px 24px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
               <h2 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '18px', color: '#fff' }}>Apply — {listing.position}</h2>
-              <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>{listing.club?.name}</p>
+              <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>{listing.club?.name}</p>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', fontWeight: 500 }}>Cover note (optional)</label>
+              <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontWeight: 500 }}>Cover note (optional)</label>
               <textarea value={coverNote} onChange={(e) => setCoverNote(e.target.value)} placeholder="Tell the club about yourself and why you'd be a great fit…" rows={5} style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px', color: '#fff', fontSize: '13px', resize: 'vertical', fontFamily: "'Inter', sans-serif", outline: 'none' }} />
             </div>
             {error && <p style={{ margin: 0, fontSize: '12px', color: '#f87171' }}>{error}</p>}

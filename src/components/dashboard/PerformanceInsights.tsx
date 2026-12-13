@@ -14,7 +14,7 @@ interface InsightsData {
 }
 
 const TYPE_STYLES: Record<Insight['type'], { dot: string; label: string }> = {
-  tip:       { dot: '#EFC84A', label: '💡 Tip' },
+  tip:       { dot: '#C6FF1A', label: '💡 Tip' },
   warning:   { dot: '#ef4444', label: '⚠️ Watch out' },
   milestone: { dot: '#34d399', label: '🏆 Milestone' },
 };
@@ -35,8 +35,8 @@ export function PerformanceInsights() {
 
   return (
     <div style={{
-      background: '#111936',
-      border: '1px solid rgba(255,255,255,0.07)',
+      background: '#121A36',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '16px',
       padding: '20px',
       fontFamily: "'Inter', sans-serif",
@@ -45,7 +45,7 @@ export function PerformanceInsights() {
         <div>
           <p style={{
             fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700,
-            fontSize: '13px', color: 'rgba(255,255,255,0.4)',
+            fontSize: '13px', color: 'rgba(255,255,255,0.72)',
             textTransform: 'uppercase', letterSpacing: '0.8px', margin: 0,
           }}>Performance insights</p>
           <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: '3px 0 0' }}>
@@ -61,7 +61,7 @@ export function PerformanceInsights() {
       </div>
 
       {error ? (
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>Insights unavailable right now.</p>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Insights unavailable right now.</p>
       ) : !data ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {[1, 2, 3].map((i) => (
@@ -86,7 +86,7 @@ export function PerformanceInsights() {
                   style={{
                     width: '100%', textAlign: 'left',
                     background: isOpen ? 'rgba(255,255,255,0.04)' : 'transparent',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    border: '1px solid rgba(255,255,255,0.12)',
                     borderRadius: '10px', padding: '12px',
                     cursor: 'pointer', transition: 'background 0.15s',
                   }}
@@ -96,12 +96,12 @@ export function PerformanceInsights() {
                       width: '7px', height: '7px', borderRadius: '50%',
                       background: style.dot, flexShrink: 0,
                     }} />
-                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', flexShrink: 0 }}>{style.label}</span>
+                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', flexShrink: 0 }}>{style.label}</span>
                     <span style={{ fontSize: '13px', fontWeight: 500, color: '#fff', flex: 1 }}>{insight.title}</span>
                     <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', flexShrink: 0 }}>{isOpen ? '▲' : '▼'}</span>
                   </div>
                   {isOpen && (
-                    <p style={{ margin: '10px 0 0 15px', fontSize: '13px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.5 }}>
+                    <p style={{ margin: '10px 0 0 15px', fontSize: '13px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
                       {insight.body}
                     </p>
                   )}

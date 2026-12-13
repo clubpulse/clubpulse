@@ -64,7 +64,7 @@ export const RUN_COLOUR: Record<RunValue, string> = {
   1: '#E4FF8F',
   2: '#C6FF1A',
   3: '#C6FF1A',
-  4: '#EFC84A',
+  4: '#C6FF1A',
   6: '#FDE68A',
 };
 export const WICKET_COLOUR = '#F87171';

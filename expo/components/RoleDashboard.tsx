@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   stat: { flexBasis: '47%', flexGrow: 1, minWidth: 140 },
   statLabel: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.6)' },
   statValue: { fontFamily: display.heavy, fontSize: 20, lineHeight: 26, color: colors.white, letterSpacing: -0.3, marginTop: 6 },
-  statHint: { fontSize: 12.5, lineHeight: 17, color: 'rgba(255,255,255,0.5)', marginTop: 4 },
+  statHint: { fontSize: 12.5, lineHeight: 17, color: 'rgba(255,255,255,0.72)', marginTop: 4 },
   comingEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
   comingTitle: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3, marginTop: 6 },
 });

@@ -59,23 +59,24 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Balance and weekly limit */}
-      <div style={card}>
+      <div style={{ ...card, padding: '20px', borderRadius: '20px', border: '1px solid rgba(198,255,26,0.35)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: weekly.cap === null ? 0 : '12px' }}>
           <div>
-            <p style={cardTitle}>Your balance</p>
-            <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '34px', color: '#EFC84A', lineHeight: 1 }}>
-              {formatScores(summary.balance)} <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 500, fontSize: '14px', color: 'rgba(255,255,255,0.5)' }}>Scores</span>
+            <p style={{ ...cardTitle, color: '#C6FF1A' }}>Live balance</p>
+            <p style={{ margin: '6px 0 0', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '48px', color: '#fff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+              {formatScores(summary.balance)}
             </p>
+            <p style={{ margin: '6px 0 0', fontSize: '14px', color: 'rgba(255,255,255,0.8)' }}>Worth £{(summary.balance / 500).toFixed(2)} · 500 Scores = £1</p>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <Link href="/games" style={pill('blue')}>🎮 Games</Link>
-            <Link href="/scratch-cards" style={pill('gold')}>🎟️ Scratch cards</Link>
+            <Link href="/games" style={pill('blue')}><Glyph e="🎮" size={16} /> Games</Link>
+            <Link href="/scratch-cards" style={pill('gold')}><Glyph e="🎟" size={16} /> Scratch cards</Link>
           </div>
         </div>
         {weekly.cap !== null && (
           <>
             <Meter value={weekly.used} max={weekly.cap} color="#C6FF1A" />
-            <p style={{ ...muted, fontSize: '11px', marginTop: '6px' }}>
+            <p style={{ ...muted, fontSize: '12px', marginTop: '6px' }}>
               {capLeft === 0
                 ? 'You have reached this week\'s limit for check-ins, challenges and games. It resets on Monday.'
                 : `${formatScores(weekly.used)} of ${formatScores(weekly.cap)} Scores earned this week from check-ins, challenges and games`}
@@ -114,10 +115,10 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
                   <div key={day} style={{
                     textAlign: 'center', padding: '8px 2px', borderRadius: '8px', minWidth: 0,
                     background: done ? 'rgba(34,197,94,0.12)' : 'rgba(255,255,255,0.04)',
-                    border: `1px ${isCard && !done ? 'dashed' : 'solid'} ${done ? 'rgba(34,197,94,0.35)' : current ? '#EFC84A' : 'rgba(255,255,255,0.08)'}`,
+                    border: `1px ${isCard && !done ? 'dashed' : 'solid'} ${done ? 'rgba(34,197,94,0.35)' : current ? '#C6FF1A' : 'rgba(255,255,255,0.08)'}`,
                   }}>
-                    <span style={{ display: 'block', fontSize: '9px', fontWeight: 600, color: 'rgba(255,255,255,0.4)', whiteSpace: 'nowrap' }}>Day {day}</span>
-                    <span style={{ display: 'block', marginTop: '3px', fontSize: '13px', fontWeight: 800, color: done ? '#22C55E' : current ? '#EFC84A' : 'rgba(255,255,255,0.55)' }}>
+                    <span style={{ display: 'block', fontSize: '9px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap' }}>Day {day}</span>
+                    <span style={{ display: 'block', marginTop: '3px', fontSize: '13px', fontWeight: 800, color: done ? '#22C55E' : current ? '#C6FF1A' : 'rgba(255,255,255,0.55)' }}>
                       {isCard ? '🎁' : `+${checkin.base * mult}`}
                     </span>
                   </div>
@@ -136,12 +137,12 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
               {clubGoal.reward ? <> and the club unlocks: <strong style={{ color: '#fff' }}>{clubGoal.reward}</strong></> : null}.
             </p>
             <Meter value={clubGoal.total} max={clubGoal.goal} color="#22C55E" />
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginTop: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginTop: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
               <span><strong style={{ color: '#fff' }}>{formatScores(clubGoal.total)}</strong> of {formatScores(clubGoal.goal)}</span>
               <span>{clubGoal.contributors} {clubGoal.contributors === 1 ? 'member' : 'members'} contributing</span>
             </div>
             <p style={{ ...muted, marginTop: '10px' }}>
-              {clubGoal.total >= clubGoal.goal ? 'Goal reached. ' : ''}Your share: <strong style={{ color: '#EFC84A' }}>{formatScores(clubGoal.mine)}</strong> Scores
+              {clubGoal.total >= clubGoal.goal ? 'Goal reached. ' : ''}Your share: <strong style={{ color: '#C6FF1A' }}>{formatScores(clubGoal.mine)}</strong> Scores
             </p>
           </div>
         )}
@@ -179,7 +180,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
               </div>
             ))}
             {challenges.fullHouseClaimed && (
-              <p style={{ ...muted, marginTop: '10px', color: '#22C55E' }}>🏁 Full house. All five challenges done this week.</p>
+              <p style={{ ...muted, marginTop: '10px', color: '#22C55E' }}><Glyph e="🏁" size={16} /> Full house. All five challenges done this week.</p>
             )}
           </div>
         )}
@@ -195,7 +196,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
               display: 'flex', alignItems: 'center', gap: '10px', padding: '7px 8px', borderRadius: '8px', fontSize: '13px',
               background: r.isMe ? 'rgba(198,255,26,0.16)' : 'transparent', color: r.isMe ? '#fff' : 'rgba(255,255,255,0.6)',
             }}>
-              <span style={{ width: '22px', fontWeight: 700, color: r.rank <= 3 ? '#EFC84A' : 'rgba(255,255,255,0.35)' }}>{r.rank}</span>
+              <span style={{ width: '22px', fontWeight: 700, color: r.rank <= 3 ? '#C6FF1A' : 'rgba(255,255,255,0.35)' }}>{r.rank}</span>
               <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
               <strong style={{ color: '#fff' }}>{formatScores(r.total)}</strong>
             </div>
@@ -212,7 +213,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
         ) : recent.map((e, i) => (
           <div key={e.id} style={{ ...row, borderBottom: i === recent.length - 1 ? 'none' : row.borderBottom }}>
             <span style={{ flex: 1, minWidth: 0, fontSize: '13px', color: 'rgba(255,255,255,0.7)' }}>{e.label}</span>
-            <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>{formatDate(e.created_at)}</span>
+            <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{formatDate(e.created_at)}</span>
             <strong style={{ color: '#22C55E', fontSize: '13px' }}>+{formatScores(e.amount)}</strong>
           </div>
         ))}

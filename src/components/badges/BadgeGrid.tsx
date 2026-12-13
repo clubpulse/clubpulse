@@ -55,7 +55,7 @@ export function BadgeGrid({ badges, earned }: BadgeGridProps) {
                   : badge.rarity === 'rare'
                   ? '2px solid #D6FF5A'
                   : '1px solid rgba(255,255,255,0.12)'
-                : '1px solid rgba(255,255,255,0.06)',
+                : '1px solid rgba(255,255,255,0.12)',
               background: isEarned
                 ? isLegendary
                   ? 'rgba(245,158,11,0.08)'

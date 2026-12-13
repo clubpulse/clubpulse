@@ -25,7 +25,7 @@ export default async function InjuryIntelPage() {
   if (!result.success || !clubId) {
     return (
       <Card title="Injury Intel">
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           {!clubId
             ? 'You need to be a club member to use Injury Intel.'
             : `Couldn't load your injury log: ${result.success ? '' : result.error}`}
@@ -40,10 +40,8 @@ export default async function InjuryIntelPage() {
         <h1 style={{
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
           fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px',
-        }}>
-          🩹 Your Injury Log
-        </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        }}>Your Injury Log</h1>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Track and manage your injuries privately
         </p>
       </div>

@@ -41,9 +41,7 @@ export default async function MatchMoodPage() {
         color: '#fff',
         margin: 0,
         letterSpacing: '-0.3px',
-      }}>
-        Match Mood 😤
-      </h1>
+      }}>Match Mood</h1>
 
       {/* Mood picker for next fixture */}
       {nextFixture ? (
@@ -55,12 +53,12 @@ export default async function MatchMoodPage() {
         />
       ) : (
         <div style={{
-          background: 'rgba(255,255,255,0.04)',
-          border: '1px solid rgba(255,255,255,0.08)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '16px',
           padding: '32px',
           textAlign: 'center',
-          color: 'rgba(255,255,255,0.4)',
+          color: 'rgba(255,255,255,0.72)',
           fontSize: '14px',
           fontFamily: "'Inter', sans-serif",
         }}>
@@ -81,20 +79,20 @@ export default async function MatchMoodPage() {
             Your mood patterns
           </h2>
           <div style={{
-            background: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            background: '#121A36',
+            border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '16px',
             overflow: 'hidden',
           }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: "'Inter', sans-serif" }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
                   {['Mood', 'Games', 'Avg Runs', 'Avg Wkts', 'Form'].map(h => (
                     <th key={h} style={{
                       padding: '12px 16px',
                       fontSize: '11px',
                       fontWeight: 600,
-                      color: 'rgba(255,255,255,0.4)',
+                      color: 'rgba(255,255,255,0.72)',
                       textTransform: 'uppercase',
                       letterSpacing: '0.06em',
                       textAlign: h === 'Mood' ? 'left' : 'right',
@@ -109,7 +107,7 @@ export default async function MatchMoodPage() {
                   const config = MOOD_CONFIG[row.mood as MoodType];
                   return (
                     <tr key={row.mood} style={{
-                      borderBottom: i < correlation.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none',
+                      borderBottom: i < correlation.length - 1 ? '1px solid rgba(255,255,255,0.12)' : 'none',
                     }}>
                       <td style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ fontSize: '20px' }}>{config.emoji}</span>
@@ -161,7 +159,7 @@ export default async function MatchMoodPage() {
                   gap: '14px',
                   padding: '12px 16px',
                   background: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.12)',
                   borderRadius: '10px',
                   fontFamily: "'Inter', sans-serif",
                 }}>
@@ -170,11 +168,11 @@ export default async function MatchMoodPage() {
                     <div style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>
                       vs {entry.opponent}
                     </div>
-                    <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', marginTop: '2px' }}>
+                    <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>
                       {date}
                     </div>
                   </div>
-                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', fontWeight: 500 }}>
+                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontWeight: 500 }}>
                     {config.label}
                   </div>
                 </div>
@@ -187,7 +185,7 @@ export default async function MatchMoodPage() {
       {history.length === 0 && correlation.length === 0 && (
         <div style={{
           fontSize: '13px',
-          color: 'rgba(255,255,255,0.35)',
+          color: 'rgba(255,255,255,0.72)',
           fontFamily: "'Inter', sans-serif",
           textAlign: 'center',
           padding: '8px 0',

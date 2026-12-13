@@ -77,7 +77,7 @@ export type RoleTool = NavLink & { tint: string };
 /** The club admin's tools. These live outside the member menu, so they are listed here. */
 const CLUB_TINT: Record<string, string> = {
   '/admin/club/members': '#C6FF1A', '/admin/club/noticeboard': '#C6FF1A', '/admin/club/availability': '#22C55E',
-  '/admin/club/scores-rules': '#EFC84A', '/admin/club/scratch-cards': '#EFC84A', '/admin/club/coaches': '#F97316',
+  '/admin/club/scores-rules': '#C6FF1A', '/admin/club/scratch-cards': '#C6FF1A', '/admin/club/coaches': '#F97316',
   '/admin/club/safeguarding': '#A78BFA', '/admin/club/finance': '#34D399',
 };
 const ADMIN_TOOLS: RoleTool[] = NAV_GROUPS.find((g) => g.key === 'club')!.links

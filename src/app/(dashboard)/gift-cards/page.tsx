@@ -262,7 +262,7 @@ export default function GiftCardsPage() {
               background: '#0A1024', borderRadius: 14, padding: '20px 20px',
               marginBottom: 16, textAlign: 'center',
             }}>
-              <p style={{ margin: '0 0 8px', fontSize: 12, color: 'rgba(255,255,255,0.5)', letterSpacing: 1, textTransform: 'uppercase' }}>Your code</p>
+              <p style={{ margin: '0 0 8px', fontSize: 12, color: 'rgba(255,255,255,0.72)', letterSpacing: 1, textTransform: 'uppercase' }}>Your code</p>
               <p style={{ margin: '0 0 16px', fontSize: 24, fontWeight: 800, color: '#fff', letterSpacing: 3, fontFamily: 'monospace' }}>
                 {voucher.voucher.token}
               </p>

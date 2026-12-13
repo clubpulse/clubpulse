@@ -22,7 +22,7 @@ export default async function CommunityPotPage() {
 
   if (!clubId) {
     return (
-      <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', padding: '40px 0' }}>
+      <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', padding: '40px 0' }}>
         You&apos;re not linked to a club yet. Ask your club admin to add you.
       </p>
     );
@@ -52,10 +52,8 @@ export default async function CommunityPotPage() {
           color: '#fff',
           margin: '0 0 4px',
           letterSpacing: '-0.3px',
-        }}>
-          🏺 Community Pot
-        </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        }}>Community Pot</h1>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Pool Scores together to fund club initiatives — voted on by members.
         </p>
       </div>
@@ -68,7 +66,7 @@ export default async function CommunityPotPage() {
         padding: '28px',
         textAlign: 'center',
       }}>
-        <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.35)', margin: '0 0 10px' }}>
+        <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)', margin: '0 0 10px' }}>
           Scores in the pot
         </p>
         <p style={{
@@ -82,7 +80,7 @@ export default async function CommunityPotPage() {
         }}>
           {pot.total_scores.toLocaleString()}
         </p>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           {pot.total_contributors.toLocaleString()} contributor{pot.total_contributors !== 1 ? 's' : ''}
         </p>
       </div>
@@ -105,13 +103,13 @@ export default async function CommunityPotPage() {
         </h2>
         {activeProposals.length === 0 ? (
           <div style={{
-            background: '#111936',
-            border: '1px solid rgba(255,255,255,0.06)',
+            background: '#121A36',
+            border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             padding: '32px',
             textAlign: 'center',
           }}>
-            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
               No proposals open for voting right now.
             </p>
           </div>
@@ -141,8 +139,8 @@ export default async function CommunityPotPage() {
               <div
                 key={c.id}
                 style={{
-                  background: '#111936',
-                  border: '1px solid rgba(255,255,255,0.06)',
+                  background: '#121A36',
+                  border: '1px solid rgba(255,255,255,0.12)',
                   borderRadius: '12px',
                   padding: '14px 16px',
                   display: 'flex',
@@ -154,7 +152,7 @@ export default async function CommunityPotPage() {
                   <p style={{ fontWeight: 500, fontSize: '14px', color: '#fff', margin: '0 0 2px' }}>
                     Contribution to Community Pot
                   </p>
-                  <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+                  <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
                     {new Date(c.contributed_at).toLocaleDateString('en-GB', {
                       day: 'numeric', month: 'short', year: 'numeric',
                     })}

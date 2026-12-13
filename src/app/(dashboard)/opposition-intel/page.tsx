@@ -40,7 +40,7 @@ type Fixture = {
 
 const CONFIDENCE_CONFIG = {
   high:   { label: 'High confidence', color: '#2ecc71', bg: 'rgba(46,204,113,0.08)', desc: 'Based on real PlayCricket match data' },
-  medium: { label: 'Medium confidence', color: '#EFC84A', bg: 'rgba(239,200,74,0.08)', desc: 'Based on limited PlayCricket data' },
+  medium: { label: 'Medium confidence', color: '#C6FF1A', bg: 'rgba(198,255,26,0.08)', desc: 'Based on limited PlayCricket data' },
   low:    { label: 'AI estimate', color: '#94a3b8', bg: 'rgba(148,163,184,0.08)', desc: 'No PlayCricket data — general tactical briefing' },
 };
 
@@ -128,14 +128,14 @@ export default function OppositionIntelPage() {
         <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '26px', color: '#fff', margin: 0, letterSpacing: '-0.3px', marginBottom: '6px' }}>
           Opposition Intelligence
         </h1>
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           AI-powered captain&apos;s briefing — threats, opportunities and tactical tips before you take the field.
         </p>
       </div>
 
       {/* Setup card */}
       {!generated && (
-        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '16px', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
           {/* Toggle */}
           <div style={{ display: 'flex', gap: '8px' }}>
@@ -163,13 +163,13 @@ export default function OppositionIntelPage() {
           {/* Fixture picker */}
           {!useManual && (
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '8px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '8px' }}>
                 Select fixture
               </label>
               {fixturesLoading ? (
-                <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '13px' }}>Loading fixtures…</div>
+                <div style={{ color: 'rgba(255,255,255,0.72)', fontSize: '13px' }}>Loading fixtures…</div>
               ) : fixtures.length === 0 ? (
-                <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '13px' }}>
+                <div style={{ color: 'rgba(255,255,255,0.72)', fontSize: '13px' }}>
                   No upcoming fixtures found. <button onClick={() => setUseManual(true)} style={{ background: 'none', border: 'none', color: '#C6FF1A', cursor: 'pointer', fontSize: '13px', padding: 0 }}>Enter manually →</button>
                 </div>
               ) : (
@@ -203,7 +203,7 @@ export default function OppositionIntelPage() {
           {useManual && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' }}>
                   Opponent name *
                 </label>
                 <input
@@ -214,7 +214,7 @@ export default function OppositionIntelPage() {
                 />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' }}>
                   PlayCricket site ID <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(optional — for real data)</span>
                 </label>
                 <input
@@ -223,12 +223,12 @@ export default function OppositionIntelPage() {
                   placeholder="e.g. 12345"
                   style={{ width: '100%', padding: '11px 14px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' }}
                 />
-                <p style={{ margin: '5px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>
+                <p style={{ margin: '5px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                   Find this on play-cricket.com in the club&apos;s URL. Without it, SHIFTUP generates a general tactical briefing.
                 </p>
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' }}>
                   Venue <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(optional)</span>
                 </label>
                 <input
@@ -284,12 +284,12 @@ export default function OppositionIntelPage() {
               <span style={{ fontSize: '15px', fontWeight: 700, color: '#fff' }}>vs {result.opponent}</span>
             </div>
             {result.matchDate && (
-              <div style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
+              <div style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
                 📅 {new Date(result.matchDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' })}
               </div>
             )}
             {result.venue && (
-              <div style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
+              <div style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
                 📍 {result.venue}
               </div>
             )}
@@ -305,8 +305,8 @@ export default function OppositionIntelPage() {
           </div>
 
           {/* Recent form */}
-          <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '20px' }}>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 8px' }}>Recent Form</p>
+          <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
+            <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 8px' }}>Recent Form</p>
             <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.65, margin: 0 }}>{result.briefing.recentForm}</p>
           </div>
 
@@ -337,12 +337,12 @@ export default function OppositionIntelPage() {
           </div>
 
           {/* Tactical tips */}
-          <div style={{ background: 'rgba(239,200,74,0.05)', border: '1px solid rgba(239,200,74,0.12)', borderRadius: '14px', padding: '20px' }}>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: '#EFC84A', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}>🧠 Tactical Tips</p>
+          <div style={{ background: 'rgba(198,255,26,0.05)', border: '1px solid rgba(198,255,26,0.12)', borderRadius: '14px', padding: '20px' }}>
+            <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}><Glyph e="🧠" size={16} /> Tactical Tips</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {result.briefing.tacticalTips.map((tip, i) => (
                 <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                  <div style={{ width: '22px', height: '22px', borderRadius: '6px', background: 'rgba(239,200,74,0.12)', border: '1px solid rgba(239,200,74,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '11px', fontWeight: 700, color: '#EFC84A' }}>
+                  <div style={{ width: '22px', height: '22px', borderRadius: '6px', background: 'rgba(198,255,26,0.12)', border: '1px solid rgba(198,255,26,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '11px', fontWeight: 700, color: '#C6FF1A' }}>
                     {i + 1}
                   </div>
                   <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.5, margin: 0 }}>{tip}</p>
@@ -373,14 +373,14 @@ export default function OppositionIntelPage() {
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button
               onClick={() => { setGenerated(false); setResult(null); setError(null); }}
-              style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: 'rgba(255,255,255,0.5)', fontSize: '13px', cursor: 'pointer' }}
+              style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: 'rgba(255,255,255,0.72)', fontSize: '13px', cursor: 'pointer' }}
             >
               ← New briefing
             </button>
             <button
               onClick={generate}
               disabled={loading}
-              style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: 'rgba(255,255,255,0.5)', fontSize: '13px', cursor: 'pointer' }}
+              style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: 'rgba(255,255,255,0.72)', fontSize: '13px', cursor: 'pointer' }}
             >
               {loading ? 'Regenerating…' : '↺ Regenerate'}
             </button>

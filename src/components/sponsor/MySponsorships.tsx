@@ -23,7 +23,7 @@ const STATUS_CONFIG = {
   },
   cancelled: {
     label: 'Cancelled',
-    color: 'rgba(255,255,255,0.3)',
+    color: 'rgba(255,255,255,0.72)',
     bg: 'rgba(255,255,255,0.04)',
     border: 'rgba(255,255,255,0.08)',
   },
@@ -33,14 +33,14 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
   if (sponsorships.length === 0) {
     return (
       <div style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.06)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '32px 20px',
         textAlign: 'center',
       }}>
         <p style={{ fontSize: '28px', margin: '0 0 8px' }}><Glyph e="💝" /></p>
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           You haven&apos;t sponsored anyone yet — be the first to give a junior a start!
         </p>
       </div>
@@ -58,8 +58,8 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
           <div
             key={s.id}
             style={{
-              background: '#111936',
-              border: '1px solid rgba(255,255,255,0.07)',
+              background: '#121A36',
+              border: '1px solid rgba(255,255,255,0.12)',
               borderRadius: '14px',
               padding: '16px',
               display: 'flex',
@@ -75,7 +75,7 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
                   <p style={{ fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>
                     {s.package?.title ?? 'Sponsorship'}
                   </p>
-                  <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: '2px 0 0' }}>
+                  <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '2px 0 0' }}>
                     {date}
                     {s.junior_slot && ` · ${s.junior_slot.anonymous_label} (${AGE_GROUP_LABELS[s.junior_slot.age_group]})`}
                   </p>
@@ -85,7 +85,7 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
                 <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: 0 }}>
                   {s.scores_paid.toLocaleString()}
                 </p>
-                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>Scores</p>
+                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Scores</p>
               </div>
             </div>
 
@@ -107,7 +107,7 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
             {s.message && (
               <p style={{
                 fontSize: '13px',
-                color: 'rgba(255,255,255,0.45)',
+                color: 'rgba(255,255,255,0.72)',
                 margin: 0,
                 fontStyle: 'italic',
                 borderLeft: '2px solid rgba(255,255,255,0.1)',

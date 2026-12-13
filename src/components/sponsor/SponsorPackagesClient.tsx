@@ -40,10 +40,10 @@ export function SponsorPackagesClient({
   if (packages.length === 0) {
     return (
       <div style={{
-        background: '#111936', border: '1px solid rgba(255,255,255,0.06)',
+        background: '#121A36', border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '14px', padding: '28px 20px', textAlign: 'center',
       }}>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Your club admin hasn&apos;t set up any sponsorship packages yet.
         </p>
       </div>

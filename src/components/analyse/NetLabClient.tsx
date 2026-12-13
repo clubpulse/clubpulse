@@ -285,7 +285,7 @@ export function NetLabClient() {
             <ul style={list}>
               {session.balls.map((ball) => (
                 <li key={ball.id}>
-                  <button type="button" onClick={() => setSelected(ball.id)} style={{ ...rowBtn, outline: ball.id === selected ? '1px solid #EFC84A' : 'none' }}>
+                  <button type="button" onClick={() => setSelected(ball.id)} style={{ ...rowBtn, outline: ball.id === selected ? '1px solid #C6FF1A' : 'none' }}>
                     <strong style={{ color: '#fff' }}>{ball.label}</strong>
                     <span style={{ color: ball.colour }}>{ball.wicket ? 'Wicket' : `${ball.scoredRuns} runs`}</span>
                     <span style={quiet}>{stateLabel(ball.state)}</span>
@@ -358,7 +358,7 @@ function Chips<T extends string>({ value, onChange, options }: { value: T; onCha
       {options.map(([key, label]) => {
         const on = key === value;
         return (
-          <button key={key} type="button" onClick={() => onChange(key)} aria-pressed={on} style={{ ...chip, borderColor: on ? '#EFC84A' : 'rgba(255,255,255,0.12)', color: on ? '#EFC84A' : 'rgba(232,237,245,0.8)', background: on ? 'rgba(239,200,74,0.12)' : 'transparent' }}>
+          <button key={key} type="button" onClick={() => onChange(key)} aria-pressed={on} style={{ ...chip, borderColor: on ? '#C6FF1A' : 'rgba(255,255,255,0.12)', color: on ? '#C6FF1A' : 'rgba(232,237,245,0.8)', background: on ? 'rgba(198,255,26,0.12)' : 'transparent' }}>
             {label}
           </button>
         );
@@ -384,8 +384,8 @@ const title: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, ma
 const sub: CSSProperties = { margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 16, color: '#fff' };
 const quiet: CSSProperties = { margin: 0, color: 'rgba(232,237,245,0.55)', fontSize: 13, fontFamily: "'Inter', sans-serif", lineHeight: 1.45 };
 const kicker: CSSProperties = { margin: 0, fontSize: 11, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'rgba(232,237,245,0.45)', fontFamily: "'Inter', sans-serif" };
-const card: CSSProperties = { display: 'grid', gap: 14, background: '#111936', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: 16 };
-const strip: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, background: '#111936', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: 14 };
+const card: CSSProperties = { display: 'grid', gap: 14, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 };
+const strip: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 14 };
 const primary: CSSProperties = { minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 16px', borderRadius: 12, border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 700, cursor: 'pointer' };
 const quietBtn: CSSProperties = { ...primary, background: 'transparent', color: '#E8EDF5', border: '1px solid rgba(255,255,255,0.16)' };
 const danger: CSSProperties = { ...quietBtn, color: '#F87171', borderColor: 'rgba(248,113,113,0.4)' };
@@ -394,6 +394,6 @@ const chip: CSSProperties = { minHeight: 44, padding: '8px 14px', borderRadius: 
 const preview: CSSProperties = { width: '100%', maxHeight: 280, borderRadius: 12, background: '#0A1024' };
 const list: CSSProperties = { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 };
 const row: CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, color: '#E8EDF5', fontSize: 14 };
-const rowBtn: CSSProperties = { ...row, width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.03)', cursor: 'pointer', textAlign: 'left' };
+const rowBtn: CSSProperties = { ...row, width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', cursor: 'pointer', textAlign: 'left' };
 const facts: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, margin: 0 };
 const alert: CSSProperties = { margin: 0, color: '#F87171', fontSize: 14 };

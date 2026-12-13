@@ -15,14 +15,14 @@ export default async function ScorecardPage() {
         }}>
           Upload scorecard
         </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Snap a photo of your cricket scorecard and we&apos;ll read your stats and award Scores automatically.
         </p>
       </div>
 
       <div style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '20px',
         marginBottom: '20px',
@@ -49,7 +49,7 @@ export default async function ScorecardPage() {
             '40 Scores five-wicket haul bonus',
             'Minimum 10 Scores for submitting',
           ].map((item) => (
-            <li key={item} style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>{item}</li>
+            <li key={item} style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{item}</li>
           ))}
         </ul>
       </div>

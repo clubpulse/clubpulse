@@ -142,7 +142,7 @@ export default function ProfileScreen() {
                     const on = r === view.role;
                     return (
                       <Pressable key={r} onPress={() => view.setRole(r)} accessibilityRole="button" accessibilityState={{ selected: on }}
-                        style={[styles.roleBadge, { backgroundColor: on ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: on ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.12)' }]}>
+                        style={[styles.roleBadge, { backgroundColor: on ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: on ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.12)' }]}>
                         <Text style={[styles.roleBadgeText, { color: on ? colors.white : (colors.textMuted as string) }]}>{ROLE_NAME[r]}</Text>
                       </Pressable>
                     );

@@ -68,8 +68,8 @@ export function AvailabilityCard({ fixture }: { fixture: FixtureWithMyStatus }) 
   return (
     <div
       style={{
-        background: 'rgba(255,255,255,0.04)',
-        border: '1px solid rgba(255,255,255,0.08)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '14px',
         padding: '16px',
         display: 'flex',
@@ -83,7 +83,7 @@ export function AvailabilityCard({ fixture }: { fixture: FixtureWithMyStatus }) 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
         <div>
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.35)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             {FORMAT_LABELS[fixture.format] ?? fixture.format}
           </p>
           <h3 style={{ margin: '2px 0 0', fontSize: '16px', fontWeight: 700, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
@@ -95,7 +95,7 @@ export function AvailabilityCard({ fixture }: { fixture: FixtureWithMyStatus }) 
             {formatDate(fixture.match_date)}
           </p>
           {fixture.match_time && (
-            <p style={{ margin: '1px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>
+            <p style={{ margin: '1px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
               {formatTime(fixture.match_time)}
             </p>
           )}
@@ -103,7 +103,7 @@ export function AvailabilityCard({ fixture }: { fixture: FixtureWithMyStatus }) 
       </div>
 
       {fixture.venue && (
-        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
           📍 {fixture.venue}
         </p>
       )}
@@ -122,7 +122,7 @@ export function AvailabilityCard({ fixture }: { fixture: FixtureWithMyStatus }) 
         </p>
       )}
       {fixture.xi === 'pending' && (
-        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>Team not yet named</p>
+        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Team not yet named</p>
       )}
 
       {/* Status buttons */}

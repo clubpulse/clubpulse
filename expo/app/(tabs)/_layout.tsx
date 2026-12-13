@@ -125,7 +125,7 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row', backgroundColor: colors.background, borderTopWidth: 1, borderTopColor: colors.border as string,
+    flexDirection: 'row', backgroundColor: '#121A36', borderTopWidth: 1, borderTopColor: colors.border as string,
     paddingTop: 6,
   },
   item: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 2 },

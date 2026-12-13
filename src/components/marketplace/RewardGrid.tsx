@@ -15,7 +15,7 @@ export function RewardGrid({ rewards, balance }: { rewards: Reward[]; balance: n
 
   if (rewards.length === 0) {
     return (
-      <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0, fontFamily: "'Inter', sans-serif" }}>
+      <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0, fontFamily: "'Inter', sans-serif" }}>
         No rewards are available yet. Check back soon.
       </p>
     );

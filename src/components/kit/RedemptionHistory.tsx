@@ -6,15 +6,15 @@ import type { KitRedemption } from '@/lib/types/kit-discounts';
 const STATUS_STYLES: Record<string, { background: string; color: string; label: string }> = {
   pending:   { background: 'rgba(251,191,36,0.12)', color: '#fbbf24', label: 'Pending' },
   fulfilled: { background: 'rgba(52,211,153,0.12)', color: '#34d399', label: 'Fulfilled' },
-  cancelled: { background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.35)', label: 'Cancelled' },
+  cancelled: { background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.72)', label: 'Cancelled' },
   refunded:  { background: 'rgba(198,255,26,0.12)', color: '#C6FF1A', label: 'Refunded' },
 };
 
 export function RedemptionHistory({ redemptions }: { redemptions: KitRedemption[] }) {
   if (redemptions.length === 0) {
     return (
-      <div style={{ padding: '32px 24px', textAlign: 'center', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.07)', background: '#111936' }}>
-        <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.35)' }}>
+      <div style={{ padding: '32px 24px', textAlign: 'center', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.12)', background: '#121A36' }}>
+        <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
           No kit redemptions yet — redeem a deal above to get started.
         </p>
       </div>
@@ -22,12 +22,12 @@ export function RedemptionHistory({ redemptions }: { redemptions: KitRedemption[
   }
 
   return (
-    <div style={{ borderRadius: '14px', border: '1px solid rgba(255,255,255,0.07)', background: '#111936', overflow: 'hidden', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ borderRadius: '14px', border: '1px solid rgba(255,255,255,0.12)', background: '#121A36', overflow: 'hidden', fontFamily: "'Inter', sans-serif" }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
-          <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+          <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
             {['Reward', 'Scores spent', 'Date', 'Status'].map((h) => (
-              <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'rgba(255,255,255,0.35)' }}>
+              <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'rgba(255,255,255,0.72)' }}>
                 {h}
               </th>
             ))}
@@ -40,16 +40,16 @@ export function RedemptionHistory({ redemptions }: { redemptions: KitRedemption[
               <tr
                 key={r.id}
                 style={{
-                  borderBottom: i < redemptions.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none',
+                  borderBottom: i < redemptions.length - 1 ? '1px solid rgba(255,255,255,0.12)' : 'none',
                 }}
               >
                 <td style={{ padding: '12px 16px', fontSize: '13px', fontWeight: 500, color: '#fff' }}>
                   {r.reward?.title ?? 'Kit reward'}
                 </td>
-                <td style={{ padding: '12px 16px', fontSize: '13px', color: '#EFC84A', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
+                <td style={{ padding: '12px 16px', fontSize: '13px', color: '#C6FF1A', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                   {formatScores(r.creds_spent)}
                 </td>
-                <td style={{ padding: '12px 16px', fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>
+                <td style={{ padding: '12px 16px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                   {formatDate(r.redeemed_at)}
                 </td>
                 <td style={{ padding: '12px 16px' }}>

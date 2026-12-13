@@ -60,7 +60,7 @@ export function AddEntryForm({ clubId }: Props) {
 
   const inputStyle = {
     width: '100%',
-    background: '#111936',
+    background: '#121A36',
     border: '1px solid rgba(255,255,255,0.1)',
     borderRadius: '10px',
     padding: '10px 12px',
@@ -74,7 +74,7 @@ export function AddEntryForm({ clubId }: Props) {
   return (
     <div style={{
       background: '#111',
-      border: '1px solid rgba(255,255,255,0.07)',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '16px',
       padding: '20px',
     }}>
@@ -121,7 +121,7 @@ export function AddEntryForm({ clubId }: Props) {
         <div style={{ position: 'relative' }}>
           <span style={{
             position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)',
-            color: 'rgba(255,255,255,0.4)', fontSize: '14px', pointerEvents: 'none',
+            color: 'rgba(255,255,255,0.72)', fontSize: '14px', pointerEvents: 'none',
           }}>£</span>
           <input
             name="amount"

@@ -7,7 +7,7 @@ import { Animated, Easing } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useReducedMotion } from './Magic';
 
-const GOLD = '#EFC84A';
+const GOLD = '#C6FF1A';
 
 export function ApplauseIcon({ on, size = 20, offColor }: { on: boolean; size?: number; offColor: string }) {
   const reduced = useReducedMotion();

@@ -118,7 +118,7 @@ export default async function ClubHealthPage() {
             <div key={d.label} style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '10px', padding: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                 <p style={{ fontSize: '13px', fontWeight: 600, color: '#fff', margin: 0 }}>{d.label}</p>
-                <span style={{ fontSize: '12px', color: '#EFC84A', fontWeight: 700 }}>{d.weight}</span>
+                <span style={{ fontSize: '12px', color: '#C6FF1A', fontWeight: 700 }}>{d.weight}</span>
               </div>
               <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: 0, lineHeight: 1.5 }}>{d.desc}</p>
             </div>

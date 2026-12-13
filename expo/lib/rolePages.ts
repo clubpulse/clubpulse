@@ -37,7 +37,7 @@ export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
       { label: 'Coaching', detail: 'Highlights, progress and coaches', icon: '📈', tint: '#F97316', to: { screen: '/coaching' } },
       { label: 'Academy', detail: 'Lessons and a practice plan', icon: '📚', tint: '#A78BFA', to: { screen: '/academy' } },
       { label: 'Match Play', detail: 'Daily quizzes and Season Manager', icon: '🕹️', tint: '#A78BFA', to: { screen: '/games' } },
-      { label: 'Run Chase', detail: 'Daily, weekly and monthly goals', icon: '🎁', tint: '#EFC84A', to: { screen: '/rewards' } },
+      { label: 'Run Chase', detail: 'Daily, weekly and monthly goals', icon: '🎁', tint: '#C6FF1A', to: { screen: '/rewards' } },
       { label: 'Twelfth Man', detail: 'Ask anything about your game', icon: '🧠', tint: '#F97316', to: { screen: '/companion' } },
     ],
   },

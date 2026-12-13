@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { getParentRequests } from '@/lib/community/guardian';
-import { cardStyle } from '@/components/community/ui';
+import { ListRow, Note, PageTitle } from '@/components/app/blocks';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Messages' };
@@ -14,19 +13,17 @@ export default async function ParentMessages() {
   const r = await getParentRequests(user.id);
   const active = (r.success ? r.data : []).filter((q) => q.status === 'active');
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, fontFamily: "'Inter', sans-serif" }}>
-      <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 32, letterSpacing: '-0.03em', margin: '8px 0' }}>Messages</h1>
-      <p style={{ marginTop: 0, opacity: 0.75 }}>Messages with your club and with coaches you have approved. Nobody can message a child directly without your yes.</p>
-      <div style={{ ...cardStyle, marginBottom: 12 }}>
-        <h2 style={{ marginTop: 0, fontSize: 18 }}>Approved coach conversations</h2>
-        {active.length === 0 ? <p style={{ margin: 0, opacity: 0.8 }}>None yet. A conversation appears here once you approve a coach.</p> : active.map((q) => (
-          <p key={q.id} style={{ margin: '8px 0' }}><Link href={`/parent/community/contact/${q.id}`} style={{ color: '#C6FF1A', fontWeight: 700 }}>{q.adultName} and {q.childName}</Link>. Read only. You can end it at any time.</p>
-        ))}
-      </div>
-      <div style={cardStyle}>
-        <h2 style={{ marginTop: 0, fontSize: 18 }}>Club and parents</h2>
-        <p style={{ margin: 0 }}><Link href="/community/notifications" style={{ color: '#C6FF1A', fontWeight: 700 }}>Open your inbox</Link> for replies from the club and other parents.</p>
-      </div>
+    <div style={{ maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <PageTitle>Messages</PageTitle>
+      <Note>Messages with your club and with coaches you have approved. Nobody can message a child directly without your yes.</Note>
+      <span className="app-section">Approved coach conversations</span>
+      {active.length === 0 ? <Note>None yet. A conversation appears here once you approve a coach.</Note> : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {active.map((q) => <ListRow key={q.id} href={`/parent/community/contact/${q.id}`} icon="chat" color="#60A5FA" title={`${q.adultName} and ${q.childName}`} sub="Read only. You can end it at any time." />)}
+        </div>
+      )}
+      <span className="app-section">Club and parents</span>
+      <ListRow href="/community/notifications" icon="chat" color="#60A5FA" title="Open your inbox" sub="Replies from the club and other parents." />
     </div>
   );
 }

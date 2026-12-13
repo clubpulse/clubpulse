@@ -149,7 +149,7 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         }}>
           <div>
-            <p style={{ margin: 0, fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.4)' }}>
+            <p style={{ margin: 0, fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)' }}>
               SHIFTUP
             </p>
             <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '16px', color: '#fff' }}>
@@ -184,17 +184,17 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
                 {prize.label}
               </p>
               {prize.type === 'scores' && prize.scores_amount && (
-                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>
+                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                   Added to your Scores balance
                 </p>
               )}
               {prize.type === 'gift_card' && (
-                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>
+                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                   {prize.voucher?.token ? 'Your voucher code is below' : 'We are issuing your voucher. It will appear in your prizes.'}
                 </p>
               )}
               {prize.type === 'club_reward' && (
-                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>
+                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                   Claim at the club
                 </p>
               )}
@@ -202,12 +202,12 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
           ) : phase === 'idle' ? (
             <div style={{ textAlign: 'center' }}>
               <p style={{ margin: 0, fontSize: '32px' }}><Glyph e="🎰" /></p>
-              <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.3)' }}>
+              <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                 {hasFreeCard ? 'You have a card to open!' : 'No cards to open yet'}
               </p>
             </div>
           ) : (
-            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)' }}>Revealing…</p>
+            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Revealing…</p>
           )}
 
           {/* Scratch foil canvas */}
@@ -264,7 +264,7 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
       )}
 
       {phase === 'scratching' && scratchProgress < 50 && (
-        <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+        <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Scratch to reveal your prize…
         </p>
       )}
@@ -274,12 +274,12 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
           width: '300px', boxSizing: 'border-box', padding: '12px 14px', borderRadius: '12px',
           background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.35)', textAlign: 'center',
         }}>
-          <p style={{ margin: 0, fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.45)' }}>Voucher code</p>
+          <p style={{ margin: 0, fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)' }}>Voucher code</p>
           <p style={{ margin: '4px 0 0', fontFamily: 'monospace', fontSize: '15px', fontWeight: 700, color: '#fff', wordBreak: 'break-all', userSelect: 'all' }}>
             {prize.voucher.token}
           </p>
           {prize.voucher.instructions && (
-            <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>{prize.voucher.instructions}</p>
+            <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{prize.voucher.instructions}</p>
           )}
         </div>
       )}

@@ -67,8 +67,8 @@ export function WaitlistAdminTable({ entries: initial }: WaitlistAdminTableProps
 
       {entries.map((entry) => (
         <div key={entry.id} style={{
-          background: '#111936',
-          border: '1px solid rgba(255,255,255,0.07)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '14px',
           padding: '16px',
           display: 'flex',
@@ -88,7 +88,7 @@ export function WaitlistAdminTable({ entries: initial }: WaitlistAdminTableProps
             fontFamily: "'Bricolage Grotesque', sans-serif",
             fontWeight: 800,
             fontSize: '16px',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.72)',
             flexShrink: 0,
           }}>
             #{entry.position_in_queue}
@@ -99,16 +99,16 @@ export function WaitlistAdminTable({ entries: initial }: WaitlistAdminTableProps
             <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '15px', color: '#fff', margin: '0 0 2px' }}>
               {entry.full_name}
             </p>
-            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', margin: '0 0 6px' }}>
+            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '0 0 6px' }}>
               {entry.email}
               {entry.phone && <> · {entry.phone}</>}
             </p>
             {entry.cricket_background && (
               <p style={{
                 fontSize: '12px',
-                color: 'rgba(255,255,255,0.55)',
+                color: 'rgba(255,255,255,0.72)',
                 background: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.06)',
+                border: '1px solid rgba(255,255,255,0.12)',
                 borderRadius: '8px',
                 padding: '6px 10px',
                 margin: '0 0 6px',

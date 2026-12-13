@@ -39,7 +39,7 @@ export function Pill({ children }: { children: ReactNode }) {
 }
 
 /** A light that travels round the edge of its parent, which needs position: relative */
-export function BorderBeam({ size = 90, duration = 8, from = '#EFC84A', to = '#C6FF1A', delay = 0 }: { size?: number; duration?: number; from?: string; to?: string; delay?: number }) {
+export function BorderBeam({ size = 90, duration = 8, from = '#C6FF1A', to = '#C6FF1A', delay = 0 }: { size?: number; duration?: number; from?: string; to?: string; delay?: number }) {
   const style = { '--mu-beam-size': `${size}px`, '--mu-beam-duration': `${duration}s`, '--mu-from': from, '--mu-to': to, animationDelay: `-${delay}s` } as CSSProperties;
   return <div className="mu-beam" style={style} aria-hidden />;
 }

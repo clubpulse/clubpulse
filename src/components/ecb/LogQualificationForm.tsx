@@ -58,7 +58,7 @@ export function LogQualificationForm({ clubId, coursesByCategory, onSuccess }: P
     display: 'block',
     fontSize: 12,
     fontWeight: 600,
-    color: 'rgba(255,255,255,0.5)',
+    color: 'rgba(255,255,255,0.72)',
     marginBottom: 6,
     textTransform: 'uppercase',
     letterSpacing: '0.05em',

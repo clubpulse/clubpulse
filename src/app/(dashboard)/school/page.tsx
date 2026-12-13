@@ -56,8 +56,8 @@ export default async function SchoolPage() {
   const groupCfg = myGroup ? AGE_GROUP_CONFIG[myGroup.age_group] : null;
 
   const card: React.CSSProperties = {
-    background: '#111936',
-    border: '1px solid rgba(255,255,255,0.07)',
+    background: '#121A36',
+    border: '1px solid rgba(255,255,255,0.12)',
     borderRadius: '14px',
     padding: '16px',
   };
@@ -65,7 +65,7 @@ export default async function SchoolPage() {
     fontSize: '10px',
     textTransform: 'uppercase',
     letterSpacing: '0.8px',
-    color: 'rgba(255,255,255,0.3)',
+    color: 'rgba(255,255,255,0.72)',
     margin: '0 0 8px',
   };
   const big: React.CSSProperties = {
@@ -80,10 +80,8 @@ export default async function SchoolPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
-          🏫 School Cricket
-        </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>{program.school_name}</p>
+        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px' }}>School Cricket</h1>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>{program.school_name}</p>
       </div>
 
       {/* Age group badge */}
@@ -102,7 +100,7 @@ export default async function SchoolPage() {
             </span>
           </>
         ) : (
-          <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)' }}>
+          <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
             No age group assigned yet — ask your coach.
           </span>
         )}
@@ -113,14 +111,14 @@ export default async function SchoolPage() {
         <div style={card}>
           <p style={dim}>Attendance</p>
           <p style={big}>{rate !== null ? `${rate}%` : '—'}</p>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' }}>
             {attended} of {total} sessions
           </p>
         </div>
         <div style={card}>
           <p style={dim}>Selected for</p>
           <p style={big}>{mySelections.length}</p>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' }}>
             upcoming {mySelections.length === 1 ? 'match' : 'matches'}
           </p>
         </div>
@@ -139,7 +137,7 @@ export default async function SchoolPage() {
                 {nextSession.session_name ?? nextSession.session_type.charAt(0).toUpperCase() + nextSession.session_type.slice(1)}
               </p>
               {nextSession.age_group && (
-                <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+                <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                   {nextSession.age_group}
                 </p>
               )}
@@ -157,11 +155,11 @@ export default async function SchoolPage() {
               <div key={sel.id} style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 padding: '10px 12px', background: 'rgba(255,255,255,0.03)',
-                borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)',
+                borderRadius: '10px', border: '1px solid rgba(255,255,255,0.12)',
               }}>
                 <div>
                   <p style={{ margin: 0, fontSize: '13px', color: '#fff', fontWeight: 500 }}>vs {sel.opposition}</p>
-                  <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+                  <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                     {new Date(sel.match_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · {sel.age_group}
                   </p>
                 </div>

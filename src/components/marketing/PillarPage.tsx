@@ -6,7 +6,7 @@ export type PillarStatus = 'live' | 'app' | 'soon';
 export type PillarGroup = { status: PillarStatus; items: { h: string; body: string }[] };
 
 const LABEL: Record<PillarStatus, string> = { live: 'Live now', app: 'In the app', soon: 'Coming soon' };
-const COLOUR: Record<PillarStatus, string> = { live: '#4ADE80', app: '#C6FF1A', soon: '#EFC84A' };
+const COLOUR: Record<PillarStatus, string> = { live: '#4ADE80', app: '#C6FF1A', soon: '#C6FF1A' };
 const NOTE: Record<PillarStatus, string> = {
   live: 'Available on the website today.',
   app: 'In the SHIFTUP mobile app, not on the website yet.',
@@ -38,11 +38,11 @@ export default function PillarPage(props: {
         .pp-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
         .pp-btn { padding: 13px 22px; border-radius: 10px; font-size: 15px; font-weight: 700; text-decoration: none; }
         .pp-btn-g { border: 1px solid rgba(255,255,255,0.18); color: #E2E8F0; }
-        .pp-sec { padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.07); }
+        .pp-sec { padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.12); }
         .pp-tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 11px; }
         .pp-note { margin: 8px 0 0; font-size: 14px; color: rgba(226,232,240,0.55); }
         .pp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 22px; }
-        .pp-card { padding: 22px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); }
+        .pp-card { padding: 22px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); }
         .pp-card h3 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 800; margin: 0 0 6px; }
         .pp-card p { margin: 0; font-size: 14.5px; line-height: 1.6; color: rgba(226,232,240,0.7); }
         .pp-foot { margin: 10px 0 72px; font-size: 13.5px; color: rgba(226,232,240,0.55); line-height: 1.6; max-width: 700px; }

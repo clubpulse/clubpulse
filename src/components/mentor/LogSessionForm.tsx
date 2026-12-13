@@ -62,11 +62,11 @@ export function LogSessionForm({ request, onLogged }: Props) {
         <div style={{ display: 'flex', gap: '24px' }}>
           <div>
             <div style={{ fontSize: '22px', fontWeight: 800, color: '#fff' }}>+{result.mentor_creds}</div>
-            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>Your Scores</div>
+            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Your Scores</div>
           </div>
           <div>
             <div style={{ fontSize: '22px', fontWeight: 800, color: '#fff' }}>+{result.mentee_creds}</div>
-            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>Mentee Scores</div>
+            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Mentee Scores</div>
           </div>
         </div>
       </div>
@@ -77,7 +77,7 @@ export function LogSessionForm({ request, onLogged }: Props) {
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       <div>
         <label style={{
-          fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.5)',
+          fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.72)',
           textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px', display: 'block',
         }}>
           Session date
@@ -100,7 +100,7 @@ export function LogSessionForm({ request, onLogged }: Props) {
 
       <div>
         <label style={{
-          fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.5)',
+          fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.72)',
           textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px', display: 'block',
         }}>
           Duration
@@ -136,18 +136,18 @@ export function LogSessionForm({ request, onLogged }: Props) {
       }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#f87171' }}>+{preview.mentor}</div>
-          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '2px' }}>Your Scores</div>
+          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>Your Scores</div>
         </div>
         <div style={{ width: '1px', background: 'rgba(255,255,255,0.08)' }} />
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#f87171' }}>+{preview.mentee}</div>
-          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '2px' }}>Mentee Scores</div>
+          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>Mentee Scores</div>
         </div>
       </div>
 
       <div>
         <label style={{
-          fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.5)',
+          fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.72)',
           textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px', display: 'block',
         }}>
           Session notes (optional)

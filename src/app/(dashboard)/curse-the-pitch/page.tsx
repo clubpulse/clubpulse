@@ -29,7 +29,7 @@ export default async function CurseThePitchPage() {
 
   if (!clubId) {
     return (
-      <div style={{ fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.5)', fontSize: '14px', padding: '32px 0' }}>
+      <div style={{ fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.72)', fontSize: '14px', padding: '32px 0' }}>
         You are not a member of any club yet.
       </div>
     );
@@ -79,10 +79,8 @@ export default async function CurseThePitchPage() {
           color: '#fff',
           margin: '0 0 4px',
           letterSpacing: '-0.3px',
-        }}>
-          🌀 Curse the Pitch
-        </h1>
-        <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.45)' }}>
+        }}>Curse the Pitch</h1>
+        <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
           Think you know what the surface will do? Predict right — earn 75 Scores.
         </p>
       </div>
@@ -101,13 +99,13 @@ export default async function CurseThePitchPage() {
           ].map(({ label, value }) => (
             <div key={label} style={{
               background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.08)',
+              border: '1px solid rgba(255,255,255,0.12)',
               borderRadius: '12px',
               padding: '12px 18px',
               minWidth: '80px',
             }}>
               <div style={{ fontSize: '20px', fontWeight: 700, color: '#fff' }}>{value}</div>
-              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', marginTop: '2px' }}>{label}</div>
+              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>{label}</div>
             </div>
           ))}
         </div>
@@ -149,12 +147,12 @@ export default async function CurseThePitchPage() {
       ) : (
         <div style={{
           background: 'rgba(255,255,255,0.03)',
-          border: '1px solid rgba(255,255,255,0.07)',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '12px',
           padding: '24px',
           textAlign: 'center',
         }}>
-          <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.35)' }}>
+          <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
             No upcoming fixtures to vote on right now.
           </p>
         </div>
@@ -167,8 +165,8 @@ export default async function CurseThePitchPage() {
             Ground history
           </h2>
           <div style={{
-            background: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            background: '#121A36',
+            border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             overflow: 'hidden',
           }}>
@@ -180,11 +178,11 @@ export default async function CurseThePitchPage() {
                   alignItems: 'center',
                   gap: '12px',
                   padding: '12px 16px',
-                  borderTop: i > 0 ? '1px solid rgba(255,255,255,0.06)' : undefined,
+                  borderTop: i > 0 ? '1px solid rgba(255,255,255,0.12)' : undefined,
                 }}>
                   <span style={{ fontSize: '20px' }}>{cfg.emoji}</span>
                   <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff', flex: 1 }}>{cfg.label}</span>
-                  <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)' }}>
+                  <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
                     {h.times} game{h.times !== 1 ? 's' : ''}
                   </span>
                 </div>
@@ -201,8 +199,8 @@ export default async function CurseThePitchPage() {
             Past predictions
           </h2>
           <div style={{
-            background: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            background: '#121A36',
+            border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             overflow: 'hidden',
           }}>
@@ -214,14 +212,14 @@ export default async function CurseThePitchPage() {
                   alignItems: 'center',
                   gap: '12px',
                   padding: '12px 16px',
-                  borderTop: i > 0 ? '1px solid rgba(255,255,255,0.06)' : undefined,
+                  borderTop: i > 0 ? '1px solid rgba(255,255,255,0.12)' : undefined,
                 }}>
                   <span style={{ fontSize: '18px' }}>{vote.is_correct ? '✅' : '❌'}</span>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>
                       {cfg.emoji} {cfg.label}
                     </div>
-                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', marginTop: '1px' }}>
+                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '1px' }}>
                       {new Date(vote.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </div>
                   </div>

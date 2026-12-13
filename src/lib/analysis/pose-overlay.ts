@@ -8,7 +8,7 @@ import {
   type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 
-export const OVERLAY_GOLD = '#EFC84A';
+export const OVERLAY_GOLD = '#C6FF1A';
 export const OVERLAY_AMBER = '#f59e0b';
 export const OVERLAY_RED = '#ef4444';
 export const OVERLAY_BODY = 'rgba(244,242,236,0.92)';

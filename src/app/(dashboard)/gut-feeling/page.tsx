@@ -7,12 +7,13 @@ import {
 } from '@/lib/actions/gut-feeling';
 import { PredictionCard } from '@/components/gut-feeling/PredictionCard';
 import type { PredictionOutcome } from '@/lib/types/gut-feeling';
+import { Glyph } from '@/components/icons/Glyph';
 
 function StatPill({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
     <div style={{
-      background: '#111936',
-      border: '1px solid rgba(255,255,255,0.07)',
+      background: '#121A36',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '14px',
       padding: '16px 20px',
       flex: '1 1 120px',
@@ -20,7 +21,7 @@ function StatPill({ label, value, sub }: { label: string; value: string | number
       <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif", letterSpacing: '-0.5px' }}>
         {value}
       </div>
-      <div style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.6px', marginTop: '2px' }}>
+      <div style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px', marginTop: '2px' }}>
         {label}
       </div>
       {sub && (
@@ -73,10 +74,8 @@ export default async function GutFeelingPage() {
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-        }}>
-          ⚡ Your Gut Feeling
-        </h1>
-        <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>
+        }}>Your Gut Feeling</h1>
+        <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
           Trust your gut. Earn your Scores. Correct calls bag you 100 Scores a pop.
         </p>
       </div>
@@ -84,7 +83,7 @@ export default async function GutFeelingPage() {
       {/* Season stats */}
       {stats.total_predictions > 0 && (
         <div>
-          <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+          <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
             Season so far
           </p>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -114,7 +113,7 @@ export default async function GutFeelingPage() {
       {/* Upcoming fixtures to predict */}
       {upcoming.length > 0 && (
         <div>
-          <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+          <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
             Upcoming — make your call
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -133,12 +132,12 @@ export default async function GutFeelingPage() {
 
       {upcoming.length === 0 && !clubId && (
         <div style={{
-          background: '#111936',
-          border: '1px solid rgba(255,255,255,0.07)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '16px',
           padding: '32px',
           textAlign: 'center',
-          color: 'rgba(255,255,255,0.3)',
+          color: 'rgba(255,255,255,0.72)',
           fontSize: '14px',
         }}>
           You need to be an active club member to make predictions.
@@ -147,12 +146,12 @@ export default async function GutFeelingPage() {
 
       {upcoming.length === 0 && clubId && (
         <div style={{
-          background: '#111936',
-          border: '1px solid rgba(255,255,255,0.07)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '16px',
           padding: '32px',
           textAlign: 'center',
-          color: 'rgba(255,255,255,0.3)',
+          color: 'rgba(255,255,255,0.72)',
           fontSize: '14px',
         }}>
           No upcoming fixtures to predict on right now. Check back when fixtures are posted.
@@ -162,7 +161,7 @@ export default async function GutFeelingPage() {
       {/* Past predictions */}
       {past.length > 0 && (
         <div>
-          <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+          <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
             Past calls
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -185,7 +184,7 @@ export default async function GutFeelingPage() {
 
       {predictions.length === 0 && (
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.25)', textAlign: 'center', marginTop: '8px' }}>
-          No predictions yet. Vibes only from here on. 👆
+          No predictions yet. Vibes only from here on. <Glyph e="👆" size={16} />
         </p>
       )}
     </div>

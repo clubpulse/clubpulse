@@ -112,13 +112,13 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
         background: 'linear-gradient(135deg, rgba(198,255,26,0.35) 0%, rgba(30,30,40,0.95) 100%)',
         border: '1px solid rgba(220,38,38,0.2)', borderRadius: '20px', padding: '28px 24px',
       }}>
-        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px', fontWeight: 600, letterSpacing: '0.08em', margin: '0 0 6px 0', textTransform: 'uppercase' }}>
+        <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '12px', fontWeight: 600, letterSpacing: '0.08em', margin: '0 0 6px 0', textTransform: 'uppercase' }}>
           vs {scorecard.opposition}{scorecard.venue ? ` · ${scorecard.venue}` : ''}
         </p>
 
         {/* Our innings — big */}
         <div style={{ marginBottom: '16px' }}>
-          <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px 0', fontWeight: 600 }}>
+          <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px 0', fontWeight: 600 }}>
             Our XI
           </p>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
@@ -128,12 +128,12 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
             }}>
               {our.runs}/{our.wickets}
             </span>
-            <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '18px', fontWeight: 500 }}>
+            <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: '18px', fontWeight: 500 }}>
               ({our.overs} ov)
             </span>
           </div>
           {our.extras > 0 && (
-            <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '12px', margin: '4px 0 0 0' }}>
+            <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '12px', margin: '4px 0 0 0' }}>
               Extras: {our.extras}
             </p>
           )}
@@ -144,14 +144,14 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
 
         {/* Their innings — smaller */}
         <div>
-          <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px 0', fontWeight: 600 }}>
+          <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px 0', fontWeight: 600 }}>
             {scorecard.opposition}
           </p>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '28px', color: 'rgba(255,255,255,0.7)', lineHeight: 1 }}>
               {their.runs}/{their.wickets}
             </span>
-            <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: '14px' }}>
+            <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: '14px' }}>
               ({their.overs} ov)
             </span>
           </div>
@@ -191,17 +191,17 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
         </div>
 
         {tab === 'batting' && (
-          <div style={{ background: 'rgba(255,255,255,0.04)', borderRadius: '14px', overflow: 'hidden' }}>
+          <div style={{ background: '#121A36', borderRadius: '14px', overflow: 'hidden' }}>
             {batters.length === 0 ? (
-              <p style={{ color: 'rgba(255,255,255,0.3)', textAlign: 'center', padding: '24px', margin: 0, fontSize: '14px' }}>
+              <p style={{ color: 'rgba(255,255,255,0.72)', textAlign: 'center', padding: '24px', margin: 0, fontSize: '14px' }}>
                 No batting data yet
               </p>
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
                     {['Batter', 'R', 'B', '4s', '6s', 'SR', 'How out'].map(h => (
-                      <th key={h} style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.35)', fontWeight: 600, textAlign: h === 'Batter' ? 'left' : 'center', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
+                      <th key={h} style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', fontWeight: 600, textAlign: h === 'Batter' ? 'left' : 'center', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -210,11 +210,11 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
                     <tr key={p.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                       <td style={{ padding: '10px 12px', color: '#fff', fontWeight: 500 }}>{nameOf(p.user_id)}</td>
                       <td style={{ padding: '10px 12px', color: '#fff', fontWeight: 700, textAlign: 'center' }}>{p.runs}</td>
-                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.55)', textAlign: 'center' }}>{p.balls_faced}</td>
-                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.55)', textAlign: 'center' }}>{p.fours}</td>
-                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.55)', textAlign: 'center' }}>{p.sixes}</td>
-                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.55)', textAlign: 'center' }}>{strikeRate(p.runs, p.balls_faced)}</td>
-                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.4)', textAlign: 'center', fontSize: '12px' }}>{p.how_out ?? '—'}</td>
+                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>{p.balls_faced}</td>
+                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>{p.fours}</td>
+                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>{p.sixes}</td>
+                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>{strikeRate(p.runs, p.balls_faced)}</td>
+                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center', fontSize: '12px' }}>{p.how_out ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -224,17 +224,17 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
         )}
 
         {tab === 'bowling' && (
-          <div style={{ background: 'rgba(255,255,255,0.04)', borderRadius: '14px', overflow: 'hidden' }}>
+          <div style={{ background: '#121A36', borderRadius: '14px', overflow: 'hidden' }}>
             {bowlers.length === 0 ? (
-              <p style={{ color: 'rgba(255,255,255,0.3)', textAlign: 'center', padding: '24px', margin: 0, fontSize: '14px' }}>
+              <p style={{ color: 'rgba(255,255,255,0.72)', textAlign: 'center', padding: '24px', margin: 0, fontSize: '14px' }}>
                 No bowling data yet
               </p>
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                  <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
                     {['Bowler', 'O', 'M', 'R', 'W', 'Econ'].map(h => (
-                      <th key={h} style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.35)', fontWeight: 600, textAlign: h === 'Bowler' ? 'left' : 'center', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
+                      <th key={h} style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', fontWeight: 600, textAlign: h === 'Bowler' ? 'left' : 'center', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -243,10 +243,10 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
                     <tr key={p.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                       <td style={{ padding: '10px 12px', color: '#fff', fontWeight: 500 }}>{nameOf(p.user_id)}</td>
                       <td style={{ padding: '10px 12px', color: '#fff', fontWeight: 700, textAlign: 'center' }}>{p.overs_bowled}</td>
-                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.55)', textAlign: 'center' }}>{p.maidens}</td>
-                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.55)', textAlign: 'center' }}>{p.runs_conceded}</td>
+                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>{p.maidens}</td>
+                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>{p.runs_conceded}</td>
                       <td style={{ padding: '10px 12px', color: p.wickets >= 5 ? '#facc15' : '#fff', fontWeight: p.wickets >= 5 ? 700 : 400, textAlign: 'center' }}>{p.wickets}</td>
-                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.55)', textAlign: 'center' }}>{economy(p.runs_conceded, p.overs_bowled)}</td>
+                      <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>{economy(p.runs_conceded, p.overs_bowled)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -310,7 +310,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
             <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
               <BallPad scorecard={scorecard} roster={roster} deliveries={deliveries} onChange={reload} />
               <details>
-                <summary style={{ cursor: 'pointer', color: 'rgba(255,255,255,0.55)', fontSize: 13 }}>Manual totals, awards and finishing the match</summary>
+                <summary style={{ cursor: 'pointer', color: 'rgba(255,255,255,0.72)', fontSize: 13 }}>Manual totals, awards and finishing the match</summary>
                 <div style={{ marginTop: 12 }}>
                   <ScorerPanel scorecard={scorecard} players={players} onUpdate={reload} />
                 </div>

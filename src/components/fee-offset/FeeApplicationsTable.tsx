@@ -64,7 +64,7 @@ function ApplicationRow({ app }: { app: FeeOffsetApplication }) {
   return (
     <div style={{
       background: '#0A1024',
-      border: '1px solid rgba(255,255,255,0.06)',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '12px',
       padding: '16px',
       display: 'flex',
@@ -74,22 +74,22 @@ function ApplicationRow({ app }: { app: FeeOffsetApplication }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div>
-            <p style={{ margin: '0 0 2px', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
+            <p style={{ margin: '0 0 2px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
               Applied {appliedAt}
             </p>
-            <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.5)', fontFamily: 'monospace' }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)', fontFamily: 'monospace' }}>
               {app.user_id.slice(0, 8)}…
             </p>
           </div>
           <div style={{ display: 'flex', gap: '16px' }}>
             <div>
-              <p style={{ margin: '0 0 1px', fontSize: '11px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores</p>
-              <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#EFC84A', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+              <p style={{ margin: '0 0 1px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores</p>
+              <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#C6FF1A', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
                 {app.scores_applied.toLocaleString()}
               </p>
             </div>
             <div>
-              <p style={{ margin: '0 0 1px', fontSize: '11px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Discount</p>
+              <p style={{ margin: '0 0 1px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Discount</p>
               <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#4ade80', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
                 £{(app.pence_offset / 100).toFixed(2)}
               </p>
@@ -175,7 +175,7 @@ function ApplicationRow({ app }: { app: FeeOffsetApplication }) {
                   background: 'transparent',
                   border: 'none',
                   fontSize: '13px',
-                  color: 'rgba(255,255,255,0.3)',
+                  color: 'rgba(255,255,255,0.72)',
                   cursor: 'pointer',
                   padding: '7px',
                 }}
@@ -188,7 +188,7 @@ function ApplicationRow({ app }: { app: FeeOffsetApplication }) {
       )}
 
       {app.admin_notes && resolved !== 'pending' && (
-        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' }}>
+        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontStyle: 'italic' }}>
           Note: {app.admin_notes}
         </p>
       )}
@@ -204,7 +204,7 @@ export function FeeApplicationsTable({ applications }: Props) {
   if (applications.length === 0) {
     return (
       <div style={{ textAlign: 'center', padding: '32px 0' }}>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           No applications yet this season.
         </p>
       </div>

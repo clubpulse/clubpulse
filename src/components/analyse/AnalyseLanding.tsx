@@ -2,7 +2,7 @@ import { Glyph } from '@/components/icons/Glyph';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 
-const GOLD = '#EFC84A';
+const GOLD = '#C6FF1A';
 const CRIMSON = '#C6FF1A';
 
 const FEATURES = [

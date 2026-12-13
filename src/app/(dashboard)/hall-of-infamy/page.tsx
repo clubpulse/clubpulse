@@ -55,7 +55,7 @@ export default async function HallOfInfamyPage() {
           style={{
             fontFamily: "'Inter', sans-serif",
             fontSize: '14px',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.72)',
             margin: 0,
           }}
         >

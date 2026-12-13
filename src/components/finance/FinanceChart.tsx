@@ -17,12 +17,12 @@ export function FinanceChart({ summaries }: Props) {
   if (months.length === 0) {
     return (
       <div style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '14px',
         padding: '24px',
         textAlign: 'center',
-        color: 'rgba(255,255,255,0.3)',
+        color: 'rgba(255,255,255,0.72)',
         fontSize: '13px',
       }}>
         No data yet — entries will appear here once logged.
@@ -41,18 +41,18 @@ export function FinanceChart({ summaries }: Props) {
 
   return (
     <div style={{
-      background: '#111936',
-      border: '1px solid rgba(255,255,255,0.07)',
+      background: '#121A36',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '14px',
       padding: '16px',
       overflowX: 'auto',
     }}>
       <div style={{ display: 'flex', gap: '16px', marginBottom: '12px', fontSize: '11px' }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'rgba(255,255,255,0.5)' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'rgba(255,255,255,0.72)' }}>
           <span style={{ width: 10, height: 10, borderRadius: 2, background: '#22c55e', display: 'inline-block' }} />
           Income
         </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'rgba(255,255,255,0.5)' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'rgba(255,255,255,0.72)' }}>
           <span style={{ width: 10, height: 10, borderRadius: 2, background: '#ef4444', display: 'inline-block' }} />
           Expenses
         </span>

@@ -125,7 +125,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: 'scores',
     label: 'Rewards',
     icon: '⭐',
-    tint: '#EFC84A',
+    tint: '#C6FF1A',
     links: [
       { href: '/play', label: 'Earn Scores', icon: '💰' },
       { href: '/marketplace', label: 'Marketplace', icon: '🛍️' },

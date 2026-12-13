@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { MOOD_CONFIG, type MoodType } from '@/lib/types/match-mood';
 import { setMyMood } from '@/lib/actions/match-mood';
+import { Glyph } from '@/components/icons/Glyph';
 
 interface MoodPickerProps {
   fixtureId: string;
@@ -43,13 +44,13 @@ export function MoodPicker({ fixtureId, initialMood, opponent, matchDate }: Mood
 
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.04)',
-      border: '1px solid rgba(255,255,255,0.08)',
+      background: '#121A36',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '16px',
       padding: '24px',
       fontFamily: "'Inter', sans-serif",
     }}>
-      <div style={{ marginBottom: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+      <div style={{ marginBottom: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
         Next Match — {date}
       </div>
       <div style={{ fontSize: '18px', fontWeight: 700, color: '#fff', marginBottom: '20px' }}>
@@ -69,15 +70,15 @@ export function MoodPicker({ fixtureId, initialMood, opponent, matchDate }: Mood
         }}>
           <span style={{ fontSize: '48px' }}>{selected ? MOOD_CONFIG[selected].emoji : '🔒'}</span>
           <div style={{ fontSize: '16px', fontWeight: 600, color: 'rgba(255,255,255,0.9)' }}>
-            Mood locked in 🔒
+            Mood locked in <Glyph e="🔒" size={16} />
           </div>
-          <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
+          <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             You&apos;re feeling {selected ? MOOD_CONFIG[selected].label : ''} for this one
           </div>
         </div>
       ) : (
         <>
-          <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', marginBottom: '16px' }}>
+          <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', marginBottom: '16px' }}>
             How are you feeling heading into this match?
           </div>
 
@@ -101,10 +102,10 @@ export function MoodPicker({ fixtureId, initialMood, opponent, matchDate }: Mood
                     padding: '14px 8px',
                     borderRadius: '12px',
                     border: isSelected
-                      ? '2px solid rgba(239,200,74,0.8)'
+                      ? '2px solid rgba(198,255,26,0.8)'
                       : '2px solid rgba(255,255,255,0.06)',
                     background: isSelected
-                      ? 'rgba(239,200,74,0.12)'
+                      ? 'rgba(198,255,26,0.12)'
                       : 'rgba(255,255,255,0.03)',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
@@ -118,7 +119,7 @@ export function MoodPicker({ fixtureId, initialMood, opponent, matchDate }: Mood
                   <span style={{
                     fontSize: '12px',
                     fontWeight: 600,
-                    color: isSelected ? '#EFC84A' : 'rgba(255,255,255,0.5)',
+                    color: isSelected ? '#C6FF1A' : 'rgba(255,255,255,0.5)',
                   }}>
                     {config.label}
                   </span>
@@ -142,7 +143,7 @@ export function MoodPicker({ fixtureId, initialMood, opponent, matchDate }: Mood
               borderRadius: '10px',
               border: 'none',
               background: selected && !isPending
-                ? 'linear-gradient(135deg, #EFC84A, #a0783a)'
+                ? 'linear-gradient(135deg, #C6FF1A, #a0783a)'
                 : 'rgba(255,255,255,0.08)',
               color: selected && !isPending ? '#fff' : 'rgba(255,255,255,0.3)',
               fontSize: '14px',

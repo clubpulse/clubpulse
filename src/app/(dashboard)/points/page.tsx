@@ -25,7 +25,7 @@ export default async function PointsPage() {
           <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
             {table.rows.map((row, i) => (
               <li key={`${row.name}-${i}`} style={{ ...cardStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span><strong style={{ color: '#EFC84A', marginRight: 10 }}>{i + 1}</strong>{row.name}</span>
+                <span><strong style={{ color: '#C6FF1A', marginRight: 10 }}>{i + 1}</strong>{row.name}</span>
                 <span style={{ fontWeight: 800 }}>{row.scores}</span>
               </li>
             ))}

@@ -133,9 +133,9 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
             <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{stat.label}</p>
             <p style={{ fontFamily: SYNE, fontWeight: 800, fontSize: 'clamp(30px, 7vw, 46px)', lineHeight: 1, letterSpacing: '-0.03em', margin: '12px 0 10px', color: '#fff' }}>
               {stat.value !== undefined ? <NumberTicker value={stat.value} /> : stat.text}
-              {stat.suffix && <span style={{ fontSize: '18px', fontWeight: 700, color: 'rgba(255,255,255,0.45)', marginLeft: '4px' }}>{stat.suffix}</span>}
+              {stat.suffix && <span style={{ fontSize: '18px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', marginLeft: '4px' }}>{stat.suffix}</span>}
             </p>
-            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.5)' }}>{stat.hint}</p>
+            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' }}>{stat.hint}</p>
           </MagicCard>
         ))}
       </section>
@@ -157,7 +157,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
         <MagicCard tint={page.to} index={6} className="mg-wide" style={{ padding: '26px' }}>
           <h2 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: 700, color: '#fff' }}>{data.listTitle}</h2>
           {data.rows.length === 0 ? (
-            <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.55, color: 'rgba(255,255,255,0.55)' }}>{data.empty}</p>
+            <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.55, color: 'rgba(255,255,255,0.72)' }}>{data.empty}</p>
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {data.rows.map((row, i) => {
@@ -165,14 +165,14 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
                   <>
                     <span style={{ minWidth: 0, flex: 1 }}>
                       <span style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.title}</span>
-                      <span style={{ display: 'block', fontSize: '12.5px', color: 'rgba(255,255,255,0.5)', marginTop: '2px' }}>{row.detail}</span>
+                      <span style={{ display: 'block', fontSize: '12.5px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>{row.detail}</span>
                     </span>
                     {row.badge && (
                       <span style={{ flexShrink: 0, fontSize: '12px', fontWeight: 700, color: page.to, background: `color-mix(in srgb, ${page.to} 14%, transparent)`, border: `1px solid color-mix(in srgb, ${page.to} 35%, transparent)`, borderRadius: '999px', padding: '4px 10px' }}>{row.badge}</span>
                     )}
                   </>
                 );
-                const rowStyle: CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 13px', borderRadius: '14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)', textDecoration: 'none' };
+                const rowStyle: CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 13px', borderRadius: '14px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', textDecoration: 'none' };
                 return <li key={i}>{row.href ? <Link href={row.href} style={rowStyle}>{inner}</Link> : <div style={rowStyle}>{inner}</div>}</li>;
               })}
             </ul>

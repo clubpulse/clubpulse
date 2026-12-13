@@ -21,12 +21,12 @@ const COPY = {
 export function ComingSoon({ kind }: { kind: keyof typeof COPY }) {
   const copy = COPY[kind];
   return (
-    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", ['--mg-from' as string]: '#60A5FA', ['--mg-to' as string]: '#EFC84A' }}>
+    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", ['--mg-from' as string]: '#60A5FA', ['--mg-to' as string]: '#C6FF1A' }}>
       <section className="mg-hero mg-in" style={{ padding: '28px 24px' }}>
         <div className="mg-dots" aria-hidden />
         <div className="mg-beam" aria-hidden />
         <Glyph e={copy.icon} size={42} />
-        <p style={{ margin: '16px 0 0', fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#EFC84A' }}>Opens soon</p>
+        <p style={{ margin: '16px 0 0', fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#C6FF1A' }}>Opens soon</p>
         <h1 style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 'clamp(32px, 5vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.05, margin: '8px 0 12px', color: '#fff' }}>{copy.title}</h1>
         <p style={{ margin: 0, maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: 'rgba(255,255,255,0.74)' }}>{copy.body}</p>
       </section>

@@ -72,8 +72,8 @@ export function FormTicker({ form }: FormTickerProps) {
   return (
     <div
       style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '20px',
         display: 'flex',
@@ -90,7 +90,7 @@ export function FormTicker({ form }: FormTickerProps) {
           fontWeight: 700,
           letterSpacing: '1.2px',
           textTransform: 'uppercase',
-          color: 'rgba(255,255,255,0.35)',
+          color: 'rgba(255,255,255,0.72)',
           fontFamily: "'Bricolage Grotesque', sans-serif",
         }}
       >

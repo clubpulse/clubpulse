@@ -23,7 +23,7 @@ export default async function LeaderboardPage() {
 
   if (!clubId) {
     return (
-      <div style={{ fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.5)', fontSize: '14px', padding: '32px 0' }}>
+      <div style={{ fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.72)', fontSize: '14px', padding: '32px 0' }}>
         You are not a member of any club yet.
       </div>
     );
@@ -68,10 +68,8 @@ export default async function LeaderboardPage() {
           color: '#fff',
           margin: '0 0 4px',
           letterSpacing: '-0.3px',
-        }}>
-          🏅 Leaderboard &amp; Badges
-        </h1>
-        <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.45)' }}>
+        }}>Leaderboard &amp; Badges</h1>
+        <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
           {currentSeason} season — who&apos;s stacking Scores and collecting bragging rights?
         </p>
       </div>
@@ -82,8 +80,8 @@ export default async function LeaderboardPage() {
           Club Scores Ranking
         </h2>
         <div style={{
-          background: 'rgba(255,255,255,0.03)',
-          border: '1px solid rgba(255,255,255,0.08)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '16px',
           overflow: 'hidden',
         }}>
@@ -102,7 +100,7 @@ export default async function LeaderboardPage() {
             Your Badges
           </h2>
           {myBadgesThisSeason.length > 0 && (
-            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
               {myBadgesThisSeason.length} earned this season
             </span>
           )}
@@ -110,14 +108,14 @@ export default async function LeaderboardPage() {
 
         {myBadgesThisSeason.length === 0 ? (
           <div style={{
-            background: 'rgba(255,255,255,0.03)',
-            border: '1px solid rgba(255,255,255,0.07)',
+            background: '#121A36',
+            border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             padding: '24px',
             textAlign: 'center',
           }}>
             <p style={{ margin: '0 0 6px', fontSize: '22px' }}><Glyph e="🏆" /></p>
-            <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.4)' }}>
+            <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
               No badges yet — keep playing, predicting, and engaging to earn your first!
             </p>
           </div>
@@ -135,7 +133,7 @@ export default async function LeaderboardPage() {
           <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff', margin: 0 }}>
             Badge Catalogue
           </h2>
-          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             {myBadges.length} / {allBadges.length} unlocked (all time)
           </span>
         </div>

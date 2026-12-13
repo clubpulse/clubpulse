@@ -1,72 +1,88 @@
 import Link from 'next/link';
-import { Glyph } from '@/components/icons/Glyph';
+import { AppIcon } from '@/components/app/AppIcon';
 import type { AcademyResponse } from '@/lib/academy/service';
 
-const card = { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: '16px 18px' } as const;
-const row = { display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', textDecoration: 'none', color: 'inherit', padding: '10px 0', borderTop: '1px solid rgba(255,255,255,0.08)' } as const;
+const TEAL = '#2DD4BF';
+const panel = { padding: 16, borderRadius: 16, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)' } as const;
+const eyebrow = { fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' } as const;
+
+// One list row, as in the App Dashboard design: a tinted 38px icon, title and sub, a tag, a chevron.
+function Row({ href, icon, title, sub, tag }: { href: string; icon: string; title: string; sub?: string; tag?: string }) {
+  return (
+    <Link href={href} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', color: '#fff', textDecoration: 'none', minHeight: 44 }}>
+      <span style={{ flex: 'none', width: 38, height: 38, borderRadius: 11, background: 'rgba(45,212,191,0.14)', display: 'grid', placeItems: 'center', color: TEAL }}><AppIcon name={icon} size={18} stroke={1.8} draw={false} /></span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{title}</span>
+        {sub && <span style={{ display: 'block', fontSize: 12, lineHeight: 1.4, color: 'rgba(255,255,255,0.72)', marginTop: 2 }}>{sub}</span>}
+      </span>
+      {tag && <span style={{ flex: 'none', fontSize: 12, fontWeight: 700, color: TEAL, fontVariantNumeric: 'tabular-nums' }}>{tag}</span>}
+      <span style={{ flex: 'none', color: 'rgba(255,255,255,0.72)', display: 'inline-flex' }}><AppIcon name="chevron" size={16} stroke={2} draw={false} /></span>
+    </Link>
+  );
+}
+
+function Tile({ href, label, title, sub, color, icon }: { href: string; label: string; title: string; sub: string; color: string; icon: string }) {
+  return (
+    <Link href={href} className="app-tile" style={{ ['--tile' as string]: color }}>
+      <span className="app-tile-label"><span className="app-ico" style={{ display: 'inline-flex' }}><AppIcon name={icon} size={16} stroke={1.9} /></span>{label}</span>
+      <span className="app-tile-title">{title}</span>
+      <span className="app-tile-sub">{sub}</span>
+    </Link>
+  );
+}
 
 export function Catalogue({ academy }: { academy: AcademyResponse }) {
   const next = academy.next;
   return (
-    <section aria-label="Academy" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      {academy.unavailable && <p role="alert" style={card}>{academy.unavailable}</p>}
+    <section aria-label="Academy" style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 980 }}>
+      {academy.unavailable && <p role="alert" style={{ ...panel, margin: 0 }}>{academy.unavailable}</p>}
 
-      <div style={{ ...card, borderColor: 'rgba(239,200,74,0.45)', background: 'rgba(239,200,74,0.08)' }}>
-        <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#EFC84A' }}>{next.kicker}</p>
-        <h2 style={{ margin: '6px 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, letterSpacing: '-0.03em' }}>{next.title}</h2>
-        <p style={{ margin: '0 0 14px', color: 'rgba(255,255,255,0.72)' }}>{next.detail}</p>
-        <Link href={next.href} style={{ display: 'inline-block', background: '#EFC84A', color: '#1A1404', fontWeight: 700, textDecoration: 'none', borderRadius: 999, padding: '10px 16px' }}>{next.button}</Link>
+      <div style={{ ...panel, background: 'rgba(45,212,191,0.1)', border: '1px solid rgba(45,212,191,0.45)' }}>
+        <div style={{ ...eyebrow, color: TEAL }}>{next.kicker}</div>
+        <h2 style={{ margin: '6px 0 0', fontSize: 15, fontWeight: 600, lineHeight: 1.4, fontFamily: 'inherit' }}>{next.title}</h2>
+        <p style={{ margin: '4px 0 12px', fontSize: 13, lineHeight: 1.45, color: 'rgba(255,255,255,0.75)' }}>{next.detail}</p>
+        <Link href={next.href} className="app-ink-pill" style={{ background: TEAL, color: '#0A1024', marginTop: 0 }}>{next.button}</Link>
       </div>
 
-      <div style={card}>
-        <p style={{ margin: 0 }}>
-          <strong>{academy.level.title}</strong>
-          <span style={{ color: 'rgba(255,255,255,0.65)' }}> · {academy.level.passed} of {academy.level.total} lessons passed</span>
-        </p>
-        <p style={{ margin: '8px 0 0' }}><Link href="/academy/progress">Your progress</Link></p>
+      <div style={{ ...panel, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 14, fontWeight: 600 }}>{academy.level.title} <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}>· {academy.level.passed} of {academy.level.total} lessons passed</span></span>
+        <Link href="/academy/progress" className="app-arrow-link" style={{ margin: 0 }}>Your progress</Link>
       </div>
 
       {academy.assignments.length > 0 && (
-        <div style={card}>
-          <h2 style={{ margin: '0 0 4px', fontSize: 16 }}>From your coach</h2>
-          {academy.assignments.slice(0, 2).map((a) => (
-            <Link key={a.id} href={a.lessonId ? `/academy/lessons/${a.lessonId}` : '/academy/plan'} style={row}>
-              <span>{a.title}</span>
-              <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13 }}>{a.kind === 'plan' ? 'Plan' : 'Lesson'}</span>
-            </Link>
-          ))}
-        </div>
+        <>
+          <span className="app-section">From your coach</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {academy.assignments.slice(0, 2).map((a) => (
+              <Row key={a.id} href={a.lessonId ? `/academy/lessons/${a.lessonId}` : '/academy/plan'} icon="clip" title={a.title} tag={a.kind === 'plan' ? 'Plan' : 'Lesson'} />
+            ))}
+          </div>
+        </>
       )}
 
-      <div style={card}>
-        <h2 style={{ margin: 0, fontSize: 16 }}>Lessons</h2>
+      <span className="app-section">Lessons and pathways</span>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {academy.tracks.map((t) => (
-          <Link key={t.key} href={`/academy/tracks/${t.key}`} style={row}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Glyph e={t.icon} size={18} />{t.title}</span>
-            <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13 }}>{t.done}/{t.total}</span>
-          </Link>
+          <Row key={t.key} href={`/academy/tracks/${t.key}`} icon="cap" title={t.title} tag={`${t.done}/${t.total}`} />
         ))}
       </div>
 
-      <p style={{ margin: 0, display: 'flex', flexWrap: 'wrap', gap: 14 }}>
-        <Link href="/academy/pathways">Skill pathways</Link>
-        <Link href="/academy/play">Play</Link>
-        <Link href="/academy/plan">Practice plan</Link>
-        <Link href="/qualifications">Qualifications</Link>
-      </p>
+      <div className="app-tiles" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+        <Tile href="/academy/pathways" label="PATHWAYS" title="Skill pathways" sub="Lesson by lesson" color={TEAL} icon="cap" />
+        <Tile href="/academy/play" label="DAILY GAME" title="Play" sub="Quick games, earn Scores" color="#C6FF1A" icon="star" />
+        <Tile href="/academy/plan" label="NET PLAN" title="Practice plan" sub="Matched to your fix" color={TEAL} icon="clip" />
+        <Tile href="/qualifications" label="QUALIFICATIONS" title="Qualifications log" sub="Club badges and certificates" color="#F0E2BE" icon="shield" />
+      </div>
 
-      {academy.coach && <p style={{ margin: 0 }}><Link href="/academy/coach">Coach desk</Link></p>}
+      {academy.coach && <Row href="/academy/coach" icon="users" title="Coach desk" />}
 
       {academy.juniors.length > 0 && (
-        <div style={card}>
-          <h2 style={{ margin: '0 0 4px', fontSize: 16 }}>Your juniors</h2>
-          {academy.juniors.map((j) => (
-            <Link key={j.userId} href={`/academy/juniors/${j.userId}`} style={row}>
-              <span>{j.name}</span>
-              <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13 }}>Progress</span>
-            </Link>
-          ))}
-        </div>
+        <>
+          <span className="app-section">Your juniors</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {academy.juniors.map((j) => <Row key={j.userId} href={`/academy/juniors/${j.userId}`} icon="user" title={j.name} tag="Progress" />)}
+          </div>
+        </>
       )}
     </section>
   );

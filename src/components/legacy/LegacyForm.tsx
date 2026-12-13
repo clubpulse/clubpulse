@@ -56,7 +56,7 @@ const inputStyle: React.CSSProperties = {
 };
 
 const labelStyle: React.CSSProperties = {
-  fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.5)',
+  fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.72)',
   textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4, display: 'block',
 };
 

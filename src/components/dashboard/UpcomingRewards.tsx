@@ -11,15 +11,15 @@ export function UpcomingRewards({ rewards, balance }: { rewards: Reward[]; balan
 
   return (
     <div style={{
-      background: '#111936',
-      border: '1px solid rgba(255,255,255,0.07)',
+      background: '#121A36',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '16px',
       padding: '20px',
       fontFamily: "'Inter', sans-serif",
     }}>
       <p style={{
         fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700,
-        fontSize: '13px', color: 'rgba(255,255,255,0.4)',
+        fontSize: '13px', color: 'rgba(255,255,255,0.72)',
         textTransform: 'uppercase', letterSpacing: '0.8px',
         margin: '0 0 4px',
       }}>Upcoming rewards</p>
@@ -28,9 +28,9 @@ export function UpcomingRewards({ rewards, balance }: { rewards: Reward[]; balan
       </p>
 
       {upcoming.length === 0 ? (
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           No rewards within reach yet.{' '}
-          <Link href="/marketplace" style={{ color: '#EFC84A', textDecoration: 'none' }}>
+          <Link href="/marketplace" style={{ color: '#C6FF1A', textDecoration: 'none' }}>
             Browse the marketplace
           </Link>
         </p>
@@ -45,12 +45,12 @@ export function UpcomingRewards({ rewards, balance }: { rewards: Reward[]; balan
                     <span style={{ fontSize: '13px', fontWeight: 500, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {reward.title}
                     </span>
-                    <span style={{ flexShrink: 0, fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+                    <span style={{ flexShrink: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                       {formatScores(reward.creds_cost - balance)} to go
                     </span>
                   </div>
                   <div style={{ marginTop: '6px', height: '4px', borderRadius: '999px', background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', borderRadius: '999px', background: '#EFC84A', width: `${progress}%` }} />
+                    <div style={{ height: '100%', borderRadius: '999px', background: '#C6FF1A', width: `${progress}%` }} />
                   </div>
                 </Link>
               </li>

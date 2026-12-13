@@ -67,14 +67,14 @@ export function XISelector({ row }: { row: SelectionRow }) {
   const colour = message?.kind === 'ok' ? '#4ade80' : message?.kind === 'warn' ? '#fbbf24' : '#f87171';
 
   return (
-    <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, overflow: 'hidden' }}>
-      <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+    <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, overflow: 'hidden' }}>
+      <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.12)', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <span style={{ fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+          <span style={{ fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
             {FORMAT_LABELS[row.format] ?? row.format}
           </span>
           <h2 style={{ margin: '1px 0 0', fontSize: 15, fontWeight: 700, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif" }}>vs {row.opponent}</h2>
-          <p style={{ margin: '2px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>
+          <p style={{ margin: '2px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
             {formatDate(row.match_date)}{row.venue ? ` · ${row.venue}` : ''}
           </p>
         </div>
@@ -147,7 +147,7 @@ export function XISelector({ row }: { row: SelectionRow }) {
           {message && <span role="status" style={{ fontSize: 12, color: colour }}>{message.text}</span>}
         </div>
         {saved && picked.length > 0 && (
-          <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.55)', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
             <strong style={{ color: '#fff' }}>XI:</strong> {picked.map(name).join(', ')}
             {twelfth ? <> · <strong style={{ color: '#fff' }}>12th:</strong> {name(twelfth)}</> : null}
           </p>

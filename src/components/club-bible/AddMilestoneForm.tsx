@@ -18,14 +18,14 @@ const labelStyle: CSSProperties = {
   fontWeight: 600,
   textTransform: 'uppercase',
   letterSpacing: '0.6px',
-  color: 'rgba(255,255,255,0.35)',
+  color: 'rgba(255,255,255,0.72)',
   marginBottom: '6px',
   fontFamily: "'Inter', sans-serif",
 };
 
 const inputStyle: CSSProperties = {
   width: '100%',
-  background: '#111936',
+  background: '#121A36',
   border: '1px solid rgba(255,255,255,0.1)',
   borderRadius: '10px',
   padding: '9px 12px',
@@ -106,7 +106,7 @@ export function AddMilestoneForm({ clubId }: Props) {
             style={{ ...inputStyle, cursor: 'pointer' }}
           >
             {CATEGORIES.map(([key, cfg]) => (
-              <option key={key} value={key} style={{ background: '#111936' }}>
+              <option key={key} value={key} style={{ background: '#121A36' }}>
                 {cfg.emoji} {cfg.label}
               </option>
             ))}

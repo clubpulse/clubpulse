@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   roleBadgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   roleBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
   roleBadgeText: { fontSize: 11, fontWeight: '600' },
-  prompt: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(239,200,74,0.35)', padding: spacing.md },
+  prompt: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(198,255,26,0.35)', padding: spacing.md },
   promptTitle: { fontSize: 15, fontWeight: '700', color: colors.gold },
   notice: { backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border as string, padding: spacing.md },
 

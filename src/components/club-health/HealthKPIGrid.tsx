@@ -91,7 +91,7 @@ function KPITile({ icon, label, rawValue, displayValue, unit, status }: KPITileP
     <div
       style={{
         background: styles.bg,
-        border: '1px solid rgba(255,255,255,0.07)',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '20px',
         display: 'flex',
@@ -136,7 +136,7 @@ function KPITile({ icon, label, rawValue, displayValue, unit, status }: KPITileP
             {shown}
           </span>
           {unit && (
-            <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', fontWeight: 500 }}>
+            <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', fontWeight: 500 }}>
               {unit}
             </span>
           )}
@@ -144,7 +144,7 @@ function KPITile({ icon, label, rawValue, displayValue, unit, status }: KPITileP
         <p
           style={{
             fontSize: '12px',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.72)',
             margin: '6px 0 0',
             fontWeight: 500,
             letterSpacing: '0.2px',

@@ -45,7 +45,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
 
   return (
     <div style={{
-      background: '#111936',
+      background: '#121A36',
       border: `1px solid ${isSoldOut ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.08)'}`,
       borderRadius: '16px',
       padding: '20px',
@@ -59,7 +59,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ fontSize: '28px' }} aria-hidden>{config.emoji}</span>
           <div>
-            <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.7px', color: 'rgba(255,255,255,0.35)', margin: '0 0 2px' }}>
+            <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.7px', color: 'rgba(255,255,255,0.72)', margin: '0 0 2px' }}>
               {config.label}
             </p>
             <h3 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: 0 }}>
@@ -71,13 +71,13 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
           <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '20px', color: '#fff', margin: 0 }}>
             {pkg.scores_cost.toLocaleString()}
           </p>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>Scores</p>
+          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Scores</p>
         </div>
       </div>
 
       {/* Description */}
       {pkg.description && (
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)', margin: 0, lineHeight: 1.5 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0, lineHeight: 1.5 }}>
           {pkg.description}
         </p>
       )}
@@ -120,7 +120,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
               {/* Junior selector */}
               {juniorSlots.length > 0 && (
                 <div>
-                  <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>
+                  <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', display: 'block', marginBottom: '4px' }}>
                     Sponsor a specific junior (optional)
                   </label>
                   <select
@@ -144,7 +144,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
                     ))}
                   </select>
                   {juniorSlotId && juniorSlots.find(s => s.id === juniorSlotId)?.about && (
-                    <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', margin: '4px 0 0', fontStyle: 'italic' }}>
+                    <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0', fontStyle: 'italic' }}>
                       {juniorSlots.find(s => s.id === juniorSlotId)?.about}
                     </p>
                   )}
@@ -153,7 +153,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
 
               {/* Encouragement message */}
               <div>
-                <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>
+                <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', display: 'block', marginBottom: '4px' }}>
                   Message of encouragement (optional)
                 </label>
                 <textarea
@@ -190,7 +190,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
                     borderRadius: '10px',
                     border: '1px solid rgba(255,255,255,0.1)',
                     background: 'transparent',
-                    color: 'rgba(255,255,255,0.5)',
+                    color: 'rgba(255,255,255,0.72)',
                     fontFamily: "'Inter', sans-serif",
                     fontWeight: 500,
                     fontSize: '13px',

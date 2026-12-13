@@ -30,7 +30,7 @@ type BallPosition = TrackedBall;
 const MAX_MB    = 300;
 const ACCEPTED  = 'video/mp4,video/quicktime,video/x-msvideo,video/webm';
 
-const GOLD    = '#EFC84A';
+const GOLD    = '#C6FF1A';
 
 // Trail length: how many past positions to draw fading behind the ball
 const TRAIL_FRAMES = 10;
@@ -69,7 +69,7 @@ function DropZone({ onFile, disabled, gate }: DropZoneProps) {
         padding:      '40px 24px',
         textAlign:    'center',
         cursor:       disabled ? 'not-allowed' : 'pointer',
-        background:   over ? 'rgba(239,200,74,0.06)' : 'rgba(255,255,255,0.02)',
+        background:   over ? 'rgba(198,255,26,0.06)' : 'rgba(255,255,255,0.02)',
         transition:   'border-color 0.15s, background 0.15s',
         opacity:      disabled ? 0.5 : 1,
       }}
@@ -102,7 +102,7 @@ function ProgressBar({ label }: { label: string }) {
         display:      'inline-block',
         width:        '40px',
         height:       '40px',
-        border:       `3px solid rgba(239,200,74,0.2)`,
+        border:       `3px solid rgba(198,255,26,0.2)`,
         borderTop:    `3px solid ${GOLD}`,
         borderRadius: '50%',
         animation:    'spin 0.8s linear infinite',
@@ -165,7 +165,7 @@ function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame }: VideoOverla
       if (positions.length > 1) {
         ctx.beginPath();
         positions.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-        ctx.strokeStyle = 'rgba(239,200,74,0.85)';
+        ctx.strokeStyle = 'rgba(198,255,26,0.85)';
         ctx.lineWidth = 2.5 * k;
         ctx.lineJoin = 'round';
         ctx.stroke();
@@ -174,7 +174,7 @@ function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame }: VideoOverla
       positions.slice(notStarted ? 0 : -TRAIL_FRAMES).forEach((p, i, list) => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, 3 * k, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(239,200,74,${notStarted ? 0.7 : (i + 1) / list.length})`;
+        ctx.fillStyle = `rgba(198,255,26,${notStarted ? 0.7 : (i + 1) / list.length})`;
         ctx.fill();
       });
 
@@ -183,7 +183,7 @@ function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame }: VideoOverla
       if (cur) {
         ctx.beginPath();
         ctx.arc(cur.x, cur.y, cur.radius + 5 * k, 0, Math.PI * 2);
-        ctx.strokeStyle = '#EFC84A';
+        ctx.strokeStyle = '#C6FF1A';
         ctx.lineWidth = 3 * k;
         ctx.stroke();
       }
@@ -217,7 +217,7 @@ function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame }: VideoOverla
   }, [fps, bounceFrame]);
 
   return (
-    <div style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden', background: '#000', border: '1px solid rgba(255,255,255,0.07)' }}>
+    <div style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden', background: '#000', border: '1px solid rgba(255,255,255,0.12)' }}>
       <video
         ref={videoRef}
         src={videoSrc}
@@ -284,8 +284,8 @@ function DeliverySummary({ result }: { result: TrackResult }) {
 
   return (
     <div style={{
-      background:   'rgba(255,255,255,0.03)',
-      border:       '1px solid rgba(255,255,255,0.07)',
+      background:   '#121A36',
+      border:       '1px solid rgba(255,255,255,0.12)',
       borderRadius: '14px',
       padding:      '20px',
     }}>
@@ -321,7 +321,7 @@ function ResultTabs({ active, onChange }: { active: ResultTab; onChange: (t: Res
     ['pitchmap', '🏏 Pitch Map'],
   ];
   return (
-    <div style={{ display: 'flex', gap: '4px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '10px', padding: '3px', width: 'fit-content', marginBottom: '16px' }}>
+    <div style={{ display: 'flex', gap: '4px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '3px', width: 'fit-content', marginBottom: '16px' }}>
       {tabs.map(([key, label]) => (
         <button
           key={key}
@@ -355,7 +355,7 @@ function CoachingCard({ paragraph, loading }: { paragraph: string | null; loadin
   return (
     <div style={{
       marginTop:    '16px',
-      background:   'linear-gradient(135deg, rgba(198,255,26,0.08) 0%, rgba(239,200,74,0.06) 100%)',
+      background:   'linear-gradient(135deg, rgba(198,255,26,0.08) 0%, rgba(198,255,26,0.06) 100%)',
       border:       '1px solid rgba(198,255,26,0.2)',
       borderRadius: '14px',
       padding:      '20px',

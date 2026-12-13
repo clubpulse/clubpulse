@@ -20,7 +20,7 @@ export function QualificationBadge({ qual }: { qual: MemberQualification }) {
   return (
     <div style={{
       background: 'rgba(255,255,255,0.04)',
-      border: '1px solid rgba(255,255,255,0.08)',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: 12,
       padding: '12px 16px',
       display: 'flex',
@@ -36,7 +36,7 @@ export function QualificationBadge({ qual }: { qual: MemberQualification }) {
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>
+        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
           Completed {new Date(qual.completed_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
         </span>
 
@@ -61,7 +61,7 @@ export function QualificationBadge({ qual }: { qual: MemberQualification }) {
       </div>
 
       {qual.certificate_number && (
-        <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)' }}>
+        <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>
           Cert # {qual.certificate_number}
         </span>
       )}

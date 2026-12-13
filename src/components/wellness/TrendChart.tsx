@@ -15,14 +15,14 @@ export function TrendChart({ days, rows, today }: { days: string[]; rows: Readin
     return { f, d, dots: s.map((v, i) => (v === null ? null : [x(i), y(v)] as const)).filter((p): p is readonly [number, number] => p !== null) };
   });
   return (
-    <section aria-label="Your readiness over the last four weeks" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: 20 }}>
-      <h2 style={{ marginTop: 0 }}>Your last four weeks</h2>
+    <section aria-label="Your readiness over the last four weeks" style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 }}>
+      <h2 style={{ margin: '0 0 12px', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#F472B6', fontFamily: 'inherit' }}>Readiness trend · last four weeks</h2>
       {rows.length === 0 ? <p>Your trend will appear here once you have checked in. It is private to you.</p> : (
         <>
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Line chart of sleep, mood, soreness and stress scores from 1 to 5" style={{ width: '100%', height: 'auto' }}>
-            {[1, 2, 3, 4, 5].map((v) => <g key={v}><line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="rgba(255,255,255,0.1)" /><text x={4} y={y(v) + 4} fontSize="10" fill="rgba(255,255,255,0.6)">{v}</text></g>)}
-            <text x={PAD.l} y={H - 4} fontSize="10" fill="rgba(255,255,255,0.6)">{days[0].slice(5)}</text>
-            <text x={W - PAD.r} y={H - 4} fontSize="10" textAnchor="end" fill="rgba(255,255,255,0.6)">{days[days.length - 1].slice(5)}</text>
+            {[1, 2, 3, 4, 5].map((v) => <g key={v}><line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="rgba(255,255,255,0.1)" /><text x={4} y={y(v) + 4} fontSize="10" fill="rgba(255,255,255,0.72)">{v}</text></g>)}
+            <text x={PAD.l} y={H - 4} fontSize="10" fill="rgba(255,255,255,0.72)">{days[0].slice(5)}</text>
+            <text x={W - PAD.r} y={H - 4} fontSize="10" textAnchor="end" fill="rgba(255,255,255,0.72)">{days[days.length - 1].slice(5)}</text>
             {paths.map(({ f, d, dots }) => <g key={f.key}><path d={d} fill="none" stroke={COLOURS[f.key]} strokeWidth="2" />{dots.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="2.5" fill={COLOURS[f.key]} />)}</g>)}
           </svg>
           <ul style={{ display: 'flex', gap: 16, flexWrap: 'wrap', listStyle: 'none', padding: 0, margin: '8px 0' }}>

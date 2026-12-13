@@ -13,7 +13,7 @@ export default function AICoachPage() {
         .ai-root {
           --bg: #0A1024; --bg2: #111936; --bg3: #111;
           --fg: #f0ece4; --fg2: rgba(240,236,228,0.55); --fg3: rgba(240,236,228,0.28);
-          --red: #C6FF1A; --gold: #EFC84A; --green: #2ecc71; --orange: #f97316;
+          --red: #C6FF1A; --gold: #C6FF1A; --green: #2ecc71; --orange: #f97316;
           --border: rgba(255,255,255,0.07);
           background: var(--bg); color: var(--fg);
           font-family: 'Inter', sans-serif; overflow-x: hidden;
@@ -164,7 +164,7 @@ export default function AICoachPage() {
                 <ellipse cx="120" cy="11" rx="6" ry="7" fill="rgba(240,236,228,0.85)"/>
                 <path d="M64 52 Q46 62 36 74 Q30 82 33 88" stroke="rgba(240,236,228,0.75)" strokeWidth="6" strokeLinecap="round" fill="none"/>
                 <ellipse cx="33" cy="88" rx="6" ry="7" fill="rgba(240,236,228,0.85)"/>
-                <rect x="26" y="76" width="10" height="52" rx="4" transform="rotate(-32 26 76)" fill="#EFC84A"/>
+                <rect x="26" y="76" width="10" height="52" rx="4" transform="rotate(-32 26 76)" fill="#C6FF1A"/>
                 <rect x="26" y="76" width="2" height="52" rx="1" transform="rotate(-32 26 76)" fill="rgba(255,255,255,0.18)"/>
                 <path d="M72 96 Q64 128 54 158 Q50 168 55 174" stroke="rgba(240,236,228,0.7)" strokeWidth="7" strokeLinecap="round" fill="none"/>
                 <path d="M90 96 Q97 126 100 156 Q102 166 96 170" stroke="rgba(240,236,228,0.7)" strokeWidth="7" strokeLinecap="round" fill="none"/>
@@ -172,11 +172,11 @@ export default function AICoachPage() {
                 <path d="M91 169 Q85 178 96 180 Q108 179 106 169" fill="rgba(240,236,228,0.6)"/>
                 <circle cx="120" cy="11" r="5" fill="#2ecc71"/>
                 <circle cx="33" cy="88" r="5" fill="#2ecc71"/>
-                <circle cx="100" cy="50" r="4.5" fill="#EFC84A"/>
-                <circle cx="64" cy="52" r="4.5" fill="#EFC84A"/>
-                <circle cx="82" cy="96" r="4.5" fill="#EFC84A"/>
-                <circle cx="54" cy="158" r="4" fill="#EFC84A"/>
-                <circle cx="100" cy="156" r="4" fill="#EFC84A"/>
+                <circle cx="100" cy="50" r="4.5" fill="#C6FF1A"/>
+                <circle cx="64" cy="52" r="4.5" fill="#C6FF1A"/>
+                <circle cx="82" cy="96" r="4.5" fill="#C6FF1A"/>
+                <circle cx="54" cy="158" r="4" fill="#C6FF1A"/>
+                <circle cx="100" cy="156" r="4" fill="#C6FF1A"/>
                 <circle cx="55" cy="174" r="3.5" fill="rgba(198,255,26,0.9)"/>
                 <circle cx="96" cy="170" r="3.5" fill="rgba(198,255,26,0.9)"/>
                 <line x1="120" y1="11" x2="100" y2="50" stroke="#2ecc71" strokeWidth="1" opacity="0.4"/>

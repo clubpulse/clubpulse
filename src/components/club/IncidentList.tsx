@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { SafeguardingIncident, IncidentSeverity, IncidentStatus, IncidentCategory } from '@/lib/types/parent';
 import { SEVERITY_LABELS, STATUS_LABELS, CATEGORY_LABELS } from '@/lib/types/parent';
 import { card, cardTitle, muted, primaryBtn, input as inputStyle } from '@/components/play/ui';
+import { Glyph } from '@/components/icons/Glyph';
 
 interface Props {
   initialIncidents: SafeguardingIncident[];
@@ -11,7 +12,7 @@ interface Props {
 
 const SEVERITY_COLORS: Record<IncidentSeverity, string> = {
   low: 'rgba(255,255,255,0.5)',
-  medium: '#EFC84A',
+  medium: '#C6FF1A',
   high: '#ff9800',
   critical: '#ff5252',
 };
@@ -183,14 +184,14 @@ function IncidentCard({
           <div>
             <div style={{ fontWeight: 600, color: '#fff' }}>
               {CATEGORY_LABELS[incident.category]}
-              {incident.is_confidential && <span style={{ color: '#ff5252', fontSize: '0.8rem', marginLeft: '0.5rem' }}>🔒 Confidential</span>}
+              {incident.is_confidential && <span style={{ color: '#ff5252', fontSize: '0.8rem', marginLeft: '0.5rem' }}><Glyph e="🔒" size={16} /> Confidential</span>}
             </div>
             <div style={muted}>
               {SEVERITY_LABELS[incident.severity]} · {STATUS_LABELS[incident.status]} · {new Date(incident.created_at).toLocaleDateString()}
             </div>
           </div>
         </div>
-        <span style={{ color: 'rgba(255,255,255,0.4)' }}>{expanded ? '▲' : '▼'}</span>
+        <span style={{ color: 'rgba(255,255,255,0.72)' }}>{expanded ? '▲' : '▼'}</span>
       </div>
 
       {expanded && (
@@ -215,7 +216,7 @@ function IncidentCard({
             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
               {incident.status === 'reported' && (
                 <button
-                  style={{ ...smallBtn, background: 'rgba(239,200,74,0.15)', color: '#EFC84A' }}
+                  style={{ ...smallBtn, background: 'rgba(198,255,26,0.15)', color: '#C6FF1A' }}
                   disabled={isUpdating}
                   onClick={() => onStatusUpdate(incident.id, 'under_review')}
                 >Review</button>

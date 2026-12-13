@@ -45,7 +45,7 @@ export function CheckinForm({ clubId }: Props) {
         <h2 style={{ color: '#10b981', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '18px', margin: '0 0 6px' }}>
           Checked in — thank you
         </h2>
-        <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '13px', margin: 0 }}>
+        <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '13px', margin: 0 }}>
           Your response is private. Only you can see it.
         </p>
       </div>
@@ -73,7 +73,7 @@ export function CheckinForm({ clubId }: Props) {
       <div style={{ height: '20px' }} />
 
       <div>
-        <label style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', display: 'block', marginBottom: '8px' }}>
+        <label style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', display: 'block', marginBottom: '8px' }}>
           Anything on your mind? <span style={{ color: 'rgba(255,255,255,0.25)' }}>(optional, just for you)</span>
         </label>
         <textarea
@@ -129,7 +129,7 @@ export function CheckinForm({ clubId }: Props) {
         marginTop: '12px',
         lineHeight: 1.5,
       }}>
-        🔒 Your responses are completely private. Your coach only sees anonymous group averages — never your individual rating.
+        <Glyph e="🔒" size={16} /> Your responses are completely private. Your coach only sees anonymous group averages — never your individual rating.
       </p>
     </div>
   );
@@ -150,7 +150,7 @@ function RatingRow({
     <div>
       <div style={{ marginBottom: '10px' }}>
         <p style={{ color: '#fff', fontWeight: 600, fontSize: '14px', margin: '0 0 2px' }}>{label}</p>
-        <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '12px', margin: 0 }}>{sublabel}</p>
+        <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '12px', margin: 0 }}>{sublabel}</p>
       </div>
       <div style={{ display: 'flex', gap: '8px' }}>
         {RATINGS.map((r) => {
@@ -167,7 +167,7 @@ function RatingRow({
                 flex: 1,
                 padding: '10px 4px',
                 borderRadius: '10px',
-                border: selected ? '2px solid rgba(198,255,26,0.8)' : '1px solid rgba(255,255,255,0.08)',
+                border: selected ? '2px solid rgba(198,255,26,0.8)' : '1px solid rgba(255,255,255,0.12)',
                 background: selected ? 'rgba(198,255,26,0.22)' : 'rgba(255,255,255,0.04)',
                 cursor: 'pointer',
                 display: 'flex',
@@ -178,7 +178,7 @@ function RatingRow({
               }}
             >
               <span style={{ fontSize: '22px' }}>{info.emoji}</span>
-              <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)', textAlign: 'center', lineHeight: 1.2 }}>
+              <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textAlign: 'center', lineHeight: 1.2 }}>
                 {info.label}
               </span>
             </button>

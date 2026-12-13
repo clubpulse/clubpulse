@@ -27,7 +27,7 @@ const labelStyle: React.CSSProperties = {
   fontSize: '11px',
   textTransform: 'uppercase',
   letterSpacing: '0.8px',
-  color: 'rgba(255,255,255,0.35)',
+  color: 'rgba(255,255,255,0.72)',
   marginBottom: '6px',
 };
 
@@ -145,13 +145,13 @@ function AwardParticipationRow({ tour }: { tour: ClubTour }) {
 
   return (
     <div style={{
-      background: '#111936',
-      border: '1px solid rgba(255,255,255,0.07)',
+      background: '#121A36',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '12px',
       padding: '14px 16px',
     }}>
       <p style={{ fontWeight: 600, fontSize: '14px', color: '#fff', margin: '0 0 4px' }}>{tour.name}</p>
-      <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', margin: '0 0 12px' }}>
+      <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '0 0 12px' }}>
         {tour.destination} · {tour.start_date} → {tour.end_date} · {tourDays} days · Base {tour.base_creds_reward} + {tour.bonus_per_day}/day
       </p>
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
@@ -231,8 +231,8 @@ export function AdminTravelPanel({ clubId, tours: initialTours }: Props) {
         </div>
         {showCreate && (
           <div style={{
-            background: '#111936',
-            border: '1px solid rgba(255,255,255,0.07)',
+            background: '#121A36',
+            border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             padding: '20px',
           }}>
@@ -250,7 +250,7 @@ export function AdminTravelPanel({ clubId, tours: initialTours }: Props) {
                 background: 'none',
                 border: 'none',
                 fontSize: '13px',
-                color: 'rgba(255,255,255,0.3)',
+                color: 'rgba(255,255,255,0.72)',
                 cursor: 'pointer',
                 fontFamily: "'Inter', sans-serif",
               }}
@@ -267,7 +267,7 @@ export function AdminTravelPanel({ clubId, tours: initialTours }: Props) {
           Award tour participation
         </h2>
         {tours.length === 0 ? (
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>No active tours yet.</p>
+          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>No active tours yet.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {tours.map(t => <AwardParticipationRow key={t.id} tour={t} />)}

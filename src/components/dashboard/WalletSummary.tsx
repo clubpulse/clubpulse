@@ -19,7 +19,7 @@ export function WalletSummary({ flexi, reward }: { flexi: number; reward: number
         <p style={{
           fontSize: '11px', fontWeight: 600,
           textTransform: 'uppercase', letterSpacing: '1px',
-          color: '#EFC84A', margin: 0,
+          color: '#C6FF1A', margin: 0,
         }}>Total Scores</p>
 
         <p style={{
@@ -29,7 +29,7 @@ export function WalletSummary({ flexi, reward }: { flexi: number; reward: number
           lineHeight: 1, letterSpacing: '-1px',
         }}>{formatScores(total)}</p>
 
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)', margin: '0 0 20px' }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '0 0 20px' }}>
           ≈ {formatGBP(scoresToPence(total))} · {SCORES_PER_GBP} Scores = £1
         </p>
 
@@ -40,13 +40,13 @@ export function WalletSummary({ flexi, reward }: { flexi: number; reward: number
           ].map(({ label, value }) => (
             <div key={label} style={{
               borderRadius: '12px',
-              border: '1px solid rgba(255,255,255,0.07)',
+              border: '1px solid rgba(255,255,255,0.12)',
               background: 'rgba(255,255,255,0.03)',
               padding: '12px',
             }}>
-              <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>{label}</p>
+              <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>{label}</p>
               <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '20px', color: '#fff', margin: '4px 0 2px' }}>{formatScores(value)}</p>
-              <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>{formatGBP(scoresToPence(value))}</p>
+              <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>{formatGBP(scoresToPence(value))}</p>
             </div>
           ))}
         </div>

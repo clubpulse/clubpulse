@@ -7,8 +7,8 @@ import { RegisterMentorForm } from '@/components/mentor/RegisterMentorForm';
 import { LogSessionForm } from '@/components/mentor/LogSessionForm';
 
 const cardStyle: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.04)',
-  border: '1px solid rgba(255,255,255,0.08)',
+  background: '#121A36',
+  border: '1px solid rgba(255,255,255,0.12)',
   borderRadius: '20px',
   padding: '24px',
 };
@@ -22,7 +22,7 @@ const sectionHeadingStyle: React.CSSProperties = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: '#EFC84A',
+  pending: '#C6FF1A',
   accepted: '#4ade80',
   declined: '#f87171',
   completed: 'rgba(255,255,255,0.35)',
@@ -80,10 +80,8 @@ export default async function MentorMatchPage() {
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
           fontSize: '26px', color: '#fff', margin: '0 0 4px',
           letterSpacing: '-0.3px',
-        }}>
-          🎓 Mentor Match
-        </h1>
-        <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
+        }}>Mentor Match</h1>
+        <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
           Peer coaching — earn Scores for every session
         </p>
       </div>
@@ -109,17 +107,17 @@ export default async function MentorMatchPage() {
             <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', marginBottom: '20px' }}>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff' }}>{myMentorProfile.total_sessions}</div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>Total sessions</div>
+                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Total sessions</div>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff' }}>
                   {myMentorProfile.avg_rating != null ? myMentorProfile.avg_rating.toFixed(1) : '—'}
                 </div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>Avg rating</div>
+                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Avg rating</div>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff' }}>{activeMentees.length}</div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>Active mentees</div>
+                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Active mentees</div>
               </div>
             </div>
 
@@ -129,8 +127,8 @@ export default async function MentorMatchPage() {
       ) : clubId ? (
         <section style={cardStyle}>
           <h2 style={sectionHeadingStyle}>Become a mentor</h2>
-          <p style={{ margin: '0 0 20px', fontSize: '14px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.6 }}>
-            Share your experience with junior players. Earn <strong style={{ color: '#EFC84A' }}>Scores</strong> for every session you run — 2 per minute, up to 300 per session.
+          <p style={{ margin: '0 0 20px', fontSize: '14px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.6 }}>
+            Share your experience with junior players. Earn <strong style={{ color: '#C6FF1A' }}>Scores</strong> for every session you run — 2 per minute, up to 300 per session.
           </p>
           <RegisterMentorForm clubId={clubId} />
         </section>
@@ -151,11 +149,11 @@ export default async function MentorMatchPage() {
                     Mentee request
                   </div>
                   {req.message && (
-                    <p style={{ margin: '0 0 8px', fontSize: '13px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.5 }}>
+                    <p style={{ margin: '0 0 8px', fontSize: '13px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
                       &ldquo;{req.message}&rdquo;
                     </p>
                   )}
-                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)' }}>
+                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                     {new Date(req.created_at).toLocaleDateString()}
                   </div>
                 </div>
@@ -193,7 +191,7 @@ export default async function MentorMatchPage() {
       {/* Log session — for active mentee relationships */}
       {activeMentees.length > 0 && (
         <section>
-          <h2 style={sectionHeadingStyle}>📋 Log a session</h2>
+          <h2 style={sectionHeadingStyle}><Glyph e="📋" size={16} /> Log a session</h2>
           <div style={{ display: 'grid', gap: '16px' }}>
             {activeMentees.map((req) => (
               <div key={req.id} style={cardStyle}>
@@ -225,7 +223,7 @@ export default async function MentorMatchPage() {
                       ? `${(req.mentor_profile as { profile?: { full_name?: string } }).profile?.full_name ?? 'Mentor'}`
                       : 'Mentor'}
                   </div>
-                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                     Requested {new Date(req.created_at).toLocaleDateString()}
                   </div>
                 </div>
@@ -262,20 +260,20 @@ export default async function MentorMatchPage() {
                       {new Date(s.session_date).toLocaleDateString()} · {s.duration_minutes} min
                     </div>
                     {s.notes && (
-                      <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {s.notes}
                       </div>
                     )}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
-                    <span style={{ fontSize: '13px', color: '#EFC84A', fontWeight: 700 }}>
+                    <span style={{ fontSize: '13px', color: '#C6FF1A', fontWeight: 700 }}>
                       +{isMentor ? s.mentor_creds_awarded : s.mentee_creds_awarded} Scores
                     </span>
                     {!isMentor && !s.mentee_rating && (
                       <RateSession sessionId={s.id} />
                     )}
                     {s.mentee_rating != null && (
-                      <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
+                      <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
                         {'⭐'.repeat(s.mentee_rating)}
                       </span>
                     )}
@@ -307,7 +305,7 @@ export default async function MentorMatchPage() {
       )}
 
       {!clubId && (
-        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '14px' }}>
+        <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '14px' }}>
           Join a club to access Mentor Match.
         </p>
       )}

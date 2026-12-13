@@ -73,7 +73,7 @@ describe('Net Lab pitch and wagon', () => {
 
   it('colours a wicket ahead of the runs', () => {
     expect(outcomeColour(4, true)).toBe('#F87171');
-    expect(outcomeColour(4, false)).toBe('#EFC84A');
+    expect(outcomeColour(4, false)).toBe('#C6FF1A');
   });
 });
 

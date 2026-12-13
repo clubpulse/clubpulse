@@ -94,7 +94,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
 
             {/* Title */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>Session title *</span>
+              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Session title *</span>
               <input
                 required
                 value={form.title}
@@ -106,7 +106,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
 
             {/* Description */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>Description</span>
+              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Description</span>
               <textarea
                 value={form.description}
                 onChange={(e) => set('description', e.target.value)}
@@ -118,7 +118,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
 
             {/* Coaching type */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>Coaching type *</span>
+              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Coaching type *</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 {(Object.keys(COACHING_TYPE_CONFIG) as CoachingType[]).map((t) => (
                   <button
@@ -142,13 +142,13 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
             {/* Format + duration row */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>Format *</span>
+                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Format *</span>
                 <select value={form.session_format} onChange={(e) => set('session_format', e.target.value as SessionFormat)} style={selectStyle}>
                   {FORMATS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
                 </select>
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>Duration *</span>
+                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Duration *</span>
                 <select value={form.duration_minutes} onChange={(e) => set('duration_minutes', Number(e.target.value))} style={selectStyle}>
                   {DURATIONS.map((d) => <option key={d} value={d}>{d} min</option>)}
                 </select>
@@ -158,7 +158,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
             {/* Max players (group only) */}
             {form.session_format === 'group' && (
               <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>Max players *</span>
+                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Max players *</span>
                 <input
                   type="number"
                   min={2}
@@ -172,7 +172,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
 
             {/* Scores cost */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>Scores price (0 = free)</span>
+              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Scores price (0 = free)</span>
               <input
                 type="number"
                 min={0}
@@ -186,7 +186,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
             {/* Qualification + location */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>Qualification</span>
+                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Qualification</span>
                 <input
                   value={form.qualification}
                   onChange={(e) => set('qualification', e.target.value)}
@@ -195,7 +195,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
                 />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>Location</span>
+                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Location</span>
                 <input
                   value={form.location}
                   onChange={(e) => set('location', e.target.value)}

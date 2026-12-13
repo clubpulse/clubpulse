@@ -32,7 +32,7 @@ export function PollCard({ post, currentUserId, onUpdate }: PollCardProps) {
 
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.04)',
+      background: '#121A36',
       border: '1px solid rgba(255,255,255,0.1)',
       borderRadius: '14px',
       padding: '16px 18px',
@@ -43,13 +43,13 @@ export function PollCard({ post, currentUserId, onUpdate }: PollCardProps) {
           fontFamily: "'Bricolage Grotesque', sans-serif",
           fontWeight: 700,
           fontSize: '13px',
-          color: 'rgba(255,255,255,0.5)',
+          color: 'rgba(255,255,255,0.72)',
           letterSpacing: '0.05em',
           textTransform: 'uppercase',
         }}>
           Poll
         </span>
-        <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'rgba(255,255,255,0.3)', fontFamily: "'Inter', sans-serif" }}>
+        <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
           {post.display_name ?? 'Admin'} · {formatDate(post.created_at)}
         </span>
       </div>
@@ -135,7 +135,7 @@ export function PollCard({ post, currentUserId, onUpdate }: PollCardProps) {
       </div>
 
       {hasVoted && (
-        <p style={{ margin: '10px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.3)', fontFamily: "'Inter', sans-serif" }}>
+        <p style={{ margin: '10px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
           {totalVotes} vote{totalVotes !== 1 ? 's' : ''} · tap again to change
         </p>
       )}

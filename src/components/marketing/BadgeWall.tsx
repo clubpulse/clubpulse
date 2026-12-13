@@ -8,7 +8,7 @@ import { Glyph } from '@/components/icons/Glyph';
 import { Marquee, ShimmerButton } from '@/components/magic';
 import { BADGE_DEFS, type BadgeGroup } from '@/lib/mobile/badges-logic';
 
-const TINT: Record<BadgeGroup, string> = { technique: '#FBBF24', wellness: '#F472B6', academy: '#2DD4BF', club: '#60A5FA', scores: '#EFC84A' };
+const TINT: Record<BadgeGroup, string> = { technique: '#FBBF24', wellness: '#F472B6', academy: '#2DD4BF', club: '#60A5FA', scores: '#C6FF1A' };
 const COLUMNS = 6;
 
 // Spread the badges over the columns in a mixed order so neighbours differ
@@ -32,7 +32,7 @@ function Card({ b }: { b: (typeof BADGE_DEFS)[number] }) {
 
 export function BadgeWall() {
   return (
-    <section aria-labelledby="wall-h" style={{ position: 'relative', overflow: 'hidden', height: 640, background: '#05080f', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+    <section aria-labelledby="wall-h" style={{ position: 'relative', overflow: 'hidden', height: 640, background: '#05080f', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
       {/* The wall: tilted, drifting, and a little faded */}
       <div aria-hidden style={{ position: 'absolute', inset: '-30% -10%', display: 'flex', justifyContent: 'center', gap: 18, transform: 'rotateX(24deg) rotateZ(-22deg) scale(1.1)', transformOrigin: 'center', opacity: 0.9 }}>
         {columns.map((col, i) => (
@@ -48,7 +48,7 @@ export function BadgeWall() {
       <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 55% at 50% 50%, rgba(5,8,15,0.96) 30%, rgba(5,8,15,0.55) 70%, rgba(5,8,15,0.2))' }} />
 
       <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 24px' }}>
-        <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#EFC84A', marginBottom: 12 }}>The Honours Board</p>
+        <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#C6FF1A', marginBottom: 12 }}>The Honours Board</p>
         <h2 id="wall-h" style={{ fontFamily: 'var(--font-syne), Bricolage Grotesque, sans-serif', fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: 800, lineHeight: 1.05, color: '#E8EDF5', maxWidth: 760 }}>
           {BADGE_DEFS.length} badges. Earn them. Share them.
         </h2>
@@ -57,7 +57,7 @@ export function BadgeWall() {
         </p>
         <div style={{ marginTop: 28, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
           <ShimmerButton href="/contact">Start earning →</ShimmerButton>
-          <Link href="/" style={{ fontSize: 14, fontWeight: 700, color: '#EFC84A', textDecoration: 'none' }}>See all features →</Link>
+          <Link href="/" style={{ fontSize: 14, fontWeight: 700, color: '#C6FF1A', textDecoration: 'none' }}>See all features →</Link>
         </div>
       </div>
     </section>

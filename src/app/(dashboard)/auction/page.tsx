@@ -25,7 +25,7 @@ export default async function AuctionPage() {
 
   if (!clubId) {
     return (
-      <div style={{ fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.5)', textAlign: 'center', marginTop: '60px' }}>
+      <div style={{ fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.72)', textAlign: 'center', marginTop: '60px' }}>
         <p>You need to be a member of a club to view The Auction.</p>
       </div>
     );
@@ -54,10 +54,8 @@ export default async function AuctionPage() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
         <div>
-          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>
-            🏏 The Auction
-          </h1>
-          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>The Auction</h1>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             Bid Scores on your club-mates — earn big when they perform
           </p>
         </div>
@@ -71,7 +69,7 @@ export default async function AuctionPage() {
               background: 'rgba(74,222,128,0.15)',
               color: '#4ade80',
             }}>
-              🟢 Bidding Open
+              <Glyph e="🟢" size={16} /> Bidding Open
             </span>
           )}
           <span style={{
@@ -79,8 +77,8 @@ export default async function AuctionPage() {
             borderRadius: '20px',
             fontSize: '12px',
             fontWeight: 600,
-            background: 'rgba(239,200,74,0.15)',
-            color: '#EFC84A',
+            background: 'rgba(198,255,26,0.15)',
+            color: '#C6FF1A',
           }}>
             {balance} Scores available
           </span>
@@ -90,8 +88,8 @@ export default async function AuctionPage() {
       {/* No open auction */}
       {!activeAuction && (
         <div style={{
-          background: 'rgba(255,255,255,0.03)',
-          border: '1px solid rgba(255,255,255,0.07)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '16px',
           padding: '40px 24px',
           textAlign: 'center',
@@ -102,7 +100,7 @@ export default async function AuctionPage() {
               <p style={{ margin: '0 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff' }}>
                 {upcomingAuction.name}
               </p>
-              <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
+              <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
                 {upcomingAuction.status === 'closed' ? 'Bidding is closed — awaiting settlement.' : 'Auction settled for this season.'}
               </p>
             </>
@@ -112,7 +110,7 @@ export default async function AuctionPage() {
               <p style={{ margin: '0 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff' }}>
                 No auction open yet
               </p>
-              <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
+              <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
                 {clubName} hasn&apos;t started an auction. Check back soon!
               </p>
             </>
@@ -127,7 +125,7 @@ export default async function AuctionPage() {
             <h2 style={{ margin: '0 0 2px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff' }}>
               My Winning Bids
             </h2>
-            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
               {myBids.length} lot{myBids.length !== 1 ? 's' : ''} you&apos;re currently leading
             </p>
           </div>
@@ -145,7 +143,7 @@ export default async function AuctionPage() {
               }}>
                 <div>
                   <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#fff' }}>{lot.display_name}</p>
-                  {lot.role && <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>{lot.role}</p>}
+                  {lot.role && <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{lot.role}</p>}
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <p style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#4ade80' }}>{lot.current_bid} Scores</p>
@@ -164,7 +162,7 @@ export default async function AuctionPage() {
             <h2 style={{ margin: '0 0 2px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff' }}>
               {activeAuction.name}
             </h2>
-            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
               {lots.length === 0
                 ? 'No players listed yet'
                 : `${lots.length} player${lots.length !== 1 ? 's' : ''} up for auction`}

@@ -196,8 +196,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   scratchCardHighlight: {
-    borderColor: 'rgba(239,200,74,0.4)',
-    backgroundColor: 'rgba(239,200,74,0.04)',
+    borderColor: 'rgba(198,255,26,0.4)',
+    backgroundColor: 'rgba(198,255,26,0.04)',
   },
   popularBadge: {
     position: 'absolute',
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   },
   popularText: { color: colors.background, fontSize: 9, fontWeight: '800', letterSpacing: 1 },
   topPrizeBadge: {
-    backgroundColor: 'rgba(239,200,74,0.1)',
+    backgroundColor: 'rgba(198,255,26,0.1)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: radius.sm,

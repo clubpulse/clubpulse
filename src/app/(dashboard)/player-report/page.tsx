@@ -27,13 +27,13 @@ type Report = {
 const RATING_CONFIG: Record<FormRating, { label: string; color: string; bg: string }> = {
   excellent: { label: 'Excellent form', color: '#2ecc71', bg: 'rgba(46,204,113,0.1)' },
   good:      { label: 'Good form',      color: '#C6FF1A', bg: 'rgba(198,255,26,0.1)' },
-  average:   { label: 'Average form',   color: '#EFC84A', bg: 'rgba(239,200,74,0.1)' },
+  average:   { label: 'Average form',   color: '#C6FF1A', bg: 'rgba(198,255,26,0.1)' },
   poor:      { label: 'Needs work',     color: '#f97316', bg: 'rgba(249,115,22,0.1)' },
 };
 
 const TREND_CONFIG: Record<Trend, { icon: string; label: string; color: string }> = {
   rising:  { icon: '↑', label: 'Rising',  color: '#2ecc71' },
-  steady:  { icon: '→', label: 'Steady',  color: 'rgba(255,255,255,0.4)' },
+  steady:  { icon: '→', label: 'Steady',  color: 'rgba(255,255,255,0.72)' },
   falling: { icon: '↓', label: 'Falling', color: '#f97316' },
 };
 
@@ -80,7 +80,7 @@ export default function PlayerReportPage() {
         <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '26px', color: '#fff', margin: 0, letterSpacing: '-0.3px', marginBottom: '6px' }}>
           AI Player Report
         </h1>
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Your personalised performance analysis based on the last {matchesAnalysed || 10} matches.
         </p>
       </div>
@@ -92,7 +92,7 @@ export default function PlayerReportPage() {
           <p style={{ fontSize: '16px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>
             Get your performance breakdown
           </p>
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.45)', marginBottom: '24px', maxWidth: '400px', margin: '0 auto 24px' }}>
+          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', marginBottom: '24px', maxWidth: '400px', margin: '0 auto 24px' }}>
             SHIFTUP analyses your last 10 matches and generates a coaching report with strengths, areas to focus on, and your next match target.
           </p>
           <button
@@ -129,19 +129,19 @@ export default function PlayerReportPage() {
             <div style={{ padding: '10px 18px', background: ratingCfg.bg, border: `1px solid ${ratingCfg.color}33`, borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '18px', fontWeight: 800, color: ratingCfg.color }}>{ratingCfg.label}</span>
             </div>
-            <div style={{ padding: '10px 18px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ padding: '10px 18px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '18px', color: trendCfg.color, fontWeight: 800 }}><Glyph e={trendCfg.icon} /></span>
               <span style={{ fontSize: '14px', color: trendCfg.color, fontWeight: 600 }}>{trendCfg.label}</span>
             </div>
-            <div style={{ padding: '10px 18px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px' }}>
-              <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>Based on </span>
+            <div style={{ padding: '10px 18px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px' }}>
+              <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>Based on </span>
               <span style={{ fontSize: '13px', color: '#fff', fontWeight: 700 }}>{matchesAnalysed} matches</span>
             </div>
           </div>
 
           {/* Summary */}
-          <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '20px' }}>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>Overall Assessment</p>
+          <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
+            <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>Overall Assessment</p>
             <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.85)', lineHeight: 1.65, margin: 0 }}>{report.summary}</p>
           </div>
 
@@ -154,8 +154,8 @@ export default function PlayerReportPage() {
               </div>
             )}
             {report.bowlingAnalysis && (
-              <div style={{ background: 'rgba(239,200,74,0.05)', border: '1px solid rgba(239,200,74,0.12)', borderRadius: '14px', padding: '20px' }}>
-                <p style={{ fontSize: '12px', fontWeight: 700, color: '#EFC84A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🎯" size={14} /> Bowling</p>
+              <div style={{ background: 'rgba(198,255,26,0.05)', border: '1px solid rgba(198,255,26,0.12)', borderRadius: '14px', padding: '20px' }}>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🎯" size={14} /> Bowling</p>
                 <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: 0 }}>{report.bowlingAnalysis}</p>
               </div>
             )}
@@ -200,7 +200,7 @@ export default function PlayerReportPage() {
           <button
             onClick={generate}
             disabled={loading}
-            style={{ alignSelf: 'flex-start', padding: '10px 20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: 'rgba(255,255,255,0.5)', fontSize: '13px', cursor: 'pointer' }}
+            style={{ alignSelf: 'flex-start', padding: '10px 20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: 'rgba(255,255,255,0.72)', fontSize: '13px', cursor: 'pointer' }}
           >
             {loading ? 'Refreshing…' : 'Refresh report'}
           </button>

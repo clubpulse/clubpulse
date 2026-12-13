@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { getNotices } from '@/lib/actions/notices';
 import { NoticeCard } from '@/components/noticeboard/NoticeCard';
+import { Glyph } from '@/components/icons/Glyph';
 
 export default async function NotiboardPage() {
   const user = await requireUser();
@@ -33,22 +34,20 @@ export default async function NotiboardPage() {
           color: '#fff',
           margin: '0 0 4px',
           letterSpacing: '-0.3px',
-        }}>
-          📋 Club Noticeboard
-        </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        }}>Club Noticeboard</h1>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Club announcements, updates and notices
         </p>
       </div>
 
       {notices.length === 0 && (
         <div style={{
-          background: 'rgba(255,255,255,0.04)',
-          border: '1px solid rgba(255,255,255,0.07)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '14px',
           padding: '40px 24px',
           textAlign: 'center',
-          color: 'rgba(255,255,255,0.35)',
+          color: 'rgba(255,255,255,0.72)',
           fontSize: '14px',
         }}>
           No notices posted yet. Check back soon.
@@ -63,10 +62,10 @@ export default async function NotiboardPage() {
             fontSize: '13px',
             textTransform: 'uppercase',
             letterSpacing: '0.6px',
-            color: 'rgba(255,255,255,0.45)',
+            color: 'rgba(255,255,255,0.72)',
             margin: 0,
           }}>
-            📌 Pinned
+            <Glyph e="📌" size={16} /> Pinned
           </h2>
           {pinned.map((notice) => (
             <NoticeCard key={notice.id} notice={notice} />
@@ -83,7 +82,7 @@ export default async function NotiboardPage() {
               fontSize: '13px',
               textTransform: 'uppercase',
               letterSpacing: '0.6px',
-              color: 'rgba(255,255,255,0.45)',
+              color: 'rgba(255,255,255,0.72)',
               margin: 0,
             }}>
               Recent

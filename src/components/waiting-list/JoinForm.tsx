@@ -61,7 +61,7 @@ export function JoinForm({ clubId, clubName }: JoinFormProps) {
         }}>
           You&apos;re #{queuePosition} in the queue!
         </p>
-        <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.55)', margin: '0 0 24px', lineHeight: 1.6 }}>
+        <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.72)', margin: '0 0 24px', lineHeight: 1.6 }}>
           We&apos;ll be in touch when a spot opens at {clubName}.<br />
           You&apos;ll earn Scores just for waiting — and a joining bonus when approved.
         </p>
@@ -99,7 +99,7 @@ export function JoinForm({ clubId, clubName }: JoinFormProps) {
   const labelStyle: React.CSSProperties = {
     fontSize: '12px',
     fontWeight: 600,
-    color: 'rgba(255,255,255,0.5)',
+    color: 'rgba(255,255,255,0.72)',
     textTransform: 'uppercase',
     letterSpacing: '0.6px',
     marginBottom: '6px',

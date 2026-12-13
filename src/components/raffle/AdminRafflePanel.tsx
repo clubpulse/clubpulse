@@ -75,7 +75,7 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
 
   const labelStyle: React.CSSProperties = {
     fontSize: '11px',
-    color: 'rgba(255,255,255,0.45)',
+    color: 'rgba(255,255,255,0.72)',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     marginBottom: '4px',
@@ -98,8 +98,8 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
           </button>
         ) : (
           <form onSubmit={handleCreate} style={{
-            background: 'rgba(255,255,255,0.04)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            background: '#121A36',
+            border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             padding: '20px',
             display: 'flex',
@@ -163,7 +163,7 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
                 style={{
                   padding: '10px 16px', borderRadius: '8px',
                   border: '1px solid rgba(255,255,255,0.1)',
-                  background: 'transparent', color: 'rgba(255,255,255,0.5)',
+                  background: 'transparent', color: 'rgba(255,255,255,0.72)',
                   fontSize: '13px', cursor: 'pointer',
                 }}
               >
@@ -180,13 +180,13 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
           Active ({activeRaffles.length})
         </h2>
         {activeRaffles.length === 0 ? (
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>No active raffles.</p>
+          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>No active raffles.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {activeRaffles.map(r => (
               <div key={r.id} style={{
                 background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.12)',
                 borderRadius: '12px',
                 padding: '14px 16px',
                 display: 'flex',
@@ -197,7 +197,7 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
               }}>
                 <div>
                   <p style={{ margin: '0 0 2px', fontWeight: 600, fontSize: '14px', color: '#fff' }}>{r.title}</p>
-                  <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>
+                  <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                     {r.ticket_cost_scores} Scores/ticket · {r.total_ticket_count ?? 0} sold · {r.winner_count} winner(s)
                   </p>
                   {drawMessages[r.id] && (
@@ -209,8 +209,8 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
                   disabled={isPending || !!drawMessages[r.id]}
                   style={{
                     padding: '8px 14px', borderRadius: '8px', border: 'none',
-                    background: 'rgba(239,200,74,0.15)',
-                    color: '#EFC84A',
+                    background: 'rgba(198,255,26,0.15)',
+                    color: '#C6FF1A',
                     fontSize: '12px', fontWeight: 600, cursor: 'pointer',
                     opacity: isPending ? 0.6 : 1,
                     whiteSpace: 'nowrap',
@@ -233,7 +233,7 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
             {pastRaffles.map(r => (
               <div key={r.id} style={{
                 background: 'rgba(255,255,255,0.02)',
-                border: '1px solid rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.12)',
                 borderRadius: '10px',
                 padding: '12px 16px',
                 display: 'flex',
@@ -244,7 +244,7 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
               }}>
                 <div>
                   <p style={{ margin: '0 0 2px', fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{r.title}</p>
-                  <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>
+                  <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                     {r.drawn_at ? new Date(r.drawn_at).toLocaleDateString('en-GB') : r.status}
                   </p>
                 </div>

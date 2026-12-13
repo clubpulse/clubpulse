@@ -81,8 +81,8 @@ export function WagonWheel({ balls, hand, selected, onSelect }: {
 
 const frame: CSSProperties = {
   margin: 0,
-  background: '#111936',
-  border: '1px solid rgba(255,255,255,0.08)',
+  background: '#121A36',
+  border: '1px solid rgba(255,255,255,0.12)',
   borderRadius: 16,
   padding: 12,
 };
