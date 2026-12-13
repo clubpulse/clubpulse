@@ -16,7 +16,7 @@ const COPY = {
   challenges: {
     icon: 'flag' as const,
     title: 'Net Challenges',
-    body: 'This week\'s net challenges, for people aged 18 and over, will show here. Nothing to enter until the network opens.',
+    body: 'This week\'s net challenges, for senior players, will show here. Nothing to enter until the network opens.',
   },
   coach: {
     icon: 'school' as const,

@@ -41,7 +41,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   const tiles = pillarTiles(key, viewer);
   const groups = key === 'community' ? communityHome(viewer) : null;
 
-  // Under-18s see Community as a locked screen: 18+ only, shared with a parent instead
+  // Under-18s see Community as a locked screen: senior players only, shared with a parent instead
   const lockedForJunior = key === 'community' && isJunior;
   const { top, big, rest, more } = lockedForJunior ? { top: [], big: null, rest: [], more: [] } : tiles;
   const [moreOpen, setMoreOpen] = useState(false);

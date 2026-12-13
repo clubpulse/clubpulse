@@ -25,11 +25,11 @@ const ALL_ROLES: { value: Role; label: string; icon: string; desc: string }[] = 
 // Volunteering is parked for now (set NEXT_PUBLIC_VOLUNTEERS_ENABLED=true to bring it back)
 const ROLES = ALL_ROLES.filter((r) => r.value !== 'volunteer' || VOLUNTEERS_ENABLED);
 
-export function SignUpForm({ plan }: { plan?: string }) {
+export function SignUpForm({ plan, next }: { plan?: string; next?: string }) {
   const router = useRouter();
   // A paid plan chosen on the website: after sign-up the person goes straight to Square checkout.
   const chosen = parsePlanSlug(plan);
-  const afterSignUp = chosen ? `/checkout/start?plan=${encodeURIComponent(plan as string)}` : '/dashboard';
+  const afterSignUp = chosen ? `/checkout/start?plan=${encodeURIComponent(plan as string)}` : next ?? '/dashboard';
   const [step, setStep] = useState<1 | 2>(1);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -76,7 +76,7 @@ export function SignUpForm({ plan }: { plan?: string }) {
           date_of_birth: dob,
           ...(under18 ? { guardian_email: guardianEmail.trim().toLowerCase() } : {}),
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback${chosen ? `?next=${encodeURIComponent(afterSignUp)}` : ''}`,
+        emailRedirectTo: `${window.location.origin}/auth/callback${afterSignUp !== '/dashboard' ? `?next=${encodeURIComponent(afterSignUp)}` : ''}`,
       },
     });
 

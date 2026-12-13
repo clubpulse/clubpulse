@@ -1,4 +1,4 @@
-// Net Challenges (18+, inside the Community): this week's challenges, your score and rank.
+// Net Challenges (senior players, inside the Community): this week's challenges, your score and rank.
 
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';

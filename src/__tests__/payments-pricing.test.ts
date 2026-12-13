@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { feeBreakdown, ledgerTotals, parseCoachPrice, priceCheckout, scoresToPence, groupCanRun, groupIsFull } from '@/lib/payments/pricing';
 
 describe('priceCheckout', () => {
@@ -28,6 +30,28 @@ describe('priceCheckout', () => {
   it('converts 500 Scores to one pound', () => {
     expect(scoresToPence(500)).toBe(100);
     expect(scoresToPence(499)).toBe(99);
+  });
+});
+
+describe('stacking', () => {
+  it('stacks club, percent promo and Scores on a 24.99 plan', () => {
+    // 2499 -> club 20% = 500 (1999) -> promo 25% of 1999 = 500 (1499) -> 500 Scores = 100 (1399)
+    const r = priceCheckout({ basePence: 2499, verifiedClubMember: true, clubDiscountApplies: true, promo: { kind: 'percent', percent: 25 }, scoresToSpend: 500, scoresBalance: 500 });
+    expect(r).toMatchObject({ clubDiscountPence: 500, promoDiscountPence: 500, scoresDiscountPence: 100, totalPence: 1399 });
+  });
+  it('a fixed promo comes off after the club saving, not instead of it', () => {
+    const r = priceCheckout({ basePence: 1000, verifiedClubMember: true, clubDiscountApplies: true, promo: { kind: 'fixed', pence: 300 } });
+    expect(r).toMatchObject({ clubDiscountPence: 200, promoDiscountPence: 300, totalPence: 500 });
+  });
+  it('floors at 0.00 when all three stack past the price', () => {
+    const r = priceCheckout({ basePence: 1000, verifiedClubMember: true, clubDiscountApplies: true, promo: { kind: 'percent', percent: 50 }, scoresToSpend: 10000, scoresBalance: 10000 });
+    expect(r.totalPence).toBe(0);
+    expect(r.clubDiscountPence + r.promoDiscountPence + r.scoresDiscountPence).toBe(1000);
+  });
+  it('checkout never lets a promo switch the club saving off', () => {
+    const src = readFileSync(join(process.cwd(), 'src/lib/payments/checkout.ts'), 'utf8');
+    expect(src).toMatch(/const clubOn = !!verified && clubDiscountApplies;/);
+    expect(src).not.toMatch(/\.stacks/);
   });
 });
 

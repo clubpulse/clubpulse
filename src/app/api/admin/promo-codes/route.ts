@@ -1,4 +1,4 @@
-// POST /api/admin/promo-codes { action: create | toggle | stacks, ... }   SHIFTUP Admin only.
+// POST /api/admin/promo-codes { action: create | toggle, ... }   SHIFTUP Admin only.
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -17,11 +17,11 @@ export async function POST(req: NextRequest) {
     const fixed = b.kind === 'fixed' ? Math.round(Number(b.fixedPence)) : null;
     if (!code) return fail('Enter a code.', 400);
     if (b.kind === 'percent' ? !(percent! >= 1 && percent! <= 100) : !(b.kind === 'fixed' && fixed! > 0)) return fail('Check the amount.', 400);
-    const { error } = await db.from('promo_codes').insert({ code, kind: b.kind, percent, fixed_pence: fixed, stacks: b.stacks !== false, max_redemptions: b.maxRedemptions ? Math.round(Number(b.maxRedemptions)) : null, ends_at: b.endsAt ? new Date(String(b.endsAt)).toISOString() : null });
+    const { error } = await db.from('promo_codes').insert({ code, kind: b.kind, percent, fixed_pence: fixed, stacks: true, max_redemptions: b.maxRedemptions ? Math.round(Number(b.maxRedemptions)) : null, ends_at: b.endsAt ? new Date(String(b.endsAt)).toISOString() : null });
     return error ? fail('Could not create that code. It may already exist.', 400) : NextResponse.json({ ok: true });
   }
-  if ((b?.action === 'toggle' || b?.action === 'stacks') && typeof b.id === 'string') {
-    const patch = b.action === 'toggle' ? { active: b.value === true } : { stacks: b.value === true };
+  if (b?.action === 'toggle' && typeof b.id === 'string') {
+    const patch = { active: b.value === true };
     const { error } = await db.from('promo_codes').update(patch).eq('id', b.id);
     return error ? fail('Could not update the code.', 500) : NextResponse.json({ ok: true });
   }

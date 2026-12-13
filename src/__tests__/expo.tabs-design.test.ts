@@ -29,7 +29,7 @@ describe('Profile and Community for under-18s', () => {
   });
   it('shows juniors the Community tab as a locked share-with-parent screen', () => {
     const j = read('components/JuniorCommunity.tsx');
-    expect(j).toMatch(/18\+ only/);
+    expect(j).toMatch(/Senior Community/);
     expect(j).toMatch(/Shared with your parent instead/);
     expect(j).toMatch(/Share with parent/);
     expect(read('components/PillarScreen.tsx')).toMatch(/lockedForJunior/);

@@ -83,8 +83,8 @@ export async function startCheckout(userId: string, email: string | null, req: C
     promo = promoRow.kind === 'percent' ? { kind: 'percent', percent: promoRow.percent ?? 0 } : { kind: 'fixed', pence: promoRow.fixed_pence ?? 0 };
   }
   const { data: wallet } = await admin.from('creds_wallet').select('flexi_balance').eq('user_id', userId).maybeSingle();
-  // A promo that does not stack replaces the club saving.
-  const clubOn = !!verified && clubDiscountApplies && !(promoRow && !promoRow.stacks);
+  // The verified club saving always stacks: base -> -20% club -> -promo -> -Scores.
+  const clubOn = !!verified && clubDiscountApplies;
   const breakdown = priceCheckout({
     basePence,
     verifiedClubMember: clubOn,

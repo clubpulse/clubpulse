@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { OrderBreakdown } from '@/components/payments/OrderBreakdown';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { PRICING, type PriceCard } from '@/lib/marketing/site-content';
@@ -67,6 +68,7 @@ export function PricingView() {
                     <span style={{ fontFamily: 'var(--font-syne)', fontWeight: 800, fontSize: 40 }}>{showSaving ? gbp(Math.round(base * 0.8)) : c.price}</span>{' '}
                     <span style={{ color: c.muted }}>{c.per}</span>
                   </div>
+                  {showSaving ? <div style={{ marginTop: 10, color: c.fg }}><OrderBreakdown basePence={base} verifiedClubMember clubDiscountApplies tone={c.fg === '#0A1024' ? 'light' : 'dark'} /></div> : null}
                   <p style={{ color: c.muted, fontSize: 14, margin: '8px 0 16px' }}>{c.desc}</p>
                   <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10, flex: 1 }}>
                     {c.features.map((f) => (
@@ -83,7 +85,7 @@ export function PricingView() {
           </div>
           <ul style={{ margin: '24px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 6, color: 'rgba(255,255,255,.8)', fontSize: 14 }}>
             {set.foot.map((f) => (<li key={f}>{f}</li>))}
-            {member ? <li>Preview only. At checkout the order is base price, minus 20% club, minus promo code, minus Scores (500 Scores = £1). The total never goes below £0.00.</li> : null}
+            {member ? <li>Preview only. The 20% club saving stacks with promo codes and Scores. At checkout the order is base price, minus 20% club, minus promo code, minus Scores (500 Scores = £1). The total never goes below £0.00.</li> : null}
           </ul>
           <p style={{ marginTop: 16, fontSize: 14, color: 'rgba(255,255,255,.8)' }}>Paid plans: create your free account first, then continue to Square UK checkout. Upgrades unlock instantly. Signed-in users go straight to checkout.</p>
         </section>

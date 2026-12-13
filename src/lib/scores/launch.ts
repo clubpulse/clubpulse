@@ -41,7 +41,7 @@ export const LAUNCH_LABELS: Record<LaunchSource, string> = {
   launch_streak: '7-day streak',
 };
 
-/** Actions an adult (18+) can earn, and those a junior can. The Feed post is adults only; sharing with a parent is juniors only. */
+/** Actions an adult can earn, and those a junior can. The Feed post is adults only; sharing with a parent is juniors only. */
 const ADULT_ONLY: LaunchSource[] = ['launch_feed_post'];
 const JUNIOR_ONLY: LaunchSource[] = ['launch_share_parent'];
 

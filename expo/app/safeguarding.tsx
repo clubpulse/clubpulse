@@ -114,7 +114,7 @@ export default function SafeguardingScreen() {
                       <View style={styles.divider} />
                       <AgeRule
                         emoji="🟢"
-                        label="18 and over: not needed"
+                        label="Senior players: not needed"
                         description="A full adult member. No parent link applies."
                         color={colors.success}
                       />
@@ -193,7 +193,7 @@ export default function SafeguardingScreen() {
                                   ? 'Under 16: a parent link is required'
                                   : ageCategory === '16_to_17'
                                   ? '16 to 17: a parent link is optional'
-                                  : '18 and over: no parent link needed'}
+                                  : 'Senior player: no parent link needed'}
                               </Text>
                             </View>
                           )}
