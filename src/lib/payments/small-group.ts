@@ -87,11 +87,11 @@ export async function cancelAndRefund(sessionId: string): Promise<Result> {
   const { data: bookings } = await db.from('small_group_bookings').select('id, user_id, payment_id').eq('session_id', sessionId).eq('status', 'paid');
   let failed = 0;
   for (const b of bookings ?? []) {
-    const { data: p } = b.payment_id ? await db.from('payments').select('id, square_payment_id, total_pence').eq('id', b.payment_id).maybeSingle() : { data: null };
+    const { data: p } = b.payment_id ? await db.from('square_payments').select('id, square_payment_id, total_pence').eq('id', b.payment_id).maybeSingle() : { data: null };
     try {
       if (p?.square_payment_id && p.total_pence > 0) await refundPayment(p.square_payment_id, p.total_pence, randomUUID(), 'Small-group session cancelled');
       await db.from('small_group_bookings').update({ status: 'refunded' }).eq('id', b.id);
-      if (p) await db.from('payments').update({ status: 'refunded' }).eq('id', p.id);
+      if (p) await db.from('square_payments').update({ status: 'refunded' }).eq('id', p.id);
       await notify(db, b.user_id, { kind: 'small_group', title: 'Session cancelled and refunded', body: s.title, data: { sessionId } });
     } catch (err) {
       failed += 1;

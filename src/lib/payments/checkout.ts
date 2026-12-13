@@ -96,7 +96,7 @@ export async function startCheckout(userId: string, email: string | null, req: C
 
   // 3. Record it before sending the buyer anywhere.
   const { data: pay, error } = await admin
-    .from('payments')
+    .from('square_payments')
     .insert({ user_id: userId, kind: req.kind, ref_id: refId, plan, total_pence: breakdown.totalPence, breakdown: { ...breakdown, promoId: promoRow?.id ?? null, clubMember: clubOn, ...extra } })
     .select('id')
     .single();
@@ -109,7 +109,7 @@ export async function startCheckout(userId: string, email: string | null, req: C
   }
 
   if (!squareConfigured()) {
-    await admin.from('payments').update({ status: 'failed' }).eq('id', pay.id);
+    await admin.from('square_payments').update({ status: 'failed' }).eq('id', pay.id);
     return { ok: false, error: 'Online payment is not switched on yet.', status: 503 };
   }
   const planId = subscriptionPlanEnv ? process.env[clubOn ? subscriptionPlanEnv.club : subscriptionPlanEnv.std] || process.env[subscriptionPlanEnv.std] : undefined;
@@ -123,11 +123,11 @@ export async function startCheckout(userId: string, email: string | null, req: C
       note: `shiftup:${pay.id}`,
       subscriptionPlanId: planId || undefined,
     });
-    await admin.from('payments').update({ square_order_id: link.orderId, square_payment_link: link.url }).eq('id', pay.id);
+    await admin.from('square_payments').update({ square_order_id: link.orderId, square_payment_link: link.url }).eq('id', pay.id);
     return { ok: true, url: link.url, paymentId: pay.id, breakdown };
   } catch (err) {
     console.error('[checkout] square link failed:', err);
-    await admin.from('payments').update({ status: 'failed' }).eq('id', pay.id);
+    await admin.from('square_payments').update({ status: 'failed' }).eq('id', pay.id);
     return { ok: false, error: 'Could not start the payment. Nothing has been charged.', status: 502 };
   }
 }

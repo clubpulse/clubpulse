@@ -9,7 +9,7 @@ type Breakdown = { scoresUsed?: number; promoId?: string | null; fee?: { coachPr
 export async function fulfilPayment(paymentId: string, squarePaymentId: string | null): Promise<boolean> {
   const admin = createAdminClient();
   const { data: p } = await admin
-    .from('payments')
+    .from('square_payments')
     .update({ status: 'paid', paid_at: new Date().toISOString(), square_payment_id: squarePaymentId })
     .eq('id', paymentId)
     .eq('status', 'created')

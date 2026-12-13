@@ -17,7 +17,7 @@ export default async function AdminDashboardPage() {
   const db = createAdminClient();
   const since = daysAgoIso(30);
   const [paid, ledger, groups, enquiries, dbs] = await Promise.all([
-    db.from('payments').select('total_pence').eq('status', 'paid').gte('paid_at', since),
+    db.from('square_payments').select('total_pence').eq('status', 'paid').gte('paid_at', since),
     db.from('coach_payout_ledger').select('state, amount_pence'),
     db.from('small_group_sessions').select('id', { count: 'exact', head: true }).eq('status', 'published'),
     db.from('club_enquiries').select('id', { count: 'exact', head: true }),

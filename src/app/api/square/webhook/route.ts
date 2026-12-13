@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   const admin = createAdminClient();
   const pay = event.data?.object?.payment;
   if ((event.type === 'payment.updated' || event.type === 'payment.created') && pay?.status === 'COMPLETED' && pay.order_id && pay.id) {
-    const { data: row } = await admin.from('payments').select('id').eq('square_order_id', pay.order_id).maybeSingle();
+    const { data: row } = await admin.from('square_payments').select('id').eq('square_order_id', pay.order_id).maybeSingle();
     if (row) await fulfilPayment(row.id, pay.id);
   }
   // Subscription lifecycle: keeps the plan's status, renewal date and cancel-at-period-end in step with Square.
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
   }
   const refund = event.data?.object?.refund;
   if (event.type === 'refund.updated' && refund?.status === 'COMPLETED' && refund.payment_id) {
-    await admin.from('payments').update({ status: 'refunded' }).eq('square_payment_id', refund.payment_id);
+    await admin.from('square_payments').update({ status: 'refunded' }).eq('square_payment_id', refund.payment_id);
   }
   return NextResponse.json({ ok: true });
 }
