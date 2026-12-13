@@ -14,7 +14,8 @@
     "validate-metrics": "tsx scripts/validate-metrics/index.ts",
     "check:public-env": "tsx scripts/check-public-env.ts",
     "check:build-output": "tsx scripts/check-build-output.ts",
-    "audit:client": "tsx scripts/client-graph.ts"
+    "audit:client": "tsx scripts/client-graph.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",
