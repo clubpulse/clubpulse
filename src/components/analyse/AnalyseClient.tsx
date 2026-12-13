@@ -1,5 +1,6 @@
 'use client';
 
+import { useUploadConsent } from '@/components/safeguarding/UploadConsentGate';
 import { Glyph } from '@/components/icons/Glyph';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -298,6 +299,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideStep, setGuideStep] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Nothing is filmed, chosen or analysed until the safeguarding consent is recorded on the server
+  const consent = useUploadConsent('analyse');
   const fileUrlRef = useRef<string | null>(null);
   // The position shown in the figure under the video
   const [detail, setDetail] = useState<(Analysis & { pose: NormalizedLandmark[]; width: number; height: number }) | null>(null);
@@ -435,7 +438,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       setCoaching({ state: 'loading' });
       fetch('/api/analysis/coaching-read', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
         body:    JSON.stringify({
           pose: true, mode: m, hand: hd, view: vw, unique: analysis.unique, shotType: shot, metrics: resultJson.metrics.filter((mk) => !mk.excused), overall,
           previous: previous ? { overall: previous.overall, metrics: previous.metrics.filter((p) => !p.excused).map((p) => ({ key: p.key, score: p.score })) } : undefined,
@@ -454,7 +457,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
           ]);
           fetch('/api/analysis/save-result', {
             method:  'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
             body:    JSON.stringify({ analysis_type: 'pose', result_json: resultJson, coaching_paragraph: coachData?.paragraph ?? null }),
           }).catch(() => {/* silent */});
         })
@@ -1172,7 +1175,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
 
       const res = await fetch('/api/highlights', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
         body: JSON.stringify({ mode, clips }),
       });
       if (!res.ok) throw new Error(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Couldn't save highlights");
@@ -1200,6 +1203,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
 
   return (
     <div className="space-y-6">
+      {consent.gate}
       {/* Page header */}
       <div>
         <h1 className="text-2xl font-semibold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>Analyse</h1>
@@ -1399,10 +1403,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         <div className="mt-4 flex flex-wrap gap-3">
           {!cameraOn && (
             <>
-              <Button onClick={() => fileInputRef.current?.click()} loading={phase === 'loading' && source === 'file'} disabled={phase === 'loading' || phase === 'recording'}>
+              <Button onClick={() => consent.run(() => fileInputRef.current?.click())} loading={phase === 'loading' && source === 'file'} disabled={phase === 'loading' || phase === 'recording'}>
                 {phase === 'loading' && source === 'file' ? 'Reading your clip…' : 'Film or choose a clip'}
               </Button>
-              <Button variant="secondary" onClick={() => startCamera()} disabled={phase === 'loading' || phase === 'recording'}>
+              <Button variant="secondary" onClick={() => consent.run(() => void startCamera())} disabled={phase === 'loading' || phase === 'recording'}>
                 Use the live camera
               </Button>
               {fileShown && phase === 'done' && (

@@ -6,6 +6,7 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
+import { requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
 import { fail, parseBody, unauthorized } from '@/lib/utils/http';
 import { apiReply, prepareBall } from '@/lib/net-lab/service';
 
@@ -18,6 +19,7 @@ const body = z.object({
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const refused = await requireUploadConsent(req, user.id, ['netlab']); if (refused) return refused; }
   const { id } = await params;
   if (!UUID.test(id)) return fail('Session not found.', 404);
   const parsed = await parseBody(req, body, 'Use an mp4, webm or QuickTime clip.');

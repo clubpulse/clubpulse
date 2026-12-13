@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 
 const getRequestAuth = jest.fn();
+// The consent gate has its own tests (upload-consent.test.ts); these tests are about what the route does after it
+jest.mock('@/lib/safeguarding/upload-consent-server', () => ({ requireUploadConsent: async () => null }));
 jest.mock('@/lib/supabase/request-auth', () => ({
   getRequestAuth: (...args: unknown[]) => getRequestAuth(...args),
 }));

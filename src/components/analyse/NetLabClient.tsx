@@ -1,5 +1,6 @@
 'use client';
 
+import { useUploadConsent } from '@/components/safeguarding/UploadConsentGate';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Crosshair, Trash2, Upload, Video } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -13,10 +14,10 @@ type Step = 'setup' | 'record' | 'review';
 
 const RUN_CHOICES: RunValue[] = [0, 1, 2, 3, 4, 6];
 
-async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+async function call<T>(path: string, method = 'GET', body?: unknown, extra: Record<string, string> = {}): Promise<T> {
   const res = await fetch(path, {
     method,
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    headers: body !== undefined ? { 'Content-Type': 'application/json', ...extra } : extra,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const json = await res.json().catch(() => null) as { error?: string } | null;
@@ -25,6 +26,8 @@ async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T>
 }
 
 export function NetLabClient() {
+  // Nothing is recorded, chosen or uploaded until the safeguarding consent is recorded on the server
+  const consent = useUploadConsent('netlab');
   const [step, setStep] = useState<Step>('setup');
   const [overs, setOvers] = useState<OverChoice>('1');
   const [hand, setHand] = useState<Hand>('RHB');
@@ -87,7 +90,7 @@ export function NetLabClient() {
     setBusy('Starting');
     setError(null);
     try {
-      const data = await call<{ session: NetLabSession }>('/api/net-lab/sessions', 'POST', { overs, handedness: hand, cameraEnd });
+      const data = await call<{ session: NetLabSession }>('/api/net-lab/sessions', 'POST', { overs, handedness: hand, cameraEnd }, consent.getHeaders());
       setSession(data.session);
       setSelected(null);
       setClip(null);
@@ -149,13 +152,13 @@ export function NetLabClient() {
     setError(null);
     let ballId = '';
     try {
-      const prep = await call<{ ballId: string; path: string; token: string }>(`/api/net-lab/sessions/${session.id}/balls`, 'POST', { contentType: clip.contentType });
+      const prep = await call<{ ballId: string; path: string; token: string }>(`/api/net-lab/sessions/${session.id}/balls`, 'POST', { contentType: clip.contentType }, consent.getHeaders());
       ballId = prep.ballId;
       const supabase = createClient();
       const uploaded = await supabase.storage.from(NET_LAB_BUCKET).uploadToSignedUrl(prep.path, prep.token, clip.blob, { contentType: clip.contentType });
       if (uploaded.error) throw new Error(uploaded.error.message);
       setBusy('Reading');
-      await call(`/api/net-lab/balls/${prep.ballId}/analyse`, 'POST');
+      await call(`/api/net-lab/balls/${prep.ballId}/analyse`, 'POST', undefined, consent.getHeaders());
       URL.revokeObjectURL(clip.url);
       setClip(null);
       await openSession(session.id);
@@ -209,6 +212,7 @@ export function NetLabClient() {
 
   return (
     <section style={{ display: 'grid', gap: 16 }}>
+      {consent.gate}
       <header>
         <h2 style={title}><Crosshair size={18} color="#C6FF1A" aria-hidden /> Net Lab</h2>
         <p style={quiet}>One delivery at a time. The scorecard, pitch map and wagon wheel are a simulation.</p>
@@ -231,7 +235,7 @@ export function NetLabClient() {
             <Chips value={cameraEnd} onChange={setCameraEnd} options={[['bowler', 'Behind bowler'], ['batter', 'Behind batter']]} />
             {cameraEnd === 'bowler' && <p style={quiet}>Behind bowler is the recommended view.</p>}
           </Field>
-          <button type="button" onClick={start} disabled={!!busy} style={primary}>Start session</button>
+          <button type="button" onClick={() => consent.run(() => void start())} disabled={!!busy} style={primary}>Start session</button>
           {past.length > 0 && (
             <ul style={list}>
               {past.map((item) => (
@@ -252,9 +256,9 @@ export function NetLabClient() {
           <video ref={videoRef} playsInline muted autoPlay style={{ ...preview, display: recording ? 'block' : 'none' }} />
           {clip && !recording && <video src={clip.url} controls playsInline style={preview} />}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {!recording && <button type="button" onClick={startRecording} disabled={!!busy || session.full} style={primary}><Video size={16} aria-hidden /> Record</button>}
+            {!recording && <button type="button" onClick={() => consent.run(() => void startRecording())} disabled={!!busy || session.full} style={primary}><Video size={16} aria-hidden /> Record</button>}
             {recording && <button type="button" onClick={stopRecording} style={primary}>Stop</button>}
-            <button type="button" onClick={() => fileRef.current?.click()} disabled={!!busy || recording || session.full} style={quietBtn}><Upload size={16} aria-hidden /> Choose a clip</button>
+            <button type="button" onClick={() => consent.run(() => fileRef.current?.click())} disabled={!!busy || recording || session.full} style={quietBtn}><Upload size={16} aria-hidden /> Choose a clip</button>
             <input ref={fileRef} type="file" accept="video/mp4,video/webm,video/quicktime" hidden onChange={(event) => { takeFile(event.target.files?.[0] ?? null); event.target.value = ''; }} />
           </div>
           {session.fullReason && <p style={quiet}>{session.fullReason}</p>}

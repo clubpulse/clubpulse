@@ -26,6 +26,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient }             from '@/lib/supabase/server';
 import { refuseIfLocked }          from '@/lib/account/lock';
+import { requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
 
 export async function POST(req: NextRequest) {
   try {
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
     }
     { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
+    { const refused = await requireUploadConsent(req, user.id, ['analyse', 'balltrack']); if (refused) return refused; }
 
     const body = await req.json();
     const { analysis_type, result_json, coaching_paragraph } = body as {

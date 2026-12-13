@@ -5,6 +5,7 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
+import { requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
 import { parseBody, unauthorized } from '@/lib/utils/http';
 import { apiReply, createSession, listSessions } from '@/lib/net-lab/service';
 
@@ -23,6 +24,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const refused = await requireUploadConsent(req, user.id, ['netlab']); if (refused) return refused; }
   const parsed = await parseBody(req, setup, 'Choose the overs, the batter and the camera end.');
   if ('response' in parsed) return parsed.response;
   return apiReply(await createSession(supabase, user.id, parsed.data));

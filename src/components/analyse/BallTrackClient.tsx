@@ -1,5 +1,6 @@
 'use client';
 
+import { useUploadConsent } from '@/components/safeguarding/UploadConsentGate';
 import { Glyph } from '@/components/icons/Glyph';
 /**
  * BallTrackClient
@@ -39,20 +40,22 @@ const TRAIL_FRAMES = 10;
 interface DropZoneProps {
   onFile:   (f: File) => void;
   disabled: boolean;
+  /** Runs the action once the safeguarding consent is in place, asking for it first when it is not */
+  gate:     (action: () => void) => void;
 }
 
-function DropZone({ onFile, disabled }: DropZoneProps) {
+function DropZone({ onFile, disabled, gate }: DropZoneProps) {
   const inputRef        = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
 
   const handle = (file: File | undefined) => {
     if (!file || disabled) return;
-    onFile(file);
+    gate(() => onFile(file));
   };
 
   return (
     <div
-      onClick={() => !disabled && inputRef.current?.click()}
+      onClick={() => !disabled && gate(() => inputRef.current?.click())}
       onDragOver={(e) => { e.preventDefault(); if (!disabled) setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => {
@@ -387,6 +390,8 @@ function CoachingCard({ paragraph, loading }: { paragraph: string | null; loadin
 // ── Main component ────────────────────────────────────────────────────────────
 
 export function BallTrackClient() {
+  // Nothing is chosen or analysed until the safeguarding consent is recorded on the server
+  const consent = useUploadConsent('balltrack');
   const [file,       setFile]       = useState<File | null>(null);
   const [videoSrc,   setVideoSrc]   = useState<string | null>(null);
   const [status,     setStatus]     = useState<'idle' | 'uploading' | 'done' | 'error'>('idle');
@@ -426,7 +431,7 @@ export function BallTrackClient() {
       // Generate coaching read server-side (Anthropic key stays server-side)
       const coachRes = await fetch('/api/analysis/coaching-read', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
         body:    JSON.stringify({
           speed_kph:    data.speed_kph,
           swing_px:     data.swing_px,
@@ -450,7 +455,7 @@ export function BallTrackClient() {
       // Save to Supabase (best-effort — never surfaces errors to user)
       fetch('/api/analysis/save-result', {
         method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
         body:    JSON.stringify({
           analysis_type:      'ball',
           result_json:        data,
@@ -540,7 +545,7 @@ export function BallTrackClient() {
 
       {/* Upload zone — only shown when idle or error */}
       {(status === 'idle' || status === 'error') && (
-        <DropZone onFile={analyse} disabled={uploading} />
+        <DropZone onFile={analyse} disabled={uploading} gate={consent.run} />
       )}
 
       {/* Progress */}

@@ -8,10 +8,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { HIGHLIGHTS_BUCKET, SIGNED_URL_SECONDS, clipLabel, clipUploadProblem, parseHighlightRequest, type HighlightClip } from '@/lib/highlights';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
+import { requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
 
 export async function POST(req: NextRequest) {
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const refused = await requireUploadConsent(req, user.id, ['highlights', 'analyse']); if (refused) return refused; }
 
   const parsed = parseHighlightRequest(await readJson(req), user.id);
   if ('error' in parsed) return fail(parsed.error);
