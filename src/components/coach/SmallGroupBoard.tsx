@@ -46,7 +46,7 @@ export function SmallGroupBoard({ isCoach, canBook }: { isCoach: boolean; canBoo
           {s.description ? <p style={{ margin: '12px 0 0', color: 'rgba(255,255,255,.85)', lineHeight: 1.55 }}>{s.description}</p> : null}
           <p style={{ margin: '12px 0 0', fontSize: 13, color: 'rgba(255,255,255,.75)' }}>{s.spots_left} of {s.max_players} spots left. Runs with {s.min_players} or more players. Paid upfront and refunded in full if it does not run.</p>
           <div style={{ marginTop: 14, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {canBook ? (s.booked ? <b style={{ color: '#C6FF1A' }}>You are booked</b> : <button type="button" style={{ ...lime, opacity: s.spots_left ? 1 : 0.5 }} disabled={!s.spots_left || busy === s.id} onClick={() => book(s.id)}>{busy === s.id ? 'Opening checkout' : 'Book and pay with Square'}</button>) : null}
+            {canBook ? (s.booked ? <b style={{ color: '#C6FF1A' }}>You are booked</b> : <button type="button" style={{ ...lime, opacity: s.spots_left ? 1 : 0.5 }} disabled={!s.spots_left || busy === s.id} onClick={() => book(s.id)}>{busy === s.id ? 'Opening checkout' : 'Book & pay spot'}</button>) : null}
             {isCoach ? (s.interested ? <b style={{ color: '#C6FF1A' }}>Interest sent</b> : <button type="button" style={{ ...lime, background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,.4)' }} disabled={busy === s.id} onClick={() => interest(s.id)}>Express interest to coach</button>) : null}
           </div>
         </article>

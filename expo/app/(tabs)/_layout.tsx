@@ -19,6 +19,7 @@ const ICONS: Record<TabIcon, keyof typeof Ionicons.glyphMap> = {
   heart: 'heart',
   school: 'school',
   film: 'film',
+  chat: 'chatbubbles',
   calendar: 'calendar',
   shield: 'shield',
   'shield-checkmark': 'shield-checkmark',
@@ -34,6 +35,7 @@ function RoleTabBar({ state, navigation }: { state: { index: number; routes: Arr
 
   const badge = (name: string) => {
     if (role === 'parent' && name === 'children') return waiting;
+    if (role === 'parent' && name === 'safety') return waiting;
     if (role === 'admin' && name === 'welfare') return approvalQueue.length;
     if (name === 'community' && role !== 'parent') return waiting;
     return 0;
@@ -82,6 +84,12 @@ export default function TabsLayout() {
     if (screen && ROLE_TAB_NAMES.includes(screen) && !tabsFor(role).some((t) => t.name === screen)) router.navigate('/(tabs)');
   }, [screen, role, router]);
 
+  // Coaches land on Students and parents on My Juniors, because Home is not on their footer.
+  const first = tabsFor(role)[0]?.name;
+  useEffect(() => {
+    if (role && first && first !== 'index' && (screen === 'index' || screen === null)) router.navigate(`/(tabs)/${first}` as never);
+  }, [role, first, screen, router]);
+
   const show = (name: string) => (visible.has(name) ? {} : { href: null as null });
 
   return (
@@ -97,10 +105,12 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home', ...show('index') }} />
       <Tabs.Screen name="technique" options={{ title: 'Analysis', ...show('technique') }} />
-      <Tabs.Screen name="clips" options={{ title: 'Clips', ...show('clips') }} />
+      <Tabs.Screen name="clips" options={{ title: 'Reviews', ...show('clips') }} />
+      <Tabs.Screen name="progress" options={{ title: 'Progress', ...show('progress') }} />
+      <Tabs.Screen name="messages" options={{ title: 'Messages', ...show('messages') }} />
       <Tabs.Screen name="students" options={{ title: 'Students', ...show('students') }} />
       <Tabs.Screen name="sessions" options={{ title: 'Sessions', ...show('sessions') }} />
-      <Tabs.Screen name="children" options={{ title: 'Children', ...show('children') }} />
+      <Tabs.Screen name="children" options={{ title: 'My Juniors', ...show('children') }} />
       <Tabs.Screen name="club" options={{ title: 'Members', ...show('club') }} />
       <Tabs.Screen name="coaches" options={{ title: 'Coaches', ...show('coaches') }} />
       <Tabs.Screen name="wellness" options={{ title: 'Wellness', ...show('wellness') }} />

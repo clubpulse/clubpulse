@@ -19,6 +19,23 @@ const APP_PATHS = [
   '/cricket-cv',
   '/form-guide',
   '/companion',
+  '/coach/payouts',
+  '/small-group',
+  '/parent/juniors',
+  '/parent/calendar',
+  '/parent/progress',
+  '/parent/messages',
+  '/parent/community',
+  '/parent/safety',
+  '/community/feed',
+  '/community/near',
+  '/community/notifications',
+  '/community/people',
+  '/academy/play',
+  '/academy/plan',
+  '/academy/coach',
+  '/wellness',
+  '/analyse/replay',
 ];
 
 /** The page to land on: an allowed path with its query string, never another site. */

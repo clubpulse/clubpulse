@@ -8,6 +8,27 @@ import { Screen } from '../components/Screen';
 import { GlowCard } from '../components/Magic';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
+// A cricket ground behind the figure: sky, striped outfield, the square, a pitch with creases and stumps. Never an empty void.
+function Ground({ size, yaw }: { size: number; yaw: number }) {
+  const horizon = size * 0.42;
+  const turn = Math.sin(yaw) * size * 0.08;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: size, height: size }}>
+      <View style={{ position: 'absolute', left: 0, top: horizon, width: size, height: size - horizon, backgroundColor: '#2F7D32' }} />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <View key={i} style={{ position: 'absolute', left: 0, top: horizon + ((size - horizon) / 5) * i, width: size, height: (size - horizon) / 10, backgroundColor: 'rgba(255,255,255,0.06)' }} />
+      ))}
+      <View style={{ position: 'absolute', left: size * 0.5 - size * 0.09 + turn, top: horizon, width: size * 0.18, height: size - horizon, backgroundColor: '#C9B27C', opacity: 0.9 }} />
+      <View style={{ position: 'absolute', left: size * 0.5 - size * 0.12 + turn, top: size * 0.8, width: size * 0.24, height: 2, backgroundColor: '#fff' }} />
+      <View style={{ position: 'absolute', left: size * 0.5 - size * 0.12 + turn, top: horizon + 4, width: size * 0.24, height: 2, backgroundColor: '#fff' }} />
+      {[-1, 0, 1].map((i) => (
+        <View key={i} style={{ position: 'absolute', left: size * 0.5 - 1 + i * 5 + turn, top: horizon - size * 0.06, width: 2, height: size * 0.06, backgroundColor: '#F0E2BE' }} />
+      ))}
+      <View style={{ position: 'absolute', left: size * 0.08 - turn, top: horizon - size * 0.1, width: size * 0.22, height: size * 0.1, backgroundColor: '#8B6B4A', borderTopLeftRadius: 6, borderTopRightRadius: 6 }} />
+    </View>
+  );
+}
+
 type Replay = { empty: boolean; keypoints?: P3[][] };
 const SIZE = 320;
 
@@ -49,7 +70,8 @@ export default function ReplayScreen() {
       {data?.empty && <GlowCard tint="#38BDF8"><Text style={fonts.title}>No replay yet</Text><Text style={[fonts.small, { marginTop: 4 }]}>Film a new clip to get a replay you can turn. Clips filmed before this update do not have one.</Text></GlowCard>}
       {pts && (
         <>
-          <View {...pan.panHandlers} accessibilityLabel="3D figure. Drag sideways to turn it." style={{ width: SIZE, height: SIZE, alignSelf: 'center', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: radius.lg, overflow: 'hidden' }}>
+          <View {...pan.panHandlers} accessibilityLabel="3D figure. Drag sideways to turn it." style={{ width: SIZE, height: SIZE, alignSelf: 'center', backgroundColor: '#9CC8F0', borderRadius: radius.lg, overflow: 'hidden' }}>
+            <Ground size={SIZE} yaw={yaw} />
             {BONES.map(([a, b], i) => {
               const s = segment(pts[a], pts[b], scale);
               return <View key={i} style={{ position: 'absolute', left: at(s.cx) - s.length / 2, top: at(s.cy) + SIZE * 0.05 - 1.5, width: s.length, height: 3, borderRadius: 2, backgroundColor: '#38BDF8', transform: [{ rotate: `${s.angle}rad` }] }} />;
