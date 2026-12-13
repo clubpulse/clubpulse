@@ -11,9 +11,9 @@ export default function AICoachPage() {
       <style>{`
         .ai-root * { box-sizing: border-box; margin: 0; padding: 0; }
         .ai-root {
-          --bg: #04091A; --bg2: #07102B; --bg3: #111;
+          --bg: #0A1024; --bg2: #111936; --bg3: #111;
           --fg: #f0ece4; --fg2: rgba(240,236,228,0.55); --fg3: rgba(240,236,228,0.28);
-          --red: #1D4ED8; --gold: #EFC84A; --green: #2ecc71; --orange: #f97316;
+          --red: #C6FF1A; --gold: #EFC84A; --green: #2ecc71; --orange: #f97316;
           --border: rgba(255,255,255,0.07);
           background: var(--bg); color: var(--fg);
           font-family: 'Inter', sans-serif; overflow-x: hidden;
@@ -25,11 +25,11 @@ export default function AICoachPage() {
         .ai-nav { position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border);background:rgba(8,8,8,0.92);backdrop-filter:blur(16px); }
         .ai-nav-inner { max-width:1200px;margin:0 auto;padding:0 40px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:24px; }
         .ai-logo { display:flex;align-items:center;gap:8px;text-decoration:none; }
-        .ai-logo-mark {width:30px;height:30px;border-radius:7px;background:linear-gradient(145deg,#0F1F5C 0%,#1D4ED8 50%,#3B82F6 100%);box-shadow:0 0 0 1px rgba(96,165,250,0.25),0 0 16px rgba(29,78,216,0.4);display:grid;place-items:center;}
-        .ai-logo-name {font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;} .ai-logo-name .club {color:#f0ece4;} .ai-logo-name .pulse {color:#60A5FA;}
+        .ai-logo-mark {width:30px;height:30px;border-radius:7px;background:linear-gradient(145deg,#26330A 0%,#C6FF1A 50%,#D6FF5A 100%);box-shadow:0 0 0 1px rgba(198,255,26,0.25),0 0 16px rgba(198,255,26,0.4);display:grid;place-items:center;}
+        .ai-logo-name {font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;} .ai-logo-name .club {color:#f0ece4;} .ai-logo-name .pulse {color:#C6FF1A;}
         .ai-nav-back { font-size:13px;color:var(--fg3);text-decoration:none;transition:color 0.15s; }
         .ai-nav-back:hover { color:var(--fg); }
-        .ai-nav-cta { padding:9px 20px;font-size:13px;font-weight:700;background:var(--red);color:#fff;text-decoration:none;border-radius:9px;transition:opacity 0.12s; }
+        .ai-nav-cta { padding:9px 20px;font-size:13px;font-weight:700;background:var(--red);color:#0A1024;text-decoration:none;border-radius:9px;transition:opacity 0.12s; }
         .ai-nav-cta:hover { opacity:0.88; }
 
         .ai-hero { max-width:1200px;margin:0 auto;padding:80px 40px 64px;display:grid;grid-template-columns:1fr 420px;gap:64px;align-items:start; }
@@ -39,13 +39,13 @@ export default function AICoachPage() {
         .ai-sub { font-size:17px;color:var(--fg2);line-height:1.65;max-width:520px;margin-bottom:36px; }
         .ai-road-tag { display:inline-flex;align-items:center;gap:6px;background:rgba(249,115,22,0.12);border:1px solid rgba(249,115,22,0.25);color:var(--orange);font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;border-radius:20px;padding:5px 12px;margin-bottom:24px; }
         .ai-btns { display:flex;gap:12px;flex-wrap:wrap; }
-        .ai-btn-red { padding:13px 26px;font-size:14px;font-weight:700;background:var(--red);color:#fff;text-decoration:none;border-radius:10px;transition:opacity 0.12s; }
+        .ai-btn-red { padding:13px 26px;font-size:14px;font-weight:700;background:var(--red);color:#0A1024;text-decoration:none;border-radius:10px;transition:opacity 0.12s; }
         .ai-btn-red:hover { opacity:0.88; }
         .ai-btn-ghost { padding:13px 26px;font-size:14px;font-weight:600;border:1px solid var(--border);color:var(--fg2);text-decoration:none;border-radius:10px;transition:border-color 0.15s,color 0.15s; }
         .ai-btn-ghost:hover { border-color:rgba(255,255,255,0.2);color:var(--fg); }
 
         /* POSE MOCKUP */
-        .ai-pose-card { background:#04091A;border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 0 60px rgba(46,204,113,0.06); }
+        .ai-pose-card { background:#0A1024;border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 0 60px rgba(46,204,113,0.06); }
         .ai-cam-label { display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;color:var(--green);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px; }
         .ai-cam-dot { width:5px;height:5px;border-radius:50%;background:var(--green);animation:ai-blink 2s infinite; }
         .ai-pose-frame {
@@ -80,7 +80,7 @@ export default function AICoachPage() {
 
         .ai-steps { display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--border);border:1px solid var(--border);border-radius:18px;overflow:hidden; }
         .ai-step { background:var(--bg2);padding:32px 28px; }
-        .ai-step-n { font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.1em;color:rgba(29,78,216,0.4);margin-bottom:14px; }
+        .ai-step-n { font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.1em;color:rgba(198,255,26,0.4);margin-bottom:14px; }
         .ai-step-icon { font-size:26px;margin-bottom:12px; }
         .ai-step-h { font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:800;color:var(--fg);margin-bottom:6px; }
         .ai-step-body { font-size:12.5px;color:var(--fg2);line-height:1.65; }
@@ -108,9 +108,9 @@ export default function AICoachPage() {
 
         .ai-cta { background:var(--red);border-top:1px solid rgba(255,255,255,0.08); }
         .ai-cta-inner { max-width:1200px;margin:0 auto;padding:72px 40px;display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap; }
-        .ai-cta-h { font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:800;letter-spacing:-0.02em;color:#fff; }
-        .ai-cta-sub { font-size:14px;color:rgba(255,255,255,0.65);margin-top:6px; }
-        .ai-cta-btn { padding:14px 30px;font-size:14px;font-weight:700;background:#fff;color:var(--red);text-decoration:none;border-radius:10px;white-space:nowrap;transition:opacity 0.12s; }
+        .ai-cta-h { font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:800;letter-spacing:-0.02em;color:#0A1024; }
+        .ai-cta-sub { font-size:14px;color:rgba(10,16,36,0.72);margin-top:6px; }
+        .ai-cta-btn { padding:14px 30px;font-size:14px;font-weight:700;background:#0A1024;color:var(--red);text-decoration:none;border-radius:10px;white-space:nowrap;transition:opacity 0.12s; }
         .ai-cta-btn:hover { opacity:0.9; }
         .ai-footer { border-top:1px solid var(--border); }
         .ai-footer-inner { max-width:1200px;margin:0 auto;padding:32px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px; }
@@ -159,8 +159,8 @@ export default function AICoachPage() {
               <span className="ai-hud-label">MEDIAPIPE · 33PT · 30FPS</span>
               <svg viewBox="0 0 160 240" fill="none" style={{width:'140px',height:'200px',position:'relative',zIndex:1}}>
                 <ellipse cx="82" cy="22" rx="14" ry="15" fill="rgba(240,236,228,0.85)"/>
-                <path d="M68 19 Q68 5 82 5 Q96 5 96 19 Z" fill="#1D4ED8"/>
-                <rect x="94" y="13" width="11" height="6" rx="2" fill="#1D4ED8"/>
+                <path d="M68 19 Q68 5 82 5 Q96 5 96 19 Z" fill="#C6FF1A"/>
+                <rect x="94" y="13" width="11" height="6" rx="2" fill="#C6FF1A"/>
                 <rect x="78" y="37" width="8" height="8" rx="3" fill="rgba(240,236,228,0.7)"/>
                 <path d="M62 46 Q72 42 82 43 Q93 42 102 46 L100 96 Q91 99 82 99 Q72 99 64 96 Z" fill="rgba(240,236,228,0.12)" stroke="rgba(240,236,228,0.3)" strokeWidth="1.5"/>
                 <path d="M100 50 Q114 38 122 24 Q126 16 120 12" stroke="rgba(240,236,228,0.75)" strokeWidth="6" strokeLinecap="round" fill="none"/>
@@ -180,8 +180,8 @@ export default function AICoachPage() {
                 <circle cx="82" cy="96" r="4.5" fill="#EFC84A"/>
                 <circle cx="54" cy="158" r="4" fill="#EFC84A"/>
                 <circle cx="100" cy="156" r="4" fill="#EFC84A"/>
-                <circle cx="55" cy="174" r="3.5" fill="rgba(29,78,216,0.9)"/>
-                <circle cx="96" cy="170" r="3.5" fill="rgba(29,78,216,0.9)"/>
+                <circle cx="55" cy="174" r="3.5" fill="rgba(198,255,26,0.9)"/>
+                <circle cx="96" cy="170" r="3.5" fill="rgba(198,255,26,0.9)"/>
                 <line x1="120" y1="11" x2="100" y2="50" stroke="#2ecc71" strokeWidth="1" opacity="0.4"/>
                 <line x1="33" y1="88" x2="64" y2="52" stroke="#2ecc71" strokeWidth="1" opacity="0.4"/>
               </svg>

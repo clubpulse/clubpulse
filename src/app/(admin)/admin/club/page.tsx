@@ -8,9 +8,9 @@ import { RAFFLES_ENABLED } from '@/lib/nav/menu';
 const FEATURE_GROUPS = [
   {
     section: 'Scores & Rewards',
-    color: '#2563EB',
-    bg: 'rgba(37,99,235,0.08)',
-    border: 'rgba(37,99,235,0.18)',
+    color: '#C6FF1A',
+    bg: 'rgba(198,255,26,0.08)',
+    border: 'rgba(198,255,26,0.18)',
     features: [
       { href: '/admin/club/scores-rules', icon: '🎛️', label: 'Scores Controls', desc: 'Values, on/off switches and the weekly limit' },
       { href: '/admin/club/attendance', icon: '🏋️', label: 'Training & Fees', desc: 'Mark attendance and fees paid · pays Scores' },
@@ -142,7 +142,7 @@ export default async function ClubOverviewPage() {
         {stats.map((stat) => (
           <Link key={stat.label} href={stat.href} style={{ textDecoration: 'none' }}>
             <div style={{
-              background: '#07102B',
+              background: '#111936',
               border: '1px solid rgba(255,255,255,0.07)',
               borderRadius: '14px', padding: '16px',
             }}>

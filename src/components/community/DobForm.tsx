@@ -39,7 +39,7 @@ export function DobForm() {
         </label>
       )}
       {error && <p role="alert" style={{ color: '#f87171', margin: 0 }}>{error}</p>}
-      <button type="submit" disabled={pending || !dob} style={{ padding: '10px 14px', borderRadius: 8, border: 0, background: '#60a5fa', color: '#0a0a0a', fontWeight: 600 }}>
+      <button type="submit" disabled={pending || !dob} style={{ padding: '10px 14px', borderRadius: 8, border: 0, background: '#60A5FA', color: '#0a0a0a', fontWeight: 600 }}>
         {pending ? 'Saving…' : 'Save'}
       </button>
     </form>

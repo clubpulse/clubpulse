@@ -6,7 +6,7 @@ export type PillarStatus = 'live' | 'app' | 'soon';
 export type PillarGroup = { status: PillarStatus; items: { h: string; body: string }[] };
 
 const LABEL: Record<PillarStatus, string> = { live: 'Live now', app: 'In the app', soon: 'Coming soon' };
-const COLOUR: Record<PillarStatus, string> = { live: '#4ADE80', app: '#60A5FA', soon: '#EFC84A' };
+const COLOUR: Record<PillarStatus, string> = { live: '#4ADE80', app: '#C6FF1A', soon: '#EFC84A' };
 const NOTE: Record<PillarStatus, string> = {
   live: 'Available on the website today.',
   app: 'In the SHIFTUP mobile app, not on the website yet.',
@@ -29,7 +29,7 @@ export default function PillarPage(props: {
   return (
     <div className="pp-root">
       <style>{`
-        .pp-root { background: #060A16; color: #E2E8F0; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; }
+        .pp-root { background: #0A1024; color: #E2E8F0; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; }
         .pp-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
         .pp-hero { padding: 80px 0 40px; }
         .pp-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
@@ -71,7 +71,7 @@ export default function PillarPage(props: {
         ))}
         <p className="pp-foot">
           {props.note ? `${props.note} ` : ''}
-          Scores are earned across every pillar and never sold. <Link href="/for-players" style={{ color: '#60A5FA' }}>Back to all four pillars</Link>
+          Scores are earned across every pillar and never sold. <Link href="/for-players" style={{ color: '#C6FF1A' }}>Back to all four pillars</Link>
         </p>
       </main>
       <MarketingFooter />

@@ -100,7 +100,7 @@ export default async function DevelopmentPage() {
   const report = summariseDevelopment(asAnalysisRows(rows));
   const bowling = report.metrics.filter((m) => m.group === 'bowling');
   const technique = report.metrics.filter((m) => m.group === 'technique');
-  const toneFor = (group: DevMetric['group']) => (group === 'bowling' ? '#60A5FA' : '#22C55E');
+  const toneFor = (group: DevMetric['group']) => (group === 'bowling' ? '#C6FF1A' : '#22C55E');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
@@ -118,7 +118,7 @@ export default async function DevelopmentPage() {
           <div style={{ marginBottom: '16px' }}><Glyph e="📈" size={40} /></div>
           <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', margin: '0 0 8px' }}>No sessions yet</p>
           <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.45)', margin: '0 0 24px' }}>Analyse a shot or a delivery twice, and your trajectory shows up here.</p>
-          <Link href="/analyse" style={{ display: 'inline-block', padding: '12px 24px', background: '#2563EB', borderRadius: '10px', color: '#fff', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Start analysing</Link>
+          <Link href="/analyse" style={{ display: 'inline-block', padding: '12px 24px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Start analysing</Link>
         </div>
       ) : (
         <>
@@ -159,18 +159,18 @@ export default async function DevelopmentPage() {
                     <span style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</span>
                     <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', marginLeft: '8px' }}>{formatDate(s.at)}</span>
                   </div>
-                  <span style={{ fontSize: '14px', fontWeight: 700, color: s.kind === 'ball' ? '#60A5FA' : '#22C55E' }}>{s.summary}</span>
+                  <span style={{ fontSize: '14px', fontWeight: 700, color: s.kind === 'ball' ? '#C6FF1A' : '#22C55E' }}>{s.summary}</span>
                 </div>
               ))}
             </section>
           )}
 
-          <div style={{ background: 'rgba(37,99,235,0.08)', border: '1px solid rgba(37,99,235,0.18)', borderRadius: '14px', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+          <div style={{ background: 'rgba(198,255,26,0.08)', border: '1px solid rgba(198,255,26,0.18)', borderRadius: '14px', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
             <div>
-              <p style={{ fontSize: '14px', fontWeight: 700, color: '#60A5FA', margin: '0 0 4px' }}>Want a plain explanation of this trend?</p>
+              <p style={{ fontSize: '14px', fontWeight: 700, color: '#C6FF1A', margin: '0 0 4px' }}>Want a plain explanation of this trend?</p>
               <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', margin: 0 }}>Coach AI can say what to work on next.</p>
             </div>
-            <Link href="/companion" style={{ padding: '10px 20px', background: '#2563EB', borderRadius: '10px', color: '#fff', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Ask Coach AI</Link>
+            <Link href="/companion" style={{ padding: '10px 20px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Ask Coach AI</Link>
           </div>
         </>
       )}

@@ -29,7 +29,7 @@ export function AddPlayerSide() {
         <p style={{ margin: '3px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.55)' }}>Add the player side and it sits next to the club side: Scores, analysis, wellness and the rest.</p>
         {failed && <p role="alert" style={{ margin: '6px 0 0', fontSize: '12px', color: '#F87171' }}>That did not work. Try again.</p>}
       </div>
-      <button type="button" onClick={add} disabled={busy} style={{ border: 'none', borderRadius: '10px', padding: '10px 16px', fontWeight: 700, fontSize: '14px', color: '#fff', background: '#2563EB', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1, whiteSpace: 'nowrap' }}>
+      <button type="button" onClick={add} disabled={busy} style={{ border: 'none', borderRadius: '10px', padding: '10px 16px', fontWeight: 700, fontSize: '14px', color: '#0A1024', background: '#C6FF1A', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1, whiteSpace: 'nowrap' }}>
         {busy ? 'Adding…' : 'Add the player side'}
       </button>
     </section>

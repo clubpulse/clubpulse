@@ -66,7 +66,7 @@ export function ChatWindow({
       overflow: 'hidden',
       borderRadius: '20px',
       border: '1px solid rgba(255,255,255,0.07)',
-      background: '#04091A',
+      background: '#0A1024',
       fontFamily: "'Inter', sans-serif",
     }}>
       {/* Header */}

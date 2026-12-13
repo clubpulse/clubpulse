@@ -7,13 +7,13 @@ const STATUS_STYLES: Record<string, { background: string; color: string; label: 
   pending:   { background: 'rgba(251,191,36,0.12)', color: '#fbbf24', label: 'Pending' },
   fulfilled: { background: 'rgba(52,211,153,0.12)', color: '#34d399', label: 'Fulfilled' },
   cancelled: { background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.35)', label: 'Cancelled' },
-  refunded:  { background: 'rgba(96,165,250,0.12)', color: '#60a5fa', label: 'Refunded' },
+  refunded:  { background: 'rgba(198,255,26,0.12)', color: '#C6FF1A', label: 'Refunded' },
 };
 
 export function RedemptionHistory({ redemptions }: { redemptions: KitRedemption[] }) {
   if (redemptions.length === 0) {
     return (
-      <div style={{ padding: '32px 24px', textAlign: 'center', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.07)', background: '#07102B' }}>
+      <div style={{ padding: '32px 24px', textAlign: 'center', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.07)', background: '#111936' }}>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.35)' }}>
           No kit redemptions yet — redeem a deal above to get started.
         </p>
@@ -22,7 +22,7 @@ export function RedemptionHistory({ redemptions }: { redemptions: KitRedemption[
   }
 
   return (
-    <div style={{ borderRadius: '14px', border: '1px solid rgba(255,255,255,0.07)', background: '#07102B', overflow: 'hidden', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ borderRadius: '14px', border: '1px solid rgba(255,255,255,0.07)', background: '#111936', overflow: 'hidden', fontFamily: "'Inter', sans-serif" }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>

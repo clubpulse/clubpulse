@@ -72,7 +72,7 @@ export function FormTicker({ form }: FormTickerProps) {
   return (
     <div
       style={{
-        background: '#07102B',
+        background: '#111936',
         border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: '16px',
         padding: '20px',

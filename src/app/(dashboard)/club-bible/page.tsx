@@ -80,7 +80,7 @@ export default async function ClubBiblePage() {
             left: '40px',
             right: '40px',
             height: '3px',
-            background: 'linear-gradient(90deg, #1D4ED8, #c0392b, #1D4ED8)',
+            background: 'linear-gradient(90deg, #C6FF1A, #c0392b, #C6FF1A)',
             borderRadius: '0 0 3px 3px',
           }} />
 
@@ -90,7 +90,7 @@ export default async function ClubBiblePage() {
             fontSize: '13px',
             textTransform: 'uppercase',
             letterSpacing: '2px',
-            color: '#3B82F6',
+            color: '#D6FF5A',
             margin: '0 0 20px',
             textAlign: 'center',
           }}>
@@ -123,8 +123,8 @@ export default async function ClubBiblePage() {
         </div>
       ) : (
         <div style={{
-          background: 'rgba(29,78,216,0.06)',
-          border: '1px dashed rgba(37,99,235,0.35)',
+          background: 'rgba(198,255,26,0.06)',
+          border: '1px dashed rgba(198,255,26,0.35)',
           borderRadius: '14px',
           padding: '32px',
           textAlign: 'center',
@@ -154,8 +154,8 @@ export default async function ClubBiblePage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {featured.map((m) => (
               <div key={m.id} style={{
-                background: 'rgba(37,99,235,0.10)',
-                border: '1px solid rgba(37,99,235,0.28)',
+                background: 'rgba(198,255,26,0.10)',
+                border: '1px solid rgba(198,255,26,0.28)',
                 borderRadius: '12px',
                 padding: '14px 16px',
               }}>

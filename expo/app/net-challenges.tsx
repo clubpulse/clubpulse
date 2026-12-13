@@ -60,7 +60,7 @@ function LiveChallenges() {
             <TextInput value={score[c.id] ?? ''} onChangeText={(v) => setScore((s) => ({ ...s, [c.id]: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder={c.unit} placeholderTextColor="rgba(255,255,255,0.4)"
               style={{ flex: 1, color: colors.white, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: radius.md, padding: 12 }} />
             <Pressable onPress={() => enter(c.id)} disabled={!score[c.id]} accessibilityRole="button" style={{ backgroundColor: '#A78BFA', borderRadius: radius.md, paddingHorizontal: 16, justifyContent: 'center', opacity: score[c.id] ? 1 : 0.5 }}>
-              <Text style={{ fontWeight: '800', color: '#04091A' }}>Enter</Text>
+              <Text style={{ fontWeight: '800', color: '#0A1024' }}>Enter</Text>
             </Pressable>
           </View>
         </GlowCard>

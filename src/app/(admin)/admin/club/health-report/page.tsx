@@ -87,7 +87,7 @@ export default async function ClubHealthReportPage() {
 
       {/* Legend */}
       <div style={{
-        background: '#07102B',
+        background: '#111936',
         border: '1px solid rgba(255,255,255,0.06)',
         borderRadius: '14px',
         padding: '16px 20px',

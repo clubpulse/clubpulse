@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     marginTop: spacing.sm,
   },
-  redeemBtnText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  redeemBtnText: { color: colors.ink, fontWeight: '700', fontSize: 14 },
 
   scoresPrizeRow: {
     flexDirection: 'row',
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   doneBtnText: { color: colors.white, fontWeight: '700', fontSize: 16 },
 
   upsellCard: {
-    borderColor: 'rgba(96,165,250,0.3)',
+    borderColor: 'rgba(198,255,26,0.3)',
     borderWidth: 1,
     alignItems: 'center',
     gap: spacing.sm,
@@ -468,5 +468,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     marginTop: spacing.xs,
   },
-  upsellBtnText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  upsellBtnText: { color: colors.ink, fontWeight: '700', fontSize: 14 },
 });

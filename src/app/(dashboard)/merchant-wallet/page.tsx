@@ -154,13 +154,13 @@ export default function MerchantWalletPage() {
 
   return (
     <div style={{ maxWidth: 480, margin: '0 auto', padding: '24px 16px', fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: '#04091A', marginBottom: 4 }}>Merchant Wallet</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0A1024', marginBottom: 4 }}>Merchant Wallet</h1>
       <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 24 }}>Accept Scores payments and cash out to your bank</p>
 
       {/* Balance card */}
       {wallet && (
         <div style={{
-          background: 'linear-gradient(135deg, #04091A 0%, #0C1A38 100%)',
+          background: 'linear-gradient(135deg, #0A1024 0%, #182349 100%)',
           borderRadius: 16, padding: '20px 24px', color: '#fff', marginBottom: 24,
         }}>
           <p style={{ margin: '0 0 4px', fontSize: 13, opacity: 0.7 }}>Available Scores</p>
@@ -186,14 +186,14 @@ export default function MerchantWalletPage() {
 
       {/* Accept payment */}
       <div style={{ background: '#f9fafb', borderRadius: 14, padding: 20, marginBottom: 20, border: '1.5px solid #e5e7eb' }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 16px', color: '#04091A' }}>Accept a Payment</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 16px', color: '#0A1024' }}>Accept a Payment</h2>
 
         {scanStep === 'idle' && (
           <button
             onClick={handlePasteQR}
             style={{
               width: '100%', padding: '12px', borderRadius: 10,
-              background: '#2563EB', color: '#fff', fontWeight: 700,
+              background: '#C6FF1A', color: '#0A1024', fontWeight: 700,
               fontSize: 15, border: 'none', cursor: 'pointer',
             }}
           >
@@ -223,8 +223,8 @@ export default function MerchantWalletPage() {
 
         {scanStep === 'confirm' && scanned && (
           <div>
-            <div style={{ background: '#EFF6FF', borderRadius: 10, padding: '12px 16px', marginBottom: 12 }}>
-              <p style={{ margin: 0, fontWeight: 700, fontSize: 20, color: '#2563EB' }}>
+            <div style={{ background: '#F7FFE0', borderRadius: 10, padding: '12px 16px', marginBottom: 12 }}>
+              <p style={{ margin: 0, fontWeight: 700, fontSize: 20, color: '#D0112B' }}>
                 {scanned.scores_amount.toLocaleString()} Scores
               </p>
               <p style={{ margin: '4px 0 0', color: '#6b7280', fontSize: 13 }}>
@@ -278,7 +278,7 @@ export default function MerchantWalletPage() {
               onClick={() => { setScanStep('idle'); setScanned(null); setScanDesc(''); }}
               style={{
                 padding: '10px 24px', borderRadius: 10, border: 'none',
-                background: '#2563EB', color: '#fff', fontWeight: 700, cursor: 'pointer',
+                background: '#C6FF1A', color: '#0A1024', fontWeight: 700, cursor: 'pointer',
               }}
             >
               Accept another
@@ -293,7 +293,7 @@ export default function MerchantWalletPage() {
               onClick={() => { setScanStep('idle'); setScanError(''); }}
               style={{
                 padding: '10px 24px', borderRadius: 10, border: 'none',
-                background: '#2563EB', color: '#fff', fontWeight: 700, cursor: 'pointer',
+                background: '#C6FF1A', color: '#0A1024', fontWeight: 700, cursor: 'pointer',
               }}
             >
               Try again
@@ -304,7 +304,7 @@ export default function MerchantWalletPage() {
 
       {/* Cashout */}
       <div style={{ background: '#f9fafb', borderRadius: 14, padding: 20, marginBottom: 20, border: '1.5px solid #e5e7eb' }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px', color: '#04091A' }}>Cash Out</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px', color: '#0A1024' }}>Cash Out</h2>
         <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 14px' }}>
           {SCORES_PER_GBP} Scores = £{(cashoutPence(SCORES_PER_GBP) / 100).toFixed(2)} · Minimum {MIN_CASHOUT_SCORES} Scores · 3 business days
         </p>
@@ -326,7 +326,7 @@ export default function MerchantWalletPage() {
             disabled={loading || !cashoutAmt || parseInt(cashoutAmt) < MIN_CASHOUT_SCORES}
             style={{
               padding: '10px 20px', borderRadius: 8, border: 'none',
-              background: '#2563EB', color: '#fff', fontWeight: 700,
+              background: '#C6FF1A', color: '#0A1024', fontWeight: 700,
               fontSize: 15, cursor: 'pointer',
               opacity: loading || !cashoutAmt ? 0.6 : 1,
             }}
@@ -345,7 +345,7 @@ export default function MerchantWalletPage() {
       {/* Recent payments */}
       {payments.length > 0 && (
         <div>
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 12px', color: '#04091A' }}>Recent Payments</h2>
+          <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 12px', color: '#0A1024' }}>Recent Payments</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {payments.slice(0, 10).map(p => (
               <div key={p.id} style={{
@@ -354,7 +354,7 @@ export default function MerchantWalletPage() {
                 border: '1px solid #e5e7eb',
               }}>
                 <div>
-                  <p style={{ margin: 0, fontWeight: 600, fontSize: 14, color: '#04091A' }}>
+                  <p style={{ margin: 0, fontWeight: 600, fontSize: 14, color: '#0A1024' }}>
                     {p.description ?? 'Purchase'}
                   </p>
                   <p style={{ margin: 0, fontSize: 12, color: '#6b7280' }}>

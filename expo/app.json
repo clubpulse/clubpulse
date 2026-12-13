@@ -7,13 +7,13 @@
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#04091A",
+    "backgroundColor": "#0A1024",
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#04091A"
+      "backgroundColor": "#0A1024"
     },
     "ios": {
       "supportsTablet": true,

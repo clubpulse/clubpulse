@@ -60,7 +60,7 @@ export function AddEntryForm({ clubId }: Props) {
 
   const inputStyle = {
     width: '100%',
-    background: '#07102B',
+    background: '#111936',
     border: '1px solid rgba(255,255,255,0.1)',
     borderRadius: '10px',
     padding: '10px 12px',

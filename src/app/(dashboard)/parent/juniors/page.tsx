@@ -18,7 +18,7 @@ export default async function MyJuniorsPage() {
     <div style={page}>
       <h1 style={title}><Glyph e="👪" size={28} /> My Juniors</h1>
       <p style={{ marginTop: 0, opacity: 0.75 }}>Your children: consents, details and safeguarding. A club admin confirms each new link.</p>
-      <p><Link href="/parent/juniors/new" style={{ color: '#60A5FA', fontWeight: 700 }}>Add a junior</Link></p>
+      <p><Link href="/parent/juniors/new" style={{ color: '#C6FF1A', fontWeight: 700 }}>Add a junior</Link></p>
       {juniors.length === 0 && (
         <div style={cardStyle}>
           <p style={{ margin: 0 }}>No linked juniors yet. Children you register with your club will appear here.</p>

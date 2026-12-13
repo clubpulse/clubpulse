@@ -23,7 +23,7 @@ export function RecoveryLog({ rows }: { rows: RecoveryRow[] }) {
         <input style={field} placeholder="What did you do? (rest, walk, stretching…)" maxLength={MAX_ACTIVITY} value={activity} onChange={(e) => setActivity(e.target.value)} />
         <textarea style={{ ...field, minHeight: 70 }} placeholder="Notes, only you see these" maxLength={MAX_RECOVERY_NOTE} value={notes} onChange={(e) => setNotes(e.target.value)} />
         {serious && <p role="alert" style={{ padding: 12, borderRadius: 10, border: '1px solid #FBBF24' }}>{SERIOUS_NUDGE}</p>}
-        <button type="submit" disabled={pending} style={{ background: '#F472B6', color: '#0B1220', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Saving…' : 'Save today'}</button>
+        <button type="submit" disabled={pending} style={{ background: '#F472B6', color: '#0E1530', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600 }}>{pending ? 'Saving…' : 'Save today'}</button>
         {msg && <p role="status">{msg}</p>}
       </form>
       <h2>Earlier entries</h2>

@@ -352,14 +352,14 @@ function CoachingCard({ paragraph, loading }: { paragraph: string | null; loadin
   return (
     <div style={{
       marginTop:    '16px',
-      background:   'linear-gradient(135deg, rgba(37,99,235,0.08) 0%, rgba(239,200,74,0.06) 100%)',
-      border:       '1px solid rgba(37,99,235,0.2)',
+      background:   'linear-gradient(135deg, rgba(198,255,26,0.08) 0%, rgba(239,200,74,0.06) 100%)',
+      border:       '1px solid rgba(198,255,26,0.2)',
       borderRadius: '14px',
       padding:      '20px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
         <span style={{ fontSize: '15px' }}><Glyph e="🧠" /></span>
-        <h3 style={{ fontSize: '12px', fontWeight: 700, color: '#60A5FA', textTransform: 'uppercase', letterSpacing: '0.8px', margin: 0 }}>
+        <h3 style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.8px', margin: 0 }}>
           AI Coaching Read
         </h3>
       </div>
@@ -367,8 +367,8 @@ function CoachingCard({ paragraph, loading }: { paragraph: string | null; loadin
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{
             width: '14px', height: '14px', borderRadius: '50%',
-            border: '2px solid rgba(96,165,250,0.25)',
-            borderTopColor: '#60A5FA',
+            border: '2px solid rgba(198,255,26,0.25)',
+            borderTopColor: '#C6FF1A',
             animation: 'spin 0.8s linear infinite',
             flexShrink: 0,
           }} />

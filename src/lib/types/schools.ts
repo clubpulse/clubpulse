@@ -2,7 +2,7 @@ export type AgeGroup = 'U11' | 'U13' | 'U15' | 'U18' | 'Open'
 export type SessionType = 'training' | 'match' | 'tour' | 'other'
 
 export const AGE_GROUP_CONFIG: Record<AgeGroup, { label: string; color: string }> = {
-  U11: { label: 'Under 11s', color: '#3b82f6' },
+  U11: { label: 'Under 11s', color: '#D6FF5A' },
   U13: { label: 'Under 13s', color: '#22c55e' },
   U15: { label: 'Under 15s', color: '#eab308' },
   U18: { label: 'Under 18s', color: '#f97316' },

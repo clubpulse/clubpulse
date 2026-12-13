@@ -205,7 +205,7 @@ export function NetLab() {
                 {current.clipUrl && (
                   <View style={{ height: 220, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.navy }}>
                     <WebView
-                      source={{ html: `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#04091A"><video src="${escapeAttr(current.clipUrl)}" controls playsinline style="width:100%;height:100%"></video>` }}
+                      source={{ html: `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#0A1024"><video src="${escapeAttr(current.clipUrl)}" controls playsinline style="width:100%;height:100%"></video>` }}
                       allowsInlineMediaPlayback
                       mediaPlaybackRequiresUserAction={false}
                       style={{ flex: 1, backgroundColor: colors.navy }}

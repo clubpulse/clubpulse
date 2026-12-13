@@ -57,7 +57,7 @@ export default async function FeeOffsetPage() {
 
   const card = (children: React.ReactNode, style?: React.CSSProperties) => (
     <div style={{
-      background: '#07102B',
+      background: '#111936',
       border: '1px solid rgba(255,255,255,0.07)',
       borderRadius: '16px',
       padding: '24px',
@@ -105,7 +105,7 @@ export default async function FeeOffsetPage() {
                     { label: 'Max offset', value: `${maxPoundsOffset.toFixed(2) === '0.00' ? formatPounds(0) : `£${maxPoundsOffset.toFixed(2)}`} (${settings.max_offset_percent}%)`, icon: '📉' },
                   ].map((tile) => (
                     <div key={tile.label} style={{
-                      background: '#07102B',
+                      background: '#111936',
                       border: '1px solid rgba(255,255,255,0.07)',
                       borderRadius: '14px',
                       padding: '16px',

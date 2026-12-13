@@ -41,7 +41,7 @@ import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type
 type AnalyseTab = 'pose' | 'net';
 
 const GOLD   = '#EFC84A';
-const CRIMSON = '#1D4ED8';
+const CRIMSON = '#C6FF1A';
 
 // Keep in step with the @mediapipe/tasks-vision version in package.json: the wasm runtime must match the JS bundle.
 const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.0/wasm';
@@ -248,7 +248,7 @@ function Toggle<T extends string>({ value, options, onChange, disabled, label }:
             disabled={disabled}
             onClick={() => onChange(option.value)}
             className="rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
-            style={{ background: active ? CRIMSON : 'transparent', color: active ? '#fff' : 'rgba(255,255,255,0.55)' }}
+            style={{ background: active ? CRIMSON : 'transparent', color: active ? '#0A1024' : 'rgba(255,255,255,0.55)' }}
           >
             {option.label}
           </button>
@@ -1376,7 +1376,7 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
                 disabled={frameAt.index === 0} aria-label="Previous frame">◀ Frame</Button>
               <input type="range" min={0} max={frameAt.total - 1} step={1} value={frameAt.index ?? frameAt.key}
                 onChange={(event) => showFrame(Number(event.target.value))}
-                className="h-2 min-w-0 flex-1 accent-sky-400" aria-label="Move through the clip frame by frame" />
+                className="h-2 min-w-0 flex-1 accent-[#C6FF1A]" aria-label="Move through the clip frame by frame" />
               <Button variant="secondary" onClick={() => showFrame((frameAt.index ?? frameAt.key) + 1)}
                 disabled={frameAt.index === frameAt.total - 1} aria-label="Next frame">Frame ▶</Button>
             </div>
@@ -1384,11 +1384,11 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
               <span>{frameAt.index === null ? 'Playing' : `Frame ${frameAt.index + 1} of ${frameAt.total}${frameAt.index === frameAt.key ? ' · key position' : ''}`}</span>
               <span className="flex gap-4">
                 {frameAt.index !== null && (
-                  <button type="button" onClick={markHere} className="font-medium text-sky-400 underline-offset-2 hover:underline">
+                  <button type="button" onClick={markHere} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
                     {mode === 'bowling' ? 'Mark a ball here' : 'Mark a shot here'}
                   </button>
                 )}
-                <button type="button" onClick={() => showFrame(frameAt.key)} className="font-medium text-sky-400 underline-offset-2 hover:underline">
+                <button type="button" onClick={() => showFrame(frameAt.key)} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
                   Go to key position
                 </button>
               </span>
@@ -1425,7 +1425,7 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
                 {countdown !== null ? countdown : phase === 'done' ? 'Record again' : 'Record 5 seconds'}
               </Button>
               {phase === 'ready' && !sizing && (
-                <button type="button" onClick={startSizeCheck} className="self-center text-sm font-medium text-sky-400 underline-offset-2 hover:underline">
+                <button type="button" onClick={startSizeCheck} className="self-center text-sm font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
                   Stand in a T for 2 seconds
                 </button>
               )}
@@ -1440,7 +1440,7 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
               <Button variant="secondary" onClick={turnOff} disabled={phase === 'recording'}>Stop camera</Button>
             </>
           )}
-          <button type="button" onClick={() => openGuide('angle')} className="self-center text-sm font-medium text-sky-400 underline-offset-2 hover:underline">
+          <button type="button" onClick={() => openGuide('angle')} className="self-center text-sm font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
             How to film
           </button>
         </div>
@@ -1469,7 +1469,7 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
                     <div className="flex items-stretch gap-2">
                     <button type="button" aria-pressed={on}
                       onClick={() => pickShot(entry, i)}
-                      className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition ${on ? 'border-sky-400/60 bg-sky-400/10' : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.05]'}`}>
+                      className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition ${on ? 'border-[#C6FF1A]/60 bg-[#C6FF1A]/10' : 'border-white/10 bg-white/[0.02] hover:bg-white/[0.05]'}`}>
                       <span className="w-14 shrink-0 text-xs text-neutral-500">{clipTime(entry.time)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium text-white">
@@ -1544,7 +1544,7 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
                 )}
                 {!hidden && weak && (
                   <p className="mt-2 text-sm leading-relaxed text-white">
-                    <Link href={`/academy/lessons/${lessonIdForMark(weak.key, mode)}`} className="font-medium text-sky-400 underline-offset-2 hover:underline">
+                    <Link href={`/academy/lessons/${lessonIdForMark(weak.key, mode)}`} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
                       Academy drill for {weak.label}
                     </Link>
                   </p>
@@ -1564,7 +1564,7 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
           <p className="mb-3 text-sm text-neutral-400">{detail.confidence} confidence · player seen in {frameCount} frames</p>
           {detail.warnings.length > 0 && <p className="mb-3 text-sm text-amber-200">{detail.warnings.join(' · ')}</p>}
           {guideCardFor(detail.warnings) && (
-            <button type="button" onClick={() => openGuide(guideCardFor(detail.warnings) ?? 'angle')} className="mb-4 text-sm font-medium text-sky-400 underline-offset-2 hover:underline">
+            <button type="button" onClick={() => openGuide(guideCardFor(detail.warnings) ?? 'angle')} className="mb-4 text-sm font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
               How to film this
             </button>
           )}
@@ -1613,8 +1613,8 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
           )}
 
           {detail && detail.unique.length > 0 && (
-            <div className="mb-5 rounded-lg border px-4 py-3" style={{ borderColor: 'rgba(96,165,250,0.45)', background: 'rgba(96,165,250,0.08)' }}>
-              <p className="text-xs font-medium uppercase tracking-wide" style={{ color: '#93C5FD' }}>Unique action noticed</p>
+            <div className="mb-5 rounded-lg border px-4 py-3" style={{ borderColor: 'rgba(198,255,26,0.45)', background: 'rgba(198,255,26,0.08)' }}>
+              <p className="text-xs font-medium uppercase tracking-wide" style={{ color: '#E4FF8F' }}>Unique action noticed</p>
               {detail.unique.map((key) => (
                 <div key={key} className="mt-2">
                   <p className="text-sm font-medium text-white">{UNIQUE_ACTIONS[key].title}</p>
@@ -1702,7 +1702,7 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
                   <span className="font-medium text-white">
                     {m.label}
                     {m.excused && m.confidence !== 'low' && (
-                      <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: 'rgba(96,165,250,0.15)', color: '#93C5FD' }}>
+                      <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: 'rgba(198,255,26,0.15)', color: '#E4FF8F' }}>
                         unique action · not counted
                       </span>
                     )}
@@ -1710,19 +1710,19 @@ export function AnalyseClient({ poseOnly = false }: { poseOnly?: boolean }) {
                   <span className="text-right text-neutral-400">
                     {m.confidence === 'low'
                       ? CLEAR_IMAGE
-                      : <>{formatValue(m)} · <span className="font-semibold" style={{ color: m.excused ? '#93C5FD' : scoreColour(m.score) }}>{m.score}/100</span>
+                      : <>{formatValue(m)} · <span className="font-semibold" style={{ color: m.excused ? '#E4FF8F' : scoreColour(m.score) }}>{m.score}/100</span>
                         <span className="text-neutral-500"> · {m.confidence ?? detail?.confidence ?? 'medium'}</span></>}
                   </span>
                 </div>
                 {offerOptionalRetake && (
-                  <button type="button" onClick={() => void retake()} className="mt-1 text-xs font-medium text-sky-400 underline-offset-2 hover:underline">
+                  <button type="button" onClick={() => void retake()} className="mt-1 text-xs font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
                     Retake if you like
                   </button>
                 )}
                 {m.confidence !== 'low' && (
                   <>
                 <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-neutral-800">
-                  <div className="h-full rounded-full" style={{ width: `${m.score}%`, background: m.excused ? '#60A5FA' : scoreColour(m.score) }} />
+                  <div className="h-full rounded-full" style={{ width: `${m.score}%`, background: m.excused ? '#C6FF1A' : scoreColour(m.score) }} />
                 </div>
                 <p className="mt-1.5 text-xs text-neutral-400">
                   Target {formatRange(m)}

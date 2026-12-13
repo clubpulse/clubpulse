@@ -43,7 +43,7 @@ export function JoinForm({ clubId, clubName }: JoinFormProps) {
   if (queuePosition !== null) {
     return (
       <div style={{
-        background: 'linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(220,38,38,0.08) 100%)',
+        background: 'linear-gradient(135deg, rgba(198,255,26,0.18) 0%, rgba(220,38,38,0.08) 100%)',
         border: '1px solid rgba(220,38,38,0.3)',
         borderRadius: '20px',
         padding: '40px 32px',
@@ -179,7 +179,7 @@ export function JoinForm({ clubId, clubName }: JoinFormProps) {
         type="submit"
         disabled={loading}
         style={{
-          background: loading ? 'rgba(37,99,235,0.55)' : '#1D4ED8',
+          background: loading ? 'rgba(198,255,26,0.55)' : '#C6FF1A',
           color: '#fff',
           border: 'none',
           borderRadius: '12px',

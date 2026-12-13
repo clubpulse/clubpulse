@@ -89,12 +89,12 @@ export function FindAPartner({ focus }: { focus?: 'coach' }) {
         {person && (
           <>
             <View style={styles.card}>
-              <View style={styles.photo}><Avatar name={person.name} size={120} tint="#93C5FD" /></View>
+              <View style={styles.photo}><Avatar name={person.name} size={120} tint="#E4FF8F" /></View>
               <Text style={styles.name}>{person.name}</Text>
               <Text style={fonts.small}>{[person.roles.map((r) => r[0].toUpperCase() + r.slice(1)).join(' and '), person.club, person.distance].filter(Boolean).join(' · ')}</Text>
               {!!person.headline && <Text style={styles.headline}>{person.headline}</Text>}
               <View style={styles.tags}>
-                {person.openToClub && <View style={[styles.tag, { backgroundColor: BLUE }]}><Text style={[styles.tagText, { color: '#04091A' }]}>Open to a new club</Text></View>}
+                {person.openToClub && <View style={[styles.tag, { backgroundColor: BLUE }]}><Text style={[styles.tagText, { color: '#0A1024' }]}>Open to a new club</Text></View>}
                 {person.standard && <View style={styles.tag}><Text style={styles.tagText}>{standardLabel(person.standard)}</Text></View>}
                 {person.lookingFor.map((k) => <View key={k} style={styles.tag}><Text style={styles.tagText}>{lookingLabel(k)}</Text></View>)}
                 {person.availability.map((k) => <View key={k} style={styles.tag}><Text style={styles.tagText}>{availabilityLabel(k)}</Text></View>)}
@@ -106,7 +106,7 @@ export function FindAPartner({ focus }: { focus?: 'coach' }) {
                 <Ionicons name="close" size={20} color={colors.white} /><Text style={styles.btnGhostText}>Not now</Text>
               </Pressable>
               <Pressable onPress={() => answer(true)} disabled={busy} accessibilityRole="button" style={[styles.btn, { backgroundColor: BLUE }]}>
-                <Ionicons name="checkmark" size={20} color="#04091A" /><Text style={styles.btnText}>Partner up</Text>
+                <Ionicons name="checkmark" size={20} color="#0A1024" /><Text style={styles.btnText}>Partner up</Text>
               </Pressable>
             </View>
             <Text style={[fonts.small, { textAlign: 'center' }]}>Distance is rough and club to club. Nobody sees where you are.</Text>
@@ -120,9 +120,9 @@ export function FindAPartner({ focus }: { focus?: 'coach' }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  note: { fontSize: 14, lineHeight: 20, color: colors.white, backgroundColor: 'rgba(96,165,250,0.14)', borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(96,165,250,0.4)', padding: spacing.md },
+  note: { fontSize: 14, lineHeight: 20, color: colors.white, backgroundColor: 'rgba(198,255,26,0.14)', borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(198,255,26,0.4)', padding: spacing.md },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
-  photo: { height: 200, borderRadius: radius.lg, backgroundColor: '#111D42', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  photo: { height: 200, borderRadius: radius.lg, backgroundColor: '#1A2410', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
   name: { fontFamily: display.heavy, fontSize: 24, color: colors.white },
   headline: { fontSize: 15, lineHeight: 22, color: colors.text },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   link: { fontSize: 14, fontWeight: '600', color: BLUE, paddingVertical: 6 },
   buttons: { flexDirection: 'row', gap: spacing.md },
   btn: { flex: 1, minHeight: 52, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 16 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
   btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 16 },
   empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },

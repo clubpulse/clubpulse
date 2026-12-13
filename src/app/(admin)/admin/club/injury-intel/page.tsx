@@ -39,8 +39,8 @@ export default async function AdminInjuryIntelPage() {
 
       {/* Privacy disclaimer — prominently shown */}
       <div style={{
-        background: 'rgba(59,130,246,0.1)',
-        border: '1px solid rgba(59,130,246,0.25)',
+        background: 'rgba(198,255,26,0.1)',
+        border: '1px solid rgba(198,255,26,0.25)',
         borderRadius: '12px',
         padding: '16px',
         display: 'flex',
@@ -49,7 +49,7 @@ export default async function AdminInjuryIntelPage() {
       }}>
         <span style={{ fontSize: '20px', lineHeight: 1 }}><Glyph e="🔒" /></span>
         <div>
-          <p style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 700, color: '#93c5fd' }}>
+          <p style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 700, color: '#E4FF8F' }}>
             Individual injury details are never shown to coaches or admins
           </p>
           <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.5 }}>
@@ -97,7 +97,7 @@ export default async function AdminInjuryIntelPage() {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={{
-                  background: 'rgba(37,99,235,0.18)', borderRadius: '8px',
+                  background: 'rgba(198,255,26,0.18)', borderRadius: '8px',
                   padding: '8px 12px', fontSize: '13px', fontWeight: 700, color: '#fff',
                   minWidth: '24px', textAlign: 'center',
                 }}>

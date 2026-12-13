@@ -101,8 +101,8 @@ export function XISelector({ row }: { row: SelectionRow }) {
               title={`${p.display_name}: ${dot.label}`}
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 20, cursor: 'pointer', fontFamily: 'inherit',
-                background: on ? 'rgba(37,99,235,0.28)' : 'rgba(255,255,255,0.05)',
-                border: `1px solid ${on ? '#60A5FA' : 'rgba(255,255,255,0.07)'}`,
+                background: on ? 'rgba(198,255,26,0.28)' : 'rgba(255,255,255,0.05)',
+                border: `1px solid ${on ? '#C6FF1A' : 'rgba(255,255,255,0.07)'}`,
                 opacity: p.status === 'unavailable' && !on ? 0.55 : 1,
               }}
             >
@@ -121,7 +121,7 @@ export function XISelector({ row }: { row: SelectionRow }) {
           <select
             value={twelfth ?? ''}
             onChange={(e) => { setTwelfth(e.target.value || null); setSaved(false); setMessage(null); }}
-            style={{ background: '#0B1220', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '6px 8px', fontSize: 12 }}
+            style={{ background: '#0E1530', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '6px 8px', fontSize: 12 }}
           >
             <option value="">None</option>
             {twelfth && !benchChoices.some((p) => p.user_id === twelfth) && <option value={twelfth}>{name(twelfth)}</option>}
@@ -140,7 +140,7 @@ export function XISelector({ row }: { row: SelectionRow }) {
             type="button"
             onClick={confirm}
             disabled={pending || picked.length === 0}
-            style={{ padding: '10px 20px', borderRadius: 10, border: 'none', background: picked.length === 0 ? 'rgba(255,255,255,0.1)' : '#2563EB', color: '#fff', fontWeight: 700, fontSize: 13, cursor: pending || picked.length === 0 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}
+            style={{ padding: '10px 20px', borderRadius: 10, border: 'none', background: picked.length === 0 ? 'rgba(255,255,255,0.1)' : '#C6FF1A', color: '#fff', fontWeight: 700, fontSize: 13, cursor: pending || picked.length === 0 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}
           >
             {pending ? 'Saving…' : row.selection || saved ? 'Update XI' : 'Confirm XI'}
           </button>

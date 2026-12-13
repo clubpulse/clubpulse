@@ -30,7 +30,7 @@ const DISMISSALS: { value: DismissalType; label: string }[] = [
   { value: 'other', label: 'Other' },
 ];
 
-const select: React.CSSProperties = { background: '#0B1220', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '8px 10px', fontSize: 14, minWidth: 0, flex: 1 };
+const select: React.CSSProperties = { background: '#0E1530', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '8px 10px', fontSize: 14, minWidth: 0, flex: 1 };
 const label: React.CSSProperties = { fontSize: 11, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 };
 
 // A phone-friendly ball pad: pick the batters and bowler, then tap the outcome of each ball.
@@ -94,7 +94,7 @@ export function BallPad({ scorecard, roster, deliveries, onChange }: Props) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <p style={{ margin: 0, color: 'rgba(255,255,255,0.7)', fontSize: 14 }}>Who is batting first?</p>
         <div style={{ display: 'flex', gap: 10 }}>
-          <button type="button" onClick={() => setSide('our_batting')} disabled={pending} style={bigBtn('#2563EB')}>🏏 We are batting</button>
+          <button type="button" onClick={() => setSide('our_batting')} disabled={pending} style={bigBtn('#C6FF1A')}>🏏 We are batting</button>
           <button type="button" onClick={() => setSide('our_bowling')} disabled={pending} style={bigBtn('#7f1d1d')}>🎯 We are bowling</button>
         </div>
         {error && <p role="alert" style={{ margin: 0, color: '#f87171', fontSize: 13 }}>{error}</p>}
@@ -200,7 +200,7 @@ export function BallPad({ scorecard, roster, deliveries, onChange }: Props) {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} role="group" aria-label="Type of ball">
         {EXTRAS.map((e) => (
           <button key={e.value} type="button" onClick={() => setExtra(e.value)} aria-pressed={extra === e.value}
-            style={{ padding: '8px 12px', borderRadius: 99, border: '1px solid', borderColor: extra === e.value ? '#60A5FA' : 'rgba(255,255,255,0.15)', background: extra === e.value ? 'rgba(37,99,235,0.3)' : 'transparent', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ padding: '8px 12px', borderRadius: 99, border: '1px solid', borderColor: extra === e.value ? '#C6FF1A' : 'rgba(255,255,255,0.15)', background: extra === e.value ? 'rgba(198,255,26,0.3)' : 'transparent', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
             {e.label}
           </button>
         ))}
@@ -209,7 +209,7 @@ export function BallPad({ scorecard, roster, deliveries, onChange }: Props) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }} role="group" aria-label={extra === 'none' ? 'Runs off the bat' : 'Runs on this ball'}>
         {Array.from({ length: maxNumber + 1 }, (_, n) => (
           <button key={n} type="button" disabled={!ready || pending} onClick={() => send(n)}
-            style={{ padding: '16px 0', borderRadius: 12, border: 'none', background: n === 4 ? '#1d4ed8' : n === 6 ? '#7c3aed' : 'rgba(255,255,255,0.1)', color: '#fff', fontSize: 20, fontWeight: 800, cursor: !ready || pending ? 'not-allowed' : 'pointer', opacity: !ready ? 0.4 : 1, fontFamily: 'inherit' }}>
+            style={{ padding: '16px 0', borderRadius: 12, border: 'none', background: n === 4 ? '#C6FF1A' : n === 6 ? '#7c3aed' : 'rgba(255,255,255,0.1)', color: '#0A1024', fontSize: 20, fontWeight: 800, cursor: !ready || pending ? 'not-allowed' : 'pointer', opacity: !ready ? 0.4 : 1, fontFamily: 'inherit' }}>
             {n}
           </button>
         ))}

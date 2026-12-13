@@ -1,7 +1,7 @@
 import { READINESS_FIELDS } from '@/lib/wellness/readiness';
 import { average, series, trendLine, type ReadinessDay } from '@/lib/wellness/trend';
 
-const COLOURS = { sleep: '#60A5FA', mood: '#F472B6', soreness: '#FBBF24', stress: '#2DD4BF' } as const;
+const COLOURS = { sleep: '#C6FF1A', mood: '#F472B6', soreness: '#FBBF24', stress: '#2DD4BF' } as const;
 const W = 640, H = 200, PAD = { l: 28, r: 8, t: 10, b: 22 };
 
 /** The last four weeks of readiness. Gaps are left as gaps. For every scale, higher is better. */

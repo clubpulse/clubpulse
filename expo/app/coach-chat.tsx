@@ -47,7 +47,7 @@ export default function CoachChat() {
           <TextInput value={text} onChangeText={setText} placeholder="Ask a question" placeholderTextColor="rgba(255,255,255,0.4)" multiline maxLength={1000}
             style={{ flex: 1, color: colors.white, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: radius.md, padding: 12, minHeight: 44 }} />
           <Pressable onPress={send} accessibilityRole="button" style={{ backgroundColor: colors.gold, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12 }}>
-            <Text style={{ fontWeight: '800', color: '#04091A' }}>Send</Text>
+            <Text style={{ fontWeight: '800', color: '#0A1024' }}>Send</Text>
           </Pressable>
         </View>
       )}

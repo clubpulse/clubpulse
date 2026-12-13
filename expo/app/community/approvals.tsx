@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: display.heavy, fontSize: 16, color: colors.white },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   btn: { flex: 1, minHeight: 46, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 15 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
   btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 15 },
 });

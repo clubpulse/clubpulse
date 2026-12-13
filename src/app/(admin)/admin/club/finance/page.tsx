@@ -20,7 +20,7 @@ export default async function FinanceAdminPage() {
   const netPositive = (stats?.net_pence ?? 0) >= 0;
 
   const tileStyle = {
-    background: '#07102B',
+    background: '#111936',
     border: '1px solid rgba(255,255,255,0.07)',
     borderRadius: '14px',
     padding: '16px',

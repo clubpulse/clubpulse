@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const EVENT_COLOURS: Record<string, string> = {
-  milestone: '#facc15', wicket: '#f87171', boundary: '#60a5fa', six: '#c084fc', result: '#4ade80', update: 'rgba(255,255,255,0.55)',
+  milestone: '#facc15', wicket: '#f87171', boundary: '#C6FF1A', six: '#c084fc', result: '#4ade80', update: 'rgba(255,255,255,0.55)',
 };
 
 const th: React.CSSProperties = { padding: '10px 12px', color: 'rgba(255,255,255,0.35)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: 'center' };
@@ -23,7 +23,7 @@ export default async function LiveScorecardPage({ params }: { params: Promise<{ 
 
   if (!m) {
     return (
-      <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#04091A', fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.45)', textAlign: 'center', padding: 24 }}>
+      <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#0A1024', fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.45)', textAlign: 'center', padding: 24 }}>
         <p style={{ margin: 0 }}>This scorecard is not available.</p>
       </main>
     );
@@ -31,17 +31,17 @@ export default async function LiveScorecardPage({ params }: { params: Promise<{ 
 
   const live = m.status !== 'completed';
   return (
-    <main style={{ minHeight: '100vh', background: '#04091A', fontFamily: "'Inter', sans-serif", color: '#fff', padding: '24px 16px 56px' }}>
+    <main style={{ minHeight: '100vh', background: '#0A1024', fontFamily: "'Inter', sans-serif", color: '#fff', padding: '24px 16px 56px' }}>
       <AutoRefresh active={live} />
       <div style={{ maxWidth: 720, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <BrandLogo variant="compact" height={30} />
+          <BrandLogo variant="horizontal" height={30} />
           <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 99, background: live ? 'rgba(220,38,38,0.3)' : 'rgba(34,197,94,0.2)', color: live ? '#fca5a5' : '#4ade80' }}>
             {live ? '● Live' : 'Completed'}
           </span>
         </header>
 
-        <section style={{ background: 'linear-gradient(135deg, rgba(37,99,235,0.35) 0%, rgba(30,30,40,0.95) 100%)', border: '1px solid rgba(220,38,38,0.2)', borderRadius: 20, padding: '24px 22px' }}>
+        <section style={{ background: 'linear-gradient(135deg, rgba(198,255,26,0.35) 0%, rgba(30,30,40,0.95) 100%)', border: '1px solid rgba(220,38,38,0.2)', borderRadius: 20, padding: '24px 22px' }}>
           <p style={{ margin: '0 0 12px', fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)' }}>
             {m.clubName} v {m.opposition}{m.venue ? ` · ${m.venue}` : ''}
           </p>

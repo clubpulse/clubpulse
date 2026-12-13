@@ -21,7 +21,7 @@ export function PulseScoreDisplay({ score }: PulseScoreDisplayProps) {
 
   const ringColor =
     score >= 80 ? '#16a34a' :
-    score >= 60 ? '#2563eb' :
+    score >= 60 ? '#C6FF1A' :
     score >= 40 ? '#ca8a04' :
     score >= 20 ? '#ea580c' :
     '#dc2626';

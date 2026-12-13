@@ -72,5 +72,5 @@ const styles = StyleSheet.create({
   title: { fontFamily: display.bold, fontSize: 17, color: colors.white },
   btn: { backgroundColor: BLUE, borderRadius: radius.pill, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
   ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.navyBorder },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 15 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
 });

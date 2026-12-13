@@ -3,7 +3,7 @@
 
 import type { Comparison, Trend } from '@/lib/analysis/compare';
 
-const BLUE = '#60A5FA';
+const BLUE = '#C6FF1A';
 const DIRECTION_COLOUR = { improving: '#22C55E', slipping: '#FBBF24', mixed: '#A3A3A3', steady: '#A3A3A3' } as const;
 
 // Bars are scaled between the lowest and highest mark in the run, so a small rise is still visible
@@ -15,7 +15,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'n
 
 export function ComparisonPanel({ comparison, trend, title }: { comparison: Comparison | null; trend: Trend | null; title?: string }) {
   return (
-    <div className="mt-5 rounded-lg border px-4 py-3" style={{ borderColor: 'rgba(96,165,250,0.35)', background: 'rgba(96,165,250,0.06)' }}>
+    <div className="mt-5 rounded-lg border px-4 py-3" style={{ borderColor: 'rgba(198,255,26,0.35)', background: 'rgba(198,255,26,0.06)' }}>
       <p className="text-xs font-medium uppercase tracking-wide" style={{ color: BLUE }}>
         {title ?? (comparison ? `Compared with last time${comparison.when ? ` · ${day(comparison.when)}` : ''}` : 'Your first of this kind')}
       </p>
@@ -56,7 +56,7 @@ export function ComparisonPanel({ comparison, trend, title }: { comparison: Comp
           <div className="mt-2 flex items-end gap-1.5" style={{ height: 44 }} role="img" aria-label={trend.text}>
             {trend.marks.map((mark, i) => (
               <div key={i} className="flex flex-1 flex-col items-center justify-end" style={{ height: '100%', maxWidth: 44 }}>
-                <div style={{ width: '100%', height: `${barHeight(mark, trend.marks)}%`, borderRadius: 4, background: i === trend.marks.length - 1 ? BLUE : 'rgba(96,165,250,0.35)' }} />
+                <div style={{ width: '100%', height: `${barHeight(mark, trend.marks)}%`, borderRadius: 4, background: i === trend.marks.length - 1 ? BLUE : 'rgba(198,255,26,0.35)' }} />
               </div>
             ))}
           </div>

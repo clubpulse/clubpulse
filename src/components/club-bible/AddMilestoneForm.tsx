@@ -25,7 +25,7 @@ const labelStyle: CSSProperties = {
 
 const inputStyle: CSSProperties = {
   width: '100%',
-  background: '#07102B',
+  background: '#111936',
   border: '1px solid rgba(255,255,255,0.1)',
   borderRadius: '10px',
   padding: '9px 12px',
@@ -106,7 +106,7 @@ export function AddMilestoneForm({ clubId }: Props) {
             style={{ ...inputStyle, cursor: 'pointer' }}
           >
             {CATEGORIES.map(([key, cfg]) => (
-              <option key={key} value={key} style={{ background: '#07102B' }}>
+              <option key={key} value={key} style={{ background: '#111936' }}>
                 {cfg.emoji} {cfg.label}
               </option>
             ))}
@@ -155,7 +155,7 @@ export function AddMilestoneForm({ clubId }: Props) {
           type="checkbox"
           checked={isFeatured}
           onChange={(e) => setIsFeatured(e.target.checked)}
-          style={{ width: '16px', height: '16px', accentColor: '#1D4ED8', cursor: 'pointer' }}
+          style={{ width: '16px', height: '16px', accentColor: '#C6FF1A', cursor: 'pointer' }}
         />
         Pin as featured milestone
       </label>
@@ -171,7 +171,7 @@ export function AddMilestoneForm({ clubId }: Props) {
         type="submit"
         disabled={isPending}
         style={{
-          background: isPending ? 'rgba(29,78,216,0.4)' : '#1D4ED8',
+          background: isPending ? 'rgba(198,255,26,0.4)' : '#C6FF1A',
           color: '#fff',
           border: 'none',
           borderRadius: '10px',

@@ -23,7 +23,7 @@ export function AdminResolveList({ fixtures }: { fixtures: PendingFixture[] }) {
   if (fixtures.length === 0) {
     return (
       <div style={{
-        background: '#07102B',
+        background: '#111936',
         border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: '16px',
         padding: '32px',
@@ -75,7 +75,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
 
   return (
     <div style={{
-      background: '#07102B',
+      background: '#111936',
       border: resolved ? '1px solid rgba(34,197,94,0.25)' : '1px solid rgba(255,255,255,0.07)',
       borderRadius: '16px',
       padding: '20px',
@@ -144,8 +144,8 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
                   style={{
                     padding: '10px 4px',
                     borderRadius: '10px',
-                    border: selected === o.value ? '1.5px solid #1D4ED8' : '1.5px solid rgba(255,255,255,0.08)',
-                    background: selected === o.value ? 'rgba(37,99,235,0.22)' : 'rgba(255,255,255,0.03)',
+                    border: selected === o.value ? '1.5px solid #C6FF1A' : '1.5px solid rgba(255,255,255,0.08)',
+                    background: selected === o.value ? 'rgba(198,255,26,0.22)' : 'rgba(255,255,255,0.03)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -171,7 +171,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
               padding: '11px',
               borderRadius: '10px',
               border: 'none',
-              background: selected ? '#1D4ED8' : 'rgba(255,255,255,0.07)',
+              background: selected ? '#C6FF1A' : 'rgba(255,255,255,0.07)',
               color: selected ? '#fff' : 'rgba(255,255,255,0.3)',
               fontSize: '14px',
               fontWeight: 600,

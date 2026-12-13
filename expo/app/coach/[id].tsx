@@ -112,7 +112,7 @@ export default function CoachDetailScreen() {
             <Text style={fonts.title}>Specialisations</Text>
             <View style={[styles.badgeRow, { marginTop: spacing.sm }]}>
               {coach.specialisations.map((s) => (
-                <View key={s} style={[styles.badge, { backgroundColor: 'rgba(37,99,235,0.12)' }]}>
+                <View key={s} style={[styles.badge, { backgroundColor: 'rgba(198,255,26,0.12)' }]}>
                   <Text style={[styles.badgeText, { color: colors.brandSky }]}>{s}</Text>
                 </View>
               ))}
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: 'rgba(37,99,235,0.2)',
+    backgroundColor: 'rgba(198,255,26,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(96,165,250,0.12)',
+    backgroundColor: 'rgba(198,255,26,0.12)',
   },
   badgeText: { fontSize: 12, fontWeight: '600', color: colors.brandSky },
   statsRow: { flexDirection: 'row', gap: spacing.md },
@@ -170,5 +170,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     alignItems: 'center',
   },
-  bookBtnText: { color: '#fff', fontSize: 17, fontWeight: '700' },
+  bookBtnText: { color: colors.ink, fontSize: 17, fontWeight: '700' },
 });

@@ -45,7 +45,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
 
   return (
     <div style={{
-      background: '#07102B',
+      background: '#111936',
       border: `1px solid ${isSoldOut ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.08)'}`,
       borderRadius: '16px',
       padding: '20px',
@@ -105,7 +105,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
                 padding: '10px',
                 borderRadius: '10px',
                 border: 'none',
-                background: canAfford ? 'rgba(29,78,216,0.85)' : 'rgba(255,255,255,0.06)',
+                background: canAfford ? 'rgba(198,255,26,0.85)' : 'rgba(255,255,255,0.06)',
                 color: canAfford ? '#fff' : 'rgba(255,255,255,0.3)',
                 fontFamily: "'Inter', sans-serif",
                 fontWeight: 600,
@@ -207,7 +207,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
                     padding: '10px',
                     borderRadius: '10px',
                     border: 'none',
-                    background: 'rgba(29,78,216,0.85)',
+                    background: 'rgba(198,255,26,0.85)',
                     color: '#fff',
                     fontFamily: "'Inter', sans-serif",
                     fontWeight: 600,

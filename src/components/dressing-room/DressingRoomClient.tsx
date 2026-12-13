@@ -97,7 +97,7 @@ export function DressingRoomClient({
       overflow: 'hidden',
       borderRadius: '20px',
       border: '1px solid rgba(255,255,255,0.07)',
-      background: '#04091A',
+      background: '#0A1024',
       fontFamily: "'Inter', sans-serif",
     }}>
       {/* Header */}
@@ -139,7 +139,7 @@ export function DressingRoomClient({
                   fontFamily: "'Inter', sans-serif",
                   cursor: 'pointer',
                   transition: 'color 0.15s, background 0.15s',
-                  borderBottom: active ? '2px solid #3B82F6' : '2px solid transparent',
+                  borderBottom: active ? '2px solid #D6FF5A' : '2px solid transparent',
                 }}
               >
                 <span aria-hidden><Glyph e={tab.icon} /></span>

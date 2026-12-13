@@ -76,7 +76,7 @@ export type RoleTool = NavLink & { tint: string };
 
 /** The club admin's tools. These live outside the member menu, so they are listed here. */
 const CLUB_TINT: Record<string, string> = {
-  '/admin/club/members': '#60A5FA', '/admin/club/noticeboard': '#60A5FA', '/admin/club/availability': '#22C55E',
+  '/admin/club/members': '#C6FF1A', '/admin/club/noticeboard': '#C6FF1A', '/admin/club/availability': '#22C55E',
   '/admin/club/scores-rules': '#EFC84A', '/admin/club/scratch-cards': '#EFC84A', '/admin/club/coaches': '#F97316',
   '/admin/club/safeguarding': '#A78BFA', '/admin/club/finance': '#34D399',
 };
@@ -93,7 +93,7 @@ export function roleTools(role: PageRole, audience: Audience): RoleTool[] {
   const as: Audience = { roles: [role], junior: audience.junior, admin: false };
   return FEATURED[role].flatMap((href) => {
     const link = ALL_LINKS.find((l) => l.href === href);
-    return link && !isParked(link.href) && canSee(link, as) ? [{ ...link, tint: TINT.get(href) ?? '#60A5FA' }] : [];
+    return link && !isParked(link.href) && canSee(link, as) ? [{ ...link, tint: TINT.get(href) ?? '#C6FF1A' }] : [];
   });
 }
 

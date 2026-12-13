@@ -45,7 +45,7 @@ function RoleSwitcher({ pages, roleTitle }: { pages: RolePage[]; roleTitle?: str
       </summary>
       <ul style={{
         position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 60, minWidth: '190px', listStyle: 'none', margin: 0, padding: '6px',
-        borderRadius: '14px', background: '#0A1330', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 18px 44px rgba(0,0,0,0.55)',
+        borderRadius: '14px', background: '#111936', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 18px 44px rgba(0,0,0,0.55)',
       }}>
         {pages.map((page) => (
           <li key={page.role}>
@@ -77,7 +77,7 @@ export function Navbar({ name, balance, showAdmin, pages = [], roleTitle }: Navb
       position: 'sticky',
       top: 0,
       zIndex: 50,
-      backgroundColor: 'rgba(4,9,26,0.96)',
+      backgroundColor: 'rgba(10,16,36,0.96)',
       backdropFilter: 'blur(20px)',
       WebkitBackdropFilter: 'blur(20px)',
       borderBottom: '1px solid rgba(255,255,255,0.08)',
@@ -91,7 +91,7 @@ export function Navbar({ name, balance, showAdmin, pages = [], roleTitle }: Navb
       }}>
         {/* Logo */}
         <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '9px', textDecoration: 'none', flexShrink: 0 }}>
-          <BrandLogo variant="compact" height={28} />
+          <BrandLogo variant="horizontal" height={28} />
         </Link>
 
         {/* Right side */}

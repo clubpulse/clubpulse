@@ -147,7 +147,7 @@ export interface AwinDeal {
 }
 
 export const AWIN_CATEGORY_CONFIG: Record<AwinCategory, { label: string; icon: string; color: string }> = {
-  sports_apparel:   { label: 'Sports Apparel',   icon: '👟', color: '#3B82F6' },
+  sports_apparel:   { label: 'Sports Apparel',   icon: '👟', color: '#D6FF5A' },
   sports_equipment: { label: 'Sports Equipment', icon: '🏏', color: '#22C55E' },
   groceries:        { label: 'Groceries',        icon: '🛒', color: '#F97316' },
   electronics:      { label: 'Electronics',      icon: '📱', color: '#8B5CF6' },
@@ -519,7 +519,7 @@ export function formatOdds(probability: number): string {
 
 export const BALL_DISPLAY: Record<BallOutcome, { label: string; emoji: string; color: string; bgColor: string }> = {
   dot:      { label: 'Dot',      emoji: '⚪', color: '#9CA3AF', bgColor: 'rgba(156,163,175,0.15)' },
-  single:   { label: 'Single',   emoji: '1️⃣',  color: '#60A5FA', bgColor: 'rgba(96,165,250,0.15)' },
+  single:   { label: 'Single',   emoji: '1️⃣',  color: '#C6FF1A', bgColor: 'rgba(198,255,26,0.15)' },
   double:   { label: 'Double',   emoji: '2️⃣',  color: '#34D399', bgColor: 'rgba(52,211,153,0.15)' },
   boundary: { label: 'FOUR!',    emoji: '4️⃣',  color: '#FBBF24', bgColor: 'rgba(251,191,36,0.15)' },
   six:      { label: 'SIX!',     emoji: '6️⃣',  color: '#EFC84A', bgColor: 'rgba(239,200,74,0.2)' },

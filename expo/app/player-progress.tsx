@@ -18,7 +18,7 @@ type Player = { id: string; name: string; sessions: number };
 type Loaded = { state: 'loading' } | { state: 'ready'; progress: Progress[] } | { state: 'error'; message: string };
 
 const AMBER = '#FBBF24';
-const BLUE = '#60A5FA';
+const BLUE = '#C6FF1A';
 const TONE: Record<Direction, string> = { improving: colors.success, slipping: AMBER, mixed: colors.textMuted as string, steady: colors.textMuted as string };
 // Bars are scaled between the lowest and highest mark in the run, so a small rise is still visible
 const barHeight = (mark: number, all: number[]) => {
@@ -117,7 +117,7 @@ function Kind({ g }: { g: Progress }) {
           <View style={styles.bars} accessible accessibilityLabel={g.trend.text}>
             {g.trend.marks.map((mark, i) => (
               <View key={i} style={styles.barSlot}>
-                <View style={{ height: `${barHeight(mark, g.trend!.marks)}%`, borderRadius: 4, backgroundColor: i === g.trend!.marks.length - 1 ? BLUE : 'rgba(96,165,250,0.35)' }} />
+                <View style={{ height: `${barHeight(mark, g.trend!.marks)}%`, borderRadius: 4, backgroundColor: i === g.trend!.marks.length - 1 ? BLUE : 'rgba(198,255,26,0.35)' }} />
               </View>
             ))}
           </View>

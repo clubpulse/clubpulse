@@ -97,13 +97,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#04091A', color: '#fff', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: '#0A1024', color: '#fff', fontFamily: "'Inter', sans-serif" }}>
       <style>{`.admin-nav-link{color:rgba(255,255,255,0.65);background:transparent;transition:background .12s,color .12s}.admin-nav-link:hover{background:rgba(255,255,255,0.05);color:#fff}`}</style>
 
       {/* Top bar */}
       <header style={{
         borderBottom: '1px solid rgba(255,255,255,0.07)',
-        background: '#04091A',
+        background: '#0A1024',
         position: 'sticky', top: 0, zIndex: 50,
       }}>
         <div style={{
@@ -114,8 +114,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
             <span style={{
               width: '28px', height: '28px', borderRadius: '7px',
-              background: '#2563EB', display: 'flex', alignItems: 'center',
-              justifyContent: 'center', fontSize: '13px', fontWeight: 800, color: '#fff',
+              background: '#C6FF1A', display: 'flex', alignItems: 'center',
+              justifyContent: 'center', fontSize: '13px', fontWeight: 800, color: '#0A1024',
               fontFamily: "'Bricolage Grotesque', sans-serif",
             }}>C</span>
             <span style={{ fontWeight: 700, fontSize: '14px', color: '#fff' }}>Admin</span>
@@ -175,12 +175,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           {/* Feature count badge */}
           <div style={{ padding: '0 16px', marginTop: '8px' }}>
             <div style={{
-              background: 'rgba(37,99,235,0.1)', border: '1px solid rgba(37,99,235,0.2)',
+              background: 'rgba(198,255,26,0.1)', border: '1px solid rgba(198,255,26,0.2)',
               borderRadius: '8px', padding: '10px',
               fontSize: '11px', color: 'rgba(255,255,255,0.4)',
               lineHeight: '16px',
             }}>
-              <span style={{ color: '#60a5fa', fontWeight: 700 }}>
+              <span style={{ color: '#C6FF1A', fontWeight: 700 }}>
                 {sections.reduce((n, s) => n + s.links.length, 0)} admin features
               </span>
               {' '}across {sections.length} modules — tap any to review

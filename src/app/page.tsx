@@ -63,13 +63,13 @@ export default function HomePage() {
 
         .cp-root * { box-sizing: border-box; margin: 0; padding: 0; }
         .cp-root {
-          --bg: #080810; --bg2: #07102B; --bg3: #0f0f1c; --bg4: #080810;
+          --bg: #0A1024; --bg2: #111936; --bg3: #0E1530; --bg4: #0A1024;
           --fg: #E8EDF5; --fg2: rgba(232,237,245,0.55); --fg3: rgba(232,237,245,0.28);
-          --blue: #1D4ED8; --blue-b: #3B82F6; --blue-dark: #0F1F5C;
-          --blue-dim: rgba(29,78,216,0.16); --blue-glow: rgba(37,99,235,0.12);
-          --sky: #60A5FA;
+          --blue: #C6FF1A; --blue-b: #D6FF5A; --blue-dark: #26330A;
+          --blue-dim: rgba(198,255,26,0.16); --blue-glow: rgba(198,255,26,0.12);
+          --sky: #C6FF1A;
           /* Legacy alias — anything using var(--red) now resolves to blue */
-          --red: #1D4ED8; --red-b: #3B82F6; --red-dim: rgba(29,78,216,0.16); --red-glow: rgba(37,99,235,0.12);
+          --red: #C6FF1A; --red-b: #D6FF5A; --red-dim: rgba(198,255,26,0.16); --red-glow: rgba(198,255,26,0.12);
           --gold: #EFC84A; --gold-dim: rgba(239,200,74,0.12);
           --green: #22C55E; --green-dim: rgba(34,197,94,0.10);
           --orange: #f97316;
@@ -119,11 +119,11 @@ export default function HomePage() {
           width:8px;height:8px;
         }
         .cp-sonar-ring {
-          position:absolute;inset:0;border-radius:50%;background:rgba(29,78,216,0.6);
+          position:absolute;inset:0;border-radius:50%;background:rgba(198,255,26,0.6);
           animation:cp-sonar 2s ease-out infinite;
         }
         .cp-sonar-ring2 {
-          position:absolute;inset:0;border-radius:50%;background:rgba(29,78,216,0.4);
+          position:absolute;inset:0;border-radius:50%;background:rgba(198,255,26,0.4);
           animation:cp-sonar2 2s ease-out 0.6s infinite;
         }
         .cp-live-dot { width:6px;height:6px;border-radius:50%;background:var(--green);animation:cp-blink 2s ease-in-out infinite; }
@@ -141,9 +141,9 @@ export default function HomePage() {
         .cp-logo { display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0; }
         .cp-logo-mark {
           width:36px;height:36px;
-          background:linear-gradient(145deg,#0F1F5C 0%,#1D4ED8 50%,#3B82F6 100%);
+          background:linear-gradient(145deg,#26330A 0%,#C6FF1A 50%,#D6FF5A 100%);
           border-radius:9px;display:grid;place-items:center;
-          box-shadow:0 0 0 1px rgba(96,165,250,0.3),0 0 20px rgba(37,99,235,0.55);
+          box-shadow:0 0 0 1px rgba(198,255,26,0.3),0 0 20px rgba(198,255,26,0.55);
         }
         .cp-logo-name { font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px; }
         .cp-logo-name .club { color:var(--fg); }
@@ -161,9 +161,9 @@ export default function HomePage() {
         }
         .cp-btn-ghost:hover { color:var(--fg);border-color:rgba(255,255,255,0.2); }
         .cp-btn-red {
-          padding:8px 18px;font-size:13px;font-weight:600;background:var(--red);color:#fff;
+          padding:8px 18px;font-size:13px;font-weight:600;background:var(--red);color:#0A1024;
           text-decoration:none;border-radius:8px;transition:opacity 0.12s;
-          box-shadow:0 0 20px rgba(37,99,235,0.35);
+          box-shadow:0 0 20px rgba(198,255,26,0.35);
         }
         .cp-btn-red:hover { opacity:0.88; }
         .cp-hamburger {
@@ -203,7 +203,7 @@ export default function HomePage() {
         .cp-hero-orb {
           position:absolute;right:-60px;top:40%;transform:translateY(-50%);
           width:500px;height:500px;border-radius:50%;
-          background:radial-gradient(circle,rgba(29,78,216,0.28) 0%,rgba(29,78,216,0.06) 50%,transparent 70%);
+          background:radial-gradient(circle,rgba(198,255,26,0.28) 0%,rgba(198,255,26,0.06) 50%,transparent 70%);
           pointer-events:none;z-index:0;filter:blur(4px);
           animation:cp-orb-pulse 5s ease-in-out infinite;
         }
@@ -247,10 +247,10 @@ export default function HomePage() {
         .cp-aud-card:hover { border-color:rgba(255,255,255,0.14); }
         .cp-aud-card::before {
           content:'';position:absolute;inset:0;border-radius:16px;
-          background:radial-gradient(ellipse at top left,var(--aud-glow,rgba(37,99,235,0.08)) 0%,transparent 60%);
+          background:radial-gradient(ellipse at top left,var(--aud-glow,rgba(198,255,26,0.08)) 0%,transparent 60%);
           pointer-events:none;
         }
-        .cp-aud-card.player  { --aud-glow:rgba(96,165,250,0.10); }
+        .cp-aud-card.player  { --aud-glow:rgba(198,255,26,0.10); }
         .cp-aud-card.club    { --aud-glow:rgba(239,200,74,0.09); }
         .cp-aud-card.fed     { --aud-glow:rgba(34,197,94,0.08); }
         .cp-aud-card.county  { --aud-glow:rgba(167,139,250,0.09); }
@@ -284,7 +284,7 @@ export default function HomePage() {
           flex-shrink:0;width:16px;height:16px;border-radius:50%;
           display:grid;place-items:center;font-size:9px;font-weight:700;margin-top:1px;
         }
-        .cp-aud-check-icon.player  { background:rgba(96,165,250,0.15);color:var(--sky); }
+        .cp-aud-check-icon.player  { background:rgba(198,255,26,0.15);color:var(--sky); }
         .cp-aud-check-icon.club    { background:rgba(239,200,74,0.15);color:var(--gold); }
         .cp-aud-check-icon.fed     { background:rgba(34,197,94,0.15);color:var(--green); }
         .cp-aud-check-icon.county  { background:rgba(167,139,250,0.15);color:#a78bfa; }
@@ -322,10 +322,10 @@ export default function HomePage() {
         .cp-hero-btns { display:flex;gap:10px;flex-wrap:wrap;margin-bottom:48px; }
         .cp-btn-hero {
           padding:14px 30px;font-size:15px;font-weight:700;
-          background:var(--red);color:#fff;text-decoration:none;border-radius:11px;
-          box-shadow:0 0 40px rgba(37,99,235,0.40);transition:all 0.15s;
+          background:var(--red);color:#0A1024;text-decoration:none;border-radius:11px;
+          box-shadow:0 0 40px rgba(198,255,26,0.40);transition:all 0.15s;
         }
-        .cp-btn-hero:hover { box-shadow:0 0 60px rgba(37,99,235,0.55);transform:translateY(-1px); }
+        .cp-btn-hero:hover { box-shadow:0 0 60px rgba(198,255,26,0.55);transform:translateY(-1px); }
         .cp-btn-hero-ghost {
           padding:14px 24px;font-size:15px;font-weight:500;
           border:1px solid var(--border);color:var(--fg2);
@@ -346,9 +346,9 @@ export default function HomePage() {
 
         /* ── PHONE MOCKUP ── */
         .cp-phone {
-          background:#04091A;border:1.5px solid rgba(255,255,255,0.1);
+          background:#0A1024;border:1.5px solid rgba(255,255,255,0.1);
           border-radius:36px;padding:14px;
-          box-shadow:0 40px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.03),0 0 60px rgba(37,99,235,0.10);
+          box-shadow:0 40px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.03),0 0 60px rgba(198,255,26,0.10);
           position:relative;width:100%;
         }
         .cp-phone::before {
@@ -391,7 +391,7 @@ export default function HomePage() {
         .cp-avail-toggle { width:28px;height:16px;background:var(--green);border-radius:8px;position:relative; }
         .cp-avail-toggle::after { content:'';position:absolute;right:3px;top:3px;width:10px;height:10px;background:#fff;border-radius:50%; }
         .cp-pts-hero {
-          background:linear-gradient(135deg,rgba(239,200,74,0.14),rgba(29,78,216,0.06));
+          background:linear-gradient(135deg,rgba(239,200,74,0.14),rgba(198,255,26,0.06));
           border:1px solid rgba(239,200,74,0.18);border-radius:14px;padding:16px;text-align:center;margin-bottom:10px;
         }
         .cp-pts-big { font-family:'Bricolage Grotesque',sans-serif;font-size:48px;font-weight:800;color:var(--gold);line-height:1;letter-spacing:-0.03em; }
@@ -404,7 +404,7 @@ export default function HomePage() {
         .cp-earn-row:last-child { border-bottom:none; }
         .cp-earn-label { color:rgba(255,255,255,0.5); }
         .cp-earn-pts { font-weight:700;color:var(--gold); }
-        .cp-coach-cam { background:#04091A;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px;margin-bottom:12px; }
+        .cp-coach-cam { background:#0A1024;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px;margin-bottom:12px; }
         .cp-coach-cam-label {
           display:flex;align-items:center;gap:5px;font-size:9px;font-weight:700;
           color:var(--green);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:8px;
@@ -462,7 +462,7 @@ export default function HomePage() {
         .cp-step { background:var(--bg2);padding:40px 36px;position:relative; }
         .cp-step-num {
           font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:800;
-          letter-spacing:0.1em;color:rgba(29,78,216,0.7);margin-bottom:20px;
+          letter-spacing:0.1em;color:rgba(198,255,26,0.7);margin-bottom:20px;
         }
         .cp-step-icon { font-size:32px;margin-bottom:16px; }
         .cp-step-h { font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;color:var(--fg);margin-bottom:10px; }
@@ -485,7 +485,7 @@ export default function HomePage() {
         .cp-feat-card > .cp-feat-card-bullets { margin-bottom:18px; }
         .cp-feat-card > .cp-feat-card-link { margin-top:auto;align-self:flex-start; }
         .cp-feat-card-tag { align-self:flex-start; }
-        .cp-feat-card:hover { background:#07102B; }
+        .cp-feat-card:hover { background:#111936; }
         .cp-feat-card-icon { font-size:28px;margin-bottom:16px; }
         .cp-feat-card-tag {
           display:inline-flex;align-items:center;gap:5px;
@@ -512,7 +512,7 @@ export default function HomePage() {
           cursor:pointer;border:1px solid var(--border);color:var(--fg3);
           background:transparent;transition:all 0.15s;font-family:'Inter',sans-serif;
         }
-        .cp-persona-tab.active { background:var(--blue-dim);color:var(--fg);border-color:rgba(37,99,235,0.40); }
+        .cp-persona-tab.active { background:var(--blue-dim);color:var(--fg);border-color:rgba(198,255,26,0.40); }
         .cp-persona-tab:hover:not(.active) { color:var(--fg);border-color:rgba(255,255,255,0.18); }
         .cp-persona-panel { display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center; }
         .cp-persona-eyebrow {
@@ -561,13 +561,13 @@ export default function HomePage() {
         .cp-price-card { background:var(--bg2);padding:36px;position:relative;display:flex;flex-direction:column; }
         .cp-price-card .cp-price-features { flex:1; }
         .cp-price-card.featured {
-          background:#07102B;
-          outline:1px solid rgba(37,99,235,0.55);
+          background:#111936;
+          outline:1px solid rgba(198,255,26,0.55);
           outline-offset:-1px;
         }
         .cp-price-featured-chip {
           display:inline-block;padding:3px 10px;border-radius:5px;
-          background:var(--red);color:#fff;font-size:10px;font-weight:700;
+          background:var(--red);color:#0A1024;font-size:10px;font-weight:700;
           letter-spacing:0.06em;text-transform:uppercase;margin-bottom:20px;
         }
         .cp-price-plan { font-family:'Bricolage Grotesque',sans-serif;font-size:13px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;color:var(--fg3);margin-bottom:10px; }
@@ -586,7 +586,7 @@ export default function HomePage() {
           border-radius:9px;font-size:14px;font-weight:700;text-decoration:none;
           transition:all 0.15s;
         }
-        .cp-price-cta.primary { background:var(--blue);color:#fff;box-shadow:0 0 24px rgba(37,99,235,0.40); }
+        .cp-price-cta.primary { background:var(--blue);color:#0A1024;box-shadow:0 0 24px rgba(198,255,26,0.40); }
         .cp-price-cta.primary:hover { opacity:0.88; }
         .cp-price-cta.ghost { border:1px solid var(--border);color:var(--fg2); }
         .cp-price-cta.ghost:hover { color:var(--fg);border-color:rgba(255,255,255,0.2); }
@@ -599,10 +599,10 @@ export default function HomePage() {
           max-width:1200px;margin:0 auto;padding:64px 40px;
           display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap;
         }
-        .cp-cta-h { font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(24px,3.5vw,40px);font-weight:800;letter-spacing:-0.025em;color:#fff;line-height:1.1; }
-        .cp-cta-sub { font-size:15px;color:rgba(255,255,255,0.65);margin-top:6px; }
+        .cp-cta-h { font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(24px,3.5vw,40px);font-weight:800;letter-spacing:-0.025em;color:#0A1024;line-height:1.1; }
+        .cp-cta-sub { font-size:15px;color:rgba(10,16,36,0.72);margin-top:6px; }
         .cp-cta-btn {
-          padding:15px 32px;font-size:15px;font-weight:700;background:#fff;color:var(--red);
+          padding:15px 32px;font-size:15px;font-weight:700;background:#0A1024;color:var(--red);
           text-decoration:none;border-radius:11px;white-space:nowrap;flex-shrink:0;transition:opacity 0.12s;
         }
         .cp-cta-btn:hover { opacity:0.9; }
@@ -616,9 +616,9 @@ export default function HomePage() {
         .cp-footer-logo { display:flex;align-items:center;gap:8px;text-decoration:none; }
         .cp-footer-logo-mark {
           width:28px;height:28px;
-          background:linear-gradient(145deg,#0F1F5C 0%,#1D4ED8 50%,#3B82F6 100%);
+          background:linear-gradient(145deg,#26330A 0%,#C6FF1A 50%,#D6FF5A 100%);
           border-radius:7px;display:grid;place-items:center;
-          box-shadow:0 0 0 1px rgba(96,165,250,0.2);
+          box-shadow:0 0 0 1px rgba(198,255,26,0.2);
         }
         .cp-footer-logo-name { font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px; }
         .cp-footer-logo-name .club { color:var(--fg); }
@@ -763,8 +763,8 @@ export default function HomePage() {
                         <div className="cp-coach-pose">
                           <svg viewBox="0 0 120 180" fill="none" style={{width:'80px',height:'120px',opacity:0.9}}>
                             <ellipse cx="62" cy="16" rx="10" ry="11" fill="rgba(240,236,228,0.85)"/>
-                            <path d="M52 14 Q52 4 62 4 Q72 4 72 14 Z" fill="#1D4ED8"/>
-                            <rect x="70" y="10" width="8" height="4" rx="1" fill="#1D4ED8"/>
+                            <path d="M52 14 Q52 4 62 4 Q72 4 72 14 Z" fill="#C6FF1A"/>
+                            <rect x="70" y="10" width="8" height="4" rx="1" fill="#C6FF1A"/>
                             <rect x="59" y="27" width="6" height="6" rx="2" fill="rgba(240,236,228,0.7)"/>
                             <path d="M48 33 Q55 30 62 31 Q70 30 76 34 L74 70 Q68 72 62 72 Q55 72 50 70 Z" fill="rgba(240,236,228,0.15)" stroke="rgba(240,236,228,0.35)" strokeWidth="1.2"/>
                             <path d="M76 36 Q86 28 90 18 Q92 12 88 10" stroke="rgba(240,236,228,0.7)" strokeWidth="4" strokeLinecap="round" fill="none"/>
@@ -882,7 +882,7 @@ export default function HomePage() {
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link href="/contact" className="cp-cta-btn">Register your club →</Link>
-              <Link href="/auth/sign-up" className="cp-cta-btn" style={{ background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,0.6)' }}>Join as a player →</Link>
+              <Link href="/auth/sign-up" className="cp-cta-btn" style={{ background: 'transparent', color: '#0A1024', border: '1px solid rgba(10,16,36,0.55)' }}>Join as a player →</Link>
             </div>
           </div>
         </section>

@@ -114,10 +114,10 @@ export default function ScoresPayPage() {
 
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#04091A', margin: 0 }}>Pay with Scores</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0A1024', margin: 0 }}>Pay with Scores</h1>
         {balance !== null && (
           <p style={{ color: '#6b7280', margin: '6px 0 0', fontSize: 14 }}>
-            Balance: <strong style={{ color: '#2563EB' }}>{balance.toLocaleString()} Scores</strong>
+            Balance: <strong style={{ color: '#D0112B' }}>{balance.toLocaleString()} Scores</strong>
           </p>
         )}
       </div>
@@ -138,7 +138,7 @@ export default function ScoresPayPage() {
               placeholder="e.g. 200"
               style={{
                 flex: 1, padding: '10px 14px', borderRadius: 10, border: '1.5px solid #d1d5db',
-                fontSize: 18, fontWeight: 600, color: '#04091A',
+                fontSize: 18, fontWeight: 600, color: '#0A1024',
               }}
             />
           </div>
@@ -151,8 +151,8 @@ export default function ScoresPayPage() {
                 onClick={() => setInput(String(amt))}
                 style={{
                   padding: '6px 14px', borderRadius: 20, border: '1.5px solid #d1d5db',
-                  background: inputAmount === String(amt) ? '#2563EB' : '#f9fafb',
-                  color: inputAmount === String(amt) ? '#fff' : '#374151',
+                  background: inputAmount === String(amt) ? '#C6FF1A' : '#f9fafb',
+                  color: inputAmount === String(amt) ? '#0A1024' : '#374151',
                   fontWeight: 600, fontSize: 13, cursor: 'pointer',
                 }}
               >
@@ -172,7 +172,7 @@ export default function ScoresPayPage() {
             disabled={loading || !inputAmount || parseInt(inputAmount) < 1}
             style={{
               width: '100%', padding: '14px', borderRadius: 12,
-              background: '#2563EB', color: '#fff', fontWeight: 700,
+              background: '#C6FF1A', color: '#0A1024', fontWeight: 700,
               fontSize: 16, border: 'none', cursor: 'pointer',
               opacity: (loading || !inputAmount) ? 0.6 : 1,
             }}
@@ -193,9 +193,9 @@ export default function ScoresPayPage() {
           </div>
 
           <div style={{
-            background: '#EFF6FF', borderRadius: 12, padding: '12px 16px', marginBottom: 16,
+            background: '#F7FFE0', borderRadius: 12, padding: '12px 16px', marginBottom: 16,
           }}>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: 20, color: '#2563EB' }}>
+            <p style={{ margin: 0, fontWeight: 700, fontSize: 20, color: '#D0112B' }}>
               {session.scores_amount.toLocaleString()} Scores
             </p>
             <p style={{ margin: '4px 0 0', color: '#6b7280', fontSize: 13 }}>
@@ -227,15 +227,15 @@ export default function ScoresPayPage() {
       {step === 'confirmed' && session && (
         <div style={{ textAlign: 'center', padding: '32px 0' }}>
           <div style={{ fontSize: 56, marginBottom: 16 }}><Glyph e="✅" /></div>
-          <h2 style={{ fontSize: 22, fontWeight: 700, color: '#04091A', margin: '0 0 8px' }}>Payment confirmed!</h2>
+          <h2 style={{ fontSize: 22, fontWeight: 700, color: '#0A1024', margin: '0 0 8px' }}>Payment confirmed!</h2>
           <p style={{ color: '#6b7280', fontSize: 15, marginBottom: 24 }}>
-            <strong style={{ color: '#2563EB' }}>{session.scores_amount.toLocaleString()} Scores</strong> spent
+            <strong style={{ color: '#D0112B' }}>{session.scores_amount.toLocaleString()} Scores</strong> spent
           </p>
           <button
             onClick={() => { setStep('amount'); setInput(''); setSession(null); }}
             style={{
               padding: '12px 32px', borderRadius: 12, border: 'none',
-              background: '#2563EB', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer',
+              background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 16, cursor: 'pointer',
             }}
           >
             Done
@@ -252,7 +252,7 @@ export default function ScoresPayPage() {
             onClick={() => { setStep('amount'); setErrorMsg(''); }}
             style={{
               padding: '12px 32px', borderRadius: 12, border: 'none',
-              background: '#2563EB', color: '#fff', fontWeight: 700, fontSize: 16, cursor: 'pointer',
+              background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 16, cursor: 'pointer',
             }}
           >
             Try again

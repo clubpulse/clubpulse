@@ -113,8 +113,8 @@ export function LogSessionForm({ request, onLogged }: Props) {
               onClick={() => setDuration(min)}
               style={{
                 flex: 1,
-                background: duration === min ? 'rgba(37,99,235,0.40)' : 'rgba(255,255,255,0.05)',
-                border: `1px solid ${duration === min ? 'rgba(29,78,216,0.6)' : 'rgba(255,255,255,0.1)'}`,
+                background: duration === min ? 'rgba(198,255,26,0.40)' : 'rgba(255,255,255,0.05)',
+                border: `1px solid ${duration === min ? 'rgba(198,255,26,0.6)' : 'rgba(255,255,255,0.1)'}`,
                 borderRadius: '10px', padding: '10px 0',
                 fontSize: '14px', fontWeight: 600,
                 color: duration === min ? '#f87171' : 'rgba(255,255,255,0.55)',
@@ -129,8 +129,8 @@ export function LogSessionForm({ request, onLogged }: Props) {
 
       {/* Creds preview */}
       <div style={{
-        background: 'rgba(37,99,235,0.12)',
-        border: '1px solid rgba(37,99,235,0.22)',
+        background: 'rgba(198,255,26,0.12)',
+        border: '1px solid rgba(198,255,26,0.22)',
         borderRadius: '12px', padding: '14px',
         display: 'flex', justifyContent: 'space-around',
       }}>
@@ -174,7 +174,7 @@ export function LogSessionForm({ request, onLogged }: Props) {
         type="submit"
         disabled={loading}
         style={{
-          background: 'linear-gradient(135deg,#1D4ED8,#c0392b)',
+          background: 'linear-gradient(135deg,#C6FF1A,#c0392b)',
           border: 'none', borderRadius: '12px',
           padding: '12px', fontSize: '15px',
           fontWeight: 700, color: '#fff',

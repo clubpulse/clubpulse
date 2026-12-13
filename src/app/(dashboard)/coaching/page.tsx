@@ -98,7 +98,7 @@ export default async function CoachingPage({
                 fontSize: '13px',
                 fontWeight: active ? 600 : 400,
                 color: active ? '#fff' : 'rgba(255,255,255,0.4)',
-                borderBottom: active ? '2px solid #3B82F6' : '2px solid transparent',
+                borderBottom: active ? '2px solid #D6FF5A' : '2px solid transparent',
                 textDecoration: 'none',
                 marginBottom: '-1px',
               }}
@@ -198,7 +198,7 @@ export default async function CoachingPage({
                         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>
                           {b.session_date}
                           {' · '}
-                          <span style={{ color: b.status === 'completed' ? '#60a5fa' : '#f87171' }}>
+                          <span style={{ color: b.status === 'completed' ? '#C6FF1A' : '#f87171' }}>
                             {b.status === 'completed' ? 'Completed' : 'Cancelled'}
                           </span>
                         </p>
@@ -242,8 +242,8 @@ function filterChip(active: boolean): React.CSSProperties {
   return {
     padding: '5px 12px',
     borderRadius: '20px',
-    border: `1px solid ${active ? '#1D4ED8' : 'rgba(255,255,255,0.1)'}`,
-    background: active ? 'rgba(37,99,235,0.22)' : 'rgba(255,255,255,0.04)',
+    border: `1px solid ${active ? '#C6FF1A' : 'rgba(255,255,255,0.1)'}`,
+    background: active ? 'rgba(198,255,26,0.22)' : 'rgba(255,255,255,0.04)',
     color: active ? '#fff' : 'rgba(255,255,255,0.5)',
     fontSize: '12px',
     textDecoration: 'none',

@@ -10,8 +10,8 @@ export function WalletSummary({ flexi, reward }: { flexi: number; reward: number
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap');
       `}</style>
       <div style={{
-        background: 'linear-gradient(135deg, rgba(37,99,235,0.28) 0%, #07102B 60%)',
-        border: '1px solid rgba(37,99,235,0.22)',
+        background: 'linear-gradient(135deg, rgba(198,255,26,0.28) 0%, #111936 60%)',
+        border: '1px solid rgba(198,255,26,0.22)',
         borderRadius: '16px',
         padding: '24px',
         fontFamily: "'Inter', sans-serif",

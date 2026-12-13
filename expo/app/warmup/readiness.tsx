@@ -57,7 +57,7 @@ export default function ReadinessScreen() {
                   {[1, 2, 3, 4, 5].map((n) => (
                     <Pressable key={n} onPress={() => { setAnswers((a) => ({ ...a, [f.key]: n })); setNote(null); }} accessibilityRole="button" accessibilityLabel={`${f.label} ${n} of 5`}
                       accessibilityState={{ selected: answers[f.key] === n }} style={[styles.dot, answers[f.key] === n && { backgroundColor: PINK, borderColor: PINK }]}>
-                      <Text style={[styles.dotText, answers[f.key] === n && { color: '#04091A' }]}>{n}</Text>
+                      <Text style={[styles.dotText, answers[f.key] === n && { color: '#0A1024' }]}>{n}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -66,7 +66,7 @@ export default function ReadinessScreen() {
             ))}
             <TextInput value={notes} onChangeText={setNotes} placeholder="Anything else? (optional, private)" placeholderTextColor={colors.textSubtle} multiline maxLength={500} style={styles.input} accessibilityLabel="Note" />
             <Pressable onPress={save} disabled={!complete || busy} accessibilityRole="button" style={[styles.btn, (!complete || busy) && { opacity: 0.4 }]}>
-              {busy ? <ActivityIndicator color="#04091A" /> : <Text style={styles.btnText}>{data.readiness ? 'Update today' : 'Save check-in'}</Text>}
+              {busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.btnText}>{data.readiness ? 'Update today' : 'Save check-in'}</Text>}
             </Pressable>
             {note && <Text style={[fonts.small, { color: colors.white }]} accessibilityRole="alert">{note}</Text>}
             {data.readiness && complete && <Text style={styles.para}>{summary(data.readiness)}</Text>}
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   ends: { flexDirection: 'row', justifyContent: 'space-between' },
   input: { minHeight: 70, borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, color: colors.text, padding: spacing.md, textAlignVertical: 'top' },
   btn: { backgroundColor: PINK, borderRadius: radius.pill, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 15 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
   bars: { flexDirection: 'row', alignItems: 'flex-end', height: 44, gap: 2 },
   barSlot: { flex: 1, justifyContent: 'flex-end' },
   bar: { backgroundColor: PINK, borderRadius: 2 },

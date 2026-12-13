@@ -18,7 +18,7 @@ const PRIZE_TYPE_LABELS: Record<string, string> = {
 };
 
 const PRIZE_TYPE_COLOR: Record<string, string> = {
-  scores:      '#2563EB',
+  scores:      '#C6FF1A',
   gift_card:   '#7c3aed',
   club_reward: '#d97706',
   try_again:   'rgba(255,255,255,0.3)',
@@ -121,7 +121,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
           { label: 'Unscratched', value: unscratched },
         ].map(s => (
           <div key={s.label} style={{
-            background: '#07102B', border: '1px solid rgba(255,255,255,0.07)',
+            background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
             borderRadius: '12px', padding: '16px',
           }}>
             <p style={{ margin: '0 0 6px', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)' }}>
@@ -136,7 +136,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
 
       {/* Config */}
       <div style={{
-        background: '#07102B', border: '1px solid rgba(255,255,255,0.07)',
+        background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: '14px', padding: '20px',
       }}>
         <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 16px' }}>
@@ -165,20 +165,20 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
             <input
               type="checkbox" checked={isActive}
               onChange={e => setIsActive(e.target.checked)}
-              style={{ width: '16px', height: '16px', accentColor: '#2563EB' }}
+              style={{ width: '16px', height: '16px', accentColor: '#C6FF1A' }}
             />
             Scratch cards enabled for players
           </label>
         </div>
         {configError && <p style={{ fontSize: '12px', color: '#f87171', margin: '0 0 12px' }}>{configError}</p>}
         {configSaved && <p style={{ fontSize: '12px', color: '#4ade80', margin: '0 0 12px' }}>Saved ✓</p>}
-        <button onClick={saveConfig} disabled={isPending} style={btnStyle('#2563EB')}>
+        <button onClick={saveConfig} disabled={isPending} style={btnStyle('#C6FF1A')}>
           {isPending ? 'Saving…' : 'Save settings'}
         </button>
       </div>
 
       {/* Tasks that earn a card */}
-      <div style={{ background: '#07102B', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '20px' }}>
+      <div style={{ background: '#111936', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '20px' }}>
         <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 4px' }}>
           Tasks that earn a card
         </h2>
@@ -195,7 +195,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
                   <input
                     type="checkbox" checked={t.is_active}
                     onChange={(e) => setTask(def.key, { is_active: e.target.checked })}
-                    style={{ width: '16px', height: '16px', accentColor: '#2563EB' }}
+                    style={{ width: '16px', height: '16px', accentColor: '#C6FF1A' }}
                   />
                   {def.label}
                 </label>
@@ -222,14 +222,14 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
           />
         </label>
         {tasksNote && <p style={{ fontSize: '12px', color: tasksNote.ok ? '#4ade80' : '#f87171', margin: '0 0 12px' }}>{tasksNote.text}</p>}
-        <button onClick={saveTasks} disabled={isPending} style={btnStyle('#2563EB')}>
+        <button onClick={saveTasks} disabled={isPending} style={btnStyle('#C6FF1A')}>
           {isPending ? 'Saving…' : 'Save tasks'}
         </button>
       </div>
 
       {/* Prize pool */}
       <div style={{
-        background: '#07102B', border: '1px solid rgba(255,255,255,0.07)',
+        background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: '14px', padding: '20px',
       }}>
         <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 4px' }}>
@@ -365,7 +365,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
       {/* Recent activity */}
       {recentCards.length > 0 && (
         <div style={{
-          background: '#07102B', border: '1px solid rgba(255,255,255,0.07)',
+          background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
           borderRadius: '14px', padding: '20px',
         }}>
           <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 16px' }}>

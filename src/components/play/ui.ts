@@ -36,7 +36,7 @@ export const row: CSSProperties = {
 export function pill(tone: 'gold' | 'blue' | 'green' | 'grey', disabled = false): CSSProperties {
   const tones = {
     gold: ['rgba(239,200,74,0.14)', 'rgba(239,200,74,0.45)', '#EFC84A'],
-    blue: ['rgba(96,165,250,0.12)', 'rgba(96,165,250,0.45)', '#60A5FA'],
+    blue: ['rgba(198,255,26,0.12)', 'rgba(198,255,26,0.45)', '#C6FF1A'],
     green: ['rgba(34,197,94,0.12)', 'rgba(34,197,94,0.35)', '#22C55E'],
     grey: ['rgba(255,255,255,0.05)', 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.45)'],
   }[tone];
@@ -48,8 +48,8 @@ export function pill(tone: 'gold' | 'blue' | 'green' | 'grey', disabled = false)
 }
 
 export const primaryBtn: CSSProperties = {
-  fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: '14px', fontWeight: 700, color: '#fff',
-  background: '#2563EB', border: 'none', borderRadius: '11px', padding: '11px 20px', cursor: 'pointer',
+  fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: '14px', fontWeight: 700, color: '#0A1024',
+  background: '#C6FF1A', border: 'none', borderRadius: '11px', padding: '11px 20px', cursor: 'pointer',
 };
 
 export const input: CSSProperties = {

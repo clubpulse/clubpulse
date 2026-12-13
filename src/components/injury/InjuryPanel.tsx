@@ -48,8 +48,8 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', fontFamily: "'Inter', sans-serif" }}>
       {/* Privacy notice */}
       <div style={{
-        background: 'rgba(59,130,246,0.1)',
-        border: '1px solid rgba(59,130,246,0.2)',
+        background: 'rgba(198,255,26,0.1)',
+        border: '1px solid rgba(198,255,26,0.2)',
         borderRadius: '10px',
         padding: '12px 16px',
         display: 'flex',
@@ -58,7 +58,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
       }}>
         <span style={{ fontSize: '18px', lineHeight: 1 }}><Glyph e="🔒" /></span>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>
-          <strong style={{ color: '#93c5fd' }}>Your privacy is protected.</strong> Your injury details are never shared with your captain or club admins. Admins only see anonymised statistics (e.g. &quot;3 players — Knee — Moderate&quot;), with no names attached.
+          <strong style={{ color: '#E4FF8F' }}>Your privacy is protected.</strong> Your injury details are never shared with your captain or club admins. Admins only see anonymised statistics (e.g. &quot;3 players — Knee — Moderate&quot;), with no names attached.
         </p>
       </div>
 
@@ -73,7 +73,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
               onClick={() => setShowForm(true)}
               style={{
                 padding: '6px 14px', borderRadius: '8px', border: 'none',
-                background: 'rgba(29,78,216,0.8)', color: '#fff',
+                background: 'rgba(198,255,26,0.8)', color: '#fff',
                 fontSize: '13px', fontWeight: 600, cursor: 'pointer',
               }}
             >

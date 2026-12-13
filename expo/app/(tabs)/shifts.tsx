@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   },
   tabActive: { backgroundColor: colors.brandPrimary },
   tabText: { color: colors.textMuted as string, fontWeight: '600', fontSize: 14 },
-  tabTextActive: { color: '#fff' },
+  tabTextActive: { color: colors.ink },
   btn: {
     backgroundColor: colors.brandPrimary,
     paddingHorizontal: 16,
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.brandSky,
   },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  btnText: { color: colors.ink, fontWeight: '700', fontSize: 14 },
   adminBtn: {
     flex: 1,
     flexDirection: 'row',

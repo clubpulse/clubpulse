@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.navyBorder, backgroundColor: colors.surface1 },
   chipOn: { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary },
   chipText: { color: colors.textMuted as string, fontWeight: '600', fontSize: 14 },
-  chipTextOn: { color: '#fff' },
+  chipTextOn: { color: colors.ink },
   day: { alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, backgroundColor: colors.surface1, minWidth: 64 },
   dayTop: { color: colors.textMuted as string, fontSize: 12, fontWeight: '600' },
   dayBottom: { color: colors.white, fontSize: 14, fontWeight: '700', marginTop: 2 },

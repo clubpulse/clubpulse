@@ -40,7 +40,7 @@ export function turnstileHtml(siteKey: string): string {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
-<style>html,body{margin:0;background:#04091A;} #c{display:flex;justify-content:center;}</style>
+<style>html,body{margin:0;background:#0A1024;} #c{display:flex;justify-content:center;}</style>
 </head>
 <body>
 <div id="c"></div>

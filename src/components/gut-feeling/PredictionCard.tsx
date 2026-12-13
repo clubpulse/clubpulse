@@ -8,7 +8,7 @@ const OUTCOMES: Array<{ value: PredictionOutcome; label: string; emoji: string; 
   { value: 'win',  label: 'Win',  emoji: '🏆', color: '#22c55e' },
   { value: 'loss', label: 'Loss', emoji: '💀', color: '#ef4444' },
   { value: 'draw', label: 'Draw', emoji: '🤝', color: '#c9a84c' },
-  { value: 'rain', label: 'Rain', emoji: '🌧️', color: '#60a5fa' },
+  { value: 'rain', label: 'Rain', emoji: '🌧️', color: '#C6FF1A' },
 ];
 
 interface PredictionCardProps {
@@ -69,7 +69,7 @@ export function PredictionCard({
 
   return (
     <div style={{
-      background: '#07102B',
+      background: '#111936',
       border: `1px solid ${isResolved && isCorrect ? 'rgba(34,197,94,0.3)' : isResolved && isCorrect === false ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.07)'}`,
       borderRadius: '16px',
       padding: '20px',
@@ -195,7 +195,7 @@ export function PredictionCard({
               padding: '11px',
               borderRadius: '10px',
               border: 'none',
-              background: selected ? '#1D4ED8' : 'rgba(255,255,255,0.07)',
+              background: selected ? '#C6FF1A' : 'rgba(255,255,255,0.07)',
               color: selected ? '#fff' : 'rgba(255,255,255,0.3)',
               fontSize: '14px',
               fontWeight: 600,

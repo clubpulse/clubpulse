@@ -65,7 +65,7 @@ export function MyPartnerships() {
         {group('requested').length > 0 && <Text style={styles.section} accessibilityRole="header">Waiting for their answer</Text>}
         {group('requested').map((r) => (
           <View key={r.id} style={[styles.card, styles.row]}>
-            <Avatar name={r.person.name} tint="#93C5FD" />
+            <Avatar name={r.person.name} tint="#E4FF8F" />
             <View style={{ flex: 1 }}><Text style={styles.name}>{r.person.name}</Text><Text style={fonts.small}>{r.person.club ?? 'SHIFTUP member'}</Text></View>
           </View>
         ))}
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { fontSize: 15, fontWeight: '700', color: colors.white },
   btn: { flex: 1, minHeight: 46, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 15 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
   btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 15 },
 });

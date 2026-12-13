@@ -67,5 +67,5 @@ const styles = StyleSheet.create({
   title: { fontFamily: display.heavy, fontSize: 18, color: colors.white },
   btn: { marginTop: spacing.sm, minHeight: 44, borderRadius: radius.pill, backgroundColor: BLUE, alignItems: 'center', justifyContent: 'center' },
   ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
-  btnText: { color: '#04091A', fontWeight: '800', fontSize: 15 },
+  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
 });

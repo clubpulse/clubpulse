@@ -111,7 +111,7 @@ export function AdminSchoolTabs({
             onClick={() => setActiveTab(tab)}
             style={{
               flex: 1,
-              background: activeTab === tab ? '#1D4ED8' : 'transparent',
+              background: activeTab === tab ? '#C6FF1A' : 'transparent',
               border: 'none', borderRadius: '8px',
               padding: '8px 4px', fontSize: '12px', fontWeight: 600,
               color: activeTab === tab ? '#fff' : 'rgba(255,255,255,0.4)',
@@ -169,7 +169,7 @@ export function AdminSchoolTabs({
               type="submit"
               disabled={isPending}
               style={{
-                background: isPending ? 'rgba(29,78,216,0.4)' : '#1D4ED8',
+                background: isPending ? 'rgba(198,255,26,0.4)' : '#C6FF1A',
                 color: '#fff', border: 'none', borderRadius: '10px',
                 padding: '10px 20px', fontSize: '13px', fontWeight: 600,
                 cursor: isPending ? 'not-allowed' : 'pointer', alignSelf: 'flex-start',

@@ -16,7 +16,7 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
         return (
           <Pressable key={o.key} onPress={() => onChange(o.key)} accessibilityRole="button" accessibilityState={{ selected: on }}
             style={[styles.chip, on && { backgroundColor: BLUE, borderColor: BLUE }]}>
-            <Text style={[styles.chipText, on && { color: '#04091A' }]}>{o.label}</Text>
+            <Text style={[styles.chipText, on && { color: '#0A1024' }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -27,7 +27,7 @@ export function Chips<T extends string>({ options, value, onChange }: { options:
 export function Avatar({ name, size = 44, tint = BLUE }: { name: string; size?: number; tint?: string }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#04091A', fontWeight: '800', fontSize: size * 0.36 }}>{initials(name)}</Text>
+      <Text style={{ color: '#0A1024', fontWeight: '800', fontSize: size * 0.36 }}>{initials(name)}</Text>
     </View>
   );
 }

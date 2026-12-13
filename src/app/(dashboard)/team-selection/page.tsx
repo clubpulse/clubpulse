@@ -18,7 +18,7 @@ export default async function TeamSelectionPage() {
           Select the XI
         </h1>
         <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.4)' }}>
-          Tap players to pick your side. Available players come first. Players see the XI once you confirm it. <Link href="/availability" style={{ color: '#60A5FA' }}>My availability</Link>
+          Tap players to pick your side. Available players come first. Players see the XI once you confirm it. <Link href="/availability" style={{ color: '#C6FF1A' }}>My availability</Link>
         </p>
       </div>
       {rows.length === 0 ? (

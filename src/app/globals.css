@@ -3,20 +3,34 @@
 /* ── SHIFTUP Design Tokens ── */
 :root {
   /* Surfaces — consistent navy-tinted dark scale */
-  --background:   #04091A;   /* Page root — deepest navy */
-  --surface-1:    #07102B;   /* Cards, panels */
-  --surface-2:    #0C1A38;   /* Elevated / hover */
+  --background:   #0A1024;   /* Page root, Ink */
+  --surface-1:    #111936;   /* Cards, panels */
+  --surface-2:    #182349;   /* Elevated / hover */
   --surface-3:    rgba(255,255,255,0.04); /* Subtle containers */
   --foreground:   #E8EDF5;   /* Primary text */
   --fg-muted:     rgba(232,237,245,0.55);
   --fg-subtle:    rgba(232,237,245,0.3);
 
-  /* Brand — Blue */
-  --brand-primary:       #2563EB;   /* Primary CTAs, buttons */
-  --brand-primary-light: #3B82F6;   /* Hover state */
-  --brand-primary-dim:   rgba(37,99,235,0.14);  /* Tinted surfaces */
-  --brand-primary-dark:  #0F1F5C;   /* Deep navy — icon bg start */
-  --brand-sky:           #60A5FA;   /* Sky — accent, wordmark "Pulse" */
+  /* SHIFTUP brand tokens, December 2026 guidelines */
+  --ink:    #0A1024;   /* Primary dark background */
+  --lime:   #C6FF1A;   /* Primary accent, on dark surfaces only */
+  --cream:  #F0E2BE;   /* Warm neutral */
+  --pink:   #F8509A;   /* Brand pink */
+  --cherry: #D0112B;   /* Accent on light surfaces (5.5:1 on white). Never use lime as text on light. */
+  --white:  #FFFFFF;
+
+  /* Product pillar accents. Distinct from the brand palette and never used in the logo. */
+  --pillar-analysis:  #FBBF24;  /* Amber */
+  --pillar-community: #60A5FA;  /* Blue */
+  --pillar-wellness:  #F472B6;  /* Pink */
+  --pillar-academy:   #2DD4BF;  /* Teal */
+
+  /* Brand: Lime */
+  --brand-primary:       #C6FF1A;   /* Primary CTAs, buttons */
+  --brand-primary-light: #D6FF5A;   /* Hover state */
+  --brand-primary-dim:   rgba(198,255,26,0.14);  /* Tinted surfaces */
+  --brand-primary-dark:  #26330A;   /* Deep lime shade, tinted surfaces */
+  --brand-sky:           #C6FF1A;   /* Accent */
 
   /* Brand — Gold (Scores / rewards) */
   --brand-gold:          #EFC84A;   /* Gold — Scores balance, trophy */
@@ -29,7 +43,7 @@
   --brand-orange:        #F97316;
 
   /* Legacy compat */
-  --brand-red:           #2563EB;
+  --brand-red:           #C6FF1A;
 
   /* Borders */
   --border:   rgba(255,255,255,0.08);
@@ -47,9 +61,25 @@
   --color-brand-sky:           var(--brand-sky);
   --color-brand-gold:          var(--brand-gold);
   --color-brand-green:         var(--brand-green);
+  --color-ink:                 var(--ink);
+  --color-lime:                var(--lime);
+  --color-cream:               var(--cream);
+  --color-pink:                var(--pink);
+  --color-cherry:              var(--cherry);
+  --color-pillar-analysis:     var(--pillar-analysis);
+  --color-pillar-community:    var(--pillar-community);
+  --color-pillar-wellness:     var(--pillar-wellness);
+  --color-pillar-academy:      var(--pillar-academy);
   --font-sans: var(--font-inter);
   --font-display: var(--font-syne);
 }
+
+/* Headings use Bricolage Grotesque ExtraBold (800), loaded in layout.tsx. */
+h1, h2, h3 { font-family: var(--font-syne), var(--font-inter), Arial, sans-serif; font-weight: 800; }
+
+/* Light surfaces: lime is unreadable on white (1.2:1). Use Cherry or Ink for text instead. */
+.on-light { color: var(--ink); }
+.on-light .accent { color: var(--cherry); }
 
 body {
   background: var(--background);
@@ -69,7 +99,7 @@ body {
 @keyframes mg-pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.35); } }
 
 /* Hero: slow colour clouds behind a dotted grid */
-.mg-hero { position: relative; overflow: hidden; isolation: isolate; border-radius: 28px; background: #060d24; border: 1px solid rgba(255,255,255,.08); }
+.mg-hero { position: relative; overflow: hidden; isolation: isolate; border-radius: 28px; background: #0E1530; border: 1px solid rgba(255,255,255,.08); }
 .mg-hero::before, .mg-hero::after { content: ''; position: absolute; z-index: -2; width: 60%; aspect-ratio: 1; border-radius: 50%; filter: blur(70px); opacity: .55; animation: mg-drift 14s ease-in-out infinite; }
 .mg-hero::before { background: var(--mg-from); top: -45%; left: -12%; }
 .mg-hero::after { background: var(--mg-to); bottom: -55%; right: -10%; animation-delay: -7s; opacity: .42; }
@@ -85,13 +115,13 @@ body {
 .mg-card { position: relative; display: block; overflow: hidden; border-radius: 22px; background: rgba(9,18,46,.72); border: 1px solid rgba(255,255,255,.08); color: inherit; text-decoration: none;
   backdrop-filter: blur(10px); transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s; }
 .mg-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--mg-tint, #60A5FA) 26%, transparent), transparent 62%); }
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--mg-tint, #C6FF1A) 26%, transparent), transparent 62%); }
 .mg-card:hover::before, .mg-card:focus-visible::before { opacity: 1; }
-a.mg-card:hover, a.mg-card:focus-visible { transform: translateY(-3px); border-color: color-mix(in srgb, var(--mg-tint, #60A5FA) 55%, transparent); box-shadow: 0 18px 44px -18px color-mix(in srgb, var(--mg-tint, #60A5FA) 60%, transparent); }
+a.mg-card:hover, a.mg-card:focus-visible { transform: translateY(-3px); border-color: color-mix(in srgb, var(--mg-tint, #C6FF1A) 55%, transparent); box-shadow: 0 18px 44px -18px color-mix(in srgb, var(--mg-tint, #C6FF1A) 60%, transparent); }
 
 /* Tailwind and many controls set outline: none. Keyboard focus stays visible. */
 :focus-visible {
-  outline: 2px solid #60A5FA !important;
+  outline: 2px solid #C6FF1A !important;
   outline-offset: 2px;
 }
 .mg-card > * { position: relative; }
@@ -100,7 +130,7 @@ a.mg-card:hover, a.mg-card:focus-visible { transform: translateY(-3px); border-c
 .mg-shine { background: linear-gradient(100deg, #fff 0%, var(--mg-from) 28%, var(--mg-to) 52%, #fff 78%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: mg-shine 6s linear infinite; }
 
 /* Button with a streak of light crossing it */
-.mg-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 14px; color: #04091A; text-decoration: none;
+.mg-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 14px; color: #0A1024; text-decoration: none;
   background: linear-gradient(100deg, var(--mg-from), var(--mg-to)); box-shadow: 0 10px 30px -10px var(--mg-from); transition: transform .2s, box-shadow .2s; }
 .mg-btn::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: mg-sweep 3.6s ease-in-out infinite; }
 .mg-btn:hover { transform: translateY(-1px) scale(1.02); box-shadow: 0 16px 36px -10px var(--mg-from); }
@@ -141,18 +171,18 @@ a.mg-card:hover, a.mg-card:focus-visible { transform: translateY(-3px); border-c
 .mu-marquee:hover .mu-marquee-track { animation-play-state: paused; }
 .mu-marquee-y { flex-direction: column; height: 100%; }
 .mu-marquee-y .mu-marquee-track { flex-direction: column; min-width: 0; min-height: 100%; animation-name: mu-marquee-y; }
-.mu-shimmer-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden; white-space: nowrap; border-radius: 999px; padding: 14px 28px; font-weight: 700; font-size: 15px; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.12); background: #2563EB; transition: transform .2s, box-shadow .2s; box-shadow: 0 8px 30px -8px rgba(37,99,235,0.7); }
-.mu-shimmer-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px -8px rgba(37,99,235,0.9); }
+.mu-shimmer-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden; white-space: nowrap; border-radius: 999px; padding: 14px 28px; font-weight: 700; font-size: 15px; color: #0A1024; text-decoration: none; border: 1px solid rgba(255,255,255,0.12); background: #C6FF1A; transition: transform .2s, box-shadow .2s; box-shadow: 0 8px 30px -8px rgba(198,255,26,0.7); }
+.mu-shimmer-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px -8px rgba(198,255,26,0.9); }
 .mu-shimmer-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.35) 50%, transparent 65%); background-size: 250% 100%; animation: mu-shimmer 4s infinite; }
 .mu-shimmer-btn > span { position: relative; }
-.mu-gradient-text { background-image: linear-gradient(90deg, #60A5FA, #EFC84A, #F472B6, #2DD4BF, #60A5FA); background-size: var(--mu-bg-size, 300%) 100%; background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: mu-gradient 8s linear infinite; }
-.mu-pill { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 600; color: rgba(232,237,245,0.85); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 -8px 10px rgba(96,165,250,0.08); backdrop-filter: blur(8px); }
+.mu-gradient-text { background-image: linear-gradient(90deg, #C6FF1A, #FBBF24, #F472B6, #2DD4BF, #C6FF1A); background-size: var(--mu-bg-size, 300%) 100%; background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: mu-gradient 8s linear infinite; }
+.mu-pill { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 600; color: rgba(232,237,245,0.85); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 -8px 10px rgba(198,255,26,0.08); backdrop-filter: blur(8px); }
 .mu-beam { pointer-events: none; position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid transparent; mask-clip: padding-box, border-box; mask-composite: intersect; mask-image: linear-gradient(transparent, transparent), linear-gradient(#000, #000); -webkit-mask-clip: padding-box, border-box; -webkit-mask-composite: source-in; -webkit-mask-image: linear-gradient(transparent, transparent), linear-gradient(#000, #000); }
-.mu-beam::after { content: ''; position: absolute; aspect-ratio: 1; width: var(--mu-beam-size, 90px); background: linear-gradient(to left, var(--mu-from, #EFC84A), var(--mu-to, #60A5FA), transparent); offset-anchor: 90% 50%; offset-path: rect(0 auto auto 0 round var(--mu-beam-size, 90px)); animation: mu-beam var(--mu-beam-duration, 8s) linear infinite; }
-.mu-meteor { position: absolute; top: -10%; width: 2px; height: 2px; border-radius: 999px; background: #60A5FA; box-shadow: 0 0 0 1px rgba(255,255,255,0.08); transform: rotate(215deg); animation: mu-meteor linear infinite; pointer-events: none; }
-.mu-meteor::before { content: ''; position: absolute; top: 50%; transform: translateY(-50%); width: 60px; height: 1px; background: linear-gradient(90deg, #60A5FA, transparent); }
+.mu-beam::after { content: ''; position: absolute; aspect-ratio: 1; width: var(--mu-beam-size, 90px); background: linear-gradient(to left, var(--mu-from, #EFC84A), var(--mu-to, #C6FF1A), transparent); offset-anchor: 90% 50%; offset-path: rect(0 auto auto 0 round var(--mu-beam-size, 90px)); animation: mu-beam var(--mu-beam-duration, 8s) linear infinite; }
+.mu-meteor { position: absolute; top: -10%; width: 2px; height: 2px; border-radius: 999px; background: #C6FF1A; box-shadow: 0 0 0 1px rgba(255,255,255,0.08); transform: rotate(215deg); animation: mu-meteor linear infinite; pointer-events: none; }
+.mu-meteor::before { content: ''; position: absolute; top: 50%; transform: translateY(-50%); width: 60px; height: 1px; background: linear-gradient(90deg, #C6FF1A, transparent); }
 .mu-bento { display: grid; gap: 16px; grid-template-columns: repeat(6, 1fr); grid-auto-rows: auto; }
-.mu-bento-card { position: relative; overflow: hidden; border-radius: 22px; padding: 26px; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; border: 1px solid rgba(255,255,255,0.08); background: rgba(7,16,43,0.8); transition: transform .25s, border-color .25s; }
+.mu-bento-card { position: relative; overflow: hidden; border-radius: 22px; padding: 26px; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; border: 1px solid rgba(255,255,255,0.08); background: rgba(17,25,54,0.8); transition: transform .25s, border-color .25s; }
 .mu-bento-card:hover { transform: translateY(-3px); }
 .mu-float { animation: mu-float 6s ease-in-out infinite; }
 @media (max-width: 900px) { .mu-bento { grid-template-columns: 1fr 1fr; } .mu-bento-card { grid-column: span 2 !important; grid-row: auto !important; } }

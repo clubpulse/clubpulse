@@ -67,14 +67,14 @@ export function AdminSponsorShell({ clubId }: { clubId: string }) {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '4px', background: '#07102B', borderRadius: '10px', padding: '4px', width: 'fit-content' }}>
+      <div style={{ display: 'flex', gap: '4px', background: '#111936', borderRadius: '10px', padding: '4px', width: 'fit-content' }}>
         {tabs.map(t => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
             style={{
               padding: '6px 14px', borderRadius: '7px', border: 'none',
-              background: tab === t.key ? 'rgba(29,78,216,0.7)' : 'transparent',
+              background: tab === t.key ? 'rgba(198,255,26,0.7)' : 'transparent',
               color: tab === t.key ? '#fff' : 'rgba(255,255,255,0.4)',
               fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 500, cursor: 'pointer',
             }}
@@ -368,11 +368,11 @@ const inputStyle: React.CSSProperties = {
   fontFamily: "'Inter', sans-serif", boxSizing: 'border-box',
 };
 const formCardStyle: React.CSSProperties = {
-  background: '#07102B', border: '1px solid rgba(255,255,255,0.1)',
+  background: '#111936', border: '1px solid rgba(255,255,255,0.1)',
   borderRadius: '14px', padding: '18px',
 };
 const rowCardStyle: React.CSSProperties = {
-  background: '#07102B', border: '1px solid rgba(255,255,255,0.07)',
+  background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
   borderRadius: '12px', padding: '14px 16px',
   display: 'flex', alignItems: 'center', gap: '12px',
 };
@@ -390,7 +390,7 @@ const cancelBtnStyle: React.CSSProperties = {
 };
 const confirmBtnStyle: React.CSSProperties = {
   flex: 2, padding: '8px', borderRadius: '8px', border: 'none',
-  background: 'rgba(29,78,216,0.85)', color: '#fff',
+  background: 'rgba(198,255,26,0.85)', color: '#fff',
   fontFamily: "'Inter', sans-serif", fontWeight: 600,
   fontSize: '13px', cursor: 'pointer',
 };

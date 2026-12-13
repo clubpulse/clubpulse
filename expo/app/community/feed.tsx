@@ -64,7 +64,7 @@ function LiveFeed() {
           <View style={styles.composerRow}>
             <Text style={[fonts.small, { flex: 1 }]}>The Third Umpire checks every post before anyone sees it.</Text>
             <Pressable onPress={post} disabled={!draft.trim() || busy} accessibilityRole="button" style={[styles.postBtn, (!draft.trim() || busy) && { opacity: 0.4 }]}>
-              {busy ? <ActivityIndicator color="#04091A" /> : <Text style={styles.postBtnText}>Post</Text>}
+              {busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.postBtnText}>Post</Text>}
             </Pressable>
           </View>
         </View>
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   composerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   input: { color: colors.white, fontSize: 15, lineHeight: 21, minHeight: 44, textAlignVertical: 'top' },
   postBtn: { backgroundColor: BLUE, borderRadius: radius.pill, paddingHorizontal: 20, minHeight: 44, minWidth: 76, alignItems: 'center', justifyContent: 'center' },
-  postBtnText: { color: '#04091A', fontWeight: '800', fontSize: 15 },
+  postBtnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { fontSize: 15, fontWeight: '700', color: colors.white },

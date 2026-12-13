@@ -6,9 +6,9 @@ import { Glyph } from '@/components/icons/Glyph';
 export function DrillClip({ clip }: { clip: { title: string | null; url: string | null } | null }) {
   const url = clip?.url && /^https:\/\//.test(clip.url) ? clip.url : null;
   return (
-    <figure style={{ margin: '12px 0 0', borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(96,165,250,0.35)', background: 'rgba(96,165,250,0.06)' }}>
+    <figure style={{ margin: '12px 0 0', borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(198,255,26,0.35)', background: 'rgba(198,255,26,0.06)' }}>
       {url ? (
-        <video controls playsInline preload="metadata" src={url} style={{ display: 'block', width: '100%', maxHeight: 360, background: '#04091A' }}>
+        <video controls playsInline preload="metadata" src={url} style={{ display: 'block', width: '100%', maxHeight: 360, background: '#0A1024' }}>
           <track kind="captions" />
         </video>
       ) : (

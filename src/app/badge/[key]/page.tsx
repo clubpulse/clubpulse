@@ -34,7 +34,7 @@ export default async function BadgePage({ params }: Props) {
   const group = GROUPS.find((g) => g.key === def.group)!;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#04091A] px-6 py-16 text-center text-white">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#0A1024] px-6 py-16 text-center text-white">
       <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#EFC84A]">SHIFTUP badge · {group.title}</p>
       <div className="mt-8 flex h-40 w-40 items-center justify-center rounded-full border-4 border-[#EFC84A] bg-[#EFC84A]/10 text-7xl" aria-hidden>
         <Glyph e={def.icon} />
@@ -44,7 +44,7 @@ export default async function BadgePage({ params }: Props) {
       <p className="mt-10 max-w-md text-sm text-white/55">
         SHIFTUP is the app for grassroots cricket clubs: technique, mindset, learning and club life in one place.
       </p>
-      <Link href="/" className="mt-6 rounded-full bg-[#EFC84A] px-6 py-3 text-sm font-bold text-[#04091A]">
+      <Link href="/" className="mt-6 rounded-full bg-[#EFC84A] px-6 py-3 text-sm font-bold text-[#0A1024]">
         See SHIFTUP
       </Link>
     </main>

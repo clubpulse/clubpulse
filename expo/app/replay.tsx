@@ -58,7 +58,7 @@ export default function ReplayScreen() {
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' }}>
             <Pressable onPress={() => setPlaying((p) => !p)} accessibilityRole="button" style={{ backgroundColor: '#38BDF8', borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12 }}>
-              <Text style={{ fontWeight: '800', color: '#04091A' }}>{playing ? 'Pause' : 'Play'}</Text>
+              <Text style={{ fontWeight: '800', color: '#0A1024' }}>{playing ? 'Pause' : 'Play'}</Text>
             </Pressable>
             <Pressable onPress={() => { setPlaying(false); setFrame(0); setYaw(0.5); }} accessibilityRole="button" style={{ borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }}>
               <Text style={{ fontWeight: '700', color: colors.white }}>Reset</Text>

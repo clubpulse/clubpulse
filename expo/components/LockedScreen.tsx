@@ -44,7 +44,7 @@ function ParentEmailEntry({ onSaved }: { onSaved: () => void }) {
       {error ? <Text style={{ color: '#f87171' }}>{error}</Text> : null}
       {sent ? <Text style={fonts.small}>We have emailed them a confirmation link.</Text> : null}
       <Pressable onPress={send} disabled={saving || !email.trim()} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.white, alignSelf: 'flex-start' }]}>
-        {saving ? <ActivityIndicator color="#04091A" /> : <Text style={[styles.btnText, { color: '#04091A' }]}>Send</Text>}
+        {saving ? <ActivityIndicator color="#0A1024" /> : <Text style={[styles.btnText, { color: '#0A1024' }]}>Send</Text>}
       </Pressable>
     </View>
   );
@@ -71,7 +71,7 @@ export function LockedScreen({ lock, onCheckAgain }: { lock: LockInfo; onCheckAg
         <Text style={[fonts.small, { lineHeight: 19 }]}>If a child is in immediate danger, call 999.</Text>
         <View style={styles.buttons}>
           <Pressable onPress={onCheckAgain} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.white }]}>
-            <Text style={[styles.btnText, { color: '#04091A' }]}>Check again</Text>
+            <Text style={[styles.btnText, { color: '#0A1024' }]}>Check again</Text>
           </Pressable>
           <Pressable onPress={() => router.push('/(tabs)/profile')} accessibilityRole="button" style={[styles.btn, styles.ghost]}>
             <Text style={[styles.btnText, { color: colors.white }]}>Profile</Text>
