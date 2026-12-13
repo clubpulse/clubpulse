@@ -202,14 +202,8 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
                   title={folded ? group.label : undefined}
                   style={rowStyle(holdsPage && !isOpen, folded)}
                 >
-                  <span
-                    aria-hidden
-                    style={{
-                      display: 'grid', placeItems: 'center', width: '30px', height: '30px', borderRadius: '9px', fontSize: '15px', lineHeight: 1, flexShrink: 0,
-                      background: `${group.tint}${isOpen || holdsPage ? '33' : '1F'}`, border: `1px solid ${group.tint}${isOpen || holdsPage ? '80' : '40'}`,
-                    }}
-                  >
-                    <Glyph e={group.icon} />
+                  <span aria-hidden style={{ display: 'inline-flex', flexShrink: 0, color: group.tint }}>
+                    {iconFor(group.label) ? <AppIcon name={iconFor(group.label)!} size={20} /> : <Glyph e={group.icon} />}
                   </span>
                   {!folded && (
                     <>

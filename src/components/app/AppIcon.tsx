@@ -30,7 +30,7 @@ export const APP_ICON: Record<string, string> = {
 const BY_LABEL: Record<string, string> = {
   home: 'home', analysis: 'scan', academy: 'cap', wellness: 'pulse', 'coach ai': 'chat', community: 'users', students: 'users',
   reviews: 'clip', sessions: 'cal', messages: 'chat', 'my juniors': 'users', juniors: 'users', fixtures: 'cal', profile: 'user',
-  rewards: 'star', scores: 'coins', calendar: 'cal', profile_: 'user',
+  rewards: 'star', player: 'flame', coach: 'cap', parent: 'users', 'club admin': 'shield', volunteering: 'star', 'platform admin': 'shield', scores: 'coins', calendar: 'cal', profile_: 'user',
 };
 
 export function iconFor(label: string): string | null {
@@ -42,7 +42,7 @@ export function AppIcon({ name, size = 20, stroke = 1.75, draw = true, style }: 
   if (!d) return null;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', ...style }}>
-      <path d={d} pathLength={1} strokeDasharray={draw ? 1 : undefined} className={draw ? 'app-draw' : undefined} />
+      <path d={d} pathLength={1} strokeDasharray={draw ? 1 : undefined} strokeDashoffset={0} className={draw ? 'app-draw' : undefined} />
     </svg>
   );
 }
