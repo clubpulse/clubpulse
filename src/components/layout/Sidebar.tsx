@@ -1,7 +1,6 @@
 'use client';
 
 import { Glyph } from '@/components/icons/Glyph';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AppIcon, iconFor } from '@/components/app/AppIcon';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { Fragment, useSyncExternalStore } from 'react';
@@ -129,12 +128,13 @@ function NavItem({ link, pathname, folded = false, small = false }: { link: NavL
 export function Sidebar({ audience, isPlatformAdmin, showSchool = false, community = false }: { audience: Audience; isPlatformAdmin: boolean; showSchool?: boolean; community?: boolean }) {
   const pathname = usePathname();
   const state = parseState(useSyncExternalStore(subscribe, readState, () => ''));
-  const folded = state.folded;
+  const folded = false; // the V6 design has a fixed 248px sidebar
   const showAdmin = audience.admin;
+  const rolePages = rolePagesFor(audience);
+  const roleLabel = (rolePages.find((p) => pathname === p.href || pathname.startsWith(p.href + '/')) ?? rolePages[0])?.title ?? audienceLabel(audience);
 
   const groups = menuFor(audience, { showSchool, community });
   const bottom: NavLink[] = [
-    { href: '/profile', label: 'Profile', icon: '👤' },
     ...(showAdmin ? [{ href: '/admin/club', label: 'Club admin', icon: '🛡️' }] : []),
     ...(isPlatformAdmin ? [{ href: '/admin', label: 'Admin', icon: '⚙️' }] : []),
   ];
@@ -155,38 +155,10 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
         <Link href="/dashboard" aria-label="SHIFTUP home" style={{ display: 'flex', justifyContent: folded ? 'center' : 'flex-start', margin: folded ? '0 0 20px' : '0 8px 20px' }}>
           {folded ? <BrandLogo variant="symbol" height={40} /> : <BrandLogo variant="horizontal" height={40} className="app-logo" />}
         </Link>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: folded ? 'center' : 'space-between', gap: '8px', marginBottom: '10px', paddingLeft: folded ? 0 : '6px' }}>
-          {!folded && (
-            <span
-              title="The menu shows what is useful for your role"
-              style={{
-                fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(255,255,255,0.85)', background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.12)', borderRadius: '999px', padding: '5px 12px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-              }}
-            >
-              {audienceLabel(audience)}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => saveState({ ...state, folded: !folded })}
-            aria-label={folded ? 'Open the menu' : 'Fold the menu away'}
-            title={folded ? 'Open the menu' : 'Fold the menu away'}
-            style={{
-              width: '32px', height: '32px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.12)', display: 'grid', placeItems: 'center',
-              background: 'rgba(255,255,255,0.04)', color: 'rgba(255,255,255,0.75)', cursor: 'pointer', lineHeight: 1,
-            }}
-          >
-            {folded ? <ChevronRight size={16} aria-hidden /> : <ChevronLeft size={16} aria-hidden />}
-          </button>
-        </div>
+        <span style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)', margin: '0 8px 6px' }}>{roleLabel}</span>
 
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} className="space-y-1">
           <NavItem link={HOME} pathname={pathname} folded={folded} />
-          {/* One page for each role this person holds */}
-          {rolePagesFor(audience).map((page) => (
-            <NavItem key={page.role} link={{ href: page.href, label: page.title, icon: page.icon }} pathname={pathname} folded={folded} />
-          ))}
           {groups.map((group) => {
             const holdsPage = group.key === current;
             const isOpen = !folded && openKey === group.key;
@@ -200,23 +172,21 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
                   aria-controls={`nav-group-${group.key}`}
                   aria-label={folded ? group.label : undefined}
                   title={folded ? group.label : undefined}
-                  style={rowStyle(holdsPage && !isOpen, folded)}
+                  style={rowStyle(holdsPage, folded)}
                 >
-                  <span aria-hidden style={{ display: 'inline-flex', flexShrink: 0, color: group.tint }}>
+                  <span aria-hidden style={{ display: 'inline-flex', flexShrink: 0 }}>
                     {iconFor(group.label) ? <AppIcon name={iconFor(group.label)!} size={20} /> : <Glyph e={group.icon} />}
                   </span>
                   {!folded && (
                     <>
-                      <span style={{ flex: 1, color: isOpen || holdsPage ? '#fff' : undefined, fontWeight: isOpen || holdsPage ? 600 : 500 }}>{group.label}</span>
-                      <span style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.5)', fontVariantNumeric: 'tabular-nums' }}>{group.links.length}</span>
-                      <ChevronRight size={14} aria-hidden style={{ opacity: 0.6, transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s' }} />
+                      <span style={{ flex: 1 }}>{group.label}</span>
                     </>
                   )}
                 </button>
                 {isOpen && (
                   <ul
                     id={`nav-group-${group.key}`}
-                    style={{ listStyle: 'none', padding: '0 0 0 12px', margin: '4px 0 8px 28px', borderLeft: `2px solid ${group.tint}55` }}
+                    style={{ listStyle: 'none', padding: '0 0 0 12px', margin: '4px 0 8px 28px', borderLeft: '1px solid rgba(255,255,255,0.12)' }}
                     className="space-y-0.5"
                   >
                     {/* A pillar opens with its own page */}
@@ -240,7 +210,7 @@ export function Sidebar({ audience, isPlatformAdmin, showSchool = false, communi
           })}
         </ul>
 
-        <ul style={{ listStyle: 'none', padding: '10px 0 0', margin: 'auto 0 0', borderTop: '1px solid rgba(255,255,255,0.08)' }} className="space-y-1">
+        <ul style={{ listStyle: 'none', padding: '10px 0 0', margin: 'auto 0 0' }} className="space-y-1">
           {bottom.map((link) => <NavItem key={link.href} link={link} pathname={pathname} folded={folded} />)}
         </ul>
       </div>
