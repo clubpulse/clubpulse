@@ -1,0 +1,117 @@
+// Pure. The v6 tab bar for each role and the sub-tabs inside each tab. One definition, used by the web
+// tab bar, the section tabs under it, and mirrored by expo/lib/hubs.ts (a test keeps the two in step).
+//
+// Rules kept here so they cannot drift:
+// - Wellness is never shown on an under-18 account.
+// - Community is not shown on a junior's own tabs (the senior Community stays closed to juniors).
+// - A parent has no direct adult-to-child messaging anywhere.
+
+export type HubRole = 'player' | 'coach' | 'parent' | 'admin';
+
+export type Segment = {
+  key: string;
+  label: string;
+  /** Website path. May carry a query, which then has to match for the segment to count as active. */
+  web: string;
+  /** Extra path prefixes that still belong to this segment. */
+  owns?: string[];
+};
+
+export type HubTab = {
+  key: string;
+  label: string;
+  icon: string;
+  color: string;
+  /** Where the tab itself goes. */
+  web: string;
+  segments: Segment[];
+  /** Path prefixes that belong to this tab even when no segment lists them. */
+  owns?: string[];
+  /** Never shown to an under-18 account. */
+  hideForJunior?: boolean;
+};
+
+const seg = (key: string, label: string, web: string, owns?: string[]): Segment => ({ key, label, web, owns });
+
+const PLAYER: HubTab[] = [
+  { key: 'home', label: 'Home', icon: '🏠', color: '#60A5FA', web: '/dashboard', segments: [seg('today', 'Today', '/dashboard'), seg('progress', 'Progress', '/development', ['/player-report']), seg('schedule', 'Schedule', '/small-group', ['/availability', '/match-day'])] },
+  { key: 'analysis', label: 'Analysis', icon: '🎯', color: '#FBBF24', web: '/technique', owns: ['/small-group'],
+    segments: [seg('clip', 'Clip', '/analyse', ['/analyse/replay']), seg('coach-ai', 'Coach AI', '/companion'), seg('net-lab', 'Net Lab', '/analyse?tab=netlab'), seg('history', 'History', '/coaching-history', ['/highlights'])] },
+  { key: 'academy', label: 'Academy', icon: '📚', color: '#2DD4BF', web: '/academy', owns: ['/games'],
+    segments: [seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('manual', 'Coaching Manual', '/academy/coach')] },
+  { key: 'wellness', label: 'Wellness', icon: '🧡', color: '#F472B6', web: '/wellness', hideForJunior: true,
+    segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('sharing', 'Sharing', '/wellness/settings'), seg('support', 'Support', '/wellness/support')] },
+  { key: 'community', label: 'Community', icon: '🤝', color: '#60A5FA', web: '/community', hideForJunior: true,
+    segments: [seg('feed', 'Feed', '/community/feed', ['/community/challenges']), seg('play', 'Play Near You', '/community/near', ['/community/match']), seg('coaches', 'Coaches', '/coaching'), seg('inbox', 'Inbox', '/community/notifications', ['/community/messages'])] },
+];
+
+const COACH: HubTab[] = [
+  { key: 'students', label: 'Students', icon: '👥', color: '#F97316', web: '/form-guide', owns: ['/coach', '/dashboard'], segments: [] },
+  { key: 'reviews', label: 'Reviews', icon: '🎥', color: '#F97316', web: '/analyse', segments: [] },
+  { key: 'sessions', label: 'Sessions', icon: '🗓️', color: '#F97316', web: '/coaching?tab=coach', owns: ['/coaching'],
+    segments: [seg('mine', 'My sessions', '/coaching?tab=coach'), seg('small-group', 'Small-Group Sessions', '/small-group')] },
+  { key: 'messages', label: 'Messages', icon: '💬', color: '#F97316', web: '/community/notifications', owns: ['/community/messages'], segments: [] },
+  { key: 'community', label: 'Community', icon: '🤝', color: '#60A5FA', web: '/community', segments: [seg('feed', 'Feed', '/community/feed'), seg('discover', 'Discover', '/community/people', ['/community/clubs']), seg('play', 'Play Near You', '/community/near')] },
+];
+
+const PARENT: HubTab[] = [
+  { key: 'juniors', label: 'My Juniors', icon: '👪', color: '#A78BFA', web: '/parent/juniors', owns: ['/dashboard', '/parent'], segments: [seg('juniors', 'Juniors', '/parent/juniors'), seg('calendar', 'Calendar', '/parent/calendar')] },
+  { key: 'progress', label: 'Progress', icon: '📈', color: '#A78BFA', web: '/parent/progress', segments: [] },
+  { key: 'messages', label: 'Messages', icon: '💬', color: '#A78BFA', web: '/parent/messages', segments: [] },
+  { key: 'community', label: 'Community', icon: '🤝', color: '#60A5FA', web: '/parent/community', owns: ['/community'],
+    segments: [seg('club', 'Club & Parents', '/community/feed'), seg('junior-space', "My Junior's U-18 Space", '/parent/community')] },
+  { key: 'safety', label: 'Safety', icon: '🛡️', color: '#A78BFA', web: '/parent/safety', owns: ['/parent/concern'], segments: [] },
+];
+
+const ADMIN: HubTab[] = [
+  { key: 'home', label: 'Home', icon: '🏠', color: '#60A5FA', web: '/dashboard', segments: [] },
+  { key: 'members', label: 'Members', icon: '👥', color: '#F87171', web: '/admin/club/members', owns: ['/admin/club/join'], segments: [seg('members', 'Members', '/admin/club/members'), seg('join', 'Join & invites', '/admin/club/join')] },
+  { key: 'coaches', label: 'Coaches', icon: '🎓', color: '#F97316', web: '/admin/club/coaches', segments: [] },
+  { key: 'welfare', label: 'Welfare', icon: '🛡️', color: '#F87171', web: '/admin/club/safeguarding', segments: [] },
+  { key: 'community', label: 'Community', icon: '🤝', color: '#60A5FA', web: '/community', segments: [] },
+];
+
+/** The Coach menu (top left). Payouts & Pricing lives here, on web and in the app. */
+export const COACH_MENU: { key: string; label: string; web: string }[] = [
+  { key: 'payouts', label: 'Payouts & Pricing', web: '/coach/payouts' },
+  { key: 'qualifications', label: 'Qualifications', web: '/qualifications' },
+  { key: 'form-guide', label: 'Form Guide', web: '/form-guide' },
+];
+
+export function tabsFor(role: HubRole, opts: { junior?: boolean } = {}): HubTab[] {
+  const all = role === 'coach' ? COACH : role === 'parent' ? PARENT : role === 'admin' ? ADMIN : PLAYER;
+  return all.filter((t) => !(opts.junior && t.hideForJunior));
+}
+
+const pathOf = (web: string) => web.split('?')[0];
+
+/** The tab a page belongs to, with the segment that is open. Null when the page is on no tab. */
+export function locate(role: HubRole, pathname: string, search: string, opts: { junior?: boolean } = {}): { tab: HubTab; segment: Segment | null } | null {
+  const tabs = tabsFor(role, opts);
+  const query = new URLSearchParams(search);
+  let best: { tab: HubTab; segment: Segment | null; len: number } | null = null;
+  const consider = (tab: HubTab, segment: Segment | null, prefix: string, bonus = 0) => {
+    const p = pathOf(prefix);
+    const hit = pathname === p || (p !== '/' && pathname.startsWith(`${p}/`));
+    if (!hit) return;
+    const wantQuery = prefix.includes('?') ? new URLSearchParams(prefix.split('?')[1]) : null;
+    if (wantQuery) for (const [k, v] of wantQuery) if (query.get(k) !== v) return;
+    const len = p.length + bonus + (wantQuery ? 1000 : 0);
+    if (!best || len > best.len) best = { tab, segment, len };
+  };
+  for (const tab of tabs) {
+    consider(tab, null, tab.web);
+    for (const o of tab.owns ?? []) consider(tab, null, o, -1);
+    for (const s of tab.segments) {
+      consider(tab, s, s.web, 1);
+      for (const o of s.owns ?? []) consider(tab, s, o, 1);
+    }
+  }
+  const b = best as { tab: HubTab; segment: Segment | null } | null;
+  return b ? { tab: b.tab, segment: b.segment } : null;
+}
+
+/** The tabs as the phone bar on the website shows them. */
+export function barFor(role: HubRole, opts: { junior?: boolean } = {}): { href: string; label: string; icon: string }[] {
+  return tabsFor(role, opts).map((t) => ({ href: t.web, label: t.label, icon: t.icon }));
+}

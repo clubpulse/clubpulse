@@ -22,7 +22,7 @@ export default async function ParentCommunity() {
   const approvals = approvalsR.success ? approvalsR.data : [];
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16 }}>
-      <h1>Parent approvals</h1>
+      <h1>My Junior&apos;s U-18 Space</h1>
       <p>You can see your child’s public profile, who they are connected to and who they follow. You cannot read their private messages with other young people. The one exception is a coach you have approved: you can read that conversation and end it at any time. You can cancel a request, block someone or report a concern for them.</p>
       {approvals.length > 0 && (
         <div style={{ ...cardStyle, marginBottom: 16 }}>

@@ -16,7 +16,8 @@ afterAll(clear);
 const aud = (userRoles: string[], extra: Partial<{ memberRoles: string[]; junior: boolean; admin: boolean }> = {}) =>
   buildAudience({ userRoles, memberRoles: [], junior: false, admin: false, ...extra });
 const labels = (a: ReturnType<typeof aud>) => bottomLinksFor(a).map((l) => l.label);
-const PLAYER_BAR = ['Home', 'Analysis', 'Community', 'Wellness', 'Academy'];
+const PLAYER_BAR = ['Home', 'Analysis', 'Academy', 'Wellness', 'Community'];
+const COACH_BAR = ['Students', 'Reviews', 'Sessions', 'Messages', 'Community'];
 
 describe('launch bottom bar', () => {
   it('is Home, Analysis, Community, Wellness and Academy for a player, including one who also coaches', () => {
@@ -25,20 +26,21 @@ describe('launch bottom bar', () => {
   });
 
   it('gives a coach, a parent and a club admin their own tabs', () => {
-    expect(labels(aud(['coach']))).toEqual(['Home', 'Clips', 'Students', 'Sessions', 'Community']);
-    expect(labels(aud(['parent']))).toEqual(['Home', 'Children', 'Wellness', 'Safety', 'Community']);
+    expect(labels(aud(['coach']))).toEqual(COACH_BAR);
+    expect(labels(aud(['parent']))).toEqual(['My Juniors', 'Progress', 'Messages', 'Community', 'Safety']);
     expect(labels(aud([], { admin: true }))).toEqual(['Home', 'Members', 'Coaches', 'Welfare', 'Community']);
   });
 
   it('follows the role being viewed when someone holds more than one', () => {
     const both = aud(['player', 'coach']);
-    expect(bottomLinksFor(both, 'coach').map((l) => l.label)).toEqual(['Home', 'Clips', 'Students', 'Sessions', 'Community']);
+    expect(bottomLinksFor(both, 'coach').map((l) => l.label)).toEqual(COACH_BAR);
     expect(bottomLinksFor(both, 'player').map((l) => l.label)).toEqual(PLAYER_BAR);
   });
 
-  it('has no Community for a junior, and nothing else changes', () => {
-    expect(labels(aud(['player'], { junior: true }))).toEqual(['Home', 'Analysis', 'Wellness', 'Academy']);
+  it('has no Community and no Wellness for a junior', () => {
+    expect(labels(aud(['player'], { junior: true }))).toEqual(['Home', 'Analysis', 'Academy']);
     expect(labels(aud([], { junior: true }))).not.toContain('Community');
+    expect(labels(aud(['player'], { junior: true }))).not.toContain('Wellness');
   });
 
   it('keeps Profile, Fixtures and club admin off the player bar', () => {
@@ -50,11 +52,9 @@ describe('launch bottom bar', () => {
     expect(bottomLinksFor(aud([], { admin: true })).map((l) => l.href)).not.toContain('/admin/club/finance');
   });
 
-  it('brings Fixtures back only behind its flag, and only on the player bar', () => {
+  it('keeps Fixtures off the bar: they sit under Home > Schedule', () => {
     process.env.NEXT_PUBLIC_FIXTURES_ENABLED = 'true';
-    expect(labels(aud(['player']))).toContain('Fixtures');
-    expect(labels(aud(['coach']))).not.toContain('Fixtures');
-    expect(labels(aud(['player']))).not.toContain('Club');
+    expect(labels(aud(['player']))).not.toContain('Fixtures');
   });
 });
 
