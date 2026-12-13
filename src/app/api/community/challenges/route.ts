@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
   if (!communityOpen()) return fail('The Community is not open yet.', 404);
-  if (!(await adultOnly(user.id))) return fail('Net Challenges are for 18 and over.', 403);
+  if (!(await adultOnly(user.id))) return fail('Net Challenges are for senior players.', 403);
 
   const admin = createAdminClient();
   const today = ukToday();
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
   if (!communityOpen()) return fail('The Community is not open yet.', 404);
-  if (!(await adultOnly(user.id))) return fail('Net Challenges are for 18 and over.', 403);
+  if (!(await adultOnly(user.id))) return fail('Net Challenges are for senior players.', 403);
   const input = (await readJson(req)) as { challenge?: unknown; score?: unknown } | null;
   const score = cleanChallengeScore(input?.score);
   if (!input || typeof input.challenge !== 'string' || !isUuid(input.challenge) || score === null) return fail('Choose a challenge and a score from 0 to 1000.', 400);

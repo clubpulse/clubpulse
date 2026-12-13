@@ -9,8 +9,8 @@ export const PLANS: PlanDef[] = [
   { role: 'player', key: 'elite', label: 'Elite', pence: 1499, squarePlanEnv: 'SQUARE_PLAN_PLAYER_ELITE', squareClubPlanEnv: 'SQUARE_PLAN_PLAYER_ELITE_CLUB' },
   { role: 'player', key: 'legend', label: 'Legend', pence: 1999, squarePlanEnv: 'SQUARE_PLAN_PLAYER_LEGEND', squareClubPlanEnv: 'SQUARE_PLAN_PLAYER_LEGEND_CLUB' },
   { role: 'coach', key: 'pro', label: 'Coach Pro', pence: 999, squarePlanEnv: 'SQUARE_PLAN_COACH_PRO', squareClubPlanEnv: 'SQUARE_PLAN_COACH_PRO_CLUB' },
-  { role: 'coach', key: 'elite', label: 'Coach Elite', pence: 1499, squarePlanEnv: 'SQUARE_PLAN_COACH_ELITE', squareClubPlanEnv: 'SQUARE_PLAN_COACH_ELITE_CLUB' },
-  { role: 'parent', key: 'plus', label: 'Parent Plus', pence: 299, squarePlanEnv: 'SQUARE_PLAN_PARENT_PLUS', squareClubPlanEnv: 'SQUARE_PLAN_PARENT_PLUS_CLUB' },
+  { role: 'coach', key: 'academy', label: 'Coach Academy', pence: 1499, squarePlanEnv: 'SQUARE_PLAN_COACH_ACADEMY', squareClubPlanEnv: 'SQUARE_PLAN_COACH_ACADEMY_CLUB' },
+  { role: 'parent', key: 'pass', label: 'Parent Pass', pence: 299, squarePlanEnv: 'SQUARE_PLAN_PARENT_PASS', squareClubPlanEnv: 'SQUARE_PLAN_PARENT_PASS_CLUB' },
 ];
 
 export const findPlan = (role: string, key: string): PlanDef | undefined => PLANS.find((p) => p.role === role && p.key === key);

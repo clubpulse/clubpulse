@@ -56,7 +56,7 @@ describe('Community pillar while the network flag is off', () => {
   it('shows a junior the explainer instead of a blank tab', async () => {
     mockAudience.junior = true;
     const html = renderToStaticMarkup(await CommunityPage());
-    expect(html).toContain('Community is for people aged 18 and over');
+    expect(html).toContain('The senior Community is not open to junior accounts');
     expect(html).toContain('share your progress with a parent');
     expect(html).toContain('Share with parent');
     expect(html).not.toContain('nothing here for your role yet');
@@ -67,14 +67,14 @@ describe('Community pillar while the network flag is off', () => {
   it('keeps a junior off Feed and Net Challenges when they open those addresses', async () => {
     mockAudience.junior = true;
     const html = renderToStaticMarkup(await CommunityLayout({ children: createElement('p', null, 'SECRET_CHILD') }));
-    expect(html).toContain('Community is for people aged 18 and over');
+    expect(html).toContain('The senior Community is not open to junior accounts');
     expect(html).not.toContain('SECRET_CHILD');
   });
 
   it('still renders an adult child route while the network is closed', async () => {
     const html = renderToStaticMarkup(await CommunityLayout({ children: createElement('p', null, 'SECRET_CHILD') }));
     expect(html).toContain('SECRET_CHILD');
-    expect(html).not.toContain('Community is for people aged 18 and over');
+    expect(html).not.toContain('The senior Community is not open to junior accounts');
   });
 
   it('shows Feed as coming soon and does not load the feed', async () => {

@@ -4,9 +4,10 @@ const BASE = 'https://www.shiftup.club';
 
 // Public marketing pages only.
 const PATHS = [
-  '', '/about', '/our-story', '/pricing', '/contact',
-  '/get-started', '/for-clubs', '/for-players', '/players/analysis', '/players/community', '/players/wellness', '/players/academy',
-  '/features/ai-coach', '/features/scores',
+  '', '/pricing', '/scores', '/safeguarding', '/faq',
+  '/pillars/analysis', '/pillars/academy', '/pillars/wellness', '/pillars/community',
+  '/roles/players', '/roles/coaches', '/roles/parents',
+  '/about', '/our-story', '/contact', '/get-started',
   '/privacy', '/terms', '/refunds', '/scratch-card-rules',
 ];
 

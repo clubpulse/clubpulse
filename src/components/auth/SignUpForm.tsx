@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/Input';
 import { useCaptcha } from '@/components/auth/Captcha';
 import { VOLUNTEERS_ENABLED } from '@/lib/nav/menu';
 import { ageOn, isPlausibleDob } from '@/lib/community/age';
+import { parsePlanSlug } from '@/lib/payments/plans';
 
 type Role = 'player' | 'volunteer' | 'parent' | 'coach';
 
@@ -24,8 +25,11 @@ const ALL_ROLES: { value: Role; label: string; icon: string; desc: string }[] = 
 // Volunteering is parked for now (set NEXT_PUBLIC_VOLUNTEERS_ENABLED=true to bring it back)
 const ROLES = ALL_ROLES.filter((r) => r.value !== 'volunteer' || VOLUNTEERS_ENABLED);
 
-export function SignUpForm() {
+export function SignUpForm({ plan }: { plan?: string }) {
   const router = useRouter();
+  // A paid plan chosen on the website: after sign-up the person goes straight to Square checkout.
+  const chosen = parsePlanSlug(plan);
+  const afterSignUp = chosen ? `/checkout/start?plan=${encodeURIComponent(plan as string)}` : '/dashboard';
   const [step, setStep] = useState<1 | 2>(1);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -33,7 +37,7 @@ export function SignUpForm() {
   const [phone, setPhone] = useState('');
   const [dob, setDob] = useState('');
   const [guardianEmail, setGuardianEmail] = useState('');
-  const [roles, setRoles] = useState<Role[]>([]);
+  const [roles, setRoles] = useState<Role[]>(chosen ? [chosen.role] : []);
   // Under 18: a parent or guardian is mandatory, and the account stays locked until they say yes
   const under18 = dob ? (ageOn(dob) ?? 99) < 18 : false;
   const [loading, setLoading] = useState(false);
@@ -72,7 +76,7 @@ export function SignUpForm() {
           date_of_birth: dob,
           ...(under18 ? { guardian_email: guardianEmail.trim().toLowerCase() } : {}),
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${window.location.origin}/auth/callback${chosen ? `?next=${encodeURIComponent(afterSignUp)}` : ''}`,
       },
     });
 
@@ -107,7 +111,7 @@ export function SignUpForm() {
       }
       return;
     }
-    router.push('/dashboard');
+    router.push(afterSignUp);
     router.refresh();
   }
 
