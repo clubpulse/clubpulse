@@ -105,3 +105,25 @@
 
 /* The logo link is a tap target: 44px tall around the 40px logo, which stays 158x40 */
 .app-v6 a[aria-label='SHIFTUP home'] { min-height: 44px; align-items: center; }
+
+/* ---------- Every other signed-in page ----------
+   Pages built before the redesign keep their markup; these rules bring them onto the V6 tokens:
+   Bricolage headings, secondary text at white/72 or stronger, panel surfaces, 44px fields. */
+.app-v6 main h1 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+.app-v6 main h2 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; }
+.app-v6 main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) { min-height: 44px; border-radius: 12px; }
+.app-v6 main :is(input, select, textarea):focus-visible { outline: 2px solid #C6FF1A; outline-offset: 2px; }
+.app-v6 main :is(input[type=checkbox], input[type=radio]) { accent-color: #C6FF1A; min-width: 20px; min-height: 20px; }
+.app-v6 main table th { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+/* Low-contrast secondary text on older pages: lift anything fainter than white/55 on the panel to white/72 */
+.app-v6 main :is([style*="color: rgba(255,255,255,0.3)"], [style*="color:rgba(255,255,255,0.3)"], [style*="color: rgba(255, 255, 255, 0.3)"],
+  [style*="color: rgba(255,255,255,0.35)"], [style*="color:rgba(255,255,255,0.35)"], [style*="color: rgba(255, 255, 255, 0.35)"],
+  [style*="color: rgba(255,255,255,0.4)"], [style*="color:rgba(255,255,255,0.4)"], [style*="color: rgba(255, 255, 255, 0.4)"],
+  [style*="color: rgba(255,255,255,0.45)"], [style*="color:rgba(255,255,255,0.45)"], [style*="color: rgba(255, 255, 255, 0.45)"],
+  [style*="color: rgba(255,255,255,0.5)"], [style*="color:rgba(255,255,255,0.5)"], [style*="color: rgba(255, 255, 255, 0.5)"],
+  [style*="color: rgba(255,255,255,0.55)"], [style*="color:rgba(255,255,255,0.55)"], [style*="color: rgba(255, 255, 255, 0.55)"]) { color: rgba(255,255,255,.72) !important; }
+.app-v6 main :is(.text-neutral-500, .text-neutral-600, .text-neutral-400, .text-gray-500) { color: rgba(255,255,255,.72); }
+/* Panels: the earlier card colours become the V6 panel */
+.app-v6 main :is([style*="background: rgb(17, 25, 54)"], [style*="background:#111936"], [style*="background: #111936"], [style*="background: rgba(9,18,46,0.72)"], [style*="background:rgba(9,18,46,0.72)"]) { background: #121A36 !important; }
+.app-v6 main :is(.bg-surface-1, .bg-surface-2, .bg-neutral-900, .bg-neutral-950) { background-color: #121A36; }
+.app-v6 main :is(.border-neutral-800, .border-neutral-700) { border-color: rgba(255,255,255,.12); }

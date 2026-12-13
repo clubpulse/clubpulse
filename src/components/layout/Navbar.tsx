@@ -11,7 +11,10 @@ import type { RolePage } from '@/lib/nav/role-pages';
 import { formatScores } from '@/lib/utils/format';
 import { AppIcon } from '@/components/app/AppIcon';
 
+export type AllPages = { label: string; links: { href: string; label: string }[] }[];
+
 interface NavbarProps {
+  allPages?: AllPages;
   name: string;
   balance: number;
   showAdmin?: boolean;
@@ -27,7 +30,7 @@ const dot = (page: RolePage) => ROLE_DOT[page.role] ?? page.from;
 
 const sheetLink = { display: 'flex', alignItems: 'center', gap: '12px', minHeight: '56px', borderBottom: '1px solid rgba(255,255,255,0.08)', color: '#fff', textDecoration: 'none', background: 'none', border: 0, width: '100%', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' } as const;
 
-function AccountSheet({ pages, name, showAdmin, current, onClose }: { pages: RolePage[]; name: string; showAdmin: boolean; current: RolePage | null; onClose: () => void }) {
+function AccountSheet({ pages, name, showAdmin, current, onClose, allPages }: { allPages: AllPages; pages: RolePage[]; name: string; showAdmin: boolean; current: RolePage | null; onClose: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     first.current?.focus();
@@ -80,6 +83,22 @@ function AccountSheet({ pages, name, showAdmin, current, onClose }: { pages: Rol
               <span style={{ flex: 1 }}><span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>Club admin</span></span>
             </Link>
           )}
+          {allPages.length > 0 && (
+            <details style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+              <summary style={{ ...sheetLink, listStyle: 'none', cursor: 'pointer' }}>
+                <span style={{ flex: 1, fontSize: '14px', fontWeight: 600 }}>All pages</span>
+                <AppIcon name="chevron" size={16} stroke={2} draw={false} />
+              </summary>
+              {allPages.map((g) => (
+                <div key={g.label} style={{ padding: '4px 0 8px' }}>
+                  <span style={{ display: 'block', padding: '6px 12px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' }}>{g.label}</span>
+                  {g.links.map((l) => (
+                    <Link key={l.href} href={l.href} onClick={onClose} style={{ ...sheetLink, minHeight: '44px', fontSize: '14px' }}>{l.label}</Link>
+                  ))}
+                </div>
+              ))}
+            </details>
+          )}
           <form action="/auth/signout" method="post">
             <button type="submit" style={sheetLink}>
               <span style={{ display: 'inline-flex' }}><AppIcon name="out" size={18} stroke={1.8} draw={false} /></span>
@@ -93,7 +112,7 @@ function AccountSheet({ pages, name, showAdmin, current, onClose }: { pages: Rol
   );
 }
 
-export function Navbar({ name, balance, showAdmin = false, pages = [], roleTitle }: NavbarProps) {
+export function Navbar({ name, balance, showAdmin = false, pages = [], roleTitle, allPages = [] }: NavbarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
@@ -120,7 +139,7 @@ export function Navbar({ name, balance, showAdmin = false, pages = [], roleTitle
           </button>
         </form>
       </div>
-      {open && <AccountSheet pages={pages} name={name} showAdmin={showAdmin} current={current} onClose={close} />}
+      {open && <AccountSheet allPages={allPages} pages={pages} name={name} showAdmin={showAdmin} current={current} onClose={close} />}
     </header>
   );
 }
