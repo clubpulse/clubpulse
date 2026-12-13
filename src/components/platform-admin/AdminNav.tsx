@@ -13,6 +13,11 @@ const LINKS = [
   { href: '/admin/community/reports', label: 'Community reports', icon: '🛡️' },
   { href: '/admin/marketplace', label: 'Marketplace', icon: '🛍️' },
   { href: '/admin/challenges', label: 'Challenges', icon: '🏆' },
+  { href: '/admin/small-group', label: 'Small-Group Sessions', icon: '👥' },
+  { href: '/admin/payouts', label: 'Coach Payouts', icon: '💷' },
+  { href: '/admin/promo-codes', label: 'Promo Codes', icon: '🏷️' },
+  { href: '/admin/safeguarding', label: 'Safeguarding & DBS', icon: '🛡️' },
+  { href: '/admin/scores-rules', label: 'Scores Rules', icon: '⭐' },
 ];
 
 // Client only for the active-link highlight
