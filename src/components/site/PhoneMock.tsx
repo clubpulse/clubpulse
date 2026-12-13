@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { asset, type Block, type PageContent } from '@/lib/marketing/site-content';
 
-const Icon = ({ d, size = 16, color = 'currentColor' }: { d: string; size?: number; color?: string }) => (
+export const Icon = ({ d, size = 16, color = 'currentColor' }: { d: string; size?: number; color?: string }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
 
@@ -21,7 +21,7 @@ function Row({ r }: { r: any }) {
   );
 }
 
-function BlockView({ b }: { b: Block }) {
+export function BlockView({ b }: { b: Block }) {
   const k: React.CSSProperties = { textAlign: 'left' };
   if (b.isTitle) return <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', ...k }}><b style={{ fontSize: 17, fontFamily: 'var(--font-syne)', fontWeight: 800 }}>{b.text}</b>{b.chip ? <span style={{ fontSize: 10, fontWeight: 700, color: '#C6FF1A' }}>{b.chip}</span> : null}</div>;
   if (b.isHeader) return <div style={{ display: 'flex', justifyContent: 'space-between', ...k }}><span><span style={{ display: 'block', fontSize: 10, color: 'rgba(255,255,255,.72)' }}>{b.sub}</span><b style={{ fontSize: 18, fontFamily: 'var(--font-syne)' }}>{b.text}</b></span>{b.chip ? <b style={{ color: '#C6FF1A', fontSize: 12 }}>{b.chip}</b> : null}</div>;
