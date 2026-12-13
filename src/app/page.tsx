@@ -3,6 +3,9 @@ import type { Metadata } from 'next';
 import { SiteChrome } from '@/components/site/SiteChrome';
 import { Glyph } from '@/components/icons/Glyph';
 import { HeroIntro } from '@/components/site/HeroIntro';
+import { Marquee } from '@/components/magic';
+import { MagicCard } from '@/components/magic/MagicCard';
+import { NumberTicker } from '@/components/magic/NumberTicker';
 import { FOR_CLUBS_HREF, PILLAR_LINKS, ROLE_LINKS } from '@/lib/marketing/routes';
 
 export const metadata: Metadata = {
@@ -23,6 +26,15 @@ const PILLARS = [
   { ...PILLAR_LINKS[1], color: '#2DD4BF', photo: '/site/photos/03.webp', alt: 'Cricket ball beside training cones', body: 'Short drill plans matched to your fix.' },
   { ...PILLAR_LINKS[2], color: '#F472B6', photo: '/site/photos/04.webp', alt: 'Player taping a bat handle', body: 'Quick check-ins on sleep, soreness and energy.' },
   { ...PILLAR_LINKS[3], color: '#60A5FA', photo: '/site/photos/05.webp', alt: 'Players walking out at sunset with kit bags', body: 'Share progress with cricket people. U-18 spaces are age-banded and parent controlled.' },
+];
+const STATS: Array<[number, string, string]> = [
+  [4, 'Pillars', 'Analysis, Academy, Wellness and Community in one place.'],
+  [3, 'Role apps', 'Players, coaches and parents each get their own view.'],
+  [500, 'Scores = £1', 'Every role earns and redeems Scores.'],
+];
+const PROOF = [
+  'Film one net session', 'Get one clear fix', 'Safeguarding on by default', 'Free to start',
+  'U-18 spaces are age-banded and parent controlled', 'Coach AI available today', '500 Scores = £1', 'Built for grassroots cricket',
 ];
 const STATUS = [
   ['Live now', '#C6FF1A', 'Four pillars and Coach AI', 'Analysis, Academy, Wellness, Community and Coach AI are available today.'],
@@ -51,8 +63,35 @@ export default function HomePage() {
         >
           Greatness starts <span style={{ color: '#C6FF1A' }}>here.</span>
         </HeroIntro>
-        <img src="/site/photos/01.webp" alt="Floodlit cricket net at dusk with a ball in flight" className="su-photo" />
+        {/* Last child of the hero: it keeps the entrance, then floats. The glow sits on the ball in the photo. */}
+        <div className="su-hero-visual">
+          <img src="/site/photos/01.webp" alt="Floodlit cricket net at dusk with a ball in flight" className="su-photo" />
+          <span className="su-ball-glow" aria-hidden="true" />
+        </div>
       </section>
+
+      <section className="su-section su-keep" aria-label="At a glance">
+        <div className="su-grid">
+          {STATS.map(([n, label, note], i) => (
+            <MagicCard key={label} index={i} className="su-stat">
+              <div className="su-stat-n"><NumberTicker value={n} duration={1400} /></div>
+              <h3 className="su-keep" style={{ fontSize: 20, marginTop: 4 }}>{label}</h3>
+              <p style={{ margin: '8px 0 0', color: 'rgba(255,255,255,.85)', fontSize: 14, lineHeight: 1.5 }}>{note}</p>
+            </MagicCard>
+          ))}
+        </div>
+      </section>
+
+      <div className="su-marquee" role="region" aria-label="What SHIFTUP is about">
+        <Marquee duration={40} gap={40}>
+          {PROOF.map((t) => (
+            <span key={t} className="su-marquee-item">
+              <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#C6FF1A" /></svg>
+              {t}
+            </span>
+          ))}
+        </Marquee>
+      </div>
 
       <section className="su-section" id="how">
         <div className="su-eyebrow">01 · How it works</div>

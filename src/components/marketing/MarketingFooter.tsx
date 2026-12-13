@@ -24,7 +24,7 @@ export default function MarketingFooter() {
     <footer className="su-foot su-wrap">
       <div className="su-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))' }}>
         <div className="su-keep">
-          <BrandLogo variant="horizontal" height={32} />
+          <BrandLogo variant="horizontal" height={40} />
           <p style={{ margin: '14px 0 0', color: 'rgba(255,255,255,.8)', fontSize: 14, maxWidth: '26ch' }}>From Grassroots to Greatness.</p>
         </div>
         {col('Pillars', PILLAR_LINKS)}
