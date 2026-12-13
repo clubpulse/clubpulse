@@ -42,3 +42,26 @@ describe('no compact logo anywhere', () => {
     expect(src).toContain('viewBox="12.0 -8.0 998.0 252.0"');
   });
 });
+
+describe('header logo is big enough for the dotted ring to stay clear', () => {
+  const widthOf = (h: number) => Number(/width="(\d+)"/.exec(renderToStaticMarkup(BrandLogo({ variant: 'horizontal', height: h })))?.[1]);
+  const nav = readFileSync(join(process.cwd(), 'src/components/marketing/MarketingNav.tsx'), 'utf8');
+  const css = readFileSync(join(process.cwd(), 'src/components/site/site.css'), 'utf8');
+
+  it('nav logo is at least 140px wide on desktop (40px high, about 159px)', () => {
+    const h = Number(/<BrandLogo variant="horizontal" height=\{(\d+)\}/.exec(nav)?.[1]);
+    expect(h).toBeGreaterThanOrEqual(40);
+    expect(widthOf(h)).toBeGreaterThanOrEqual(140);
+  });
+  it('nav logo stays at least 140px wide (36px high, about 143px) on phones', () => {
+    const m = /\.su-nav-logo img \{ width: (\d+)px !important; height: (\d+)px !important; \}/.exec(css);
+    expect(Number(m?.[1])).toBeGreaterThanOrEqual(140);
+    expect(Number(m?.[2])).toBeGreaterThanOrEqual(36);
+  });
+  it('footer and legal headers use the larger size too', () => {
+    for (const f of ['src/components/marketing/MarketingFooter.tsx', 'src/components/legal/LegalPage.tsx']) {
+      const h = Number(/<BrandLogo variant="horizontal" height=\{(\d+)\}/.exec(readFileSync(join(process.cwd(), f), 'utf8'))?.[1]);
+      expect(widthOf(h)).toBeGreaterThanOrEqual(140);
+    }
+  });
+});

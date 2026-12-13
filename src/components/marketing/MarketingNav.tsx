@@ -36,8 +36,9 @@ export default function MarketingNav() {
   return (
     <header className="su-nav">
       <div className="su-nav-bar">
-        <Link href="/" onClick={onLogo} aria-label="SHIFTUP home" style={{ display: 'block', padding: '6px 0' }}>
-          <BrandLogo variant="horizontal" height={32} />
+        <Link href="/" onClick={onLogo} aria-label="SHIFTUP home" className="su-nav-logo" style={{ padding: '2px 0' }}>
+          {/* 40px high (159px wide) on desktop, 36px (143px) on phones: the dotted ring stays clear */}
+          <BrandLogo variant="horizontal" height={40} />
         </Link>
 
         <nav className="su-nav-links" aria-label="Main">

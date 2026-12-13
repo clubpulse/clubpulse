@@ -11,7 +11,7 @@ export function LegalPage({ title, updated, intro, sections }: { title: string; 
     <div className="min-h-screen bg-[#0A1024] text-neutral-200">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-6">
         <Link href="/" className="text-lg font-bold text-white no-underline">
-          <BrandLogo variant="horizontal" height={30} />
+          <BrandLogo variant="horizontal" height={40} />
         </Link>
         <nav className="flex gap-5 text-sm text-neutral-400">
           <Link href="/privacy" className="hover:text-white">Privacy</Link>
