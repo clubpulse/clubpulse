@@ -15,6 +15,7 @@
  *  5. Ctrl+wheel (pinch zoom) is not hijacked, and the scroll limit is read live so late-loading images cannot strand it.
  */
 import { HERO_REPLAY_EVENT } from '@/lib/marketing/routes';
+import { DESKTOP_MIN_WIDTH, PRELOADER_HARD_CAP_MS, PRELOADER_KEY } from '@/components/site/motion/gates';
 
 const wait = (t: number) => new Promise<void>((r) => setTimeout(r, t));
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -47,11 +48,15 @@ function finalState(root: HTMLElement, sc: HTMLElement, loader: HTMLElement | nu
  */
 export function initMotion(root: HTMLElement): V6Motion {
   const ctl: any = { cancelled: false };
-  run(root, ctl).catch((e) => { if (process.env.NODE_ENV !== 'production') console.error('[v6 motion]', e); });
+  run(root, ctl)
+    .catch((e) => { if (process.env.NODE_ENV !== 'production') console.error('[v6 motion]', e); })
+    // Whatever happened (finished, skipped, failed), the page must never be left with scrolling locked.
+    .finally(() => { if (!ctl.cancelled) lockScroll(false); });
   return { destroy() { ctl.cancelled = true; ctl.destroy?.(); } };
 }
 
 async function run(root: HTMLElement, ctl: any): Promise<void> {
+  const t0 = performance.now();
   if ((root as any).__su) return;
   (root as any).__su = true;
 
@@ -98,7 +103,8 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
   });
   g.registerPlugin(ST);
   ctl.ST = ST;
-  const desktop = () => innerWidth >= 1060;
+  /* Smooth scroll is desktop only: wide enough, a fine pointer, and motion allowed (reduced motion returned above). */
+  const desktop = () => innerWidth >= DESKTOP_MIN_WIDTH && matchMedia('(pointer:fine)').matches;
   sc.style.opacity = '0';
 
   /* smooth scroll */
@@ -107,7 +113,7 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
   let lastSet = 0;
   function setup() {
     ss.enabled = desktop();
-    lockScroll(ss.enabled || ss.fixed);
+    lockScroll(ss.fixed); /* native scrolling is only held back while the preloader plays */
     ss.max = maxY();
     ss.current = ss.target = clamp(getY(), 0, ss.max);
   }
@@ -132,6 +138,7 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
   const bar = root.querySelector<HTMLElement>('[data-scrollbar]');
   const thumb = root.querySelector<HTMLElement>('[data-scrollthumb]');
   let barT = 0;
+  if (bar) bar.style.display = 'none'; /* the native scrollbar stays available, so the custom thumb is not needed */
   if (thumb && bar) {
     thumb.style.transition = 'width .2s ease, opacity .3s ease, border-radius .3s ease, background .3s ease';
     on(bar, 'mouseenter', () => { thumb.style.width = '10px'; thumb.style.background = 'var(--su-lime)'; thumb.style.opacity = '.7'; });
@@ -341,7 +348,8 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
 
   /* footer physics */
   const fcan = root.querySelector<HTMLCanvasElement>('[data-physics]');
-  const phys = fcan ? await physics(fcan, on, undo, later) : null;
+  const physicsOk = innerWidth >= DESKTOP_MIN_WIDTH && matchMedia('(pointer:fine)').matches;
+  const phys = fcan && physicsOk ? await physics(fcan, on, undo, later) : null;
   if (ctl.cancelled) return;
 
   /* shared ticker */
@@ -425,7 +433,7 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
 
   /* preloader */
   setup();
-  await preload(loader, g, byChars, byLines, SplitType, () => ctl.cancelled);
+  await preload(loader, g, byChars, byLines, SplitType, () => ctl.cancelled, t0);
   if (ctl.cancelled) return;
   ss.fixed = false; setup();
   splitP();
@@ -439,14 +447,18 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
 
 }
 
-async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines: any, SplitType: any, isDead: () => boolean) {
+async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines: any, SplitType: any, isDead: () => boolean, t0: number) {
   if (!loader) return;
-  let seen = false; try { seen = sessionStorage.getItem('su-preloaded') === '1'; } catch (e) {}
+  let seen = false; try { seen = sessionStorage.getItem(PRELOADER_KEY) === '1'; } catch (e) { seen = true; }
   if (seen) { loader.remove(); return; }
   let skipped = false, release: () => void = () => {};
   const skipP = new Promise<void>((r) => { release = r; });
   const btn = loader.querySelector('[data-skip]');
-  if (btn) btn.addEventListener('click', () => { skipped = true; release(); });
+  const skip = () => { skipped = true; release(); };
+  if (btn) btn.addEventListener('click', skip);
+  /* Any click or key press skips it as well. */
+  window.addEventListener('pointerdown', skip); window.addEventListener('keydown', skip);
+  const unhook = () => { btn?.removeEventListener('click', skip); window.removeEventListener('pointerdown', skip); window.removeEventListener('keydown', skip); };
   const pause = (t: number) => Promise.race([wait(t), skipP]);
   const items = [...loader.querySelectorAll<HTMLElement>('[data-litem]')];
   const center = loader.querySelector<HTMLElement>('[data-lcenter]')!;
@@ -459,33 +471,32 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
   const cs = new SplitType(center.querySelector('[data-lchars]'), { types: 'lines,chars', tagName: 'span', lineClass: 'e-line' });
   g.set(cs.chars, { yPercent: 100, scaleY: 1.5, opacity: 0, transformOrigin: '50% 100%' });
   const above = c0[1], below = c0[3];
+  /* About a second end to end: name in, hold, name swap, zoom out (the beats in PRELOADER_STEPS), and never past the hard cap. */
   const run = async () => {
-    g.set(center, { opacity: 1 }); byChars(center, 0.35, 0.035, 0, cs);
-    await pause(380); if (skipped || isDead()) return;
-    g.set(above, { opacity: 1 }); byLines(above, 0.6);
-    await pause(60); if (skipped || isDead()) return;
-    g.set(below, { opacity: 1 }); byLines(below, 0.6);
-    await pause(200); if (skipped || isDead()) return;
-    g.to(items, { left: 0, xPercent: 0, duration: 0.55, ease: 'power2.inOut', stagger: 0.006 });
-    await pause(420); if (skipped || isDead()) return;
-    items.filter((it) => it !== center && it !== above && it !== below).forEach((it, i) => setTimeout(() => { if (skipped || isDead()) return; g.set(it, { opacity: 1 }); byLines(it, 0.5); }, i * 10));
-    await pause(380); if (skipped || isDead()) return;
-    g.to(items.filter((it) => it !== center), { opacity: 0, duration: 0.3 });
-    await new Promise<void>((r) => g.to(cs.chars, { yPercent: -100, opacity: 0, duration: 0.22, stagger: 0.018, ease: 'power3.in', onComplete: r }));
+    g.set(center, { opacity: 1 }); byChars(center, 0.22, 0.02, 0, cs);
+    g.set(above, { opacity: 1 }); byLines(above, 0.3);
+    g.set(below, { opacity: 1 }); byLines(below, 0.3);
+    await pause(300); if (skipped || isDead()) return;
+    g.to(items.filter((it) => it !== center), { opacity: 0, duration: 0.15 });
+    await pause(100); if (skipped || isDead()) return;
+    await new Promise<void>((r) => g.to(cs.chars, { yPercent: -100, opacity: 0, duration: 0.12, stagger: 0.008, ease: 'power3.in', onComplete: r }));
     if (skipped || isDead()) return;
     const lc = center.querySelector<HTMLElement>('[data-lchars]')!; cs.revert(); lc.textContent = 'Greatness'; lc.style.color = '#C6FF1A';
     const cs2 = new SplitType(lc, { types: 'lines,chars', tagName: 'span', lineClass: 'e-line' });
     g.set(cs2.chars, { yPercent: 100, opacity: 0 });
-    await new Promise<void>((r) => g.to(cs2.chars, { yPercent: 0, opacity: 1, duration: 0.3, stagger: 0.02, ease: 'back.out(2)', onComplete: r }));
-    await pause(120); if (skipped || isDead()) return;
-    g.to(center, { scale: 100, opacity: 0, duration: 0.7, ease: 'power3.inOut', transformOrigin: '50% 50%' });
-    g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 0.7, ease: 'power3.inOut' });
-    await pause(560);
+    await new Promise<void>((r) => g.to(cs2.chars, { yPercent: 0, opacity: 1, duration: 0.16, stagger: 0.01, ease: 'back.out(2)', onComplete: r }));
+    if (skipped || isDead()) return;
+    g.to(center, { scale: 100, opacity: 0, duration: 0.35, ease: 'power3.inOut', transformOrigin: '50% 50%' });
+    g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 0.35, ease: 'power3.inOut' });
+    await pause(340);
   };
-  await run();
+  /* Hard cap, counted from page start so a slow script load cannot stretch the overlay, but always leaving 0.5s so it never just blinks. */
+  const cap = wait(Math.max(500, PRELOADER_HARD_CAP_MS - performance.now())).then(skip);
+  await Promise.race([run(), cap]);
+  unhook();
   if (isDead()) return;
-  if (skipped) { g.killTweensOf(items); await new Promise<void>((r) => g.to(loader, { opacity: 0, duration: 0.3, onComplete: r })); }
-  try { sessionStorage.setItem('su-preloaded', '1'); } catch (e) {}
+  if (skipped) { g.killTweensOf(items); await new Promise<void>((r) => g.to(loader, { opacity: 0, duration: 0.2, onComplete: r })); }
+  try { sessionStorage.setItem(PRELOADER_KEY, '1'); } catch (e) {}
   loader.remove();
 }
 

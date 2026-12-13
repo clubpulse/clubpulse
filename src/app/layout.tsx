@@ -30,7 +30,19 @@ export const metadata: Metadata = {
     apple: [{ url: "/brand/app-icon-1024.png", sizes: "1024x1024", type: "image/png" }],
   },
   manifest: "/manifest.webmanifest",
-  openGraph: { siteName: "SHIFTUP", title: "SHIFTUP: From Grassroots to Greatness", description: "From Grassroots to Greatness." },
+  openGraph: {
+    siteName: "SHIFTUP",
+    title: "SHIFTUP: From Grassroots to Greatness",
+    description: "From Grassroots to Greatness.",
+    type: "website",
+    images: [{ url: "/brand/og-image-1200x630.png", width: 1200, height: 630, alt: "SHIFTUP: Greatness starts here." }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SHIFTUP: From Grassroots to Greatness",
+    description: "From Grassroots to Greatness.",
+    images: ["/brand/og-image-1200x630.png"],
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#0A1024" };
