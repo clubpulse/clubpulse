@@ -29,7 +29,7 @@ export function ChatInput({ onSend, disabled }: { onSend: (text: string) => void
         display: 'flex',
         alignItems: 'flex-end',
         gap: '8px',
-        borderTop: '1px solid rgba(255,255,255,0.07)',
+        borderTop: '1px solid rgba(255,255,255,0.12)',
         padding: '12px 14px',
       }}
     >

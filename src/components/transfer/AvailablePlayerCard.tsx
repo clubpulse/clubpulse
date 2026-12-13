@@ -18,15 +18,15 @@ export function AvailablePlayerCard({ player, viewerClubId }: Props) {
   }
   return (
     <>
-      <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
           <div>
-            <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>Released by {player.club?.name ?? 'Unknown club'}</p>
+            <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>Released by {player.club?.name ?? 'Unknown club'}</p>
             <h3 style={{ margin: '2px 0 0', fontSize: '15px', fontWeight: 700, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif" }}>{player.position}</h3>
           </div>
           <span style={{ padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 600, background: 'rgba(239,200,74,0.15)', color: '#EFC84A', whiteSpace: 'nowrap' }}>{player.level}</span>
         </div>
-        {player.description && <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.5 }}>{player.description}</p>}
+        {player.description && <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>{player.description}</p>}
         {viewerClubId && (
           <button onClick={() => setOpen(true)} disabled={done} style={{ marginTop: '4px', padding: '9px 18px', borderRadius: '10px', border: 'none', cursor: done ? 'default' : 'pointer', background: done ? 'rgba(255,255,255,0.06)' : 'rgba(239,200,74,0.2)', color: done ? 'rgba(255,255,255,0.4)' : '#EFC84A', fontSize: '13px', fontWeight: 600, alignSelf: 'flex-start' }}>
             {done ? 'Interest sent' : 'Express interest'}
@@ -38,10 +38,10 @@ export function AvailablePlayerCard({ player, viewerClubId }: Props) {
           <div onClick={(e) => e.stopPropagation()} style={{ background: '#111', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '28px 24px', width: '100%', maxWidth: '440px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
               <h2 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '18px', color: '#fff' }}>Express interest</h2>
-              <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>{player.position} · {player.level}</p>
+              <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>{player.position} · {player.level}</p>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', fontWeight: 500 }}>Message (optional)</label>
+              <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontWeight: 500 }}>Message (optional)</label>
               <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Introduce your club and what you can offer this player…" rows={4} style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px', color: '#fff', fontSize: '13px', resize: 'vertical', fontFamily: "'Inter', sans-serif", outline: 'none' }} />
             </div>
             {error && <p style={{ margin: 0, fontSize: '12px', color: '#f87171' }}>{error}</p>}

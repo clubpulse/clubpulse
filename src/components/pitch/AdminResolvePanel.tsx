@@ -48,7 +48,7 @@ export function AdminResolvePanel({ fixtureId }: AdminResolvePanelProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontWeight: 500 }}>
+      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontWeight: 500 }}>
         Actual pitch condition
       </p>
 

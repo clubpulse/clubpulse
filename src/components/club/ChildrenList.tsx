@@ -72,7 +72,7 @@ export default function ChildrenList({ initialChildren }: Props) {
                   {child.links.length} parent/guardian · {grantedCount}/{ALL_CONSENT_TYPES.length} consents
                 </div>
               </div>
-              <span style={{ color: 'rgba(255,255,255,0.4)' }}>{isExpanded ? '▲' : '▼'}</span>
+              <span style={{ color: 'rgba(255,255,255,0.72)' }}>{isExpanded ? '▲' : '▼'}</span>
             </div>
 
             {isExpanded && (
@@ -83,7 +83,7 @@ export default function ChildrenList({ initialChildren }: Props) {
                   {child.links.map(link => (
                     <div key={link.id} style={{
                       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                      padding: '0.4rem 0', borderBottom: '1px solid rgba(255,255,255,0.05)',
+                      padding: '0.4rem 0', borderBottom: '1px solid rgba(255,255,255,0.12)',
                     }}>
                       <div>
                         <span style={{ color: '#fff' }}>{link.parent_name}</span>

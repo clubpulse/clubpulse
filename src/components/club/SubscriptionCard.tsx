@@ -159,7 +159,7 @@ export function SubscriptionCard({ clubId, subscription }: Props) {
                   >
                     {cfg.label}
                   </span>
-                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)' }}>
+                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                     {formatPence(cfg.monthlyPence)}/mo · {formatPence(cfg.annualPence)}/yr
                   </span>
                   <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>

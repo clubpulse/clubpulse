@@ -92,7 +92,7 @@ export function ScorecardUpload() {
             <p style={{ fontSize: '14px', fontWeight: 500, color: '#fff', margin: '0 0 4px' }}>
               Upload your scorecard
             </p>
-            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
               Drag & drop or tap to select · JPEG, PNG, WebP
             </p>
           </>
@@ -163,7 +163,7 @@ export function ScorecardUpload() {
           </div>
 
           {result.opposition && (
-            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', margin: '0 0 10px' }}>
+            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '0 0 10px' }}>
               vs {result.opposition}{result.matchDate ? ` · ${new Date(result.matchDate).toLocaleDateString('en-GB')}` : ''}
             </p>
           )}
@@ -171,14 +171,14 @@ export function ScorecardUpload() {
           <div style={{ display: 'grid', gridTemplateColumns: result.batting && result.bowling ? '1fr 1fr' : '1fr', gap: '10px' }}>
             {result.batting && (
               <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '8px', padding: '10px' }}>
-                <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'rgba(255,255,255,0.3)', margin: '0 0 6px' }}>Batting</p>
+                <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'rgba(255,255,255,0.72)', margin: '0 0 6px' }}>Batting</p>
                 <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '24px', color: '#fff', margin: '0 0 2px' }}>
                   {result.batting.runs}
-                  <span style={{ fontSize: '13px', fontWeight: 500, color: 'rgba(255,255,255,0.4)', marginLeft: '4px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 500, color: 'rgba(255,255,255,0.72)', marginLeft: '4px' }}>
                     ({result.batting.balls}b)
                   </span>
                 </p>
-                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
                   {result.batting.fours ? `${result.batting.fours}×4` : ''}{result.batting.sixes ? ` ${result.batting.sixes}×6` : ''}
                   {result.batting.howOut ? ` · ${result.batting.howOut}` : ''}
                 </p>
@@ -186,14 +186,14 @@ export function ScorecardUpload() {
             )}
             {result.bowling && (
               <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '8px', padding: '10px' }}>
-                <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'rgba(255,255,255,0.3)', margin: '0 0 6px' }}>Bowling</p>
+                <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'rgba(255,255,255,0.72)', margin: '0 0 6px' }}>Bowling</p>
                 <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '24px', color: '#fff', margin: '0 0 2px' }}>
                   {result.bowling.wickets}/{result.bowling.runs}
-                  <span style={{ fontSize: '13px', fontWeight: 500, color: 'rgba(255,255,255,0.4)', marginLeft: '4px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 500, color: 'rgba(255,255,255,0.72)', marginLeft: '4px' }}>
                     ({result.bowling.overs}ov)
                   </span>
                 </p>
-                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
                   {result.bowling.economy ? `Econ: ${result.bowling.economy}` : ''}
                   {result.bowling.maidens ? ` · ${result.bowling.maidens}M` : ''}
                 </p>
@@ -205,7 +205,7 @@ export function ScorecardUpload() {
             type="button"
             onClick={() => { setState('idle'); setPreview(null); setResult(null); }}
             style={{
-              marginTop: '12px', fontSize: '12px', color: 'rgba(255,255,255,0.35)',
+              marginTop: '12px', fontSize: '12px', color: 'rgba(255,255,255,0.72)',
               background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline',
             }}
           >

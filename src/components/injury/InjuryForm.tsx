@@ -47,7 +47,7 @@ export function InjuryForm({ clubId, onSuccess, onCancel }: Props) {
     display: 'block',
     fontSize: '12px',
     fontWeight: 600,
-    color: 'rgba(255,255,255,0.5)',
+    color: 'rgba(255,255,255,0.72)',
     textTransform: 'uppercase' as const,
     letterSpacing: '0.05em',
     marginBottom: '6px',

@@ -39,8 +39,8 @@ export default async function FinancePage() {
   const netPositive = (stats?.net_pence ?? 0) >= 0;
 
   const tileStyle = {
-    background: '#111936',
-    border: '1px solid rgba(255,255,255,0.07)',
+    background: '#121A36',
+    border: '1px solid rgba(255,255,255,0.12)',
     borderRadius: '14px',
     padding: '16px',
   };
@@ -52,10 +52,8 @@ export default async function FinancePage() {
           fontFamily: "'Bricolage Grotesque', sans-serif",
           fontWeight: 800, fontSize: '24px',
           color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px',
-        }}>
-          💷 Club Finance
-        </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        }}>Club Finance</h1>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Running balance and recent activity
         </p>
       </div>
@@ -63,7 +61,7 @@ export default async function FinancePage() {
       {/* Stat tiles */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
         <div style={tileStyle}>
-          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)', margin: '0 0 8px' }}>
             Total Income
           </p>
           <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '28px', color: '#22c55e', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
@@ -71,7 +69,7 @@ export default async function FinancePage() {
           </p>
         </div>
         <div style={tileStyle}>
-          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)', margin: '0 0 8px' }}>
             Total Expenses
           </p>
           <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '28px', color: '#ef4444', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
@@ -79,7 +77,7 @@ export default async function FinancePage() {
           </p>
         </div>
         <div style={tileStyle}>
-          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)', margin: '0 0 8px' }}>
             Net Balance
           </p>
           <p style={{
@@ -106,24 +104,24 @@ export default async function FinancePage() {
           Recent Entries
         </h2>
         <div style={{
-          background: '#111936',
-          border: '1px solid rgba(255,255,255,0.07)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '14px',
           overflow: 'hidden',
         }}>
           {entries.length === 0 ? (
-            <p style={{ padding: '20px', fontSize: '13px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+            <p style={{ padding: '20px', fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
               No entries yet.
             </p>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
                   {['Date', 'Description', 'Category', 'Amount'].map(h => (
                     <th key={h} style={{
                       padding: '10px 14px', textAlign: 'left',
                       fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.7px',
-                      color: 'rgba(255,255,255,0.3)', fontWeight: 500,
+                      color: 'rgba(255,255,255,0.72)', fontWeight: 500,
                     }}>{h}</th>
                   ))}
                 </tr>
@@ -131,11 +129,11 @@ export default async function FinancePage() {
               <tbody>
                 {entries.map((entry, i) => (
                   <tr key={entry.id} style={{ borderBottom: i < entries.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
-                    <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.45)', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap' }}>
                       {new Date(entry.entry_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' })}
                     </td>
                     <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.8)' }}>{entry.description}</td>
-                    <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.45)' }}>{entry.category}</td>
+                    <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.72)' }}>{entry.category}</td>
                     <td style={{
                       padding: '10px 14px', fontVariantNumeric: 'tabular-nums', fontWeight: 600, whiteSpace: 'nowrap',
                       color: entry.entry_type === 'income' ? '#22c55e' : '#ef4444',

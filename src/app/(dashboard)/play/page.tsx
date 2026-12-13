@@ -8,7 +8,7 @@ export default async function PlayPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ ...h1, marginBottom: '4px' }}>💰 Earn Scores</h1>
+        <h1 style={{ ...h1, marginBottom: '4px' }}>Earn Scores</h1>
         <p style={muted}>Check in, finish this week&apos;s challenges and help the club hit its goal</p>
       </div>
       {result.success

@@ -94,7 +94,7 @@ export default function AdminQueryPage() {
       <div style={{ textAlign: 'center', padding: '64px 24px' }}>
         <div style={{ fontSize: '48px', marginBottom: '16px' }}><Glyph e="🔒" /></div>
         <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Admin access required</p>
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)' }}>
+        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
           This feature is available to club admins and coaches only.
         </p>
       </div>
@@ -114,7 +114,7 @@ export default function AdminQueryPage() {
         <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '26px', color: '#fff', margin: 0, letterSpacing: '-0.3px', marginBottom: '6px' }}>
           Club Intelligence
         </h1>
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Ask anything about your club&apos;s stats, players and form. Answers come from your real data.
         </p>
       </div>
@@ -122,7 +122,7 @@ export default function AdminQueryPage() {
       {/* Chat area */}
       <div style={{
         background: 'rgba(255,255,255,0.02)',
-        border: '1px solid rgba(255,255,255,0.07)',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         minHeight: '340px',
         maxHeight: '500px',
@@ -138,7 +138,7 @@ export default function AdminQueryPage() {
             <p style={{ fontSize: '15px', fontWeight: 600, color: 'rgba(255,255,255,0.6)', marginBottom: '6px' }}>
               Ask your data a question
             </p>
-            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>
+            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
               Statistics, form, availability, performance trends — all in plain English.
             </p>
           </div>
@@ -180,7 +180,7 @@ export default function AdminQueryPage() {
             <div style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(198,255,26,0.12)', display: 'grid', placeItems: 'center', fontSize: '13px' }}>
               <Glyph e="🤖" />
             </div>
-            <div style={{ display: 'flex', gap: '5px', padding: '14px 16px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px 14px 14px 14px', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <div style={{ display: 'flex', gap: '5px', padding: '14px 16px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px 14px 14px 14px', border: '1px solid rgba(255,255,255,0.12)' }}>
               {[0, 1, 2].map(d => (
                 <div key={d} style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#C6FF1A', animation: `bounce 1s ${d * 0.2}s infinite` }} />
               ))}
@@ -244,7 +244,7 @@ export default function AdminQueryPage() {
       {/* Example questions */}
       {messages.length === 0 && (
         <div>
-          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 600 }}>
+          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 600 }}>
             Try asking
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -256,7 +256,7 @@ export default function AdminQueryPage() {
                 style={{
                   padding: '8px 14px',
                   background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: '1px solid rgba(255,255,255,0.12)',
                   borderRadius: '20px',
                   color: 'rgba(255,255,255,0.6)',
                   fontSize: '12px',

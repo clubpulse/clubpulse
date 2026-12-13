@@ -86,7 +86,7 @@ export function PulseScoreDisplay({ score }: PulseScoreDisplayProps) {
           <span style={{ fontSize: '3rem', fontWeight: 800, lineHeight: 1, color: '#fff', fontFamily: "'Inter', sans-serif" }}>
             {animatedScore}
           </span>
-          <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)', fontFamily: "'Inter', sans-serif" }}>
+          <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
             out of 100
           </span>
         </div>

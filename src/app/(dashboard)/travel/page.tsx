@@ -21,7 +21,7 @@ export default async function TravelPage() {
 
   if (!clubId) {
     return (
-      <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', padding: '40px 0' }}>
+      <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', padding: '40px 0' }}>
         You&apos;re not linked to a club yet. Ask your club admin to add you.
       </p>
     );
@@ -55,7 +55,7 @@ export default async function TravelPage() {
           }}>
             ✈️ Travel &amp; Touring Points
           </h1>
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
             Earn Scores for every away trip — the further you travel, the more you earn.
           </p>
         </div>
@@ -68,13 +68,13 @@ export default async function TravelPage() {
           <div
             key={tile.label}
             style={{
-              background: '#111936',
-              border: '1px solid rgba(255,255,255,0.07)',
+              background: '#121A36',
+              border: '1px solid rgba(255,255,255,0.12)',
               borderRadius: '14px',
               padding: '16px',
             }}
           >
-            <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+            <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)', margin: '0 0 8px' }}>
               {tile.label}
             </p>
             <p style={{
@@ -92,11 +92,11 @@ export default async function TravelPage() {
       {/* Scores formula info */}
       <div style={{
         background: 'rgba(255,255,255,0.02)',
-        border: '1px solid rgba(255,255,255,0.06)',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '12px',
         padding: '14px 16px',
         fontSize: '13px',
-        color: 'rgba(255,255,255,0.4)',
+        color: 'rgba(255,255,255,0.72)',
         lineHeight: '1.5',
       }}>
         <strong style={{ color: 'rgba(255,255,255,0.65)' }}>How Scores are calculated:</strong>{' '}
@@ -123,8 +123,8 @@ export default async function TravelPage() {
                 <div
                   key={tour.id}
                   style={{
-                    background: '#111936',
-                    border: '1px solid rgba(255,255,255,0.07)',
+                    background: '#121A36',
+                    border: '1px solid rgba(255,255,255,0.12)',
                     borderRadius: '14px',
                     padding: '16px',
                     display: 'flex',
@@ -135,7 +135,7 @@ export default async function TravelPage() {
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
                     <div>
                       <p style={{ fontWeight: 600, fontSize: '15px', color: '#fff', margin: '0 0 2px' }}>{tour.name}</p>
-                      <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+                      <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
                         {tour.destination} · {tour.start_date} → {tour.end_date} · {days} day{days !== 1 ? 's' : ''}
                       </p>
                     </div>
@@ -152,7 +152,7 @@ export default async function TravelPage() {
                     </div>
                   </div>
                   {tour.description && (
-                    <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)', margin: 0 }}>
+                    <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
                       {tour.description}
                     </p>
                   )}
@@ -178,13 +178,13 @@ export default async function TravelPage() {
 
         {log.length === 0 ? (
           <div style={{
-            background: '#111936',
-            border: '1px solid rgba(255,255,255,0.06)',
+            background: '#121A36',
+            border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '14px',
             padding: '32px',
             textAlign: 'center',
           }}>
-            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
               No trips logged yet — use the button above to log your first away trip.
             </p>
           </div>
@@ -196,8 +196,8 @@ export default async function TravelPage() {
                 <div
                   key={entry.id}
                   style={{
-                    background: '#111936',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    background: '#121A36',
+                    border: '1px solid rgba(255,255,255,0.12)',
                     borderRadius: '12px',
                     padding: '14px 16px',
                     display: 'flex',
@@ -210,7 +210,7 @@ export default async function TravelPage() {
                     <p style={{ fontWeight: 500, fontSize: '14px', color: '#fff', margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {entry.destination}
                     </p>
-                    <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+                    <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
                       {entry.travel_date} · {entry.distance_miles ? `${entry.distance_miles} mi` : 'distance unknown'} · {modeConfig.label}
                     </p>
                   </div>

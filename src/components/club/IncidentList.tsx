@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { SafeguardingIncident, IncidentSeverity, IncidentStatus, IncidentCategory } from '@/lib/types/parent';
 import { SEVERITY_LABELS, STATUS_LABELS, CATEGORY_LABELS } from '@/lib/types/parent';
 import { card, cardTitle, muted, primaryBtn, input as inputStyle } from '@/components/play/ui';
+import { Glyph } from '@/components/icons/Glyph';
 
 interface Props {
   initialIncidents: SafeguardingIncident[];
@@ -183,14 +184,14 @@ function IncidentCard({
           <div>
             <div style={{ fontWeight: 600, color: '#fff' }}>
               {CATEGORY_LABELS[incident.category]}
-              {incident.is_confidential && <span style={{ color: '#ff5252', fontSize: '0.8rem', marginLeft: '0.5rem' }}>🔒 Confidential</span>}
+              {incident.is_confidential && <span style={{ color: '#ff5252', fontSize: '0.8rem', marginLeft: '0.5rem' }}><Glyph e="🔒" size={16} /> Confidential</span>}
             </div>
             <div style={muted}>
               {SEVERITY_LABELS[incident.severity]} · {STATUS_LABELS[incident.status]} · {new Date(incident.created_at).toLocaleDateString()}
             </div>
           </div>
         </div>
-        <span style={{ color: 'rgba(255,255,255,0.4)' }}>{expanded ? '▲' : '▼'}</span>
+        <span style={{ color: 'rgba(255,255,255,0.72)' }}>{expanded ? '▲' : '▼'}</span>
       </div>
 
       {expanded && (

@@ -121,10 +121,10 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
           { label: 'Unscratched', value: unscratched },
         ].map(s => (
           <div key={s.label} style={{
-            background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
+            background: '#121A36', border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '12px', padding: '16px',
           }}>
-            <p style={{ margin: '0 0 6px', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)' }}>
+            <p style={{ margin: '0 0 6px', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)' }}>
               {s.label}
             </p>
             <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '28px', color: '#fff' }}>
@@ -136,7 +136,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
 
       {/* Config */}
       <div style={{
-        background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36', border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '14px', padding: '20px',
       }}>
         <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 16px' }}>
@@ -144,13 +144,13 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
           <div>
-            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', margin: '0 0 6px' }}>How members get cards</p>
+            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '0 0 6px' }}>How members get cards</p>
             <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', margin: 0, lineHeight: 1.5 }}>
               Cards are earned, never bought: the tasks you choose below, a seven-day check-in streak, a Scores milestone, or a card you award.
             </p>
           </div>
           <div>
-            <label style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '6px' }}>
+            <label style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', display: 'block', marginBottom: '6px' }}>
               A card every N Scores earned (optional)
             </label>
             <input
@@ -178,11 +178,11 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
       </div>
 
       {/* Tasks that earn a card */}
-      <div style={{ background: '#111936', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '20px' }}>
+      <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '20px' }}>
         <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 4px' }}>
           Tasks that earn a card
         </h2>
-        <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', margin: '0 0 16px', lineHeight: 1.5 }}>
+        <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '0 0 16px', lineHeight: 1.5 }}>
           Tick the tasks you want to reward and say how many it takes. Members still earn their Scores for these as usual: the card is extra.
           Adults only.
         </p>
@@ -208,7 +208,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
                     aria-label={`${def.label}: completions per card`}
                   />
                 </label>
-                <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', flex: 1, minWidth: '180px' }}>{def.help}</span>
+                <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', flex: 1, minWidth: '180px' }}>{def.help}</span>
               </div>
             );
           })}
@@ -229,18 +229,18 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
 
       {/* Prize pool */}
       <div style={{
-        background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36', border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '14px', padding: '20px',
       }}>
         <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 4px' }}>
           Prize Pool
         </h2>
-        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)', margin: '0 0 16px' }}>
+        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '0 0 16px' }}>
           Prizes are selected by weighted random draw. Higher weight = more likely.
         </p>
 
         {prizes.length === 0 && (
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)', marginBottom: '16px' }}>
+          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', marginBottom: '16px' }}>
             No prizes configured yet — add your first prize below.
           </p>
         )}
@@ -264,11 +264,11 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
                     {PRIZE_TYPE_LABELS[p.prize_type]}
                   </span>
                   <span style={{ fontSize: '13px', color: '#fff', flex: 1 }}>{p.label}</span>
-                  <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', minWidth: '60px', textAlign: 'right' }}>
+                  <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', minWidth: '60px', textAlign: 'right' }}>
                     wt {p.weight} · {pct}%
                   </span>
                   {p.weekly_cap != null && (
-                    <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)' }}>
+                    <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)' }}>
                       cap {p.weekly_cap}/wk
                     </span>
                   )}
@@ -286,7 +286,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
 
         {/* Add prize form */}
         <div style={{
-          borderTop: '1px solid rgba(255,255,255,0.07)',
+          borderTop: '1px solid rgba(255,255,255,0.12)',
           paddingTop: '16px',
           display: 'flex', flexDirection: 'column', gap: '12px',
         }}>
@@ -301,10 +301,10 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
                 onChange={e => setNewPrize(p => ({ ...p, prize_type: e.target.value as ScratchCardPrize['prize_type'] }))}
                 style={inputStyle}
               >
-                <option value="scores">🏅 Scores</option>
-                <option value="gift_card">🎁 Gift Card (Runa)</option>
-                <option value="club_reward">🏆 Club Reward</option>
-                <option value="try_again">🔁 Try Again</option>
+                <option value="scores">Scores</option>
+                <option value="gift_card">Gift Card (Runa)</option>
+                <option value="club_reward">Club Reward</option>
+                <option value="try_again">Try Again</option>
               </select>
             </div>
             <div>
@@ -365,7 +365,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
       {/* Recent activity */}
       {recentCards.length > 0 && (
         <div style={{
-          background: '#111936', border: '1px solid rgba(255,255,255,0.07)',
+          background: '#121A36', border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '14px', padding: '20px',
         }}>
           <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 16px' }}>
@@ -375,7 +375,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
             {recentCards.slice(0, 20).map(c => (
               <div key={c.id} style={{
                 display: 'flex', alignItems: 'center', gap: '12px',
-                fontSize: '12px', color: 'rgba(255,255,255,0.5)',
+                fontSize: '12px', color: 'rgba(255,255,255,0.72)',
                 borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '6px',
               }}>
                 <span style={{ color: c.status === 'scratched' ? '#4ade80' : '#facc15' }}>
@@ -410,7 +410,7 @@ const inputStyle: React.CSSProperties = {
 };
 
 const labelStyle: React.CSSProperties = {
-  fontSize: '11px', color: 'rgba(255,255,255,0.4)',
+  fontSize: '11px', color: 'rgba(255,255,255,0.72)',
   display: 'block', marginBottom: '6px',
 };
 

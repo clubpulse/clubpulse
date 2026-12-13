@@ -53,7 +53,7 @@ export function WellnessToday({ initial }: { initial: Today }) {
           <div style={{ display: 'grid', gap: 14 }}>
             {READINESS_FIELDS.map((f) => (
               <fieldset key={f.key} style={{ border: 0, padding: 0, margin: 0 }}>
-                <legend style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>{f.label} <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.5)' }}>(1 = {f.low.toLowerCase()}, 5 = {f.high.toLowerCase()})</span></legend>
+                <legend style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>{f.label} <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}>(1 = {f.low.toLowerCase()}, 5 = {f.high.toLowerCase()})</span></legend>
                 <div style={{ display: 'flex', gap: 8 }}>
                   {[1, 2, 3, 4, 5].map((n) => {
                     const on = scores[f.key] === n;
@@ -81,7 +81,7 @@ export function WellnessToday({ initial }: { initial: Today }) {
         {error && <p role="alert" style={{ margin: '12px 0 0', color: '#FCA5A5', fontSize: 14 }}>{error}</p>}
       </div>
 
-      <p style={{ margin: 0 }}><Link href="/wellness/fitness">Fitness basics</Link> <span style={{ color: 'rgba(255,255,255,0.55)' }}>· strength, mobility and speed, by age group</span></p>
+      <p style={{ margin: 0 }}><Link href="/wellness/fitness">Fitness basics</Link> <span style={{ color: 'rgba(255,255,255,0.72)' }}>· strength, mobility and speed, by age group</span></p>
 
       <div style={card}>
         <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Match-day preparation</h2>
@@ -91,7 +91,7 @@ export function WellnessToday({ initial }: { initial: Today }) {
             const done = c.items.filter((i) => ticks.has(i.id)).length;
             return (
               <details key={c.id} style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: '10px 14px' }}>
-                <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 15 }}>{c.title} <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>· {done}/{c.items.length}</span></summary>
+                <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 15 }}>{c.title} <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)', fontSize: 13 }}>· {done}/{c.items.length}</span></summary>
                 <p style={{ margin: '8px 0', fontSize: 13.5, color: 'rgba(255,255,255,0.6)' }}>{c.intro}</p>
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
                   {c.items.map((i) => (

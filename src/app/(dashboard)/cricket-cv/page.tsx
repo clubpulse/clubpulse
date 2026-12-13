@@ -5,6 +5,7 @@ import { CVEditForm } from '@/components/cv/CVEditForm';
 import { CricketCVCard } from '@/components/cv/CricketCVCard';
 import { Card } from '@/components/ui/Card';
 import { CVTabs } from '@/components/cv/CVTabs';
+import { Glyph } from '@/components/icons/Glyph';
 
 export const metadata = {
   title: 'My Cricket CV',
@@ -34,9 +35,7 @@ export default async function CricketCVPage() {
       {/* Page header */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#f9fafb' }}>
-            📄 My Cricket CV
-          </h1>
+          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#f9fafb' }}>My Cricket CV</h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#9ca3af' }}>
             Build your shareable cricket profile — share it with new clubs, coaches, or the ECB.
           </p>
@@ -61,7 +60,7 @@ export default async function CricketCVPage() {
               flexShrink: 0,
             }}
           >
-            🔗 View public CV
+            <Glyph e="🔗" size={16} /> View public CV
           </a>
         )}
       </div>

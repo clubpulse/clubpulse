@@ -65,7 +65,7 @@ export function ChatWindow({
       height: 'calc(100dvh - 11rem)',
       overflow: 'hidden',
       borderRadius: '20px',
-      border: '1px solid rgba(255,255,255,0.07)',
+      border: '1px solid rgba(255,255,255,0.12)',
       background: '#0A1024',
       fontFamily: "'Inter', sans-serif",
     }}>
@@ -74,14 +74,14 @@ export function ChatWindow({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        borderBottom: '1px solid rgba(255,255,255,0.07)',
+        borderBottom: '1px solid rgba(255,255,255,0.12)',
         padding: '14px 18px',
       }}>
         <div>
           <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '15px', color: '#fff' }}>
             Your SHIFTUP Coach
           </p>
-          <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+          <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
             Personal cricket coaching based on your stats
           </p>
         </div>
@@ -94,7 +94,7 @@ export function ChatWindow({
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {messages.length === 0 && (
           <div style={{ marginTop: '24px', textAlign: 'center' }}>
-            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: '0 0 16px' }}>
+            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '0 0 16px' }}>
               Ask anything about your game, fitness or Scores.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
@@ -124,7 +124,7 @@ export function ChatWindow({
           <ChatMessage key={i} role={m.role} content={m.content} />
         ))}
         {sending && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'rgba(255,255,255,0.35)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             <Spinner /> Coach is thinking…
           </div>
         )}

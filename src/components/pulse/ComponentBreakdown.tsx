@@ -40,7 +40,7 @@ export function ComponentBreakdown({ components }: ComponentBreakdownProps) {
                 </span>
                 <span style={{
                   fontSize: '0.75rem',
-                  color: 'rgba(255,255,255,0.4)',
+                  color: 'rgba(255,255,255,0.72)',
                   marginLeft: '8px',
                   fontFamily: "'Inter', sans-serif",
                 }}>

@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useDialog } from '@/components/ui/useDialog';
 import { nominateMember } from '@/lib/actions/infamy';
 import type { InfamyCategory } from '@/lib/types/infamy';
+import { Glyph } from '@/components/icons/Glyph';
 
 interface ClubMember {
   user_id: string;
@@ -76,7 +77,7 @@ export function NominateModal({
     >
       <div
         style={{
-          background: '#111936',
+          background: '#121A36',
           border: '1px solid rgba(220,38,38,0.3)',
           borderRadius: '16px',
           padding: '28px',
@@ -107,7 +108,7 @@ export function NominateModal({
               background: 'none',
               border: 'none',
               cursor: 'pointer',
-              color: 'rgba(255,255,255,0.4)',
+              color: 'rgba(255,255,255,0.72)',
               fontSize: '20px',
               lineHeight: 1,
               padding: '4px',
@@ -128,7 +129,7 @@ export function NominateModal({
               fontSize: '18px',
             }}
           >
-            🎯 Nomination submitted!
+            <Glyph e="🎯" size={16} /> Nomination submitted!
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -139,7 +140,7 @@ export function NominateModal({
                   fontFamily: "'Inter', sans-serif",
                   fontSize: '12px',
                   fontWeight: 600,
-                  color: 'rgba(255,255,255,0.5)',
+                  color: 'rgba(255,255,255,0.72)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
                 }}
@@ -177,7 +178,7 @@ export function NominateModal({
                   fontFamily: "'Inter', sans-serif",
                   fontSize: '12px',
                   fontWeight: 600,
-                  color: 'rgba(255,255,255,0.5)',
+                  color: 'rgba(255,255,255,0.72)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
                 }}
@@ -215,7 +216,7 @@ export function NominateModal({
                   fontFamily: "'Inter', sans-serif",
                   fontSize: '12px',
                   fontWeight: 600,
-                  color: 'rgba(255,255,255,0.5)',
+                  color: 'rgba(255,255,255,0.72)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
                 }}

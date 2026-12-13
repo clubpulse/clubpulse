@@ -37,7 +37,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
 
   const cardStyle = {
     background: 'rgba(255,255,255,0.04)',
-    border: '1px solid rgba(255,255,255,0.08)',
+    border: '1px solid rgba(255,255,255,0.12)',
     borderRadius: '12px',
     padding: '16px',
   };
@@ -66,7 +66,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
           <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#fff' }}>
-            Active injuries {active.length > 0 && <span style={{ color: 'rgba(255,255,255,0.35)', fontWeight: 400 }}>({active.length})</span>}
+            Active injuries {active.length > 0 && <span style={{ color: 'rgba(255,255,255,0.72)', fontWeight: 400 }}>({active.length})</span>}
           </h2>
           {!showForm && (
             <button
@@ -91,7 +91,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
 
         {active.length === 0 && !showForm ? (
           <div style={{ ...cardStyle, textAlign: 'center', padding: '32px' }}>
-            <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.35)' }}>No active injuries — stay fit! 💪</p>
+            <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>No active injuries — stay fit! <Glyph e="💪" size={16} /></p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -108,7 +108,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
                           {cfg.label}
                         </span>
                       </div>
-                      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>
+                      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                         Injured {formatDate(log.injured_at)}
                         {log.expected_return && ` · Expected return ${formatDate(log.expected_return)}`}
                       </p>
@@ -140,7 +140,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
           <button
             onClick={() => setShowPast((v) => !v)}
             style={{
-              background: 'none', border: 'none', color: 'rgba(255,255,255,0.45)',
+              background: 'none', border: 'none', color: 'rgba(255,255,255,0.72)',
               fontSize: '13px', fontWeight: 600, cursor: 'pointer', padding: 0, marginBottom: '10px',
             }}
           >
@@ -155,7 +155,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span>{cfg.emoji}</span>
                       <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff' }}>{BODY_PART_LABELS[log.body_part]}</span>
-                      <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+                      <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                         {formatDate(log.injured_at)} → {formatDate(log.actual_return)}
                       </span>
                     </div>

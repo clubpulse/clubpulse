@@ -11,7 +11,7 @@ import { RecalculateButton } from '@/components/pulse/RecalculateButton';
 function TrendLine({ history }: { history: { score: number; snapshot_week: string }[] }) {
   if (history.length < 2) {
     return (
-      <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.35)', margin: 0, fontFamily: "'Inter', sans-serif" }}>
+      <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.72)', margin: 0, fontFamily: "'Inter', sans-serif" }}>
         Not enough history to show a trend yet.
       </p>
     );
@@ -80,7 +80,7 @@ function TrendLine({ history }: { history: { score: number; snapshot_week: strin
       {/* Week labels */}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
         {history.map((item, i) => (
-          <span key={i} style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.3)', fontFamily: "'Inter', sans-serif" }}>
+          <span key={i} style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
             {new Date(item.snapshot_week).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
           </span>
         ))}
@@ -114,7 +114,7 @@ function ImprovementTips({ components }: { components: PulseScoreComponents }) {
       </h3>
       <ul style={{ margin: 0, padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {tips.map((tip, i) => (
-          <li key={i} style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.55)', fontFamily: "'Inter', sans-serif", lineHeight: 1.5 }}>
+          <li key={i} style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif", lineHeight: 1.5 }}>
             {tip}
           </li>
         ))}
@@ -126,7 +126,7 @@ function ImprovementTips({ components }: { components: PulseScoreComponents }) {
 const card: React.CSSProperties = {
   background: 'rgba(255,255,255,0.04)',
   borderRadius: '16px',
-  border: '1px solid rgba(255,255,255,0.07)',
+  border: '1px solid rgba(255,255,255,0.12)',
   padding: '24px',
 };
 
@@ -138,10 +138,8 @@ export default async function PulseScorePage() {
   if (!clubId) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
-        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0 }}>
-          💓 SHIFTUP Score
-        </h1>
-        <p style={{ color: 'rgba(255,255,255,0.45)', margin: 0 }}>You are not a member of any club yet.</p>
+        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0 }}>SHIFTUP Score</h1>
+        <p style={{ color: 'rgba(255,255,255,0.72)', margin: 0 }}>You are not a member of any club yet.</p>
       </div>
     );
   }
@@ -168,10 +166,8 @@ export default async function PulseScorePage() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
-            💓 SHIFTUP Score
-          </h1>
-          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
+          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px' }}>SHIFTUP Score</h1>
+          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             How active and engaged your club is this week
           </p>
         </div>
@@ -235,7 +231,7 @@ export default async function PulseScorePage() {
             <p style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff', margin: '0 0 6px', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
               No Pulse Score yet
             </p>
-            <p style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.45)', margin: 0 }}>
+            <p style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
               {canRecalculate
                 ? 'Calculate your club\'s first Pulse Score to see how active and engaged you are.'
                 : 'Your club admin can calculate the first score'}

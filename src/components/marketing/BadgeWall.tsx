@@ -32,7 +32,7 @@ function Card({ b }: { b: (typeof BADGE_DEFS)[number] }) {
 
 export function BadgeWall() {
   return (
-    <section aria-labelledby="wall-h" style={{ position: 'relative', overflow: 'hidden', height: 640, background: '#05080f', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+    <section aria-labelledby="wall-h" style={{ position: 'relative', overflow: 'hidden', height: 640, background: '#05080f', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
       {/* The wall: tilted, drifting, and a little faded */}
       <div aria-hidden style={{ position: 'absolute', inset: '-30% -10%', display: 'flex', justifyContent: 'center', gap: 18, transform: 'rotateX(24deg) rotateZ(-22deg) scale(1.1)', transformOrigin: 'center', opacity: 0.9 }}>
         {columns.map((col, i) => (

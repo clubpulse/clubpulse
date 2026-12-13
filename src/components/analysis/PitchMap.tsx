@@ -231,7 +231,7 @@ function StatPill({ label, value }: { label: string; value: string }) {
       gap:            '2px',
       padding:        '8px 14px',
       background:     'rgba(255,255,255,0.04)',
-      border:         '1px solid rgba(255,255,255,0.07)',
+      border:         '1px solid rgba(255,255,255,0.12)',
       borderRadius:   '10px',
       minWidth:       '72px',
     }}>
@@ -285,7 +285,7 @@ export default function PitchMap({
           maxWidth:     '240px',
           height:       'auto',
           borderRadius: '12px',
-          border:       '1px solid rgba(255,255,255,0.07)',
+          border:       '1px solid rgba(255,255,255,0.12)',
           display:      'block',
         }}
         aria-label="Cricket pitch map showing ball trajectory and bounce point"

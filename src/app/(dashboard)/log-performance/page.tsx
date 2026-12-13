@@ -40,8 +40,8 @@ export default async function LogPerformancePage() {
   return (
     <div style={{ maxWidth: '540px', margin: '0 auto', fontFamily: "'Inter', sans-serif" }}>
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '24px', fontWeight: 700, color: '#fff', margin: '0 0 6px' }}>🏏 Log Performance</h1>
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>Record your batting, bowling and fielding contributions</p>
+        <h1 style={{ fontSize: '24px', fontWeight: 700, color: '#fff', margin: '0 0 6px' }}>Log Performance</h1>
+        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Record your batting, bowling and fielding contributions</p>
       </div>
       <LogPerformanceForm clubId={membership.club_id} members={clubMembers} />
     </div>

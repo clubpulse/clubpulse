@@ -32,17 +32,17 @@ function Series({ label, values, unit, color }: { label: string; values: number[
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   return (
-    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '18px' }}>
-      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, margin: '0 0 4px' }}>{label}</p>
+    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '18px' }}>
+      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, margin: '0 0 4px' }}>{label}</p>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '12px' }}>
         <span style={{ fontSize: '28px', fontWeight: 800, color: '#fff', fontFamily: SYNE }}>{unit === '/100' ? Math.round(latest) : latest.toFixed(1)}</span>
-        <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.45)' }}>{unit}</span>
+        <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>{unit}</span>
         <span style={{ fontSize: '13px', fontWeight: 700, color: delta >= 0 ? '#22C55E' : '#F87171' }}>{delta >= 0 ? '+' : ''}{unit === '/100' ? Math.round(delta) : delta.toFixed(1)}</span>
       </div>
       <svg width={w} height={h} aria-hidden>
         <polyline points={pts.join(' ')} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
-      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)', margin: '8px 0 0' }}>{values.length} sessions, oldest to newest</p>
+      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '8px 0 0' }}>{values.length} sessions, oldest to newest</p>
     </div>
   );
 }
@@ -66,7 +66,7 @@ export default async function MyProgressPage() {
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '26px', color: '#fff', margin: '0 0 6px', letterSpacing: '-0.3px' }}>My Progress</h1>
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.45)', margin: 0 }}>
+          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
             {report.count === 0
               ? 'Your marks will collect here after you film.'
               : `${report.count} session${report.count === 1 ? '' : 's'} · ${report.poseCount} technique · ${report.ballCount} ball track`}
@@ -76,10 +76,10 @@ export default async function MyProgressPage() {
       </div>
 
       {report.count === 0 ? (
-        <div style={{ textAlign: 'center', padding: '48px 24px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' }}>
+        <div style={{ textAlign: 'center', padding: '48px 24px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px' }}>
           <div style={{ marginBottom: '16px' }}><Glyph e="📊" size={40} /></div>
           <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', margin: '0 0 8px' }}>Nothing saved yet</p>
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.45)', margin: '0 0 24px' }}>Film a shot or a delivery. Each mark lands here, newest first.</p>
+          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 24px' }}>Film a shot or a delivery. Each mark lands here, newest first.</p>
           <Link href="/analyse" style={{ display: 'inline-block', padding: '12px 24px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Analyse a clip</Link>
         </div>
       ) : (
@@ -90,16 +90,16 @@ export default async function MyProgressPage() {
               <Series label="Delivery speed" values={report.speeds} unit="km/h" color="#C6FF1A" />
             </div>
           )}
-          <section style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '8px 18px 4px' }}>
+          <section style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '8px 18px 4px' }}>
             <h2 style={{ fontFamily: SYNE, fontSize: '16px', fontWeight: 800, color: '#fff', margin: '12px 0' }}>Sessions</h2>
             {report.sessions.map((s, i) => (
-              <div key={s.id} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.05)' }}>
+              <div key={s.id} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.12)' }}>
                 <Glyph e={s.kind === 'ball' ? '🎯' : '🏏'} size={18} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'baseline' }}>
                     <span style={{ fontSize: '14px', fontWeight: 700, color: '#fff' }}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</span>
                     <span style={{ fontSize: '13px', fontWeight: 700, color: s.kind === 'ball' ? '#C6FF1A' : '#22C55E' }}>{s.headline}</span>
-                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>{formatDate(s.at)}</span>
+                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{formatDate(s.at)}</span>
                   </div>
                   {s.note && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.5, margin: '8px 0 0' }}>{s.note}</p>}
                 </div>

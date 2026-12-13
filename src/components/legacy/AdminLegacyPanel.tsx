@@ -59,7 +59,7 @@ export function AdminLegacyPanel({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={sectionHead}>Club Alumni</h1>
-          <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.35)' }}>
+          <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
             {legacies.length} {legacies.length === 1 ? 'entry' : 'entries'} · {legacies.filter((l) => l.is_published).length} published
           </p>
         </div>
@@ -78,7 +78,7 @@ export function AdminLegacyPanel({
       {actionError && <p style={{ fontSize: 13, color: '#f87171', margin: 0 }}>{actionError}</p>}
 
       {mode === 'form' && (
-        <div style={{ background: 'rgba(255,255,255,0.04)', borderRadius: 14, padding: 24, border: '1px solid rgba(255,255,255,0.08)' }}>
+        <div style={{ background: 'rgba(255,255,255,0.04)', borderRadius: 14, padding: 24, border: '1px solid rgba(255,255,255,0.12)' }}>
           <h2 style={{ ...sectionHead, fontSize: 16, marginBottom: 20 }}>
             {editing ? `Editing: ${editing.display_name}` : 'New legacy entry'}
           </h2>
@@ -95,7 +95,7 @@ export function AdminLegacyPanel({
       {mode === 'list' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {legacies.length === 0 && (
-            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.35)', textAlign: 'center', padding: '48px 0' }}>
+            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', textAlign: 'center', padding: '48px 0' }}>
               No legacy entries yet. Add the first one.
             </p>
           )}
@@ -105,11 +105,11 @@ export function AdminLegacyPanel({
               <div key={legacy.id} style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 gap: 12, background: 'rgba(255,255,255,0.04)', borderRadius: 12,
-                padding: '14px 18px', border: '1px solid rgba(255,255,255,0.07)', flexWrap: 'wrap',
+                padding: '14px 18px', border: '1px solid rgba(255,255,255,0.12)', flexWrap: 'wrap',
               }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: '#fff' }}>{legacy.display_name}</p>
-                  <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>
+                  <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
                     {cfg.emoji} {cfg.label} · {legacy.years_at_club}
                   </p>
                 </div>

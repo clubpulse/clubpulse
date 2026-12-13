@@ -17,7 +17,7 @@ export function MilestoneTimeline({ milestones }: Props) {
 
   if (sorted.length === 0) {
     return (
-      <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.3)', fontFamily: "'Inter', sans-serif", textAlign: 'center', padding: '32px 0' }}>
+      <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif", textAlign: 'center', padding: '32px 0' }}>
         No milestones yet — admins can add them via the Club Admin panel.
       </p>
     );
@@ -118,7 +118,7 @@ export function MilestoneTimeline({ milestones }: Props) {
                     <span style={{
                       fontSize: '11px',
                       fontWeight: 700,
-                      color: 'rgba(255,255,255,0.35)',
+                      color: 'rgba(255,255,255,0.72)',
                       letterSpacing: '0.5px',
                       fontVariantNumeric: 'tabular-nums',
                     }}>
@@ -151,7 +151,7 @@ export function MilestoneTimeline({ milestones }: Props) {
                   <p style={{
                     margin: 0,
                     fontSize: '12px',
-                    color: 'rgba(255,255,255,0.45)',
+                    color: 'rgba(255,255,255,0.72)',
                     lineHeight: 1.5,
                   }}>
                     {m.description}

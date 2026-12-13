@@ -60,15 +60,13 @@ export default async function RafflePage() {
           <h1 style={{
             fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
             fontSize: '24px', color: '#fff', margin: 0, letterSpacing: '-0.3px',
-          }}>
-            🎟️ Raffle &amp; Prize Draws
-          </h1>
-          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
+          }}>Raffle &amp; Prize Draws</h1>
+          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             Balance:{' '}
             <span style={{ fontWeight: 700, color: '#EFC84A' }}>{formatScores(balance)} Scores</span>
           </p>
         </div>
-        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
           Spend your Scores on raffle tickets for a chance to win prizes
         </p>
       </div>
@@ -88,7 +86,7 @@ export default async function RafflePage() {
             padding: '32px',
             textAlign: 'center',
           }}>
-            <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.3)' }}>
+            <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
               No active raffles right now. Check back soon!
             </p>
           </div>

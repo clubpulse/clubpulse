@@ -240,7 +240,7 @@ function ShiftCard({
             </span>
             <div style={muted}>{shift.spots_remaining} spot{shift.spots_remaining !== 1 ? 's' : ''} left</div>
           </div>
-          <span style={{ color: 'rgba(255,255,255,0.4)' }}>{expanded ? '▲' : '▼'}</span>
+          <span style={{ color: 'rgba(255,255,255,0.72)' }}>{expanded ? '▲' : '▼'}</span>
         </div>
       </div>
 
@@ -254,11 +254,11 @@ function ShiftCard({
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                  <th style={{ textAlign: 'left', padding: '0.4rem 0', color: 'rgba(255,255,255,0.5)' }}>Volunteer</th>
-                  <th style={{ textAlign: 'left', padding: '0.4rem 0', color: 'rgba(255,255,255,0.5)' }}>Status</th>
-                  <th style={{ textAlign: 'right', padding: '0.4rem 0', color: 'rgba(255,255,255,0.5)' }}>Hours</th>
-                  <th style={{ textAlign: 'right', padding: '0.4rem 0', color: 'rgba(255,255,255,0.5)' }}>Scores</th>
-                  <th style={{ textAlign: 'right', padding: '0.4rem 0', color: 'rgba(255,255,255,0.5)' }}>Actions</th>
+                  <th style={{ textAlign: 'left', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Volunteer</th>
+                  <th style={{ textAlign: 'left', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Status</th>
+                  <th style={{ textAlign: 'right', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Hours</th>
+                  <th style={{ textAlign: 'right', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Scores</th>
+                  <th style={{ textAlign: 'right', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -267,7 +267,7 @@ function ShiftCard({
                   const canNoShow = ['signed_up', 'confirmed'].includes(su.status);
                   const isActing = acting === su.id;
                   return (
-                    <tr key={su.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                    <tr key={su.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
                       <td style={{ padding: '0.4rem 0', color: '#fff' }}>{su.user_name}</td>
                       <td style={{ padding: '0.4rem 0' }}>
                         <span style={{

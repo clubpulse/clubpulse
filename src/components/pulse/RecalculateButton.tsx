@@ -33,7 +33,7 @@ export function RecalculateButton({ clubId, lastCalculatedAt }: RecalculateButto
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
-      <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', margin: 0, fontFamily: "'Inter', sans-serif" }}>
+      <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.72)', margin: 0, fontFamily: "'Inter', sans-serif" }}>
         Last calculated: {formattedTime}
       </p>
       <button

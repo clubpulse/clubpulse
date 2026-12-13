@@ -12,7 +12,7 @@ export function ChatMessage({ role, content }: { role: 'user' | 'assistant'; con
         lineHeight: 1.6,
         fontFamily: "'Inter', sans-serif",
         background: isUser ? '#C6FF1A' : '#161616',
-        border: isUser ? 'none' : '1px solid rgba(255,255,255,0.07)',
+        border: isUser ? 'none' : '1px solid rgba(255,255,255,0.12)',
         color: isUser ? '#fff' : 'rgba(255,255,255,0.85)',
       }}>
         {content}

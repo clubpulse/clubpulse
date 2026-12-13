@@ -217,7 +217,7 @@ function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame }: VideoOverla
   }, [fps, bounceFrame]);
 
   return (
-    <div style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden', background: '#000', border: '1px solid rgba(255,255,255,0.07)' }}>
+    <div style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden', background: '#000', border: '1px solid rgba(255,255,255,0.12)' }}>
       <video
         ref={videoRef}
         src={videoSrc}
@@ -285,7 +285,7 @@ function DeliverySummary({ result }: { result: TrackResult }) {
   return (
     <div style={{
       background:   'rgba(255,255,255,0.03)',
-      border:       '1px solid rgba(255,255,255,0.07)',
+      border:       '1px solid rgba(255,255,255,0.12)',
       borderRadius: '14px',
       padding:      '20px',
     }}>
@@ -321,7 +321,7 @@ function ResultTabs({ active, onChange }: { active: ResultTab; onChange: (t: Res
     ['pitchmap', '🏏 Pitch Map'],
   ];
   return (
-    <div style={{ display: 'flex', gap: '4px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '10px', padding: '3px', width: 'fit-content', marginBottom: '16px' }}>
+    <div style={{ display: 'flex', gap: '4px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '3px', width: 'fit-content', marginBottom: '16px' }}>
       {tabs.map(([key, label]) => (
         <button
           key={key}

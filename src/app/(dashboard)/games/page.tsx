@@ -8,7 +8,7 @@ export default async function GamesPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ ...h1, marginBottom: '4px' }}>🎮 Games</h1>
+        <h1 style={{ ...h1, marginBottom: '4px' }}>Games</h1>
         <p style={muted}>Quick games you can play every day to earn Scores</p>
       </div>
       {result.success

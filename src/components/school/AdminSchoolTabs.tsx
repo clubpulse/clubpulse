@@ -60,7 +60,7 @@ export function AdminSchoolTabs({
     outline: 'none', boxSizing: 'border-box',
   };
   const labelStyle: React.CSSProperties = {
-    display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.4)',
+    display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.72)',
     textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px',
   };
 
@@ -103,7 +103,7 @@ export function AdminSchoolTabs({
       <div style={{
         display: 'flex', gap: '4px',
         background: '#111', borderRadius: '12px',
-        padding: '4px', border: '1px solid rgba(255,255,255,0.06)',
+        padding: '4px', border: '1px solid rgba(255,255,255,0.12)',
       }}>
         {TABS.map((tab) => (
           <button
@@ -159,7 +159,7 @@ export function AdminSchoolTabs({
                   }}>{g}</span>
                 ))}
               </div>
-              <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>
+              <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                 All age groups (U11–U18 + Open) are included by default.
               </p>
             </div>
@@ -184,15 +184,15 @@ export function AdminSchoolTabs({
       {/* Age Groups tab */}
       {activeTab === 'Age Groups' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+          <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             Assign each member to an age group for the current academic year. No personal data is stored — this links their account to a group only.
           </p>
           {members.length === 0 ? (
-            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>No members to assign.</p>
+            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>No members to assign.</p>
           ) : (
             <div style={{
               background: '#111', borderRadius: '12px',
-              border: '1px solid rgba(255,255,255,0.07)',
+              border: '1px solid rgba(255,255,255,0.12)',
               overflow: 'hidden',
             }}>
               {members.map((m, i) => {
@@ -239,7 +239,7 @@ export function AdminSchoolTabs({
           <AttendanceForm clubId={clubId} members={members} />
           {recentSessions.length > 0 && (
             <div>
-              <p style={{ margin: '0 0 10px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.3)' }}>
+              <p style={{ margin: '0 0 10px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.72)' }}>
                 Recent sessions
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -247,20 +247,20 @@ export function AdminSchoolTabs({
                   <div key={s.id} style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                     padding: '8px 12px', background: '#111', borderRadius: '8px',
-                    border: '1px solid rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.12)',
                   }}>
                     <div>
                       <span style={{ fontSize: '12px', color: '#fff', fontWeight: 500 }}>
                         {s.session_name ?? s.session_type}
                       </span>
                       {s.age_group && (
-                        <span style={{ marginLeft: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>
+                        <span style={{ marginLeft: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                           · {s.age_group}
                         </span>
                       )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                         {new Date(s.session_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                       </span>
                       <span style={{ fontSize: '11px', color: '#4ade80', fontWeight: 600 }}>
@@ -281,7 +281,7 @@ export function AdminSchoolTabs({
           <TeamSelectionForm clubId={clubId} members={members} />
           {upcomingSelections.length > 0 && (
             <div>
-              <p style={{ margin: '0 0 10px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.3)' }}>
+              <p style={{ margin: '0 0 10px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.72)' }}>
                 Upcoming selections
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -289,18 +289,18 @@ export function AdminSchoolTabs({
                   <div key={sel.id} style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                     padding: '8px 12px', background: '#111', borderRadius: '8px',
-                    border: '1px solid rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.12)',
                   }}>
                     <div>
                       <span style={{ fontSize: '12px', color: '#fff', fontWeight: 500 }}>
                         vs {sel.opposition}
                       </span>
-                      <span style={{ marginLeft: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>
+                      <span style={{ marginLeft: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                         · {sel.age_group}
                       </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                         {new Date(sel.match_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                       </span>
                       <span style={{ fontSize: '11px', color: '#f87171', fontWeight: 600 }}>

@@ -48,7 +48,7 @@ export function CreateScoutForm({ clubId }: Props) {
     fontWeight: 600,
     letterSpacing: '0.6px',
     textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.35)',
+    color: 'rgba(255,255,255,0.72)',
     marginBottom: '6px',
     fontFamily: "'Inter', sans-serif",
   };

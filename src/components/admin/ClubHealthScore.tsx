@@ -40,8 +40,8 @@ export function ClubHealthScore() {
 
   return (
     <div style={{
-      background: '#111936',
-      border: '1px solid rgba(255,255,255,0.07)',
+      background: '#121A36',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '16px',
       padding: '24px',
       fontFamily: "'Inter', sans-serif",
@@ -50,7 +50,7 @@ export function ClubHealthScore() {
         <div>
           <p style={{
             fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700,
-            fontSize: '13px', color: 'rgba(255,255,255,0.4)',
+            fontSize: '13px', color: 'rgba(255,255,255,0.72)',
             textTransform: 'uppercase', letterSpacing: '0.8px', margin: 0,
           }}>Club health score</p>
           <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: '3px 0 0' }}>
@@ -66,7 +66,7 @@ export function ClubHealthScore() {
       </div>
 
       {error ? (
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>Health score unavailable right now.</p>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>Health score unavailable right now.</p>
       ) : !data ? (
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '20px' }}>
@@ -102,7 +102,7 @@ export function ClubHealthScore() {
                 <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', lineHeight: 1 }}>
                   {data.score}
                 </span>
-                <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', lineHeight: 1, marginTop: '2px' }}>/ 100</span>
+                <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', lineHeight: 1, marginTop: '2px' }}>/ 100</span>
               </div>
             </div>
             <div>
@@ -111,9 +111,9 @@ export function ClubHealthScore() {
                   fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '28px',
                   color: gradeColour,
                 }}>{data.grade}</span>
-                <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>grade</span>
+                <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>grade</span>
               </div>
-              <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', margin: '6px 0 0', lineHeight: 1.4, maxWidth: '220px' }}>
+              <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '6px 0 0', lineHeight: 1.4, maxWidth: '220px' }}>
                 {data.summary}
               </p>
             </div>
@@ -126,7 +126,7 @@ export function ClubHealthScore() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                   <span style={{ fontSize: '12px', fontWeight: 500, color: '#fff' }}>{pillar.name}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>{pillar.label}</span>
+                    <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{pillar.label}</span>
                     <span style={{ fontSize: '12px', fontWeight: 600, color: gradeColour }}>{pillar.score}</span>
                   </div>
                 </div>
@@ -138,7 +138,7 @@ export function ClubHealthScore() {
                     transition: 'width 0.8s ease',
                   }} />
                 </div>
-                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)', margin: '4px 0 0' }}>{pillar.detail}</p>
+                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' }}>{pillar.detail}</p>
               </div>
             ))}
           </div>

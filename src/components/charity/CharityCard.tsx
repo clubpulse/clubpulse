@@ -35,30 +35,30 @@ export function CharityCard({ charity, settings }: Props) {
   }
 
   return (
-    <div style={{ background: '#111936', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px', fontFamily: "'Inter', sans-serif" }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif" }}>{charity.name}</h3>
-          {charity.charity_number && <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>Reg. {charity.charity_number}</p>}
+          {charity.charity_number && <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Reg. {charity.charity_number}</p>}
         </div>
         <div style={{ textAlign: 'right', flexShrink: 0 }}>
           <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#D6FF5A' }}>£{totalRaisedPounds}</p>
-          <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>raised via Scores</p>
+          <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>raised via Scores</p>
         </div>
       </div>
-      {charity.description && <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.5 }}>{charity.description}</p>}
+      {charity.description && <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>{charity.description}</p>}
       {charity.website_url && <a href={charity.website_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '12px', color: '#D6FF5A', textDecoration: 'none' }}>Visit website ↗</a>}
       {settings.is_enabled ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '4px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '4px', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginBottom: '4px' }}>Scores to donate (min 100)</label>
+              <label style={{ display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginBottom: '4px' }}>Scores to donate (min 100)</label>
               <input type="number" min={100} step={100} value={scores} onChange={e => setScores(e.target.value)} placeholder="e.g. 500" style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '8px 10px', fontSize: '14px', color: '#fff', outline: 'none', boxSizing: 'border-box' }} />
             </div>
-            {numScores >= 100 && <div style={{ paddingBottom: '1px', fontSize: '13px', color: 'rgba(255,255,255,0.45)', whiteSpace: 'nowrap' }}>= £{poundsDisplay}</div>}
+            {numScores >= 100 && <div style={{ paddingBottom: '1px', fontSize: '13px', color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap' }}>= £{poundsDisplay}</div>}
           </div>
           <div>
-            <label style={{ display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginBottom: '4px' }}>Message (optional)</label>
+            <label style={{ display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginBottom: '4px' }}>Message (optional)</label>
             <input type="text" value={message} onChange={e => setMessage(e.target.value)} placeholder='"In memory of...", "Match day donation"' maxLength={120} style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', color: '#fff', outline: 'none', boxSizing: 'border-box' }} />
           </div>
           <button onClick={handleDonate} disabled={isPending || numScores < 100} style={{ background: numScores >= 100 ? '#C6FF1A' : 'rgba(255,255,255,0.06)', color: numScores >= 100 ? '#fff' : 'rgba(255,255,255,0.25)', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '13px', fontWeight: 600, cursor: numScores >= 100 ? 'pointer' : 'default', transition: 'background 0.15s', fontFamily: "'Inter', sans-serif" }}>
@@ -67,7 +67,7 @@ export function CharityCard({ charity, settings }: Props) {
           {result && <p style={{ margin: 0, fontSize: '13px', color: result.ok ? '#4ade80' : '#f87171', lineHeight: 1.4 }}>{result.ok ? '❤️ ' : ''}{result.text}</p>}
         </div>
       ) : (
-        <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.3)', fontStyle: 'italic' }}>Donations are currently paused by your club admin.</p>
+        <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)', fontStyle: 'italic' }}>Donations are currently paused by your club admin.</p>
       )}
     </div>
   );

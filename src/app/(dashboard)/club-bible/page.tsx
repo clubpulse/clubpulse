@@ -24,7 +24,7 @@ export default async function ClubBiblePage() {
 
   if (!club) {
     return (
-      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.4)', padding: '32px 0' }}>
+      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.72)', padding: '32px 0' }}>
         You are not a member of any club yet.
       </p>
     );
@@ -59,7 +59,7 @@ export default async function ClubBiblePage() {
         }}>
           <span aria-hidden><Glyph e="📖" /></span> The Club Bible
         </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           {club.clubName} · The official club history
         </p>
       </div>
@@ -130,7 +130,7 @@ export default async function ClubBiblePage() {
           textAlign: 'center',
         }}>
           <p style={{ fontSize: '28px', margin: '0 0 8px' }}><Glyph e="📖" /></p>
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.5)', margin: '0 0 4px' }}>
+          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 4px' }}>
             Your Club Bible hasn&apos;t been written yet.
           </p>
           <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
@@ -159,11 +159,11 @@ export default async function ClubBiblePage() {
                 borderRadius: '12px',
                 padding: '14px 16px',
               }}>
-                <p style={{ margin: '0 0 4px', fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>
+                <p style={{ margin: '0 0 4px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                   {m.year}
                 </p>
                 <p style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 600, color: '#fff' }}>{m.title}</p>
-                <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.5)' }}>{m.description}</p>
+                <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{m.description}</p>
               </div>
             ))}
           </div>

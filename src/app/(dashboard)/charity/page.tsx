@@ -29,13 +29,13 @@ export default async function CharityPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px' }}>❤️ Club Charity</h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>Donate your Scores to causes your club supports · {settings.scores_per_pound.toLocaleString()} Scores = £1</p>
+        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px' }}>Club Charity</h1>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Donate your Scores to causes your club supports · {settings.scores_per_pound.toLocaleString()} Scores = £1</p>
       </div>
       <section>
         <h2 style={{ fontSize: '15px', fontWeight: 700, color: '#fff', margin: '0 0 14px' }}>Supported Charities</h2>
         {charities.length === 0 ? (
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' }}>Your club hasn&apos;t added any charities yet. Ask your admin to configure them.</p>
+          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', fontStyle: 'italic' }}>Your club hasn&apos;t added any charities yet. Ask your admin to configure them.</p>
         ) : (
           <div style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
             {charities.map(charity => <CharityCard key={charity.id} charity={charity} settings={settings} />)}

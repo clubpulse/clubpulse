@@ -33,7 +33,7 @@ export function AnnouncementCard({ post }: AnnouncementCardProps) {
           alignItems: 'center',
           gap: '4px',
         }}>
-          📌 Pinned
+          <Glyph e="📌" size={16} /> Pinned
         </div>
       )}
 
@@ -79,7 +79,7 @@ export function AnnouncementCard({ post }: AnnouncementCardProps) {
         }}>
           {(post.display_name ?? 'A')[0].toUpperCase()}
         </div>
-        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', fontFamily: "'Inter', sans-serif" }}>
+        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
           {post.display_name ?? 'Admin'} · {formatDate(post.created_at)}
         </span>
       </div>

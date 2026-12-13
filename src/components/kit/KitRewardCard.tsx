@@ -37,8 +37,8 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
       display: 'flex',
       flexDirection: 'column',
       borderRadius: '16px',
-      border: '1px solid rgba(255,255,255,0.07)',
-      background: '#111936',
+      border: '1px solid rgba(255,255,255,0.12)',
+      background: '#121A36',
       overflow: 'hidden',
       fontFamily: "'Inter', sans-serif",
       position: 'relative',
@@ -66,7 +66,7 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '18px', flex: 1 }}>
         {/* Supplier / brand */}
         {(reward.supplier?.name || reward.brand) && (
-          <p style={{ margin: 0, fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.35)' }}>
+          <p style={{ margin: 0, fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.72)' }}>
             {reward.supplier?.name ?? reward.brand}
           </p>
         )}
@@ -76,19 +76,19 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
         </h3>
 
         {reward.description && (
-          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
             {reward.description}
           </p>
         )}
 
         {reward.min_order_value && (
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>
+          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
             Min. order: £{(reward.min_order_value / 100).toFixed(2)}
           </p>
         )}
 
         {reward.expires_at && (
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>
+          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
             Expires: {new Date(reward.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
           </p>
         )}
@@ -115,13 +115,13 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
             </p>
             {result.voucherCode ? (
               <>
-                <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>Your voucher code:</p>
+                <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Your voucher code:</p>
                 <p style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#fff', letterSpacing: '1.5px', fontFamily: 'monospace' }}>
                   {result.voucherCode}
                 </p>
               </>
             ) : (
-              <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.55)' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                 Contact admin to claim your discount.
               </p>
             )}

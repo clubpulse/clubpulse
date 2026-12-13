@@ -35,7 +35,7 @@ function RuleRow({ clubId, rule }: { clubId: string; rule: ClubScoresRule }) {
     <div style={{ ...row, flexWrap: 'wrap', opacity: enabled ? 1 : 0.6 }}>
       <div style={{ flex: '1 1 220px', minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#fff' }}>
-          {rule.label}{!rule.counts_to_cap && <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.4)' }}> · outside the weekly limit</span>}
+          {rule.label}{!rule.counts_to_cap && <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}> · outside the weekly limit</span>}
         </p>
         <p style={{ ...muted, fontSize: '11px' }}>{rule.description}</p>
       </div>

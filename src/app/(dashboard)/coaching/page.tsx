@@ -9,6 +9,7 @@ import { CreateListingForm } from '@/components/coaching/CreateListingForm';
 import { CoachDashboard } from '@/components/coaching/CoachDashboard';
 import { PlayersProgress } from '@/components/coaching/PlayersProgress';
 import { formatScores } from '@/lib/utils/format';
+import { Glyph } from '@/components/icons/Glyph';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,15 +67,13 @@ export default async function CoachingPage({
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>
-            🎓 Coaching Sessions
-          </h1>
-          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>Coaching Sessions</h1>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             Book 1-on-1 or group sessions with qualified coaches
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
+          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             <span style={{ fontWeight: 700, color: '#EFC84A' }}>{formatScores(balance)} Scores</span>
           </p>
           {clubId && <CreateListingForm clubId={clubId} />}
@@ -82,7 +81,7 @@ export default async function CoachingPage({
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0' }}>
+      <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0' }}>
         {[
           { id: 'browse', label: `Browse (${allListings.length})` },
           { id: 'my-bookings', label: `My Bookings (${upcomingBookings.length})` },
@@ -124,7 +123,7 @@ export default async function CoachingPage({
 
           {/* Listings grid */}
           {filteredListings.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '48px 0', color: 'rgba(255,255,255,0.3)', fontSize: '14px' }}>
+            <div style={{ textAlign: 'center', padding: '48px 0', color: 'rgba(255,255,255,0.72)', fontSize: '14px' }}>
               {clubId
                 ? 'No coaching sessions available yet. Be the first to list one!'
                 : 'Join a club to see coaching sessions.'}
@@ -143,7 +142,7 @@ export default async function CoachingPage({
       {activeTab === 'my-bookings' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           {upcomingBookings.length === 0 && pastBookings.length === 0 && (
-            <p style={{ textAlign: 'center', fontSize: '13px', color: 'rgba(255,255,255,0.35)', padding: '32px 0' }}>
+            <p style={{ textAlign: 'center', fontSize: '13px', color: 'rgba(255,255,255,0.72)', padding: '32px 0' }}>
               You have no bookings yet. Browse sessions to get started.
             </p>
           )}
@@ -156,13 +155,13 @@ export default async function CoachingPage({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {upcomingBookings.map((b) => (
                   <div key={b.id} style={{
-                    background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)',
+                    background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)',
                     borderRadius: '12px', padding: '14px',
                   }}>
                     <p style={{ margin: '0 0 4px', fontWeight: 600, fontSize: '14px', color: '#fff' }}>
                       {b.listing?.title ?? 'Session'}
                     </p>
-                    <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>
+                    <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                       {b.session_date}
                       {b.session_time ? ` at ${b.session_time}` : ''}
                       {' · '}
@@ -187,7 +186,7 @@ export default async function CoachingPage({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {pastBookings.map((b) => (
                   <div key={b.id} style={{
-                    background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)',
+                    background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)',
                     borderRadius: '12px', padding: '14px',
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -195,7 +194,7 @@ export default async function CoachingPage({
                         <p style={{ margin: '0 0 4px', fontWeight: 600, fontSize: '14px', color: '#fff' }}>
                           {b.listing?.title ?? 'Session'}
                         </p>
-                        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>
+                        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                           {b.session_date}
                           {' · '}
                           <span style={{ color: b.status === 'completed' ? '#C6FF1A' : '#f87171' }}>
@@ -212,7 +211,7 @@ export default async function CoachingPage({
                             border: '1px solid rgba(239,200,74,0.3)', textDecoration: 'none',
                           }}
                         >
-                          Rate ⭐
+                          Rate <Glyph e="⭐" size={16} />
                         </a>
                       )}
                       {b.player_rating != null && (

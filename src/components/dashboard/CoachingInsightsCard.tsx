@@ -55,7 +55,7 @@ export function CoachingInsightsCard({ playerId, initialInsights }: { playerId: 
   return (
     <section
       aria-labelledby="coaching-insights-heading"
-      style={{ background: '#0A1024', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px', padding: '20px', fontFamily: "var(--font-inter), 'Inter', sans-serif" }}
+      style={{ background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '20px', fontFamily: "var(--font-inter), 'Inter', sans-serif" }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '14px' }}>
         <h2
@@ -68,7 +68,7 @@ export function CoachingInsightsCard({ playerId, initialInsights }: { playerId: 
       </div>
 
       {insights.length === 0 ? (
-        <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'rgba(255,255,255,0.5)' }}>
+        <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'rgba(255,255,255,0.72)' }}>
           Your first coaching insights will appear after your next match
         </p>
       ) : (
@@ -93,7 +93,7 @@ export function CoachingInsightsCard({ playerId, initialInsights }: { playerId: 
                 </p>
                 <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'flex-end' }}>
                   {insight.acknowledged ? (
-                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>✓ Noted</span>
+                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>✓ Noted</span>
                   ) : (
                     <button
                       type="button"

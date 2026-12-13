@@ -38,7 +38,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
     <>
       <div style={{
         background: 'rgba(255,255,255,0.04)',
-        border: '1px solid rgba(255,255,255,0.08)',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '14px',
         padding: '18px',
         display: 'flex',
@@ -60,7 +60,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
               {listing.title}
             </p>
             {listing.coach_profile && (
-              <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>
+              <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                 {listing.coach_profile.full_name}
                 {listing.qualification && (
                   <span style={{
@@ -79,7 +79,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
 
         {/* Description */}
         {listing.description && (
-          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
             {listing.description}
           </p>
         )}
@@ -94,7 +94,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
           ].filter(Boolean).map((tag) => (
             <span key={tag} style={{
               fontSize: '11px', padding: '2px 8px', borderRadius: '20px',
-              background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.55)',
+              background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.72)',
             }}>
               {tag}
             </span>
@@ -102,7 +102,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
           {listing.session_format === 'group' && listing.max_players > 1 && (
             <span style={{
               fontSize: '11px', padding: '2px 8px', borderRadius: '20px',
-              background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.55)',
+              background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.72)',
             }}>
               Up to {listing.max_players} players
             </span>
@@ -115,13 +115,13 @@ export function CoachingCard({ listing, userBalance }: Props) {
             {listing.avg_rating != null && (
               <span style={{ fontSize: '12px', color: '#EFC84A' }}>
                 ⭐ {listing.avg_rating.toFixed(1)}
-                <span style={{ color: 'rgba(255,255,255,0.35)', marginLeft: '4px' }}>
+                <span style={{ color: 'rgba(255,255,255,0.72)', marginLeft: '4px' }}>
                   ({listing.total_sessions_delivered})
                 </span>
               </span>
             )}
             {listing.avg_rating == null && listing.total_sessions_delivered > 0 && (
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                 {listing.total_sessions_delivered} sessions
               </span>
             )}
@@ -169,7 +169,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
             <h3 id="book-session-title" style={{ margin: '0 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '18px', color: '#fff' }}>
               Book Session
             </h3>
-            <p style={{ margin: '0 0 20px', fontSize: '13px', color: 'rgba(255,255,255,0.45)' }}>
+            <p style={{ margin: '0 0 20px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
               {listing.title}
             </p>
 
@@ -186,7 +186,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
             ) : (
               <>
                 <label style={{ display: 'block', marginBottom: '12px' }}>
-                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)', display: 'block', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', display: 'block', marginBottom: '6px' }}>
                     Session date *
                   </span>
                   <input
@@ -202,7 +202,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
                   />
                 </label>
                 <label style={{ display: 'block', marginBottom: '20px' }}>
-                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)', display: 'block', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', display: 'block', marginBottom: '6px' }}>
                     Preferred time (optional)
                   </span>
                   <input

@@ -22,13 +22,13 @@ export default async function RewardPage({ params }: { params: Promise<{ rewardI
 
   return (
     <div style={{ maxWidth: '640px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
-      <Link href="/marketplace" style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}>
+      <Link href="/marketplace" style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', textDecoration: 'none' }}>
         ← Marketplace
       </Link>
 
       <div style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '20px',
         overflow: 'hidden',
       }}>
@@ -47,7 +47,7 @@ export default async function RewardPage({ params }: { params: Promise<{ rewardI
               {r.title}
             </h1>
             {r.category && (
-              <span style={{ flexShrink: 0, fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.45)', borderRadius: '6px', padding: '3px 8px' }}>
+              <span style={{ flexShrink: 0, fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.72)', borderRadius: '6px', padding: '3px 8px' }}>
                 {r.category}
               </span>
             )}
@@ -64,7 +64,7 @@ export default async function RewardPage({ params }: { params: Promise<{ rewardI
               <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '32px', color: '#EFC84A', fontVariantNumeric: 'tabular-nums' }}>
                 {formatScores(r.creds_cost)} Scores
               </p>
-              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
+              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                 You have {formatScores(balance)}
                 {r.stock_count !== null && ` · ${r.stock_count} left`}
               </p>

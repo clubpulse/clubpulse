@@ -17,7 +17,7 @@ export function LeaderboardTable({
 }: LeaderboardTableProps) {
   if (entries.length === 0) {
     return (
-      <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '14px', textAlign: 'center', padding: '24px 0' }}>
+      <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '14px', textAlign: 'center', padding: '24px 0' }}>
         No Scores earned yet — be the first on the board!
       </p>
     );
@@ -33,7 +33,7 @@ export function LeaderboardTable({
         }}
       >
         <thead>
-          <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+          <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
             {['Rank', 'Player', 'Scores', 'Badges'].map((h) => (
               <th
                 key={h}
@@ -44,7 +44,7 @@ export function LeaderboardTable({
                   fontWeight: 600,
                   letterSpacing: '0.06em',
                   textTransform: 'uppercase',
-                  color: 'rgba(255,255,255,0.35)',
+                  color: 'rgba(255,255,255,0.72)',
                 }}
               >
                 {h}
@@ -62,7 +62,7 @@ export function LeaderboardTable({
               <tr
                 key={entry.user_id}
                 style={{
-                  borderBottom: '1px solid rgba(255,255,255,0.05)',
+                  borderBottom: '1px solid rgba(255,255,255,0.12)',
                   background: isMe
                     ? 'rgba(198,255,26,0.20)'
                     : 'transparent',
@@ -74,7 +74,7 @@ export function LeaderboardTable({
                   {medal ? (
                     <span style={{ fontSize: '18px' }}>{medal}</span>
                   ) : (
-                    <span style={{ color: 'rgba(255,255,255,0.4)', fontWeight: 600 }}>
+                    <span style={{ color: 'rgba(255,255,255,0.72)', fontWeight: 600 }}>
                       #{entry.rank}
                     </span>
                   )}
@@ -117,7 +117,7 @@ export function LeaderboardTable({
                     >
                       {entry.full_name ?? 'Unknown'}
                       {isMe && (
-                        <span style={{ marginLeft: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>
+                        <span style={{ marginLeft: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                           (you)
                         </span>
                       )}

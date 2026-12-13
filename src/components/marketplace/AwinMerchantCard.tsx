@@ -13,8 +13,8 @@ export function AwinMerchantCard({ merchant, userId }: { merchant: AwinMerchant;
         flexDirection: 'column',
         gap: '8px',
         borderRadius: '16px',
-        border: '1px solid rgba(255,255,255,0.07)',
-        background: '#111936',
+        border: '1px solid rgba(255,255,255,0.12)',
+        background: '#121A36',
         padding: '16px',
         textDecoration: 'none',
         transition: 'border-color 0.15s',
@@ -34,7 +34,7 @@ export function AwinMerchantCard({ merchant, userId }: { merchant: AwinMerchant;
           {merchant.commission}% back
         </span>
       </div>
-      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>{merchant.description}</p>
+      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>{merchant.description}</p>
       <span style={{ marginTop: '4px', fontSize: '12px', fontWeight: 600, color: '#EFC84A' }}>
         Shop and earn Scores →
       </span>

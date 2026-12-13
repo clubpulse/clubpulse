@@ -43,7 +43,7 @@ export function CreateMatchForm({ clubId }: Props) {
   };
 
   const labelStyle: React.CSSProperties = {
-    color: 'rgba(255,255,255,0.45)', fontSize: '11px', fontWeight: 600,
+    color: 'rgba(255,255,255,0.72)', fontSize: '11px', fontWeight: 600,
     textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px', display: 'block',
   };
 

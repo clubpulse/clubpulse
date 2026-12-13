@@ -70,7 +70,7 @@ export function TeamSelectionForm({ clubId, members, onSuccess }: TeamSelectionF
     outline: 'none', boxSizing: 'border-box',
   };
   const labelStyle: React.CSSProperties = {
-    display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.4)',
+    display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.72)',
     textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px',
   };
 
@@ -120,10 +120,10 @@ export function TeamSelectionForm({ clubId, members, onSuccess }: TeamSelectionF
         <div style={{
           maxHeight: '280px', overflowY: 'auto',
           background: '#111', borderRadius: '10px',
-          border: '1px solid rgba(255,255,255,0.07)',
+          border: '1px solid rgba(255,255,255,0.12)',
         }}>
           {members.length === 0 ? (
-            <p style={{ padding: '16px', fontSize: '13px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>No members found.</p>
+            <p style={{ padding: '16px', fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>No members found.</p>
           ) : members.map((m) => {
             const checked = selected.has(m.user_id);
             const name = m.display_name || m.full_name || m.user_id.slice(0, 8);

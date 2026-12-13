@@ -63,7 +63,7 @@ export function LogTravelButton({ clubId }: Props) {
         }}>
           <div style={{
             background: '#111',
-            border: '1px solid rgba(255,255,255,0.09)',
+            border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '18px',
             padding: '24px',
             width: '100%',

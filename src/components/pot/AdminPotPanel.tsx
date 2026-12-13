@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { ProposalCard } from '@/components/pot/ProposalCard';
 import { adminCreateProposal, adminFundProposal } from '@/lib/actions/community-pot';
 import type { PotProposal } from '@/lib/types/community-pot';
+import { Glyph } from '@/components/icons/Glyph';
 
 function CreateProposalForm({ clubId, onCreated }: { clubId: string; onCreated: () => void }) {
   const [title, setTitle] = useState('');
@@ -130,7 +131,7 @@ function FundButton({ proposalId }: { proposalId: string }) {
   return (
     <div className="space-y-2">
       <Button variant="primary" size="sm" loading={isPending} onClick={handleFund}>
-        💸 Fund This
+        <Glyph e="💸" size={16} /> Fund This
       </Button>
       {result && (
         <p className={`text-xs ${result.success ? 'text-emerald-400' : 'text-red-400'}`}>

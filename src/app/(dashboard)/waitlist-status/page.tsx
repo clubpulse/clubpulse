@@ -42,21 +42,21 @@ export default async function WaitlistStatusPage() {
         }}>
           Waiting list
         </h1>
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Your club applications and queue positions
         </p>
       </div>
 
       {(!entries || entries.length === 0) ? (
         <div style={{
-          background: '#111936',
-          border: '1px solid rgba(255,255,255,0.07)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '16px',
           padding: '40px',
           textAlign: 'center',
         }}>
           <p style={{ fontSize: '32px', margin: '0 0 12px' }}><Glyph e="🏏" /></p>
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
             You haven&apos;t joined any club waiting lists yet.
           </p>
         </div>
@@ -67,8 +67,8 @@ export default async function WaitlistStatusPage() {
             const isWaiting = entry.status === 'waiting';
             return (
               <div key={entry.id} style={{
-                background: '#111936',
-                border: '1px solid rgba(255,255,255,0.07)',
+                background: '#121A36',
+                border: '1px solid rgba(255,255,255,0.12)',
                 borderRadius: '16px',
                 padding: '20px',
               }}>
@@ -77,7 +77,7 @@ export default async function WaitlistStatusPage() {
                     <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: '0 0 2px' }}>
                       {club?.name ?? 'Unknown club'}
                     </p>
-                    <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+                    <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
                       Applied {new Date(entry.applied_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
@@ -104,7 +104,7 @@ export default async function WaitlistStatusPage() {
                       padding: '12px',
                       textAlign: 'center',
                     }}>
-                      <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Queue position</p>
+                      <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Queue position</p>
                       <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fbbf24', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
                         #{entry.position_in_queue}
                       </p>
@@ -116,7 +116,7 @@ export default async function WaitlistStatusPage() {
                     padding: '12px',
                     textAlign: 'center',
                   }}>
-                    <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Scores earned</p>
+                    <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Scores earned</p>
                     <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
                       {entry.waiting_creds_awarded}
                     </p>
@@ -129,7 +129,7 @@ export default async function WaitlistStatusPage() {
                       padding: '12px',
                       textAlign: 'center',
                     }}>
-                      <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Joining bonus</p>
+                      <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Joining bonus</p>
                       <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#4ade80', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
                         +{entry.joining_bonus_awarded}
                       </p>
@@ -143,7 +143,7 @@ export default async function WaitlistStatusPage() {
                       padding: '12px',
                       textAlign: 'center',
                     }}>
-                      <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Joining bonus</p>
+                      <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Joining bonus</p>
                       <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fca5a5', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
                         +500
                       </p>

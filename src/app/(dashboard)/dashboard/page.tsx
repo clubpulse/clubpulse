@@ -27,7 +27,7 @@ import { nextStep } from '@/lib/home/cards';
 import { daysAgoIso } from '@/lib/utils/dates';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
-const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.5)', margin: '4px 0 0' };
+const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ as?: string; child?: string }> }) {
   const user = await requireUser();
@@ -125,7 +125,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         ) : (
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {recent.map((r) => (
-              <li key={r.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '14px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+              <li key={r.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '14px 0', borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
                 <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</span>
                 <span style={{ flexShrink: 0, fontSize: '14px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: r.amount >= 0 ? '#22C55E' : '#F87171' }}>
                   {r.amount >= 0 ? '+' : '−'}{formatScores(Math.abs(r.amount))}

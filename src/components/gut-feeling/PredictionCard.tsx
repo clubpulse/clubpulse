@@ -69,7 +69,7 @@ export function PredictionCard({
 
   return (
     <div style={{
-      background: '#111936',
+      background: '#121A36',
       border: `1px solid ${isResolved && isCorrect ? 'rgba(34,197,94,0.3)' : isResolved && isCorrect === false ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.07)'}`,
       borderRadius: '16px',
       padding: '20px',
@@ -81,7 +81,7 @@ export function PredictionCard({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <div style={{ fontSize: '16px', fontWeight: 700, color: '#fff' }}>vs {opponent}</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>
             {formatted}{venue ? ` · ${venue}` : ''}
           </div>
         </div>
@@ -117,7 +117,7 @@ export function PredictionCard({
         {submitted && !isResolved && (
           <span style={{
             fontSize: '11px',
-            color: 'rgba(255,255,255,0.3)',
+            color: 'rgba(255,255,255,0.72)',
             background: 'rgba(255,255,255,0.06)',
             border: '1px solid rgba(255,255,255,0.1)',
             borderRadius: '6px',
@@ -182,7 +182,7 @@ export function PredictionCard({
           <div style={{
             textAlign: 'center',
             fontSize: '13px',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.72)',
           }}>
             You called it: {selectedOutcome?.emoji} <strong style={{ color: '#fff' }}>{selectedOutcome?.label}</strong>. Gut locked in. 🔒
           </div>
@@ -213,7 +213,7 @@ export function PredictionCard({
         <div style={{
           textAlign: 'center',
           fontSize: '13px',
-          color: 'rgba(255,255,255,0.4)',
+          color: 'rgba(255,255,255,0.72)',
         }}>
           Result: {resultOutcome?.emoji} <strong style={{ color: '#fff' }}>{resultOutcome?.label}</strong>
           {selected && (

@@ -1215,7 +1215,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       </div>
 
       {!poseOnly && (
-        <div style={{ display: 'flex', gap: '4px', padding: '4px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '12px', width: 'fit-content' }}>
+        <div style={{ display: 'flex', gap: '4px', padding: '4px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', width: 'fit-content' }}>
           {([
             ['pose', 'Technique', User],
             ['net', 'Net Lab', Target],

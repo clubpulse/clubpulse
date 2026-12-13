@@ -89,8 +89,8 @@ export function HealthTrendChart({ snapshots }: Props) {
     return (
       <div
         style={{
-          background: '#111936',
-          border: '1px solid rgba(255,255,255,0.06)',
+          background: '#121A36',
+          border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: '16px',
           padding: '32px',
           textAlign: 'center',
@@ -100,7 +100,7 @@ export function HealthTrendChart({ snapshots }: Props) {
         <p
           style={{
             fontSize: '14px',
-            color: 'rgba(255,255,255,0.5)',
+            color: 'rgba(255,255,255,0.72)',
             margin: '0 0 4px',
             fontWeight: 500,
           }}
@@ -122,8 +122,8 @@ export function HealthTrendChart({ snapshots }: Props) {
   return (
     <div
       style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.06)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '20px 24px',
         display: 'flex',
@@ -160,7 +160,7 @@ export function HealthTrendChart({ snapshots }: Props) {
                     fontSize: '11px',
                     textTransform: 'uppercase',
                     letterSpacing: '0.7px',
-                    color: 'rgba(255,255,255,0.35)',
+                    color: 'rgba(255,255,255,0.72)',
                     fontWeight: 600,
                   }}
                 >
@@ -177,7 +177,7 @@ export function HealthTrendChart({ snapshots }: Props) {
                   >
                     {latest.toLocaleString()}
                     {unit && (
-                      <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontWeight: 400 }}>
+                      <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontWeight: 400 }}>
                         {unit}
                       </span>
                     )}

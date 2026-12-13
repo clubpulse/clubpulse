@@ -28,7 +28,7 @@ const emptyForm = {
 };
 
 function labelStyle(): React.CSSProperties {
-  return { fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px', display: 'block' };
+  return { fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px', display: 'block' };
 }
 
 function inputStyle(): React.CSSProperties {
@@ -258,7 +258,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                 borderRadius: '8px',
                 border: '1px solid rgba(255,255,255,0.12)',
                 background: 'transparent',
-                color: 'rgba(255,255,255,0.5)',
+                color: 'rgba(255,255,255,0.72)',
                 fontSize: '13px',
                 fontFamily: "'Inter', sans-serif",
                 cursor: 'pointer',
@@ -279,7 +279,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
           borderRadius: '14px',
           border: '1px dashed rgba(255,255,255,0.1)',
         }}>
-          <p style={{ margin: 0, color: 'rgba(255,255,255,0.3)', fontSize: '14px' }}>
+          <p style={{ margin: 0, color: 'rgba(255,255,255,0.72)', fontSize: '14px' }}>
             No documents yet. Add the first one above.
           </p>
         </div>
@@ -293,7 +293,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
             return (
               <div key={doc.id} style={{
                 background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.12)',
                 borderRadius: '12px',
                 padding: '14px 16px',
                 display: 'flex',
@@ -308,11 +308,11 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                         {doc.title}
                       </span>
                       {doc.version && (
-                        <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '20px', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.5)', fontFamily: "'Inter', sans-serif" }}>
+                        <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '20px', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
                           {doc.version}
                         </span>
                       )}
-                      <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.4)', fontFamily: "'Inter', sans-serif" }}>
+                      <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
                         {cat.label}
                       </span>
                       {doc.is_mandatory && (
@@ -322,7 +322,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                       )}
                     </div>
                     {doc.description && (
-                      <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontFamily: "'Inter', sans-serif", lineHeight: 1.5 }}>
+                      <p style={{ margin: '3px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif", lineHeight: 1.5 }}>
                         {doc.description}
                       </p>
                     )}
@@ -354,7 +354,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
 
                 {/* Acknowledgement status for mandatory docs */}
                 {doc.is_mandatory && ack && (
-                  <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '10px' }}>
+                  <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <div style={{
@@ -372,7 +372,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                             transition: 'width 0.3s',
                           }} />
                         </div>
-                        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', fontFamily: "'Inter', sans-serif" }}>
+                        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
                           {ack.acked} / {ack.total} members acknowledged
                         </span>
                       </div>

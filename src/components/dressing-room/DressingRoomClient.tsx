@@ -96,14 +96,14 @@ export function DressingRoomClient({
       height: 'calc(100dvh - 10rem)',
       overflow: 'hidden',
       borderRadius: '20px',
-      border: '1px solid rgba(255,255,255,0.07)',
+      border: '1px solid rgba(255,255,255,0.12)',
       background: '#0A1024',
       fontFamily: "'Inter', sans-serif",
     }}>
       {/* Header */}
       <div style={{
         padding: '16px 20px 0',
-        borderBottom: '1px solid rgba(255,255,255,0.06)',
+        borderBottom: '1px solid rgba(255,255,255,0.12)',
       }}>
         <h2 style={{
           margin: '0 0 14px',
@@ -113,7 +113,7 @@ export function DressingRoomClient({
           color: '#fff',
           letterSpacing: '-0.3px',
         }}>
-          🏏 The Dressing Room
+          <Glyph e="🏏" size={16} /> The Dressing Room
         </h2>
 
         {/* Tabs */}
@@ -212,7 +212,7 @@ export function DressingRoomClient({
       {/* Chat input (only on chat tab) */}
       {activeTab === 'chat' && (
         <div style={{
-          borderTop: '1px solid rgba(255,255,255,0.06)',
+          borderTop: '1px solid rgba(255,255,255,0.12)',
           padding: '12px 16px',
           display: 'flex',
           gap: '10px',

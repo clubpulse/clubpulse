@@ -34,7 +34,7 @@ export function LotCard({ lot, currentUserId, balance }: LotCardProps) {
           : 'rgba(255,255,255,0.03)',
         border: isTopBidder
           ? '1px solid rgba(74,222,128,0.25)'
-          : '1px solid rgba(255,255,255,0.07)',
+          : '1px solid rgba(255,255,255,0.12)',
         borderRadius: '14px',
         padding: '18px',
         display: 'flex',
@@ -90,10 +90,10 @@ export function LotCard({ lot, currentUserId, balance }: LotCardProps) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {lot.display_name}
-            {isSelf && <span style={{ marginLeft: '6px', fontSize: '10px', color: 'rgba(255,255,255,0.3)' }}>(you)</span>}
+            {isSelf && <span style={{ marginLeft: '6px', fontSize: '10px', color: 'rgba(255,255,255,0.72)' }}>(you)</span>}
           </p>
           {lot.role && (
-            <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>{lot.role}</p>
+            <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{lot.role}</p>
           )}
         </div>
         <span style={{
@@ -120,7 +120,7 @@ export function LotCard({ lot, currentUserId, balance }: LotCardProps) {
         gap: '8px',
       }}>
         <div>
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>Current bid</p>
+          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Current bid</p>
           <p style={{ margin: '2px 0 0', fontSize: '18px', fontWeight: 700, color: isTopBidder ? '#4ade80' : '#fff' }}>
             {lot.current_bid ? `${lot.current_bid} Scores` : 'No bids yet'}
           </p>

@@ -66,7 +66,7 @@ export default function DbsCheckList({ checks }: Props) {
                 const isExpiring = c.status === 'valid' && c.expiry_date &&
                   (new Date(c.expiry_date).getTime() - CHECKED_AT) / (1000 * 60 * 60 * 24) <= 90;
                 return (
-                  <tr key={c.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                  <tr key={c.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
                     <td style={{ ...td, color: '#fff', fontWeight: 500 }}>{c.user_name}</td>
                     <td style={td}>{DBS_TYPE_LABELS[c.check_type]}</td>
                     <td style={td}>
@@ -95,7 +95,7 @@ export default function DbsCheckList({ checks }: Props) {
 
 const th: React.CSSProperties = {
   textAlign: 'left', padding: '0.5rem 0.5rem',
-  color: 'rgba(255,255,255,0.5)', fontWeight: 500, fontSize: '0.8rem',
+  color: 'rgba(255,255,255,0.72)', fontWeight: 500, fontSize: '0.8rem',
 };
 
 const td: React.CSSProperties = {

@@ -197,7 +197,7 @@ export default function MerchantWalletPage() {
               fontSize: 15, border: 'none', cursor: 'pointer',
             }}
           >
-            📷 Scan Player QR
+            <Glyph e="📷" size={16} /> Scan Player QR
           </button>
         )}
 

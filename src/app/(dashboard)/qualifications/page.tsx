@@ -20,12 +20,12 @@ const heading: React.CSSProperties = {
 const sub: React.CSSProperties = {
   margin: 0,
   fontSize: 12,
-  color: 'rgba(255,255,255,0.35)',
+  color: 'rgba(255,255,255,0.72)',
 };
 
 const card: React.CSSProperties = {
   background: 'rgba(255,255,255,0.04)',
-  border: '1px solid rgba(255,255,255,0.08)',
+  border: '1px solid rgba(255,255,255,0.12)',
   borderRadius: 16,
   padding: 24,
 };
@@ -61,7 +61,7 @@ export default async function QualificationsPage() {
 
       {/* Header */}
       <div>
-        <h1 style={heading}>📋 Courses &amp; Qualifications</h1>
+        <h1 style={heading}>Courses &amp; Qualifications</h1>
         <p style={sub}>{clubName ? `${clubName} · ` : ''}Log your ECB courses and earn Scores</p>
       </div>
 
@@ -79,7 +79,7 @@ export default async function QualificationsPage() {
           <div>
             <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#fff' }}>My Qualifications</h2>
             {totalScoresEarned > 0 && (
-              <p style={{ margin: '2px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>
+              <p style={{ margin: '2px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
                 {totalScoresEarned.toLocaleString()} Scores earned from qualifications
               </p>
             )}
@@ -87,7 +87,7 @@ export default async function QualificationsPage() {
         </div>
 
         {myQuals.length === 0 ? (
-          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.72)', margin: 0 }}>
             No qualifications logged yet. Use the form below to add your first one.
           </p>
         ) : (
@@ -103,7 +103,7 @@ export default async function QualificationsPage() {
       {clubId && (
         <div style={card}>
           <h2 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 700, color: '#fff' }}>Log a Qualification</h2>
-          <p style={{ margin: '0 0 20px', fontSize: 13, color: 'rgba(255,255,255,0.4)' }}>
+          <p style={{ margin: '0 0 20px', fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>
             Add an ECB course or qualification you have completed and earn Scores.
           </p>
           <LogQualificationForm clubId={clubId} coursesByCategory={coursesByCategory} />
@@ -118,7 +118,7 @@ export default async function QualificationsPage() {
             const cfg = CATEGORY_CONFIG[cat];
             return (
               <div key={cat}>
-                <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   {cfg.emoji} {cfg.label}
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -135,7 +135,7 @@ export default async function QualificationsPage() {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#fff' }}>{course.name}</p>
                         {course.description && (
-                          <p style={{ margin: '2px 0 0', fontSize: 11, color: 'rgba(255,255,255,0.35)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <p style={{ margin: '2px 0 0', fontSize: 11, color: 'rgba(255,255,255,0.72)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {course.description}
                           </p>
                         )}
@@ -143,7 +143,7 @@ export default async function QualificationsPage() {
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, flexShrink: 0 }}>
                         <span style={{ fontSize: 13, fontWeight: 700, color: '#f87171' }}>+{course.creds_reward}</span>
                         {course.validity_months && (
-                          <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)' }}>Renews {course.validity_months}mo</span>
+                          <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Renews {course.validity_months}mo</span>
                         )}
                       </div>
                     </div>

@@ -18,7 +18,7 @@ export default async function DressingRoomPage() {
         minHeight: '60vh',
         gap: '12px',
         fontFamily: "'Inter', sans-serif",
-        color: 'rgba(255,255,255,0.45)',
+        color: 'rgba(255,255,255,0.72)',
         textAlign: 'center',
         padding: '0 24px',
       }}>

@@ -36,8 +36,8 @@ export default function VolunteerRoster({ volunteers }: Props) {
         </thead>
         <tbody>
           {sorted.map((v, i) => (
-            <tr key={v.user_id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-              <td style={{ ...td, color: 'rgba(255,255,255,0.4)' }}>{i + 1}</td>
+            <tr key={v.user_id} style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
+              <td style={{ ...td, color: 'rgba(255,255,255,0.72)' }}>{i + 1}</td>
               <td style={{ ...td, textAlign: 'left', color: '#fff', fontWeight: 500 }}>{v.user_name}</td>
               <td style={td}>{v.total_hours}h</td>
               <td style={td}>{v.total_shifts}</td>
@@ -45,7 +45,7 @@ export default function VolunteerRoster({ volunteers }: Props) {
               <td style={{ ...td, color: v.no_show_count > 0 ? '#ff5252' : 'rgba(255,255,255,0.4)' }}>
                 {v.no_show_count}
               </td>
-              <td style={{ ...td, textAlign: 'left', color: 'rgba(255,255,255,0.5)' }}>
+              <td style={{ ...td, textAlign: 'left', color: 'rgba(255,255,255,0.72)' }}>
                 {v.last_shift_date ?? '—'}
               </td>
             </tr>
@@ -59,7 +59,7 @@ export default function VolunteerRoster({ volunteers }: Props) {
 const th: React.CSSProperties = {
   textAlign: 'right',
   padding: '0.5rem 0.5rem',
-  color: 'rgba(255,255,255,0.5)',
+  color: 'rgba(255,255,255,0.72)',
   fontWeight: 500,
   fontSize: '0.8rem',
 };

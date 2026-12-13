@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { VOLUNTEER_ROLES } from '@/lib/types/volunteer';
+import { Glyph } from '@/components/icons/Glyph';
 
 type Result = { gpsConfirmed: boolean; distanceMetres: number };
 
@@ -64,7 +65,7 @@ export function CheckInButton() {
             <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>
           ))}
         </select>
-        <Button onClick={checkIn} loading={loading} className="sm:flex-1">📍 Check in here</Button>
+        <Button onClick={checkIn} loading={loading} className="sm:flex-1"><Glyph e="📍" size={16} /> Check in here</Button>
       </div>
       {result && (
         <p className="mt-3 text-xs text-neutral-400">

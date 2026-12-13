@@ -33,7 +33,7 @@ const inputStyle: React.CSSProperties = {
 };
 const labelStyle: React.CSSProperties = {
   display: 'block', fontSize: '11px',
-  color: 'rgba(255,255,255,0.4)',
+  color: 'rgba(255,255,255,0.72)',
   textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px',
 };
 
@@ -112,13 +112,13 @@ export function AttendanceForm({ clubId, members, onSuccess }: AttendanceFormPro
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
           <label style={labelStyle}>Attendees ({attendees.size})</label>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <button type="button" onClick={() => setAttendees(new Set(members.map((m) => m.user_id)))} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', fontSize: '11px', cursor: 'pointer' }}>All</button>
-            <button type="button" onClick={() => setAttendees(new Set())} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', fontSize: '11px', cursor: 'pointer' }}>Clear</button>
+            <button type="button" onClick={() => setAttendees(new Set(members.map((m) => m.user_id)))} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.72)', fontSize: '11px', cursor: 'pointer' }}>All</button>
+            <button type="button" onClick={() => setAttendees(new Set())} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.72)', fontSize: '11px', cursor: 'pointer' }}>Clear</button>
           </div>
         </div>
-        <div style={{ maxHeight: '260px', overflowY: 'auto', background: '#111', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.07)' }}>
+        <div style={{ maxHeight: '260px', overflowY: 'auto', background: '#111', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.12)' }}>
           {members.length === 0
-            ? <p style={{ padding: '14px', fontSize: '13px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>No members.</p>
+            ? <p style={{ padding: '14px', fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>No members.</p>
             : members.map((m) => {
               const checked = attendees.has(m.user_id);
               const name = m.display_name || m.full_name || m.user_id.slice(0, 8);

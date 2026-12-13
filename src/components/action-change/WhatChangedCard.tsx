@@ -19,7 +19,7 @@ function clock(time: number): string {
 
 function FindingRow({ finding, onSeek }: { finding: Finding; onSeek?: (time: number) => void }) {
   return (
-    <li style={{ listStyle: 'none', padding: '10px 0', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+    <li style={{ listStyle: 'none', padding: '10px 0', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
       <div style={{ fontWeight: 600 }}>{finding.title}</div>
       <div style={{ ...quiet, marginTop: 2 }}>{finding.detail}</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>

@@ -47,7 +47,7 @@ export function PostBubble({ post, isOwn }: PostBubbleProps) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: isOwn ? 'flex-end' : 'flex-start' }}>
         {!isOwn && (
-          <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', fontFamily: "'Inter', sans-serif", paddingLeft: '4px' }}>
+          <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif", paddingLeft: '4px' }}>
             {post.display_name ?? 'Member'}
           </span>
         )}

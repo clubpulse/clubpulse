@@ -57,7 +57,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
     <>
       <div style={{
         background: 'rgba(255,255,255,0.04)',
-        border: '1px solid rgba(255,255,255,0.08)',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '16px',
         padding: '20px',
         display: 'flex',
@@ -79,7 +79,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
             <div style={{ fontWeight: 700, fontSize: '15px', color: '#fff', fontFamily: "'Bricolage Grotesque',sans-serif" }}>
               {name}
             </div>
-            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', marginTop: '2px' }}>
+            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>
               {mentor.years_experience}y experience
             </div>
           </div>
@@ -121,7 +121,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
 
         {/* Bio */}
         {mentor.bio && (
-          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0, lineHeight: 1.5 }}>
             {mentor.bio}
           </p>
         )}
@@ -129,10 +129,10 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
         {/* Stats + CTA */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
           <div style={{ display: 'flex', gap: '16px' }}>
-            <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
+            <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
               ⭐ {mentor.avg_rating != null ? mentor.avg_rating.toFixed(1) : '—'}
             </span>
-            <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>
+            <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
               {mentor.total_sessions} sessions
             </span>
           </div>
@@ -163,7 +163,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: '#111936', border: '1px solid rgba(255,255,255,0.1)',
+              background: '#121A36', border: '1px solid rgba(255,255,255,0.1)',
               borderRadius: '20px', padding: '28px', width: '100%', maxWidth: '420px',
               display: 'flex', flexDirection: 'column', gap: '16px',
             }}

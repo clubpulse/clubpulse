@@ -3,7 +3,7 @@ import { Glyph } from '@/components/icons/Glyph';
 import type { AcademyResponse } from '@/lib/academy/service';
 
 const card = { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: '16px 18px' } as const;
-const row = { display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', textDecoration: 'none', color: 'inherit', padding: '10px 0', borderTop: '1px solid rgba(255,255,255,0.08)' } as const;
+const row = { display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', textDecoration: 'none', color: 'inherit', padding: '10px 0', borderTop: '1px solid rgba(255,255,255,0.12)' } as const;
 
 export function Catalogue({ academy }: { academy: AcademyResponse }) {
   const next = academy.next;
@@ -32,7 +32,7 @@ export function Catalogue({ academy }: { academy: AcademyResponse }) {
           {academy.assignments.slice(0, 2).map((a) => (
             <Link key={a.id} href={a.lessonId ? `/academy/lessons/${a.lessonId}` : '/academy/plan'} style={row}>
               <span>{a.title}</span>
-              <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13 }}>{a.kind === 'plan' ? 'Plan' : 'Lesson'}</span>
+              <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: 13 }}>{a.kind === 'plan' ? 'Plan' : 'Lesson'}</span>
             </Link>
           ))}
         </div>
@@ -43,7 +43,7 @@ export function Catalogue({ academy }: { academy: AcademyResponse }) {
         {academy.tracks.map((t) => (
           <Link key={t.key} href={`/academy/tracks/${t.key}`} style={row}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Glyph e={t.icon} size={18} />{t.title}</span>
-            <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13 }}>{t.done}/{t.total}</span>
+            <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: 13 }}>{t.done}/{t.total}</span>
           </Link>
         ))}
       </div>
@@ -63,7 +63,7 @@ export function Catalogue({ academy }: { academy: AcademyResponse }) {
           {academy.juniors.map((j) => (
             <Link key={j.userId} href={`/academy/juniors/${j.userId}`} style={row}>
               <span>{j.name}</span>
-              <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: 13 }}>Progress</span>
+              <span style={{ color: 'rgba(255,255,255,0.72)', fontSize: 13 }}>Progress</span>
             </Link>
           ))}
         </div>

@@ -4,8 +4,8 @@ import type { WalletTransaction } from '@/lib/types/scores';
 export function RecentActivity({ items }: { items: WalletTransaction[] }) {
   return (
     <div style={{
-      background: '#111936',
-      border: '1px solid rgba(255,255,255,0.07)',
+      background: '#121A36',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '16px',
       padding: '20px',
       fontFamily: "'Inter', sans-serif",
@@ -16,7 +16,7 @@ export function RecentActivity({ items }: { items: WalletTransaction[] }) {
       }}>Recent activity</p>
 
       {items.length === 0 ? (
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Nothing yet. Log a performance or sync your steps to start earning.
         </p>
       ) : (
@@ -28,11 +28,11 @@ export function RecentActivity({ items }: { items: WalletTransaction[] }) {
               justifyContent: 'space-between',
               gap: '12px',
               padding: '10px 0',
-              borderTop: i > 0 ? '1px solid rgba(255,255,255,0.05)' : 'none',
+              borderTop: i > 0 ? '1px solid rgba(255,255,255,0.12)' : 'none',
             }}>
               <div style={{ minWidth: 0 }}>
                 <p style={{ fontSize: '13px', color: '#fff', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</p>
-                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', margin: '2px 0 0' }}>{formatDate(item.occurred_at)}</p>
+                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '2px 0 0' }}>{formatDate(item.occurred_at)}</p>
               </div>
               <span style={{
                 flexShrink: 0,

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { NominationCard } from './NominationCard';
 import { NominateModal } from './NominateModal';
 import type { InfamyCategory, InfamyNomination, InfamyWinner } from '@/lib/types/infamy';
+import { Glyph } from '@/components/icons/Glyph';
 
 interface ClubMember {
   user_id: string;
@@ -74,15 +75,13 @@ export function InfamyPageClient({
               color: '#fff',
               letterSpacing: '-0.4px',
             }}
-          >
-            🏆 Hall of Infamy
-          </h1>
+          >Hall of Infamy</h1>
           <p
             style={{
               margin: '6px 0 0',
               fontFamily: "'Inter', sans-serif",
               fontSize: '14px',
-              color: 'rgba(255,255,255,0.45)',
+              color: 'rgba(255,255,255,0.72)',
             }}
           >
             The anti-leaderboard. Immortalised in shame since the club was founded.
@@ -154,7 +153,7 @@ export function InfamyPageClient({
               borderRadius: '12px',
               padding: '32px',
               textAlign: 'center',
-              color: 'rgba(255,255,255,0.3)',
+              color: 'rgba(255,255,255,0.72)',
               fontFamily: "'Inter', sans-serif",
               fontSize: '14px',
             }}
@@ -170,7 +169,7 @@ export function InfamyPageClient({
                   key={cat.id}
                   style={{
                     background: 'rgba(255,255,255,0.02)',
-                    border: '1px solid rgba(255,255,255,0.07)',
+                    border: '1px solid rgba(255,255,255,0.12)',
                     borderRadius: '14px',
                     padding: '20px',
                     display: 'flex',
@@ -197,7 +196,7 @@ export function InfamyPageClient({
                           style={{
                             fontFamily: "'Inter', sans-serif",
                             fontSize: '12px',
-                            color: 'rgba(255,255,255,0.4)',
+                            color: 'rgba(255,255,255,0.72)',
                           }}
                         >
                           {cat.description}
@@ -252,7 +251,7 @@ export function InfamyPageClient({
               color: '#fff',
             }}
           >
-            🏛️ Past Seasons
+            <Glyph e="🏛" size={16} /> Past Seasons
           </h2>
 
           {pastSeasons.map((s) => (
@@ -263,7 +262,7 @@ export function InfamyPageClient({
                   fontFamily: "'Bricolage Grotesque', sans-serif",
                   fontWeight: 600,
                   fontSize: '14px',
-                  color: 'rgba(255,255,255,0.5)',
+                  color: 'rgba(255,255,255,0.72)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.08em',
                 }}
@@ -321,7 +320,7 @@ export function InfamyPageClient({
                       style={{
                         fontFamily: "'Inter', sans-serif",
                         fontSize: '11px',
-                        color: 'rgba(255,255,255,0.3)',
+                        color: 'rgba(255,255,255,0.72)',
                       }}
                     >
                       {winner.vote_count} {winner.vote_count === 1 ? 'vote' : 'votes'}

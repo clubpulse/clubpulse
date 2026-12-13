@@ -25,8 +25,8 @@ export function ScoutDataTable({ stats, session, allowReveal = false }: Props) {
     fontWeight: 600,
     letterSpacing: '0.7px',
     textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.3)',
-    borderBottom: '1px solid rgba(255,255,255,0.06)',
+    color: 'rgba(255,255,255,0.72)',
+    borderBottom: '1px solid rgba(255,255,255,0.12)',
     whiteSpace: 'nowrap',
   };
 
@@ -73,8 +73,8 @@ export function ScoutDataTable({ stats, session, allowReveal = false }: Props) {
       )}
 
       <div style={{
-        background: '#111936',
-        border: '1px solid rgba(255,255,255,0.07)',
+        background: '#121A36',
+        border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '14px',
         overflow: 'hidden',
       }}>
@@ -105,7 +105,7 @@ export function ScoutDataTable({ stats, session, allowReveal = false }: Props) {
                 <tr key={stat.code}>
                   <td style={codeTdStyle}>{stat.code}</td>
                   {revealed && allowReveal && (
-                    <td style={{ ...tdStyle, fontFamily: 'monospace', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+                    <td style={{ ...tdStyle, fontFamily: 'monospace', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
                       {codeToUserId[stat.code] ?? '—'}
                     </td>
                   )}

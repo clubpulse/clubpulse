@@ -27,10 +27,8 @@ export default async function ClubAlumniPage() {
         <h1 style={{
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 28,
           color: '#fff', margin: '0 0 6px', letterSpacing: '-0.5px',
-        }}>
-          🏆 Club Alumni &amp; Legends
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>
+        }}>Club Alumni &amp; Legends</h1>
+        <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
           A permanent record of players who&apos;ve shaped this club. Their legacy lives on.
         </p>
       </div>

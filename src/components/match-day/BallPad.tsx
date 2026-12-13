@@ -31,7 +31,7 @@ const DISMISSALS: { value: DismissalType; label: string }[] = [
 ];
 
 const select: React.CSSProperties = { background: '#0E1530', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '8px 10px', fontSize: 14, minWidth: 0, flex: 1 };
-const label: React.CSSProperties = { fontSize: 11, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 };
+const label: React.CSSProperties = { fontSize: 11, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 };
 
 // A phone-friendly ball pad: pick the batters and bowler, then tap the outcome of each ball.
 export function BallPad({ scorecard, roster, deliveries, onChange }: Props) {
@@ -162,7 +162,7 @@ export function BallPad({ scorecard, roster, deliveries, onChange }: Props) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <strong style={{ color: '#fff', fontSize: 14 }}>{weBat ? '🏏 We are batting' : '🎯 We are bowling'}</strong>
         <div style={{ display: 'flex', gap: 6 }}>
-          {strip.length === 0 ? <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)' }}>No balls yet</span> : strip.map((d, i) => (
+          {strip.length === 0 ? <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>No balls yet</span> : strip.map((d, i) => (
             <span key={d.id ?? i} style={{ minWidth: 28, textAlign: 'center', padding: '4px 6px', borderRadius: 99, fontSize: 12, fontWeight: 700, background: d.wicket ? 'rgba(248,113,113,0.3)' : 'rgba(255,255,255,0.08)', color: d.wicket ? '#fca5a5' : '#fff' }}>
               {d.wicket ? 'W' : d.extra_type === 'wide' ? 'wd' : d.extra_type === 'no_ball' ? 'nb' : d.extra_type === 'bye' ? 'b' : d.extra_type === 'leg_bye' ? 'lb' : d.runs_off_bat}
             </span>
@@ -218,7 +218,7 @@ export function BallPad({ scorecard, roster, deliveries, onChange }: Props) {
           Wicket
         </button>
       </div>
-      {!ready && <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>{weBat ? 'Choose the two batters at the crease to start scoring.' : 'Choose the bowler to start scoring.'}</p>}
+      {!ready && <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>{weBat ? 'Choose the two batters at the crease to start scoring.' : 'Choose the bowler to start scoring.'}</p>}
 
       {wicketOpen && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 12, borderRadius: 12, background: 'rgba(185,28,28,0.12)', border: '1px solid rgba(248,113,113,0.3)' }}>

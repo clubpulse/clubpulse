@@ -76,7 +76,7 @@ export function EarningNudges() {
             <div key={nudge.id} style={{
               display: 'flex', alignItems: 'flex-start', gap: '12px',
               background: 'rgba(255,255,255,0.03)',
-              border: '1px solid rgba(255,255,255,0.06)',
+              border: '1px solid rgba(255,255,255,0.12)',
               borderRadius: '12px', padding: '12px',
             }}>
               <span style={{ fontSize: '22px', flexShrink: 0, lineHeight: 1 }}>{nudge.emoji}</span>
@@ -87,7 +87,7 @@ export function EarningNudges() {
                     +{nudge.scoresPotential} Scores
                   </span>
                 </div>
-                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', margin: '4px 0 0', lineHeight: 1.4 }}>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0', lineHeight: 1.4 }}>
                   {nudge.description}
                 </p>
                 {nudge.href && (

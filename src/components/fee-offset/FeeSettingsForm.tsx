@@ -47,7 +47,7 @@ export function FeeSettingsForm({ clubId, initialSettings }: Props) {
   const labelStyle: React.CSSProperties = {
     display: 'block',
     fontSize: '12px',
-    color: 'rgba(255,255,255,0.4)',
+    color: 'rgba(255,255,255,0.72)',
     marginBottom: '6px',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
@@ -118,7 +118,7 @@ export function FeeSettingsForm({ clubId, initialSettings }: Props) {
           borderRadius: '10px',
           padding: '12px 16px',
           fontSize: '13px',
-          color: 'rgba(255,255,255,0.55)',
+          color: 'rgba(255,255,255,0.72)',
         }}>
           Preview: Members can apply up to <strong style={{ color: '#EFC84A' }}>{maxScores.toLocaleString()} Scores</strong>{' '}
           for a max discount of <strong style={{ color: '#4ade80' }}>£{(maxOffsetPence / 100).toFixed(2)}</strong>

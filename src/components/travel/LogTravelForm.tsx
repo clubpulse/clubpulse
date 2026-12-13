@@ -54,7 +54,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
     fontSize: '11px',
     textTransform: 'uppercase',
     letterSpacing: '0.8px',
-    color: 'rgba(255,255,255,0.35)',
+    color: 'rgba(255,255,255,0.72)',
     marginBottom: '6px',
   };
 
@@ -155,7 +155,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
         alignItems: 'center',
         justifyContent: 'space-between',
       }}>
-        <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)' }}>You&apos;ll earn</span>
+        <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>You&apos;ll earn</span>
         <span style={{
           fontFamily: "'Bricolage Grotesque', sans-serif",
           fontWeight: 800,
@@ -181,7 +181,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
               borderRadius: '10px',
               border: '1px solid rgba(255,255,255,0.1)',
               background: 'transparent',
-              color: 'rgba(255,255,255,0.45)',
+              color: 'rgba(255,255,255,0.72)',
               fontSize: '14px',
               cursor: 'pointer',
               fontFamily: "'Inter', sans-serif",

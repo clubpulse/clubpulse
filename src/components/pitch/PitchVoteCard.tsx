@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { submitPitchVote } from '@/lib/actions/pitch';
 import { PITCH_CONFIG, type PitchCondition, type PitchVoteAggregate } from '@/lib/types/pitch';
+import { Glyph } from '@/components/icons/Glyph';
 
 interface PitchVoteCardProps {
   fixtureId: string;
@@ -59,7 +60,7 @@ export function PitchVoteCard({
   return (
     <div style={{
       background: 'rgba(255,255,255,0.04)',
-      border: '1px solid rgba(255,255,255,0.08)',
+      border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '16px',
       padding: '20px',
       display: 'flex',
@@ -68,7 +69,7 @@ export function PitchVoteCard({
       fontFamily: "'Inter', sans-serif",
     }}>
       <div>
-        <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+        <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           Upcoming fixture
         </p>
         <p style={{ margin: '2px 0 0', fontSize: '15px', fontWeight: 600, color: '#fff' }}>{fixtureLabel}</p>
@@ -107,10 +108,10 @@ export function PitchVoteCard({
             >
               <div style={{ fontSize: '22px', marginBottom: '4px' }}>{cfg.emoji}</div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#fff' }}>{cfg.label}</div>
-              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)', marginTop: '2px', lineHeight: 1.4 }}>
+              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px', lineHeight: 1.4 }}>
                 {cfg.description}
               </div>
-              {isCorrect && <div style={{ fontSize: '11px', color: '#4ade80', marginTop: '4px', fontWeight: 600 }}>✅ Correct! +75 Scores</div>}
+              {isCorrect && <div style={{ fontSize: '11px', color: '#4ade80', marginTop: '4px', fontWeight: 600 }}><Glyph e="✅" size={16} /> Correct! +75 Scores</div>}
               {isWrong && <div style={{ fontSize: '11px', color: '#f87171', marginTop: '4px', fontWeight: 600 }}>❌ Wrong call</div>}
             </button>
           );
@@ -124,7 +125,7 @@ export function PitchVoteCard({
       {/* Vote distribution */}
       {aggregates.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
             Club predictions · {totalVotes} vote{totalVotes !== 1 ? 's' : ''}
           </p>
           {aggregates
@@ -134,7 +135,7 @@ export function PitchVoteCard({
               return (
                 <div key={agg.condition} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span style={{ fontSize: '14px', width: '18px' }}>{cfg.emoji}</span>
-                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)', width: '44px' }}>{cfg.label}</span>
+                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', width: '44px' }}>{cfg.label}</span>
                   <div style={{
                     flex: 1,
                     height: '6px',
@@ -150,7 +151,7 @@ export function PitchVoteCard({
                       transition: 'width 0.4s ease',
                     }} />
                   </div>
-                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', width: '32px', textAlign: 'right' }}>
+                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', width: '32px', textAlign: 'right' }}>
                     {agg.percent}%
                   </span>
                 </div>
@@ -160,8 +161,8 @@ export function PitchVoteCard({
       )}
 
       {selected && !resolvedCondition && (
-        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.4)', textAlign: 'center' }}>
-          Vote locked in — result revealed after the match 🔒
+        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>
+          Vote locked in — result revealed after the match <Glyph e="🔒" size={16} />
         </p>
       )}
     </div>

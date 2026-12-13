@@ -43,7 +43,7 @@ export function JuniorConsents({ childId, initial }: { childId: string; initial:
         const on = consents[type] === 'granted';
         const copy = DETAILS[type];
         return (
-          <div key={type} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', padding: '8px 0', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <div key={type} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', padding: '8px 0', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
             <div>
               <div style={{ fontWeight: 700 }}>{copy?.label ?? type}</div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>{copy?.detail}</div>
