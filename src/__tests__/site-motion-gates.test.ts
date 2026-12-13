@@ -53,9 +53,10 @@ describe('smooth scroll gate', () => {
 });
 
 describe('preloader', () => {
-  it('is fast: timeline under 1.2s and hard cap no more than 1.2s', () => {
-    expect(PRELOADER_TOTAL_MS).toBeLessThanOrEqual(1200);
-    expect(PRELOADER_HARD_CAP_MS).toBeLessThanOrEqual(1200);
+  it('is slow enough to read Grassroots and Greatness: timeline 5 to 6s, hard cap no more than 6.5s', () => {
+    expect(PRELOADER_TOTAL_MS).toBeGreaterThanOrEqual(5000);
+    expect(PRELOADER_TOTAL_MS).toBeLessThanOrEqual(6000);
+    expect(PRELOADER_HARD_CAP_MS).toBeLessThanOrEqual(6500);
     expect(PRELOADER_HARD_CAP_MS).toBeGreaterThanOrEqual(PRELOADER_TOTAL_MS);
   });
   it('runs only when unseen, on marketing pages, with motion allowed', () => {

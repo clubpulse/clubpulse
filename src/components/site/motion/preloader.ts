@@ -7,7 +7,7 @@ const WORD = 'SHIFTUP';
 
 /**
  * The opening beat of the site: the name rises in, swaps to "Greatness" in lime, then zooms away.
- * About a second in total, once per browser session (the caller decides). Click or any key skips it.
+ * About five seconds in total, slow enough to read, once per browser session (the caller decides). Click or any key skips it.
  *
  * Pure DOM and CSS (see .su-loader in site.css), so it does not wait for the animation libraries to load,
  * and it removes itself even if nothing else on the page works (a CSS timer hides it by PRELOADER_HARD_CAP_MS).

@@ -9,11 +9,11 @@
 export const DESKTOP_MIN_WIDTH = 1060;
 export const PRELOADER_KEY = 'su-preloaded';
 
-/** Seconds for each preloader beat: name in, hold, name swap, zoom out. */
-export const PRELOADER_STEPS = [0.3, 0.1, 0.25, 0.35] as const;
+/** Seconds for each preloader beat: Grassroots in and held, fade the rest, Grassroots out and Greatness in, hold and zoom out. About 5.5s end to end. */
+export const PRELOADER_STEPS = [1.9, 0.3, 1.8, 1.2] as const;
 export const PRELOADER_TOTAL_MS = Math.round(PRELOADER_STEPS.reduce((a, b) => a + b, 0) * 1000);
 /** Whatever happens, the overlay is gone by then. */
-export const PRELOADER_HARD_CAP_MS = 1200;
+export const PRELOADER_HARD_CAP_MS = 6500;
 
 /** Public marketing routes that are wrapped in SiteChrome. Everything else (the signed-in app, auth, checkout) is excluded. */
 const MARKETING_EXACT = new Set(['/', '/faq', '/pricing', '/safeguarding', '/scores']);
