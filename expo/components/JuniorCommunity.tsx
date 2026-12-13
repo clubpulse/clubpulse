@@ -1,4 +1,4 @@
-// What an under-18 sees on the Community tab: it is 18+ only, so they share with a parent instead.
+// What an under-18 sees on the Community tab: it is for senior players only, so they share with a parent instead.
 // The Community pages and the API still refuse them; this screen only explains and offers the share.
 
 import { useState } from 'react';
@@ -27,8 +27,8 @@ export function JuniorCommunity({ tint }: { tint: string }) {
   return (
     <GlowCard tint={tint}>
       <MotionIcon name="lock-closed" color={tint} size={32} />
-      <Text style={styles.title} accessibilityRole="header">18+ only</Text>
-      <Text style={[fonts.regular, { lineHeight: 22 }]}>Community is for people aged 18 and over. Shared with your parent instead.</Text>
+      <Text style={styles.title} accessibilityRole="header">Senior Community</Text>
+      <Text style={[fonts.regular, { lineHeight: 22 }]}>The senior Community is not open to junior accounts. Share with your parent instead.</Text>
       <Pressable onPress={share} disabled={state === 'busy' || state === 'done'} accessibilityRole="button"
         style={({ pressed }) => [styles.btn, { backgroundColor: tint }, (state === 'busy' || state === 'done') && { opacity: 0.6 }, pressed && { opacity: 0.85 }]}>
         <Text style={styles.btnText}>{state === 'busy' ? 'Sharing…' : 'Share with parent'}</Text>

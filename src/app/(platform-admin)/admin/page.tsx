@@ -3,6 +3,8 @@ import { requireAdmin } from '@/lib/auth/admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { parseAdminStats } from '@/lib/platform-admin';
 import { ErrorNote, PageHeader, StatCard } from '@/components/platform-admin/ui';
+import { ledgerTotals, pounds } from '@/lib/payments/pricing';
+import { daysAgoIso } from '@/lib/utils/dates';
 
 export const metadata: Metadata = { title: 'Admin' };
 
@@ -10,6 +12,19 @@ export default async function AdminDashboardPage() {
   await requireAdmin();
   const { data, error } = await createAdminClient().rpc('admin_stats');
   const stats = parseAdminStats(data);
+
+  // v6 marketplace KPIs. Each query is best-effort: before the v6 migration is applied they simply read as zero.
+  const db = createAdminClient();
+  const since = daysAgoIso(30);
+  const [paid, ledger, groups, enquiries, dbs] = await Promise.all([
+    db.from('square_payments').select('total_pence').eq('status', 'paid').gte('paid_at', since),
+    db.from('coach_payout_ledger').select('state, amount_pence'),
+    db.from('small_group_sessions').select('id', { count: 'exact', head: true }).eq('status', 'published'),
+    db.from('club_enquiries').select('id', { count: 'exact', head: true }),
+    db.from('dbs_checks').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+  ]);
+  const revenue30 = (paid.data ?? []).reduce((n, r) => n + (r.total_pence as number), 0);
+  const led = ledgerTotals((ledger.data ?? []).map((r) => ({ state: r.state as 'pending' | 'available' | 'paid', amount_pence: r.amount_pence as number })));
 
   return (
     <>
@@ -25,6 +40,11 @@ export default async function AdminDashboardPage() {
         />
         <StatCard label="Marketplace clicks" value={stats.marketplaceClicks} accent="crimson" />
         <StatCard label="Highlight reels" value={stats.highlightReels} hint={`${stats.totalClips.toLocaleString('en-GB')} clips in total`} />
+        <StatCard label="Square revenue, 30 days" value={pounds(revenue30)} />
+        <StatCard label="Coach payouts to pay" value={pounds(led.available)} accent="crimson" hint={`${pounds(led.pending)} pending`} />
+        <StatCard label="Open small-group adverts" value={groups.count ?? 0} />
+        <StatCard label="Club interest enquiries" value={enquiries.count ?? 0} />
+        <StatCard label="DBS checks awaiting review" value={dbs.count ?? 0} accent="crimson" />
       </div>
     </>
   );

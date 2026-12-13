@@ -1,4 +1,4 @@
-// Net Challenges (18+, inside the Community): this week's challenges, your score and rank.
+// Net Challenges (senior players, inside the Community): this week's challenges, your score and rank.
 
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
@@ -47,7 +47,7 @@ function LiveChallenges() {
   if (closed) return <CommunitySoon kind="challenges" />;
 
   return (
-    <Screen title="Net Challenges" intro="Set your best score in the nets. New challenges every week. 18 and over." onRefresh={load}>
+    <Screen title="Net Challenges" intro="Set your best score in the nets. New challenges every week. For senior players." onRefresh={load}>
       {!list && !error && <ActivityIndicator color={colors.white} />}
       {!!error && <Text style={fonts.small}>{error}</Text>}
       {list?.length === 0 && <Text style={fonts.small}>No challenge is open this week. Check back on Monday.</Text>}

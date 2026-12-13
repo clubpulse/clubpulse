@@ -14,7 +14,7 @@ const COPY = {
   challenges: {
     icon: '🎯',
     title: 'Net Challenges',
-    body: 'This week\'s net challenges, for people aged 18 and over, will show here. Nothing to enter until the network opens.',
+    body: 'This week\'s net challenges, for senior players, will show here. Nothing to enter until the network opens.',
   },
 } as const;
 

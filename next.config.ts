@@ -59,6 +59,15 @@ const nextConfig: NextConfig = {
       { source: "/features/clubs", destination: "/for-clubs", permanent: true },
       { source: "/features", destination: "/", permanent: true },
       { source: "/signup", destination: "/auth/sign-up", permanent: true },
+      // v6 site map: old marketing routes land on their new pages.
+      { source: "/players/analysis", destination: "/pillars/analysis", permanent: true },
+      { source: "/players/academy", destination: "/pillars/academy", permanent: true },
+      { source: "/players/wellness", destination: "/pillars/wellness", permanent: true },
+      { source: "/players/community", destination: "/pillars/community", permanent: true },
+      { source: "/for-players", destination: "/roles/players", permanent: true },
+      { source: "/for-clubs", destination: "/pricing?tab=clubs", permanent: true },
+      { source: "/features/scores", destination: "/scores", permanent: true },
+      { source: "/features/ai-coach", destination: "/pillars/analysis", permanent: true },
     ];
   },
 };

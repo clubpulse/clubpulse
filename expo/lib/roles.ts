@@ -45,7 +45,7 @@ export function getJuniorAgeCategory(dateOfBirth: string | null): JuniorAgeCateg
  * Whether parent linking is required for a junior to participate.
  * - Under 16: mandatory (cannot participate without approved linked parent)
  * - 16-17: optional (can join independently, parent may link)
- * - 18+: not applicable
+ * - senior players: not applicable
  */
 export function isParentLinkRequired(category: JuniorAgeCategory): 'mandatory' | 'optional' | 'none' {
   switch (category) {

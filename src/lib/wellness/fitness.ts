@@ -12,7 +12,7 @@ export const AGE_BAND_LABEL: Record<AgeBand, string> = {
   under11: 'Under 11',
   '11-13': '11 to 13',
   '14-17': '14 to 17',
-  '18plus': '18 and over',
+  '18plus': 'Senior players',
 };
 
 export type FitnessBlock = {

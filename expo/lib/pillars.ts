@@ -14,7 +14,7 @@ function communityAppOpen(): boolean {
 /** Adults see these two even while the network is closed. They open a coming-soon screen until the flag is on. */
 const LAUNCH_COMMUNITY: MenuLink[] = [
   { key: 'feed', label: 'Feed', detail: 'Before and after posts from training.', icon: 'chatbubbles', route: '/community/feed', adult: true },
-  { key: 'challenges', label: 'Net Challenges', detail: 'This week\'s net challenges, for 18 and over.', icon: 'flag', route: '/net-challenges', adult: true },
+  { key: 'challenges', label: 'Net Challenges', detail: 'This week\'s net challenges, for senior players.', icon: 'flag', route: '/net-challenges', adult: true },
 ];
 
 export type PillarKey = 'technique' | 'community' | 'wellness' | 'academy';
@@ -112,7 +112,7 @@ export const PILLARS: Pillar[] = [
 // Partnerships (My Partnerships and Find a Partner) and My Player Card (the profile and Cricket CV).
 const SOCIAL: MenuLink[] = [
   { key: 'feed', label: 'Feed', detail: 'Before and after posts from training.', icon: 'chatbubbles', route: '/community/feed', adult: true },
-  { key: 'challenges', label: 'Net Challenges', detail: 'This week\'s net challenges, for 18 and over.', icon: 'flag', route: '/net-challenges', adult: true },
+  { key: 'challenges', label: 'Net Challenges', detail: 'This week\'s net challenges, for senior players.', icon: 'flag', route: '/net-challenges', adult: true },
   { key: 'nearby', label: 'Partnerships', detail: 'Your Partners, and people to meet', icon: '🤝', route: '/community/partnerships' },
   { key: 'find-coach', label: 'Find a Coach', detail: 'Coaches near you', icon: '🎓', route: '/community/find-coach', for: ['player'], adult: true },
   { key: 'shortages', label: 'Looking for players', detail: 'Clubs that need players for a game', icon: '📣', route: '/community/shortages', adult: true },
