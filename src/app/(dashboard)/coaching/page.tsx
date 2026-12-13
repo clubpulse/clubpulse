@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components/app/blocks';
 import { requireUser } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
 import { fetchWallet } from '@/lib/profile/service';
@@ -67,46 +68,38 @@ export default async function CoachingPage({
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>Coaching Sessions</h1>
-          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
+          <PageTitle>Sessions</PageTitle>
+          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             Book 1-on-1 or group sessions with qualified coaches
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-            <span style={{ fontWeight: 700, color: '#EFC84A' }}>{formatScores(balance)} Scores</span>
-          </p>
+          <span style={{ fontSize: 13, fontWeight: 700, padding: '8px 14px', borderRadius: 999, background: '#C6FF1A', color: '#0A1024' }}>{formatScores(balance)} Scores</span>
           {clubId && <CreateListingForm clubId={clubId} />}
         </div>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0' }}>
-        {[
+      {/* Tabs: the design's segmented control */}
+      {(() => {
+        const tabs = [
           { id: 'browse', label: `Browse (${allListings.length})` },
           { id: 'my-bookings', label: `My Bookings (${upcomingBookings.length})` },
           ...(coachingBookings.length > 0 || isCoach ? [{ id: 'coach', label: 'Coach Dashboard' }] : []),
-        ].map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <a
-              key={tab.id}
-              href={`/coaching?tab=${tab.id}`}
-              style={{
-                padding: '8px 14px',
-                fontSize: '13px',
-                fontWeight: active ? 600 : 400,
-                color: active ? '#fff' : 'rgba(255,255,255,0.4)',
-                borderBottom: active ? '2px solid #D6FF5A' : '2px solid transparent',
-                textDecoration: 'none',
-                marginBottom: '-1px',
-              }}
-            >
-              {tab.label}
-            </a>
-          );
-        })}
-      </div>
+        ];
+        return (
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`, gap: 4, padding: 4, borderRadius: 14, background: '#121A36', maxWidth: 560 }}>
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <a key={tab.id} href={`/coaching?tab=${tab.id}`} aria-current={active ? 'page' : undefined}
+                  style={{ display: 'grid', placeItems: 'center', minHeight: 42, padding: '0 8px', borderRadius: 10, fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', textAlign: 'center', textDecoration: 'none', background: active ? '#C6FF1A' : 'transparent', color: active ? '#0A1024' : 'rgba(255,255,255,0.8)' }}>
+                  {tab.label}
+                </a>
+              );
+            })}
+          </div>
+        );
+      })()}
 
       {/* Browse tab */}
       {activeTab === 'browse' && (
