@@ -6,7 +6,10 @@ import { saveReadiness, setChecklistTick, type WellnessToday as Today } from '@/
 import { MATCH_DAY_CHECKLISTS } from '@/lib/wellness/content';
 import { READINESS_FIELDS, readinessSummary, MAX_NOTE, type ReadinessKey } from '@/lib/wellness/readiness';
 
-const card = { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: 20 } as const;
+const PINK = '#F472B6';
+const card = { background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 } as const;
+const caps = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.75)' } as const;
+const WORD = ['', 'Low', 'Fair', 'Okay', 'Good', 'Great'];
 
 export function WellnessToday({ initial }: { initial: Today }) {
   const [saved, setSaved] = useState(initial.readiness);
@@ -39,15 +42,28 @@ export function WellnessToday({ initial }: { initial: Today }) {
   return (
     <section aria-label="Today" style={{ display: 'grid', gap: 16 }}>
       <div style={card}>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>How ready are you today?</h2>
-        <p style={{ margin: '4px 0 14px', fontSize: 13.5, color: 'rgba(255,255,255,0.6)' }}>Private to you. Not shared with your coach or club. This is general preparation, not a medical or clinical service.</p>
+        <h2 style={{ ...caps, color: PINK }}>Check-in</h2>
+        <p style={{ margin: '6px 0 4px', fontSize: 15, fontWeight: 600 }}>How ready are you today?</p>
+        <p style={{ margin: '0 0 14px', fontSize: 13, lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' }}>Private to you. Not shared with your coach or club. This is general preparation, not a medical or clinical service.</p>
         {saved && !editing ? (
-          <div>
-            <p style={{ margin: '0 0 10px', fontSize: 15 }}>{readinessSummary(saved)}</p>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'rgba(255,255,255,0.65)' }}>
-              Sleep {saved.sleep}/5 · Mood {saved.mood}/5 · Soreness {saved.soreness}/5 · Stress {saved.stress}/5
-            </p>
-            <button type="button" onClick={() => setEditing(true)} style={{ marginTop: 12, background: 'none', color: '#C6FF1A', border: 0, cursor: 'pointer', fontSize: 14, padding: 0 }}>Change today&apos;s answers</button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>{readinessSummary(saved)}</p>
+            {READINESS_FIELDS.map((f) => {
+              const v = saved[f.key] as number;
+              return (
+                <div key={f.key} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600 }}><span>{f.label}</span><span style={{ color: PINK }}>{WORD[v] ?? v} · {v}/5</span></div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4 }} aria-hidden>
+                    {[1, 2, 3, 4, 5].map((n) => <span key={n} style={{ height: 10, borderRadius: 3, background: n <= v ? PINK : 'rgba(244,114,182,0.2)' }} />)}
+                  </div>
+                </div>
+              );
+            })}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.85)' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={PINK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" /></svg>
+              Private by default · Notes never shared
+            </div>
+            <button type="button" onClick={() => setEditing(true)} style={{ alignSelf: 'flex-start', minHeight: 44, padding: '0 16px', borderRadius: 999, border: '1px solid rgba(244,114,182,0.6)', background: 'transparent', color: PINK, fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>Change today&apos;s answers</button>
           </div>
         ) : (
           <div style={{ display: 'grid', gap: 14 }}>
@@ -59,7 +75,7 @@ export function WellnessToday({ initial }: { initial: Today }) {
                     const on = scores[f.key] === n;
                     return (
                       <button key={n} type="button" aria-pressed={on} onClick={() => setScores((s) => ({ ...s, [f.key]: n }))}
-                        style={{ width: 44, height: 44, borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer', border: on ? '2px solid #F472B6' : '1px solid rgba(255,255,255,0.2)', background: on ? 'rgba(244,114,182,0.18)' : 'transparent', color: '#fff' }}>{n}</button>
+                        style={{ width: 44, height: 44, borderRadius: 12, fontSize: 16, fontWeight: 700, cursor: 'pointer', border: on ? '2px solid #F472B6' : '1px solid rgba(255,255,255,0.2)', background: on ? 'rgba(244,114,182,0.18)' : 'transparent', color: '#fff' }}>{n}</button>
                     );
                   })}
                 </div>
@@ -68,11 +84,11 @@ export function WellnessToday({ initial }: { initial: Today }) {
             <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700 }}>
               Private note (optional)
               <textarea value={notes} maxLength={MAX_NOTE} onChange={(e) => setNotes(e.target.value)} rows={2}
-                style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.25)', color: '#fff', padding: 10, fontFamily: 'inherit', fontSize: 14 }} />
+                style={{ borderRadius: 12, border: '1px solid rgba(255,255,255,0.2)', background: '#0A1024', color: '#fff', padding: 10, fontFamily: 'inherit', fontSize: 14 }} />
             </label>
             <div>
               <button type="button" onClick={submit} disabled={pending || READINESS_FIELDS.some((f) => !scores[f.key])}
-                style={{ padding: '11px 20px', borderRadius: 10, border: 0, fontWeight: 700, fontSize: 15, cursor: 'pointer', background: '#F472B6', color: '#1A0A14', opacity: pending || READINESS_FIELDS.some((f) => !scores[f.key]) ? 0.5 : 1 }}>
+                style={{ minHeight: 46, padding: '0 22px', borderRadius: 999, border: 0, fontWeight: 800, fontSize: 14, cursor: 'pointer', background: '#F472B6', color: '#1A0A14', opacity: pending || READINESS_FIELDS.some((f) => !scores[f.key]) ? 0.5 : 1 }}>
                 Save today&apos;s check-in
               </button>
             </div>
@@ -81,18 +97,18 @@ export function WellnessToday({ initial }: { initial: Today }) {
         {error && <p role="alert" style={{ margin: '12px 0 0', color: '#FCA5A5', fontSize: 14 }}>{error}</p>}
       </div>
 
-      <p style={{ margin: 0 }}><Link href="/wellness/fitness">Fitness basics</Link> <span style={{ color: 'rgba(255,255,255,0.72)' }}>· strength, mobility and speed, by age group</span></p>
+      <Link href="/wellness/fitness" className="app-tile" style={{ ['--tile' as string]: PINK }}><span className="app-tile-label">FITNESS</span><span className="app-tile-title">Fitness basics</span><span className="app-tile-sub">Strength, mobility and speed, by age group</span></Link>
 
       <div style={card}>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Match-day preparation</h2>
-        <p style={{ margin: '4px 0 14px', fontSize: 13.5, color: 'rgba(255,255,255,0.6)' }}>Tick things off as you go. Your ticks are saved for today and start fresh tomorrow.</p>
+        <h2 style={{ ...caps, color: '#FBBF24' }}>Match-day preparation</h2>
+        <p style={{ margin: '6px 0 14px', fontSize: 13, lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' }}>Tick things off as you go. Your ticks are saved for today and start fresh tomorrow.</p>
         <div style={{ display: 'grid', gap: 10 }}>
           {MATCH_DAY_CHECKLISTS.map((c) => {
             const done = c.items.filter((i) => ticks.has(i.id)).length;
             return (
-              <details key={c.id} style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: '10px 14px' }}>
+              <details key={c.id} style={{ border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, padding: '10px 14px', background: '#0A1024' }}>
                 <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 15 }}>{c.title} <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)', fontSize: 13 }}>· {done}/{c.items.length}</span></summary>
-                <p style={{ margin: '8px 0', fontSize: 13.5, color: 'rgba(255,255,255,0.6)' }}>{c.intro}</p>
+                <p style={{ margin: '8px 0', fontSize: 13.5, color: 'rgba(255,255,255,0.72)' }}>{c.intro}</p>
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
                   {c.items.map((i) => (
                     <li key={i.id}>

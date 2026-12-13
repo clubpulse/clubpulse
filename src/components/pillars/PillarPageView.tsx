@@ -20,9 +20,6 @@ export function PillarPageView({ pillar, sections, lead }: Props) {
   return (
     <div style={{ ...colours, display: 'flex', flexDirection: 'column', gap: '18px', fontFamily: "'Inter', sans-serif" }}>
       <header className="app-card" style={{ background: 'transparent', padding: 0, gap: '6px' }}>
-        <span className="app-eyebrow" style={{ color: pillar.from, display: 'inline-flex', alignItems: 'center', gap: '8px', textTransform: 'uppercase' }}>
-          <Glyph e={pillar.icon} size={16} /> Pillar {PILLARS.indexOf(pillar) + 1} of {PILLARS.length}
-        </span>
         <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: 'clamp(28px, 5vw, 40px)', lineHeight: 1.05, overflowWrap: 'anywhere', letterSpacing: '-0.02em', margin: 0 }}>{pillar.title}</h1>
         <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)', maxWidth: '640px' }}>{pillar.tagline}</p>
       </header>

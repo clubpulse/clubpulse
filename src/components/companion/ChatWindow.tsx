@@ -78,10 +78,10 @@ export function ChatWindow({
         padding: '14px 18px',
       }}>
         <div>
-          <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '15px', color: '#fff' }}>
-            Your SHIFTUP Coach
+          <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '22px', letterSpacing: '-0.02em', color: '#fff' }}>
+            Coach AI
           </p>
-          <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+          <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             Personal cricket coaching based on your stats
           </p>
         </div>
@@ -105,11 +105,13 @@ export function ChatWindow({
                   onClick={() => send(starter)}
                   style={{
                     background: 'transparent',
-                    border: '1px solid rgba(255,255,255,0.12)',
+                    border: '1px solid rgba(198,255,26,0.6)',
                     borderRadius: '999px',
-                    padding: '6px 14px',
-                    fontSize: '12px',
-                    color: 'rgba(255,255,255,0.6)',
+                    padding: '0 14px',
+                    minHeight: '44px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    color: '#C6FF1A',
                     cursor: 'pointer',
                     transition: 'border-color 0.15s, color 0.15s',
                   }}
