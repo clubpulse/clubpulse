@@ -51,7 +51,7 @@ export default function ContactPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0A1024', color: '#f0ece4', fontFamily: "'Inter', sans-serif", overflowX: 'hidden' }}>
+    <div style={{ minHeight: '100vh', background: '#0A1024', color: '#FFFFFF', fontFamily: "'Inter', sans-serif", overflowX: 'hidden' }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
@@ -63,7 +63,7 @@ export default function ContactPage() {
         .cp-menu a:hover, .cp-menu a.active { opacity: 1 }
         @media(max-width: 767px) { .cp-menu { display: none } .cp-signin { padding: 9px 10px } .cp-cta-sm { padding: 9px 14px } }
         .cp-nav-ctas { display: flex; align-items: center; gap: 8px }
-        .cp-signin { white-space: nowrap; padding: 9px 18px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgba(240,236,228,0.5); text-decoration: none }
+        .cp-signin { white-space: nowrap; padding: 9px 18px; border-radius: 8px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.82); text-decoration: none }
         .cp-cta-sm { white-space: nowrap; padding: 9px 20px; border-radius: 8px; background: #C6FF1A; font-size: 14px; font-weight: 600; color: #0A1024; text-decoration: none }
 
         /* Layout */
@@ -72,47 +72,47 @@ export default function ContactPage() {
 
         /* Left column */
         .section-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #C6FF1A; margin-bottom: 16px }
-        .page-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(28px, 4vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.06; color: #f0ece4; margin-bottom: 18px }
-        .page-sub { font-size: 16px; color: rgba(240,236,228,0.4); line-height: 1.75; margin-bottom: 40px }
+        .page-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(28px, 4vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.06; color: #FFFFFF; margin-bottom: 18px }
+        .page-sub { font-size: 16px; color: rgba(255,255,255,0.78); line-height: 1.75; margin-bottom: 40px }
 
         .contact-method { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px }
         .method-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(198,255,26,0.12); border: 1px solid rgba(198,255,26,0.22); display: grid; place-items: center; font-size: 17px; flex-shrink: 0 }
-        .method-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(240,236,228,0.25); margin-bottom: 4px }
-        .method-val { font-size: 15px; font-weight: 500; color: #f0ece4 }
-        .method-note { font-size: 13px; color: rgba(240,236,228,0.3); margin-top: 3px; line-height: 1.4 }
+        .method-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 4px }
+        .method-val { font-size: 15px; font-weight: 500; color: #FFFFFF }
+        .method-note { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 3px; line-height: 1.4 }
 
         .divider { border: none; border-top: 1px solid rgba(255,255,255,0.05); margin: 32px 0 }
 
         .onboarding-steps { display: flex; flex-direction: column; gap: 14px }
         .step { display: flex; align-items: flex-start; gap: 14px }
         .step-num { width: 26px; height: 26px; border-radius: 50%; background: rgba(198,255,26,0.12); border: 1px solid rgba(198,255,26,0.25); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #C6FF1A; flex-shrink: 0; margin-top: 1px }
-        .step-text { font-size: 14px; color: rgba(240,236,228,0.5); line-height: 1.55 }
-        .step-text strong { color: rgba(240,236,228,0.8); font-weight: 500 }
+        .step-text { font-size: 14px; color: rgba(255,255,255,0.82); line-height: 1.55 }
+        .step-text strong { color: rgba(255,255,255,0.95); font-weight: 500 }
 
         /* Form */
         .form-card { background: #111936; border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 36px }
-        .form-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 700; color: #f0ece4; margin-bottom: 6px }
-        .form-subtitle { font-size: 13px; color: rgba(240,236,228,0.3); margin-bottom: 28px; line-height: 1.5 }
+        .form-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 700; color: #FFFFFF; margin-bottom: 6px }
+        .form-subtitle { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 28px; line-height: 1.5 }
 
         .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
         @media(max-width: 560px) { .field-row { grid-template-columns: 1fr } }
         .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px }
-        .field label { font-size: 12px; font-weight: 600; color: rgba(240,236,228,0.4); letter-spacing: 0.04em }
+        .field label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.78); letter-spacing: 0.04em }
         .field input, .field select, .field textarea {
           background: rgba(255,255,255,0.04);
           border: 1px solid rgba(255,255,255,0.09);
           border-radius: 9px;
           padding: 11px 14px;
           font-size: 14px;
-          color: #f0ece4;
+          color: #FFFFFF;
           font-family: 'Inter', sans-serif;
           outline: none;
           transition: border-color 0.15s;
           width: 100%;
         }
         .field input:focus, .field select:focus, .field textarea:focus { border-color: rgba(198,255,26,0.55) }
-        .field input::placeholder, .field textarea::placeholder { color: rgba(240,236,228,0.2) }
-        .field select option { background: #111; color: #f0ece4 }
+        .field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,0.6) }
+        .field select option { background: #111; color: #FFFFFF }
         .field textarea { resize: vertical; min-height: 110px; line-height: 1.55 }
 
         .submit-btn {
@@ -135,19 +135,19 @@ export default function ContactPage() {
         .success-state { text-align: center; padding: 48px 24px }
         .needs { border: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
         @media(max-width: 560px) { .needs { grid-template-columns: 1fr } }
-        .needs legend { font-size: 12px; font-weight: 600; color: rgba(240,236,228,0.4); letter-spacing: 0.04em; margin-bottom: 10px; padding: 0 }
-        .need { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); font-size: 13px; color: rgba(240,236,228,0.8); cursor: pointer }
+        .needs legend { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.78); letter-spacing: 0.04em; margin-bottom: 10px; padding: 0 }
+        .need { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); font-size: 13px; color: rgba(255,255,255,0.95); cursor: pointer }
         .need input { width: 16px; height: 16px; accent-color: #C6FF1A; flex-shrink: 0 }
         .success-icon { font-size: 48px; margin-bottom: 20px }
-        .success-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; color: #f0ece4; margin-bottom: 10px }
-        .success-p { font-size: 15px; color: rgba(240,236,228,0.4); line-height: 1.65 }
+        .success-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; color: #FFFFFF; margin-bottom: 10px }
+        .success-p { font-size: 15px; color: rgba(255,255,255,0.78); line-height: 1.65 }
 
         /* Footer */
         .footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; gap: 12px }
-        .footer-copy { font-size: 13px; color: rgba(240,236,228,0.2) }
+        .footer-copy { font-size: 13px; color: rgba(255,255,255,0.7) }
         .footer-links { display: flex; gap: 20px }
-        .footer-links a { font-size: 13px; color: rgba(240,236,228,0.25); text-decoration: none; transition: color 0.15s }
-        .footer-links a:hover { color: rgba(240,236,228,0.6) }
+        .footer-links a { font-size: 13px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.15s }
+        .footer-links a:hover { color: rgba(255,255,255,0.88) }
       `}</style>
 
       {/* ── Nav ── */}
@@ -165,7 +165,9 @@ export default function ContactPage() {
           <p className="page-sub su-zoom d2">Club plans from £29.99 a month, set up under an agreement rather than bought online. Tell us what your club needs, we confirm the plan and a fixed term with you, and we set the platform up to match.</p>
 
           <div className="contact-method">
-            <div className="method-icon">✉️</div>
+            <div className="method-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6FF1A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3.5 7l8.5 6 8.5-6" /></svg>
+            </div>
             <div>
               <p className="method-label">Email</p>
               <p className="method-val">hello@shiftup.club</p>
@@ -184,7 +186,7 @@ export default function ContactPage() {
 
           <hr className="divider" />
 
-          <p style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(240,236,228,0.25)', marginBottom: '16px' }}>
+          <p style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)', marginBottom: '16px' }}>
             How onboarding works
           </p>
           <div className="onboarding-steps">

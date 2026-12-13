@@ -1,7 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { SignInForm } from '@/components/auth/SignInForm';
 import { safeRedirect } from '@/lib/utils/redirect';
+
+export const metadata: Metadata = {
+  title: 'Sign in',
+  description: 'Sign in to your SHIFTUP account to pick up where you left off.',
+  robots: { index: false, follow: false },
+};
+
 
 export default async function SignInPage({
   searchParams,

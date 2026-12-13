@@ -225,3 +225,9 @@
 .su-foot-physics[data-active='true'] { display: block; }
 .su-foot-physics:active { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { .su-loader { display: none !important; } .su-foot-physics { display: none !important; } }
+
+/* Phones: left-aligned body text (no justified rivers on narrow columns) and 44px footer link targets. */
+@media (max-width: 768px) {
+  .su-site p, .su-site li, .su-site blockquote { text-align: left; hyphens: auto; -webkit-hyphens: auto; }
+  .su-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+}

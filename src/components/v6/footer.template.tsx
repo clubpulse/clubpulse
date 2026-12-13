@@ -26,7 +26,7 @@ export function renderFooter(v: any, C: any) {
           <div style={css(`display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:32px 24px`)}>
             <div style={css(`display:flex;flex-direction:column;gap:16px;align-items:flex-start`)}>
               <C.A href={homeHref} style={css(`display:block;padding:12px 12px 12px 0`)}>
-                <img src="/brand/logo-horizontal_colour-on-dark.svg" alt="SHIFTUP home" style={css(`width:180px;height:auto;display:block`)} />
+                <img className="v6-logo" src="/brand/logo-horizontal_colour-on-dark.svg" alt="SHIFTUP home" width="158" height="40" style={css(`display:block`)} />
               </C.A>
               <span style={css(`font-size:14px;line-height:1.5;color:rgba(255,255,255,.75);max-width:28ch`)}>
                 From Grassroots to Greatness. Starting with cricket.
@@ -40,7 +40,7 @@ export function renderFooter(v: any, C: any) {
                   </span>
                   {c.links.map((l, __i) => (
                     <Fragment key={__i}>
-                      <C.A href={l.href} style={css(`font-size:15px;min-height:28px;display:flex;align-items:center`)}>
+                      <C.A className="v6-foot-link" href={l.href} style={css(`font-size:15px;min-height:28px;display:flex;align-items:center`)}>
                         {l.t}
                       </C.A>
                     </Fragment>

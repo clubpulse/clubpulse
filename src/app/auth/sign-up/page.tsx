@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { SignUpForm } from '@/components/auth/SignUpForm';
-import { parsePlanSlug } from '@/lib/payments/plans';
+import { parsePlanSlug, planSlug } from '@/lib/payments/plans';
 import { safeRedirect } from '@/lib/utils/redirect';
+
+export const metadata: Metadata = {
+  title: 'Sign up',
+  description: 'Create your free SHIFTUP account. Film one net session and get one clear fix.',
+  robots: { index: false, follow: false },
+};
+
 
 // Shared free sign-up, reached from the website ("Start free") and from the app login ("Create account").
 // ?plan=<tier> carries a paid tier through sign-up and on to Square checkout.
@@ -19,7 +27,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
       footer={
         <>
           Already have an account?{' '}
-          <Link href={chosen ? `/checkout/start?plan=${plan}` : dest && dest !== '/dashboard' ? `/auth/sign-in?redirectTo=${encodeURIComponent(dest)}` : '/auth/sign-in'} >Sign in</Link>
+          <Link href={chosen ? `/auth/sign-in?redirectTo=${encodeURIComponent(`/checkout/start?plan=${planSlug(chosen)}`)}` : dest && dest !== '/dashboard' ? `/auth/sign-in?redirectTo=${encodeURIComponent(dest)}` : '/auth/sign-in'} >Sign in</Link>
         </>
       }
     >
