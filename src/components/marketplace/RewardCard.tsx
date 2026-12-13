@@ -36,7 +36,7 @@ export function RewardCard({ reward, balance }: { reward: Reward; balance: numbe
           </p>
         )}
         <div style={{ marginTop: 'auto', paddingTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '16px', fontWeight: 700, color: '#EFC84A', fontVariantNumeric: 'tabular-nums' }}>
+          <span style={{ fontSize: '16px', fontWeight: 700, color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>
             {formatScores(reward.creds_cost)} Scores
           </span>
           {outOfStock ? (

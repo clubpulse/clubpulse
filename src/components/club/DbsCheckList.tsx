@@ -21,7 +21,7 @@ export default function DbsCheckList({ checks }: Props) {
     switch (s) {
       case 'valid': return '#00C853';
       case 'expired': return '#ff5252';
-      case 'pending': return '#EFC84A';
+      case 'pending': return '#C6FF1A';
       case 'rejected': return '#ff5252';
       default: return 'rgba(255,255,255,0.5)';
     }

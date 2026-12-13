@@ -6,7 +6,7 @@ export type PillarStatus = 'live' | 'app' | 'soon';
 export type PillarGroup = { status: PillarStatus; items: { h: string; body: string }[] };
 
 const LABEL: Record<PillarStatus, string> = { live: 'Live now', app: 'In the app', soon: 'Coming soon' };
-const COLOUR: Record<PillarStatus, string> = { live: '#4ADE80', app: '#C6FF1A', soon: '#EFC84A' };
+const COLOUR: Record<PillarStatus, string> = { live: '#4ADE80', app: '#C6FF1A', soon: '#C6FF1A' };
 const NOTE: Record<PillarStatus, string> = {
   live: 'Available on the website today.',
   app: 'In the SHIFTUP mobile app, not on the website yet.',

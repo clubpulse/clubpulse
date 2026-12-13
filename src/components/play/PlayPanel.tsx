@@ -115,10 +115,10 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
                   <div key={day} style={{
                     textAlign: 'center', padding: '8px 2px', borderRadius: '8px', minWidth: 0,
                     background: done ? 'rgba(34,197,94,0.12)' : 'rgba(255,255,255,0.04)',
-                    border: `1px ${isCard && !done ? 'dashed' : 'solid'} ${done ? 'rgba(34,197,94,0.35)' : current ? '#EFC84A' : 'rgba(255,255,255,0.08)'}`,
+                    border: `1px ${isCard && !done ? 'dashed' : 'solid'} ${done ? 'rgba(34,197,94,0.35)' : current ? '#C6FF1A' : 'rgba(255,255,255,0.08)'}`,
                   }}>
                     <span style={{ display: 'block', fontSize: '9px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap' }}>Day {day}</span>
-                    <span style={{ display: 'block', marginTop: '3px', fontSize: '13px', fontWeight: 800, color: done ? '#22C55E' : current ? '#EFC84A' : 'rgba(255,255,255,0.55)' }}>
+                    <span style={{ display: 'block', marginTop: '3px', fontSize: '13px', fontWeight: 800, color: done ? '#22C55E' : current ? '#C6FF1A' : 'rgba(255,255,255,0.55)' }}>
                       {isCard ? '🎁' : `+${checkin.base * mult}`}
                     </span>
                   </div>
@@ -142,7 +142,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
               <span>{clubGoal.contributors} {clubGoal.contributors === 1 ? 'member' : 'members'} contributing</span>
             </div>
             <p style={{ ...muted, marginTop: '10px' }}>
-              {clubGoal.total >= clubGoal.goal ? 'Goal reached. ' : ''}Your share: <strong style={{ color: '#EFC84A' }}>{formatScores(clubGoal.mine)}</strong> Scores
+              {clubGoal.total >= clubGoal.goal ? 'Goal reached. ' : ''}Your share: <strong style={{ color: '#C6FF1A' }}>{formatScores(clubGoal.mine)}</strong> Scores
             </p>
           </div>
         )}
@@ -196,7 +196,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
               display: 'flex', alignItems: 'center', gap: '10px', padding: '7px 8px', borderRadius: '8px', fontSize: '13px',
               background: r.isMe ? 'rgba(198,255,26,0.16)' : 'transparent', color: r.isMe ? '#fff' : 'rgba(255,255,255,0.6)',
             }}>
-              <span style={{ width: '22px', fontWeight: 700, color: r.rank <= 3 ? '#EFC84A' : 'rgba(255,255,255,0.35)' }}>{r.rank}</span>
+              <span style={{ width: '22px', fontWeight: 700, color: r.rank <= 3 ? '#C6FF1A' : 'rgba(255,255,255,0.35)' }}>{r.rank}</span>
               <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
               <strong style={{ color: '#fff' }}>{formatScores(r.total)}</strong>
             </div>

@@ -44,7 +44,7 @@ function Spin({ game, onDone }: { game: GameInfo; onDone: () => void }) {
       <div style={{ position: 'relative', width: 'min(240px, 70vw)', aspectRatio: '1' }}>
         <div aria-hidden style={{ position: 'absolute', left: '50%', top: '-10px', transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '10px solid transparent', borderRight: '10px solid transparent', borderTop: '18px solid #fff', zIndex: 2 }} />
         <div className="cp-wheel" style={{
-          position: 'absolute', inset: 0, borderRadius: '50%', border: '4px solid #EFC84A', transform: `rotate(${angle}deg)`,
+          position: 'absolute', inset: 0, borderRadius: '50%', border: '4px solid #C6FF1A', transform: `rotate(${angle}deg)`,
           background: 'conic-gradient(#2A3A08 0 45deg,#182349 45deg 90deg,#2A3A08 90deg 135deg,#182349 135deg 180deg,#2A3A08 180deg 225deg,#182349 225deg 270deg,#2A3A08 270deg 315deg,#7a5c10 315deg 360deg)',
         }}>
           {SPIN_SEGMENTS.map((f, i) => (
@@ -179,7 +179,7 @@ function Timing({ onDone }: { onDone: () => void }) {
       <p style={{ ...cardTitle, margin: 0 }}>Middle It · {over ? 'Over' : `Ball ${ball + 1} of ${TIMING_BALLS}`}</p>
       <p style={muted}>Play the shot when the marker is in the green. Each ball is quicker.</p>
       <div style={{ position: 'relative', width: '100%', maxWidth: '460px', height: '34px', borderRadius: '17px', background: '#121A36', border: '1px solid rgba(255,255,255,0.1)', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: 0, bottom: 0, left: '30%', width: '40%', background: 'rgba(239,200,74,0.18)' }} />
+        <div style={{ position: 'absolute', top: 0, bottom: 0, left: '30%', width: '40%', background: 'rgba(198,255,26,0.18)' }} />
         <div style={{ position: 'absolute', top: 0, bottom: 0, left: '43%', width: '14%', background: 'rgba(34,197,94,0.45)' }} />
         <div ref={mark} style={{ position: 'absolute', top: '2px', bottom: '2px', width: '6px', marginLeft: '-3px', borderRadius: '3px', background: '#fff' }} />
       </div>
@@ -256,7 +256,7 @@ export function GamesPanel({ state }: { state: GamesState }) {
       <div style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap' }}>
         <div>
           <p style={cardTitle}>Earned from games today</p>
-          <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '28px', color: '#EFC84A', lineHeight: 1 }}>{formatScores(state.earnedToday)}</p>
+          <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '28px', color: '#C6FF1A', lineHeight: 1 }}>{formatScores(state.earnedToday)}</p>
         </div>
         <p style={{ ...muted, maxWidth: '360px' }}>
           Each game can be played once a day.

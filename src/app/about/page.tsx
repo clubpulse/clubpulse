@@ -30,7 +30,7 @@ export default function AboutPage() {
 
         /* Page */
         .about-hero { max-width: 780px; margin: 0 auto; padding: 80px 32px 64px; text-align: center }
-        .section-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #EFC84A; margin-bottom: 16px }
+        .section-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #C6FF1A; margin-bottom: 16px }
         .hero-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(32px, 5vw, 58px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; color: #f0ece4; margin-bottom: 20px }
         .hero-h em { font-style: normal; color: #C6FF1A }
         .hero-sub { font-size: 17px; color: rgba(240,236,228,0.45); line-height: 1.7; max-width: 580px; margin: 0 auto }
@@ -66,7 +66,7 @@ export default function AboutPage() {
         .origin-text p { font-size: 15px; color: rgba(240,236,228,0.45); line-height: 1.8; margin-bottom: 14px }
         .stat-cluster { display: flex; flex-direction: column; gap: 16px }
         .stat-row { background: #111936; border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px }
-        .stat-val { font-family: 'Bricolage Grotesque', sans-serif; font-size: 36px; font-weight: 800; color: #EFC84A; letter-spacing: -0.02em; min-width: 80px }
+        .stat-val { font-family: 'Bricolage Grotesque', sans-serif; font-size: 36px; font-weight: 800; color: #C6FF1A; letter-spacing: -0.02em; min-width: 80px }
         .stat-desc { font-size: 13px; color: rgba(240,236,228,0.4); line-height: 1.5 }
 
         /* CTA */
@@ -97,7 +97,7 @@ export default function AboutPage() {
         <p className="section-tag su-zoom">About SHIFTUP</p>
         <h1 className="hero-h su-zoom d1">Made by people who play on Saturdays.</h1>
         <p className="hero-sub su-zoom d2">SHIFTUP gives every player four pillars to get better with: Player Analysis, Community, Wellness and Academy. Clubs get a dashboard to look after all four for their players. Scores are earned by taking part.</p>
-        <p style={{ marginTop: 14 }}><Link href="/our-story" style={{ color: '#EFC84A', textDecoration: 'none', fontWeight: 600, fontSize: 15 }}>Read our story →</Link></p>
+        <p style={{ marginTop: 14 }}><Link href="/our-story" style={{ color: '#C6FF1A', textDecoration: 'none', fontWeight: 600, fontSize: 15 }}>Read our story →</Link></p>
       </section>
 
       {/* ── Values ── */}

@@ -12,7 +12,7 @@ interface Props {
 
 const SEVERITY_COLORS: Record<IncidentSeverity, string> = {
   low: 'rgba(255,255,255,0.5)',
-  medium: '#EFC84A',
+  medium: '#C6FF1A',
   high: '#ff9800',
   critical: '#ff5252',
 };
@@ -216,7 +216,7 @@ function IncidentCard({
             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
               {incident.status === 'reported' && (
                 <button
-                  style={{ ...smallBtn, background: 'rgba(239,200,74,0.15)', color: '#EFC84A' }}
+                  style={{ ...smallBtn, background: 'rgba(198,255,26,0.15)', color: '#C6FF1A' }}
                   disabled={isUpdating}
                   onClick={() => onStatusUpdate(incident.id, 'under_review')}
                 >Review</button>

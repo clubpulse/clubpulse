@@ -75,7 +75,7 @@ const SPARK_METRICS: {
 }[] = [
   { key: 'total_members', label: 'Members', color: '#818cf8' },
   { key: 'avg_availability_rate', label: 'Availability %', color: '#34d399', unit: '%' },
-  { key: 'total_scores_earned', label: 'Scores earned', color: '#EFC84A', unit: 'pts' },
+  { key: 'total_scores_earned', label: 'Scores earned', color: '#C6FF1A', unit: 'pts' },
   { key: 'fixtures_played', label: 'Fixtures', color: '#C6FF1A' },
 ];
 

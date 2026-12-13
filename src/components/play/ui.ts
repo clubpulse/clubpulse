@@ -35,7 +35,7 @@ export const row: CSSProperties = {
 
 export function pill(tone: 'gold' | 'blue' | 'green' | 'grey', disabled = false): CSSProperties {
   const tones = {
-    gold: ['rgba(239,200,74,0.14)', 'rgba(239,200,74,0.45)', '#EFC84A'],
+    gold: ['rgba(198,255,26,0.14)', 'rgba(198,255,26,0.45)', '#C6FF1A'],
     blue: ['rgba(198,255,26,0.12)', 'rgba(198,255,26,0.45)', '#C6FF1A'],
     green: ['rgba(34,197,94,0.12)', 'rgba(34,197,94,0.35)', '#22C55E'],
     grey: ['#121A36', 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.72)'],

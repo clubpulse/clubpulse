@@ -60,7 +60,7 @@ export function LotCard({ lot, currentUserId, balance }: LotCardProps) {
             fontFamily: "'Bricolage Grotesque', sans-serif",
             fontWeight: 900,
             fontSize: '28px',
-            color: '#EFC84A',
+            color: '#C6FF1A',
             letterSpacing: '4px',
             transform: 'rotate(-15deg)',
             textShadow: '0 2px 12px rgba(0,0,0,0.6)',
@@ -102,8 +102,8 @@ export function LotCard({ lot, currentUserId, balance }: LotCardProps) {
           borderRadius: '20px',
           fontSize: '11px',
           fontWeight: 600,
-          background: 'rgba(239,200,74,0.15)',
-          color: '#EFC84A',
+          background: 'rgba(198,255,26,0.15)',
+          color: '#C6FF1A',
         }}>
           Base {lot.base_price}
         </span>

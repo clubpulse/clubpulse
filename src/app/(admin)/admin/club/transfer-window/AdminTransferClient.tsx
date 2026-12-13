@@ -10,7 +10,7 @@ interface TransferReq {
 }
 interface Props { clubId: string; incoming: TransferReq[]; outgoing: TransferReq[]; }
 
-const SC: Record<string, string> = { pending: '#EFC84A', approved: '#4ade80', rejected: '#f87171', withdrawn: 'rgba(255,255,255,0.3)' };
+const SC: Record<string, string> = { pending: '#C6FF1A', approved: '#4ade80', rejected: '#f87171', withdrawn: 'rgba(255,255,255,0.3)' };
 
 export function AdminTransferClient({ clubId, incoming: iIn, outgoing: iOut }: Props) {
   const [incoming, setIncoming] = useState(iIn);

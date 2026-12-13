@@ -77,8 +77,8 @@ export default async function AuctionPage() {
             borderRadius: '20px',
             fontSize: '12px',
             fontWeight: 600,
-            background: 'rgba(239,200,74,0.15)',
-            color: '#EFC84A',
+            background: 'rgba(198,255,26,0.15)',
+            color: '#C6FF1A',
           }}>
             {balance} Scores available
           </span>

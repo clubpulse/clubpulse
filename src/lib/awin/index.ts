@@ -39,7 +39,7 @@ export const AWIN_CATEGORIES: Record<AwinCategory, { label: string; icon: string
   sports_equipment: { label: 'Sports Equipment', icon: '🏏', color: '#22C55E' },
   groceries:        { label: 'Groceries',        icon: '🛒', color: '#F97316' },
   electronics:      { label: 'Electronics',      icon: '📱', color: '#8B5CF6' },
-  general_value:    { label: 'General Value',    icon: '🏷️', color: '#EFC84A' },
+  general_value:    { label: 'General Value',    icon: '🏷️', color: '#C6FF1A' },
 };
 
 // ── All Awin Merchants (keyed by category) ───────────────

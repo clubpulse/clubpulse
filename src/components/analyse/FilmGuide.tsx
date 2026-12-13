@@ -16,8 +16,8 @@ function AngleDrawing() {
   return (
     <svg viewBox="0 0 220 120" className="h-28 w-full" role="img" aria-label="A phone at chest height, level, filming a player from the side.">
       <title>Side-on at chest height</title>
-      <rect x="8" y="36" width="28" height="48" rx="4" fill="none" stroke="#EFC84A" strokeWidth="2" />
-      <rect x="18" y="54" width="8" height="8" fill="#EFC84A" />
+      <rect x="8" y="36" width="28" height="48" rx="4" fill="none" stroke="#C6FF1A" strokeWidth="2" />
+      <rect x="18" y="54" width="8" height="8" fill="#C6FF1A" />
       <line x1="36" y1="60" x2="78" y2="60" stroke="#94a3b8" strokeWidth="2" />
       <circle cx="110" cy="42" r="10" fill="none" stroke="white" strokeWidth="2" />
       <path d="M110 52 V78 M110 62 H92 M110 62 H128 M110 78 L98 104 M110 78 L124 104" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" />
@@ -30,7 +30,7 @@ function FrameDrawing() {
   return (
     <svg viewBox="0 0 220 120" className="h-28 w-full" role="img" aria-label="A full body, head to feet, inside the camera frame. One person.">
       <title>Whole body in frame</title>
-      <rect x="70" y="8" width="80" height="104" rx="6" fill="none" stroke="#EFC84A" strokeWidth="2" />
+      <rect x="70" y="8" width="80" height="104" rx="6" fill="none" stroke="#C6FF1A" strokeWidth="2" />
       <circle cx="110" cy="28" r="8" fill="none" stroke="white" strokeWidth="2" />
       <path d="M110 36 V62 M110 48 H96 M110 48 H124 M110 62 L100 96 M110 62 L122 96" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" />
     </svg>
@@ -41,8 +41,8 @@ function SteadyDrawing() {
   return (
     <svg viewBox="0 0 220 120" className="h-28 w-full" role="img" aria-label="A phone propped on a stand, still, with the light behind the camera.">
       <title>Phone held still</title>
-      <circle cx="36" cy="28" r="10" fill="none" stroke="#EFC84A" strokeWidth="2" />
-      <path d="M36 38 V52" stroke="#EFC84A" strokeWidth="2" />
+      <circle cx="36" cy="28" r="10" fill="none" stroke="#C6FF1A" strokeWidth="2" />
+      <path d="M36 38 V52" stroke="#C6FF1A" strokeWidth="2" />
       <rect x="96" y="24" width="28" height="48" rx="4" fill="none" stroke="white" strokeWidth="2" />
       <path d="M100 78 L110 100 L120 78" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" />
       <line x1="86" y1="104" x2="134" y2="104" stroke="#64748b" strokeWidth="2" />
@@ -125,7 +125,7 @@ export function FilmGuide({ open, step, onStep, onClose }: Props) {
               type="button"
               onClick={() => (last ? onClose() : onStep(step + 1))}
               className="rounded-lg px-3 py-1.5 text-sm font-semibold text-neutral-950"
-              style={{ background: '#EFC84A' }}
+              style={{ background: '#C6FF1A' }}
             >
               {last ? 'Start filming' : 'Next'}
             </button>

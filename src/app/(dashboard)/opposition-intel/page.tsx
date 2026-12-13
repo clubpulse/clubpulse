@@ -40,7 +40,7 @@ type Fixture = {
 
 const CONFIDENCE_CONFIG = {
   high:   { label: 'High confidence', color: '#2ecc71', bg: 'rgba(46,204,113,0.08)', desc: 'Based on real PlayCricket match data' },
-  medium: { label: 'Medium confidence', color: '#EFC84A', bg: 'rgba(239,200,74,0.08)', desc: 'Based on limited PlayCricket data' },
+  medium: { label: 'Medium confidence', color: '#C6FF1A', bg: 'rgba(198,255,26,0.08)', desc: 'Based on limited PlayCricket data' },
   low:    { label: 'AI estimate', color: '#94a3b8', bg: 'rgba(148,163,184,0.08)', desc: 'No PlayCricket data — general tactical briefing' },
 };
 
@@ -337,12 +337,12 @@ export default function OppositionIntelPage() {
           </div>
 
           {/* Tactical tips */}
-          <div style={{ background: 'rgba(239,200,74,0.05)', border: '1px solid rgba(239,200,74,0.12)', borderRadius: '14px', padding: '20px' }}>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: '#EFC84A', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}><Glyph e="🧠" size={16} /> Tactical Tips</p>
+          <div style={{ background: 'rgba(198,255,26,0.05)', border: '1px solid rgba(198,255,26,0.12)', borderRadius: '14px', padding: '20px' }}>
+            <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}><Glyph e="🧠" size={16} /> Tactical Tips</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {result.briefing.tacticalTips.map((tip, i) => (
                 <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                  <div style={{ width: '22px', height: '22px', borderRadius: '6px', background: 'rgba(239,200,74,0.12)', border: '1px solid rgba(239,200,74,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '11px', fontWeight: 700, color: '#EFC84A' }}>
+                  <div style={{ width: '22px', height: '22px', borderRadius: '6px', background: 'rgba(198,255,26,0.12)', border: '1px solid rgba(198,255,26,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '11px', fontWeight: 700, color: '#C6FF1A' }}>
                     {i + 1}
                   </div>
                   <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.5, margin: 0 }}>{tip}</p>

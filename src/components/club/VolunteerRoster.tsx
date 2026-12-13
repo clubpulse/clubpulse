@@ -41,7 +41,7 @@ export default function VolunteerRoster({ volunteers }: Props) {
               <td style={{ ...td, textAlign: 'left', color: '#fff', fontWeight: 500 }}>{v.user_name}</td>
               <td style={td}>{v.total_hours}h</td>
               <td style={td}>{v.total_shifts}</td>
-              <td style={{ ...td, color: '#EFC84A' }}>{v.total_scores} ⭐</td>
+              <td style={{ ...td, color: '#C6FF1A' }}>{v.total_scores} ⭐</td>
               <td style={{ ...td, color: v.no_show_count > 0 ? '#ff5252' : 'rgba(255,255,255,0.4)' }}>
                 {v.no_show_count}
               </td>

@@ -162,7 +162,7 @@ export default async function CoachingPage({
                         {b.status === 'confirmed' ? 'Confirmed' : 'Awaiting confirmation'}
                       </span>
                       {b.scores_paid > 0 && (
-                        <span style={{ color: '#EFC84A', marginLeft: '6px' }}>· {formatScores(b.scores_paid)} Scores paid</span>
+                        <span style={{ color: '#C6FF1A', marginLeft: '6px' }}>· {formatScores(b.scores_paid)} Scores paid</span>
                       )}
                     </p>
                   </div>
@@ -200,15 +200,15 @@ export default async function CoachingPage({
                           href={`/coaching/rate/${b.id}`}
                           style={{
                             fontSize: '12px', padding: '4px 10px', borderRadius: '8px',
-                            background: 'rgba(239,200,74,0.15)', color: '#EFC84A',
-                            border: '1px solid rgba(239,200,74,0.3)', textDecoration: 'none',
+                            background: 'rgba(198,255,26,0.15)', color: '#C6FF1A',
+                            border: '1px solid rgba(198,255,26,0.3)', textDecoration: 'none',
                           }}
                         >
                           Rate <Glyph e="⭐" size={16} />
                         </a>
                       )}
                       {b.player_rating != null && (
-                        <span style={{ fontSize: '13px', color: '#EFC84A' }}>⭐ {b.player_rating}/5</span>
+                        <span style={{ fontSize: '13px', color: '#C6FF1A' }}>⭐ {b.player_rating}/5</span>
                       )}
                     </div>
                   </div>

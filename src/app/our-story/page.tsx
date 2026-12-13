@@ -29,7 +29,7 @@ export default function OurStoryPage() {
 
         /* Page */
         .about-hero { max-width: 780px; margin: 0 auto; padding: 80px 32px 64px; text-align: center }
-        .section-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #EFC84A; margin-bottom: 16px }
+        .section-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #C6FF1A; margin-bottom: 16px }
         .hero-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(32px, 5vw, 58px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; color: #f0ece4; margin-bottom: 20px }
         .hero-h em { font-style: normal; color: #C6FF1A }
         .hero-sub { font-size: 17px; color: rgba(240,236,228,0.45); line-height: 1.7; max-width: 580px; margin: 0 auto }
@@ -65,7 +65,7 @@ export default function OurStoryPage() {
         .origin-text p { font-size: 15px; color: rgba(240,236,228,0.45); line-height: 1.8; margin-bottom: 14px }
         .stat-cluster { display: flex; flex-direction: column; gap: 16px }
         .stat-row { background: #111936; border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px }
-        .stat-val { font-family: 'Bricolage Grotesque', sans-serif; font-size: 36px; font-weight: 800; color: #EFC84A; letter-spacing: -0.02em; min-width: 96px; white-space: nowrap }
+        .stat-val { font-family: 'Bricolage Grotesque', sans-serif; font-size: 36px; font-weight: 800; color: #C6FF1A; letter-spacing: -0.02em; min-width: 96px; white-space: nowrap }
         .stat-desc { font-size: 13px; color: rgba(240,236,228,0.4); line-height: 1.5 }
 
         /* CTA */

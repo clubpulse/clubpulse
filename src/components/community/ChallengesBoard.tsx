@@ -68,7 +68,7 @@ export function ChallengesBoard() {
   if (closed) return <ComingSoon kind="challenges" />;
 
   return (
-    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", display: 'grid', gap: 16, ['--mg-from' as string]: '#60A5FA', ['--mg-to' as string]: '#EFC84A' }}>
+    <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", display: 'grid', gap: 16, ['--mg-from' as string]: '#60A5FA', ['--mg-to' as string]: '#C6FF1A' }}>
       <section className="mg-hero mg-in" style={{ padding: '28px 24px' }}>
         <div className="mg-dots" aria-hidden />
         <div className="mg-beam" aria-hidden />

@@ -30,7 +30,7 @@ export default async function KitDiscountsPage() {
           </div>
           <div style={{ textAlign: 'right' }}>
             <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Your balance</p>
-            <p style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#EFC84A', fontVariantNumeric: 'tabular-nums' }}>
+            <p style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>
               {balance.toLocaleString('en-GB')} Scores
             </p>
           </div>

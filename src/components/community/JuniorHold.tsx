@@ -12,7 +12,7 @@ export function JuniorHold() {
         <div className="mg-dots" aria-hidden />
         <div className="mg-beam" aria-hidden />
         <Glyph e="🔒" size={42} motion="wiggle" />
-        <p style={{ margin: '16px 0 0', fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#EFC84A' }}>Senior spaces</p>
+        <p style={{ margin: '16px 0 0', fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#C6FF1A' }}>Senior spaces</p>
         <h1 style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 'clamp(32px, 5vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.05, margin: '8px 0 12px', color: '#fff' }}>The senior Community is not open to junior accounts</h1>
         <p style={{ margin: 0, maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: 'rgba(255,255,255,0.74)' }}>
           You can share your progress with a parent instead. Feed and Net Challenges open once you are 18.

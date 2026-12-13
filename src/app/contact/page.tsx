@@ -71,7 +71,7 @@ export default function ContactPage() {
         @media(max-width: 860px) { .page-wrap { grid-template-columns: 1fr; gap: 48px } }
 
         /* Left column */
-        .section-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #EFC84A; margin-bottom: 16px }
+        .section-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #C6FF1A; margin-bottom: 16px }
         .page-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(28px, 4vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.06; color: #f0ece4; margin-bottom: 18px }
         .page-sub { font-size: 16px; color: rgba(240,236,228,0.4); line-height: 1.75; margin-bottom: 40px }
 
@@ -85,7 +85,7 @@ export default function ContactPage() {
 
         .onboarding-steps { display: flex; flex-direction: column; gap: 14px }
         .step { display: flex; align-items: flex-start; gap: 14px }
-        .step-num { width: 26px; height: 26px; border-radius: 50%; background: rgba(239,200,74,0.12); border: 1px solid rgba(239,200,74,0.25); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #EFC84A; flex-shrink: 0; margin-top: 1px }
+        .step-num { width: 26px; height: 26px; border-radius: 50%; background: rgba(198,255,26,0.12); border: 1px solid rgba(198,255,26,0.25); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #C6FF1A; flex-shrink: 0; margin-top: 1px }
         .step-text { font-size: 14px; color: rgba(240,236,228,0.5); line-height: 1.55 }
         .step-text strong { color: rgba(240,236,228,0.8); font-weight: 500 }
 

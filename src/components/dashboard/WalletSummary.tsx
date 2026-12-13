@@ -19,7 +19,7 @@ export function WalletSummary({ flexi, reward }: { flexi: number; reward: number
         <p style={{
           fontSize: '11px', fontWeight: 600,
           textTransform: 'uppercase', letterSpacing: '1px',
-          color: '#EFC84A', margin: 0,
+          color: '#C6FF1A', margin: 0,
         }}>Total Scores</p>
 
         <p style={{

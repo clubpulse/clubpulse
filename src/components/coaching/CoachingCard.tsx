@@ -65,8 +65,8 @@ export function CoachingCard({ listing, userBalance }: Props) {
                 {listing.qualification && (
                   <span style={{
                     marginLeft: '6px', fontSize: '10px', fontWeight: 600,
-                    background: 'rgba(239,200,74,0.15)', color: '#EFC84A',
-                    border: '1px solid rgba(239,200,74,0.3)',
+                    background: 'rgba(198,255,26,0.15)', color: '#C6FF1A',
+                    border: '1px solid rgba(198,255,26,0.3)',
                     borderRadius: '4px', padding: '1px 5px',
                   }}>
                     {listing.qualification}
@@ -113,7 +113,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {listing.avg_rating != null && (
-              <span style={{ fontSize: '12px', color: '#EFC84A' }}>
+              <span style={{ fontSize: '12px', color: '#C6FF1A' }}>
                 ⭐ {listing.avg_rating.toFixed(1)}
                 <span style={{ color: 'rgba(255,255,255,0.72)', marginLeft: '4px' }}>
                   ({listing.total_sessions_delivered})
@@ -127,7 +127,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
             )}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: listing.scores_cost === 0 ? '#4ade80' : '#EFC84A' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: listing.scores_cost === 0 ? '#4ade80' : '#C6FF1A' }}>
               {listing.scores_cost === 0 ? 'Free' : `${formatScores(listing.scores_cost)} Scores`}
             </span>
             <button

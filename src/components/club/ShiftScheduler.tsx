@@ -212,7 +212,7 @@ function ShiftCard({
   const fillPercent = shift.max_volunteers > 0
     ? Math.round((shift.signup_count / shift.max_volunteers) * 100)
     : 0;
-  const fillColor = fillPercent >= 100 ? '#00C853' : fillPercent >= 50 ? '#EFC84A' : '#ff5252';
+  const fillColor = fillPercent >= 100 ? '#00C853' : fillPercent >= 50 ? '#C6FF1A' : '#ff5252';
 
   return (
     <div style={card}>
@@ -232,7 +232,7 @@ function ShiftCard({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           {shift.scores_bonus > 0 && (
-            <span style={{ color: '#EFC84A', fontSize: '0.85rem' }}>+{shift.scores_bonus} ⭐</span>
+            <span style={{ color: '#C6FF1A', fontSize: '0.85rem' }}>+{shift.scores_bonus} ⭐</span>
           )}
           <div style={{ textAlign: 'right' }}>
             <span style={{ color: fillColor, fontWeight: 600 }}>
@@ -283,7 +283,7 @@ function ShiftCard({
                       <td style={{ padding: '0.4rem 0', textAlign: 'right', color: 'rgba(255,255,255,0.7)' }}>
                         {su.hours_logged != null ? `${su.hours_logged}h` : '—'}
                       </td>
-                      <td style={{ padding: '0.4rem 0', textAlign: 'right', color: '#EFC84A' }}>
+                      <td style={{ padding: '0.4rem 0', textAlign: 'right', color: '#C6FF1A' }}>
                         {su.scores_earned > 0 ? `+${su.scores_earned}` : '—'}
                       </td>
                       <td style={{ padding: '0.4rem 0', textAlign: 'right' }}>

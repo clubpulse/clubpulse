@@ -19,7 +19,7 @@ interface ClubHealth {
 
 const GRADE_COLOURS: Record<string, string> = {
   A: '#34d399',
-  B: '#EFC84A',
+  B: '#C6FF1A',
   C: '#f59e0b',
   D: '#f87171',
   F: '#ef4444',
@@ -36,7 +36,7 @@ export function ClubHealthScore() {
       .catch(() => setError(true));
   }, []);
 
-  const gradeColour = data ? (GRADE_COLOURS[data.grade] ?? '#EFC84A') : '#EFC84A';
+  const gradeColour = data ? (GRADE_COLOURS[data.grade] ?? '#C6FF1A') : '#C6FF1A';
 
   return (
     <div style={{
@@ -133,7 +133,7 @@ export function ClubHealthScore() {
                 <div style={{ height: '4px', borderRadius: '999px', background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
                   <div style={{
                     height: '100%', borderRadius: '999px',
-                    background: pillar.score >= 70 ? '#34d399' : pillar.score >= 50 ? '#EFC84A' : '#f87171',
+                    background: pillar.score >= 70 ? '#34d399' : pillar.score >= 50 ? '#C6FF1A' : '#f87171',
                     width: `${pillar.score}%`,
                     transition: 'width 0.8s ease',
                   }} />

@@ -61,7 +61,7 @@ export default async function RewardPage({ params }: { params: Promise<{ rewardI
 
           <div style={{ marginTop: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
             <div>
-              <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '32px', color: '#EFC84A', fontVariantNumeric: 'tabular-nums' }}>
+              <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '32px', color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>
                 {formatScores(r.creds_cost)} Scores
               </p>
               <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>

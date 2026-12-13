@@ -14,7 +14,7 @@ interface InsightsData {
 }
 
 const TYPE_STYLES: Record<Insight['type'], { dot: string; label: string }> = {
-  tip:       { dot: '#EFC84A', label: '💡 Tip' },
+  tip:       { dot: '#C6FF1A', label: '💡 Tip' },
   warning:   { dot: '#ef4444', label: '⚠️ Watch out' },
   milestone: { dot: '#34d399', label: '🏆 Milestone' },
 };

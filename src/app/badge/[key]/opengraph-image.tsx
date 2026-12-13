@@ -8,7 +8,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = 'A SHIFTUP badge';
 
-const GOLD = '#EFC84A';
+const GOLD = '#C6FF1A';
 
 export default async function Image({ params }: { params: Promise<{ key: string }> }) {
   const def = badgeDef((await params).key);
@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: Promise<{ key: string 
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', background: '#0A1024', color: '#fff', padding: 80 }}>
-        <div style={{ width: 340, height: 340, borderRadius: 170, border: `14px solid ${GOLD}`, background: 'rgba(239,200,74,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ width: 340, height: 340, borderRadius: 170, border: `14px solid ${GOLD}`, background: 'rgba(198,255,26,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <svg width="190" height="190" viewBox="0 0 24 24">
             <path fill={GOLD} d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
           </svg>

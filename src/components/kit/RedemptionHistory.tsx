@@ -46,7 +46,7 @@ export function RedemptionHistory({ redemptions }: { redemptions: KitRedemption[
                 <td style={{ padding: '12px 16px', fontSize: '13px', fontWeight: 500, color: '#fff' }}>
                   {r.reward?.title ?? 'Kit reward'}
                 </td>
-                <td style={{ padding: '12px 16px', fontSize: '13px', color: '#EFC84A', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
+                <td style={{ padding: '12px 16px', fontSize: '13px', color: '#C6FF1A', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                   {formatScores(r.creds_spent)}
                 </td>
                 <td style={{ padding: '12px 16px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>

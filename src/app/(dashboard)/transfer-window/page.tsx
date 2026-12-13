@@ -4,7 +4,7 @@ import { getMyTransferRequests } from '@/lib/actions/transfer';
 const SEASON = new Date().getFullYear();
 
 const statusColour: Record<string, string> = {
-  pending: '#EFC84A',
+  pending: '#C6FF1A',
   approved: '#4ade80',
   rejected: '#f87171',
   withdrawn: 'rgba(255,255,255,0.3)',

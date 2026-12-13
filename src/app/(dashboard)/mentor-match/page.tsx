@@ -22,7 +22,7 @@ const sectionHeadingStyle: React.CSSProperties = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: '#EFC84A',
+  pending: '#C6FF1A',
   accepted: '#4ade80',
   declined: '#f87171',
   completed: 'rgba(255,255,255,0.35)',
@@ -128,7 +128,7 @@ export default async function MentorMatchPage() {
         <section style={cardStyle}>
           <h2 style={sectionHeadingStyle}>Become a mentor</h2>
           <p style={{ margin: '0 0 20px', fontSize: '14px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.6 }}>
-            Share your experience with junior players. Earn <strong style={{ color: '#EFC84A' }}>Scores</strong> for every session you run — 2 per minute, up to 300 per session.
+            Share your experience with junior players. Earn <strong style={{ color: '#C6FF1A' }}>Scores</strong> for every session you run — 2 per minute, up to 300 per session.
           </p>
           <RegisterMentorForm clubId={clubId} />
         </section>
@@ -266,7 +266,7 @@ export default async function MentorMatchPage() {
                     )}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
-                    <span style={{ fontSize: '13px', color: '#EFC84A', fontWeight: 700 }}>
+                    <span style={{ fontSize: '13px', color: '#C6FF1A', fontWeight: 700 }}>
                       +{isMentor ? s.mentor_creds_awarded : s.mentee_creds_awarded} Scores
                     </span>
                     {!isMentor && !s.mentee_rating && (

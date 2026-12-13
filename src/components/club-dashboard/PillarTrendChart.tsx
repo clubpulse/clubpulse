@@ -3,7 +3,7 @@
 import type { HeadCoachView } from '@/lib/club-dashboard/types';
 
 const LINES = [
-  { key: 'technique', label: 'Analysis', colour: '#EFC84A' },
+  { key: 'technique', label: 'Analysis', colour: '#C6FF1A' },
   { key: 'wellness', label: 'Wellness', colour: '#C6FF1A' },
   { key: 'academy', label: 'Academy', colour: '#5EEAD4' },
 ] as const;

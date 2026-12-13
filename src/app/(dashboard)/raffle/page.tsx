@@ -63,7 +63,7 @@ export default async function RafflePage() {
           }}>Raffle &amp; Prize Draws</h1>
           <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             Balance:{' '}
-            <span style={{ fontWeight: 700, color: '#EFC84A' }}>{formatScores(balance)} Scores</span>
+            <span style={{ fontWeight: 700, color: '#C6FF1A' }}>{formatScores(balance)} Scores</span>
           </p>
         </div>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>

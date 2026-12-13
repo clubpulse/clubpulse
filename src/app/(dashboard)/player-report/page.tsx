@@ -27,7 +27,7 @@ type Report = {
 const RATING_CONFIG: Record<FormRating, { label: string; color: string; bg: string }> = {
   excellent: { label: 'Excellent form', color: '#2ecc71', bg: 'rgba(46,204,113,0.1)' },
   good:      { label: 'Good form',      color: '#C6FF1A', bg: 'rgba(198,255,26,0.1)' },
-  average:   { label: 'Average form',   color: '#EFC84A', bg: 'rgba(239,200,74,0.1)' },
+  average:   { label: 'Average form',   color: '#C6FF1A', bg: 'rgba(198,255,26,0.1)' },
   poor:      { label: 'Needs work',     color: '#f97316', bg: 'rgba(249,115,22,0.1)' },
 };
 
@@ -154,8 +154,8 @@ export default function PlayerReportPage() {
               </div>
             )}
             {report.bowlingAnalysis && (
-              <div style={{ background: 'rgba(239,200,74,0.05)', border: '1px solid rgba(239,200,74,0.12)', borderRadius: '14px', padding: '20px' }}>
-                <p style={{ fontSize: '12px', fontWeight: 700, color: '#EFC84A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🎯" size={14} /> Bowling</p>
+              <div style={{ background: 'rgba(198,255,26,0.05)', border: '1px solid rgba(198,255,26,0.12)', borderRadius: '14px', padding: '20px' }}>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🎯" size={14} /> Bowling</p>
                 <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: 0 }}>{report.bowlingAnalysis}</p>
               </div>
             )}

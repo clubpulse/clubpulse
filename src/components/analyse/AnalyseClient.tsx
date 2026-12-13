@@ -41,7 +41,7 @@ import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type
 
 export type AnalyseTab = 'pose' | 'net';
 
-const GOLD   = '#EFC84A';
+const GOLD   = '#C6FF1A';
 const CRIMSON = '#C6FF1A';
 
 // Keep in step with the @mediapipe/tasks-vision version in package.json: the wasm runtime must match the JS bundle.
@@ -1264,7 +1264,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
 
       {highlights === 'ready' && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
-          style={{ borderColor: 'rgba(239,200,74,0.3)', background: 'rgba(239,200,74,0.08)' }}>
+          style={{ borderColor: 'rgba(198,255,26,0.3)', background: 'rgba(198,255,26,0.08)' }}>
           <span className="font-medium text-white">✨ Highlights ready</span>
           <Link href="/highlights" className="font-semibold hover:underline" style={{ color: GOLD }}>View your reel →</Link>
         </div>
@@ -1306,7 +1306,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                   className="rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
                   style={{
                     borderColor: active ? GOLD : 'rgba(255,255,255,0.12)',
-                    background:  active ? 'rgba(239,200,74,0.12)' : 'rgba(255,255,255,0.03)',
+                    background:  active ? 'rgba(198,255,26,0.12)' : 'rgba(255,255,255,0.03)',
                     color:       active ? GOLD : 'rgba(255,255,255,0.65)',
                   }}
                 >
@@ -1595,7 +1595,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             );
           })()}
           {coaching.state !== 'idle' && (
-            <div className="mb-4 rounded-lg border px-4 py-3" style={{ borderColor: 'rgba(239,200,74,0.3)', background: 'rgba(239,200,74,0.06)' }}>
+            <div className="mb-4 rounded-lg border px-4 py-3" style={{ borderColor: 'rgba(198,255,26,0.3)', background: 'rgba(198,255,26,0.06)' }}>
               <p className="text-xs font-medium uppercase tracking-wide" style={{ color: GOLD }}>Coach AI</p>
               <p className="mt-1.5 text-sm leading-relaxed text-neutral-200">
                 {coaching.state === 'loading' ? 'Writing a longer read…' : coaching.text}

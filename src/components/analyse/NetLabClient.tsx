@@ -285,7 +285,7 @@ export function NetLabClient() {
             <ul style={list}>
               {session.balls.map((ball) => (
                 <li key={ball.id}>
-                  <button type="button" onClick={() => setSelected(ball.id)} style={{ ...rowBtn, outline: ball.id === selected ? '1px solid #EFC84A' : 'none' }}>
+                  <button type="button" onClick={() => setSelected(ball.id)} style={{ ...rowBtn, outline: ball.id === selected ? '1px solid #C6FF1A' : 'none' }}>
                     <strong style={{ color: '#fff' }}>{ball.label}</strong>
                     <span style={{ color: ball.colour }}>{ball.wicket ? 'Wicket' : `${ball.scoredRuns} runs`}</span>
                     <span style={quiet}>{stateLabel(ball.state)}</span>
@@ -358,7 +358,7 @@ function Chips<T extends string>({ value, onChange, options }: { value: T; onCha
       {options.map(([key, label]) => {
         const on = key === value;
         return (
-          <button key={key} type="button" onClick={() => onChange(key)} aria-pressed={on} style={{ ...chip, borderColor: on ? '#EFC84A' : 'rgba(255,255,255,0.12)', color: on ? '#EFC84A' : 'rgba(232,237,245,0.8)', background: on ? 'rgba(239,200,74,0.12)' : 'transparent' }}>
+          <button key={key} type="button" onClick={() => onChange(key)} aria-pressed={on} style={{ ...chip, borderColor: on ? '#C6FF1A' : 'rgba(255,255,255,0.12)', color: on ? '#C6FF1A' : 'rgba(232,237,245,0.8)', background: on ? 'rgba(198,255,26,0.12)' : 'transparent' }}>
             {label}
           </button>
         );

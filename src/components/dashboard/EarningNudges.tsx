@@ -34,8 +34,8 @@ export function EarningNudges() {
 
   return (
     <div style={{
-      background: 'linear-gradient(135deg, rgba(239,200,74,0.08) 0%, #111936 70%)',
-      border: '1px solid rgba(239,200,74,0.18)',
+      background: 'linear-gradient(135deg, rgba(198,255,26,0.08) 0%, #111936 70%)',
+      border: '1px solid rgba(198,255,26,0.18)',
       borderRadius: '16px',
       padding: '20px',
       fontFamily: "'Inter', sans-serif",
@@ -44,7 +44,7 @@ export function EarningNudges() {
         <div>
           <p style={{
             fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700,
-            fontSize: '13px', color: '#EFC84A',
+            fontSize: '13px', color: '#C6FF1A',
             textTransform: 'uppercase', letterSpacing: '0.8px', margin: 0,
           }}>Earn more Scores</p>
           <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: '3px 0 0' }}>
@@ -83,7 +83,7 @@ export function EarningNudges() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px' }}>
                   <p style={{ fontSize: '13px', fontWeight: 600, color: '#fff', margin: 0 }}>{nudge.title}</p>
-                  <span style={{ flexShrink: 0, fontSize: '12px', fontWeight: 700, color: '#EFC84A' }}>
+                  <span style={{ flexShrink: 0, fontSize: '12px', fontWeight: 700, color: '#C6FF1A' }}>
                     +{nudge.scoresPotential} Scores
                   </span>
                 </div>
@@ -93,7 +93,7 @@ export function EarningNudges() {
                 {nudge.href && (
                   <Link href={nudge.href} style={{
                     display: 'inline-block', marginTop: '8px',
-                    fontSize: '12px', fontWeight: 600, color: '#EFC84A',
+                    fontSize: '12px', fontWeight: 600, color: '#C6FF1A',
                     textDecoration: 'none',
                   }}>
                     {nudge.cta ?? 'Get started'} →
