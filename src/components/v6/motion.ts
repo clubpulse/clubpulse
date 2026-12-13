@@ -487,12 +487,12 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
     g.set(below, { opacity: 1 }); byLines(below, 0.9);
     await pause(300); if (skipped || isDead()) return;
     g.to(items, { left: 0, xPercent: 0, duration: 1, ease: 'power2.inOut', stagger: 0.01 });
-    await pause(650); if (skipped || isDead()) return;
+    await pause(550); if (skipped || isDead()) return;
     items.filter((it) => it !== center && it !== above && it !== below).forEach((it, i) => setTimeout(() => { if (skipped || isDead()) return; g.set(it, { opacity: 1 }); byLines(it, 0.8); }, i * 20));
-    await pause(650); if (skipped || isDead()) return;
+    await pause(550); if (skipped || isDead()) return;
     g.to(items.filter((it) => it !== center), { opacity: 0, duration: 0.5 });
     g.to(center, { left: innerWidth / 2 - center.parentElement!.getBoundingClientRect().left, xPercent: -50, duration: 0.9, ease: 'power2.inOut', delay: 0.3 });
-    await pause(1500); if (skipped || isDead()) return;
+    await pause(700); if (skipped || isDead()) return;
     g.to(center, { scale: 100, opacity: 0, duration: 1.6, ease: 'power2.inOut', transformOrigin: '50% 50%' });
     g.to(loader, { backgroundColor: 'rgba(10,16,36,0)', duration: 1.6, ease: 'power2.inOut' });
     await pause(1500);
