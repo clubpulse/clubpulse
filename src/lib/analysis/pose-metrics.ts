@@ -632,7 +632,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   // Bridge a short hidden stretch (not a pan) so one lost frame does not look like a new start
   for (let i = 1; i < n - 1; i++) {
     if (rawPts[i] || quiet(i)) continue;
-    let a = i - 1;
+    const a = i - 1;
     let b = i;
     while (b < n && !rawPts[b] && !quiet(b)) b++;
     if (b >= n || !rawPts[a] || !rawPts[b] || quiet(b)) { i = Math.max(i, b); continue; }
