@@ -29,13 +29,14 @@ export const GUIDE_CARDS: GuideCard[] = [
   {
     id: 'distance',
     title: 'Distance and framing',
-    alt: 'A full body, head to feet, inside the camera frame. One person.',
+    alt: 'A full body, head to feet, inside the camera frame.',
     lines: [
       'Keep the whole body in frame.',
       'Head to feet, for the whole action.',
       'Bowling: stand about 8–12 m back.',
       'Batting: stand about 4–6 m back.',
-      'One person in the picture.',
+      'One batter is expected. Other people in the picture are ignored.',
+      'Filming from far away? Use 4K at 60 fps and keep the whole player in frame.',
     ],
   },
   {

@@ -11,7 +11,8 @@ describe('filming guide', () => {
     expect(text).toMatch(/front-on only if/i);
     expect(text).toMatch(/8–12 m/);
     expect(text).toMatch(/4–6 m/);
-    expect(text).toMatch(/one person/i);
+    expect(text).toMatch(/one batter is expected/i);
+    expect(text).toMatch(/filming from far away/i);
     expect(text).toMatch(/tripod/i);
     expect(text).toMatch(/do not pan or zoom/i);
     expect(text).toMatch(/30 fps/i);

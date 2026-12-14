@@ -19,3 +19,20 @@ export function framingPrompt(lm: Landmark[] | null | undefined, chosen: View): 
   }
   return null;
 }
+
+/** Under this many pixels tall in the source, the batter is too small for every number to be trusted */
+export const SMALL_PLAYER_PX = 120;
+
+export const FAR_ADVICE = 'Filming from far away? Use 4K at 60 fps and keep the whole player in frame.';
+export const SMALL_PLAYER_MESSAGE = 'The batter is very small in this clip, so some numbers are shown as ranges or left out.';
+
+/**
+ * For a clip filmed from far away the share of the frame is the wrong test: a batter 11% of a 4K picture is
+ * still 300 pixels tall. This judges the player's height in source pixels, and says what to do about it.
+ */
+export function farClipNotice(clip: { playerPx: number; videoHeightPx: number; fps: number }): { tooSmall: boolean; advice: string | null } {
+  const tooSmall = clip.playerPx > 0 && clip.playerPx < SMALL_PLAYER_PX;
+  const lowQuality = Math.max(clip.videoHeightPx, 0) < 1080 || clip.fps < 50;
+  const small = clip.playerPx > 0 && clip.playerPx < 400;
+  return { tooSmall, advice: small && lowQuality ? FAR_ADVICE : null };
+}

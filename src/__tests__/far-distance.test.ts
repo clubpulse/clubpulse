@@ -1,0 +1,143 @@
+import { PlayerTracker, iou, type Box } from '@/lib/analysis/player-track';
+import { chooseBatter, SURE_MARGIN } from '@/lib/analysis/batter-select';
+import { fit, poseBox, smoothCrops, toCrop, toFrame, upscaleSize, wantedCrop } from '@/lib/analysis/crop-map';
+import { filterJoints } from '@/lib/analysis/joint-filter';
+import { farClipNotice } from '@/lib/analysis/framing';
+import type { Landmark } from '@/lib/analysis/pose-metrics';
+
+const frame = { width: 800, height: 1422 }; // a portrait phone clip, displayed size
+const box = (x: number, y: number, w: number, h: number): Box => ({ x, y, w, h });
+
+describe('tracker', () => {
+  it('keeps one id for a person who moves a little', () => {
+    const tr = new PlayerTracker();
+    for (let i = 0; i < 10; i++) tr.update(i / 10, [{ box: box(300 + i * 2, 400, 120, 320), score: 0.9 }]);
+    expect(tr.tracks).toHaveLength(1);
+    expect(tr.tracks[0].points.every((p) => p.seen)).toBe(true);
+  });
+  it('keeps the id through a gap and does not swap to the person who passes in front', () => {
+    const tr = new PlayerTracker();
+    const batter = box(300, 400, 120, 320);
+    for (let i = 0; i < 5; i++) tr.update(i / 10, [{ box: batter, score: 0.9 }]);
+    // The batter is hidden for four frames; a bigger person crosses elsewhere
+    for (let i = 5; i < 9; i++) tr.update(i / 10, [{ box: box(40 + i * 60, 600, 250, 700), score: 0.9 }]);
+    tr.update(0.9, [{ box: batter, score: 0.8 }, { box: box(580, 600, 250, 700), score: 0.9 }]);
+    const first = tr.tracks[0];
+    expect(first.points.filter((p) => !p.seen).length).toBeGreaterThan(0);
+    expect(first.points[first.points.length - 1].seen).toBe(true);
+    expect(first.id).toBe(1);
+  });
+  it('matches a weak box to an existing track but does not start a person from it', () => {
+    const tr = new PlayerTracker();
+    tr.update(0, [{ box: box(300, 400, 120, 320), score: 0.9 }]);
+    tr.update(0.1, [{ box: box(302, 400, 120, 320), score: 0.2 }]);
+    tr.update(0.2, [{ box: box(600, 200, 100, 300), score: 0.2 }]);
+    expect(tr.tracks).toHaveLength(1);
+    expect(tr.tracks[0].points[1].seen).toBe(true);
+  });
+  it('iou is 1 for the same box and 0 for apart', () => {
+    expect(iou(box(0, 0, 10, 10), box(0, 0, 10, 10))).toBe(1);
+    expect(iou(box(0, 0, 10, 10), box(50, 50, 10, 10))).toBe(0);
+  });
+});
+
+describe('batter choice', () => {
+  function clip() {
+    const tr = new PlayerTracker();
+    for (let i = 0; i < 40; i++) {
+      const t = i / 10;
+      tr.update(t, [
+        { box: box(330 + Math.sin(i) * 1, 480, 110, 300), score: 0.8 },        // batter: far end, still
+        { box: box(40 + i * 18, 700, 220, 650), score: 0.9 },                  // bowler: runs across, larger
+        { box: box(2, 800, 240, 620), score: 0.9 },                            // bystander: edge, foreground, still
+      ]);
+    }
+    return tr.tracks;
+  }
+  it('picks the still far-end player, not the bowler or the bystander', () => {
+    const choice = chooseBatter(clip(), frame);
+    expect(choice.id).toBe(1);
+    expect(choice.margin).toBeGreaterThan(SURE_MARGIN);
+  });
+  it('gives no batter when nobody was seen enough', () => {
+    const tr = new PlayerTracker();
+    tr.update(0, [{ box: box(100, 100, 100, 300), score: 0.9 }]);
+    expect(chooseBatter(tr.tracks, frame).id).toBeNull();
+  });
+});
+
+describe('crop and mapping', () => {
+  const body = box(330, 480, 110, 300);
+  it('keeps the crop inside the frame', () => {
+    const c = wantedCrop(box(0, 0, 110, 300), frame);
+    expect(c.x).toBeGreaterThanOrEqual(0);
+    expect(c.y).toBeGreaterThanOrEqual(0);
+    expect(fit(box(700, 1400, 300, 300), frame).x + fit(box(700, 1400, 300, 300), frame).w).toBeLessThanOrEqual(frame.width);
+  });
+  it('contains the whole body with room for the bat side', () => {
+    const c = wantedCrop(body, frame, { batDirection: 1 });
+    expect(c.x).toBeLessThan(body.x);
+    expect(c.x + c.w).toBeGreaterThan(body.x + body.w + 0.25 * body.w - 1);
+    expect(c.y).toBeLessThan(body.y);
+    expect(c.y + c.h).toBeGreaterThan(body.y + body.h);
+  });
+  it('changes size slowly between frames', () => {
+    const crops = smoothCrops([body, box(330, 480, 220, 600), box(330, 480, 220, 600)], frame);
+    const w = crops.map((c) => c!.w);
+    const target = wantedCrop(box(330, 480, 220, 600), frame).w;
+    expect(w[1] - w[0]).toBeLessThan((target - w[0]) * 0.5);
+  });
+  it('maps landmarks to the frame and back, on a portrait frame', () => {
+    const crop = wantedCrop(body, frame);
+    const lm: Landmark[] = [{ x: 0.5, y: 0.25, z: 0.1, visibility: 0.9 }, { x: 0.1, y: 0.9, visibility: 0.8 }];
+    const inFrame = toFrame(lm, crop, frame);
+    expect(inFrame[0].x).toBeCloseTo((crop.x + 0.5 * crop.w) / 800, 10);
+    expect(inFrame[0].y).toBeCloseTo((crop.y + 0.25 * crop.h) / 1422, 10);
+    const back = toCrop(inFrame, crop, frame);
+    expect(back[0].x).toBeCloseTo(0.5, 10);
+    expect(back[1].y).toBeCloseTo(0.9, 10);
+    expect(back[0].visibility).toBe(0.9);
+    expect(back[0].z).toBeCloseTo(0.1, 10);
+  });
+  it('upscales so the player is about the target height', () => {
+    const crop = wantedCrop(body, frame);
+    const up = upscaleSize(crop, body, 640);
+    expect(body.h * up.scale).toBeGreaterThanOrEqual(640 - 1);
+    expect(upscaleSize(crop, box(0, 0, 400, 900), 640).scale).toBe(1);
+  });
+  it('finds a pose box from visible landmarks only', () => {
+    const lm: Landmark[] = Array.from({ length: 8 }, (_, i) => ({ x: 0.4 + i * 0.01, y: 0.3 + i * 0.05, visibility: 0.9 }));
+    const b = poseBox(lm, frame)!;
+    expect(b.h).toBeCloseTo(0.35 * 1422, 5);
+    expect(poseBox(lm.slice(0, 3), frame)).toBeNull();
+  });
+});
+
+describe('joint filter', () => {
+  const lmAt = (dx: number): Landmark[] => Array.from({ length: 33 }, (_, j) => ({ x: 0.5 + dx, y: 0.2 + j * 0.02, visibility: 0.9 }));
+  it('holds a single-frame jump and marks it low confidence', () => {
+    const frames = Array.from({ length: 30 }, () => lmAt(0));
+    frames[15] = frames[15].map((p, j) => (j === 10 ? { ...p, x: p.x + 0.4 } : p));
+    const out = filterJoints(frames, { fps: 60, width: frame.width, height: frame.height });
+    expect(Math.abs(out[15][10].x - 0.5)).toBeLessThan(0.01);
+    expect(out[15][10].visibility).toBeLessThanOrEqual(0.3);
+  });
+  it('steadies noise in a still stance', () => {
+    const noisy = Array.from({ length: 60 }, (_, i) => lmAt((i % 2 ? 1 : -1) * 0.002));
+    const out = filterJoints(noisy, { fps: 60, width: frame.width, height: frame.height });
+    const spread = (f: Landmark[][]) => Math.max(...f.map((l) => l[0].x)) - Math.min(...f.map((l) => l[0].x));
+    expect(spread(out)).toBeLessThan(spread(noisy));
+  });
+});
+
+describe('far clip notice', () => {
+  it('judges the player in source pixels, not share of the frame', () => {
+    expect(farClipNotice({ playerPx: 320, videoHeightPx: 2816, fps: 60 }).tooSmall).toBe(false);
+    expect(farClipNotice({ playerPx: 90, videoHeightPx: 1422, fps: 30 }).tooSmall).toBe(true);
+  });
+  it('gives the far-away advice only for a small player in a low-quality clip', () => {
+    expect(farClipNotice({ playerPx: 300, videoHeightPx: 800, fps: 60 }).advice).toMatch(/4K at 60 fps/);
+    expect(farClipNotice({ playerPx: 300, videoHeightPx: 2160, fps: 60 }).advice).toBeNull();
+    expect(farClipNotice({ playerPx: 700, videoHeightPx: 720, fps: 30 }).advice).toBeNull();
+  });
+});
