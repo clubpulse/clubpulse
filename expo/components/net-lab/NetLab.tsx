@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator } from '../LogoLoader';
 import { WebView } from 'react-native-webview';
 import * as ImagePicker from 'expo-image-picker';
 import { Feather } from '@expo/vector-icons';
@@ -144,7 +145,7 @@ export function NetLab() {
       <Text style={{ fontFamily: pillarDisplay.heavy, fontSize: 28, color: colors.white }}>Net Lab</Text>
       <Text style={fonts.small}>One delivery at a time. The scorecard, pitch map and wagon wheel are a simulation.</Text>
       {!!error && <Text style={{ color: colors.danger }}>{error}</Text>}
-      {!!busy && <ActivityIndicator color={colors.gold} />}
+      {!!busy && <ActivityIndicator size="large" color={colors.gold} />}
       {kept && <Text style={fonts.small}>Saved. A temporary copy is still on this phone.</Text>}
 
       {step === 'setup' && (

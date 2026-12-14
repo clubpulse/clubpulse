@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Card } from '../../components/Card';
@@ -10,6 +11,7 @@ import { api } from '../../lib/api';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
+import { Glyph } from '../../components/Glyph';
 type Coach = {
   id: string;
   full_name: string;
@@ -54,7 +56,7 @@ export default function CoachesScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <BackBar />
-        <View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
       </SafeAreaView>
     );
   }
@@ -101,7 +103,7 @@ export default function CoachesScreen() {
         ListEmptyComponent={
           <Card>
             <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-              <Text style={{ fontSize: 36 }}>🏏</Text>
+              <Glyph e="🏏" size={36} />
               <Text style={fonts.title}>No coaches yet</Text>
               <Text style={[fonts.small, { textAlign: 'center' }]}>
                 Coaches appear here once your club has approved them.
@@ -177,7 +179,7 @@ function CoachCard({ coach }: { coach: Coach }) {
       {/* Stats row */}
       <View style={[styles.row, { marginTop: spacing.sm, gap: spacing.lg }]}>
         {coach.rating != null && (
-          <Text style={fonts.small}>⭐ {coach.rating.toFixed(1)}</Text>
+          <Text style={fonts.small}>★ {coach.rating.toFixed(1)}</Text>
         )}
         <Text style={fonts.small}>{coach.sessions_count} sessions</Text>
       </View>

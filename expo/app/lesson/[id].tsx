@@ -2,7 +2,8 @@
 // The answers are marked on the server, which sends back what was right and why.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -68,7 +69,7 @@ export default function LessonScreen() {
               </Pressable>
             </View>
           ) : (
-            <ActivityIndicator color={colors.gold} style={{ marginTop: spacing.xxl }} />
+            <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />
           )}
         </View>
       </SafeAreaView>
@@ -166,8 +167,8 @@ export default function LessonScreen() {
             </Text>
             {result.passed ? (
               <Text style={[fonts.regular, { marginTop: 4 }]}>
-                {result.amount > 0 ? `⭐ ${result.amount} Scores added. ` : ''}
-                {result.trackDone ? `You have finished ${result.trackDone}${result.trackBonus > 0 ? `: ⭐ ${result.trackBonus} bonus Scores` : ''}. ` : ''}
+                {result.amount > 0 ? `★ ${result.amount} Scores added. ` : ''}
+                {result.trackDone ? `You have finished ${result.trackDone}${result.trackBonus > 0 ? `: ★ ${result.trackBonus} bonus Scores` : ''}. ` : ''}
                 Now go and do the Try it drill.
               </Text>
             ) : (

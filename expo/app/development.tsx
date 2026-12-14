@@ -2,7 +2,8 @@
 // Same summary as the website (GET /api/analysis/development).
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';
@@ -51,7 +52,7 @@ export default function DevelopmentScreen() {
 
   return (
     <Screen title="Development" intro="Where each mark is heading over your next 5 sessions." onRefresh={load}>
-      {!report && !error && <ActivityIndicator color={colors.gold} />}
+      {!report && !error && <ActivityIndicator size="large" color={colors.gold} />}
       {!!error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
       {report?.sessionCount === 0 && (
         <GlowCard tint={colors.brandSky}>

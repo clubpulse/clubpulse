@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { api, ApiError } from '../../lib/api';
@@ -88,7 +89,7 @@ export default function JuniorScreen() {
       />
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
       ) : !junior ? (
         <View style={styles.center}>
           <Text style={fonts.title}>Not available</Text>

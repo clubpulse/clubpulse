@@ -2,7 +2,8 @@
 // POST /api/account/date-of-birth; the server holds the rules. Used on the locked screen, the Community screens and Profile.
 
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { api } from '../lib/api';
 import { isPlausibleIso, isUnder13, looksLikeEmail, parseDobInput } from '../lib/dob';
 import { colors, radius, spacing } from '../constants/theme';

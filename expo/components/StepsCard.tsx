@@ -1,4 +1,5 @@
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { Card } from './Card';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 import type { StepsSyncResponse } from '../lib/api';
@@ -46,7 +47,7 @@ export function StepsCard({ steps, source, status, syncing, result, error, onSyn
           </View>
           <Text style={styles.hint}>
             {steps >= GOAL
-              ? '10,000 reached: bonus Scores earned 🎉'
+              ? '10,000 reached: bonus Scores earned'
               : `${(GOAL - steps).toLocaleString('en-GB')} more for your ${GOAL.toLocaleString('en-GB')}-step bonus. You earn 1 Score per 1,000 steps.`}
           </Text>
           {source && (

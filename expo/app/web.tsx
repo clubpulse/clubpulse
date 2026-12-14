@@ -6,7 +6,8 @@
 // page asked for. Only the short-lived access token is sent, and only to our own server.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
@@ -130,7 +131,7 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
 
       {loading && !error && (
         <View style={styles.cover} pointerEvents="none">
-          <ActivityIndicator color={colors.gold} />
+          <ActivityIndicator size="large" color={colors.gold} />
         </View>
       )}
 

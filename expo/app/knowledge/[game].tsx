@@ -3,7 +3,8 @@
 // and marked there. Who Am I? shows its clues one at a time, and fewer clues means more points.
 
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { api, ApiError } from '../../lib/api';
@@ -75,7 +76,7 @@ export default function KnowledgeGameScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <Stack.Screen options={{ title: status?.title ?? 'Game' }} />
       <ScrollView contentContainerStyle={styles.content}>
-        {!status && !error && <ActivityIndicator color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!status && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
         {error && <View style={[styles.card, { borderColor: colors.danger }]}><Text style={fonts.regular}>{error}</Text></View>}
 
         {status && !done && q && (
@@ -134,7 +135,7 @@ export default function KnowledgeGameScreen() {
               <Text style={fonts.title}>
                 {done.amount > 0 ? `+${done.amount} Scores` : done.capped ? 'Weekly Scores limit reached' : status?.maxAmount ? 'No Scores this time' : 'Played for fun'}
               </Text>
-              {done.card && <Text style={[fonts.regular, { color: colors.gold, marginTop: 6 }]}>🎟️ A perfect round. You earned a scratch card.</Text>}
+              {done.card && <Text style={[fonts.regular, { color: colors.gold, marginTop: 6 }]}>A perfect round. You earned a scratch card.</Text>}
               <Text style={[fonts.small, { marginTop: 6 }]}>A new round starts tomorrow.</Text>
             </View>
             {done.review.map((r, i) => (

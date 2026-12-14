@@ -1,7 +1,8 @@
 // Club admin: the safeguarding queue. Open concerns in your clubs; move each one along.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';
 import { GlowCard } from '../components/Magic';
@@ -25,7 +26,7 @@ export default function SafeguardingQueue() {
 
   return (
     <Screen title="Safeguarding queue" intro="Concerns sent by parents, coaches and members. Only club admins see this." onRefresh={load}>
-      {!items && !error && <ActivityIndicator color={colors.white} />}
+      {!items && !error && <ActivityIndicator size="large" color={colors.white} />}
       {!!error && <Text style={fonts.small}>{error}</Text>}
       {items?.length === 0 && <Text style={fonts.small}>Nothing open. New concerns appear here.</Text>}
       {items?.map((i) => (

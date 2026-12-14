@@ -2,7 +2,8 @@
 // Adults only. Clubs post from the website. Behind the Community switch.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../lib/api';
 import { BLUE, SCOPES, WITHIN, type Scope } from '../../lib/community';
@@ -40,7 +41,7 @@ export default function ShortagesScreen() {
         <Chips value={within} onChange={(k) => setWithin(within === k ? null : k)} options={WITHIN} />
         {note && <Text style={[fonts.small, { color: colors.danger }]}>{note}</Text>}
         {error && <CommunityError message={error} onSaved={load} />}
-        {!list && !error && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!list && !error && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
         {list && list.length === 0 && !error && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>No clubs are short of players near you right now.</Text>}
         {list?.map((s) => (
           <View key={s.id} style={styles.card}>

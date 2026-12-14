@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { api, ApiError } from '../lib/api';
@@ -18,7 +19,7 @@ export default function ProgressScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        {!data && !error && <ActivityIndicator color={colors.gold} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.gold} />}
         {error && <Text style={{ color: colors.danger }}>{error}</Text>}
         {data && (
           <>

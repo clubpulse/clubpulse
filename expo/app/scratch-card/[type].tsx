@@ -23,6 +23,7 @@ import {
 import { PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED } from '../../constants/features';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
+import { Glyph } from '../../components/Glyph';
 export default function ScratchCardScreen() {
   // Reachable by deep link even with the Store switched off
   if (!STORE_ENABLED || !PAID_SCRATCH_CARDS_ENABLED) return <Redirect href="/" />;
@@ -105,7 +106,7 @@ function ScratchCardScreenContent() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: cardTier === 'match_day' ? '🏟️ Match Day Card' : '🏏 Net Session Card',
+          title: cardTier === 'match_day' ? 'Match Day Card' : 'Net Session Card',
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.white,
         }}
@@ -114,7 +115,7 @@ function ScratchCardScreenContent() {
         {/* Card header */}
         <View style={styles.cardHeader}>
           <Text style={[fonts.heading, { textAlign: 'center' }]}>
-            {cardTier === 'match_day' ? '🏟️ Match Day' : '🏏 Net Session'}
+            {cardTier === 'match_day' ? 'Match Day' : 'Net Session'}
           </Text>
           <Text style={[fonts.small, { textAlign: 'center' }]}>
             {cardTier === 'match_day'
@@ -153,7 +154,7 @@ function ScratchCardScreenContent() {
         {showPrize && (
           <Animated.View style={[styles.prizeContainer, { transform: [{ scale: prizeScale }] }]}>
             <Card style={styles.prizeCard}>
-              <Text style={{ fontSize: 48, textAlign: 'center' }}>{result.prizeTier.emoji}</Text>
+              <View style={{ alignItems: 'center' }}><Glyph e={result.prizeTier.emoji} size={48} /></View>
               <Text style={[fonts.heading, { textAlign: 'center', fontSize: 22, marginTop: spacing.sm }]}>
                 {result.prizeTier.label}
               </Text>
@@ -177,9 +178,7 @@ function ScratchCardScreenContent() {
                       onPress={() => setChosen(idx)}
                       style={({ pressed }) => [styles.choiceRow, pressed && { opacity: 0.7 }]}
                     >
-                      <Text style={{ fontSize: 20 }}>
-                        {choice.awinDeal ? AWIN_CATEGORY_CONFIG[choice.awinDeal.category].icon : '🎁'}
-                      </Text>
+                      <Glyph e={choice.awinDeal ? AWIN_CATEGORY_CONFIG[choice.awinDeal.category].icon : '🎁'} size={20} />
                       <View style={{ flex: 1 }}>
                         <Text style={fonts.title}>{choice.label}</Text>
                         <Text style={fonts.small}>
@@ -200,7 +199,7 @@ function ScratchCardScreenContent() {
               {chosenPrize?.awinDeal && (
                 <View style={styles.awinDealCard}>
                   <View style={styles.awinCategoryBadge}>
-                    <Text style={{ fontSize: 14 }}>{AWIN_CATEGORY_CONFIG[chosenPrize.awinDeal.category].icon}</Text>
+                    <Glyph e={AWIN_CATEGORY_CONFIG[chosenPrize.awinDeal.category].icon} size={14} />
                     <Text style={styles.awinCategoryText}>
                       {AWIN_CATEGORY_CONFIG[chosenPrize.awinDeal.category].label}
                     </Text>
@@ -222,7 +221,7 @@ function ScratchCardScreenContent() {
               {/* Bonus prize on top of the chosen discount */}
               {result.bonus && (
                 <View style={styles.scoresPrizeRow}>
-                  <Text style={styles.scoresPrizeIcon}>{result.bonus.type === 'scores' ? '🪙' : '🎉'}</Text>
+                  <Glyph e={result.bonus.type === 'scores' ? '🪙' : '🎉'} size={24} />
                   <Text style={styles.scoresPrizeValue}>Bonus: {result.bonus.label}</Text>
                 </View>
               )}
@@ -290,7 +289,7 @@ function PanelCard({
           pressed && { opacity: 0.8 },
         ]}
       >
-        <Text style={{ fontSize: 28 }}>🏏</Text>
+        <Glyph e="🏏" size={28} />
         <Text style={styles.panelHiddenLabel}>
           {cardTier === 'match_day' ? `Ball ${index + 1}` : `Panel ${index + 1}`}
         </Text>
@@ -308,7 +307,7 @@ function PanelCard({
 
   return (
     <View style={[styles.panel, { backgroundColor: display.bgColor, borderColor: display.color }]}>
-      <Text style={{ fontSize: 28 }}>{display.emoji}</Text>
+      <Glyph e={display.emoji} size={28} />
       <Text style={[styles.panelLabel, { color: display.color }]}>{display.label}</Text>
       {panel.runs > 0 && (
         <Text style={[styles.panelRuns, { color: display.color }]}>+{panel.runs}</Text>

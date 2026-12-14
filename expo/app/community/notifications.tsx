@@ -1,7 +1,8 @@
 // Notifications: someone wants to connect, someone accepted. Opening a request goes to Partnerships.
 
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { api } from '../../lib/api';
@@ -41,7 +42,7 @@ export default function NotificationsScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor={BLUE} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         {error && <CommunityError message={error} onSaved={load} />}
-        {!items && <ActivityIndicator color={BLUE} />}
+        {!items && <ActivityIndicator size="large" color={BLUE} />}
         <Text style={styles.title}>Messages</Text>
         {threads.length === 0 && <Text style={fonts.small}>Messages open once you have a Partnership.</Text>}
         {threads.map((t) => (

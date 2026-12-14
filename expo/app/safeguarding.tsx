@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, router, useSegments } from 'expo-router';
 import { Card } from '../components/Card';
@@ -17,6 +10,7 @@ import { getJuniorAgeCategory, isParentLinkRequired } from '../lib/roles';
 import { api } from '../lib/api';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
+import { Glyph } from '../components/Glyph';
 type DbsRecord = {
   id: string;
   holder_name: string;
@@ -67,7 +61,7 @@ export default function SafeguardingScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={inTab ? ['top'] : undefined}>
         {!inTab && <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />}
-        <View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
       </SafeAreaView>
     );
   }
@@ -138,7 +132,7 @@ export default function SafeguardingScreen() {
                   {juniors.length === 0 ? (
                     <Card>
                       <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-                        <Text style={{ fontSize: 32 }}>👨‍👧</Text>
+                        <Glyph e="👨‍👧" size={32} />
                         <Text style={fonts.regular}>No linked juniors</Text>
                         <Text style={[fonts.small, { textAlign: 'center' }]}>
                           {isParent
@@ -172,7 +166,7 @@ export default function SafeguardingScreen() {
                               {/* Link status badge */}
                               <View style={[styles.statusBadge, linkStatusStyle(j.link_status)]}>
                                 <Text style={[styles.statusText, { color: linkStatusColor(j.link_status) }]}>
-                                  {j.link_status === 'approved' ? '✓ Linked' : j.link_status === 'pending' ? '⏳ Pending' : '✗ Rejected'}
+                                  {j.link_status === 'approved' ? '✓ Linked' : j.link_status === 'pending' ? 'Pending' : '✗ Rejected'}
                                 </Text>
                               </View>
                               {/* Consent badge */}
@@ -187,7 +181,7 @@ export default function SafeguardingScreen() {
                           {/* Age category indicator */}
                           {ageCategory && (
                             <View style={[styles.ageCategoryBar, { backgroundColor: ageCategoryBg(ageCategory) }]}>
-                              <Text style={{ fontSize: 12 }}>{ageCategoryEmoji(ageCategory)}</Text>
+                              <Glyph e={ageCategoryEmoji(ageCategory)} size={12} />
                               <Text style={[styles.ageCategoryText, { color: ageCategoryColor(ageCategory) }]}>
                                 {ageCategory === 'under_16'
                                   ? 'Under 16: a parent link is required'
@@ -201,7 +195,7 @@ export default function SafeguardingScreen() {
                           {/* Warning for U16 without approved link */}
                           {linkRequired === 'mandatory' && j.link_status !== 'approved' && (
                             <View style={styles.warningBar}>
-                              <Text style={{ fontSize: 14 }}>⚠️</Text>
+                              <Glyph e="⚠️" size={14} />
                               <Text style={styles.warningText}>
                                 This junior cannot participate until this link is admin-approved.
                               </Text>
@@ -221,7 +215,7 @@ export default function SafeguardingScreen() {
                   {dbsRecords.length === 0 ? (
                     <Card>
                       <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-                        <Text style={{ fontSize: 32 }}>🛡️</Text>
+                        <Glyph e="🛡️" size={32} />
                         <Text style={fonts.regular}>No DBS records</Text>
                         <Text style={[fonts.small, { textAlign: 'center' }]}>
                           {isAdmin ? 'DBS checks for your coaches and volunteers will appear here.' : 'Your own DBS check will appear here once your club records it.'}
@@ -238,7 +232,7 @@ export default function SafeguardingScreen() {
                           </View>
                           <View style={[styles.statusBadge, dbsStyle(d.dbs_status)]}>
                             <Text style={[styles.statusText, { color: dbsColor(d.dbs_status) }]}>
-                              {d.dbs_status === 'verified' ? '✓ Verified' : d.dbs_status === 'pending' ? '⏳ Pending' : '⚠ Expired'}
+                              {d.dbs_status === 'verified' ? '✓ Verified' : d.dbs_status === 'pending' ? 'Pending' : 'Expired'}
                             </Text>
                           </View>
                         </View>
@@ -283,7 +277,7 @@ function AgeRule({ emoji, label, description, color }: { emoji: string; label: s
   return (
     <View style={{ gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Text style={{ fontSize: 16 }}>{emoji}</Text>
+        <Glyph e={emoji} size={16} />
         <Text style={[fonts.regular, { color, fontWeight: '600' }]}>{label}</Text>
       </View>
       <Text style={[fonts.small, { marginLeft: 28 }]}>{description}</Text>
@@ -294,7 +288,7 @@ function AgeRule({ emoji, label, description, color }: { emoji: string; label: s
 function PolicyRow({ label, icon }: { label: string; icon: string }) {
   return (
     <Pressable style={({ pressed }) => [styles.policyRow, pressed && { opacity: 0.7 }]}>
-      <Text style={{ fontSize: 18 }}>{icon}</Text>
+      <Glyph e={icon} size={18} />
       <Text style={[fonts.regular, { flex: 1 }]}>{label}</Text>
       <Text style={{ color: colors.brandSky, fontSize: 16 }}>›</Text>
     </Pressable>

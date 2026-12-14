@@ -2,7 +2,8 @@
 // posted here is read by the safety check first, and Report sits on every post.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -71,7 +72,7 @@ function LiveFeed() {
         {tell && <Stopped tell={tell} onClose={() => setTell(null)} />}
 
         {error && <CommunityError message={error} onSaved={load} />}
-        {!feed && !error && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!feed && !error && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
         {feed && feed.posts.length === 0 && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>Nothing here yet. Be the first to post.</Text>}
 
         {feed?.posts.map((p) => (
@@ -136,7 +137,7 @@ function Replies({ postId, onChange }: { postId: string; onChange: () => void })
 
   return (
     <View style={styles.replies}>
-      {!list && <ActivityIndicator color={BLUE} />}
+      {!list && <ActivityIndicator size="large" color={BLUE} />}
       {list?.map((c) => (
         <Pressable key={c.id} onLongPress={() => !c.mine && safetyMenu('comment', c.id, c.author, load)} accessibilityHint={c.mine ? undefined : 'Hold to report or block'}>
           <Text style={styles.reply}><Text style={{ fontWeight: '700', color: colors.white }}>{c.author.name}  </Text>{c.body}</Text>

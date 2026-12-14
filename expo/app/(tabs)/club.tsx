@@ -1,17 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Modal,
-  Pressable,
-  RefreshControl,
-  Share,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, FlatList, Modal, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,6 +12,7 @@ import type { ApprovalRequest } from '../../lib/roles';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
+import { Glyph } from '../../components/Glyph';
 type Tab = 'overview' | 'approvals' | 'members';
 type Member = { id: string; role: string; is_active: boolean; joined_at: string; full_name: string | null; display_name: string | null };
 type Invite = { clubName: string; code: string };
@@ -81,7 +71,7 @@ export default function ClubScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <BackBar />
-        <View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
       </SafeAreaView>
     );
   }
@@ -230,7 +220,7 @@ export default function ClubScreen() {
             {tab === 'members' && isAdmin && (
               <View style={{ gap: spacing.sm }}>
                 <Text style={fonts.title}>Members{members ? ` (${members.filter((m) => m.is_active).length})` : ''}</Text>
-                {!members && !membersError && <ActivityIndicator color={colors.brandSky} style={{ marginTop: spacing.md }} />}
+                {!members && !membersError && <ActivityIndicator size="large" color={colors.brandSky} style={{ marginTop: spacing.md }} />}
                 {!!membersError && (
                   <Pressable onPress={loadMembers} style={styles.alertCard}>
                     <Text style={[fonts.regular, { flex: 1 }]}>{membersError} Tap to try again.</Text>
@@ -263,7 +253,7 @@ export default function ClubScreen() {
           tab === 'approvals' ? (
             <Card>
               <View style={{ alignItems: 'center', padding: spacing.md, gap: spacing.sm }}>
-                <Text style={{ fontSize: 32 }}>✅</Text>
+                <Glyph e="✅" size={32} />
                 <Text style={fonts.regular}>All caught up</Text>
                 <Text style={[fonts.small, { textAlign: 'center' }]}>
                   No pending approval requests right now.
@@ -397,7 +387,7 @@ function InviteSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
           ) : error ? (
             <Text style={[fonts.small, { color: colors.danger, textAlign: 'center' }]}>{error}</Text>
           ) : (
-            <ActivityIndicator color={colors.brandSky} />
+            <ActivityIndicator size="large" color={colors.brandSky} />
           )}
         </View>
         <Pressable style={[styles.sheetPrimary, (!invite || busy) && { opacity: 0.5 }]} onPress={share} disabled={!invite || busy}>

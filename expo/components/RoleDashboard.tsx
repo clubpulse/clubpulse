@@ -3,7 +3,8 @@
 // The role is chosen under the greeting. The greeting and points sit in the top bar.
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { ROLE_PAGES, type PageRole, type Target } from '../lib/rolePages';

@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import {
-  ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View,
-} from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 import type { CompanionMessage } from '../hooks/useCompanion';
 

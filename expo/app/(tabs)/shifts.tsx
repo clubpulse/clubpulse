@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +11,7 @@ import { api, ApiError } from '../../lib/api';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
+import { Glyph } from '../../components/Glyph';
 type Shift = {
   id: string;
   title: string;
@@ -133,11 +126,11 @@ export default function ShiftsScreen() {
         }
         ListEmptyComponent={
           loading ? (
-            <View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View>
+            <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
           ) : (
             <Card>
               <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-                <Text style={{ fontSize: 36 }}>📋</Text>
+                <Glyph e="📋" size={36} />
                 <Text style={fonts.title}>
                   {tab === 'available' ? 'No Shifts Available' : 'No Upcoming Shifts'}
                 </Text>
@@ -193,7 +186,7 @@ function ShiftCard({
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={fonts.title} numberOfLines={1}>{shift.title}</Text>
           <Text style={fonts.small}>{dateStr}  ·  {timeStr}</Text>
-          {shift.location && <Text style={fonts.small}>📍 {shift.location}</Text>}
+          {shift.location && <Text style={fonts.small}>{shift.location}</Text>}
         </View>
 
         {/* Scores reward badge */}

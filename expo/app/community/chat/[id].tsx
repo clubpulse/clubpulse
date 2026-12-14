@@ -2,7 +2,8 @@
 // check before it is delivered, and Report and Block are one tap away.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from '../../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -49,7 +50,7 @@ export default function ChatScreen() {
         <ScrollView ref={scroller} contentContainerStyle={styles.content} onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: false })} keyboardShouldPersistTaps="handled">
           <Text style={[fonts.small, { textAlign: 'center' }]}>The Third Umpire checks every message before it is delivered.</Text>
           {error && <CommunityError message={error} onSaved={load} style={{ textAlign: 'center' }} />}
-          {!thread && !error && <ActivityIndicator color={BLUE} />}
+          {!thread && !error && <ActivityIndicator size="large" color={BLUE} />}
           {thread?.messages.map((m) => (
             <Pressable key={m.id} onLongPress={() => !m.mine && safetyMenu('message', m.id, thread.person, () => router.back())} accessibilityHint={m.mine ? undefined : 'Hold to report or block'}
               style={[styles.bubble, m.mine ? styles.mine : styles.theirs]}>

@@ -2,7 +2,8 @@
 // message) and requests you have sent. Shown as one view of the Partnerships screen.
 
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
@@ -33,7 +34,7 @@ export function MyPartnerships() {
     <View style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor={BLUE} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         {error && <CommunityError message={error} onSaved={load} />}
-        {!rows && !error && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!rows && !error && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
 
         {group('incoming').length > 0 && <Text style={styles.section} accessibilityRole="header">Want to partner with you</Text>}
         {group('incoming').map((r) => (

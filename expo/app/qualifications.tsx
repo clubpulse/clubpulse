@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError } from '../lib/api';
 import { colors, fonts, radius, spacing } from '../constants/theme';
@@ -41,7 +42,7 @@ export default function QualificationsScreen() {
         <Text style={fonts.small}>Log a course you have completed.</Text>
         {data?.unavailable && <Text style={fonts.small}>{data.unavailable}</Text>}
         {!data?.clubId && data && <Text style={fonts.small}>Join a club before you log a qualification.</Text>}
-        {!data && !error && <ActivityIndicator color={colors.gold} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.gold} />}
         {error && <Text style={{ color: colors.danger }}>{error}</Text>}
         {notice && <Text style={{ color: colors.success }}>{notice}</Text>}
         <Text style={fonts.title}>Yours</Text>

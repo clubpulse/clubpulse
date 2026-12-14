@@ -1,4 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { Card } from './Card';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 import type { Wallet } from '../lib/api';
@@ -15,7 +16,7 @@ export function WalletCard({ wallet, loading }: { wallet: Wallet | null; loading
     <Card>
       <Text style={styles.label}>YOUR SCORES</Text>
       {loading ? (
-        <ActivityIndicator color={colors.gold} style={{ alignSelf: 'flex-start' }} />
+        <ActivityIndicator size="large" color={colors.gold} style={{ alignSelf: 'flex-start' }} />
       ) : (
         <>
           <Text style={fonts.big}>{total.toLocaleString('en-GB')}</Text>

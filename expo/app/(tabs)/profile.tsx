@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -87,7 +88,7 @@ export default function ProfileScreen() {
         {error ? (
           <Text style={{ color: colors.danger }}>{error}</Text>
         ) : !data ? (
-          <ActivityIndicator color={colors.gold} />
+          <ActivityIndicator size="large" color={colors.gold} />
         ) : (
           <>
             <Card style={{ alignItems: 'center', gap: spacing.sm }}>
@@ -166,13 +167,13 @@ export default function ProfileScreen() {
 
         {/* Quick links */}
         <View style={{ gap: spacing.sm }}>
-          <ProfileLink label="🛡️ Safeguarding" onPress={() => router.push('/safeguarding')} />
-          <ProfileLink label="💰 Wallet" onPress={() => router.push('/wallet' as any)} />
-          <ProfileLink label="🛒 Marketplace" onPress={() => router.push('/marketplace' as any)} />
-          <ProfileLink label="🤖 Coach AI" onPress={() => router.push('/companion' as any)} />
-          <ProfileLink label="📖 My Sporting Soul" onPress={() => router.push('/sporting-soul')} />
-          {PRIVACY_URL && <ProfileLink label="🔒 Privacy policy" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL!)} />}
-          {TERMS_URL && <ProfileLink label="📄 Terms of use" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL!)} />}
+          <ProfileLink label="Safeguarding" onPress={() => router.push('/safeguarding')} />
+          <ProfileLink label="Wallet" onPress={() => router.push('/wallet' as any)} />
+          <ProfileLink label="Marketplace" onPress={() => router.push('/marketplace' as any)} />
+          <ProfileLink label="Coach AI" onPress={() => router.push('/companion' as any)} />
+          <ProfileLink label="My Sporting Soul" onPress={() => router.push('/sporting-soul')} />
+          {PRIVACY_URL && <ProfileLink label="Privacy policy" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL!)} />}
+          {TERMS_URL && <ProfileLink label="Terms of use" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL!)} />}
         </View>
 
         <Pressable onPress={confirmSignOut} style={({ pressed }) => [styles.signOut, pressed && { opacity: 0.7 }]}>
@@ -185,7 +186,7 @@ export default function ProfileScreen() {
           style={({ pressed }) => [styles.deleteAccount, pressed && { opacity: 0.7 }]}
         >
           {deleting ? (
-            <ActivityIndicator color={colors.textMuted as string} />
+            <ActivityIndicator size="large" color={colors.textMuted as string} />
           ) : (
             <Text style={fonts.small}>Delete account</Text>
           )}

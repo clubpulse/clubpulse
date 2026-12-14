@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Card } from '../../components/Card';
@@ -36,7 +37,7 @@ export default function CoachDetailScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <Stack.Screen options={{ title: 'Coach', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />
-        <View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
       </SafeAreaView>
     );
   }
@@ -81,7 +82,7 @@ export default function CoachDetailScreen() {
           <View style={styles.statsRow}>
             {coach.rating != null && (
               <View style={styles.stat}>
-                <Text style={[styles.statVal, { color: colors.gold }]}>⭐ {coach.rating.toFixed(1)}</Text>
+                <Text style={[styles.statVal, { color: colors.gold }]}>★ {coach.rating.toFixed(1)}</Text>
                 <Text style={fonts.small}>Rating</Text>
               </View>
             )}

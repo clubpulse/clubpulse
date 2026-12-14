@@ -4,13 +4,15 @@
 // is done; this screen only shows it and asks to claim.
 
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api, ApiError } from '../lib/api';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
+import { Glyph } from '../components/Glyph';
 type Reward = { id: string; label: string; amount: number; ready: boolean; claimed: boolean };
 type Goal = {
   key: string;
@@ -81,7 +83,7 @@ export default function RewardsScreen() {
       const res = await api<{ amount: number; capped: boolean }>('/api/rewards/claim', { method: 'POST', body: { id: reward.id } });
       setNotice({
         good: true,
-        text: res.capped ? `⭐ ${res.amount} Scores added. Your weekly limit trimmed this one.` : `⭐ ${res.amount} Scores added.`,
+        text: res.capped ? `★ ${res.amount} Scores added. Your weekly limit trimmed this one.` : `★ ${res.amount} Scores added.`,
       });
     } catch (e) {
       setNotice({ good: false, text: e instanceof ApiError ? e.message : 'Could not claim this reward.' });
@@ -100,7 +102,7 @@ export default function RewardsScreen() {
         text: res.gotCard
           ? `Checked in: day ${res.day}. You earned a scratch card. Open it from Scratch cards above.`
           : res.amount > 0
-            ? `Checked in: day ${res.day}. ⭐ ${res.amount} Scores added.`
+            ? `Checked in: day ${res.day}. ★ ${res.amount} Scores added.`
             : `Checked in: day ${res.day}.`,
       });
     } catch (e) {
@@ -124,13 +126,13 @@ export default function RewardsScreen() {
 
   const claimControl = (r: Reward) =>
     r.claimed ? (
-      <Text style={styles.claimed}>Claimed ⭐ {r.amount}</Text>
+      <Text style={styles.claimed}>Claimed ★ {r.amount}</Text>
     ) : r.ready && r.amount > 0 ? (
       <Pressable onPress={() => claim(r)} disabled={busy !== null} style={styles.claimBtn}>
-        {busy === r.id ? <ActivityIndicator color={colors.background} /> : <Text style={styles.claimBtnText}>Claim ⭐ {r.amount}</Text>}
+        {busy === r.id ? <ActivityIndicator color={colors.background} /> : <Text style={styles.claimBtnText}>Claim ★ {r.amount}</Text>}
       </Pressable>
     ) : (
-      <Text style={styles.locked}>⭐ {r.amount}</Text>
+      <Text style={styles.locked}>★ {r.amount}</Text>
     );
 
   const renderGoal = (period: Period, g: Goal, accent: string) => {
@@ -140,7 +142,7 @@ export default function RewardsScreen() {
     const pct = Math.round((g.progress / g.target) * 100);
     return (
       <View key={g.key} style={styles.goal}>
-        <Text style={styles.goalIcon}>{g.icon}</Text>
+        <Glyph e={g.icon} size={22} />
         <View style={{ flex: 1 }}>
           <View style={styles.headRow}>
             <Text style={[styles.goalTitle, g.done && { color: colors.white }]}>{g.title}</Text>
@@ -208,7 +210,7 @@ export default function RewardsScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
       >
-        {!data && !error && <ActivityIndicator color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
         {error && (
           <View style={styles.card}>
             <Text style={fonts.regular}>{error}</Text>
@@ -229,7 +231,7 @@ export default function RewardsScreen() {
         )}
 
         <Pressable onPress={() => router.push('/badges' as never)} style={[styles.card, styles.headRow]} accessibilityRole="button">
-          <Text style={styles.goalIcon}>🏅</Text>
+          <Glyph e="🏅" size={22} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.goalTitle, { color: colors.white }]}>Honours Board</Text>
             <Text style={[fonts.small, { marginTop: 2 }]}>Badges for what you have achieved, to share</Text>
@@ -239,7 +241,7 @@ export default function RewardsScreen() {
 
         {cards !== null && (
           <Pressable onPress={() => router.push('/scratch-cards' as never)} style={[styles.card, styles.headRow, cards > 0 && { borderColor: colors.gold }]}>
-            <Text style={styles.goalIcon}>🎟️</Text>
+            <Glyph e="🎟️" size={22} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.goalTitle, { color: colors.white }]}>Scratch cards</Text>
               <Text style={[fonts.small, { marginTop: 2 }]}>

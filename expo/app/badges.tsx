@@ -3,7 +3,8 @@
 // a sentence and a link to a public page about the badge. Neither names the member or their club.
 
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -85,7 +86,7 @@ export default function BadgesScreen() {
         )}
 
         {error && <Text style={[fonts.regular, { color: colors.danger }]}>{error}</Text>}
-        {!data && !error && <ActivityIndicator color={colors.gold} style={{ marginTop: spacing.xl }} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xl }} />}
 
         {data && GROUPS.map((g) => {
           const all = data.badges.filter((b) => b.group === g.key);

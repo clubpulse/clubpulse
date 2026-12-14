@@ -3,7 +3,8 @@
 // (HOME_EXTRAS_ENABLED, FIXTURES_ENABLED). The role under the greeting switches what Home and the footer show.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,6 +26,7 @@ import { UpsellBanner } from '../../components/UpsellBanner';
 import { DEALS_ENABLED, FIXTURES_ENABLED, HOME_EXTRAS_ENABLED, PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED, VOLUNTEERS_ENABLED } from '../../constants/features';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
+import { Glyph } from '../../components/Glyph';
 type Home = {
   club: string | null;
   junior: boolean;
@@ -145,7 +147,7 @@ export default function HomeScreen() {
     <View style={styles.hero}>
       <Text style={styles.heroEyebrow}>Next fixture{when ? ` · ${when.day}` : ''}</Text>
       {!home && !homeError ? (
-        <ActivityIndicator color={colors.white} style={{ alignSelf: 'flex-start', marginVertical: spacing.md }} />
+        <ActivityIndicator size="large" color={colors.white} style={{ alignSelf: 'flex-start', marginVertical: spacing.md }} />
       ) : fixture ? (
         <>
           <Text style={styles.heroTitle}>{home?.club ?? 'Your club'} v {fixture.opponent}</Text>
@@ -194,7 +196,7 @@ export default function HomeScreen() {
             {role && <RoleSwitch role={role} pages={pages} onPick={setRole} />}
           </View>
           <Pressable onPress={() => router.push('/launch-scores')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open your Scores`}>
-            <Text style={styles.scoreBadgeText}>⭐ {num(balance)}</Text>
+            <Text style={styles.scoreBadgeText}>★ {num(balance)}</Text>
           </Pressable>
           <Pressable onPress={() => router.push('/(tabs)/profile')} style={styles.profileBtn} accessibilityRole="button" accessibilityLabel="Your profile">
             <Ionicons name="person" size={17} color={colors.white} />
@@ -203,7 +205,7 @@ export default function HomeScreen() {
 
         {/* ── The dashboard for the role this person is using ── */}
         {rolesLoading && !role ? (
-          <ActivityIndicator color={colors.gold} style={{ marginVertical: spacing.xl }} />
+          <ActivityIndicator size="large" color={colors.gold} style={{ marginVertical: spacing.xl }} />
         ) : role ? (
           <RoleDashboard
             role={role}
@@ -247,7 +249,7 @@ export default function HomeScreen() {
         {/* ── A card waiting to be scratched ── */}
         {PAID_SCRATCH_CARDS_ENABLED && cards?.on && cards.waiting > 0 && (
           <Pressable onPress={() => router.push('/scratch-cards')} accessibilityRole="button" style={({ pressed }) => [styles.prompt, pressed && { opacity: 0.75 }]}>
-            <Text style={{ fontSize: 20 }}>🎟️</Text>
+            <Glyph e="🎟️" size={20} />
             <View style={{ flex: 1 }}>
               <Text style={styles.promptTitle}>{cards.waiting} scratch {cards.waiting === 1 ? 'card' : 'cards'} to open</Text>
               <Text style={fonts.small}>Tap to scratch</Text>
