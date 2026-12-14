@@ -1,5 +1,5 @@
 import { PlayerTracker, iou, type Box } from '@/lib/analysis/player-track';
-import { chooseBatter, SURE_MARGIN } from '@/lib/analysis/batter-select';
+import { chooseBatter, SURE_MARGIN, MIN_BODY_RATIO } from '@/lib/analysis/batter-select';
 import { fit, poseBox, smoothCrops, toCrop, toFrame, upscaleSize, wantedCrop } from '@/lib/analysis/crop-map';
 import { filterJoints } from '@/lib/analysis/joint-filter';
 import { farClipNotice } from '@/lib/analysis/framing';
@@ -47,8 +47,8 @@ describe('batter choice', () => {
     for (let i = 0; i < 40; i++) {
       const t = i / 10;
       tr.update(t, [
-        { box: box(330 + Math.sin(i) * 1, 480, 110, 300), score: 0.8 },        // batter: far end, still
-        { box: box(40 + i * 18, 700, 220, 650), score: 0.9 },                  // bowler: runs across, larger
+        { box: box(330 + Math.sin(i) * 1, 480, 110 + (i > 25 ? (i - 25) * 3 : 0), 300), score: 0.8 }, // batter: far end, still, widens in the stroke
+        { box: box(40 + i * 18, 700, 220 + (i % 5) * 12, 650), score: 0.9 },    // bowler: runs across, larger
         { box: box(2, 800, 240, 620), score: 0.9 },                            // bystander: edge, foreground, still
       ]);
     }
@@ -58,6 +58,25 @@ describe('batter choice', () => {
     const choice = chooseBatter(clip(), frame);
     expect(choice.id).toBe(1);
     expect(choice.margin).toBeGreaterThan(SURE_MARGIN);
+  });
+  it('ignores a still, far-away poster-shaped box that never changes', () => {
+    const tr = new PlayerTracker();
+    for (let i = 0; i < 40; i++) {
+      tr.update(i / 10, [
+        { box: box(600, 300, 60, 160), score: 0.9 },   // poster: far, perfectly still, full-body shaped, fixed size
+        { box: box(330, 480, 110 + (i > 25 ? (i - 25) * 3 : 0), 300), score: 0.7 }, // the real batter
+      ]);
+    }
+    const choice = chooseBatter(tr.tracks, frame);
+    expect(choice.scores.map((s) => s.id)).toEqual([choice.id]);
+    expect(choice.id).toBe(2);
+  });
+  it('ignores a squat box that is not a full body', () => {
+    const tr = new PlayerTracker();
+    for (let i = 0; i < 20; i++) tr.update(i / 10, [{ box: box(300, 500, 200 + i * 8, 250), score: 0.9 }]);
+    expect(MIN_BODY_RATIO).toBe(2.2);
+    const choice = chooseBatter(tr.tracks, frame);
+    expect(choice.id).toBeNull();
   });
   it('gives no batter when nobody was seen enough', () => {
     const tr = new PlayerTracker();

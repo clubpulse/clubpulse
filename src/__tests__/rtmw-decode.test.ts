@@ -1,6 +1,7 @@
 import {
   MEDIAPIPE_FROM_COCO17, MEDIAPIPE_FROM_RTMW, MODEL_INPUT, WHOLEBODY_COUNT, decodeSimcc, keypointsToFrame, mapCoco17,
-  mapWholeBody, modelBox, cropSource, scoreToVisibility, toTensor, type Keypoint,
+  mapWholeBody, modelBox, cropSource, scoreToVisibility, toTensor, calibrationFor, SCORE_CALIBRATION, DEFAULT_POSE_MODEL,
+  UNVERIFIED_INPUT, type Keypoint, type ScoreCalibration,
 } from '@/lib/analysis/rtmw-decode';
 import { L } from '@/lib/analysis/pose-metrics';
 
@@ -117,17 +118,37 @@ describe('back to the full frame', () => {
   });
 });
 
+const CAL: ScoreCalibration = { midpoint: 3.0, slope: 4, provisional: true };
+
 describe('score to visibility', () => {
-  it('is the clamped identity until the side-by-side test calibrates it', () => {
-    expect(scoreToVisibility(0.42)).toBe(0.42);
-    expect(scoreToVisibility(3)).toBe(1);
-    expect(scoreToVisibility(0)).toBe(0);
-    expect(scoreToVisibility(NaN)).toBe(0);
+  it('does not saturate raw SimCC scores: a score of 0.64 is nearly invisible, not 1', () => {
+    expect(scoreToVisibility(0.64, CAL)).toBeLessThan(0.01);
+    expect(scoreToVisibility(3.0, CAL)).toBeCloseTo(0.5);
+    expect(scoreToVisibility(3.5, CAL)).toBeGreaterThan(0.85);
+    expect(scoreToVisibility(5.73, CAL)).toBeGreaterThan(0.99);
   });
 
-  it('applies a measured calibration when one is given', () => {
-    expect(scoreToVisibility(0.3, { midpoint: 0.3, slope: 10 })).toBeCloseTo(0.5);
-    expect(scoreToVisibility(0.6, { midpoint: 0.3, slope: 10 })).toBeGreaterThan(0.9);
+  it('gives 0 for a missing or invalid score', () => {
+    expect(scoreToVisibility(0, CAL)).toBe(0);
+    expect(scoreToVisibility(NaN, CAL)).toBe(0);
+  });
+
+  it('keeps the rtmw-l calibration, marked provisional', () => {
+    expect(calibrationFor('rtmw-l')).toEqual({ midpoint: 3.0, slope: 4, provisional: true });
+  });
+
+  it('throws for a model with no fitted calibration instead of guessing', () => {
+    expect(() => calibrationFor('rtmpose-m')).toThrow(/no score calibration/);
+    expect(() => calibrationFor('rtmw-m')).toThrow();
+    expect(() => mapCoco17(Array.from({ length: 17 }, () => ({ x: 0.5, y: 0.5, score: 0.5 })))).toThrow(/no score calibration/);
+    expect(Object.keys(SCORE_CALIBRATION)).toEqual(['rtmw-l']);
+  });
+
+  it('defaults to RTMPose-m and marks rtmw-m as unverified', () => {
+    expect(DEFAULT_POSE_MODEL).toBe('rtmpose-m');
+    expect(MODEL_INPUT['rtmpose-m']).toEqual({ width: 192, height: 256 });
+    expect(MODEL_INPUT['rtmw-l']).toEqual({ width: 288, height: 384 });
+    expect(UNVERIFIED_INPUT).toEqual(['rtmw-m']);
   });
 });
 
@@ -165,26 +186,26 @@ describe('133 to 33 mapping table', () => {
   });
 
   it('puts each landmark at its own source point', () => {
-    const points: Keypoint[] = Array.from({ length: WHOLEBODY_COUNT }, (_, i) => ({ x: i / 200, y: 0.5, score: 0.8 }));
+    const points: Keypoint[] = Array.from({ length: WHOLEBODY_COUNT }, (_, i) => ({ x: i / 200, y: 0.5, score: 4 }));
     const { landmarks } = mapWholeBody(points);
     expect(landmarks).toHaveLength(33);
     for (const row of MEDIAPIPE_FROM_RTMW) expect(landmarks[row.mp].x).toBeCloseTo(row.rtmw / 200);
-    expect(landmarks[L.lAnkle].visibility).toBeCloseTo(0.8);
+    expect(landmarks[L.lAnkle].visibility).toBeCloseTo(scoreToVisibility(4, CAL));
   });
 
   it('leaves z unset, because RTMW has no depth', () => {
-    const points: Keypoint[] = Array.from({ length: WHOLEBODY_COUNT }, () => ({ x: 0.5, y: 0.5, score: 0.9 }));
+    const points: Keypoint[] = Array.from({ length: WHOLEBODY_COUNT }, () => ({ x: 0.5, y: 0.5, score: 4 }));
     expect(mapWholeBody(points).landmarks.every((p) => p.z === undefined)).toBe(true);
   });
 
   it('marks a missing keypoint with visibility 0 instead of a guess', () => {
-    const points: Keypoint[] = Array.from({ length: WHOLEBODY_COUNT }, () => ({ x: 0.5, y: 0.5, score: 0.9 }));
+    const points: Keypoint[] = Array.from({ length: WHOLEBODY_COUNT }, () => ({ x: 0.5, y: 0.5, score: 4 }));
     points[15] = { x: 0, y: 0, score: 0 };
     expect(mapWholeBody(points).landmarks[L.lAnkle].visibility).toBe(0);
   });
 
   it('keeps the hand and foot points, labelled', () => {
-    const points: Keypoint[] = Array.from({ length: WHOLEBODY_COUNT }, (_, i) => ({ x: i / 200, y: 0.1, score: 0.7 }));
+    const points: Keypoint[] = Array.from({ length: WHOLEBODY_COUNT }, (_, i) => ({ x: i / 200, y: 0.1, score: 4 }));
     const { hands, feet } = mapWholeBody(points);
     expect(hands.left).toHaveLength(21);
     expect(hands.right).toHaveLength(21);
@@ -193,6 +214,11 @@ describe('133 to 33 mapping table', () => {
     expect(hands.right[0].x).toBeCloseTo(112 / 200);
     expect(feet.left.map((f) => f.label)).toEqual(['left big toe', 'left small toe', 'left heel']);
     expect(feet.right[2].x).toBeCloseTo(22 / 200);
+    // hand and foot visibilities are calibrated too, so they do not saturate at 1
+    expect(hands.left[0].visibility).toBeCloseTo(scoreToVisibility(4, CAL));
+    const weak = mapWholeBody(points.map((p) => ({ ...p, score: 1 })));
+    expect(weak.hands.left[5].visibility).toBeLessThan(0.01);
+    expect(weak.feet.left[2].visibility).toBeLessThan(0.01);
   });
 
   it('rejects a keypoint list of the wrong length', () => {
@@ -204,7 +230,8 @@ describe('133 to 33 mapping table', () => {
 describe('RTMPose-m (17 keypoints)', () => {
   it('fills only what the 17 points can give and leaves feet, hands and face detail missing', () => {
     const points: Keypoint[] = Array.from({ length: 17 }, (_, i) => ({ x: i / 20, y: 0.4, score: 0.8 }));
-    const lm = mapCoco17(points);
+    // a stand-in calibration: the real rtmpose-m one is not fitted yet
+    const lm = mapCoco17(points, 'rtmpose-m', { midpoint: 0.5, slope: 8, provisional: true });
     expect(lm).toHaveLength(33);
     expect(lm[L.lAnkle].x).toBeCloseTo(15 / 20);
     expect(lm[L.rShoulder].x).toBeCloseTo(6 / 20);

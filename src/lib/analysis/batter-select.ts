@@ -18,10 +18,21 @@ export type BatterChoice = {
 export const SURE_MARGIN = 0.15;
 /** A track must be seen this many times to count */
 const MIN_SEEN = 5;
+/**
+ * Guard against still, far-away "people" such as a poster on the back wall: far and still alone picked a printed
+ * poster in IMG_1010. A batter has a full-body shape (median box height at least this many times its width) and
+ * changes shape during the stroke (the spread of box width or height, 10th to 90th percentile, as a share of
+ * the median). MIN_BODY_RATIO is from the real-clip test; MIN_SHAPE_CHANGE is provisional until it is measured.
+ */
+export const MIN_BODY_RATIO = 2.2;
+export const MIN_SHAPE_CHANGE = 0.1;
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-type Features = { id: number; still: number; far: number; across: number; edge: number; size: number };
+type Features = { id: number; still: number; far: number; across: number; edge: number; size: number; bodyShaped: boolean };
+
+const median = (v: number[]) => { const a = [...v].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+const quantile = (v: number[], q: number) => { const a = [...v].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * a.length))]; };
 
 function features(track: Track, frame: Frame): Features | null {
   const seen = track.points.filter((p) => p.seen);
@@ -52,11 +63,18 @@ function features(track: Track, frame: Frame): Features | null {
   // Sitting on a side edge of the picture
   const edgeDist = Math.min(...seen.map((p) => Math.min(p.box.x, frame.width - (p.box.x + p.box.w)))) / frame.width;
   const edge = clamp01(1 - edgeDist / 0.05);
-  return { id: track.id, still, far, across, edge, size };
+
+  // Full-body shape, and shape change during the stroke
+  const ratio = median(seen.map((p) => p.box.h / Math.max(p.box.w, 1)));
+  const spread = (v: number[]) => (quantile(v, 0.9) - quantile(v, 0.1)) / Math.max(median(v), 1);
+  const change = Math.max(spread(seen.map((p) => p.box.w)), spread(seen.map((p) => p.box.h)));
+  const bodyShaped = ratio >= MIN_BODY_RATIO && change >= MIN_SHAPE_CHANGE;
+  return { id: track.id, still, far, across, edge, size, bodyShaped };
 }
 
 export function chooseBatter(tracks: Track[], frame: Frame): BatterChoice {
-  const feats = tracks.map((t) => features(t, frame)).filter((f): f is Features => f !== null);
+  // Tracks that are not body-shaped and moving (posters, signs) are never the batter
+  const feats = tracks.map((t) => features(t, frame)).filter((f): f is Features => f !== null && f.bodyShaped);
   if (feats.length === 0) return { id: null, margin: 0, scores: [] };
   const biggest = Math.max(...feats.map((f) => f.size));
   const scores = feats.map((f) => {

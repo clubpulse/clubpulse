@@ -1,10 +1,19 @@
 /**
  * RTMW / RTMPose (OpenMMLab mmpose, Apache-2.0) decoding and geometry. Pure TypeScript, no runtime.
  * NOT YET MEASURED: nothing here is wired into the Analyse page, and it has not been run against a real
- * ONNX file. The numbers below come from the mmpose and rtmlib sources and must be checked against the
- * official rtmlib output on one crop before the module is used (see the notes marked VERIFY).
+ * ONNX file in the browser. The sizes, channel order and mapping rows below were confirmed on real crops in the
+ * side-by-side test; the score calibrations are provisional or missing (see SCORE_CALIBRATION).
  *
  * The runtime glue (onnxruntime-web, model download and cache) is a separate file and is not in this PR.
+ *
+ * Chosen model (Ishwar, 14 Dec 2026): RTMPose-m (body7, 256x192, 17 keypoints, 54 MB ONNX) is the pose model on
+ * the cropped batter, with MediaPipe Heavy as the fallback if ONNX or the model fails to load. RTMW-l (229 MB,
+ * about 7x slower, not clearly more accurate on the crop) is kept here, not as the default, for later grip and
+ * hand work.
+ *
+ * Hosting: the official files are zips on download.openmmlab.com, but the browser needs the extracted
+ * end2end.onnx (about 229 MB for RTMW-l, 54 MB for RTMPose-m). Plan to self-host under public/ or on Hugging Face.
+ * Check Vercel's static file size limit before committing either, and never put a clip there.
  *
  * Pipeline: batter box -> padded box with the model's aspect -> affine crop to the model input ->
  * tensor -> model -> SimCC decode -> keypoints in input pixels -> back to full-frame normalised landmarks ->
@@ -16,14 +25,23 @@ import type { Landmark } from '@/lib/analysis/pose-metrics';
 
 export type Size = { width: number; height: number };
 
-/** Model input sizes, width x height in pixels. VERIFY against the exported ONNX input shape. */
+/**
+ * Model input sizes, width x height in pixels. Confirmed on the real ONNX files for rtmw-l (288x384) and
+ * rtmpose-m (192x256). rtmw-m is UNVERIFIED: read its input shape from the file before using it.
+ */
 export const MODEL_INPUT = {
   'rtmw-l': { width: 288, height: 384 },
   'rtmw-m': { width: 192, height: 256 },
   'rtmpose-m': { width: 192, height: 256 },
 } as const satisfies Record<string, Size>;
 
-/** Official preprocessing numbers (mmpose config). Channel order is a VERIFY item, see ChannelOrder. */
+export type PoseModel = keyof typeof MODEL_INPUT;
+/** The pose model on the cropped batter. MediaPipe Heavy is the fallback when this cannot load. */
+export const DEFAULT_POSE_MODEL: PoseModel = 'rtmpose-m';
+/** Input sizes not yet read from a real file */
+export const UNVERIFIED_INPUT: readonly PoseModel[] = ['rtmw-m'];
+
+/** Official preprocessing numbers (mmpose config). */
 export const MEAN = [123.675, 116.28, 103.53] as const;
 export const STD = [58.395, 57.12, 57.375] as const;
 /** SimCC resolves each pixel into this many bins */
@@ -59,8 +77,8 @@ export type ChannelOrder = 'rgb' | 'bgr';
 
 /**
  * RGBA pixels already drawn at the model input size, to a normalised CHW float tensor.
- * VERIFY: mmpose normalises RGB; rtmlib reads frames with OpenCV (BGR). Which order the official ONNX export
- * expects must be confirmed by comparing one crop with the rtmlib output. 'rgb' is the mmpose training order.
+ * 'rgb' is correct: the export's pipeline.json has to_rgb: true, and RGB scored higher than BGR on real crops.
+ * rtmlib feeds BGR and is NOT the reference for channel order.
  */
 export function toTensor(rgba: ArrayLike<number>, input: Size, order: ChannelOrder = 'rgb'): Float32Array {
   const plane = input.width * input.height;
@@ -84,7 +102,9 @@ export type Keypoint = { x: number; y: number; score: number };
  * SimCC output to keypoints in model-input pixels.
  * simccX is [K, input.width * split] and simccY is [K, input.height * split], flattened row by row.
  * Each keypoint is the arg-max of its x row and of its y row. The score is the smaller of the two peaks
- * (mmpose get_simcc_maximum). A keypoint whose score is not above zero is returned at (-1, -1) with score 0.
+ * (mmpose get_simcc_maximum). Keep the min: current rtmlib averages the two instead, so a calibration fitted here
+ * only holds for the min. The ONNX SDK exports have normalize: false, so scores are raw SimCC peaks, not 0..1.
+ * A keypoint whose score is not above zero is returned at (-1, -1) with score 0.
  * The score is NOT a MediaPipe visibility and is not on the same scale (see scoreToVisibility).
  */
 export function decodeSimcc(simccX: ArrayLike<number>, simccY: ArrayLike<number>, count: number, input: Size, split = SIMCC_SPLIT): Keypoint[] {
@@ -124,15 +144,38 @@ export function keypointsToFrame(points: Keypoint[], box: ModelBox, input: Size,
   });
 }
 
+export type ScoreCalibration = {
+  /** Raw score that maps to a visibility of 0.5 */
+  midpoint: number;
+  slope: number;
+  /** True until the value is fitted on enough clips */
+  provisional: boolean;
+};
+
 /**
- * RTMW score to a 0..1 value that stands in for MediaPipe visibility. NOT CALIBRATED: the real conversion
- * comes from the side-by-side test (score value that matches MediaPipe visibility of about 0.5). Until then
- * it is the identity, clamped, and `midpoint` / `slope` exist so the measured conversion drops in without
- * touching the callers.
+ * Raw SimCC score to a 0..1 value that stands in for MediaPipe visibility, per model. A score is never used
+ * without one: the raw scores are not on a 0..1 scale (RTMW-l core joints 0.64 to 5.73, median 3.5; RTMPose-m
+ * about 0.2 to 0.9), so an identity fallback would read as full visibility for every joint.
+ *
+ * rtmw-l: PROVISIONAL. Fitted on two clips by matching the share of MediaPipe Heavy visibility at or above 0.5
+ * (81% of core joints): the midpoint is the score that 19% of core joints fall below.
+ * rtmpose-m and rtmw-m: NOT FITTED YET, so they are absent and calibrationFor throws. Fit them the same way
+ * (midpoint = the 19th percentile of the model's core-joint scores on the same clips, scores combined with min)
+ * and add them here before anything uses them.
  */
-export function scoreToVisibility(score: number, calibration?: { midpoint: number; slope: number }): number {
+export const SCORE_CALIBRATION: Partial<Record<PoseModel, ScoreCalibration>> = {
+  'rtmw-l': { midpoint: 3.0, slope: 4, provisional: true },
+};
+
+export function calibrationFor(model: PoseModel): ScoreCalibration {
+  const c = SCORE_CALIBRATION[model];
+  if (!c) throw new Error(`${model} has no score calibration yet; fit one before using its scores`);
+  return c;
+}
+
+/** Raw score to a 0..1 visibility with the model's calibration, which is required. */
+export function scoreToVisibility(score: number, calibration: ScoreCalibration): number {
   if (!Number.isFinite(score) || score <= 0) return 0;
-  if (!calibration) return Math.min(1, score);
   return 1 / (1 + Math.exp(-calibration.slope * (score - calibration.midpoint)));
 }
 
@@ -153,7 +196,8 @@ export const COCO_COUNT = 17;
  * For each MediaPipe pose landmark 0..32, the RTMW index that stands in for it. This is the whole mapping,
  * written out so it can be read and tested. Entries marked approx are not the same anatomical point as
  * MediaPipe's; nothing in the analysis uses them (it reads shoulders, elbows, wrists, hips, knees, ankles,
- * heels and foot index), so they only affect the drawn skeleton. VERIFY the approx rows on a real crop.
+ * heels and foot index), so they only affect the drawn skeleton. The face rows (23 + 36, 39, 42, 45, 48, 54) and
+ * the hand rows (91 and 112, thumb at +3) were confirmed on real crops.
  */
 export const MEDIAPIPE_FROM_RTMW: readonly { mp: number; name: string; rtmw: number; approx?: boolean }[] = [
   { mp: 0, name: 'nose', rtmw: 0 },
@@ -213,7 +257,8 @@ const HAND_NAMES = ['wrist', 'thumb 1', 'thumb 2', 'thumb 3', 'thumb tip', 'inde
   'middle 1', 'middle 2', 'middle 3', 'middle tip', 'ring 1', 'ring 2', 'ring 3', 'ring tip',
   'pinky 1', 'pinky 2', 'pinky 3', 'pinky tip'];
 
-const labelled = (p: Keypoint, label: string): LabelledPoint => ({ label, x: p.x, y: p.y, visibility: scoreToVisibility(p.score) });
+const labelled = (p: Keypoint, label: string, calibration: ScoreCalibration): LabelledPoint =>
+  ({ label, x: p.x, y: p.y, visibility: scoreToVisibility(p.score, calibration) });
 
 const missing = (): Landmark => ({ x: 0, y: 0, visibility: 0 });
 
@@ -224,15 +269,16 @@ const missing = (): Landmark => ({ x: 0, y: 0, visibility: 0 });
  * angle. A foreshortened elbow therefore reads straighter than it is; the gate must not trust that angle
  * from this model. This is a known gap, not something this module hides.
  */
-export function mapWholeBody(points: Keypoint[], calibration?: { midpoint: number; slope: number }): WholeBodyFrame {
+export function mapWholeBody(points: Keypoint[], model: 'rtmw-l' | 'rtmw-m' = 'rtmw-l', calibration: ScoreCalibration = calibrationFor(model)): WholeBodyFrame {
   if (points.length !== WHOLEBODY_COUNT) throw new Error(`expected ${WHOLEBODY_COUNT} keypoints, got ${points.length}`);
   const landmarks: Landmark[] = MEDIAPIPE_FROM_RTMW.map(({ rtmw }) => {
     const p = points[rtmw];
     return p.score > 0 ? { x: p.x, y: p.y, visibility: scoreToVisibility(p.score, calibration) } : missing();
   });
-  const hand = (start: number, side: string) => HAND_NAMES.map((n, i) => labelled(points[start + i], `${side} hand ${n}`));
+  const hand = (start: number, side: string) => HAND_NAMES.map((n, i) => labelled(points[start + i], `${side} hand ${n}`, calibration));
   const foot = (start: number, side: string) => [
-    labelled(points[start], `${side} big toe`), labelled(points[start + 1], `${side} small toe`), labelled(points[start + 2], `${side} heel`),
+    labelled(points[start], `${side} big toe`, calibration), labelled(points[start + 1], `${side} small toe`, calibration),
+    labelled(points[start + 2], `${side} heel`, calibration),
   ];
   return {
     landmarks,
@@ -242,7 +288,7 @@ export function mapWholeBody(points: Keypoint[], calibration?: { midpoint: numbe
 }
 
 /** RTMPose-m (17 keypoints) to the MediaPipe 33 layout. Landmarks it cannot give stay missing, never guessed. */
-export function mapCoco17(points: Keypoint[], calibration?: { midpoint: number; slope: number }): Landmark[] {
+export function mapCoco17(points: Keypoint[], model: 'rtmpose-m' = 'rtmpose-m', calibration: ScoreCalibration = calibrationFor(model)): Landmark[] {
   if (points.length !== COCO_COUNT) throw new Error(`expected ${COCO_COUNT} keypoints, got ${points.length}`);
   const out: Landmark[] = Array.from({ length: 33 }, missing);
   for (const { mp, coco } of MEDIAPIPE_FROM_COCO17) {
