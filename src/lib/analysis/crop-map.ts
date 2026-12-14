@@ -120,3 +120,8 @@ const CORE = [11, 12, 15, 16, 23, 24, 25, 26];
 export function coreVisible(lm: Landmark[], min = 3, minVisibility = 0.5): boolean {
   return CORE.filter((j) => (lm[j]?.visibility ?? 0) >= minVisibility).length >= min;
 }
+
+/** Faint core joints still count (0.3 is where the joint filter's held joints sit), or any 3 joints that are clear */
+export function usablePose(lm: Landmark[]): boolean {
+  return coreVisible(lm, 3, 0.3) || lm.filter((p) => (p.visibility ?? 0) >= 0.5).length >= 3;
+}

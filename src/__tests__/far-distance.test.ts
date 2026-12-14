@@ -309,7 +309,7 @@ describe('findContact around a camera pan', () => {
     expect(times[pick.frame]).toBeGreaterThan(5.5);
   });
   it('records the branch and window, and never calls a frame inside the window contact', () => {
-    const { lastContactTrace } = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+    const lastContactTrace = require('@/lib/analysis/pose-metrics').lastContactTrace; // eslint-disable-line @typescript-eslint/no-require-imports
     const pick = findContact(frames, 'right', W, H, times, 'drive', panTimes);
     expect(lastContactTrace.windowEnd).toBeCloseTo(1.5 + 0.8, 5);
     expect(lastContactTrace.frame).toBe(pick.frame);
@@ -324,23 +324,50 @@ describe('findContact around a camera pan', () => {
   });
 });
 
-describe('small body near skipped frames', () => {
+describe('small person near skipped frames', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { smallBodyNear } = require('@/lib/analysis/far-pipeline');
-  const tracks = [
-    { id: 1, points: [{ t: 0.1, box: box(0, 0, 60, 150), seen: true }] },
-    { id: 2, points: [{ t: 0.1, box: box(0, 0, 80, 90), seen: true }, { t: 0.3, box: box(0, 0, 40, 190), seen: true }] },
-  ];
-  it('finds a small body-shaped person that is not the batter, and ignores a poster-shaped one and big ones', () => {
-    expect(smallBodyNear(tracks, 9, 0.1, 1 / 30)).toBe(true);
-    expect(smallBodyNear([tracks[1]], 9, 0.1, 1 / 30)).toBe(false);
-    expect(smallBodyNear([tracks[1]], 9, 0.5, 1 / 30)).toBe(false); // a body, but 0.2 s away
-    expect(smallBodyNear(tracks, 1, 0.1, 1 / 30)).toBe(false);
+  const { smallPersonNear } = require('@/lib/analysis/far-pipeline');
+  const people = [{ t: 0.1, box: box(0, 0, 60, 150) }, { t: 0.3, box: box(0, 0, 90, 400) }];
+  it('counts any person under 200 px within a step and a half, and nobody larger or further away', () => {
+    expect(smallPersonNear(people, 0.1, 1 / 30)).toBe(true);
+    expect(smallPersonNear(people, 0.13, 1 / 30)).toBe(true);
+    expect(smallPersonNear(people, 0.3, 1 / 30)).toBe(false);
+    expect(smallPersonNear(people, 0.5, 1 / 30)).toBe(false);
   });
-  it('accepts a pose with three clear core joints', () => {
-    const { coreVisible } = require('@/lib/analysis/crop-map'); // eslint-disable-line @typescript-eslint/no-require-imports
-    const lm = Array.from({ length: 33 }, (_, j) => ({ x: 0, y: 0, visibility: [11, 12, 24].includes(j) ? 0.8 : 0.1 }));
-    expect(coreVisible(lm, 3)).toBe(true);
-    expect(coreVisible(lm, 4)).toBe(false);
+  it('keeps a pose with three faint core joints or three clear joints anywhere', () => {
+    const { usablePose } = require('@/lib/analysis/crop-map'); // eslint-disable-line @typescript-eslint/no-require-imports
+    const faint = Array.from({ length: 33 }, (_, j) => ({ x: 0, y: 0, visibility: [11, 12, 24].includes(j) ? 0.35 : 0.05 }));
+    expect(usablePose(faint)).toBe(true);
+    const clear = Array.from({ length: 33 }, (_, j) => ({ x: 0, y: 0, visibility: [0, 1, 2].includes(j) ? 0.8 : 0.05 }));
+    expect(usablePose(clear)).toBe(true);
+    const bad = Array.from({ length: 33 }, (_, j) => ({ x: 0, y: 0, visibility: j === 11 ? 0.9 : 0.05 }));
+    expect(usablePose(bad)).toBe(false);
+  });
+});
+
+describe('findContact with the wrist hidden through contact', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const metrics = require('@/lib/analysis/pose-metrics');
+  const { findContact } = metrics;
+  const W = 1000, H = 1000;
+  const times = Array.from({ length: 50 }, (_, i) => 0.6 + i * 0.05); // 0.6 s to 3.05 s
+  const frames = times.map((t) => {
+    // The trunk turns fast between 2.15 and 2.35 s, otherwise it is still; the wrist is never visible
+    const turn = t < 2.15 ? 0 : t < 2.35 ? (t - 2.15) * 8 : 1.6;
+    return Array.from({ length: 33 }, (_, j) => {
+      if (j === 11) return { x: 0.45 - turn * 0.02, y: 0.3 + turn * 0.03, visibility: 0.9 };
+      if (j === 12) return { x: 0.55 + turn * 0.02, y: 0.3 - turn * 0.03, visibility: 0.9 };
+      if (j === 23) return { x: 0.47, y: 0.55, visibility: 0.9 };
+      if (j === 24) return { x: 0.53, y: 0.55, visibility: 0.9 };
+      return { x: 0.5, y: 0.1 + j * 0.02, visibility: j === 15 || j === 16 ? 0.05 : 0.9 };
+    });
+  });
+  const panTimes = [0.63, 0.7, 0.8, 0.9]; // window runs to 1.7 s
+  it('finds the trunk turn near 2.25 s, never the edge of the pan window', () => {
+    const pick = findContact(frames, 'right', W, H, times, 'pull', panTimes);
+    expect(times[pick.frame]).toBeGreaterThan(2.1);
+    expect(times[pick.frame]).toBeLessThan(2.4);
+    expect(metrics.lastContactTrace.branch).toContain('body-rotation');
+    expect(times[pick.frame]).toBeGreaterThan(1.75);
   });
 });

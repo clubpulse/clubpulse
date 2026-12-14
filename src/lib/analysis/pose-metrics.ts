@@ -625,14 +625,10 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   const finish = (pick: FramePick, branch: string): FramePick => {
     let out = pick;
     if (panTimes?.length && quiet(out.frame)) {
-      let k = -1;
-      for (let d = 1; d < n && k < 0; d++) {
-        if (out.frame - d >= 0 && !quiet(out.frame - d)) k = out.frame - d;
-        else if (out.frame + d < n && !quiet(out.frame + d)) k = out.frame + d;
-      }
-      // Nothing outside the window: say so with low confidence instead of calling a frame inside it contact
-      out = k >= 0 ? { frame: k, confidence: out.confidence === 'high' ? 'medium' : out.confidence } : { frame: out.frame, confidence: 'low' };
-      branch += k >= 0 ? '+moved-out-of-window' : '+only-window';
+      // The wrist gave a pick inside the window: that is the edge of the pan, not the stroke. Read the body instead.
+      const body = bodyContact();
+      out = body ?? { frame: out.frame, confidence: 'low' };
+      branch += body ? '+body-rotation' : '+unusable-in-window';
     }
     lastContactTrace = {
       branch, frame: out.frame, time: clock[out.frame] ?? 0, confidence: out.confidence,
@@ -640,6 +636,42 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     };
     return out;
   };
+  // With no usable wrist around the stroke, contact is the fastest trunk turn outside the pan window: the shoulder
+  // line turning (and its separation from the hip line), plus the shoulders opening or closing to the camera.
+  function bodyContact(): FramePick | null {
+    const ok = (lm: Landmark[] | undefined, ...ids: number[]) => !!lm && ids.every((id) => (lm[id]?.visibility ?? 0) >= MIN_VISIBILITY);
+    const turn: ({ sep: number; width: number } | null)[] = frames.map((lm, i) => {
+      if (quiet(i) || !ok(lm, L.lShoulder, L.rShoulder)) return null;
+      const sx = (lm[L.rShoulder].x - lm[L.lShoulder].x) * w;
+      const sy = (lm[L.rShoulder].y - lm[L.lShoulder].y) * h;
+      let sep = Math.atan2(sy, sx);
+      if (ok(lm, L.lHip, L.rHip)) {
+        sep -= Math.atan2((lm[L.rHip].y - lm[L.lHip].y) * h, (lm[L.rHip].x - lm[L.lHip].x) * w);
+      }
+      return { sep, width: Math.hypot(sx, sy) / Math.max(trunk, 1) };
+    });
+    const rates: { i: number; rate: number }[] = [];
+    let prev = -1;
+    for (let i = lo; i <= hi; i++) {
+      const here = turn[i];
+      if (!here) continue;
+      if (prev >= 0 && turn[prev]) {
+        const dt = Math.max(1 / 240, (clock[i] ?? 0) - (clock[prev] ?? 0));
+        if (dt <= 0.5) {
+          let d = here.sep - (turn[prev] as { sep: number }).sep;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          rates.push({ i, rate: (Math.abs(d) + Math.abs(here.width - (turn[prev] as { width: number }).width)) / dt });
+        }
+      }
+      prev = i;
+    }
+    if (rates.length < 3) return null;
+    const peak = rates.reduce((a, b) => (b.rate > a.rate ? b : a));
+    const sorted = [...rates].sort((a, b) => a.rate - b.rate);
+    const median = sorted[Math.floor(sorted.length / 2)].rate;
+    if (peak.rate <= 0) return null;
+    return { frame: peak.i, confidence: peak.rate >= median * 1.5 ? 'medium' : 'low' };
+  }
   const point = (i: number): Point | null => {
     const lm = frames[i];
     if (!lm || quiet(i) || (lm[wrist]?.visibility ?? 0) < MIN_VISIBILITY) return null;
@@ -780,6 +812,9 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     let frame = Math.min(hi, Math.max(lo, top));
     if (rising) frame = arrivalFrame(frame);
     frame = levelBat(frame);
+    // No downswing was seen in the wrist at all: the wrist is hidden or too faint through the stroke
+    const body = bodyContact();
+    if (body) return finish(body, 'no-downswing-speed:body-rotation');
     return finish({ frame, confidence: 'medium' }, 'no-downswing-speed');
   }
   const peak = speeds.reduce((a, b) => (b.speed > a.speed ? b : a));
