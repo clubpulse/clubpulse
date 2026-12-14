@@ -107,7 +107,7 @@ function WeekView({ item }: { item: Week }) {
         <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={done ? PINK : (colors.textMuted as string)} />
         <Text style={[styles.pointText, { color: colors.white, fontWeight: '700' }]}>{done ? `Week ${item.week} done` : `Mark week ${item.week} as done`}</Text>
       </Pressable>
-      <Text style={styles.earn}>⭐ Finishing a week counts towards your Run Chase tasks.</Text>
+      <Text style={styles.earn}>★ Finishing a week counts towards your Run Chase tasks.</Text>
     </>
   );
 }
@@ -182,7 +182,7 @@ function Player({ item }: { item: Guided }) {
 
       <View style={styles.track}><View style={[styles.fill, { width: `${Math.min(100, (gone / total) * 100)}%` }]} /></View>
       <Text style={fonts.small}>{finished ? `${item.minutes} min session complete` : `Step ${index + 1} of ${item.steps.length}`}</Text>
-      {finished && <Text style={styles.earn}>⭐ Counted towards today's Run Chase.</Text>}
+      {finished && <Text style={styles.earn}>★ Counted towards today's Run Chase.</Text>}
 
       <View style={styles.controls}>
         {finished ? (

@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { api, ApiError } from '../lib/api';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
+import { Glyph } from '../components/Glyph';
 type Waiting = { id: string; source: string; earned_at: string };
 type Opened = { id: string; label: string; type: string; opened_at: string; pending: boolean; code: string | null };
 type Cards = {
@@ -127,7 +128,7 @@ export default function ScratchCardsScreen() {
           <Animated.View
             style={[styles.card, styles.prizeCard, { opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]}
           >
-            <Text style={styles.prizeIcon}>{shown.icon}</Text>
+            <Glyph e={shown.icon} size={48} />
             <Text style={styles.prizeTitle}>{shown.title}</Text>
             {!!shown.detail && <Text style={[fonts.regular, { textAlign: 'center', marginTop: 6 }]} selectable>{shown.detail}</Text>}
             <Pressable onPress={() => setPrize(null)} style={styles.outlineBtn}>
@@ -173,7 +174,7 @@ export default function ScratchCardsScreen() {
             ) : (
               data.waiting.map((c) => (
                 <View key={c.id} style={styles.row}>
-                  <Text style={styles.rowIcon}>🎟️</Text>
+                  <Glyph e="🎟️" size={26} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.rowTitle}>{c.source}</Text>
                     <Text style={fonts.small}>Earned {day(c.earned_at)}</Text>

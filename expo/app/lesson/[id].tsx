@@ -167,8 +167,8 @@ export default function LessonScreen() {
             </Text>
             {result.passed ? (
               <Text style={[fonts.regular, { marginTop: 4 }]}>
-                {result.amount > 0 ? `⭐ ${result.amount} Scores added. ` : ''}
-                {result.trackDone ? `You have finished ${result.trackDone}${result.trackBonus > 0 ? `: ⭐ ${result.trackBonus} bonus Scores` : ''}. ` : ''}
+                {result.amount > 0 ? `★ ${result.amount} Scores added. ` : ''}
+                {result.trackDone ? `You have finished ${result.trackDone}${result.trackBonus > 0 ? `: ★ ${result.trackBonus} bonus Scores` : ''}. ` : ''}
                 Now go and do the Try it drill.
               </Text>
             ) : (

@@ -26,6 +26,7 @@ import { UpsellBanner } from '../../components/UpsellBanner';
 import { DEALS_ENABLED, FIXTURES_ENABLED, HOME_EXTRAS_ENABLED, PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED, VOLUNTEERS_ENABLED } from '../../constants/features';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
+import { Glyph } from '../../components/Glyph';
 type Home = {
   club: string | null;
   junior: boolean;
@@ -195,7 +196,7 @@ export default function HomeScreen() {
             {role && <RoleSwitch role={role} pages={pages} onPick={setRole} />}
           </View>
           <Pressable onPress={() => router.push('/launch-scores')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open your Scores`}>
-            <Text style={styles.scoreBadgeText}>⭐ {num(balance)}</Text>
+            <Text style={styles.scoreBadgeText}>★ {num(balance)}</Text>
           </Pressable>
           <Pressable onPress={() => router.push('/(tabs)/profile')} style={styles.profileBtn} accessibilityRole="button" accessibilityLabel="Your profile">
             <Ionicons name="person" size={17} color={colors.white} />
@@ -248,7 +249,7 @@ export default function HomeScreen() {
         {/* ── A card waiting to be scratched ── */}
         {PAID_SCRATCH_CARDS_ENABLED && cards?.on && cards.waiting > 0 && (
           <Pressable onPress={() => router.push('/scratch-cards')} accessibilityRole="button" style={({ pressed }) => [styles.prompt, pressed && { opacity: 0.75 }]}>
-            <Text style={{ fontSize: 20 }}>🎟️</Text>
+            <Glyph e="🎟️" size={20} />
             <View style={{ flex: 1 }}>
               <Text style={styles.promptTitle}>{cards.waiting} scratch {cards.waiting === 1 ? 'card' : 'cards'} to open</Text>
               <Text style={fonts.small}>Tap to scratch</Text>

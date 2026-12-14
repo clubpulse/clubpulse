@@ -153,7 +153,7 @@ export default function SeasonManagerScreen() {
             <Text style={[fonts.regular, { marginTop: 6 }]}>{result.report.note}</Text>
             {result.amount + result.bonus > 0 && <Text style={[fonts.title, { color: colors.gold, marginTop: 6 }]}>+{result.amount + result.bonus} Scores</Text>}
             {result.capped && result.amount + result.bonus === 0 && <Text style={[fonts.small, { marginTop: 6 }]}>Weekly Scores limit reached.</Text>}
-            {result.card && <Text style={[fonts.regular, { color: colors.gold, marginTop: 6 }]}>🎟️ League champions. You earned a scratch card.</Text>}
+            {result.card && <Text style={[fonts.regular, { color: colors.gold, marginTop: 6 }]}>League champions. You earned a scratch card.</Text>}
           </View>
         )}
 

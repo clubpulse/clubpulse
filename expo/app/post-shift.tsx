@@ -9,6 +9,7 @@ import { useRouter } from 'expo-router';
 import { api, ApiError } from '../lib/api';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
+import { Glyph } from '../components/Glyph';
 const ROLES = [
   { value: 'scorer', label: 'Scorer' },
   { value: 'umpire', label: 'Umpire' },
@@ -84,7 +85,7 @@ export default function PostShiftScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['bottom']}>
         <View style={styles.done}>
-          <Text style={{ fontSize: 44 }}>✅</Text>
+          <Glyph e="✅" size={44} />
           <Text style={[fonts.heading, { textAlign: 'center' }]}>Shift posted</Text>
           <Text style={[fonts.small, { textAlign: 'center' }]}>Members can now see it on the Shifts tab and sign up.</Text>
           <Pressable style={styles.primary} onPress={() => { setPosted(false); setTitle(''); setStart(''); setEnd(''); }}>

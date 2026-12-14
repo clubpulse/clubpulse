@@ -5,6 +5,7 @@ import { Card } from './Card';
 import { api, ApiError } from '../lib/api';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
+import { Glyph } from './Glyph';
 const SHIELD_COST = 20;
 
 // streakDay comes from the last steps sync. The shield spends Scores to keep a streak alive on a
@@ -28,14 +29,14 @@ export function StreakCard({ streakDay, onUsed }: { streakDay: number; onUsed: (
   return (
     <Card>
       <View style={styles.row}>
-        <Text style={styles.flame}>{streakDay > 0 ? '🔥' : '💤'}</Text>
+        <Glyph e={streakDay > 0 ? '🔥' : '💤'} size={32} />
         <View style={{ flex: 1 }}>
           <Text style={fonts.title}>{streakDay} day streak</Text>
           <Text style={fonts.small}>Hit your steps every day to keep it going</Text>
         </View>
       </View>
       <Pressable onPress={useShield} disabled={loading} style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]}>
-        {loading ? <ActivityIndicator color={colors.gold} /> : <Text style={styles.buttonText}>🛡️ Use streak shield ({SHIELD_COST} Scores)</Text>}
+        {loading ? <ActivityIndicator color={colors.gold} /> : <Text style={styles.buttonText}>Use streak shield ({SHIELD_COST} Scores)</Text>}
       </Pressable>
     </Card>
   );

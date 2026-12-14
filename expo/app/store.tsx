@@ -12,6 +12,7 @@ import {
 import { DEALS_ENABLED, PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED } from '../constants/features';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
+import { Glyph } from '../components/Glyph';
 export default function StoreScreen() {
   // Reachable by deep link even with the Store switched off
   if (!STORE_ENABLED) return <Redirect href="/" />;
@@ -33,7 +34,7 @@ function StoreScreenContent() {
         {/* Paid scratch cards stay hidden until the flag is on. */}
         {PAID_SCRATCH_CARDS_ENABLED && <>
         <View style={{ gap: spacing.sm }}>
-          <Text style={fonts.heading}>Scratch & Win 🏏</Text>
+          <Text style={fonts.heading}>Scratch & Win</Text>
           <Text style={fonts.small}>
             Every card wins, and you choose the prize: pick the brand discount or gift card discount you want.
             Some cards add a bonus streak shield or exclusive badge.
@@ -75,7 +76,7 @@ function StoreScreenContent() {
             {(Object.entries(AWIN_CATEGORY_CONFIG) as [AwinCategory, typeof AWIN_CATEGORY_CONFIG[AwinCategory]][]).map(
               ([key, cfg]) => (
                 <View key={key} style={styles.categoryChip}>
-                  <Text style={{ fontSize: 20 }}>{cfg.icon}</Text>
+                  <Glyph e={cfg.icon} size={20} />
                   <Text style={[styles.categoryChipText, { color: cfg.color }]}>{cfg.label}</Text>
                 </View>
               ),
@@ -148,11 +149,11 @@ function ScratchCardCTA({
       ]}
     >
       {highlight && <View style={styles.popularBadge}><Text style={styles.popularText}>POPULAR</Text></View>}
-      <Text style={{ fontSize: 36 }}>{emoji}</Text>
+      <Glyph e={emoji} size={36} />
       <Text style={[fonts.title, { textAlign: 'center', fontSize: 16 }]}>{title}</Text>
       <Text style={[fonts.small, { textAlign: 'center', fontSize: 11 }]}>{subtitle}</Text>
       <View style={styles.topPrizeBadge}>
-        <Text style={styles.topPrizeText}>🏆 {topPrize}</Text>
+        <Text style={styles.topPrizeText}>{topPrize}</Text>
       </View>
       <View style={styles.priceBtn}>
         <Text style={styles.priceBtnText}>{price}</Text>
@@ -167,7 +168,7 @@ function ProductRow({ product }: { product: IAPProduct }) {
   return (
     <Card style={styles.productRow}>
       <View style={styles.productInfo}>
-        <Text style={{ fontSize: 24 }}>{product.icon}</Text>
+        <Glyph e={product.icon} size={24} />
         <View style={{ flex: 1 }}>
           <Text style={fonts.regular}>{product.name}</Text>
           <Text style={[fonts.small, { fontSize: 12 }]}>{product.description}</Text>

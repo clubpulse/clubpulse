@@ -11,6 +11,7 @@ import { api, ApiError } from '../../lib/api';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
+import { Glyph } from '../../components/Glyph';
 type Shift = {
   id: string;
   title: string;
@@ -129,7 +130,7 @@ export default function ShiftsScreen() {
           ) : (
             <Card>
               <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-                <Text style={{ fontSize: 36 }}>📋</Text>
+                <Glyph e="📋" size={36} />
                 <Text style={fonts.title}>
                   {tab === 'available' ? 'No Shifts Available' : 'No Upcoming Shifts'}
                 </Text>
@@ -185,7 +186,7 @@ function ShiftCard({
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={fonts.title} numberOfLines={1}>{shift.title}</Text>
           <Text style={fonts.small}>{dateStr}  ·  {timeStr}</Text>
-          {shift.location && <Text style={fonts.small}>📍 {shift.location}</Text>}
+          {shift.location && <Text style={fonts.small}>{shift.location}</Text>}
         </View>
 
         {/* Scores reward badge */}

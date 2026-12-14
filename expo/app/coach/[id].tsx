@@ -82,7 +82,7 @@ export default function CoachDetailScreen() {
           <View style={styles.statsRow}>
             {coach.rating != null && (
               <View style={styles.stat}>
-                <Text style={[styles.statVal, { color: colors.gold }]}>⭐ {coach.rating.toFixed(1)}</Text>
+                <Text style={[styles.statVal, { color: colors.gold }]}>★ {coach.rating.toFixed(1)}</Text>
                 <Text style={fonts.small}>Rating</Text>
               </View>
             )}

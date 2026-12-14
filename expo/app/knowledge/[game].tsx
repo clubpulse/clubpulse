@@ -135,7 +135,7 @@ export default function KnowledgeGameScreen() {
               <Text style={fonts.title}>
                 {done.amount > 0 ? `+${done.amount} Scores` : done.capped ? 'Weekly Scores limit reached' : status?.maxAmount ? 'No Scores this time' : 'Played for fun'}
               </Text>
-              {done.card && <Text style={[fonts.regular, { color: colors.gold, marginTop: 6 }]}>🎟️ A perfect round. You earned a scratch card.</Text>}
+              {done.card && <Text style={[fonts.regular, { color: colors.gold, marginTop: 6 }]}>A perfect round. You earned a scratch card.</Text>}
               <Text style={[fonts.small, { marginTop: 6 }]}>A new round starts tomorrow.</Text>
             </View>
             {done.review.map((r, i) => (

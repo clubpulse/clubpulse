@@ -2,13 +2,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 import type { Reward } from '../lib/api';
 
+import { Glyph } from './Glyph';
 export function RewardListItem({ reward, balance, onPress }: { reward: Reward; balance: number; onPress: () => void }) {
   const outOfStock = reward.stock_count !== null && reward.stock_count <= 0;
   const affordable = balance >= reward.creds_cost && !outOfStock;
 
   return (
     <Pressable onPress={onPress} disabled={outOfStock} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
-      <View style={styles.icon}><Text style={{ fontSize: 22 }}>🎁</Text></View>
+      <View style={styles.icon}><Glyph e="🎁" size={22} /></View>
       <View style={{ flex: 1 }}>
         <Text style={fonts.title} numberOfLines={1}>{reward.title}</Text>
         {!!reward.description && <Text style={fonts.small} numberOfLines={2}>{reward.description}</Text>}

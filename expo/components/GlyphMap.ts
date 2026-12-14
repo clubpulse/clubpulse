@@ -23,6 +23,13 @@ export const GLYPHS: Record<string, Def> = {
   '🔥': m('fire', ORANGE, 'flicker'), '🔨': m('hammer', AMBER, 'wiggle'), '🕵️': m('magnify-scan', PURPLE), '🕹️': m('gamepad-variant-outline', PURPLE),
   '🗓️': f('calendar', BLUE), '🙌': m('hand-heart-outline', PINK, 'wiggle'), '🤝': m('handshake-outline', BLUE), '🧑‍🏫': m('human-male-board', TEAL),
   '🧘': m('flower-outline', PINK), '🧠': m('brain', PINK), '🧡': m('heart', ORANGE, 'beat'), '🧭': f('compass', BLUE, 'spin'), '🩹': m('bandage', PINK),
+  // Added for the app screens that still drew a plain emoji
+  '🛒': f('shopping-cart', TEAL), '📱': f('smartphone', BLUE), '🤖': m('robot-outline', PURPLE), '👕': m('tshirt-crew-outline', PINK), '🎉': m('party-popper', GOLD, 'twinkle'),
+  '🥈': m('medal-outline', MUTED, 'wiggle'), '🥉': m('medal-outline', ORANGE, 'wiggle'), '🔴': m('circle', RED, 'none'), '🟡': m('circle', AMBER, 'none'), '🟢': m('circle', GREEN, 'none'), '⚪': m('circle', MUTED, 'none'),
+  '💤': m('sleep', MUTED), '👨‍👧': m('account-child-outline', PURPLE), '⚠️': f('alert-triangle', AMBER, 'none'), '📸': f('camera', BLUE), '🙂': f('smile', AMBER), '🪙': m('circle-multiple-outline', GOLD),
+  '📍': f('map-pin', RED, 'none'), '💰': m('cash', GREEN), '📖': f('book-open', TEAL), '🏃': m('run', GREEN), '🎨': m('palette-outline', PINK), '👟': m('shoe-sneaker', BLUE), '😬': m('emoticon-sad-outline', AMBER),
+  '👏': m('hand-clap', GOLD, 'wiggle'), '💥': m('lightning-bolt', AMBER, 'twinkle'), '🦆': m('duck', AMBER), '👋': m('hand-wave-outline', AMBER, 'wiggle'), '💪': m('arm-flex-outline', ORANGE),
+  '🏴': m('flag-variant-outline', MUTED, 'none'), '🌴': m('palm-tree', GREEN), '🧰': m('toolbox-outline', BLUE), '🛍️': m('shopping-outline', PINK), '✈': m('airplane', BLUE, 'none'),
 };
 
 // The menu names two of its tiles by a font icon instead of an emoji; the website shows these emoji for the same pages

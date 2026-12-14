@@ -20,6 +20,7 @@ import {
 } from '../lib/auctionEngine';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
+import { Glyph } from '../components/Glyph';
 type Status = {
   /** The server's version of the game. Missing on a server older than the app. */
   engine?: number;
@@ -311,7 +312,7 @@ function Lobby(props: {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
-        <Text style={{ fontSize: 44 }}>🔨</Text>
+        <Glyph e="🔨" size={44} />
         <Text style={[fonts.heading, { marginTop: spacing.sm }]}>Auction Room</Text>
         <Text style={[fonts.small, { textAlign: 'center', marginTop: 4 }]}>
           A T20 franchise auction. Six franchises, ₹100 crore each, and everyone wants the same players.
@@ -350,7 +351,7 @@ function Lobby(props: {
             <View style={styles.prizeRow}>
               {paidPlaces.map((p) => (
                 <View key={p.place} style={styles.prize}>
-                  <Text style={styles.prizeAmount}>⭐ {p.amount}</Text>
+                  <Text style={styles.prizeAmount}>★ {p.amount}</Text>
                   <Text style={fonts.small}>{ordinal(p.place)}</Text>
                 </View>
               ))}
@@ -480,7 +481,7 @@ function BiddingView(props: {
                 )}
                 {lot.overseas && (
                   <View style={[styles.rolePill, { backgroundColor: colors.surface2 }]}>
-                    <Text style={[styles.rolePillText, { color: colors.text }]}>✈ Overseas</Text>
+                    <Text style={[styles.rolePillText, { color: colors.text }]}>Overseas</Text>
                   </View>
                 )}
               </View>
@@ -526,7 +527,7 @@ function BiddingView(props: {
                     <>
                       <Text style={[styles.slotRole, { color: ROLE_COLOR[p.role] }]}>
                         {ROLE_SHORT[p.role]}
-                        {p.overseas ? ' ✈' : ''}
+                        {p.overseas ? ' · overseas' : ''}
                         {p.uncapped ? ' U' : ''}
                       </Text>
                       <View style={styles.slotPlayer}>
@@ -561,7 +562,7 @@ function BiddingView(props: {
             <Text key={p.id} style={[fonts.small, { marginTop: 4 }]} numberOfLines={1}>
               {i === 0 ? 'Next: ' : ''}
               {p.name}
-              {p.overseas ? ' ✈' : ''}{p.uncapped ? ' · uncapped' : ''} · {ROLE_LABEL[p.role]} · {p.rating} pts
+              {p.overseas ? ' · overseas' : ''}{p.uncapped ? ' · uncapped' : ''} · {ROLE_LABEL[p.role]} · {p.rating} pts
             </Text>
           ))}
           {auction.round === 1 && auction.unsold.length > 0 && (
@@ -658,7 +659,7 @@ function ResultView(props: {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
-        <Text style={{ fontSize: 44 }}>{trophy}</Text>
+        <Glyph e={trophy} size={44} />
         <Text style={[fonts.big, { marginTop: spacing.xs }]}>{ordinal(mine.place)}</Text>
         <Text style={fonts.small}>
           of {TEAM_COUNT} franchises · {mine.score} team points
@@ -676,7 +677,7 @@ function ResultView(props: {
         {payout.state === 'paid' && (
           <Text style={fonts.regular}>
             {payout.amount > 0
-              ? `⭐ ${payout.amount} Scores earned${payout.capped ? ' (your weekly limit trimmed this)' : ''}.`
+              ? `★ ${payout.amount} Scores earned${payout.capped ? ' (your weekly limit trimmed this)' : ''}.`
               : payout.capped
                 ? "You've reached your club's weekly Scores limit, so nothing was added. It resets on Monday."
                 : 'Scores go to the top three. A new auction opens tomorrow.'}
@@ -714,7 +715,7 @@ function ResultView(props: {
             <Text style={[styles.slotRole, { color: ROLE_COLOR[p.role], width: 40 }]}>{ROLE_SHORT[p.role]}</Text>
             <Text style={[fonts.regular, { flex: 1 }]} numberOfLines={1}>
               {p.name}
-              {p.overseas ? ' ✈' : ''}
+              {p.overseas ? ' · overseas' : ''}
             </Text>
             <Text style={fonts.small}>{formatMoney(paid.get(p.id) ?? 0)}</Text>
             <Text style={styles.tableScore}>{p.rating}</Text>

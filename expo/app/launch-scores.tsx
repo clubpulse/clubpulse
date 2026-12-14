@@ -34,7 +34,7 @@ export default function LaunchScoresScreen() {
           <Text style={styles.eyebrow}>THIS WEEK</Text>
           <View style={styles.big}>
             <Text style={styles.bigNum} accessibilityLabel={`${data?.weekly ?? 0} Scores this week`}>★ {num(data?.weekly ?? 0)}</Text>
-            {data?.isPersonalBest && <View style={styles.flag}><Text style={styles.flagText}>🏅 Personal best</Text></View>}
+            {data?.isPersonalBest && <View style={styles.flag}><Text style={styles.flagText}>Personal best</Text></View>}
           </View>
           {!!data && <Text style={styles.reset}>Resets every {data.resets}</Text>}
         </Hero>

@@ -12,6 +12,7 @@ import type { ApprovalRequest } from '../../lib/roles';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
+import { Glyph } from '../../components/Glyph';
 type Tab = 'overview' | 'approvals' | 'members';
 type Member = { id: string; role: string; is_active: boolean; joined_at: string; full_name: string | null; display_name: string | null };
 type Invite = { clubName: string; code: string };
@@ -252,7 +253,7 @@ export default function ClubScreen() {
           tab === 'approvals' ? (
             <Card>
               <View style={{ alignItems: 'center', padding: spacing.md, gap: spacing.sm }}>
-                <Text style={{ fontSize: 32 }}>✅</Text>
+                <Glyph e="✅" size={32} />
                 <Text style={fonts.regular}>All caught up</Text>
                 <Text style={[fonts.small, { textAlign: 'center' }]}>
                   No pending approval requests right now.

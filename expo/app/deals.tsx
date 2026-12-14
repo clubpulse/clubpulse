@@ -8,6 +8,7 @@ import { Card } from '../components/Card';
 import { useDeals, type AwinCategory, type AwinDeal } from '../hooks/useDeals';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
+import { Glyph } from '../components/Glyph';
 const CATEGORY_FILTERS: { key: AwinCategory | 'all'; label: string; icon: string }[] = [
   { key: 'all',              label: 'All',              icon: '🔥' },
   { key: 'sports_apparel',   label: 'Apparel',          icon: '👕' },
@@ -61,7 +62,7 @@ function DealsList() {
               activeFilter === f.key && styles.filterChipActive,
             ]}
           >
-            <Text style={{ fontSize: 14 }}>{f.icon}</Text>
+            <Glyph e={f.icon} size={14} />
             <Text
               style={[
                 styles.filterText,
