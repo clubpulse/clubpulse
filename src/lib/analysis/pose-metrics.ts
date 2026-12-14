@@ -604,7 +604,9 @@ export function findReleaseFrame(frames: Landmark[][], hand: Hand, w: number, h:
 export const PAN_QUIET = 0.8;
 
 /** What the last findContact call did: which branch, what it picked, and the window it ignored. For logs and the local diagnostic. */
-export type ContactTrace = { branch: string; frame: number; time: number; confidence: ScoreConfidence; windowStart: number | null; windowEnd: number | null };
+export type ContactTrace = { branch: string; frame: number; time: number; confidence: ScoreConfidence; windowStart: number | null; windowEnd: number | null;
+  /** Body-rotation candidates: time, rate (per second) and the shoulder width in trunks at that frame */
+  candidates?: { time: number; rate: number; width: number }[] };
 export let lastContactTrace: ContactTrace | null = null;
 /** A hidden stretch shorter than this is bridged by a straight line between the wrist points either side of it */
 const BRIDGE_SECONDS = 0.35;
@@ -622,6 +624,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     return !!panTimes?.length && t >= firstPan && t <= lastPan + PAN_QUIET;
   };
   // Every exit goes through here: it keeps the pick out of the quiet window and records what happened
+  let bodyCandidates: { time: number; rate: number; width: number }[] | undefined;
   const finish = (pick: FramePick, branch: string): FramePick => {
     let out = pick;
     if (panTimes?.length && quiet(out.frame)) {
@@ -633,6 +636,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     lastContactTrace = {
       branch, frame: out.frame, time: clock[out.frame] ?? 0, confidence: out.confidence,
       windowStart: panTimes?.length ? firstPan : null, windowEnd: panTimes?.length ? lastPan + PAN_QUIET : null,
+      candidates: bodyCandidates,
     };
     return out;
   };
@@ -650,6 +654,34 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
       }
       return { sep, width: Math.hypot(sx, sy) / Math.max(trunk, 1) };
     });
+    // Facing the camera, the shoulders go side-on (width near zero) as the trunk turns, then open again through the
+    // hit. Contact is where they start to open fast, just after the narrowest moment. Width is read on its own:
+    // the shoulder angle is noisy at that moment and its peak lands in the follow-through.
+    const wide = turn.map((v, i) => (v && i >= lo && i <= hi ? { i, width: v.width } : null)).filter((v): v is { i: number; width: number } => v !== null);
+    if (wide.length >= 6) {
+      const widths = wide.map((v) => v.width).sort((a, b) => a - b);
+      const typical = widths[Math.floor(widths.length / 2)];
+      const narrowest = widths[0];
+      if (typical > 0 && narrowest < typical * 0.4) {
+        // The last frame of the narrow stretch, then the fastest opening within 0.4 s after it
+        let low = wide.findIndex((v) => v.width <= narrowest * 1.15);
+        for (let k = low; k < wide.length && wide[k].width <= narrowest * 1.15; k++) low = k;
+        const opening: { i: number; rate: number }[] = [];
+        for (let k = low + 1; k < wide.length && (clock[wide[k].i] ?? 0) - (clock[wide[low].i] ?? 0) <= 0.4; k++) {
+          const dt = Math.max(1 / 240, (clock[wide[k].i] ?? 0) - (clock[wide[k - 1].i] ?? 0));
+          if (dt > 0.3) break;
+          opening.push({ i: wide[k - 1].i, rate: (wide[k].width - wide[k - 1].width) / dt });
+        }
+        bodyCandidates = [
+          ...wide.map((v) => ({ time: clock[v.i] ?? 0, rate: 0, width: v.width })).filter((c) => c.time >= (clock[wide[Math.max(0, low - 3)].i] ?? 0) && c.time <= (clock[wide[low].i] ?? 0) + 0.5),
+        ].map((c) => ({ ...c, rate: opening.find((o) => (clock[o.i] ?? 0) === c.time)?.rate ?? 0 }));
+        if (opening.length > 0) {
+          const best = opening.reduce((a, b) => (b.rate > a.rate ? b : a));
+          if (best.rate > 0) return { frame: best.i, confidence: 'medium' };
+        }
+        return { frame: wide[low].i, confidence: 'low' };
+      }
+    }
     const rates: { i: number; rate: number }[] = [];
     let prev = -1;
     for (let i = lo; i <= hi; i++) {

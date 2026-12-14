@@ -371,3 +371,23 @@ describe('findContact with the wrist hidden through contact', () => {
     expect(times[pick.frame]).toBeGreaterThan(1.75);
   });
 });
+
+describe('body rotation facing the camera', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  // Shoulder width in px by time, from IMG_1010: wide, side-on at 2.13 to 2.20 s, opening fast, then flat
+  const table: [number, number][] = [[1.7, 36], [1.8, 33], [1.9, 31], [2.0, 29], [2.1, 12], [2.13, 6], [2.17, 6], [2.2, 6], [2.23, 11], [2.3, 34], [2.4, 58], [2.5, 62], [2.63, 64], [2.67, 68], [2.77, 72], [2.87, 76]];
+  const times = table.map(([t]) => t);
+  const frames = table.map(([, px]) => Array.from({ length: 33 }, (_, j) => {
+    if (j === 11) return { x: 0.5 - px / 2000, y: 0.3, visibility: 0.9 };
+    if (j === 12) return { x: 0.5 + px / 2000, y: 0.3, visibility: 0.9 };
+    if (j === 23) return { x: 0.47, y: 0.55, visibility: 0.9 };
+    if (j === 24) return { x: 0.53, y: 0.55, visibility: 0.9 };
+    return { x: 0.5, y: 0.1 + j * 0.02, visibility: j === 15 || j === 16 ? 0.05 : 0.9 };
+  }));
+  it('takes contact where the shoulders start to open after the side-on moment, not the later peak', () => {
+    const pick = metrics.findContact(frames, 'right', 1000, 1000, times, 'pull', [0.63, 0.7, 0.9]);
+    expect(times[pick.frame]).toBeGreaterThanOrEqual(2.2);
+    expect(times[pick.frame]).toBeLessThanOrEqual(2.3);
+    expect(metrics.lastContactTrace.candidates.length).toBeGreaterThan(3);
+  });
+});
