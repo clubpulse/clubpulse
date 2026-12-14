@@ -9,6 +9,7 @@ import { api } from '../../lib/api';
 import { useRoles } from '../../hooks/useRoles';
 import { useViewRole } from '../../hooks/useViewRole';
 import { HubScreen } from '../../components/HubScreen';
+import { HubLanding } from '../../components/v6/HubLanding';
 import { LogoLoader } from '../../components/LogoLoader';
 import { C, Button, Chips, InfoCard, List, Note, Page, Title, type Row } from '../../components/v6/Blocks';
 import { COACH_CHAT_ENABLED } from '../../constants/features';
@@ -58,5 +59,6 @@ export default function Tab() {
   const { active } = useRoles();
   const { role } = useViewRole(active);
   // Until coach chat is switched on, a coach keeps the website's alerts and approvals page, as before
-  return role === 'coach' && COACH_CHAT_ENABLED ? <CoachMessages /> : <HubScreen tab="messages" />;
+  if (role === 'coach' && COACH_CHAT_ENABLED) return <CoachMessages />;
+  return role === 'parent' ? <HubLanding tab="messages" /> : <HubScreen tab="messages" />;
 }
