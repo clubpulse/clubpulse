@@ -1,14 +1,14 @@
 // A footer tab whose sub-tabs (segments) switch the page shown inside it. The pages are the website's own,
-// so web and app stay the same. Coaches also get the Coach menu here (Payouts & Pricing and friends).
+// so web and app stay the same. The V6 top bar above them holds the role switcher, Profile and the coach menu (Payouts & Pricing and friends).
 
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import WebScreen from '../app/web';
 import { useRoles } from '../hooks/useRoles';
 import { useViewRole } from '../hooks/useViewRole';
-import { COACH_MENU, tabsFor } from '../lib/hubs';
+import { tabsFor } from '../lib/hubs';
+import { TopBar } from './v6/TopBar';
 import { colors, radius } from '../constants/theme';
 
 export function HubScreen({ tab, camera }: { tab: string; camera?: boolean }) {
@@ -16,7 +16,6 @@ export function HubScreen({ tab, camera }: { tab: string; camera?: boolean }) {
   const { role } = useViewRole(active);
   const hub = tabsFor(role ?? 'player', { junior: isJunior }).find((t) => t.key === tab);
   const [open, setOpen] = useState(0);
-  const [menu, setMenu] = useState(false);
   const [menuPath, setMenuPath] = useState<{ web: string; label: string } | null>(null);
   if (!hub) return <SafeAreaView style={styles.safe} edges={['top']} />;
   const segs = hub.segments;
@@ -24,12 +23,8 @@ export function HubScreen({ tab, camera }: { tab: string; camera?: boolean }) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      <TopBar onOpenWeb={(web, label) => setMenuPath({ web, label })} />
       <View style={styles.row}>
-        {role === 'coach' && (
-          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel="Coach menu: payouts, qualifications and form guide" style={styles.menuBtn}>
-            <Ionicons name="menu" size={20} color={colors.brandPrimary as string} />
-          </Pressable>
-        )}
         {segs.length > 1 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={styles.pills}>
             <View style={styles.seg} accessibilityRole="tablist">
@@ -48,17 +43,6 @@ export function HubScreen({ tab, camera }: { tab: string; camera?: boolean }) {
       <View style={{ flex: 1 }}>
         <WebScreen key={current.web} path={current.web} title={current.label} camera={camera} />
       </View>
-      <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
-        <Pressable style={styles.scrim} onPress={() => setMenu(false)}>
-          <View style={styles.sheet}>
-            {COACH_MENU.map((m) => (
-              <Pressable key={m.key} accessibilityRole="button" style={styles.item} onPress={() => { setMenu(false); setMenuPath({ web: m.web, label: m.label }); }}>
-                <Text style={styles.itemText}>{m.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </Pressable>
-      </Modal>
     </SafeAreaView>
   );
 }

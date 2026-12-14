@@ -44,7 +44,7 @@ export default function Sessions() {
   }));
 
   return (
-    <Page onRefresh={load}>
+    <Page bar top onRefresh={load}>
       <Title title="My Sessions" tag={data ? `${upcoming.length} UPCOMING` : undefined} />
       {!data && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
       {error === NOT_A_COACH && (

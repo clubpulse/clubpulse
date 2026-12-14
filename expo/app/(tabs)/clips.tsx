@@ -39,13 +39,14 @@ export default function Reviews() {
   }));
 
   return (
-    <Page onRefresh={load}>
+    <Page bar top onRefresh={load}>
       <Title title="Clip Reviews" tag={data ? `${pending.length} PENDING` : undefined} />
       {!data && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
       {error === NOT_A_COACH && (
         <>
           <InfoCard label="ONE STEP LEFT" text="Finish your coach profile" sub="Your reviews appear here once your profile is set up and a student books a session." color={C.lime} />
           <Button primary text="Set up my coach profile" onPress={() => web('/coach', 'Coach profile')} />
+          <Button text="Film or upload a clip" onPress={() => web('/analyse', 'Analyse', true)} />
         </>
       )}
       {!!error && error !== NOT_A_COACH && (

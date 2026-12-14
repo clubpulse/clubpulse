@@ -22,7 +22,7 @@ const day = (iso: string) => {
   return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 };
 
-export default function MyStudents() {
+export default function MyStudents({ tab }: { tab?: boolean } = {}) {
   const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState('');
@@ -72,7 +72,7 @@ export default function MyStudents() {
   });
 
   return (
-    <Page onRefresh={load}>
+    <Page bar={tab} onRefresh={load}>
       <Header sub={data ? `Active roster · ${students.length} player${students.length === 1 ? '' : 's'}` : 'Active roster'} title="My Students" />
 
       {data?.access === 'limited' && (

@@ -24,7 +24,7 @@ function CoachMessages() {
   const load = useCallback(async () => {
     try { setThreads(((await api('/api/coach/threads')) as { threads: Thread[] }).threads); setError(''); } catch (e) { setError(e instanceof Error ? e.message : 'Could not load your messages.'); }
   }, []);
-  useEffect(() => { if (COACH_CHAT_ENABLED) load(); }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   const shown = (threads ?? []).filter((t) => which === 'all' || (which === 'parent' ? t.junior : !t.junior));
   const rows: Row[] = shown.map((t) => ({
@@ -34,11 +34,10 @@ function CoachMessages() {
   }));
 
   return (
-    <Page onRefresh={load}>
+    <Page bar top onRefresh={load}>
       <Title title="Messages" />
-      {!COACH_CHAT_ENABLED && <InfoCard label="COMING SOON" text="Messaging your students is not open yet." sub="Your alerts and approvals are on the Community tab." color={C.amber} />}
-      {COACH_CHAT_ENABLED && !threads && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
-      {COACH_CHAT_ENABLED && !!error && (
+      {!threads && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
+      {!!error && (
         <>
           <InfoCard label="COULD NOT LOAD" text="Your messages did not load." sub={error} color={C.pinkB} />
           <Button text="Try again" onPress={load} />
@@ -58,5 +57,6 @@ function CoachMessages() {
 export default function Tab() {
   const { active } = useRoles();
   const { role } = useViewRole(active);
-  return role === 'coach' ? <CoachMessages /> : <HubScreen tab="messages" />;
+  // Until coach chat is switched on, a coach keeps the website's alerts and approvals page, as before
+  return role === 'coach' && COACH_CHAT_ENABLED ? <CoachMessages /> : <HubScreen tab="messages" />;
 }

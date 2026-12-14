@@ -7,15 +7,18 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, display } from '../../constants/theme';
+import { TopBar } from './TopBar';
+import { C } from './colors';
 
-export const C = { lime: '#C6FF1A', amber: '#FBBF24', teal: '#2DD4BF', pink: '#F472B6', blue: '#60A5FA', cream: '#F0E2BE', pinkB: '#F8509A', cherry: '#D0112B', ink: '#0A1024', card: '#121A36', w: 'rgba(255,255,255,0.72)', line: 'rgba(255,255,255,0.12)' };
+export { C };
 type Icon = keyof typeof Ionicons.glyphMap;
 
 /** The page frame: safe area, scrolling, pull to refresh, and the 16px rhythm the design uses between blocks. */
-export function Page({ onRefresh, children }: { onRefresh?: () => Promise<void>; children: ReactNode }) {
+export function Page({ onRefresh, children, bar, top }: { onRefresh?: () => Promise<void>; children: ReactNode; bar?: boolean; top?: boolean }) {
   const [busy, setBusy] = useState(false);
   return (
-    <SafeAreaView style={s.safe} edges={['bottom']}>
+    <SafeAreaView style={s.safe} edges={top ? ['top', 'bottom'] : ['bottom']}>
+      {bar && <TopBar />}
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={busy} tintColor={C.lime} onRefresh={async () => { setBusy(true); await onRefresh(); setBusy(false); }} /> : undefined}>
         {children}

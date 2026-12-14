@@ -43,7 +43,7 @@ export default function MyJuniorsTab() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <Page onRefresh={refresh}>
+      <Page bar onRefresh={refresh}>
         <Header sub="Parent account" title="My Juniors" />
         <Seg<View_> value={view} onChange={setView} items={[['juniors', 'Juniors'], ['calendar', 'Calendar']]} />
         {loading && juniors.length === 0 && <View style={{ paddingVertical: 40 }}><LogoLoader size="large" /></View>}
