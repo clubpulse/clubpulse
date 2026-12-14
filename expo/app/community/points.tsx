@@ -2,7 +2,8 @@
 // caller is told the table is for adults.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../lib/api';
 import { CommunityError } from '../../components/CommunityBits';
@@ -24,7 +25,7 @@ export default function PointsScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
         {error && <CommunityError message={error} onSaved={load} />}
-        {!table && !error && <ActivityIndicator color={colors.brandSky} />}
+        {!table && !error && <ActivityIndicator size="large" color={colors.brandSky} />}
         {table?.reason === 'junior' && <Text style={styles.body}>The points table is for adults.</Text>}
         {table?.reason === 'none' && <Text style={styles.body}>You are not in a club yet.</Text>}
         {table?.reason === 'error' && <Text style={styles.body}>Could not load the points table.</Text>}

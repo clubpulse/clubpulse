@@ -1,7 +1,8 @@
 // Recovery log: how your body feels after playing or training. Private to you.
 
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api';
@@ -63,7 +64,7 @@ export default function RecoveryScreen() {
 
         <Text style={styles.section} accessibilityRole="header">Your entries</Text>
         {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
-        {!rows && !error && <ActivityIndicator color={PINK} />}
+        {!rows && !error && <ActivityIndicator size="large" color={PINK} />}
         {rows && rows.length === 0 && !error && <Text style={styles.para}>Nothing logged yet.</Text>}
         {rows?.map((r) => (
           <View key={r.id} style={styles.card}>

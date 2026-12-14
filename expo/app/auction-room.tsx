@@ -6,7 +6,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Hammer, ObjectiveMeter, Paddles, PlayerAvatar, PulsingPrice, SoldStamp } from '../components/auction/AuctionVisuals';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -329,7 +330,7 @@ function Lobby(props: {
 
       <View style={[styles.card, { borderColor: colors.goldBorder }]}>
         <Text style={fonts.title}>Today&apos;s auction</Text>
-        {loading && <ActivityIndicator color={colors.gold} style={{ marginTop: spacing.md }} />}
+        {loading && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.md }} />}
         {statusError && (
           <>
             <Text style={[fonts.small, { marginTop: spacing.sm }]}>{statusError}</Text>
@@ -668,7 +669,7 @@ function ResultView(props: {
         {payout.state === 'practice' && <Text style={fonts.regular}>Practice game. No Scores for this one.</Text>}
         {payout.state === 'saving' && (
           <View style={styles.cardRow}>
-            <ActivityIndicator color={colors.gold} />
+            <ActivityIndicator size="large" color={colors.gold} />
             <Text style={fonts.regular}>Checking your result…</Text>
           </View>
         )}

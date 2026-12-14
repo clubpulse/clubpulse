@@ -3,7 +3,8 @@
 // (HOME_EXTRAS_ENABLED, FIXTURES_ENABLED). The role under the greeting switches what Home and the footer show.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -145,7 +146,7 @@ export default function HomeScreen() {
     <View style={styles.hero}>
       <Text style={styles.heroEyebrow}>Next fixture{when ? ` · ${when.day}` : ''}</Text>
       {!home && !homeError ? (
-        <ActivityIndicator color={colors.white} style={{ alignSelf: 'flex-start', marginVertical: spacing.md }} />
+        <ActivityIndicator size="large" color={colors.white} style={{ alignSelf: 'flex-start', marginVertical: spacing.md }} />
       ) : fixture ? (
         <>
           <Text style={styles.heroTitle}>{home?.club ?? 'Your club'} v {fixture.opponent}</Text>
@@ -203,7 +204,7 @@ export default function HomeScreen() {
 
         {/* ── The dashboard for the role this person is using ── */}
         {rolesLoading && !role ? (
-          <ActivityIndicator color={colors.gold} style={{ marginVertical: spacing.xl }} />
+          <ActivityIndicator size="large" color={colors.gold} style={{ marginVertical: spacing.xl }} />
         ) : role ? (
           <RoleDashboard
             role={role}

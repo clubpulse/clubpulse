@@ -3,7 +3,8 @@
 // and the trend across their recent sessions. The same view as the coach tab on the website.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
@@ -59,7 +60,7 @@ export default function PlayerProgressScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.orange} onRefresh={async () => { setRefreshing(true); setLoaded({}); setOpen(null); await load(); setRefreshing(false); }} />}>
         <Text style={fonts.small}>Technique analyses saved by players you have a confirmed or completed session with.</Text>
         {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
-        {!players && !error && <ActivityIndicator color={colors.orange} style={{ marginTop: spacing.xl }} />}
+        {!players && !error && <ActivityIndicator size="large" color={colors.orange} style={{ marginTop: spacing.xl }} />}
         {players?.length === 0 && <Text style={fonts.small}>No players yet. A player appears here once you confirm a session with them.</Text>}
 
         {players?.map((p) => {
@@ -75,7 +76,7 @@ export default function PlayerProgressScreen() {
                 <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textMuted as string} />
               </Pressable>
 
-              {isOpen && state?.state === 'loading' && <ActivityIndicator color={colors.orange} style={{ marginBottom: spacing.md }} />}
+              {isOpen && state?.state === 'loading' && <ActivityIndicator size="large" color={colors.orange} style={{ marginBottom: spacing.md }} />}
               {isOpen && state?.state === 'error' && <Text style={[fonts.small, { color: colors.danger, marginBottom: spacing.md }]}>{state.message}</Text>}
               {isOpen && state?.state === 'ready' && state.progress.length === 0 && <Text style={[fonts.small, { marginBottom: spacing.md }]}>{p.name} has not saved a technique analysis yet.</Text>}
               {isOpen && state?.state === 'ready' && state.progress.map((g) => <Kind key={g.kind} g={g} />)}

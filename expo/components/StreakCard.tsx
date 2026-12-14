@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { Card } from './Card';
 import { api, ApiError } from '../lib/api';
 import { colors, fonts, radius, spacing } from '../constants/theme';

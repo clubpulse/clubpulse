@@ -1,7 +1,8 @@
 // The four launch cards under the role header. Text and empty states come from the server.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { useRouter } from 'expo-router';
 import { api, ApiError } from '../lib/api';
 import { cardTarget, type HomeCard } from '../lib/homeCards';
@@ -43,7 +44,7 @@ export function HomeCards({ cards, tint }: { cards: HomeCard[] | null; tint: str
     else router.push({ pathname: '/web', params: { path: to.web, title: to.title, camera: to.camera ? '1' : '0' } });
   };
 
-  if (!cards) return <ActivityIndicator color={tint} style={{ marginTop: spacing.lg }} />;
+  if (!cards) return <ActivityIndicator size="large" color={tint} style={{ marginTop: spacing.lg }} />;
   return (
     <View style={styles.wrap}>
       {cards.map((card, i) => {

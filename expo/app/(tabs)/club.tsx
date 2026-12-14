@@ -1,17 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Modal,
-  Pressable,
-  RefreshControl,
-  Share,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, FlatList, Modal, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -81,7 +70,7 @@ export default function ClubScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <BackBar />
-        <View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
       </SafeAreaView>
     );
   }
@@ -230,7 +219,7 @@ export default function ClubScreen() {
             {tab === 'members' && isAdmin && (
               <View style={{ gap: spacing.sm }}>
                 <Text style={fonts.title}>Members{members ? ` (${members.filter((m) => m.is_active).length})` : ''}</Text>
-                {!members && !membersError && <ActivityIndicator color={colors.brandSky} style={{ marginTop: spacing.md }} />}
+                {!members && !membersError && <ActivityIndicator size="large" color={colors.brandSky} style={{ marginTop: spacing.md }} />}
                 {!!membersError && (
                   <Pressable onPress={loadMembers} style={styles.alertCard}>
                     <Text style={[fonts.regular, { flex: 1 }]}>{membersError} Tap to try again.</Text>
@@ -397,7 +386,7 @@ function InviteSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
           ) : error ? (
             <Text style={[fonts.small, { color: colors.danger, textAlign: 'center' }]}>{error}</Text>
           ) : (
-            <ActivityIndicator color={colors.brandSky} />
+            <ActivityIndicator size="large" color={colors.brandSky} />
           )}
         </View>
         <Pressable style={[styles.sheetPrimary, (!invite || busy) && { opacity: 0.5 }]} onPress={share} disabled={!invite || busy}>

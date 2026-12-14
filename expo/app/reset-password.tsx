@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -70,7 +71,7 @@ export default function ResetPasswordScreen() {
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Text style={[fonts.heading, { textAlign: 'center' }]}>Choose a new password</Text>
 
-        {stage === 'checking' && <ActivityIndicator color={colors.gold} />}
+        {stage === 'checking' && <ActivityIndicator size="large" color={colors.gold} />}
 
         {stage === 'invalid' && (
           <>

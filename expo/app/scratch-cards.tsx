@@ -3,7 +3,8 @@
 // card is opened; this screen only shows the result. Over-18s only, and never for junior accounts.
 
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -114,7 +115,7 @@ export default function ScratchCardsScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
       >
-        {!data && !error && <ActivityIndicator color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
 
         {error && (
           <View style={[styles.card, { borderColor: colors.danger }]}>

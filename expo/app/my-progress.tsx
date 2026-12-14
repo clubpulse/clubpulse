@@ -2,7 +2,8 @@
 // Same summary as the website page /coaching-history (GET /api/analysis/my-progress).
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';
@@ -52,7 +53,7 @@ export default function MyProgressScreen() {
 
   return (
     <Screen title="My Progress" intro={intro} onRefresh={load}>
-      {!report && !error && <ActivityIndicator color={colors.gold} />}
+      {!report && !error && <ActivityIndicator size="large" color={colors.gold} />}
       {!!error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
       {report?.count === 0 && (
         <GlowCard tint={colors.brandSky}>

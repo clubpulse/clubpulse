@@ -1,4 +1,5 @@
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { Card } from './Card';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 import type { StepsSyncResponse } from '../lib/api';

@@ -2,7 +2,8 @@
 // this week is a personal best. Figures come from the server; nothing is worked out here.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../lib/api';
 import { GlowCard, Hero } from '../components/Magic';
@@ -38,7 +39,7 @@ export default function LaunchScoresScreen() {
           {!!data && <Text style={styles.reset}>Resets every {data.resets}</Text>}
         </Hero>
 
-        {!data && !error && <ActivityIndicator color={colors.gold} style={{ marginTop: spacing.lg }} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.lg }} />}
         {!!error && !data && <Text style={fonts.small}>{error}</Text>}
 
         {data && (

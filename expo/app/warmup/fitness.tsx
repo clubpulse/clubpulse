@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError } from '../../lib/api';
 import { colors, fonts, radius, spacing } from '../../constants/theme';
@@ -24,7 +25,7 @@ export default function FitnessScreen() {
         <Text style={fonts.small}>Strength, mobility and speed. One age group at a time.</Text>
         {data?.review && <Text style={styles.note}>A qualified coach reviews this before it is used with a group.</Text>}
         {error && <Text style={{ color: colors.danger }}>{error}</Text>}
-        {!data && !error && <ActivityIndicator color={colors.gold} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.gold} />}
         <View style={styles.row}>
           {data?.bands.map((b) => (
             <Pressable key={b.key} onPress={() => setBand(b.key)} style={[styles.chip, band === b.key && styles.chipOn]}>

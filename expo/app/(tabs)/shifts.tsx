@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -133,7 +125,7 @@ export default function ShiftsScreen() {
         }
         ListEmptyComponent={
           loading ? (
-            <View style={styles.center}><ActivityIndicator color={colors.brandSky} /></View>
+            <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
           ) : (
             <Card>
               <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>

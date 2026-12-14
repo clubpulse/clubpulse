@@ -2,7 +2,8 @@
 // Same route as the website (POST /api/analysis/player-report). The model stays on the server.
 
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';

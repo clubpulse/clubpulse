@@ -2,7 +2,8 @@
 // two-step check as the website; if one is held nothing is saved and you are told why.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { api } from '../lib/api';
 import { BLUE, type CareerSeason, type Posted } from '../lib/community';
 import { Stopped } from './CommunityBits';
@@ -51,7 +52,7 @@ export function SeasonsEditor({ onChanged }: { onChanged: () => void }) {
   return (
     <View style={styles.wrap}>
       {error && <Text style={[fonts.small, { color: colors.danger }]} accessibilityRole="alert">{error}</Text>}
-      {!seasons && <ActivityIndicator color={BLUE} />}
+      {!seasons && <ActivityIndicator size="large" color={BLUE} />}
       {!draft && seasons?.map((s) => (
         <View key={s.id} style={styles.row}>
           <View style={{ flex: 1 }}>

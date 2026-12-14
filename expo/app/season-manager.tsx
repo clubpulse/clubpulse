@@ -3,7 +3,8 @@
 // season and works out every result; this screen only chooses the team and shows what happened.
 
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -116,7 +117,7 @@ export default function SeasonManagerScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        {!status && !error && <ActivityIndicator color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!status && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
         {error && <View style={[styles.card, { borderColor: colors.danger }]}><Text style={fonts.regular}>{error}</Text></View>}
         {status?.note && <Text style={fonts.small}>{status.note}</Text>}
 

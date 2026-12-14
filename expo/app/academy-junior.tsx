@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { api, ApiError } from '../lib/api';
@@ -28,7 +29,7 @@ export default function JuniorScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
-        {!view && !error && <ActivityIndicator color={colors.gold} />}
+        {!view && !error && <ActivityIndicator size="large" color={colors.gold} />}
         {error && <Text style={{ color: colors.danger }}>{error}</Text>}
         {view && (
           <View style={{ gap: spacing.md }}>

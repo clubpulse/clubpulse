@@ -3,7 +3,8 @@
 // decisions as Parent Community on the website, through /api/community/approvals.
 
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api';
@@ -50,7 +51,7 @@ export default function ApprovalsScreen() {
         <Text style={fonts.small}>Nothing happens unless you approve. Both young people’s parents are asked, and any parent can say no.</Text>
         {error && <CommunityError message={error} onSaved={load} />}
         {notice && <Text accessibilityRole="alert" style={[fonts.small, { color: colors.success }]}>{notice}</Text>}
-        {!items && !error && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!items && !error && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
         {items && items.length === 0 && !error && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>Nothing is waiting for you.</Text>}
 
         {items?.map((a) => {

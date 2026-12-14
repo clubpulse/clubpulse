@@ -2,7 +2,8 @@
 // linking to Academy lessons where they fit. Shows the current plan, with a form to make a new one.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -72,7 +73,7 @@ export default function AcademyPlanScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.safe} edges={['bottom']}>
-        <ActivityIndicator color={colors.gold} style={{ marginTop: spacing.xxl }} />
+        <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />
       </SafeAreaView>
     );
   }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator } from '../LogoLoader';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { api, ApiError } from '../../lib/api';
@@ -82,7 +83,7 @@ function UploadConsentSheet({ surface, open, onClose, onConsented }: { surface: 
           <ScrollView contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.lg }}>
             <Text style={{ fontFamily: pillarDisplay.heavy, fontSize: 22, color: colors.white }}>Before you upload</Text>
             <Text style={fonts.small}>Tick each box to confirm. This is recorded against your account and is needed for every clip.</Text>
-            {!info && !error && <ActivityIndicator color={colors.gold} />}
+            {!info && !error && <ActivityIndicator size="large" color={colors.gold} />}
             {!!error && <Text style={{ color: colors.danger }}>{error}</Text>}
             {info?.junior && <Text style={fonts.regular}>Uploads are made by a parent or guardian on your behalf. Ask them to upload for you.</Text>}
             {info && !info.junior && info.roles.length === 0 && <Text style={fonts.regular}>Your account cannot upload clips yet.</Text>}

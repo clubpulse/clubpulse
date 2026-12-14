@@ -2,7 +2,8 @@
 // four weeks. Saved to your account and private to you.
 
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api';
@@ -46,7 +47,7 @@ export default function ReadinessScreen() {
         <Text style={styles.title} accessibilityRole="header">Readiness check-in</Text>
         <Text style={styles.para}>Four quick questions before you play. 5 is always the best: great sleep, good mood, fresh legs, a calm head. Only you can see your answers.</Text>
         {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
-        {!data && !error && <ActivityIndicator color={PINK} />}
+        {!data && !error && <ActivityIndicator size="large" color={PINK} />}
 
         {data && (
           <>

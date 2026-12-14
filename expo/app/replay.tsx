@@ -1,7 +1,8 @@
 // 3D replay: your latest clip as a figure you can turn. Drag sideways to rotate; Play steps through the clip.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, PanResponder, Pressable, Text, View } from 'react-native';
+import { PanResponder, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { api } from '../lib/api';
 import { BONES, HEAD, project, segment, type P3 } from '../lib/replay3d';
 import { Screen } from '../components/Screen';
@@ -65,7 +66,7 @@ export default function ReplayScreen() {
 
   return (
     <Screen title="3D replay" intro="Drag to turn the figure. Play to step through your clip." onRefresh={load}>
-      {!data && !error && <ActivityIndicator color={colors.white} />}
+      {!data && !error && <ActivityIndicator size="large" color={colors.white} />}
       {!!error && <Text style={fonts.small}>{error}</Text>}
       {data?.empty && <GlowCard tint="#38BDF8"><Text style={fonts.title}>No replay yet</Text><Text style={[fonts.small, { marginTop: 4 }]}>Film a new clip to get a replay you can turn. Clips filmed before this update do not have one.</Text></GlowCard>}
       {pts && (

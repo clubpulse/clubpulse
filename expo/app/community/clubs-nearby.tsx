@@ -1,7 +1,8 @@
 // Club Pages: clubs near you as cards with their headline and nets notes. Follow from the card, or tap it for the Club Page.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { api } from '../../lib/api';
@@ -38,7 +39,7 @@ export default function ClubsNearbyScreen() {
         <Text style={fonts.small}>Within</Text>
         <Chips value={within} onChange={(k) => setWithin(within === k ? null : k)} options={WITHIN} />
         {error && <CommunityError message={error} onSaved={load} />}
-        {!clubs && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!clubs && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
         {clubs && clubs.length === 0 && !error && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>No other clubs in this area yet. Try a wider one.</Text>}
         {clubs?.map((c) => (
           <Pressable key={c.id} onPress={() => router.push({ pathname: '/community/club-page', params: { id: c.id } })} style={styles.card} accessibilityRole="button" accessibilityLabel={`${c.name}. Open Club Page`}>

@@ -2,7 +2,8 @@
 // part=pose hides Net Lab there so this phone screen is the only Net Lab.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, radius, spacing } from '../constants/theme';
@@ -49,7 +50,7 @@ export function TechniqueFrame() {
     );
   }
 
-  if (!source) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.gold} /></View>;
+  if (!source) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={colors.gold} /></View>;
 
   return (
     <WebView

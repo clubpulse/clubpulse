@@ -1,7 +1,8 @@
 // Analysis: the one clear fix from your latest clip, and your mark before and after. The fix becomes a drill in My plan.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
+import { ActivityIndicator } from '../components/LogoLoader';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';
@@ -22,7 +23,7 @@ export default function ClearFix() {
   const change = fix?.mark != null && fix.before != null ? fix.mark - fix.before : null;
   return (
     <Screen title="My progress" onRefresh={load}>
-      {!fix && !error && <ActivityIndicator color={colors.white} />}
+      {!fix && !error && <ActivityIndicator size="large" color={colors.white} />}
       {!!error && <Text style={fonts.small}>{error}</Text>}
       {fix?.empty && (
         <GlowCard tint="#38BDF8">

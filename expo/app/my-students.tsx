@@ -1,56 +1,133 @@
-// Coach: My students. Each student with their latest mark and fix; a coach waiting for a valid DBS check has limited
-// access and cannot work with under-18s yet.
+// Coach: My Students, laid out as in the SHIFTUP V6 app dashboard (Students tab): header with the roster size, filter chips, one
+// row per student with their mark and fix, and the note about wellness. Tap a student for their latest fix and the next steps. A
+// coach waiting for a valid DBS check has limited access and cannot work with under-18s yet.
+// Presentation only: the data and the access rules come from /api/coach/students unchanged.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
-import { Screen } from '../components/Screen';
-import { GlowCard } from '../components/Magic';
+import { LogoLoader } from '../components/LogoLoader';
+import { C, Button, Chips, CreamCard, Header, InfoCard, List, Note, Page, Section, Stats, Tiles, type Row } from '../components/v6/Blocks';
 import { COACH_CHAT_ENABLED } from '../constants/features';
-import { colors, fonts, spacing } from '../constants/theme';
 
 type Student = { id: string; name: string; junior: boolean; sessions: number; lastSession: string; mark: number | null; fix: string | null; blocked: boolean };
+type Data = { access: 'full' | 'limited'; students: Student[] };
+type Filter = 'all' | 'adult' | 'u18';
+
+const NOT_A_COACH = 'This is for coaches.';
+const day = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+};
 
 export default function MyStudents() {
   const router = useRouter();
-  const [data, setData] = useState<{ access: 'full' | 'limited'; students: Student[] } | null>(null);
+  const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [open, setOpen] = useState<string | null>(null);
   const load = useCallback(async () => {
     try { setData(await api('/api/coach/students')); setError(''); } catch (e) { setError(e instanceof Error ? e.message : 'Could not load your students.'); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  return (
-    <Screen title="My students" onRefresh={load}>
-      {data?.access === 'limited' && (
-        <GlowCard tint="#F59E0B">
-          <Text style={fonts.title}>Limited access</Text>
-          <Text style={[fonts.small, { marginTop: 4, lineHeight: 19 }]}>Your DBS check is not verified yet, so you cannot work with under-18s. Your club admin can verify it.</Text>
-        </GlowCard>
-      )}
-      {!data && !error && <ActivityIndicator color={colors.white} />}
-      {!!error && <Text style={fonts.small}>{error}</Text>}
-      {data && data.students.length === 0 && <Text style={fonts.small}>No students yet. They appear here when someone books a session with you.</Text>}
-      {data?.students.map((s) => (
-        <GlowCard key={s.id} tint={s.blocked ? '#94A3B8' : '#34D399'} label={`${s.name}. ${s.sessions} sessions`}>
-          <Text style={fonts.title}>{s.name}{s.junior ? '  · under 18' : ''}</Text>
-          <Text style={[fonts.small, { marginTop: 4 }]}>{s.sessions} session{s.sessions === 1 ? '' : 's'} · last {s.lastSession.slice(0, 10)}</Text>
-          {s.blocked ? <Text style={[fonts.small, { marginTop: spacing.sm }]}>Waiting for your DBS check.</Text> : (
+  const openWeb = (path: string, title: string) => router.push({ pathname: '/web', params: { path, title } } as never);
+  const students = data?.students ?? [];
+  const shown = students.filter((s) => filter === 'all' || (filter === 'adult' ? !s.junior : s.junior));
+  const awaiting = students.filter((s) => !s.blocked && s.mark === null).length;
+  const notACoach = error === NOT_A_COACH;
+
+  const rows: Row[] = shown.map((s) => {
+    const colour = s.junior ? C.cream : C.lime;
+    const isOpen = open === s.id;
+    return {
+      key: s.id,
+      title: s.name,
+      sub: s.blocked ? 'Waiting for your DBS check' : s.mark !== null ? `Mark ${s.mark} · Fix: ${s.fix ? s.fix : 'none written'}` : `${s.sessions} session${s.sessions === 1 ? '' : 's'} · no clip analysed yet`,
+      color: colour, icon: 'person-outline',
+      tag: s.junior ? 'Via parent' : 'Direct', tagColor: colour,
+      onPress: () => setOpen(isOpen ? null : s.id),
+      children: isOpen ? (
+        <View style={st.detail}>
+          <Text style={st.detailMeta}>{s.junior ? 'Under 18 · ' : ''}{s.sessions} session{s.sessions === 1 ? '' : 's'} · last {day(s.lastSession)}</Text>
+          {s.blocked ? <Text style={st.detailFix}>You can work with this student once your DBS check is verified.</Text> : (
             <>
-              <Text style={[fonts.regular, { marginTop: spacing.sm }]}>{s.mark !== null ? `Latest mark ${s.mark}` : 'No clip analysed yet'}</Text>
-              {!!s.fix && <Text style={[fonts.small, { marginTop: 4, lineHeight: 19 }]} numberOfLines={3}>{s.fix}</Text>}
-              {COACH_CHAT_ENABLED && (
-                <View style={{ marginTop: spacing.md }}>
-                  <Pressable onPress={() => router.push({ pathname: '/coach-chat', params: { with: s.id, name: s.name } } as never)} accessibilityRole="button">
-                    <Text style={{ color: colors.white, fontWeight: '700' }}>Message {s.name.split(' ')[0]}  ›</Text>
+              {s.mark !== null && <Text style={st.markLine}>Latest mark <Text style={{ color: C.lime }}>{s.mark}</Text></Text>}
+              <Text style={st.detailFix}>{s.mark === null ? 'No clip analysed yet. Ask them to upload one from the Analysis tab.' : s.fix || 'Analysed. No fix was written for this clip.'}</Text>
+              <View style={st.actions}>
+                {COACH_CHAT_ENABLED && (
+                  <Pressable onPress={() => router.push({ pathname: '/coach-chat', params: { with: s.id, name: s.name } } as never)} accessibilityRole="button" style={[st.pill, { backgroundColor: C.lime, borderColor: C.lime }]}>
+                    <Ionicons name="chatbubble-outline" size={15} color={C.ink} /><Text style={[st.pillText, { color: C.ink }]}>Message</Text>
                   </Pressable>
-                </View>
-              )}
+                )}
+                <Pressable onPress={() => router.push('/player-progress' as never)} accessibilityRole="button" style={st.pill}><Text style={st.pillText}>Full history</Text></Pressable>
+              </View>
             </>
           )}
-        </GlowCard>
-      ))}
-    </Screen>
+        </View>
+      ) : null,
+    };
+  });
+
+  return (
+    <Page onRefresh={load}>
+      <Header sub={data ? `Active roster · ${students.length} player${students.length === 1 ? '' : 's'}` : 'Active roster'} title="My Students" />
+
+      {data?.access === 'limited' && (
+        <InfoCard label="LIMITED ACCESS" text="Your DBS check is not verified yet, so you cannot work with under-18s." sub="Your club admin can verify it." color={C.amber} />
+      )}
+
+      {!data && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
+
+      {notACoach && (
+        <>
+          <InfoCard label="ONE STEP LEFT" text="Finish your coach profile" sub="You have the coach role, but your coach profile is not set up yet. Add your details and your students appear here as soon as someone books a session." color={C.lime} />
+          <Button primary text="Set up my coach profile" onPress={() => openWeb('/coach', 'Coach profile')} />
+        </>
+      )}
+      {!!error && !notACoach && (
+        <>
+          <InfoCard label="COULD NOT LOAD" text="Your students did not load." sub={error} color={C.pinkB} />
+          <Button text="Try again" onPress={load} />
+        </>
+      )}
+
+      {data && (
+        <>
+          <Stats items={[{ l: 'Students', v: students.length }, { l: 'Sessions', v: students.reduce((n, x) => n + x.sessions, 0) }, { l: 'Awaiting a clip', v: awaiting, c: awaiting ? C.amber : '#FFFFFF' }]} />
+          <Chips<Filter> value={filter} onChange={setFilter} items={[['all', 'All'], ['adult', 'Senior'], ['u18', 'U-18 (via Parent)']]} />
+          {rows.length > 0 ? <List items={rows} /> : (
+            <InfoCard label={students.length === 0 ? 'NO STUDENTS YET' : 'NOBODY HERE'} text={students.length === 0 ? 'They appear here when someone books a session with you.' : 'No students match this filter.'} color={C.lime} bg={C.card} border={C.line}
+              sub={students.length === 0 ? 'Open Sessions to see what is coming up.' : undefined} />
+          )}
+          <Note text="Wellness is never shown for under-18s. Tap a student for their latest fix and full history." />
+        </>
+      )}
+
+      {(data || notACoach) && (
+        <>
+          <Section title="Coach tools" />
+          <Tiles items={[
+            { label: 'FORM GUIDE', title: 'Technique progress', sub: 'Every student, one view', color: C.lime, icon: 'analytics-outline', onPress: () => router.push('/player-progress' as never) },
+            { label: 'REVIEWS', title: 'Clip reviews', sub: 'Waiting for your feedback', color: C.amber, icon: 'film-outline', onPress: () => router.navigate('/(tabs)/clips' as never) },
+            { label: 'SESSIONS', title: '1-to-1 and groups', sub: 'Upcoming and past', color: C.teal, icon: 'calendar-outline', onPress: () => router.navigate('/(tabs)/sessions' as never) },
+            { label: 'PAYOUTS', title: 'Prices and earnings', sub: 'Your two price sheets', color: C.cream, icon: 'wallet-outline', onPress: () => openWeb('/coach/payouts', 'Payouts & Pricing') },
+          ]} />
+          <CreamCard label="SAFEGUARDING" title="Something not right?" body="Report a concern straight to the club safeguarding lead. Every report is logged." cta="Report a Concern" onPress={() => router.push('/report-concern' as never)} />
+        </>
+      )}
+    </Page>
   );
 }
+
+const st = StyleSheet.create({
+  detail: { paddingHorizontal: 12, paddingBottom: 12, gap: 8, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 },
+  detailMeta: { fontSize: 12, color: C.w },
+  markLine: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  detailFix: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.85)' },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  pill: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
+  pillText: { fontSize: 13, fontWeight: '800', color: '#FFFFFF' },
+});

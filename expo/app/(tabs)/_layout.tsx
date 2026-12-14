@@ -10,6 +10,9 @@ import { ROLE_TAB_NAMES, tabsFor, type TabIcon } from '../../lib/roleTabs';
 import { colors } from '../../constants/theme';
 
 // Screens that stay in the navigator so Home and the pillars can open them, but never sit on the footer.
+// The active tab always reads in brand Lime on the dark footer, whichever role is being viewed.
+const ACTIVE = colors.brandPrimary as string;
+
 const HIDDEN = ['coaching', 'shifts', 'games', 'profile', 'wallet', 'marketplace', 'companion'];
 
 const ICONS: Record<TabIcon, keyof typeof Ionicons.glyphMap> = {
@@ -56,10 +59,10 @@ function RoleTabBar({ state, navigation }: { state: { index: number; routes: Arr
             style={styles.item}
           >
             <View>
-              <Ionicons name={ICONS[tab.icon]} color={on ? tab.color : (colors.textMuted as string)} size={22} />
+              <Ionicons name={ICONS[tab.icon]} color={on ? ACTIVE : (colors.textMuted as string)} size={22} />
               {n > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{n}</Text></View>}
             </View>
-            <Text style={[styles.label, { color: on ? tab.color : (colors.textMuted as string) }]} numberOfLines={1}>{tab.title}</Text>
+            <Text style={[styles.label, { color: on ? ACTIVE : (colors.textMuted as string) }]} numberOfLines={1}>{tab.title}</Text>
           </Pressable>
         );
       })}

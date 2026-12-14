@@ -2,7 +2,8 @@
 // anyone else's shows Partner up, or Message once you are Partners.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { api } from '../../lib/api';
@@ -57,7 +58,7 @@ export default function ProfileScreen() {
   };
 
   if (error) return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={{ padding: spacing.lg }}><CommunityError message={error} onSaved={load} /></ScrollView></SafeAreaView>;
-  if (!profile) return <SafeAreaView style={styles.safe}><ActivityIndicator color={BLUE} style={{ marginTop: spacing.xxl }} /></SafeAreaView>;
+  if (!profile) return <SafeAreaView style={styles.safe}><ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xxl }} /></SafeAreaView>;
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>

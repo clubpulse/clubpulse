@@ -1,7 +1,8 @@
 // Club Page: a club's profile, its nets notes, and a Follow button. Following a club is the same as on the website.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { api } from '../../lib/api';
@@ -33,7 +34,7 @@ export default function ClubPageScreen() {
   };
 
   if (error) return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={{ padding: spacing.lg }}><CommunityError message={error} onSaved={load} /></ScrollView></SafeAreaView>;
-  if (!club) return <SafeAreaView style={styles.safe}><ActivityIndicator color={BLUE} style={{ marginTop: spacing.xxl }} /></SafeAreaView>;
+  if (!club) return <SafeAreaView style={styles.safe}><ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xxl }} /></SafeAreaView>;
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>

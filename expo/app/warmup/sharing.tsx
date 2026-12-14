@@ -2,7 +2,8 @@
 // adults only, averages only (never your notes or a single day), and you can turn it off at any time.
 
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api';
@@ -36,7 +37,7 @@ export default function SharingScreen() {
         <Text style={styles.para}>Your check-ins are private. If you choose, your club’s coaches can see your averages for sleep, mood, soreness and stress, and how many days you checked in. They never see your notes or a single day. It is off until you turn it on, and you can turn it off at any time.</Text>
         <Text style={fonts.small}>Sharing is not available for under-18s.</Text>
         {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
-        {!clubs && !error && <ActivityIndicator color={PINK} />}
+        {!clubs && !error && <ActivityIndicator size="large" color={PINK} />}
         {clubs && clubs.length === 0 && !error && <Text style={styles.para}>Join a club to see sharing choices.</Text>}
         {clubs?.map((c) => (
           <View key={c.clubId} style={styles.card}>

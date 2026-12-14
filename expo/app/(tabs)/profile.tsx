@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -87,7 +88,7 @@ export default function ProfileScreen() {
         {error ? (
           <Text style={{ color: colors.danger }}>{error}</Text>
         ) : !data ? (
-          <ActivityIndicator color={colors.gold} />
+          <ActivityIndicator size="large" color={colors.gold} />
         ) : (
           <>
             <Card style={{ alignItems: 'center', gap: spacing.sm }}>
@@ -185,7 +186,7 @@ export default function ProfileScreen() {
           style={({ pressed }) => [styles.deleteAccount, pressed && { opacity: 0.7 }]}
         >
           {deleting ? (
-            <ActivityIndicator color={colors.textMuted as string} />
+            <ActivityIndicator size="large" color={colors.textMuted as string} />
           ) : (
             <Text style={fonts.small}>Delete account</Text>
           )}

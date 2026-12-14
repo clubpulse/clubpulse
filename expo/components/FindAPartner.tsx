@@ -3,7 +3,8 @@
 // shown other juniors, adults are shown adults. One view of the Partnerships screen.
 
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from './LogoLoader';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
@@ -75,7 +76,7 @@ export function FindAPartner({ focus }: { focus?: 'coach' }) {
 
         {note && <Text style={styles.note} accessibilityRole="alert">{note}</Text>}
         {error && <CommunityError message={error} onSaved={load} />}
-        {!people && <ActivityIndicator color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!people && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
 
         {people && !person && (
           <View style={styles.empty}>
