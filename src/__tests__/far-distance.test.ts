@@ -178,3 +178,23 @@ describe('far clip notice', () => {
     expect(farClipNotice({ playerPx: 700, videoHeightPx: 720, fps: 30 }).advice).toBeNull();
   });
 });
+
+describe('far pipeline helpers', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { boxAt, smoothBoxes, farRequested } = require('@/lib/analysis/far-pipeline');
+  const pts = [{ t: 0, box: box(100, 100, 50, 150) }, { t: 1, box: box(200, 100, 70, 150) }];
+  it('interpolates the batter box between detections and gives up long after the last one', () => {
+    expect(boxAt(pts, 0.5)).toEqual(box(150, 100, 60, 150));
+    expect(boxAt(pts, 1.3)).toEqual(pts[1].box);
+    expect(boxAt(pts, 2)).toBeNull();
+    expect(boxAt(pts, -1)).toBeNull();
+  });
+  it('smooths the box so the size changes more slowly than the centre', () => {
+    const out = smoothBoxes([box(0, 0, 100, 300), box(100, 0, 200, 300)]);
+    expect(out[1].x + out[1].w / 2).toBeGreaterThan(50 + 30);
+    expect(out[1].w - 100).toBeLessThan((200 - 100) * 0.2);
+  });
+  it('is off unless the page address says ?far=1', () => {
+    expect(farRequested()).toBe(false);
+  });
+});

@@ -171,8 +171,22 @@ describe('report-only CSP and the planned ONNX pose models', () => {
     expect(script).not.toContain('*');
   });
 
-  it('has not been wired into the Analyse page yet', () => {
+  it('is wired in only behind ?far=1, and keeps its external URLs in far-pipeline.ts', () => {
+    expect(analyseSource).toMatch(/farRequested\(\)/);
     expect(analyseSource).not.toMatch(/onnxruntime/);
-    expect(analyseSource).not.toMatch(/rtmw-decode/);
+    const far = readFileSync(join(root, 'src/lib/analysis/far-pipeline.ts'), 'utf8');
+    for (const { name, url } of externalUrlConstants(far)) {
+      const needs: { directive: Directive; url: string }[] = [];
+      if (name === 'FAR_WASM_URL') {
+        for (const file of WASM_SCRIPTS) needs.push({ directive: 'script-src', url: `${url}/${file}` });
+        for (const file of WASM_BINARIES) needs.push({ directive: 'connect-src', url: `${url}/${file}` });
+      } else if (name === 'FAR_ORT_WASM_URL') {
+        needs.push({ directive: 'script-src', url: `${url}ort-wasm-simd-threaded.mjs` });
+        needs.push({ directive: 'connect-src', url: `${url}ort-wasm-simd-threaded.wasm` });
+      } else needs.push({ directive: 'connect-src', url });
+      for (const need of needs) expect({ need, source: allowingSource(directiveSources(csp, need.directive), need.url) }).toEqual({ need, source: expect.any(String) });
+    }
+    expect(externalUrlConstants(far).map((c) => c.name)).toEqual(
+      ['FAR_WASM_URL', 'FAR_PERSON_MODEL_URL', 'FAR_HEAVY_MODEL_URL', 'FAR_ORT_WASM_URL']);
   });
 });

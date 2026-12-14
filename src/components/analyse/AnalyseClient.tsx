@@ -33,6 +33,7 @@ import { framingPrompt } from '@/lib/analysis/framing';
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
 import { CLEAR_IMAGE, heavyFrameIndexes, preferLiteModel, retakeLine, retakePlan } from '@/lib/analysis/metric-confidence';
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
+import { farRequested, readFarClip } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
 type PastAnalysis = SavedAnalysis & { token: string };
@@ -899,6 +900,27 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const ctx = canvas.getContext('2d');
     const end = Math.min(video.duration, MAX_UPLOAD_MS / 1000);
     const step = Math.max(SEEK_STEP, end / MAX_SEEK_FRAMES);
+    // Far-distance batting read (not yet measured, so only with ?far=1). Anything but a confident read falls
+    // through to the normal whole-frame read below.
+    if (settingsRef.current.mode === 'batting' && farRequested()) {
+      const far = await readFarClip({
+        video, end, step, seekTo,
+        isCancelled: () => recordingRef.current !== recording,
+        onProgress: setProgress,
+      });
+      if (recordingRef.current !== recording) return;
+      if (far && !far.unsure && far.frames.length > 0) {
+        recording.frames.push(...(far.frames as NormalizedLandmark[][]));
+        recording.times.push(...far.times);
+        recording.seen = far.seen;
+        recording.extra = far.extra;
+        if (far.notice) setNotice(far.notice);
+        setProgress(null);
+        finishRecording();
+        return;
+      }
+      setProgress(0);
+    }
     for (let time = 0; time < end; time += step) {
       await seekTo(video, time);
       // Someone started the camera or chose another clip while this one was being read
