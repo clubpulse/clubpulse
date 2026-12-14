@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { accountLockFor, LOCK_MESSAGES, LOCKED_ACTION_ERROR, underEighteenLockEnabled } from '@/lib/account/lock';
 import {
-  CLIP_BYTES, NET_LAB_BUCKET, OPEN_MINUTES, extensionFor, sessionClosed, toBall, toSession,
+  CLIP_BYTES, NET_LAB_BUCKET, OPEN_BALL_CAP, OPEN_MINUTES, extensionFor, sessionClosed, toBall, toSession,
   type BallRow, type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionRow, type SessionSummary,
 } from './model';
 import { trackerFromEnv, type BallShotTracker, type TrackerReading } from './tracker';
@@ -28,7 +28,26 @@ function problem(error: { message?: string; code?: string } | null): ApiFail | n
   if (error.code === '42P01' || error.code === 'PGRST205' || /schema cache|could not find the table|does not exist/i.test(message)) {
     return fail(503, 'Net Lab storage is not switched on yet.');
   }
-  return fail(400, message || 'That did not work.');
+  // The database text (constraint names, duplicate-key detail) stays in the log.
+  console.error('[net-lab]', error.code ?? '', message);
+  return fail(400, 'That did not work.');
+}
+
+/**
+ * Next delivery number. Counting the balls still in the session reuses an index
+ * that is still taken when one in the middle was deleted, and the unique
+ * (session_id, ball_index) constraint then rejects every later upload.
+ * Append after the highest number so the new ball stays at the end of the over.
+ * Once those numbers are used up, take a freed index so a deletion still leaves room.
+ */
+function nextBallIndex(rows: Array<{ ball_index: number }>): number | null {
+  const used = new Set(rows.map((row) => row.ball_index));
+  const highest = rows.reduce((max, row) => (row.ball_index > max ? row.ball_index : max), -1);
+  if (highest + 1 < OPEN_BALL_CAP) return highest + 1;
+  for (let index = 0; index < OPEN_BALL_CAP; index += 1) {
+    if (!used.has(index)) return index;
+  }
+  return null;
 }
 
 /** Same parent check as the rest of SHIFTUP. Video of an under-18 is refused without consent. */
@@ -184,13 +203,15 @@ export async function prepareBall(db: Db, userId: string, sessionId: string, con
     ballCount: uploaded.length,
   }, new Date());
   if (closed) return fail(400, closed);
+  const ballIndex = nextBallIndex(existing.rows);
+  if (ballIndex === null) return fail(400, 'This session is full.');
   const ballId = crypto.randomUUID();
   const path = `${userId}/${sessionId}/${ballId}.${ext}`;
   const { error } = await db.from('net_lab_balls').insert({
     id: ballId,
     session_id: sessionId,
     user_id: userId,
-    ball_index: uploaded.length,
+    ball_index: ballIndex,
     storage_path: path,
     content_type: contentType,
     analysis_state: 'pending',
