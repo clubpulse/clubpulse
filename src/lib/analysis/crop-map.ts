@@ -38,7 +38,8 @@ export function wantedCrop(body: Box, frame: Frame, options: CropOptions = {}): 
   let w = right - left;
   const h = bottom - top;
   // Widen or heighten to the model's aspect, round the same centre
-  let cx = (left + right) / 2, cy = (top + bottom) / 2, ch = h;
+  const cx = (left + right) / 2, cy = (top + bottom) / 2;
+  let ch = h;
   if (w / h < aspect) w = h * aspect;
   else ch = w / aspect;
   left = cx - w / 2; right = cx + w / 2;
