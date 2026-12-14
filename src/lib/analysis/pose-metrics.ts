@@ -600,8 +600,12 @@ export function findReleaseFrame(frames: Landmark[][], hand: Hand, w: number, h:
  * Contact is on the downswing after the first backlift, at or just before the hand is fastest.
  * The finish can be faster, so a later swing is not used once the first downswing has peaked.
  */
-/** Seconds after the last pan frame in which the wrist is not read: the picture is still moving */
-export const PAN_QUIET = 1.5;
+/** Seconds after the last pan frame in which the wrist is not read: the picture is still settling (measured: 0.8 s covers IMG_1002 and leaves IMG_1010's stroke) */
+export const PAN_QUIET = 0.8;
+
+/** What the last findContact call did: which branch, what it picked, and the window it ignored. For logs and the local diagnostic. */
+export type ContactTrace = { branch: string; frame: number; time: number; confidence: ScoreConfidence; windowStart: number | null; windowEnd: number | null };
+export let lastContactTrace: ContactTrace | null = null;
 /** A hidden stretch shorter than this is bridged by a straight line between the wrist points either side of it */
 const BRIDGE_SECONDS = 0.35;
 
@@ -616,6 +620,25 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   const quiet = (i: number): boolean => {
     const t = clock[i] ?? 0;
     return !!panTimes?.length && t >= firstPan && t <= lastPan + PAN_QUIET;
+  };
+  // Every exit goes through here: it keeps the pick out of the quiet window and records what happened
+  const finish = (pick: FramePick, branch: string): FramePick => {
+    let out = pick;
+    if (panTimes?.length && quiet(out.frame)) {
+      let k = -1;
+      for (let d = 1; d < n && k < 0; d++) {
+        if (out.frame - d >= 0 && !quiet(out.frame - d)) k = out.frame - d;
+        else if (out.frame + d < n && !quiet(out.frame + d)) k = out.frame + d;
+      }
+      // Nothing outside the window: say so with low confidence instead of calling a frame inside it contact
+      out = k >= 0 ? { frame: k, confidence: out.confidence === 'high' ? 'medium' : out.confidence } : { frame: out.frame, confidence: 'low' };
+      branch += k >= 0 ? '+moved-out-of-window' : '+only-window';
+    }
+    lastContactTrace = {
+      branch, frame: out.frame, time: clock[out.frame] ?? 0, confidence: out.confidence,
+      windowStart: panTimes?.length ? firstPan : null, windowEnd: panTimes?.length ? lastPan + PAN_QUIET : null,
+    };
+    return out;
   };
   const point = (i: number): Point | null => {
     const lm = frames[i];
@@ -751,13 +774,13 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   }
   if (shot === 'drive') {
     const arrived = driveArrival();
-    if (arrived != null) return { frame: arrived, confidence: 'medium' };
+    if (arrived != null) return finish({ frame: arrived, confidence: 'medium' }, 'drive-arrival');
   }
   if (speeds.length === 0) {
     let frame = Math.min(hi, Math.max(lo, top));
     if (rising) frame = arrivalFrame(frame);
     frame = levelBat(frame);
-    return { frame, confidence: 'medium' };
+    return finish({ frame, confidence: 'medium' }, 'no-downswing-speed');
   }
   const peak = speeds.reduce((a, b) => (b.speed > a.speed ? b : a));
   const band = speeds.filter((sample) => sample.i <= peak.i && sample.speed >= peak.speed * 0.9);
@@ -766,7 +789,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   const sorted = [...speeds].sort((a, b) => a.speed - b.speed);
   const mid = sorted[Math.floor(sorted.length / 2)].speed;
   const confidence: ScoreConfidence = peak.speed >= Math.max(mid * 1.4, 1) ? 'high' : 'medium';
-  return { frame: best.i, confidence };
+  return finish({ frame: best.i, confidence }, 'speed-peak');
 
   // A drive meets the ball as the hands first arrive at the front shoulder and check.
   function driveArrival(): number | null {

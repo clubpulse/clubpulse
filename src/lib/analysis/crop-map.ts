@@ -113,3 +113,10 @@ export function poseBox(lm: Landmark[], frame: Frame, minVisibility = 0.5): Box 
   const x = Math.min(...xs), y = Math.min(...ys);
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
+
+/** Core joints (shoulders, hips, wrists, knees) a pose can be judged by when too few joints are clear for poseBox */
+const CORE = [11, 12, 15, 16, 23, 24, 25, 26];
+/** True when at least `min` core joints are confidently visible */
+export function coreVisible(lm: Landmark[], min = 3, minVisibility = 0.5): boolean {
+  return CORE.filter((j) => (lm[j]?.visibility ?? 0) >= minVisibility).length >= min;
+}

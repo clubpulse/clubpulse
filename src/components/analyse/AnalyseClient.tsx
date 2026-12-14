@@ -19,7 +19,7 @@ import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
-  LOW_CONFIDENCE_MESSAGE, MIN_CLEAR_METRICS, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
+  LOW_CONFIDENCE_MESSAGE, MIN_CLEAR_METRICS, lastContactTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
@@ -626,6 +626,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setReading(read);
     const far = m === 'batting' && fromFile ? farRef.current : null;
     const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes });
+    if (far && new URLSearchParams(window.location.search).get('farlog') === '1') console.info('[far] contact', lastContactTrace);
     if (!outcome.ok) {
       setError(outcome.problem === 'no-action'
         ? `We could see a player but not a bowling action after the front foot landed. Check Bowling and ${hd === 'right' ? 'Right' : 'Left'}-handed, and that the clip includes the delivery.`
@@ -1595,6 +1596,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
               : null;
             const retakeText = clipLine ?? plan.line;
             const hidden = detail.confidence === 'low' || plan.withhold || fewClear;
+            const farNote = detail.farNotice ?? (detail.farPx !== undefined && detail.farPx < SMALL_PLAYER_PX ? SMALL_PLAYER_MESSAGE : null);
             const fix = topFix(results);
             const weak = weakestMeasure(results);
             const strong = strongestMeasure(results);
@@ -1617,6 +1619,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                 )}
                 {hidden && !retakeText && (
                   <p className="mt-3 text-sm leading-relaxed text-amber-200">{LOW_CONFIDENCE_MESSAGE}</p>
+                )}
+                {farNote && (
+                  <p className="mt-3 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{farNote}</p>
                 )}
                 {!hidden && strong && (
                   <p className="mt-4 text-sm leading-relaxed text-white">
@@ -1690,12 +1695,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
               We read this as a <strong className="text-white">{SHOT_TYPE_LABELS[reading.shot].replace(/^\S+\s/, '')}</strong>
               {reading.confident ? '.' : ', though it was a close call.'} If that is not the shot you played, pick the right one above and it will be marked again.
             </p>
-          )}
-          {detail && detail.farNotice && (
-            <p className="mb-4 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{detail.farNotice}</p>
-          )}
-          {detail && !detail.farNotice && detail.farPx !== undefined && detail.farPx < SMALL_PLAYER_PX && (
-            <p className="mb-4 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{SMALL_PLAYER_MESSAGE}</p>
           )}
           {detail && detail.farPx === undefined && detail.playerSize < 0.3 && (
             <p className="mb-4 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">

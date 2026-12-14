@@ -7,7 +7,7 @@
  *   FAR_LANDMARKS=.local-fixtures/img1010.json npx jest src/__tests__/far-keyframe.diagnostic.test.ts
  */
 import { readFileSync } from 'fs';
-import { analyseDetailed } from '@/lib/analysis/pose-metrics';
+import { analyseDetailed, lastContactTrace } from '@/lib/analysis/pose-metrics';
 
 const file = process.env.FAR_LANDMARKS;
 const run = file ? describe : describe.skip;
@@ -26,6 +26,7 @@ run('far key frame diagnostic', () => {
     });
     const key = out.ok ? out.analysis.keyFrame : -1;
     console.log(`hand ${hand}, shot ${data.shot}, ok ${out.ok}, key frame ${key} (t=${Number(data.times[key]).toFixed(2)}s)\n${rows.join('\n')}`);
+    console.log(`findContact trace: ${JSON.stringify(lastContactTrace)}`);
     expect(out.ok).toBe(true);
   });
 });

@@ -308,9 +308,39 @@ describe('findContact around a camera pan', () => {
     const pick = findContact(frames, 'right', W, H, times, 'drive', panTimes);
     expect(times[pick.frame]).toBeGreaterThan(5.5);
   });
+  it('records the branch and window, and never calls a frame inside the window contact', () => {
+    const { lastContactTrace } = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+    const pick = findContact(frames, 'right', W, H, times, 'drive', panTimes);
+    expect(lastContactTrace.windowEnd).toBeCloseTo(1.5 + 0.8, 5);
+    expect(lastContactTrace.frame).toBe(pick.frame);
+    // A window covering the whole clip: low confidence, not a frame passed off as contact
+    const all = findContact(frames, 'right', W, H, times, 'drive', times);
+    expect(all.confidence).toBe('low');
+  });
   it('ignores frames inside the quiet window and bridges short hidden gaps', () => {
     const gappy = frames.map((f, i) => (i === 40 || i === 41 ? f.map((p) => ({ ...p, visibility: 0 })) : f));
     const pick = findContact(gappy, 'right', W, H, times, 'drive', panTimes);
     expect(times[pick.frame]).toBeGreaterThan(5.5);
+  });
+});
+
+describe('small body near skipped frames', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { smallBodyNear } = require('@/lib/analysis/far-pipeline');
+  const tracks = [
+    { id: 1, points: [{ t: 0.1, box: box(0, 0, 60, 150), seen: true }] },
+    { id: 2, points: [{ t: 0.1, box: box(0, 0, 80, 90), seen: true }, { t: 0.3, box: box(0, 0, 40, 190), seen: true }] },
+  ];
+  it('finds a small body-shaped person that is not the batter, and ignores a poster-shaped one and big ones', () => {
+    expect(smallBodyNear(tracks, 9, 0.1, 1 / 30)).toBe(true);
+    expect(smallBodyNear([tracks[1]], 9, 0.1, 1 / 30)).toBe(false);
+    expect(smallBodyNear([tracks[1]], 9, 0.5, 1 / 30)).toBe(false); // a body, but 0.2 s away
+    expect(smallBodyNear(tracks, 1, 0.1, 1 / 30)).toBe(false);
+  });
+  it('accepts a pose with three clear core joints', () => {
+    const { coreVisible } = require('@/lib/analysis/crop-map'); // eslint-disable-line @typescript-eslint/no-require-imports
+    const lm = Array.from({ length: 33 }, (_, j) => ({ x: 0, y: 0, visibility: [11, 12, 24].includes(j) ? 0.8 : 0.1 }));
+    expect(coreVisible(lm, 3)).toBe(true);
+    expect(coreVisible(lm, 4)).toBe(false);
   });
 });

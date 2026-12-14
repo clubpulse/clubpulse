@@ -11,8 +11,8 @@
 
 import type { Box, Detection } from '@/lib/analysis/player-track';
 import { PlayerTracker } from '@/lib/analysis/player-track';
-import { chooseBatter, SURE_MARGIN } from '@/lib/analysis/batter-select';
-import { smoothCrops, toFrame, upscaleSize, poseBox, type Frame } from '@/lib/analysis/crop-map';
+import { chooseBatter, MIN_BODY_RATIO, SURE_MARGIN } from '@/lib/analysis/batter-select';
+import { coreVisible, smoothCrops, toFrame, upscaleSize, poseBox, type Frame } from '@/lib/analysis/crop-map';
 import { filterJoints } from '@/lib/analysis/joint-filter';
 import { farClipNotice, SMALL_PLAYER_MESSAGE, SMALL_START_MESSAGE } from '@/lib/analysis/framing';
 import type { Landmark } from '@/lib/analysis/pose-metrics';
@@ -221,6 +221,12 @@ async function loadBackend(): Promise<PoseBackend> {
 
 // ---------- tracks to per-frame boxes ----------
 
+/** True when a track other than the batter has a body-shaped box under SMALL_BODY_PX tall within a step and a half of t */
+export function smallBodyNear(tracks: { id: number; points: { t: number; box: Box; seen?: boolean }[] }[], batterId: number, t: number, step: number): boolean {
+  return tracks.some((tr) => tr.id !== batterId && tr.points.some((p) => p.seen !== false
+    && Math.abs(p.t - t) <= step * 1.5 && p.box.h < SMALL_BODY_PX && p.box.h / Math.max(p.box.w, 1) >= MIN_BODY_RATIO));
+}
+
 /** The batter's box at time t, interpolated between the track's points; null before it first appears */
 export function boxAt(points: { t: number; box: Box }[], t: number): Box | null {
   if (points.length === 0) return null;
@@ -347,7 +353,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
         const reader: PoseBackend = useSmall && small ? small : backend;
         if (reader !== backend) smallHeavyFrames += 1;
         const lm = await reader.read(video, body, crops[i], frame);
-        if (lm && poseBox(lm, frame)) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
+        if (lm && (poseBox(lm, frame) || coreVisible(lm, 3))) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
         else {
           if (body.h < SMALL_BODY_PX && !panning[i]) unreadSmall.push(times[i]);
           if (verbose) {
@@ -355,6 +361,11 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
             console.info(`[far] t=${times[i].toFixed(2)}s rejected: ${lm ? `only ${visible} joints visible` : 'no pose returned'}; batter ${Math.round(body.h)} px; model ${reader.name}; pan ${panning[i]}; reset ${smoothed.reset[i]}`);
           }
         }
+      }
+      else if (times[i] < FIRST_SECOND && smallBodyNear(tracker.tracks, batter.id, times[i], o.step)) {
+        // No usable box for the batter here (before a zoom, say) but a small body-shaped person was detected
+        unreadSmall.push(times[i]);
+        if (verbose) console.info(`[far] t=${times[i].toFixed(2)}s skipped: no batter box, small body-shaped detection present`);
       }
       o.onProgress(40 + Math.round((i / times.length) * 60));
     }
