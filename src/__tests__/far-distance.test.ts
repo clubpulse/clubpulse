@@ -59,17 +59,35 @@ describe('batter choice', () => {
     expect(choice.id).toBe(1);
     expect(choice.margin).toBeGreaterThan(SURE_MARGIN);
   });
-  it('ignores a still, far-away poster-shaped box that never changes', () => {
+  it('rejects a still, far-away poster by its body ratio (1.96, batters 2.33 and 2.66)', () => {
     const tr = new PlayerTracker();
     for (let i = 0; i < 40; i++) {
       tr.update(i / 10, [
-        { box: box(600, 300, 60, 160), score: 0.9 },   // poster: far, perfectly still, full-body shaped, fixed size
+        { box: box(600, 300, 60, 118), score: 0.9 },   // poster: far, perfectly still, ratio 1.96, below the 2.2 guard
         { box: box(330, 480, 110 + (i > 25 ? (i - 25) * 3 : 0), 300), score: 0.7 }, // the real batter
       ]);
     }
     const choice = chooseBatter(tr.tracks, frame);
     expect(choice.scores.map((s) => s.id)).toEqual([choice.id]);
     expect(choice.id).toBe(2);
+  });
+  it('rejects the bowler tracks through stillness, far end and crossing, not the shape guard', () => {
+    const tr = new PlayerTracker();
+    for (let i = 0; i < 50; i++) {
+      const t = i / 10;
+      tr.update(t, [
+        { box: box(330, 480, 110 + (i > 30 ? (i - 30) * 3 : 0), 258), score: 0.8 },  // batter, ratio 2.34, still, far end
+        { box: box(60 + i * 12, 760, 120, 569), score: 0.9 },                          // bowler, ratio 4.74, crosses
+        { box: box(700 - i * 10, 820, 180, 596), score: 0.9 },                         // bowler, ratio 3.31, crosses
+      ]);
+    }
+    const choice = chooseBatter(tr.tracks, frame);
+    // both bowlers pass the body-shape guard, so they are scored and lose on the score
+    expect(choice.scores).toHaveLength(3);
+    expect(choice.id).toBe(1);
+    expect(choice.margin).toBeGreaterThan(SURE_MARGIN);
+    const batter = choice.scores.find((s) => s.id === 1)!.score;
+    for (const other of choice.scores.filter((s) => s.id !== 1)) expect(other.score).toBeLessThan(batter - SURE_MARGIN);
   });
   it('ignores a squat box that is not a full body', () => {
     const tr = new PlayerTracker();

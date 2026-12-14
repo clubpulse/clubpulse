@@ -157,14 +157,16 @@ export type ScoreCalibration = {
  * without one: the raw scores are not on a 0..1 scale (RTMW-l core joints 0.64 to 5.73, median 3.5; RTMPose-m
  * about 0.2 to 0.9), so an identity fallback would read as full visibility for every joint.
  *
- * rtmw-l: PROVISIONAL. Fitted on two clips by matching the share of MediaPipe Heavy visibility at or above 0.5
- * (81% of core joints): the midpoint is the score that 19% of core joints fall below.
- * rtmpose-m and rtmw-m: NOT FITTED YET, so they are absent and calibrationFor throws. Fit them the same way
- * (midpoint = the 19th percentile of the model's core-joint scores on the same clips, scores combined with min)
- * and add them here before anything uses them.
+ * Both are PROVISIONAL, measured on the two clips (pooled, 3,016 core-joint min(vx, vy) scores). Rule: the midpoint
+ * is the 19th percentile, so 81% of core joints land at or above 0.5 (the share MediaPipe Heavy gives), and the
+ * slope is ln(81) / (p90 - p10), so the p10 to p90 spread of the scores is as wide as the logistic's 10% to 90%
+ * band (the logistic is centred on p19, so p10 lands near 0.3 and p90 above 0.9).
+ * rtmpose-m: p10 0.494, p19 0.538, p50 0.628, p90 0.746, slope 4.394 / 0.252 = 17.4, rounded to 18.
+ * rtmw-l: p19 2.996, slope 2.51. rtmw-m is not fitted, so calibrationFor throws for it.
  */
 export const SCORE_CALIBRATION: Partial<Record<PoseModel, ScoreCalibration>> = {
-  'rtmw-l': { midpoint: 3.0, slope: 4, provisional: true },
+  'rtmw-l': { midpoint: 3.0, slope: 2.5, provisional: true },
+  'rtmpose-m': { midpoint: 0.54, slope: 18, provisional: true },
 };
 
 export function calibrationFor(model: PoseModel): ScoreCalibration {

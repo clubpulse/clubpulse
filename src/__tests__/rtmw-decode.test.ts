@@ -118,13 +118,18 @@ describe('back to the full frame', () => {
   });
 });
 
-const CAL: ScoreCalibration = { midpoint: 3.0, slope: 4, provisional: true };
+const CAL: ScoreCalibration = { midpoint: 3.0, slope: 2.5, provisional: true };
 
 describe('score to visibility', () => {
   it('does not saturate raw SimCC scores: a score of 0.64 is nearly invisible, not 1', () => {
     expect(scoreToVisibility(0.64, CAL)).toBeLessThan(0.01);
+    // RTMPose-m raw scores sit around 0.5 to 0.75, and must spread across 0..1 too
+    const pose = calibrationFor('rtmpose-m');
+    expect(scoreToVisibility(0.494, pose)).toBeLessThan(0.35);
+    expect(scoreToVisibility(0.538, pose)).toBeCloseTo(0.5, 1);
+    expect(scoreToVisibility(0.746, pose)).toBeGreaterThan(0.9);
     expect(scoreToVisibility(3.0, CAL)).toBeCloseTo(0.5);
-    expect(scoreToVisibility(3.5, CAL)).toBeGreaterThan(0.85);
+    expect(scoreToVisibility(3.5, CAL)).toBeGreaterThan(0.75);
     expect(scoreToVisibility(5.73, CAL)).toBeGreaterThan(0.99);
   });
 
@@ -133,15 +138,16 @@ describe('score to visibility', () => {
     expect(scoreToVisibility(NaN, CAL)).toBe(0);
   });
 
-  it('keeps the rtmw-l calibration, marked provisional', () => {
-    expect(calibrationFor('rtmw-l')).toEqual({ midpoint: 3.0, slope: 4, provisional: true });
+  it('keeps both fitted calibrations, marked provisional, on the same slope rule', () => {
+    expect(calibrationFor('rtmw-l')).toEqual({ midpoint: 3.0, slope: 2.5, provisional: true });
+    expect(calibrationFor('rtmpose-m')).toEqual({ midpoint: 0.54, slope: 18, provisional: true });
+    // slope = ln(81) / (p90 - p10)
+    expect(Math.log(81) / (0.746 - 0.494)).toBeCloseTo(17.4, 1);
   });
 
   it('throws for a model with no fitted calibration instead of guessing', () => {
-    expect(() => calibrationFor('rtmpose-m')).toThrow(/no score calibration/);
-    expect(() => calibrationFor('rtmw-m')).toThrow();
-    expect(() => mapCoco17(Array.from({ length: 17 }, () => ({ x: 0.5, y: 0.5, score: 0.5 })))).toThrow(/no score calibration/);
-    expect(Object.keys(SCORE_CALIBRATION)).toEqual(['rtmw-l']);
+    expect(() => calibrationFor('rtmw-m')).toThrow(/no score calibration/);
+    expect(Object.keys(SCORE_CALIBRATION).sort()).toEqual(['rtmpose-m', 'rtmw-l']);
   });
 
   it('defaults to RTMPose-m and marks rtmw-m as unverified', () => {
@@ -230,8 +236,8 @@ describe('133 to 33 mapping table', () => {
 describe('RTMPose-m (17 keypoints)', () => {
   it('fills only what the 17 points can give and leaves feet, hands and face detail missing', () => {
     const points: Keypoint[] = Array.from({ length: 17 }, (_, i) => ({ x: i / 20, y: 0.4, score: 0.8 }));
-    // a stand-in calibration: the real rtmpose-m one is not fitted yet
-    const lm = mapCoco17(points, 'rtmpose-m', { midpoint: 0.5, slope: 8, provisional: true });
+    // the rtmpose-m calibration is used by default
+    const lm = mapCoco17(points);
     expect(lm).toHaveLength(33);
     expect(lm[L.lAnkle].x).toBeCloseTo(15 / 20);
     expect(lm[L.rShoulder].x).toBeCloseTo(6 / 20);
