@@ -28,7 +28,7 @@ const chip = (on: boolean) => ({
   fontWeight: 700,
   fontSize: 14,
   color: on ? '#0A1024' : '#fff',
-  background: on ? '#60A5FA' : 'transparent',
+  background: on ? '#C6FF1A' : 'transparent',
   border: '1px solid rgba(255,255,255,0.2)',
 }) as const;
 

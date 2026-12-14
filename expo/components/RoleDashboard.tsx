@@ -9,13 +9,13 @@ import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { ROLE_PAGES, type PageRole, type Target } from '../lib/rolePages';
 import { ROLE_NAME, cardTarget, type HomeCard } from '../lib/homeCards';
-import { GlowCard, Hero } from './Magic';
-import { Glyph } from './Glyph';
+import { GlowCard } from './Magic';
 import { DailyQuote } from './DailyQuote';
+import { C, Chips, Header, LimeCard, List, Note, Prompt, Tiles, type Row, type TileItem } from './v6/Blocks';
 import type { Child } from './HomeCards';
 import { useRoles } from '../hooks/useRoles';
 import { COACH_CHAT_ENABLED } from '../constants/features';
-import { colors, display, fonts, radius, spacing } from '../constants/theme';
+import { colors, fonts, spacing } from '../constants/theme';
 
 type Stat = { label: string; hint: string; value?: number; text?: string; suffix?: string };
 export type RolePageData = {
@@ -66,6 +66,24 @@ type Props = {
   nextSlot?: ReactNode;
 };
 
+const CARD_ICON: Record<string, TileItem['icon']> = {
+  next: 'play-circle-outline', score: 'star-outline', fix: 'flag-outline', checkin: 'pulse-outline',
+  session: 'calendar-outline', clips: 'film-outline', wellness: 'heart-outline', messages: 'chatbubble-outline',
+  children: 'people-outline', week: 'trending-up-outline', alerts: 'notifications-outline', concern: 'shield-outline',
+  progress: 'stats-chart-outline',
+};
+const TILE_COLOURS = [C.teal, C.pink, C.blue, C.amber];
+const MORE_ICON: Record<string, Row['icon']> = {
+  '/my-students': 'people-outline', '/report-concern': 'shield-outline', '/safeguarding-queue': 'shield-checkmark-outline', '/parent-controls': 'lock-closed-outline',
+  '/clear-fix': 'flag-outline', '/replay': 'videocam-outline', '/quiz': 'help-circle-outline', '/checkin': 'pulse-outline', '/ask-coach': 'chatbubble-outline', '/net-challenges': 'trophy-outline',
+};
+
+/** "Saturday morning": the day and part of day, as the design's Home header reads. */
+function dayPart(now = new Date()) {
+  const h = now.getHours();
+  return `${now.toLocaleDateString('en-GB', { weekday: 'long' })} ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}`;
+}
+
 export function RoleDashboard({ role, firstName, data, error, onRetry, cards, children: kids = [], child, onChild, nextSlot }: Props) {
   const page = ROLE_PAGES[role];
   const router = useRouter();
@@ -99,95 +117,57 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
     );
   }
 
+  // The design's Home: a Lime card for the one thing to do, the Coach AI prompt, then the rest as tiles. The wording is the server's.
+  const lead = cards?.find((c) => c.key === 'fix') ?? cards?.[0] ?? null;
+  const rest = (cards ?? []).filter((c) => c !== lead);
+  const leadTarget = lead ? cardTarget(lead.href) : null;
+  const tiles: TileItem[] = rest.map((card, i) => {
+    const target = cardTarget(card.href);
+    const colour = TILE_COLOURS[i % TILE_COLOURS.length];
+    return { label: card.title.toUpperCase(), title: card.headline, sub: card.detail || undefined, color: colour, icon: CARD_ICON[card.key] ?? 'ellipse-outline', onPress: target ? () => go(target) : undefined };
+  });
+  const pairs: TileItem[][] = [];
+  for (let i = 0; i < tiles.length; i += 2) pairs.push(tiles.slice(i, i + 2));
+  const extra: TileItem[] = role === 'player' && !isJunior ? [
+    { label: 'COMMUNITY', title: 'Progress feed', sub: 'Junior spaces require parent approval', color: C.blue, icon: 'people-outline', onPress: () => router.navigate('/(tabs)/community' as never) },
+    { label: 'FIND A COACH', title: 'DBS-verified coaches', sub: '1-to-1 sessions and clip reviews', color: C.amber, icon: 'person-outline', onPress: () => router.push({ pathname: '/web', params: { path: '/coaching', title: 'Coaches' } } as never) },
+  ] : [];
+  const rows: Row[] = more.map((m) => ({ key: m.screen, title: m.label, color: C.lime, icon: MORE_ICON[m.screen] ?? 'chevron-forward-outline', onPress: () => router.push(m.screen as never) }));
+
   return (
     <View style={styles.wrap}>
-      <Hero from={page.from} to={page.to}>
-        <View style={styles.heroTop}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.eyebrow}><Text style={{ color: page.from }}>●</Text>  {firstName ? `${firstName.toUpperCase()}, AS A` : 'AS A'}</Text>
-            <Text style={styles.title} accessibilityRole="header">{ROLE_NAME[role]}</Text>
-          </View>
-          <View style={[styles.heroIcon, { shadowColor: page.from }]} accessibilityElementsHidden importantForAccessibility="no">
-            <Glyph e={page.icon} size={48} colour={page.from} />
-          </View>
-        </View>
-        <DailyQuote />
+      <Header sub={dayPart()} title={firstName ? `Hi, ${firstName}` : ROLE_NAME[role]} />
+      <DailyQuote />
 
-        {/* A parent switches between up to three children */}
-        {role === 'parent' && kids.length > 0 && (
-          <View style={styles.switcher}>
-            {kids.map((k) => {
-              const on = k.id === shown;
-              return (
-                <Pressable key={k.id} onPress={() => onChild?.(k.id)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[styles.pill, on && styles.pillOn]}>
-                  <Text style={[styles.pillText, on && { color: colors.white }]}>{k.name}</Text>
-                </Pressable>
-              );
-            })}
-            {kids.length < 3 && (
-              <Pressable onPress={() => router.push('/register-child' as never)} accessibilityRole="button" style={styles.pill}>
-                <Text style={styles.pillText}>+ Add</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
-      </Hero>
+      {/* A parent switches between up to three children */}
+      {role === 'parent' && kids.length > 0 && (
+        <Chips<string> value={shown ?? ''} onChange={(id) => (id === '__add' ? router.push('/register-child' as never) : onChild?.(id))}
+          items={[...kids.map((k) => [k.id, k.name] as [string, string]), ...(kids.length < 3 ? [['__add', '+ Add'] as [string, string]] : [])]} />
+      )}
 
       {nextSlot}
 
-      {!cards ? <ActivityIndicator color={page.from} style={{ marginTop: spacing.lg }} /> : (
-        <View style={styles.grid}>
-          {cards.map((card, i) => {
-            const target = cardTarget(card.href);
-            return (
-              <GlowCard key={card.key} index={i + 1} tint={i % 2 === 0 ? page.from : page.to} slot={styles.stat} onPress={target ? () => go(target) : undefined} label={`${card.title}. ${card.headline}`}>
-                <Text style={styles.statLabel} numberOfLines={2}>{card.title}</Text>
-                <Text style={styles.statValue}>{card.headline}</Text>
-                {!!card.detail && <Text style={styles.statHint} numberOfLines={3}>{card.detail}</Text>}
-              </GlowCard>
-            );
-          })}
-        </View>
+      {!cards ? <ActivityIndicator color={C.lime} style={{ marginTop: spacing.lg }} /> : (
+        <>
+          {lead && <LimeCard label={lead.title.toUpperCase()} title={lead.headline} body={lead.detail || undefined} cta={leadTarget ? lead.cta : undefined} onPress={leadTarget ? () => go(leadTarget) : undefined} />}
+          {role === 'player' && <Prompt text="Ask Coach AI about your last clip" onPress={() => router.navigate('/(tabs)/companion' as never)} />}
+          {pairs.map((pair, i) => <Tiles key={i} items={pair} />)}
+          {extra.length > 0 && <Tiles items={extra} />}
+        </>
       )}
 
-      {more.map((m) => (
-        <Pressable key={m.screen} onPress={() => router.push(m.screen as never)} accessibilityRole="button" style={[styles.more, { borderColor: `${page.from}66` }]}>
-          <Text style={[styles.moreText, { color: page.from }]}>{m.label}  ›</Text>
-        </Pressable>
-      ))}
+      {rows.length > 0 && <List items={rows} />}
 
       {error && !data && !cards && (
-        <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: page.from }]}>Try again</Text></Pressable>
+        <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: C.lime }]}>Try again</Text></Pressable>
       )}
 
-      {data?.next && (
-        <GlowCard tint={page.from} style={{ backgroundColor: `${page.from}1F`, borderColor: `${page.from}66` }}>
-          <Text style={[styles.comingEyebrow, { color: page.from }]}>COMING UP</Text>
-          <Text style={styles.comingTitle}>{data.next.title}</Text>
-        </GlowCard>
-      )}
+      {data?.next && <Note text={`COMING UP · ${data.next.title}`} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.md },
-  heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: 'rgba(255,255,255,0.72)' },
-  title: { fontFamily: display.heavy, fontSize: 40, color: colors.white, letterSpacing: -1, marginTop: 6, lineHeight: 46 },
-  heroIcon: { transform: [{ rotate: '-6deg' }], shadowOpacity: 0.8, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, paddingTop: 4 },
-  switcher: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: spacing.md },
-  pill: { borderRadius: radius.pill, paddingHorizontal: 13, paddingVertical: 8, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  pillOn: { backgroundColor: 'rgba(255,255,255,0.18)', borderColor: 'rgba(255,255,255,0.38)' },
-  pillText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.75)' },
-  more: { borderWidth: 1, borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: 16 },
-  moreText: { fontSize: 15, fontWeight: '800' },
+  wrap: { gap: 16 },
   link: { fontSize: 14, fontWeight: '700', marginTop: spacing.md },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  stat: { flexBasis: '47%', flexGrow: 1, minWidth: 140 },
-  statLabel: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.6)' },
-  statValue: { fontFamily: display.heavy, fontSize: 20, lineHeight: 26, color: colors.white, letterSpacing: -0.3, marginTop: 6 },
-  statHint: { fontSize: 12.5, lineHeight: 17, color: 'rgba(255,255,255,0.72)', marginTop: 4 },
-  comingEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
-  comingTitle: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3, marginTop: 6 },
 });

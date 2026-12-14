@@ -3,8 +3,8 @@
 import { useState, useTransition, type ReactNode } from 'react';
 import { BATTING_STYLE_LABELS, BOWLING_STYLE_LABELS, PRIMARY_ROLE_LABELS } from '@/lib/types/cricket-cv';
 
-export const cardStyle = { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: 20 } as const;
-const btn = { background: '#60A5FA', color: '#0E1530', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600, cursor: 'pointer' } as const;
+export const cardStyle = { background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 20 } as const;
+const btn = { background: '#C6FF1A', color: '#0A1024', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 600, cursor: 'pointer' } as const;
 const ghost = { ...btn, background: 'transparent', color: 'inherit', border: '1px solid rgba(255,255,255,0.25)' } as const;
 
 type R = { success: boolean; error?: string; message?: string };

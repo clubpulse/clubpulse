@@ -5,17 +5,19 @@ import path from 'path';
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '../../expo', p), 'utf8');
 
 describe('Home frame', () => {
-  it('puts the day\'s quote in the role hero, with a vector icon and no film button', () => {
+  it('opens with the V6 header and the day\'s quote, and has no film button', () => {
     const s = read('components/RoleDashboard.tsx');
     expect(s).toMatch(/DailyQuote/);
-    expect(s).toMatch(/<Glyph e=\{page\.icon\}/);
+    expect(s).toMatch(/<Header sub=\{dayPart\(\)\}/);
     expect(s).not.toMatch(/page\.action/);
     expect(s).not.toMatch(/Film & report/);
   });
-  it('shows four stat cards in a grid, a Coming up line, and a child switcher for parents', () => {
+  it('shows a Lime fix card, the Coach AI prompt, tiles, a Coming up line, and a child switcher for parents', () => {
     const s = read('components/RoleDashboard.tsx');
     expect(s).toMatch(/COMING UP/);
-    expect(s).toMatch(/flexBasis: '47%'/);
+    expect(s).toMatch(/<LimeCard/);
+    expect(s).toMatch(/Ask Coach AI about your last clip/);
+    expect(s).toMatch(/<Tiles /);
     expect(s).toMatch(/role === 'parent' && kids\.length > 0/);
     expect(s).toMatch(/kids\.length < 3/);
   });
