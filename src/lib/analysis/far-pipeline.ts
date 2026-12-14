@@ -43,6 +43,10 @@ const TARGET_PLAYER_PX = 640;
 const FIRST_SECOND = 1;
 /** Under this many pixels tall the batter is read with MediaPipe Heavy on a large upscale (RTMPose-m's 192x256 input is too coarse) */
 export const SMALL_BODY_PX = 200;
+/** A box may be used this far before the track's first detection (half a sampled step) */
+const BOX_LEAD = 0.02;
+/** Blanking carries on this long after the last pan-flagged frame */
+export const PAN_HOLD = 0.5;
 /** A box height change between samples above this share is a zoom: the crop follows it raw */
 export const ZOOM_CHANGE = 0.2;
 
@@ -72,6 +76,8 @@ export type FarRead = {
   notice: string | null;
   /** Sampled frames read with Heavy because the batter was under SMALL_BODY_PX tall */
   smallHeavyFrames: number;
+  /** Times of the sampled frames flagged as camera pan or zoom: the stroke is never looked for just after them */
+  panTimes: number[];
   /** The pick was close: the normal read is better than guessing, and tap-to-confirm is not built yet */
   unsure: boolean;
 };
@@ -218,8 +224,10 @@ async function loadBackend(): Promise<PoseBackend> {
 /** The batter's box at time t, interpolated between the track's points; null before it first appears */
 export function boxAt(points: { t: number; box: Box }[], t: number): Box | null {
   if (points.length === 0) return null;
-  // A track that starts in the first second was there from the start: use its first box for the gap before it
-  if (t <= points[0].t) return points[0].t <= FIRST_SECOND || t >= points[0].t - 0.5 ? points[0].box : null;
+  // Before the track's first real detection there is no box: carrying the first one back would put a post-zoom
+  // box on a pre-zoom scene. The first second is detected on every sampled frame, so a real detection is never far.
+  if (t < points[0].t - BOX_LEAD) return null;
+  if (t <= points[0].t) return points[0].box;
   const last = points[points.length - 1];
   if (t >= last.t) return t > last.t + 0.5 ? null : last.box;
   let i = 1;
@@ -306,7 +314,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     } finally { detector.close(); }
 
     const choice = chooseBatter(tracker.tracks, frame);
-    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'mediapipe-heavy', engine: null, playerPx: 0, notice: null, smallHeavyFrames: 0, unsure: true };
+    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'mediapipe-heavy', engine: null, playerPx: 0, notice: null, smallHeavyFrames: 0, panTimes: [], unsure: true };
     const batter = tracker.tracks.find((tr) => tr.id === choice.id);
     if (!batter) return null;
 
@@ -341,7 +349,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
         const lm = await reader.read(video, body, crops[i], frame);
         if (lm && poseBox(lm, frame)) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
         else {
-          if (body.h < SMALL_BODY_PX) unreadSmall.push(times[i]);
+          if (body.h < SMALL_BODY_PX && !panning[i]) unreadSmall.push(times[i]);
           if (verbose) {
             const visible: number = lm ? lm.filter((p: Landmark) => (p.visibility ?? 0) >= 0.5).length : 0;
             console.info(`[far] t=${times[i].toFixed(2)}s rejected: ${lm ? `only ${visible} joints visible` : 'no pose returned'}; batter ${Math.round(body.h)} px; model ${reader.name}; pan ${panning[i]}; reset ${smoothed.reset[i]}`);
@@ -356,13 +364,18 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const playerPx = heights[Math.floor(heights.length / 2)] ?? 0;
     if (smallHeavyFrames > 0) console.info(`[far] ${smallHeavyFrames} frames with a batter under ${SMALL_BODY_PX} px read with MediaPipe Heavy; ${unreadSmall.length} of them still unread`);
     const note = farClipNotice({ playerPx, videoHeightPx: frame.height, fps: 1 / o.step });
+    // A pan blanks its frames and the PAN_HOLD seconds after the last one: the camera is still settling then
+    const blankedAt = (i: number): boolean => {
+      for (let k = i; k >= 0 && kept[i] - kept[k] <= PAN_HOLD; k--) if (keptPan[k]) return true;
+      return false;
+    };
     const filtered = filterJoints(frames, { fps: 1 / o.step, width: frame.width, height: frame.height, bodyHeights: keptBody, times: kept })
       // Not read while the camera whips round: every joint is marked unseen so the stroke is never found there
-      .map((lm, i) => (keptPan[i] ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
+      .map((lm, i) => (blankedAt(i) ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
     return {
       frames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
       notice: note.tooSmall ? SMALL_PLAYER_MESSAGE : unreadSmall.length >= 3 ? SMALL_START_MESSAGE : note.advice,
-      smallHeavyFrames, unsure: false,
+      smallHeavyFrames, panTimes: times.filter((_, i) => panning[i]), unsure: false,
     };
   } catch {
     return null;

@@ -223,12 +223,15 @@ describe('far pipeline helpers', () => {
     expect(out[1].x + out[1].w / 2).toBeGreaterThan(50 + 30);
     expect(out[1].w - 100).toBeLessThan((200 - 100) * 0.2);
   });
-  it('uses the first box for the gap before a track that starts in the first second', () => {
-    const late = [{ t: 0.6, box: box(100, 100, 50, 150) }, { t: 1, box: box(110, 100, 50, 150) }];
-    expect(boxAt(late, 0)).toEqual(late[0].box);
+  it('does not carry a track\'s first box back across a zoom', () => {
+    // The scene was wide and the batter small; the track only starts once the zoom has made the box big
+    const post = [{ t: 0.6, box: box(100, 100, 120, 360) }, { t: 0.63, box: box(102, 100, 120, 360) }];
+    expect(boxAt(post, 0.3)).toBeNull();
+    expect(boxAt(post, 0)).toBeNull();
+    expect(boxAt(post, 0.6)).toEqual(post[0].box);
+    expect(boxAt(post, 0.61)).not.toBeNull();
     const later = [{ t: 2.5, box: box(100, 100, 50, 150) }, { t: 3, box: box(110, 100, 50, 150) }];
-    expect(boxAt(later, 0)).toBeNull();
-    expect(boxAt(later, 2.2)).toEqual(later[0].box);
+    expect(boxAt(later, 2.2)).toBeNull();
   });
   it('marks frames where the batter box moves fast (a camera pan) and not a still stance', () => {
     const { panFrames } = require('@/lib/analysis/far-pipeline'); // eslint-disable-line @typescript-eslint/no-require-imports
@@ -288,5 +291,26 @@ describe('overall score needs three clear measures', () => {
     expect(MIN_CLEAR_METRICS).toBe(3);
     expect(clearMetricCount([m('high'), m('medium'), m('low'), m('high', true)])).toBe(2);
     expect(clearMetricCount([m('high'), m('medium'), m('high'), m('low')])).toBe(3);
+  });
+});
+
+describe('findContact around a camera pan', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { findContact } = require('@/lib/analysis/pose-metrics');
+  const W = 1000, H = 1000;
+  const body = (wristY: number): Landmark[] => Array.from({ length: 33 }, (_, j) => ({ x: 0.5, y: j === 16 ? wristY : 0.2 + j * 0.02, visibility: 0.9 }));
+  // 8 s at 10 fps: a big movement while the camera pans (0 to 2 s), then still, then a stroke at 6 to 7 s
+  const times = Array.from({ length: 80 }, (_, i) => i / 10);
+  const wristAt = (t: number) => (t < 1.6 ? 0.8 - t * 0.2 : t < 5.5 ? 0.6 : t < 6 ? 0.6 - (t - 5.5) * 0.4 : t < 6.8 ? 0.4 + (t - 6) * 0.45 : 0.76);
+  const frames = times.map((t) => body(wristAt(t)));
+  const panTimes = times.filter((t) => t < 1.6);
+  it('picks the stroke, not the movement that follows a pan', () => {
+    const pick = findContact(frames, 'right', W, H, times, 'drive', panTimes);
+    expect(times[pick.frame]).toBeGreaterThan(5.5);
+  });
+  it('ignores frames inside the quiet window and bridges short hidden gaps', () => {
+    const gappy = frames.map((f, i) => (i === 40 || i === 41 ? f.map((p) => ({ ...p, visibility: 0 })) : f));
+    const pick = findContact(gappy, 'right', W, H, times, 'drive', panTimes);
+    expect(times[pick.frame]).toBeGreaterThan(5.5);
   });
 });

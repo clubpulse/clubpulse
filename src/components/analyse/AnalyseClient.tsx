@@ -277,7 +277,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
   // Set when the far-distance read produced the poses: size is then judged in source pixels, not share of frame
-  const farRef = useRef<{ playerPx: number } | null>(null);
+  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
   const [hand, setHand] = useState<Hand>('right');
@@ -313,7 +313,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const consent = useUploadConsent('analyse');
   const fileUrlRef = useRef<string | null>(null);
   // The position shown in the figure under the video
-  const [detail, setDetail] = useState<(Analysis & { pose: NormalizedLandmark[]; width: number; height: number; farPx?: number }) | null>(null);
+  const [detail, setDetail] = useState<(Analysis & { pose: NormalizedLandmark[]; width: number; height: number; farPx?: number; farNotice?: string | null }) | null>(null);
   const [coaching, setCoaching] = useState<{ state: 'idle' | 'loading' | 'ready'; text?: string }>({ state: 'idle' });
   // Shape of the picture, so an upright phone video gets an upright box
   const [aspect, setAspect] = useState<number>(16 / 9);
@@ -625,7 +625,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const st: ShotType = m === 'batting' ? shotToScore(read, choice) : 'drive';
     setReading(read);
     const far = m === 'batting' && fromFile ? farRef.current : null;
-    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx });
+    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes });
     if (!outcome.ok) {
       setError(outcome.problem === 'no-action'
         ? `We could see a player but not a bowling action after the front foot landed. Check Bowling and ${hd === 'right' ? 'Right' : 'Left'}-handed, and that the clip includes the delivery.`
@@ -654,7 +654,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const metrics = analysis.metrics;
     setFrameCount(analysis.framesSeen);
     setResults(metrics);
-    setDetail({ ...analysis, pose: recording.frames[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight, farPx: far?.playerPx });
+    setDetail({ ...analysis, pose: recording.frames[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight, farPx: far?.playerPx, farNotice: far?.notice ?? null });
     replayRef.current = fromFile ? { frames: recording.frames, times: recording.times, seen: recording.seen, extra: recording.extra } : null;
     setFrameAt(fromFile ? { index: analysis.keyFrame, total: recording.frames.length, key: analysis.keyFrame } : null);
     setPhase('done');
@@ -940,7 +940,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         recording.times.push(...far.times);
         recording.seen = far.seen;
         recording.extra = far.extra;
-        farRef.current = { playerPx: far.playerPx };
+        farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice };
         if (far.notice) setNotice(far.notice);
         setProgress(null);
         finishRecording();
@@ -1691,7 +1691,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
               {reading.confident ? '.' : ', though it was a close call.'} If that is not the shot you played, pick the right one above and it will be marked again.
             </p>
           )}
-          {detail && detail.farPx !== undefined && detail.farPx < SMALL_PLAYER_PX && (
+          {detail && detail.farNotice && (
+            <p className="mb-4 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{detail.farNotice}</p>
+          )}
+          {detail && !detail.farNotice && detail.farPx !== undefined && detail.farPx < SMALL_PLAYER_PX && (
             <p className="mb-4 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{SMALL_PLAYER_MESSAGE}</p>
           )}
           {detail && detail.farPx === undefined && detail.playerSize < 0.3 && (

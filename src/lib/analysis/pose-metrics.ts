@@ -600,14 +600,26 @@ export function findReleaseFrame(frames: Landmark[][], hand: Hand, w: number, h:
  * Contact is on the downswing after the first backlift, at or just before the hand is fastest.
  * The finish can be faster, so a later swing is not used once the first downswing has peaked.
  */
-export function findContact(frames: Landmark[][], hand: Hand, w: number, h: number, times?: number[], shot?: ShotType): FramePick {
+/** Seconds after the last pan frame in which the wrist is not read: the picture is still moving */
+export const PAN_QUIET = 1.5;
+/** A hidden stretch shorter than this is bridged by a straight line between the wrist points either side of it */
+const BRIDGE_SECONDS = 0.35;
+
+export function findContact(frames: Landmark[][], hand: Hand, w: number, h: number, times?: number[], shot?: ShotType, panTimes?: number[]): FramePick {
   const wrist = hand === 'right' ? L.rWrist : L.lWrist;
   const n = frames.length;
   if (n === 0) return { frame: 0, confidence: 'low' };
   const clock = times && times.length === n ? times : frames.map((_, i) => i / 30);
+  const lastPan = panTimes && panTimes.length ? Math.max(...panTimes) : -Infinity;
+  // Quiet: from the first pan frame to PAN_QUIET seconds after the last one. Nothing inside it is a stroke.
+  const firstPan = panTimes && panTimes.length ? Math.min(...panTimes) : Infinity;
+  const quiet = (i: number): boolean => {
+    const t = clock[i] ?? 0;
+    return !!panTimes?.length && t >= firstPan && t <= lastPan + PAN_QUIET;
+  };
   const point = (i: number): Point | null => {
     const lm = frames[i];
-    if (!lm || (lm[wrist]?.visibility ?? 0) < MIN_VISIBILITY) return null;
+    if (!lm || quiet(i) || (lm[wrist]?.visibility ?? 0) < MIN_VISIBILITY) return null;
     return { x: lm[wrist].x * w, y: lm[wrist].y * h };
   };
   const trunks = frames.map((lm) => (lm ? torsoOf(lm, w, h) : null)).filter((value): value is number => value != null && value > 1);
@@ -617,6 +629,21 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   // A small figure is a noisy figure. Average the wrist over a wider window before reading its speed.
   const radius = personPx < 180 ? 2 : 0;
   const rawPts = frames.map((_, i) => point(i));
+  // Bridge a short hidden stretch (not a pan) so one lost frame does not look like a new start
+  for (let i = 1; i < n - 1; i++) {
+    if (rawPts[i] || quiet(i)) continue;
+    let a = i - 1;
+    let b = i;
+    while (b < n && !rawPts[b] && !quiet(b)) b++;
+    if (b >= n || !rawPts[a] || !rawPts[b] || quiet(b)) { i = Math.max(i, b); continue; }
+    if ((clock[b] ?? 0) - (clock[a] ?? 0) <= BRIDGE_SECONDS) {
+      for (let k = a + 1; k < b; k++) {
+        const u = ((clock[k] ?? 0) - (clock[a] ?? 0)) / Math.max((clock[b] ?? 0) - (clock[a] ?? 0), 1e-6);
+        rawPts[k] = { x: rawPts[a]!.x + (rawPts[b]!.x - rawPts[a]!.x) * u, y: rawPts[a]!.y + (rawPts[b]!.y - rawPts[a]!.y) * u };
+      }
+    }
+    i = b;
+  }
   const smoothAt = (i: number): Point | null => {
     let sx = 0;
     let sy = 0;
@@ -709,6 +736,8 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   for (let i = Math.max(1, top + 1); i <= end; i++) {
     const prev = smoothAt(i - 1);
     const here = smoothAt(i);
+    // Once the downswing is under way, a hidden stretch ends the search: the best peak is the one just before it
+    if (!here && speeds.length >= 2) break;
     if (!prev || !here) continue;
     const y = yAt(i);
     // Speed on the way down only. Movement while the hands are still at the top is the backlift.
@@ -983,9 +1012,9 @@ function medianOrNull(values: number[]): number | null {
 
 // Averages each metric across the contact window, not the whole clip. Each measure uses only the
 // joints it needs. Shot-type ranges and tips override the drive defaults.
-export function analyse(frames: Landmark[][], mode: Mode, hand: Hand, w: number, h: number, shotType?: ShotType, view: View = 'side', times?: number[], lengths?: BoneLengths): MetricResult[] | null {
+export function analyse(frames: Landmark[][], mode: Mode, hand: Hand, w: number, h: number, shotType?: ShotType, view: View = 'side', times?: number[], lengths?: BoneLengths, panTimes?: number[]): MetricResult[] | null {
   if (mode === 'bowling') return bowlingAnalysis(frames, hand, w, h, view, times, lengths)?.metrics ?? null;
-  return scoreBatting(frames, hand, w, h, shotType, view, times, lengths);
+  return scoreBatting(frames, hand, w, h, shotType, view, times, lengths, panTimes);
 }
 
 /** Joints a batting measure needs. Missing feet do not throw away an elbow reading. */
@@ -1068,12 +1097,12 @@ function battingValue(lm: Landmark[], key: string, hand: Hand, w: number, h: num
   return null;
 }
 
-function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths): MetricResult[] | null {
+function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths, panTimes?: number[]): MetricResult[] | null {
   const repaired = repairBoneLengths(framesIn, w, h, lengths);
   const frames = prepareFrames(repaired);
   if (frames.length < 4) return null;
   // Contact is read on the raw wrists. Smoothing a one-frame bat angle hides the hit on a mirrored clip.
-  const contactPick = findContact(framesIn, hand, w, h, times, shotType);
+  const contactPick = findContact(framesIn, hand, w, h, times, shotType, panTimes);
   const contact = contactPick.frame;
   const clock = times && times.length === frames.length ? times : frames.map((_, i) => i / 30);
   const at = clock[contact] ?? 0;
@@ -1629,6 +1658,8 @@ export const FAR_SMALL_PLAYER_PX = 120;
 export type ClipContext = {
   /** Set after a far-distance read: the batter's height in source pixels. Size is then judged by it, not by share of frame. */
   farPlayerPx?: number;
+  /** Times of frames where the camera panned or zoomed (far read). The stroke is not looked for within PAN_QUIET seconds after them. */
+  panTimes?: number[];
   /** MediaPipe world landmarks, one body per frame, in metres. Same order as `frames`. */
   world?: Landmark[][];
   /** Camera movement seen in the background, not in the player. */
@@ -1695,9 +1726,9 @@ export function analyseDetailed(
     };
   }
 
-  const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths);
+  const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths, context?.panTimes);
   if (!metrics) return { ok: false, problem: feetMissing ? 'feet-out-of-frame' : 'no-body' };
-  const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType);
+  const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType, context?.panTimes);
   const keyFrame = sampled.toOriginal(contact.frame);
   const confidence = combineConfidence(
     readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion, farPlayerPx: context?.farPlayerPx }),
