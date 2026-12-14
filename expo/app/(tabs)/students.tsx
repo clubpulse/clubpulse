@@ -5,7 +5,7 @@ import { colors } from '../../constants/theme';
 export default function StudentsTab() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <MyStudents />
+      <MyStudents tab />
     </SafeAreaView>
   );
 }

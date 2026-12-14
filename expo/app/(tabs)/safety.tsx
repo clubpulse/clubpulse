@@ -15,7 +15,7 @@ export default function SafetyTab() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
-      <Page onRefresh={refresh}>
+      <Page bar onRefresh={refresh}>
         <Title title="Safety and Approvals" tag="ALWAYS FREE" />
         <Section title="Approvals and consent" action={waiting ? `${waiting} waiting` : undefined} onAction={go('/(tabs)/children')} />
         <List items={[
