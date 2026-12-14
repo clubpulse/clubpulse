@@ -606,7 +606,9 @@ export const PAN_QUIET = 0.8;
 /** What the last findContact call did: which branch, what it picked, and the window it ignored. For logs and the local diagnostic. */
 export type ContactTrace = { branch: string; frame: number; time: number; confidence: ScoreConfidence; windowStart: number | null; windowEnd: number | null;
   /** Body-rotation candidates: time, rate (per second) and the shoulder width in trunks at that frame */
-  candidates?: { time: number; rate: number; width: number }[] };
+  candidates?: { time: number; rate: number; width: number }[];
+  /** Whether the shoulder-width (side-on) branch ran, and if not why */
+  note?: string };
 export let lastContactTrace: ContactTrace | null = null;
 /** A hidden stretch shorter than this is bridged by a straight line between the wrist points either side of it */
 const BRIDGE_SECONDS = 0.35;
@@ -625,6 +627,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   };
   // Every exit goes through here: it keeps the pick out of the quiet window and records what happened
   let bodyCandidates: { time: number; rate: number; width: number }[] | undefined;
+  let bodyNote: string | undefined;
   const finish = (pick: FramePick, branch: string): FramePick => {
     let out = pick;
     if (panTimes?.length && quiet(out.frame)) {
@@ -636,7 +639,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     lastContactTrace = {
       branch, frame: out.frame, time: clock[out.frame] ?? 0, confidence: out.confidence,
       windowStart: panTimes?.length ? firstPan : null, windowEnd: panTimes?.length ? lastPan + PAN_QUIET : null,
-      candidates: bodyCandidates,
+      candidates: bodyCandidates, note: bodyNote,
     };
     return out;
   };
@@ -657,12 +660,31 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     // Facing the camera, the shoulders go side-on (width near zero) as the trunk turns, then open again through the
     // hit. Contact is where they start to open fast, just after the narrowest moment. Width is read on its own:
     // the shoulder angle is noisy at that moment and its peak lands in the follow-through.
-    const wide = turn.map((v, i) => (v && i >= lo && i <= hi ? { i, width: v.width } : null)).filter((v): v is { i: number; width: number } => v !== null);
+    // The far shoulder is hidden exactly when the body is side-on, so one clear shoulder is enough for the width
+    // (the model still places the other). A single missing frame between two good ones is filled by a straight line.
+    const widthAt: (number | null)[] = frames.map((lm, i) => {
+      if (quiet(i) || !lm) return null;
+      const lv = lm[L.lShoulder]?.visibility ?? 0;
+      const rv = lm[L.rShoulder]?.visibility ?? 0;
+      if (Math.max(lv, rv) < 0.3) return null;
+      return Math.hypot((lm[L.rShoulder].x - lm[L.lShoulder].x) * w, (lm[L.rShoulder].y - lm[L.lShoulder].y) * h) / Math.max(trunk, 1);
+    });
+    for (let i = 1; i < n - 1; i++) {
+      const before = widthAt[i - 1];
+      const after = widthAt[i + 1];
+      if (widthAt[i] == null && !quiet(i) && before != null && after != null) widthAt[i] = (before + after) / 2;
+    }
+    const wide = widthAt.map((v, i) => (v != null && i >= lo && i <= hi ? { i, width: v } : null)).filter((v): v is { i: number; width: number } => v !== null);
+    bodyCandidates = wide.map((v) => ({ time: clock[v.i] ?? 0, rate: 0, width: v.width }));
+    if (wide.length < 6) bodyNote = `width branch skipped: only ${wide.length} usable shoulder frames`;
     if (wide.length >= 6) {
       const widths = wide.map((v) => v.width).sort((a, b) => a - b);
       const typical = widths[Math.floor(widths.length / 2)];
       const narrowest = widths[0];
-      if (typical > 0 && narrowest < typical * 0.4) {
+      if (!(typical > 0 && narrowest < typical * 0.4)) {
+        bodyNote = `width branch skipped: narrowest ${narrowest.toFixed(2)} is not below 40% of median ${typical.toFixed(2)}`;
+      } else {
+        bodyNote = 'width branch ran';
         // The last frame of the narrow stretch, then the fastest opening within 0.4 s after it
         let low = wide.findIndex((v) => v.width <= narrowest * 1.15);
         for (let k = low; k < wide.length && wide[k].width <= narrowest * 1.15; k++) low = k;
@@ -672,9 +694,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
           if (dt > 0.3) break;
           opening.push({ i: wide[k - 1].i, rate: (wide[k].width - wide[k - 1].width) / dt });
         }
-        bodyCandidates = [
-          ...wide.map((v) => ({ time: clock[v.i] ?? 0, rate: 0, width: v.width })).filter((c) => c.time >= (clock[wide[Math.max(0, low - 3)].i] ?? 0) && c.time <= (clock[wide[low].i] ?? 0) + 0.5),
-        ].map((c) => ({ ...c, rate: opening.find((o) => (clock[o.i] ?? 0) === c.time)?.rate ?? 0 }));
+        bodyCandidates = bodyCandidates.map((c) => ({ ...c, rate: opening.find((o) => (clock[o.i] ?? 0) === c.time)?.rate ?? 0 }));
         if (opening.length > 0) {
           const best = opening.reduce((a, b) => (b.rate > a.rate ? b : a));
           if (best.rate > 0) return { frame: best.i, confidence: 'medium' };

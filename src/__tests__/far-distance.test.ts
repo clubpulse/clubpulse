@@ -391,3 +391,35 @@ describe('body rotation facing the camera', () => {
     expect(metrics.lastContactTrace.candidates.length).toBeGreaterThan(3);
   });
 });
+
+describe('side-on shoulders with the far shoulder hidden', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  // Width in trunks and right-shoulder visibility from IMG_1010: the right shoulder is faint through the narrow stretch
+  const rows: [number, number, number][] = [
+    [1.73, 0.35, 0.9], [1.8, 0.34, 0.9], [1.9, 0.32, 0.9], [2.0, 0.30, 0.13], [2.03, 0.25, 0.14], [2.07, 0.18, 0.18], [2.1, 0.12, 0.18],
+    [2.13, 0.08, 0.26], [2.17, 0.06, 0.25], [2.2, 0.07, 0.16], [2.23, 0.11, 0.26], [2.27, 0.21, 0.49], [2.3, 0.34, 0.9], [2.33, 0.44, 0.9],
+    [2.4, 0.55, 0.9], [2.5, 0.58, 0.9], [2.63, 0.6, 0.9], [2.67, 0.6, 0.9], [2.77, 0.6, 0.9], [2.87, 0.6, 0.9], [2.97, 0.6, 0.9],
+  ];
+  const trunk = 0.25; // trunk length as a share of the picture, so width px = trunks * 250
+  const times = rows.map(([t]) => t);
+  const frames = rows.map(([, wd, rv]) => Array.from({ length: 33 }, (_, j) => {
+    if (j === 11) return { x: 0.5 - (wd * trunk) / 2, y: 0.3, visibility: 0.9 };
+    if (j === 12) return { x: 0.5 + (wd * trunk) / 2, y: 0.3, visibility: rv };
+    if (j === 23) return { x: 0.47, y: 0.55, visibility: 0.9 };
+    if (j === 24) return { x: 0.53, y: 0.55, visibility: 0.9 };
+    return { x: 0.5, y: 0.1 + j * 0.02, visibility: j === 15 || j === 16 ? 0.05 : 0.9 };
+  }));
+  it('still sees the narrow stretch and picks the opening just after it, and says what it did', () => {
+    const pick = metrics.findContact(frames, 'right', 1000, 1000, times, 'pull', [0.63, 0.7, 0.9]);
+    expect(times[pick.frame]).toBeGreaterThanOrEqual(2.2);
+    expect(times[pick.frame]).toBeLessThanOrEqual(2.32);
+    expect(metrics.lastContactTrace.note).toBe('width branch ran');
+    expect(metrics.lastContactTrace.candidates.length).toBeGreaterThan(10);
+  });
+  it('explains why the width branch was skipped when the shoulders never go side-on', () => {
+    const flat = frames.map((f) => f.map((p) => p));
+    const wideRows = flat.map((f) => f.map((p, j) => (j === 11 ? { ...p, x: 0.4 } : j === 12 ? { ...p, x: 0.6, visibility: 0.9 } : p)));
+    metrics.findContact(wideRows, 'right', 1000, 1000, times, 'pull', [0.63, 0.7, 0.9]);
+    expect(metrics.lastContactTrace.note).toContain('width branch skipped');
+  });
+});
