@@ -1193,6 +1193,14 @@ export function overallScore(metrics: MetricResult[]) {
   return Math.round(mean(pool.map((m) => m.score)));
 }
 
+/** Fewer clear measures than this and no overall score is shown: a mean of one or two readings is not a score */
+export const MIN_CLEAR_METRICS = 3;
+
+/** Measures that were actually read: not set aside as part of a unique action and not low confidence */
+export function clearMetricCount(metrics: MetricResult[]): number {
+  return metrics.filter((m) => !m.excused && m.confidence !== 'low').length;
+}
+
 /** The measure with the most room to improve. Excused unique-action measures are left out. */
 export function weakestMeasure(metrics: MetricResult[]): MetricResult | null {
   const counted = metrics.filter((m) => !m.excused);

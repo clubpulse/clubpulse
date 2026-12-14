@@ -19,7 +19,7 @@ import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
-  LOW_CONFIDENCE_MESSAGE, capConfidence, choosePose, overallScore, segmentScore, weakestMeasure,
+  LOW_CONFIDENCE_MESSAGE, MIN_CLEAR_METRICS, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
@@ -1589,11 +1589,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             const viewMismatch = detail.warnings.some((warning) => /front-on|side-on|Turn the phone|Face the camera/i.test(warning));
             const tooSmall = detail.farPx !== undefined ? detail.farPx < SMALL_PLAYER_PX : detail.playerSize < 0.36;
             const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch });
-            const clipLine = detail.confidence === 'low'
+            const fewClear = clearMetricCount(results) < MIN_CLEAR_METRICS;
+            const clipLine = detail.confidence === 'low' || fewClear
               ? retakeLine('head', tooSmall ? 'small' : viewMismatch ? 'angle' : detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' : 'blur', view)
               : null;
             const retakeText = clipLine ?? plan.line;
-            const hidden = detail.confidence === 'low' || plan.withhold;
+            const hidden = detail.confidence === 'low' || plan.withhold || fewClear;
             const fix = topFix(results);
             const weak = weakestMeasure(results);
             const strong = strongestMeasure(results);

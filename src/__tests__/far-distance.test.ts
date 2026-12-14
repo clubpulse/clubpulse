@@ -152,6 +152,19 @@ describe('crop and mapping', () => {
 
 describe('joint filter', () => {
   const lmAt = (dx: number): Landmark[] => Array.from({ length: 33 }, (_, j) => ({ x: 0.5 + dx, y: 0.2 + j * 0.02, visibility: 0.9 }));
+  it('restarts the hold and the smoothing after a gap of more than 2 steps', () => {
+    // Two stretches of frames 0.33 s apart; the hip is at y 0.3 then 0.6. Nothing may glide between them.
+    const a = Array.from({ length: 10 }, () => lmAt(0));
+    const b = Array.from({ length: 10 }, () => lmAt(0).map((p) => ({ ...p, y: p.y + 0.3 })));
+    const times = [...a.map((_, i) => i / 30), ...b.map((_, i) => 20 / 30 + i / 30)];
+    const out = filterJoints([...a, ...b], { fps: 30, width: frame.width, height: frame.height, times });
+    expect(out[9][5].y).toBeCloseTo(a[9][5].y, 3);
+    expect(out[10][5].y).toBeCloseTo(b[0][5].y, 3);
+    expect(out[10][5].visibility).toBeGreaterThan(0.5);
+    // Without times the long jump would have been held at the old position
+    const held = filterJoints([...a, ...b], { fps: 30, width: frame.width, height: frame.height });
+    expect(Math.abs(held[10][5].y - b[0][5].y)).toBeGreaterThan(0.1);
+  });
   it('holds a single-frame jump and marks it low confidence', () => {
     const frames = Array.from({ length: 30 }, () => lmAt(0));
     frames[15] = frames[15].map((p, j) => (j === 10 ? { ...p, x: p.x + 0.4 } : p));
@@ -206,7 +219,7 @@ describe('far pipeline helpers', () => {
     expect(boxAt(pts, 2)).toBeNull();
   });
   it('smooths the box so the size changes more slowly than the centre', () => {
-    const out = smoothBoxes([box(0, 0, 100, 300), box(100, 0, 200, 300)]);
+    const out = smoothBoxes([box(0, 0, 100, 300), box(100, 0, 110, 300)]).boxes;
     expect(out[1].x + out[1].w / 2).toBeGreaterThan(50 + 30);
     expect(out[1].w - 100).toBeLessThan((200 - 100) * 0.2);
   });
@@ -226,6 +239,21 @@ describe('far pipeline helpers', () => {
     const marks = panFrames(whip, times);
     expect(marks.slice(4, 8).every(Boolean)).toBe(true);
     expect(marks[0]).toBe(false);
+  });
+  it('follows a zoom or a pan with the raw box and restarts the smoother there', () => {
+    const calm = smoothBoxes([box(0, 0, 100, 300), box(10, 0, 100, 300)]);
+    expect(calm.reset).toEqual([false, false]);
+    const zoom = smoothBoxes([box(0, 0, 100, 300), box(0, 0, 100, 300), box(-100, -200, 300, 900)]);
+    expect(zoom.reset).toEqual([false, false, true]);
+    expect(zoom.boxes[2]).toEqual(box(-100, -200, 300, 900));
+    const panned = smoothBoxes([box(0, 0, 100, 300), box(400, 0, 100, 300)], 0.35, [false, true]);
+    expect(panned.boxes[1]).toEqual(box(400, 0, 100, 300));
+  });
+  it('measured stroke speeds are not panning at the 1.25 limit, whip pans and zooms are', () => {
+    const { PAN_SPEED } = require('@/lib/analysis/far-pipeline'); // eslint-disable-line @typescript-eslint/no-require-imports
+    expect(PAN_SPEED).toBe(1.25);
+    expect(1.01).toBeLessThan(PAN_SPEED);
+    expect(1.85).toBeGreaterThan(PAN_SPEED);
   });
   it('is off unless the page address says ?far=1', () => {
     expect(farRequested()).toBe(false);
@@ -249,5 +277,16 @@ describe('size judged in source pixels after a far read', () => {
   });
   it('still marks a batter under 120 px low', () => {
     expect(readingConfidence({ ...base, farPlayerPx: 90 })).toBe('low');
+  });
+});
+
+describe('overall score needs three clear measures', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { clearMetricCount, MIN_CLEAR_METRICS } = require('@/lib/analysis/pose-metrics');
+  it('counts only measures that are neither set aside nor low confidence', () => {
+    const m = (confidence: string, excused = false) => ({ confidence, excused });
+    expect(MIN_CLEAR_METRICS).toBe(3);
+    expect(clearMetricCount([m('high'), m('medium'), m('low'), m('high', true)])).toBe(2);
+    expect(clearMetricCount([m('high'), m('medium'), m('high'), m('low')])).toBe(3);
   });
 });

@@ -14,7 +14,7 @@ import { PlayerTracker } from '@/lib/analysis/player-track';
 import { chooseBatter, SURE_MARGIN } from '@/lib/analysis/batter-select';
 import { smoothCrops, toFrame, upscaleSize, poseBox, type Frame } from '@/lib/analysis/crop-map';
 import { filterJoints } from '@/lib/analysis/joint-filter';
-import { farClipNotice, SMALL_PLAYER_MESSAGE } from '@/lib/analysis/framing';
+import { farClipNotice, SMALL_PLAYER_MESSAGE, SMALL_START_MESSAGE } from '@/lib/analysis/framing';
 import type { Landmark } from '@/lib/analysis/pose-metrics';
 import {
   MODEL_INPUT, cropSource, decodeSimcc, keypointsToFrame, mapCoco17, modelBox, toTensor,
@@ -41,8 +41,18 @@ const DETECT_EVERY = 3;
 /** Upscale the player to about this many pixels tall before the pose model (MediaPipe path) */
 const TARGET_PLAYER_PX = 640;
 const FIRST_SECOND = 1;
-/** A body box that moves faster than this many body heights a second is the camera panning, not the batter. Provisional. */
-export const PAN_SPEED = 1.5;
+/** Under this many pixels tall the batter is read with MediaPipe Heavy on a large upscale (RTMPose-m's 192x256 input is too coarse) */
+export const SMALL_BODY_PX = 200;
+/** A box height change between samples above this share is a zoom: the crop follows it raw */
+export const ZOOM_CHANGE = 0.2;
+
+/** ?far=1&farlog=1 prints why frames are rejected and which model read the small ones */
+function farLog(): boolean {
+  try { return new URLSearchParams(window.location.search).get('farlog') === '1'; } catch { return false; }
+}
+/** A body box that moves faster than this many body heights a second is the camera panning or zooming, not the batter.
+ * Measured on IMG_1002 and IMG_1010: stroke max 0.91 to 1.01, whip pan 1.85 to 3.3, zoom up to 5.5. */
+export const PAN_SPEED = 1.25;
 
 export function farRequested(): boolean {
   try { return new URLSearchParams(window.location.search).get('far') === '1'; } catch { return false; }
@@ -60,6 +70,8 @@ export type FarRead = {
   playerPx: number;
   /** One calm sentence for the player, when the batter is very small */
   notice: string | null;
+  /** Sampled frames read with Heavy because the batter was under SMALL_BODY_PX tall */
+  smallHeavyFrames: number;
   /** The pick was close: the normal read is better than guessing, and tap-to-confirm is not built yet */
   unsure: boolean;
 };
@@ -218,12 +230,22 @@ export function boxAt(points: { t: number; box: Box }[], t: number): Box | null 
   return { x: mix(a.box.x, b.box.x), y: mix(a.box.y, b.box.y), w: mix(a.box.w, b.box.w), h: mix(a.box.h, b.box.h) };
 }
 
-/** Low-pass the body box over time so the picture handed to the pose model does not jump or swell */
-export function smoothBoxes(boxes: (Box | null)[], follow = 0.35): (Box | null)[] {
+/**
+ * Low-pass the body box over time so the picture handed to the pose model does not jump or swell. Where `resetAt`
+ * is true (the camera is panning) or the box height changes by more than ZOOM_CHANGE between samples (a zoom),
+ * the raw box is used and the smoother restarts there, so the crop does not lag a fast move and lose the player.
+ */
+export function smoothBoxes(boxes: (Box | null)[], follow = 0.35, resetAt?: boolean[]): { boxes: (Box | null)[]; reset: boolean[] } {
   let s: Box | null = null;
-  return boxes.map((b) => {
-    if (!b) return s;
-    if (!s) { s = { ...b }; return s; }
+  let prevRaw: Box | null = null;
+  const reset: boolean[] = [];
+  const out = boxes.map((b, i) => {
+    if (!b) { reset.push(false); return s; }
+    const zoom = prevRaw !== null && Math.abs(b.h - prevRaw.h) / Math.max(prevRaw.h, 1) > ZOOM_CHANGE;
+    prevRaw = b;
+    const hard = zoom || resetAt?.[i] === true;
+    reset.push(hard);
+    if (!s || hard) { s = { ...b }; return s; }
     const slow = follow / 4;
     const cx = s.x + s.w / 2 + (b.x + b.w / 2 - (s.x + s.w / 2)) * follow;
     const cy = s.y + s.h / 2 + (b.y + b.h / 2 - (s.y + s.h / 2)) * follow;
@@ -231,6 +253,7 @@ export function smoothBoxes(boxes: (Box | null)[], follow = 0.35): (Box | null)[
     s = { x: cx - w / 2, y: cy - h / 2, w, h };
     return s;
   });
+  return { boxes: out, reset };
 }
 
 /**
@@ -259,6 +282,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
   const { video } = o;
   const frame: Frame = { width: video.videoWidth, height: video.videoHeight };
   let backend: PoseBackend | null = null;
+  let small: PoseBackend | null = null;
   try {
     // Pass 1: who is in the clip. Detect every few frames and let the tracker follow people between them.
     const detector = await loadDetector();
@@ -282,7 +306,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     } finally { detector.close(); }
 
     const choice = chooseBatter(tracker.tracks, frame);
-    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'mediapipe-heavy', engine: null, playerPx: 0, notice: null, unsure: true };
+    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'mediapipe-heavy', engine: null, playerPx: 0, notice: null, smallHeavyFrames: 0, unsure: true };
     const batter = tracker.tracks.find((tr) => tr.id === choice.id);
     if (!batter) return null;
 
@@ -291,9 +315,13 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     for (let t = 0; t < last; t += o.step) times.push(t);
     const raw = times.map((t) => boxAt(batter.points, t));
     const panning = panFrames(raw, times);
-    const bodies = smoothBoxes(raw);
-    const crops = smoothCrops(bodies, frame);
+    const smoothed = smoothBoxes(raw, 0.35, panning);
+    const bodies = smoothed.boxes;
+    const crops = smoothCrops(bodies, frame, {}, smoothed.reset);
     backend = await loadBackend();
+    const verbose = farLog();
+    const unreadSmall: number[] = [];
+    let smallHeavyFrames = 0;
 
     const frames: Landmark[][] = [];
     const kept: number[] = [];
@@ -305,8 +333,20 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
       if (o.isCancelled()) return null;
       const body = bodies[i];
       if (body) {
-        const lm = await backend.read(video, body, crops[i], frame);
+        // A batter under SMALL_BODY_PX is read with Heavy on a large upscale; the rest with the main model
+        const useSmall: boolean = body.h < SMALL_BODY_PX && backend.name !== 'mediapipe-heavy';
+        if (useSmall && !small) small = await heavyBackend().catch(() => null);
+        const reader: PoseBackend = useSmall && small ? small : backend;
+        if (reader !== backend) smallHeavyFrames += 1;
+        const lm = await reader.read(video, body, crops[i], frame);
         if (lm && poseBox(lm, frame)) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
+        else {
+          if (body.h < SMALL_BODY_PX) unreadSmall.push(times[i]);
+          if (verbose) {
+            const visible: number = lm ? lm.filter((p: Landmark) => (p.visibility ?? 0) >= 0.5).length : 0;
+            console.info(`[far] t=${times[i].toFixed(2)}s rejected: ${lm ? `only ${visible} joints visible` : 'no pose returned'}; batter ${Math.round(body.h)} px; model ${reader.name}; pan ${panning[i]}; reset ${smoothed.reset[i]}`);
+          }
+        }
       }
       o.onProgress(40 + Math.round((i / times.length) * 60));
     }
@@ -314,17 +354,20 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
 
     const heights = batter.points.filter((p) => p.seen).map((p) => p.box.h).sort((a, b) => a - b);
     const playerPx = heights[Math.floor(heights.length / 2)] ?? 0;
+    if (smallHeavyFrames > 0) console.info(`[far] ${smallHeavyFrames} frames with a batter under ${SMALL_BODY_PX} px read with MediaPipe Heavy; ${unreadSmall.length} of them still unread`);
     const note = farClipNotice({ playerPx, videoHeightPx: frame.height, fps: 1 / o.step });
-    const filtered = filterJoints(frames, { fps: 1 / o.step, width: frame.width, height: frame.height, bodyHeights: keptBody })
+    const filtered = filterJoints(frames, { fps: 1 / o.step, width: frame.width, height: frame.height, bodyHeights: keptBody, times: kept })
       // Not read while the camera whips round: every joint is marked unseen so the stroke is never found there
       .map((lm, i) => (keptPan[i] ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
     return {
       frames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
-      notice: note.tooSmall ? SMALL_PLAYER_MESSAGE : note.advice, unsure: false,
+      notice: note.tooSmall ? SMALL_PLAYER_MESSAGE : unreadSmall.length >= 3 ? SMALL_START_MESSAGE : note.advice,
+      smallHeavyFrames, unsure: false,
     };
   } catch {
     return null;
   } finally {
     backend?.close();
+    small?.close();
   }
 }

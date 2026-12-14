@@ -18,6 +18,8 @@ export type JointFilterOptions = {
   heldVisibility?: number;
   /** The batter's height in pixels for each frame (their box). The jump limit follows it, so a zoom does not freeze the clip. */
   bodyHeights?: number[];
+  /** Time of each kept frame in seconds. A gap of more than 2 steps starts a new segment: the filter and the hold anchor restart. */
+  times?: number[];
   /** A held joint is re-anchored to its new position after this many frames in a row (default 3) */
   maxHold?: number;
 };
@@ -44,28 +46,40 @@ export function filterJoints(frames: Landmark[][], o: JointFilterOptions): Landm
   const joints = frames[0].length;
   const out = frames.map((lm) => lm.map((p) => ({ ...p })));
 
+  // Frames that are not neighbours (a stretch where no pose was read) must not be smoothed or compared as if they were
+  const step = 1 / o.fps;
+  const starts: number[] = [0];
+  if (o.times && o.times.length === frames.length) {
+    for (let i = 1; i < frames.length; i++) if (o.times[i] - o.times[i - 1] > 2 * step + 1e-9) starts.push(i);
+  }
+  const segments = starts.map((from, k) => [from, k + 1 < starts.length ? starts[k + 1] : frames.length] as const);
+
   // 1. Hold a joint that jumps, for at most maxHold frames. A jump that lasts longer is a real move (a zoom, a
   // new position), so the joint is re-anchored there instead of being frozen for the rest of the clip.
-  for (let j = 0; j < joints; j++) {
-    let last: Landmark | null = null;
-    let run = 0;
-    for (let i = 0; i < out.length; i++) {
-      const p = out[i][j];
-      if (!p) continue;
-      const limit = limitAt(i);
-      if (limit > 0 && last && run < maxHold && Math.hypot((p.x - last.x) * o.width, (p.y - last.y) * o.height) > limit) {
-        out[i][j] = { ...p, x: last.x, y: last.y, z: last.z, visibility: Math.min(p.visibility ?? 1, held) };
-        run += 1;
-      } else { last = out[i][j]; run = 0; }
+  for (const [from, to] of segments) {
+    for (let j = 0; j < joints; j++) {
+      let last: Landmark | null = null;
+      let run = 0;
+      for (let i = from; i < to; i++) {
+        const p = out[i][j];
+        if (!p) continue;
+        const limit = limitAt(i);
+        if (limit > 0 && last && run < maxHold && Math.hypot((p.x - last.x) * o.width, (p.y - last.y) * o.height) > limit) {
+          out[i][j] = { ...p, x: last.x, y: last.y, z: last.z, visibility: Math.min(p.visibility ?? 1, held) };
+          run += 1;
+        } else { last = out[i][j]; run = 0; }
+      }
     }
   }
 
-  // 2. One Euro on each axis of each joint
-  const dt = 1 / o.fps;
-  for (let j = 0; j < joints; j++) {
-    for (const axis of ['x', 'y'] as const) {
-      const smooth = oneEuro(out.map((lm) => lm[j][axis]), dt);
-      for (let i = 0; i < out.length; i++) out[i][j][axis] = smooth[i];
+  // 2. One Euro on each axis of each joint, restarted in every segment so it does not glide across a gap
+  for (const [from, to] of segments) {
+    if (to - from < 1) continue;
+    for (let j = 0; j < joints; j++) {
+      for (const axis of ['x', 'y'] as const) {
+        const smooth = oneEuro(out.slice(from, to).map((lm) => lm[j][axis]), step);
+        for (let i = from; i < to; i++) out[i][j][axis] = smooth[i - from];
+      }
     }
   }
   return out;

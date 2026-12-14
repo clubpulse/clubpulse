@@ -56,14 +56,15 @@ export function fit(box: Box, frame: Frame): Box {
  * One crop per frame from the batter's boxes, smoothed in time. The size changes slowly
  * (a quarter of the follow rate) so the model does not see the player swell and shrink.
  */
-export function smoothCrops(bodies: (Box | null)[], frame: Frame, options: CropOptions = {}): (Box | null)[] {
+export function smoothCrops(bodies: (Box | null)[], frame: Frame, options: CropOptions = {}, resetAt?: boolean[]): (Box | null)[] {
   const follow = options.follow ?? 0.35;
   let state: { cx: number; cy: number; w: number; h: number } | null = null;
-  return bodies.map((body) => {
+  return bodies.map((body, i) => {
     if (!body) return state ? fit({ x: state.cx - state.w / 2, y: state.cy - state.h / 2, w: state.w, h: state.h }, frame) : null;
     const want = wantedCrop(body, frame, options);
     const wc = { cx: want.x + want.w / 2, cy: want.y + want.h / 2, w: want.w, h: want.h };
-    if (!state) state = wc;
+    // Where resetAt is true (a pan or a zoom) the crop jumps straight to the wanted one instead of following slowly
+    if (!state || resetAt?.[i]) state = wc;
     else {
       const slow = follow / 4;
       state = {
