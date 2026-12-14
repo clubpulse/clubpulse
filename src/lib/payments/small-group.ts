@@ -1,12 +1,11 @@
 // Server only. Small-group sessions: SHIFTUP Admin sets the fixed price and publishes; players and parents pay
 // upfront; DBS-verified coaches express interest; Admin assigns one coach, or cancels and refunds everyone.
 
-import { randomUUID } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { notify } from '@/lib/community/notify';
-import { refundPayment } from '@/lib/square/client';
+import { refundIdempotencyKey, refundPayment } from '@/lib/square/client';
 import { coachHasValidDbs } from '@/lib/payments/checkout';
-import { releaseLedger } from '@/lib/payments/fulfil';
+import { releaseLedger, undoPurchase } from '@/lib/payments/fulfil';
 
 const admin = () => createAdminClient();
 export type Result = { ok: true; message?: string } | { ok: false; error: string; status: number };
@@ -79,20 +78,30 @@ export async function completeSession(sessionId: string): Promise<Result> {
   return { ok: true };
 }
 
-/** Cancel the session and refund every paid booking through Square. */
+/** Cancel the session and refund every paid booking through Square. A failed refund can be retried: the session stays cancelled and each Square refund uses one stable key. */
 export async function cancelAndRefund(sessionId: string): Promise<Result> {
   const db = admin();
-  const { data: s } = await db.from('small_group_sessions').update({ status: 'cancelled' }).eq('id', sessionId).in('status', ['draft', 'published', 'assigned']).select('id, title').maybeSingle();
-  if (!s) return { ok: false, error: 'This session cannot be cancelled.', status: 409 };
+  const { data: current } = await db.from('small_group_sessions').select('id, title, status').eq('id', sessionId).maybeSingle();
+  if (!current || current.status === 'completed' || !['draft', 'published', 'assigned', 'cancelled'].includes(current.status)) {
+    return { ok: false, error: 'This session cannot be cancelled.', status: 409 };
+  }
+  let title = current.title as string;
+  if (current.status !== 'cancelled') {
+    const { data: s } = await db.from('small_group_sessions').update({ status: 'cancelled' }).eq('id', sessionId).in('status', ['draft', 'published', 'assigned']).select('id, title').maybeSingle();
+    if (!s) return { ok: false, error: 'This session cannot be cancelled.', status: 409 };
+    title = s.title as string;
+  }
   const { data: bookings } = await db.from('small_group_bookings').select('id, user_id, payment_id').eq('session_id', sessionId).eq('status', 'paid');
   let failed = 0;
   for (const b of bookings ?? []) {
-    const { data: p } = b.payment_id ? await db.from('square_payments').select('id, square_payment_id, total_pence').eq('id', b.payment_id).maybeSingle() : { data: null };
+    const { data: p } = b.payment_id ? await db.from('square_payments').select('id, square_payment_id, total_pence, status').eq('id', b.payment_id).maybeSingle() : { data: null };
     try {
-      if (p?.square_payment_id && p.total_pence > 0) await refundPayment(p.square_payment_id, p.total_pence, randomUUID(), 'Small-group session cancelled');
-      await db.from('small_group_bookings').update({ status: 'refunded' }).eq('id', b.id);
-      if (p) await db.from('square_payments').update({ status: 'refunded' }).eq('id', p.id);
-      await notify(db, b.user_id, { kind: 'small_group', title: 'Session cancelled and refunded', body: s.title, data: { sessionId } });
+      if (p?.square_payment_id && p.total_pence > 0 && p.status === 'paid') {
+        await refundPayment(p.square_payment_id, p.total_pence, refundIdempotencyKey(p.id), 'Small-group session cancelled');
+      }
+      if (p?.status === 'paid') await undoPurchase(db, p.id);
+      await db.from('small_group_bookings').update({ status: 'refunded' }).eq('id', b.id).eq('status', 'paid');
+      await notify(db, b.user_id, { kind: 'small_group', title: 'Session cancelled and refunded', body: title, data: { sessionId } });
     } catch (err) {
       failed += 1;
       console.error('[small-group] refund failed:', err);

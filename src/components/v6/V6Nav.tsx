@@ -61,6 +61,7 @@ export function V6Nav({ onHome = false, current = '' }: Props) {
     homeHref: PAGE.home,
     ...links,
     startHref: PAGE.signUp,
+    signInHref: PAGE.signIn,
     closeAll: () => setS((p) => ({ ...p, open: null })),
     groups: G.map((g) => {
       const on = s.open === g.k, here = g.items.some((i) => i.id === cur);

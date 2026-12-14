@@ -7,6 +7,7 @@ import { createPaymentLink, squareConfigured } from '@/lib/square/client';
 import { feeBreakdown, isFeeMode, priceCheckout, type PriceBreakdown, type Promo } from '@/lib/payments/pricing';
 import { findPlan } from '@/lib/payments/plans';
 import { fulfilPayment } from '@/lib/payments/fulfil';
+import { isLive } from '@/lib/billing/player-plans';
 import { accountLockFor } from '@/lib/account/lock';
 
 const SITE = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://shiftup.club').replace(/\/$/, '');
@@ -28,6 +29,16 @@ export function promoUsable(p: PromoRow, now = new Date()): boolean {
   return true;
 }
 
+async function hasLivePlan(admin: ReturnType<typeof createAdminClient>, userId: string, role: string): Promise<boolean> {
+  if (role === 'player') {
+    const { data } = await admin.from('player_subscriptions').select('status').eq('user_id', userId).maybeSingle();
+    return isLive((data?.status as string | undefined) ?? null);
+  }
+  if (role !== 'coach' && role !== 'parent') return false;
+  const { data } = await admin.from('plan_subscriptions').select('status').eq('user_id', userId).eq('role', role).maybeSingle();
+  return isLive((data?.status as string | undefined) ?? null);
+}
+
 export async function startCheckout(userId: string, email: string | null, req: CheckoutRequest): Promise<CheckoutResult> {
   const admin = createAdminClient();
 
@@ -46,6 +57,13 @@ export async function startCheckout(userId: string, email: string | null, req: C
   if (req.kind === 'plan') {
     const def = findPlan(req.role, req.plan);
     if (!def) return { ok: false, error: 'That plan does not exist.', status: 400 };
+    // The public player switch. Coach and parent plans are not behind it. Checked here so every caller hits it.
+    if (def.role === 'player' && process.env.NEXT_PUBLIC_PLAYER_CHECKOUT !== 'on') {
+      return { ok: false, error: 'Online payment is not open yet.', status: 403 };
+    }
+    if (await hasLivePlan(admin, userId, def.role)) {
+      return { ok: false, error: 'You already have a plan. Use "Cancel my plan" to change it.', status: 409 };
+    }
     basePence = def.pence;
     name = `SHIFTUP ${def.label} (monthly)`;
     clubDiscountApplies = true;
@@ -60,6 +78,7 @@ export async function startCheckout(userId: string, email: string | null, req: C
     name = `Small-group session: ${s.title}`;
     refId = s.id;
   } else {
+    if (req.coachId === userId) return { ok: false, error: 'You cannot book yourself.', status: 403 };
     const sheetKind = req.kind === 'analysis_review' ? 'analysis' : 'one_to_one';
     const { data: sheet } = await admin.from('coach_pricing_sheets').select('price_pence, fee_mode').eq('coach_user_id', req.coachId).eq('sheet_kind', sheetKind).maybeSingle();
     if (!sheet || !isFeeMode(sheet.fee_mode)) return { ok: false, error: 'This coach has not set a price for that yet.', status: 404 };

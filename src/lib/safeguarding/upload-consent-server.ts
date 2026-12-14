@@ -73,5 +73,9 @@ export async function requireUploadConsent(req: Request, userId: string, surface
   if (data.consent_version !== CONSENT_VERSION || !surfaces.includes(data.upload_surface as UploadSurface)) return refuse();
   if (!isFresh(data.created_at as string) || !isUploaderRole(data.uploader_role)) return refuse();
   if (missingBoxes(data.uploader_role, data.checkboxes_accepted).length) return refuse();
+  // The row is not enough on its own: a junior, or someone without that role, cannot use a consent
+  // even if a row exists. Recording one still happens only on the server.
+  const { roles, junior } = await eligibleRoles(userId);
+  if (junior || !roles.includes(data.uploader_role)) return refuse();
   return null;
 }

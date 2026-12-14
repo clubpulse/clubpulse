@@ -4,11 +4,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyWebhookSignature } from '@/lib/square/client';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { fulfilPayment } from '@/lib/payments/fulfil';
+import { fulfilPayment, revokePaidPurchase } from '@/lib/payments/fulfil';
 import { mapSquareSubscription, type SquareSubscription } from '@/lib/payments/subscription';
 import { getInvoiceOrderId } from '@/lib/square/client';
 
-type SquareEvent = { type?: string; data?: { object?: { payment?: { id?: string; order_id?: string; status?: string }; refund?: { payment_id?: string; status?: string }; subscription?: SquareSubscription & { invoice_ids?: string[]; customer_id?: string } } } };
+type SquareEvent = { type?: string; data?: { object?: { payment?: { id?: string; order_id?: string; status?: string }; refund?: { payment_id?: string; status?: string; amount_money?: { amount?: number } }; subscription?: SquareSubscription & { invoice_ids?: string[]; customer_id?: string } } } };
 
 export async function POST(req: NextRequest) {
   const raw = await req.text();
@@ -52,13 +52,17 @@ export async function POST(req: NextRequest) {
     }
     if (userId) {
       const patch = { status: state.status, cancel_at_period_end: state.cancelAtPeriodEnd, current_period_end: state.periodEnd };
-      await admin.from('player_subscriptions').update(patch).eq('square_subscription_id', sub.id);
-      await admin.from('plan_subscriptions').update({ status: state.status, updated_at: new Date().toISOString() }).eq('square_subscription_id', sub.id);
+      // A refund sets the plan to canceled. A later "still active" notice from Square must not turn it back on.
+      const live = state.status === 'active' || state.status === 'past_due' || state.status === 'incomplete';
+      const players = admin.from('player_subscriptions').update(patch).eq('square_subscription_id', sub.id);
+      const plans = admin.from('plan_subscriptions').update({ status: state.status, updated_at: new Date().toISOString() }).eq('square_subscription_id', sub.id);
+      await (live ? players.neq('status', 'canceled') : players);
+      await (live ? plans.neq('status', 'canceled') : plans);
     }
   }
   const refund = event.data?.object?.refund;
   if (event.type === 'refund.updated' && refund?.status === 'COMPLETED' && refund.payment_id) {
-    await admin.from('square_payments').update({ status: 'refunded' }).eq('square_payment_id', refund.payment_id);
+    await revokePaidPurchase(refund.payment_id, refund.amount_money?.amount);
   }
   return NextResponse.json({ ok: true });
 }

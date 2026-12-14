@@ -58,6 +58,11 @@ export async function createPaymentLink(i: PaymentLinkInput): Promise<{ url: str
   return { url: out.payment_link.url, orderId: out.payment_link.order_id, linkId: out.payment_link.id };
 }
 
+/** Same key for every retry of one of our payments, so Square returns the original refund instead of a second one. */
+export function refundIdempotencyKey(paymentId: string): string {
+  return `refund-${paymentId}`.slice(0, 45);
+}
+
 export async function refundPayment(paymentId: string, pence: number, idempotencyKey: string, reason: string): Promise<void> {
   await call('POST', '/v2/refunds', { idempotency_key: idempotencyKey, payment_id: paymentId, amount_money: { amount: pence, currency: 'GBP' }, reason });
 }

@@ -12,6 +12,7 @@ export const PAGE = {
   pricing: '/pricing',
   faq: '/faq',
   signUp: '/auth/sign-up',
+  signIn: '/auth/sign-in',
   home: '/',
 } as const;
 export const PHOTO = (n: string) => `/site/photos/${n}.webp`;

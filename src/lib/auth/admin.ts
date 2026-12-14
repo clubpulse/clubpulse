@@ -15,6 +15,14 @@ export type AdminContext = {
 
 // Platform admins edit global config (e.g. sport earning rules). Set PLATFORM_ADMIN_USER_IDS to a
 // comma-separated list of auth user ids.
+// SHIFTUP staff for the /admin actions: a profile admin, or an id listed in PLATFORM_ADMIN_USER_IDS.
+// Club admins are neither.
+export async function isStaffAdmin(userId: string): Promise<boolean> {
+  if (isPlatformAdmin(userId)) return true;
+  const { data } = await createAdminClient().from('profiles').select('role').eq('id', userId).maybeSingle();
+  return data?.role === 'admin';
+}
+
 export function isPlatformAdmin(userId: string): boolean {
   const ids = (process.env.PLATFORM_ADMIN_USER_IDS ?? '')
     .split(',')

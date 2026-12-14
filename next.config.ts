@@ -59,6 +59,8 @@ const nextConfig: NextConfig = {
       { source: "/features/clubs", destination: "/for-clubs", permanent: true },
       { source: "/features", destination: "/", permanent: true },
       { source: "/signup", destination: "/auth/sign-up", permanent: true },
+      { source: "/sign-in", destination: "/auth/sign-in", permanent: true },
+      { source: "/sign-up", destination: "/auth/sign-up", permanent: true },
       // v6 site map: old marketing routes land on their new pages.
       { source: "/players/analysis", destination: "/pillars/analysis", permanent: true },
       { source: "/players/academy", destination: "/pillars/academy", permanent: true },

@@ -3,14 +3,14 @@
 //   publish | complete | cancel { sessionId }      assign { sessionId, coachId, payoutPence }
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
-import { getAdminContext } from '@/lib/auth/admin';
+import { isStaffAdmin } from '@/lib/auth/admin';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
 import { assignCoach, cancelAndRefund, completeSession, createSession, parseSessionInput, publishSession } from '@/lib/payments/small-group';
 
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
-  if (!(await getAdminContext(user.id)).isPlatformAdmin) return fail('Forbidden', 403);
+  if (!(await isStaffAdmin(user.id))) return fail('Forbidden', 403);
   const b = (await readJson(req)) as Record<string, unknown> | null;
   const sessionId = typeof b?.sessionId === 'string' ? b.sessionId : '';
   let res;

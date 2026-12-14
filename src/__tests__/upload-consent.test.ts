@@ -206,6 +206,13 @@ describe('requireUploadConsent', () => {
     const oldVersion = put({ consent_version: 'v0' });
     expect((await requireUploadConsent(withId(oldVersion), USER, ['analyse']))?.status).toBe(403);
   });
+  it('refuses a junior, or a role they do not hold, even when a consent row exists', async () => {
+    const id = put();
+    audience = { roles: [], junior: true, admin: false };
+    expect((await requireUploadConsent(withId(id), USER, ['analyse']))?.status).toBe(403);
+    audience = { roles: ['player'], junior: false, admin: false };
+    expect((await requireUploadConsent(withId(id), USER, ['analyse']))?.status).toBe(403);
+  });
 });
 
 describe('upload and analysis endpoints (c)', () => {
@@ -232,11 +239,16 @@ describe('upload and analysis endpoints (c)', () => {
 
 describe('migration', () => {
   const sql = readFileSync(join(__dirname, '../../supabase/migrations/20261214000001_upload_consents.sql'), 'utf8');
-  it('turns on row level security with the policies the spec asks for', () => {
+  const lockdown = readFileSync(join(__dirname, '../../supabase/migrations/20261214000002_upload_consents_server_only.sql'), 'utf8');
+  it('turns on row level security and lets the owner and an admin read', () => {
     expect(sql).toMatch(/enable row level security/i);
-    expect(sql).toMatch(/create policy upload_consents_own_insert[\s\S]*with check \(auth\.uid\(\) = user_id\)/i);
     expect(sql).toMatch(/create policy upload_consents_own_read[\s\S]*auth\.uid\(\) = user_id/i);
     expect(sql).toMatch(/create policy upload_consents_admin_read[\s\S]*is_shiftup_admin\(\)/i);
     expect(sql).toMatch(/revoke update, delete on upload_consents from authenticated, anon/i);
+  });
+  it('takes away the browser insert, so only the server can record a consent', () => {
+    expect(lockdown).toMatch(/drop policy if exists upload_consents_own_insert/i);
+    expect(lockdown).toMatch(/revoke insert, update, delete on public\.upload_consents from public, anon, authenticated/i);
+    expect(lockdown).not.toMatch(/create policy/i);
   });
 });
