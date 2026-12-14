@@ -55,6 +55,8 @@ const RECORD_MS = 5000;
 // An uploaded clip is analysed from the start up to this length
 // An uploaded clip can be a stretch of a net session with several shots in it
 const MAX_UPLOAD_MS = 180000;
+// A bulk clip (a whole net session filmed or uploaded in one go) is marked up to this many balls
+const MAX_BULK_BALLS = 18;
 const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;
 /** The most frames read from one clip; a longer clip is read at wider steps to stay inside it */
 const MAX_SEEK_FRAMES = 2400;
@@ -298,7 +300,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const [refining, setRefining] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideStep, setGuideStep] = useState(0);
+  // Upload picks from the library or files; bulk film opens the camera for one long clip
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bulkInputRef = useRef<HTMLInputElement>(null);
+  const [filmOpen, setFilmOpen] = useState(false);
+  const busy = phase === 'loading' || phase === 'recording';
   // Nothing is filmed, chosen or analysed until the safeguarding consent is recorded on the server
   const consent = useUploadConsent('analyse');
   const fileUrlRef = useRef<string | null>(null);
@@ -584,8 +590,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       const found = m === 'batting'
         ? splitShots(data.frames, data.times, video.videoWidth, video.videoHeight)
         : splitDeliveries(data.frames, data.times, hd, video.videoWidth, video.videoHeight);
-      const entries = found.flatMap((win) => markWindow(data, win, settingsRef.current, video.videoWidth, video.videoHeight, lengthsRef.current) ?? []);
+      const entries = found.slice(0, MAX_BULK_BALLS).flatMap((win) => markWindow(data, win, settingsRef.current, video.videoWidth, video.videoHeight, lengthsRef.current) ?? []);
       if (entries.length >= 2) {
+        if (found.length > MAX_BULK_BALLS) setNotice(`That clip had more than ${MAX_BULK_BALLS} balls. The first ${MAX_BULK_BALLS} are marked.`);
         if (recording.seen > 0 && recording.extra / recording.seen >= 0.3) {
           for (const entry of entries) {
             if (!entry.analysis.warnings.includes('more than one person')) {
@@ -1403,19 +1410,41 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         <div className="mt-4 flex flex-wrap gap-3">
           {!cameraOn && (
             <>
-              <Button onClick={() => consent.run(() => fileInputRef.current?.click())} loading={phase === 'loading' && source === 'file'} disabled={phase === 'loading' || phase === 'recording'}>
-                {phase === 'loading' && source === 'file' ? 'Reading your clip…' : 'Film or choose a clip'}
-              </Button>
-              <Button variant="secondary" onClick={() => consent.run(() => void startCamera())} disabled={phase === 'loading' || phase === 'recording'}>
-                Use the live camera
-              </Button>
+              {!filmOpen ? (
+                <>
+                  <Button onClick={() => setFilmOpen(true)} disabled={busy}>Film</Button>
+                  <Button variant="secondary" onClick={() => consent.run(() => fileInputRef.current?.click())} loading={phase === 'loading' && source === 'file'} disabled={busy}>
+                    {phase === 'loading' && source === 'file' ? 'Reading your clip…' : 'Upload a clip'}
+                  </Button>
+                </>
+              ) : (
+                <div className="w-full">
+                  <p className="mb-2 text-sm font-semibold text-white">How do you want to film?</p>
+                  <div className="flex flex-wrap gap-3">
+                    <Button onClick={() => consent.run(() => { setFilmOpen(false); void startCamera(); })} disabled={busy}>Ball by ball</Button>
+                    <Button onClick={() => consent.run(() => { setFilmOpen(false); bulkInputRef.current?.click(); })} loading={phase === 'loading' && source === 'file'} disabled={busy}>
+                      Bulk, up to {MAX_BULK_BALLS} balls
+                    </Button>
+                    <Button variant="secondary" onClick={() => setFilmOpen(false)}>Back</Button>
+                  </div>
+                  <p className="mt-2 text-xs text-neutral-400">
+                    Ball by ball: film one delivery or shot at a time with the live camera. Bulk: film the whole session in one video and each ball is marked for you, up to {MAX_BULK_BALLS}.
+                  </p>
+                </div>
+              )}
               {fileShown && phase === 'done' && (
                 <>
                   <Button variant="secondary" onClick={() => replay(1)} disabled={replaying}>Replay with skeleton</Button>
                   <Button variant="secondary" onClick={() => replay(0.25)} disabled={replaying}>Slow motion</Button>
                 </>
               )}
-              <input ref={fileInputRef} type="file" accept="video/*" capture="environment" className="hidden"
+              <input ref={fileInputRef} type="file" accept="video/*" className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (file) void analyseFile(file);
+                }} />
+              <input ref={bulkInputRef} type="file" accept="video/*" capture="environment" className="hidden"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   event.target.value = '';
