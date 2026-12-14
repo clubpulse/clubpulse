@@ -607,13 +607,16 @@ export const PAN_QUIET = 0.8;
 export type ContactTrace = { branch: string; frame: number; time: number; confidence: ScoreConfidence; windowStart: number | null; windowEnd: number | null;
   /** Body-rotation candidates: time, rate (per second) and the shoulder width in trunks at that frame */
   candidates?: { time: number; rate: number; width: number }[];
-  /** Whether the shoulder-width (side-on) branch ran, and if not why */
-  note?: string };
+  /** Whether the shoulder-width (shoulders closed) branch ran, and if not why */
+  note?: string;
+  /** The camera view the pick was made for (always the one the user chose) and which body logic ran */
+  view?: View;
+  logic?: 'front-width' | 'side-angle' };
 export let lastContactTrace: ContactTrace | null = null;
 /** A hidden stretch shorter than this is bridged by a straight line between the wrist points either side of it */
 const BRIDGE_SECONDS = 0.35;
 
-export function findContact(frames: Landmark[][], hand: Hand, w: number, h: number, times?: number[], shot?: ShotType, panTimes?: number[]): FramePick {
+export function findContact(frames: Landmark[][], hand: Hand, w: number, h: number, times?: number[], shot?: ShotType, panTimes?: number[], view: View = 'side'): FramePick {
   const wrist = hand === 'right' ? L.rWrist : L.lWrist;
   const n = frames.length;
   if (n === 0) return { frame: 0, confidence: 'low' };
@@ -628,6 +631,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   // Every exit goes through here: it keeps the pick out of the quiet window and records what happened
   let bodyCandidates: { time: number; rate: number; width: number }[] | undefined;
   let bodyNote: string | undefined;
+  let bodyLogic: 'front-width' | 'side-angle' | undefined;
   const finish = (pick: FramePick, branch: string): FramePick => {
     let out = pick;
     if (panTimes?.length && quiet(out.frame)) {
@@ -639,7 +643,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     lastContactTrace = {
       branch, frame: out.frame, time: clock[out.frame] ?? 0, confidence: out.confidence,
       windowStart: panTimes?.length ? firstPan : null, windowEnd: panTimes?.length ? lastPan + PAN_QUIET : null,
-      candidates: bodyCandidates, note: bodyNote,
+      candidates: bodyCandidates, note: bodyNote, view, logic: bodyLogic,
     };
     return out;
   };
@@ -657,10 +661,12 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
       }
       return { sep, width: Math.hypot(sx, sy) / Math.max(trunk, 1) };
     });
-    // Facing the camera, the shoulders go side-on (width near zero) as the trunk turns, then open again through the
-    // hit. Contact is where they start to open fast, just after the narrowest moment. Width is read on its own:
-    // the shoulder angle is noisy at that moment and its peak lands in the follow-through.
-    // The far shoulder is hidden exactly when the body is side-on, so one clear shoulder is enough for the width
+    // The view is the one the user chose and is never inferred from the batter's turn. Front view reads the shoulder
+    // width only; side view reads the shoulder angle only.
+    // Front view: the shoulders close (width near zero) as the trunk turns, then open again through the hit.
+    // Contact is where they start to open fast, just after the closed moment. The shoulder angle is not used here:
+    // it is noisy at that moment and its peak lands in the follow-through.
+    // The far shoulder is hidden exactly when the shoulders are closed, so one clear shoulder is enough for the width
     // (the model still places the other). A single missing frame between two good ones is filled by a straight line.
     const widthAt: (number | null)[] = frames.map((lm, i) => {
       if (quiet(i) || !lm) return null;
@@ -675,6 +681,8 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
       if (widthAt[i] == null && !quiet(i) && before != null && after != null) widthAt[i] = (before + after) / 2;
     }
     const wide = widthAt.map((v, i) => (v != null && i >= lo && i <= hi ? { i, width: v } : null)).filter((v): v is { i: number; width: number } => v !== null);
+    if (view === 'front') {
+    bodyLogic = 'front-width';
     bodyCandidates = wide.map((v) => ({ time: clock[v.i] ?? 0, rate: 0, width: v.width }));
     if (wide.length < 6) bodyNote = `width branch skipped: only ${wide.length} usable shoulder frames`;
     if (wide.length >= 6) {
@@ -702,6 +710,11 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
         return { frame: wide[low].i, confidence: 'low' };
       }
     }
+    // Front view never falls through to the side-view shoulder angle
+    return null;
+    }
+    bodyLogic = 'side-angle';
+    bodyNote = 'side view: shoulder angle';
     const rates: { i: number; rate: number }[] = [];
     let prev = -1;
     for (let i = lo; i <= hi; i++) {
@@ -1212,7 +1225,7 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
   const frames = prepareFrames(repaired);
   if (frames.length < 4) return null;
   // Contact is read on the raw wrists. Smoothing a one-frame bat angle hides the hit on a mirrored clip.
-  const contactPick = findContact(framesIn, hand, w, h, times, shotType, panTimes);
+  const contactPick = findContact(framesIn, hand, w, h, times, shotType, panTimes, view);
   const contact = contactPick.frame;
   const clock = times && times.length === frames.length ? times : frames.map((_, i) => i / 30);
   const at = clock[contact] ?? 0;
@@ -1838,7 +1851,7 @@ export function analyseDetailed(
 
   const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths, context?.panTimes);
   if (!metrics) return { ok: false, problem: feetMissing ? 'feet-out-of-frame' : 'no-body' };
-  const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType, context?.panTimes);
+  const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType, context?.panTimes, resolved.view);
   const keyFrame = sampled.toOriginal(contact.frame);
   const confidence = combineConfidence(
     readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion, farPlayerPx: context?.farPlayerPx }),

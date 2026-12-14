@@ -364,7 +364,7 @@ describe('findContact with the wrist hidden through contact', () => {
   });
   const panTimes = [0.63, 0.7, 0.8, 0.9]; // window runs to 1.7 s
   it('finds the trunk turn near 2.25 s, never the edge of the pan window', () => {
-    const pick = findContact(frames, 'right', W, H, times, 'pull', panTimes);
+    const pick = findContact(frames, 'right', W, H, times, 'pull', panTimes, 'side');
     expect(times[pick.frame]).toBeGreaterThan(2.1);
     expect(times[pick.frame]).toBeLessThan(2.4);
     expect(metrics.lastContactTrace.branch).toContain('body-rotation');
@@ -374,7 +374,7 @@ describe('findContact with the wrist hidden through contact', () => {
 
 describe('body rotation facing the camera', () => {
   const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
-  // Shoulder width in px by time, from IMG_1010: wide, side-on at 2.13 to 2.20 s, opening fast, then flat
+  // Shoulder width in px by time, from IMG_1010: wide, closed at 2.13 to 2.20 s, opening fast, then flat
   const table: [number, number][] = [[1.7, 36], [1.8, 33], [1.9, 31], [2.0, 29], [2.1, 12], [2.13, 6], [2.17, 6], [2.2, 6], [2.23, 11], [2.3, 34], [2.4, 58], [2.5, 62], [2.63, 64], [2.67, 68], [2.77, 72], [2.87, 76]];
   const times = table.map(([t]) => t);
   const frames = table.map(([, px]) => Array.from({ length: 33 }, (_, j) => {
@@ -384,15 +384,15 @@ describe('body rotation facing the camera', () => {
     if (j === 24) return { x: 0.53, y: 0.55, visibility: 0.9 };
     return { x: 0.5, y: 0.1 + j * 0.02, visibility: j === 15 || j === 16 ? 0.05 : 0.9 };
   }));
-  it('takes contact where the shoulders start to open after the side-on moment, not the later peak', () => {
-    const pick = metrics.findContact(frames, 'right', 1000, 1000, times, 'pull', [0.63, 0.7, 0.9]);
+  it('takes contact where the shoulders start to open after the closed moment, not the later peak', () => {
+    const pick = metrics.findContact(frames, 'right', 1000, 1000, times, 'pull', [0.63, 0.7, 0.9], 'front');
     expect(times[pick.frame]).toBeGreaterThanOrEqual(2.2);
     expect(times[pick.frame]).toBeLessThanOrEqual(2.3);
     expect(metrics.lastContactTrace.candidates.length).toBeGreaterThan(3);
   });
 });
 
-describe('side-on shoulders with the far shoulder hidden', () => {
+describe('closed shoulders with the far shoulder hidden', () => {
   const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
   // Width in trunks and right-shoulder visibility from IMG_1010: the right shoulder is faint through the narrow stretch
   const rows: [number, number, number][] = [
@@ -409,17 +409,49 @@ describe('side-on shoulders with the far shoulder hidden', () => {
     if (j === 24) return { x: 0.53, y: 0.55, visibility: 0.9 };
     return { x: 0.5, y: 0.1 + j * 0.02, visibility: j === 15 || j === 16 ? 0.05 : 0.9 };
   }));
-  it('still sees the narrow stretch and picks the opening just after it, and says what it did', () => {
-    const pick = metrics.findContact(frames, 'right', 1000, 1000, times, 'pull', [0.63, 0.7, 0.9]);
+  it('still sees the closed-shoulder stretch and picks the opening just after it, and says what it did', () => {
+    const pick = metrics.findContact(frames, 'right', 1000, 1000, times, 'pull', [0.63, 0.7, 0.9], 'front');
     expect(times[pick.frame]).toBeGreaterThanOrEqual(2.2);
     expect(times[pick.frame]).toBeLessThanOrEqual(2.32);
     expect(metrics.lastContactTrace.note).toBe('width branch ran');
     expect(metrics.lastContactTrace.candidates.length).toBeGreaterThan(10);
   });
-  it('explains why the width branch was skipped when the shoulders never go side-on', () => {
+  it('explains why the width branch was skipped when the shoulders never close', () => {
     const flat = frames.map((f) => f.map((p) => p));
     const wideRows = flat.map((f) => f.map((p, j) => (j === 11 ? { ...p, x: 0.4 } : j === 12 ? { ...p, x: 0.6, visibility: 0.9 } : p)));
-    metrics.findContact(wideRows, 'right', 1000, 1000, times, 'pull', [0.63, 0.7, 0.9]);
+    metrics.findContact(wideRows, 'right', 1000, 1000, times, 'pull', [0.63, 0.7, 0.9], 'front');
     expect(metrics.lastContactTrace.note).toContain('width branch skipped');
+  });
+});
+
+describe('the chosen camera view is never swapped', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  // One clip whose shoulders close and reopen like a front-on turn, wrist hidden throughout
+  const times = Array.from({ length: 40 }, (_, i) => 1 + i * 0.05);
+  const frames = times.map((t) => {
+    const wd = t < 1.8 ? 0.5 : t < 2.0 ? 0.05 : t < 2.2 ? 0.05 + (t - 2) * 2.5 : 0.55;
+    return Array.from({ length: 33 }, (_, j) => {
+      if (j === 11) return { x: 0.5 - wd * 0.125, y: 0.3, visibility: 0.9 };
+      if (j === 12) return { x: 0.5 + wd * 0.125, y: 0.3 + wd * 0.01, visibility: 0.9 };
+      if (j === 23) return { x: 0.47, y: 0.55, visibility: 0.9 };
+      if (j === 24) return { x: 0.53, y: 0.55, visibility: 0.9 };
+      return { x: 0.5, y: 0.1 + j * 0.02, visibility: j === 15 || j === 16 ? 0.05 : 0.9 };
+    });
+  });
+  const pan = [0.5, 0.55];
+  it('a front-view clip only ever uses the front-view shoulder-width logic, whatever the body does', () => {
+    metrics.findContact(frames, 'right', 1000, 1000, times, 'pull', pan, 'front');
+    expect(metrics.lastContactTrace.view).toBe('front');
+    expect(metrics.lastContactTrace.logic).toBe('front-width');
+  });
+  it('a side-view clip only ever uses the side-view shoulder-angle logic, even when the shoulders close', () => {
+    metrics.findContact(frames, 'right', 1000, 1000, times, 'pull', pan, 'side');
+    expect(metrics.lastContactTrace.view).toBe('side');
+    expect(metrics.lastContactTrace.logic).toBe('side-angle');
+    expect(metrics.lastContactTrace.candidates).toBeUndefined();
+  });
+  it('resolveView keeps the chosen view even when the shoulders say otherwise', () => {
+    expect(metrics.resolveView('front', { view: 'side', confident: true }).view).toBe('front');
+    expect(metrics.resolveView('side', { view: 'front', confident: true }).view).toBe('side');
   });
 });
