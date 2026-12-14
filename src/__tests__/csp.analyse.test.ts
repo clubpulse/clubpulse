@@ -134,3 +134,45 @@ describe('report-only CSP and /analyse MediaPipe URLs', () => {
     expect(configSource).not.toMatch(/['"]Content-Security-Policy['"]/);
   });
 });
+
+/**
+ * RTMW / RTMPose through onnxruntime-web (NOT YET WIRED IN: nothing in src imports it, there is no new dependency).
+ * These are the requests that path will make. The test records which are already allowed by the report-only
+ * policy and which need a deliberate change, so the host list cannot grow by accident.
+ * onnxruntime-web fetches its own loader module and .wasm from the host it is told to (wasmPaths); the
+ * version in the URL is a placeholder until the dependency is added. Multi-threaded wasm also needs
+ * cross-origin isolation (COOP and COEP headers), which this policy does not set, so without them it runs
+ * single-threaded. Neither is added here.
+ */
+describe('report-only CSP and the planned ONNX pose models', () => {
+  const csp = contentSecurityPolicy(configSource);
+  const ortBase = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.0.0/dist';
+
+  it('already allows the onnxruntime-web loader and wasm from the same jsDelivr host MediaPipe uses', () => {
+    expect(allowingSource(directiveSources(csp, 'script-src'), `${ortBase}/ort-wasm-simd-threaded.mjs`)).toBeDefined();
+    expect(allowingSource(directiveSources(csp, 'connect-src'), `${ortBase}/ort-wasm-simd-threaded.wasm`)).toBeDefined();
+  });
+
+  it('allows model files self-hosted under public/ (model files only, never a clip)', () => {
+    expect(directiveSources(csp, 'connect-src')).toContain("'self'");
+    expect(sourceAllows('https://www.shiftup.club', 'https://www.shiftup.club/models/rtmw/rtmw-m.onnx')).toBe(true);
+  });
+
+  it('does not allow Hugging Face yet: fetching the models from there needs its hosts added and this test updated', () => {
+    const connect = directiveSources(csp, 'connect-src');
+    expect(allowingSource(connect, 'https://huggingface.co/Tau-J/RTMPose/resolve/main/rtmw-l.onnx')).toBeUndefined();
+    expect(allowingSource(connect, 'https://cdn-lfs.hf.co/repos/model.onnx')).toBeUndefined();
+  });
+
+  it('keeps model hosts out of script-src, as it does for storage.googleapis.com', () => {
+    const script = directiveSources(csp, 'script-src');
+    expect(allowingSource(script, 'https://huggingface.co/x.onnx')).toBeUndefined();
+    expect(script).not.toContain('https:');
+    expect(script).not.toContain('*');
+  });
+
+  it('has not been wired into the Analyse page yet', () => {
+    expect(analyseSource).not.toMatch(/onnxruntime/);
+    expect(analyseSource).not.toMatch(/rtmw-decode/);
+  });
+});
