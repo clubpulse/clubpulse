@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { css } from './css';
 
 export function renderNav(v: any, C: any) {
-  const { burgerMid, closeAll, closeMenu, menuVis, menuVisDelay, faqColor, faqCur, faqHref, faqMobile, groups, homeHref, menuExp, menuO, menuPE, menuT, narrow, pricingColor, pricingCur, pricingHref, pricingMobile, safetyColor, safetyCur, safetyHref, safetyMobile, scoresColor, scoresCur, scoresHref, scoresMobile, startHref, toggleMenu, wide } = v;
+  const { burgerMid, closeAll, closeMenu, menuVis, menuVisDelay, faqColor, faqCur, faqHref, faqMobile, groups, homeHref, menuExp, menuO, menuPE, menuT, narrow, pricingColor, pricingCur, pricingHref, pricingMobile, safetyColor, safetyCur, safetyHref, safetyMobile, scoresColor, scoresCur, scoresHref, scoresMobile, signInHref, startHref, toggleMenu, wide } = v;
   return (
     <>
       <nav data-nav="" aria-label="Main" style={css(`position:fixed;top:1.0416666667vw;left:max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2));right:max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2));z-index:50;font-family:var(--font-body)`)}>
@@ -61,6 +61,9 @@ export function renderNav(v: any, C: any) {
               </C.A>
               <C.A href={faqHref} aria-current={faqCur} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${faqColor}`)}>
                 FAQ
+              </C.A>
+              <C.A href={signInHref} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
+                Sign in
               </C.A>
               <C.A className="v6hv1" href={startHref} style={css(`display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#C6FF1A;color:#0A1024;font-family:var(--font-display);font-weight:800;font-size:15px`)}>
                 Start free
@@ -122,8 +125,11 @@ export function renderNav(v: any, C: any) {
             <C.A href={pricingHref} aria-current={pricingCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${pricingMobile};font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
               Pricing
             </C.A>
-            <C.A href={faqHref} aria-current={faqCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;color:${faqMobile};font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+            <C.A href={faqHref} aria-current={faqCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${faqMobile};font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
               FAQ
+            </C.A>
+            <C.A href={signInHref} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;color:#FFFFFF;font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+              Sign in
             </C.A>
             <C.A href={startHref} onClick={closeMenu} style={css(`margin-top:8px;display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:999px;background:#C6FF1A;color:#0A1024;font-family:var(--font-display);font-weight:800;font-size:16px`)}>
               Start free

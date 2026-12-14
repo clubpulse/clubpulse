@@ -4,13 +4,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { getAdminContext } from '@/lib/auth/admin';
+import { isStaffAdmin } from '@/lib/auth/admin';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
 
 export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
-  if (!(await getAdminContext(user.id)).isPlatformAdmin) return fail('Forbidden', 403);
+  if (!(await isStaffAdmin(user.id))) return fail('Forbidden', 403);
   const b = (await readJson(req)) as { id?: unknown; status?: unknown } | null;
   if (typeof b?.id !== 'string' || !['valid', 'rejected', 'pending'].includes(String(b.status))) return fail('Invalid request.', 400);
   const patch = b.status === 'valid' ? { status: 'valid', verified_by: user.id, verified_at: new Date().toISOString() } : { status: b.status, verified_by: null, verified_at: null };

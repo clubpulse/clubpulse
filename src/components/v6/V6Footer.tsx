@@ -11,7 +11,7 @@ export function V6Footer({ onHome = false, physics = false }: { onHome?: boolean
     cols: [
       { h: 'Pillars', links: [{ t: 'Analysis', href: PAGE.analysis }, { t: 'Academy', href: PAGE.academy }, { t: 'Wellness', href: PAGE.wellness }, { t: 'Community', href: PAGE.community }] },
       { h: 'Roles', links: [{ t: 'Players', href: PAGE.players }, { t: 'Coaches', href: PAGE.coaches }, { t: 'Parents', href: PAGE.parents }] },
-      { h: 'Platform', links: [{ t: 'Home', href: home }, { t: 'Safeguarding', href: PAGE.safeguarding }, { t: 'Scores', href: PAGE.scores }, { t: 'Pricing', href: PAGE.pricing }, { t: 'FAQ', href: PAGE.faq }] },
+      { h: 'Platform', links: [{ t: 'Home', href: home }, { t: 'Safeguarding', href: PAGE.safeguarding }, { t: 'Scores', href: PAGE.scores }, { t: 'Pricing', href: PAGE.pricing }, { t: 'FAQ', href: PAGE.faq }, { t: 'Sign in', href: PAGE.signIn }] },
     ],
   };
   return renderFooter(vals, { A });

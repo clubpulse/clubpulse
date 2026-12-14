@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { A } from './A';
 import { V6Nav } from './V6Nav';
@@ -39,9 +38,8 @@ export function ScoresV6() {
   return <Shell>{RenderScores(scoresVals(s, (p: any) => setS((o: any) => ({ ...o, ...p }))), C)}</Shell>;
 }
 
-export function PricingV6() {
-  const params = useSearchParams();
-  const [s, setS] = useState<any>({ role: 'players', club: false, ready: true, top: params.get('tab') === 'clubs' ? 'clubs' : 'individuals' });
+export function PricingV6({ initialTop = 'individuals' }: { initialTop?: 'clubs' | 'individuals' }) {
+  const [s, setS] = useState<any>({ role: 'players', club: false, ready: true, top: initialTop });
   const [open, setOpen] = useState(false);
   const set = (p: any) => setS((o: any) => ({ ...o, ...p }));
   const vals = pricingVals(s, set);

@@ -153,6 +153,14 @@ describe('/auth/callback', () => {
     const res = await call('token_hash=x&type=signup');
     expect(res.headers.get('location')).toContain('error=auth-code-error');
   });
+  it('does not follow a next path that browsers would turn into another site', async () => {
+    verifyOtp.mockResolvedValue({ error: null });
+    getUser.mockResolvedValue({ data: { user: user() } });
+    const res = await call(`token_hash=x&type=signup&next=${encodeURIComponent('/\t/evil.example')}`);
+    expect(res.headers.get('location')).toBe('https://shiftup.club/dashboard');
+    const encoded = await call('token_hash=x&type=signup&next=' + encodeURIComponent('/%09/evil.example'));
+    expect(encoded.headers.get('location')).toBe('https://shiftup.club/dashboard');
+  });
   it('confirms with token_hash (works in any browser) and creates the profile', async () => {
     verifyOtp.mockResolvedValue({ error: null });
     getUser.mockResolvedValue({ data: { user: user({ user_metadata: { full_name: 'Ada Lovelace' } }) } });
