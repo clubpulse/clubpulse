@@ -40,6 +40,9 @@ const MODEL_CACHE = 'shiftup-pose-models-v1';
 const DETECT_EVERY = 3;
 /** Upscale the player to about this many pixels tall before the pose model (MediaPipe path) */
 const TARGET_PLAYER_PX = 640;
+const FIRST_SECOND = 1;
+/** A body box that moves faster than this many body heights a second is the camera panning, not the batter. Provisional. */
+export const PAN_SPEED = 1.5;
 
 export function farRequested(): boolean {
   try { return new URLSearchParams(window.location.search).get('far') === '1'; } catch { return false; }
@@ -51,6 +54,10 @@ export type FarRead = {
   seen: number;
   extra: number;
   backend: 'rtmpose-m' | 'mediapipe-heavy';
+  /** Which ONNX execution provider ran (webgpu, webgl, wasm), or null for MediaPipe Heavy */
+  engine: string | null;
+  /** The batter's median height in source pixels: the far read judges size by this, not by share of frame */
+  playerPx: number;
   /** One calm sentence for the player, when the batter is very small */
   notice: string | null;
   /** The pick was close: the normal read is better than guessing, and tap-to-confirm is not built yet */
@@ -61,7 +68,8 @@ export type FarOptions = {
   video: HTMLVideoElement;
   end: number;
   step: number;
-  seekTo: (video: HTMLVideoElement, time: number) => Promise<void>;
+  /** wait false skips the extra animation-frame wait (enough for the detector, which reads the decoded frame) */
+  seekTo: (video: HTMLVideoElement, time: number, wait?: boolean) => Promise<void>;
   isCancelled: () => boolean;
   onProgress: (percent: number) => void;
 };
@@ -71,19 +79,25 @@ export type FarOptions = {
 async function loadDetector() {
   const { FilesetResolver, ObjectDetector } = await import('@mediapipe/tasks-vision');
   const vision = await FilesetResolver.forVisionTasks(FAR_WASM_URL);
-  return ObjectDetector.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'GPU' },
-    runningMode: 'IMAGE',
+  const options = {
+    runningMode: 'IMAGE' as const,
     scoreThreshold: 0.15,
     categoryAllowlist: ['person'],
     maxResults: 10,
-  });
+  };
+  // GPU first, then CPU if the GPU delegate cannot start
+  try {
+    return await ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'GPU' } });
+  } catch {
+    return ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'CPU' } });
+  }
 }
 
 // ---------- pose backends ----------
 
 type PoseBackend = {
   name: FarRead['backend'];
+  engine: string | null;
   /** Landmarks in full-frame normalised coordinates for the batter in this body box, or null */
   read: (video: HTMLVideoElement, body: Box, crop: Box | null, frame: Frame) => Promise<Landmark[] | null>;
   close: () => void;
@@ -111,13 +125,18 @@ async function cachedModel(url: string): Promise<Uint8Array> {
 async function rtmposeBackend(): Promise<PoseBackend> {
   const ort = await import('onnxruntime-web');
   ort.env.wasm.wasmPaths = FAR_ORT_WASM_URL;
+  // Several wasm threads need cross-origin isolation (SharedArrayBuffer); without it one thread is all there is
+  ort.env.wasm.numThreads = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated
+    ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1)) : 1;
   const bytes = await cachedModel(FAR_POSE_MODEL_PATH);
   // WebGPU first, then WebGL, then wasm, as the brief asks. A provider that cannot start throws, so try each.
   let session: Awaited<ReturnType<typeof ort.InferenceSession.create>> | null = null;
+  let engine = '';
   for (const provider of ['webgpu', 'webgl', 'wasm']) {
-    try { session = await ort.InferenceSession.create(bytes, { executionProviders: [provider] }); break; } catch { /* next */ }
+    try { session = await ort.InferenceSession.create(bytes, { executionProviders: [provider] }); engine = provider; break; } catch { /* next */ }
   }
   if (!session) throw new Error('no onnx provider');
+  console.info('[far] RTMPose-m engine:', engine, `(wasm threads ${ort.env.wasm.numThreads})`);
   const live = session;
   const input = MODEL_INPUT['rtmpose-m'];
   const canvas = document.createElement('canvas');
@@ -129,6 +148,7 @@ async function rtmposeBackend(): Promise<PoseBackend> {
   ctx.imageSmoothingQuality = 'high';
   return {
     name: 'rtmpose-m',
+    engine,
     close: () => { void live.release(); },
     read: async (video, body, _crop, frame) => {
       const box = modelBox(body, input);
@@ -157,6 +177,7 @@ async function heavyBackend(): Promise<PoseBackend> {
   const canvas = document.createElement('canvas');
   return {
     name: 'mediapipe-heavy',
+    engine: null,
     close: () => landmarker.close(),
     read: async (video, body, crop) => {
       if (!crop) return null;
@@ -185,7 +206,8 @@ async function loadBackend(): Promise<PoseBackend> {
 /** The batter's box at time t, interpolated between the track's points; null before it first appears */
 export function boxAt(points: { t: number; box: Box }[], t: number): Box | null {
   if (points.length === 0) return null;
-  if (t <= points[0].t) return t < points[0].t - 0.5 ? null : points[0].box;
+  // A track that starts in the first second was there from the start: use its first box for the gap before it
+  if (t <= points[0].t) return points[0].t <= FIRST_SECOND || t >= points[0].t - 0.5 ? points[0].box : null;
   const last = points[points.length - 1];
   if (t >= last.t) return t > last.t + 0.5 ? null : last.box;
   let i = 1;
@@ -211,6 +233,25 @@ export function smoothBoxes(boxes: (Box | null)[], follow = 0.35): (Box | null)[
   });
 }
 
+/**
+ * Frames where the batter's box is moving fast enough that the camera is panning. The pose there is not read
+ * (the caller blanks it), so a whip pan cannot be taken for the stroke. Speed is the box centre's move in body
+ * heights per second over the neighbouring samples.
+ */
+export function panFrames(bodies: (Box | null)[], times: number[], limit = PAN_SPEED): boolean[] {
+  const c = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+  return bodies.map((b, i) => {
+    if (!b) return false;
+    const lo = Math.max(0, i - 1), hi = Math.min(bodies.length - 1, i + 1);
+    const a = bodies[lo], z = bodies[hi];
+    if (!a || !z || hi === lo) return false;
+    const dt = times[hi] - times[lo];
+    if (dt <= 0) return false;
+    const speed = Math.hypot(c(z).x - c(a).x, c(z).y - c(a).y) / Math.max(b.h, 1) / dt;
+    return speed > limit;
+  });
+}
+
 // ---------- the read ----------
 
 /** Returns null when anything fails or the batter cannot be picked with confidence, so the normal read runs. */
@@ -223,9 +264,12 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const detector = await loadDetector();
     const tracker = new PlayerTracker();
     const detectStep = o.step * DETECT_EVERY;
+    // Seeking onto the very last frame ends the clip, so both passes stop one step short of it
+    const last = o.end - o.step;
     try {
-      for (let t = 0, n = 0; t < o.end; t += detectStep, n++) {
-        await o.seekTo(video, t);
+      // The first second is detected on every sampled frame so a batter who is in shot from the start is found at once
+      for (let t = 0; t < last; t += t < FIRST_SECOND ? o.step : detectStep) {
+        await o.seekTo(video, t, false);
         if (o.isCancelled()) return null;
         const found = detector.detect(video);
         const dets: Detection[] = (found.detections ?? []).flatMap((d) => {
@@ -233,24 +277,28 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
           return b ? [{ box: { x: b.originX, y: b.originY, w: b.width, h: b.height }, score: d.categories[0]?.score ?? 0 }] : [];
         });
         tracker.update(t, dets);
-        o.onProgress(Math.round((t / o.end) * 40));
+        o.onProgress(Math.round((t / last) * 40));
       }
     } finally { detector.close(); }
 
     const choice = chooseBatter(tracker.tracks, frame);
-    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'mediapipe-heavy', notice: null, unsure: true };
+    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'mediapipe-heavy', engine: null, playerPx: 0, notice: null, unsure: true };
     const batter = tracker.tracks.find((tr) => tr.id === choice.id);
     if (!batter) return null;
 
     // Pass 2: one smoothed box per sampled frame, then pose on each crop
     const times: number[] = [];
-    for (let t = 0; t < o.end; t += o.step) times.push(t);
-    const bodies = smoothBoxes(times.map((t) => boxAt(batter.points, t)));
+    for (let t = 0; t < last; t += o.step) times.push(t);
+    const raw = times.map((t) => boxAt(batter.points, t));
+    const panning = panFrames(raw, times);
+    const bodies = smoothBoxes(raw);
     const crops = smoothCrops(bodies, frame);
     backend = await loadBackend();
 
     const frames: Landmark[][] = [];
     const kept: number[] = [];
+    const keptBody: number[] = [];
+    const keptPan: boolean[] = [];
     let seen = 0;
     for (let i = 0; i < times.length; i++) {
       await o.seekTo(video, times[i]);
@@ -258,7 +306,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
       const body = bodies[i];
       if (body) {
         const lm = await backend.read(video, body, crops[i], frame);
-        if (lm && poseBox(lm, frame)) { frames.push(lm); kept.push(times[i]); seen += 1; }
+        if (lm && poseBox(lm, frame)) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
       }
       o.onProgress(40 + Math.round((i / times.length) * 60));
     }
@@ -267,9 +315,11 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const heights = batter.points.filter((p) => p.seen).map((p) => p.box.h).sort((a, b) => a - b);
     const playerPx = heights[Math.floor(heights.length / 2)] ?? 0;
     const note = farClipNotice({ playerPx, videoHeightPx: frame.height, fps: 1 / o.step });
-    const filtered = filterJoints(frames, { fps: 1 / o.step, width: frame.width, height: frame.height });
+    const filtered = filterJoints(frames, { fps: 1 / o.step, width: frame.width, height: frame.height, bodyHeights: keptBody })
+      // Not read while the camera whips round: every joint is marked unseen so the stroke is never found there
+      .map((lm, i) => (keptPan[i] ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
     return {
-      frames: filtered, times: kept, seen, extra: 0, backend: backend.name,
+      frames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
       notice: note.tooSmall ? SMALL_PLAYER_MESSAGE : note.advice, unsure: false,
     };
   } catch {

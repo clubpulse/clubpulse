@@ -245,3 +245,13 @@ describe('RTMPose-m (17 keypoints)', () => {
     expect(MEDIAPIPE_FROM_COCO17.length).toBe(17);
   });
 });
+
+describe('shot-type picker icons', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { hasGlyph } = require('@/components/icons/Glyph');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { SHOT_TYPE_LABELS } = require('@/lib/analysis/pose-metrics');
+  it('has an animated vector icon for every shot type and for Auto, so no emoji is shown', () => {
+    for (const label of ['✨ Auto', ...Object.values(SHOT_TYPE_LABELS)] as string[]) expect(hasGlyph(label.split(' ')[0])).toBe(true);
+  });
+});

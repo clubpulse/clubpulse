@@ -3,7 +3,7 @@
  * The size cuts are the same ones the score already uses: under 25% of the picture is too far
  * to read, and under 36% is still not a close enough net shot.
  */
-import { detectView, playerSize, wholeBodyVisible, type Landmark, type View } from '@/lib/analysis/pose-metrics';
+import { FAR_SMALL_PLAYER_PX, detectView, playerSize, wholeBodyVisible, type Landmark, type View } from '@/lib/analysis/pose-metrics';
 
 export const FRAMING_MIN = 0.25;
 export const FRAMING_CLOSE = 0.36;
@@ -21,7 +21,7 @@ export function framingPrompt(lm: Landmark[] | null | undefined, chosen: View): 
 }
 
 /** Under this many pixels tall in the source, the batter is too small for every number to be trusted */
-export const SMALL_PLAYER_PX = 120;
+export const SMALL_PLAYER_PX = FAR_SMALL_PLAYER_PX;
 
 export const FAR_ADVICE = 'Filming from far away? Use 4K at 60 fps and keep the whole player in frame.';
 export const SMALL_PLAYER_MESSAGE = 'The batter is very small in this clip, so some numbers are shown as ranges or left out.';

@@ -1571,6 +1571,8 @@ export function readingConfidence(input: {
   crowded?: boolean;
   motion?: CameraMotion;
   view?: View;
+  /** Batter height in source pixels after a far read; replaces the share-of-frame size test */
+  farPlayerPx?: number;
 }): ScoreConfidence {
   let confidence: ScoreConfidence = 'high';
   const worse = (next: ScoreConfidence) => { confidence = combineConfidence(confidence, next); };
@@ -1581,7 +1583,10 @@ export function readingConfidence(input: {
   // One collapsed frame is not a player who was far away. Use the size the rest of the clip shows.
   const size = frameSize > 0 && typical > 0 && frameSize < typical * 0.75 ? typical : frameSize;
   // A small figure, or a moving broadcast camera, is not a net close-up.
-  if (size < 0.25 || input.motion === 'pan' || input.motion === 'zoom') worse('low');
+  if (input.farPlayerPx !== undefined) {
+    // A far read crops the batter, so share of frame says nothing: 11% of a 4K picture is still 300 pixels
+    if (input.farPlayerPx < FAR_SMALL_PLAYER_PX || input.motion === 'pan' || input.motion === 'zoom') worse('low');
+  } else if (size < 0.25 || input.motion === 'pan' || input.motion === 'zoom') worse('low');
   else if (size < 0.36) worse('medium');
   if (frame) {
     const joints = [L.lShoulder, L.rShoulder, L.lElbow, L.rElbow, L.lWrist, L.rWrist, L.lHip, L.rHip, L.lKnee, L.rKnee];
@@ -1610,7 +1615,12 @@ export function readingConfidence(input: {
 }
 
 /** Scores a clip and picks the position to show. Says why when it cannot. */
+/** Under this many pixels tall in the source, a batter is too small for every number to be trusted */
+export const FAR_SMALL_PLAYER_PX = 120;
+
 export type ClipContext = {
+  /** Set after a far-distance read: the batter's height in source pixels. Size is then judged by it, not by share of frame. */
+  farPlayerPx?: number;
   /** MediaPipe world landmarks, one body per frame, in metres. Same order as `frames`. */
   world?: Landmark[][];
   /** Camera movement seen in the background, not in the player. */
@@ -1682,7 +1692,7 @@ export function analyseDetailed(
   const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType);
   const keyFrame = sampled.toOriginal(contact.frame);
   const confidence = combineConfidence(
-    readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion }),
+    readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion, farPlayerPx: context?.farPlayerPx }),
     contact.confidence,
   );
   metrics.forEach((metric) => { if (metric.confidence !== 'low') metric.confidence = confidence; });

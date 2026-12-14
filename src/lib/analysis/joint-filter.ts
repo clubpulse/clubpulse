@@ -16,6 +16,10 @@ export type JointFilterOptions = {
   jump?: number;
   /** Visibility given to a held joint, so the gate can flag it */
   heldVisibility?: number;
+  /** The batter's height in pixels for each frame (their box). The jump limit follows it, so a zoom does not freeze the clip. */
+  bodyHeights?: number[];
+  /** A held joint is re-anchored to its new position after this many frames in a row (default 3) */
+  maxHold?: number;
 };
 
 /** Median vertical extent of the visible landmarks, in pixels */
@@ -30,22 +34,29 @@ function bodyHeightPx(frames: Landmark[][], height: number): number {
 export function filterJoints(frames: Landmark[][], o: JointFilterOptions): Landmark[][] {
   if (frames.length < 3) return frames;
   const body = bodyHeightPx(frames, o.height);
-  const limit = (o.jump ?? 0.15) * body;
+  // The limit for each frame comes from that frame's own batter box when given, else the clip's median body height
+  const limitAt = (i: number) => {
+    const px = o.bodyHeights?.[i];
+    return (o.jump ?? 0.15) * (px && px > 0 ? px : body);
+  };
   const held = o.heldVisibility ?? 0.3;
+  const maxHold = o.maxHold ?? 3;
   const joints = frames[0].length;
   const out = frames.map((lm) => lm.map((p) => ({ ...p })));
 
-  // 1. Hold a joint that jumps
-  if (limit > 0) {
-    for (let j = 0; j < joints; j++) {
-      let last: Landmark | null = null;
-      for (let i = 0; i < out.length; i++) {
-        const p = out[i][j];
-        if (!p) continue;
-        if (last && Math.hypot((p.x - last.x) * o.width, (p.y - last.y) * o.height) > limit) {
-          out[i][j] = { ...p, x: last.x, y: last.y, z: last.z, visibility: Math.min(p.visibility ?? 1, held) };
-        } else last = out[i][j];
-      }
+  // 1. Hold a joint that jumps, for at most maxHold frames. A jump that lasts longer is a real move (a zoom, a
+  // new position), so the joint is re-anchored there instead of being frozen for the rest of the clip.
+  for (let j = 0; j < joints; j++) {
+    let last: Landmark | null = null;
+    let run = 0;
+    for (let i = 0; i < out.length; i++) {
+      const p = out[i][j];
+      if (!p) continue;
+      const limit = limitAt(i);
+      if (limit > 0 && last && run < maxHold && Math.hypot((p.x - last.x) * o.width, (p.y - last.y) * o.height) > limit) {
+        out[i][j] = { ...p, x: last.x, y: last.y, z: last.z, visibility: Math.min(p.visibility ?? 1, held) };
+        run += 1;
+      } else { last = out[i][j]; run = 0; }
     }
   }
 

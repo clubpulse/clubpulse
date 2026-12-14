@@ -159,6 +159,23 @@ describe('joint filter', () => {
     expect(Math.abs(out[15][10].x - 0.5)).toBeLessThan(0.01);
     expect(out[15][10].visibility).toBeLessThanOrEqual(0.3);
   });
+  it('holds a jump for at most 3 frames, then re-anchors to the new position (a zoom does not freeze the clip)', () => {
+    const frames = Array.from({ length: 40 }, (_, i) => (i < 10 ? lmAt(0) : lmAt(0).map((p, j) => (j === 10 ? { ...p, x: p.x + 0.4 } : p))));
+    const out = filterJoints(frames, { fps: 60, width: frame.width, height: frame.height });
+    // held for the first three frames of the step, marked low confidence
+    for (const i of [10, 11, 12]) expect(out[i][10].visibility).toBeLessThanOrEqual(0.3);
+    // then it follows the new position instead of staying at the old one for the rest of the clip
+    expect(out[13][10].visibility).toBeGreaterThan(0.3);
+    expect(Math.abs(out[39][10].x - 0.9)).toBeLessThan(0.05);
+    expect(new Set(out.slice(20).map((l) => Math.round(l[10].x * 1000))).size).toBeGreaterThan(0);
+  });
+  it('takes the jump limit from each frame\'s own batter box', () => {
+    const frames = Array.from({ length: 12 }, (_, i) => (i < 6 ? lmAt(0) : lmAt(0).map((p, j) => (j === 10 ? { ...p, x: p.x + 0.1 } : p))));
+    const small = filterJoints(frames, { fps: 60, width: frame.width, height: frame.height, bodyHeights: frames.map(() => 200) });
+    const big = filterJoints(frames, { fps: 60, width: frame.width, height: frame.height, bodyHeights: frames.map(() => 1400) });
+    expect(small[6][10].visibility).toBeLessThanOrEqual(0.3);   // 0.1 of the width is 80 px: over 15% of 200 px
+    expect(big[6][10].visibility).toBeGreaterThan(0.3);         // and under 15% of 1400 px
+  });
   it('steadies noise in a still stance', () => {
     const noisy = Array.from({ length: 60 }, (_, i) => lmAt((i % 2 ? 1 : -1) * 0.002));
     const out = filterJoints(noisy, { fps: 60, width: frame.width, height: frame.height });
@@ -187,14 +204,50 @@ describe('far pipeline helpers', () => {
     expect(boxAt(pts, 0.5)).toEqual(box(150, 100, 60, 150));
     expect(boxAt(pts, 1.3)).toEqual(pts[1].box);
     expect(boxAt(pts, 2)).toBeNull();
-    expect(boxAt(pts, -1)).toBeNull();
   });
   it('smooths the box so the size changes more slowly than the centre', () => {
     const out = smoothBoxes([box(0, 0, 100, 300), box(100, 0, 200, 300)]);
     expect(out[1].x + out[1].w / 2).toBeGreaterThan(50 + 30);
     expect(out[1].w - 100).toBeLessThan((200 - 100) * 0.2);
   });
+  it('uses the first box for the gap before a track that starts in the first second', () => {
+    const late = [{ t: 0.6, box: box(100, 100, 50, 150) }, { t: 1, box: box(110, 100, 50, 150) }];
+    expect(boxAt(late, 0)).toEqual(late[0].box);
+    const later = [{ t: 2.5, box: box(100, 100, 50, 150) }, { t: 3, box: box(110, 100, 50, 150) }];
+    expect(boxAt(later, 0)).toBeNull();
+    expect(boxAt(later, 2.2)).toEqual(later[0].box);
+  });
+  it('marks frames where the batter box moves fast (a camera pan) and not a still stance', () => {
+    const { panFrames } = require('@/lib/analysis/far-pipeline'); // eslint-disable-line @typescript-eslint/no-require-imports
+    const times = Array.from({ length: 12 }, (_, i) => i / 30);
+    const still = times.map(() => box(300, 400, 100, 300));
+    expect(panFrames(still, times).some(Boolean)).toBe(false);
+    const whip = times.map((t, i) => box(300 + (i > 3 && i < 8 ? (i - 3) * 150 : i >= 8 ? 600 : 0), 400, 100, 300));
+    const marks = panFrames(whip, times);
+    expect(marks.slice(4, 8).every(Boolean)).toBe(true);
+    expect(marks[0]).toBe(false);
+  });
   it('is off unless the page address says ?far=1', () => {
     expect(farRequested()).toBe(false);
+  });
+});
+
+describe('size judged in source pixels after a far read', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { readingConfidence, FAR_SMALL_PLAYER_PX } = require('@/lib/analysis/pose-metrics');
+  const { SMALL_PLAYER_PX } = require('@/lib/analysis/framing'); // eslint-disable-line @typescript-eslint/no-require-imports
+  // a body 20% of the frame tall: far under the 0.25 rule that used to set every metric aside
+  const body = (): Landmark[] => Array.from({ length: 33 }, (_, i) => ({ x: 0.5, y: 0.4 + (i / 33) * 0.2, visibility: 0.9 }));
+  const base = { frames: Array.from({ length: 20 }, body), keyFrame: 10, times: Array.from({ length: 20 }, (_, i) => i / 30) };
+  it('shares one constant with the framing check', () => {
+    expect(SMALL_PLAYER_PX).toBe(FAR_SMALL_PLAYER_PX);
+    expect(FAR_SMALL_PLAYER_PX).toBe(120);
+  });
+  it('does not mark a 320 px batter low just because he is a small share of the frame', () => {
+    expect(readingConfidence({ ...base })).toBe('low');
+    expect(readingConfidence({ ...base, farPlayerPx: 320 })).not.toBe('low');
+  });
+  it('still marks a batter under 120 px low', () => {
+    expect(readingConfidence({ ...base, farPlayerPx: 90 })).toBe('low');
   });
 });

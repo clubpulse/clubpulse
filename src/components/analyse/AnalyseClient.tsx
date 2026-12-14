@@ -29,7 +29,7 @@ import { GUIDE_SEEN_KEY, guideCardFor, guideIndex, type GuideCardId } from '@/li
 import {
   highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
 } from '@/lib/analysis/pose-overlay';
-import { framingPrompt } from '@/lib/analysis/framing';
+import { SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/analysis/framing';
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
 import { CLEAR_IMAGE, heavyFrameIndexes, preferLiteModel, retakeLine, retakePlan } from '@/lib/analysis/metric-confidence';
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
@@ -132,13 +132,14 @@ function clipReady(video: HTMLVideoElement): Promise<void> {
 const SEEK_STEP = 1 / 30;
 
 /** Moves a paused clip to a moment and waits until that picture is on screen. */
-function seekTo(video: HTMLVideoElement, time: number): Promise<void> {
+function seekTo(video: HTMLVideoElement, time: number, wait = true): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => { video.removeEventListener('seeked', done); reject(new Error('unreadable')); }, 8000);
     const done = () => {
       window.clearTimeout(timer);
-      // One more frame so the new picture has been drawn before it is read
-      requestAnimationFrame(() => resolve());
+      // One more frame so the new picture has been drawn before it is read (the far detector does not need it)
+      if (wait) requestAnimationFrame(() => resolve());
+      else resolve();
     };
     video.addEventListener('seeked', done, { once: true });
     // Asking for the moment it is already on would never report back
@@ -275,6 +276,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
+  // Set when the far-distance read produced the poses: size is then judged in source pixels, not share of frame
+  const farRef = useRef<{ playerPx: number } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
   const [hand, setHand] = useState<Hand>('right');
@@ -310,7 +313,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const consent = useUploadConsent('analyse');
   const fileUrlRef = useRef<string | null>(null);
   // The position shown in the figure under the video
-  const [detail, setDetail] = useState<(Analysis & { pose: NormalizedLandmark[]; width: number; height: number }) | null>(null);
+  const [detail, setDetail] = useState<(Analysis & { pose: NormalizedLandmark[]; width: number; height: number; farPx?: number }) | null>(null);
   const [coaching, setCoaching] = useState<{ state: 'idle' | 'loading' | 'ready'; text?: string }>({ state: 'idle' });
   // Shape of the picture, so an upright phone video gets an upright box
   const [aspect, setAspect] = useState<number>(16 / 9);
@@ -621,7 +624,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const read = m === 'batting' ? detectShot(recording.frames, video.videoWidth, video.videoHeight, { view: vw, hand: hd }) : null;
     const st: ShotType = m === 'batting' ? shotToScore(read, choice) : 'drive';
     setReading(read);
-    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current });
+    const far = m === 'batting' && fromFile ? farRef.current : null;
+    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx });
     if (!outcome.ok) {
       setError(outcome.problem === 'no-action'
         ? `We could see a player but not a bowling action after the front foot landed. Check Bowling and ${hd === 'right' ? 'Right' : 'Left'}-handed, and that the clip includes the delivery.`
@@ -643,13 +647,14 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       analysis.warnings.push('more than one person');
       analysis.confidence = capConfidence(analysis.confidence, 'medium');
     }
-    const framing = framingPrompt(recording.frames[analysis.keyFrame], vw);
+    // A far read is judged by the batter's height in source pixels; "Step closer" is for the live camera
+    const framing = far ? null : framingPrompt(recording.frames[analysis.keyFrame], vw);
     if (framing && !analysis.warnings.includes(framing)) analysis.warnings.push(framing);
     setFramingHint(framing);
     const metrics = analysis.metrics;
     setFrameCount(analysis.framesSeen);
     setResults(metrics);
-    setDetail({ ...analysis, pose: recording.frames[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight });
+    setDetail({ ...analysis, pose: recording.frames[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight, farPx: far?.playerPx });
     replayRef.current = fromFile ? { frames: recording.frames, times: recording.times, seen: recording.seen, extra: recording.extra } : null;
     setFrameAt(fromFile ? { index: analysis.keyFrame, total: recording.frames.length, key: analysis.keyFrame } : null);
     setPhase('done');
@@ -674,7 +679,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
 
     // Written feedback, saved to history with the result
     requestCoaching(analysis, m === 'batting' ? st : undefined, recording.frames.length, null, true, { keypoints: sampleKeypoints(recording.frames) });
-    if (fromFile) void refineUpload(video, recording.frames, recording.times, analysis.keyFrame, st);
+    // The refine step re-reads key frames on the whole frame, which would overwrite a far read's landmarks
+    if (fromFile && !far) void refineUpload(video, recording.frames, recording.times, analysis.keyFrame, st);
   }, [stopCamera, presentShot, requestCoaching, refineUpload]);
 
   const startLoop = useCallback(() => {
@@ -818,6 +824,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setCoaching({ state: 'idle' });
     setCompare({ state: 'idle' });
     replayRef.current = null;
+    farRef.current = null;
     // Some phones hand over a clip with no type at all, so the file name is checked too
     const isVideo = file.type.startsWith('video/') || (!file.type && /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(file.name));
     if (!isVideo) {
@@ -856,6 +863,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       video.src = url;
       video.onended = () => finishRecording();
       await clipReady(video);
+      // The far-distance read steps through the clip, so it never needs play() to be allowed (?far=1, batting only)
+      if (settingsRef.current.mode === 'batting' && farRequested()) {
+        await readBySeeking(video);
+        return;
+      }
       try {
         await video.play();
       } catch (err) {
@@ -893,6 +905,20 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     if (!landmarker || !canvas || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('unreadable');
     const recording = { until: Infinity, frames: [] as NormalizedLandmark[][], times: [] as number[], seen: 0, extra: 0 };
     recordingRef.current = recording;
+    // Seeking onto the last frame fires 'ended', which would finish the recording half way through the read
+    const endedHandler = video.onended;
+    video.onended = null;
+    try {
+      await readClipBySeeking(video, landmarker, canvas, recording);
+    } finally {
+      video.onended = endedHandler;
+    }
+  }
+
+  async function readClipBySeeking(
+    video: HTMLVideoElement, landmarker: PoseLandmarker, canvas: HTMLCanvasElement,
+    recording: { until: number; frames: NormalizedLandmark[][]; times: number[]; seen: number; extra: number },
+  ) {
     setProgress(0);
     setPhase('recording');
     canvas.width = video.videoWidth;
@@ -904,7 +930,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     // through to the normal whole-frame read below.
     if (settingsRef.current.mode === 'batting' && farRequested()) {
       const far = await readFarClip({
-        video, end, step, seekTo,
+        video, end, step, seekTo: (v, time, wait) => seekTo(v, time, wait),
         isCancelled: () => recordingRef.current !== recording,
         onProgress: setProgress,
       });
@@ -914,6 +940,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         recording.times.push(...far.times);
         recording.seen = far.seen;
         recording.extra = far.extra;
+        farRef.current = { playerPx: far.playerPx };
         if (far.notice) setNotice(far.notice);
         setProgress(null);
         finishRecording();
@@ -1326,20 +1353,22 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
           <div className="flex flex-wrap gap-2">
             {([['auto', '✨ Auto'], ...Object.entries(SHOT_TYPE_LABELS)] as [ShotChoice, string][]).map(([key, label]) => {
               const active = shotType === key;
+              const [emoji, ...words] = label.split(' ');
               return (
                 <button
                   key={key}
                   type="button"
                   disabled={phase === 'recording'}
                   onClick={() => changeShot(key)}
-                  className="rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
                   style={{
                     borderColor: active ? GOLD : 'rgba(255,255,255,0.12)',
                     background:  active ? 'rgba(198,255,26,0.12)' : 'rgba(255,255,255,0.03)',
                     color:       active ? GOLD : 'rgba(255,255,255,0.65)',
                   }}
                 >
-                  {label}
+                  <Glyph e={emoji} size="1.1em" />
+                  {words.join(' ')}
                 </button>
               );
             })}
@@ -1558,9 +1587,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         >
           {(() => {
             const viewMismatch = detail.warnings.some((warning) => /front-on|side-on|Turn the phone|Face the camera/i.test(warning));
-            const plan = retakePlan(results, mode, view, { playerSize: detail.playerSize, viewMismatch });
+            const tooSmall = detail.farPx !== undefined ? detail.farPx < SMALL_PLAYER_PX : detail.playerSize < 0.36;
+            const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch });
             const clipLine = detail.confidence === 'low'
-              ? retakeLine('head', detail.playerSize < 0.36 ? 'small' : viewMismatch ? 'angle' : detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' : 'blur', view)
+              ? retakeLine('head', tooSmall ? 'small' : viewMismatch ? 'angle' : detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' : 'blur', view)
               : null;
             const retakeText = clipLine ?? plan.line;
             const hidden = detail.confidence === 'low' || plan.withhold;
@@ -1660,7 +1690,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
               {reading.confident ? '.' : ', though it was a close call.'} If that is not the shot you played, pick the right one above and it will be marked again.
             </p>
           )}
-          {detail && detail.playerSize < 0.3 && (
+          {detail && detail.farPx !== undefined && detail.farPx < SMALL_PLAYER_PX && (
+            <p className="mb-4 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{SMALL_PLAYER_MESSAGE}</p>
+          )}
+          {detail && detail.farPx === undefined && detail.playerSize < 0.3 && (
             <p className="mb-4 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">
               The player is small in this video (about {Math.round(detail.playerSize * 100)}% of the picture height), so these
               numbers are less reliable. Film closer, with the player filling at least a third of the height.
