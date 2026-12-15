@@ -69,7 +69,7 @@ describe('already-slowed clips and the phone', () => {
   const { preSlowedFromMoov, PRE_SLOWED_NOTE } = require('@/lib/analysis/frame-rate'); // eslint-disable-line @typescript-eslint/no-require-imports
   const { filmTips, platformFromUserAgent } = require('@/lib/analysis/film-guide'); // eslint-disable-line @typescript-eslint/no-require-imports
   /** moov > meta(keys, ilst) carrying com.android.capture.fps as a float32 */
-  const withCaptureFps = (value: number) => {
+  const withCaptureFps = (value: number, timescale = 600, delta = 20) => {
     const name = ascii('com.android.capture.fps');
     const keys = box('keys', [0, 0, 0, 0], be32(1), be32(8 + name.length), ascii('mdta'), name);
     const f = new DataView(new ArrayBuffer(4)); f.setFloat32(0, value);
@@ -77,7 +77,7 @@ describe('already-slowed clips and the phone', () => {
     const item = [...be32(8 + data.length), ...be32(1), ...data];
     const ilst = box('ilst', item);
     const meta = box('meta', [0, 0, 0, 0], keys, ilst);
-    const vid = [...moov({ timescale: 600, entries: [[300, 20]] })];
+    const vid = [...moov({ timescale, entries: [[300, delta]] })];
     // splice the meta box into the moov
     const inner = vid.slice(8);
     return new Uint8Array(box('moov', inner, meta));
@@ -96,6 +96,33 @@ describe('already-slowed clips and the phone', () => {
     expect(preSlowedFromMoov(marked, 30)).toBe(true);
     expect(preSlowedFromMoov(marked, 240)).toBe(false);
     expect(PRE_SLOWED_NOTE).toBe('This looks like a slow-motion clip. For accurate timing, film at 60 fps normal speed.');
+  });
+  const containerOf = (fps: number) => frameRateFromMoov(moov({ timescale: 600, entries: [[300, Math.round(600 / fps)]] }));
+  it('does not flag capture 30 with a container of 18 fps (variable frame rate in dim light)', () => {
+    const m = withCaptureFps(30, 600, Math.round(600 / 18));
+    expect(frameRateFromMoov(m)).toBeCloseTo(18, 0);
+    expect(preSlowedFromMoov(m, frameRateFromMoov(m))).toBe(false);
+  });
+  it('flags capture 240 with a container of 30 fps', () => {
+    const m = withCaptureFps(240);
+    expect(preSlowedFromMoov(m, frameRateFromMoov(m))).toBe(true);
+  });
+  it('does not flag capture 60 with a container of 60 fps', () => {
+    const m = withCaptureFps(60, 600, 10);
+    expect(preSlowedFromMoov(m, containerOf(60))).toBe(false);
+  });
+  it('does not flag an iPhone-style 120 fps container with no tag', () => {
+    const m = moov({ timescale: 600, entries: [[300, 5]] });
+    expect(preSlowedFromMoov(m, frameRateFromMoov(m))).toBe(false);
+  });
+  it('does not flag a slow-motion word that sits only in a codec (stsd) box', () => {
+    const base = [...moov({ timescale: 600, entries: [[300, 20]] })].slice(8);
+    const stsd = box('trak', box('mdia', box('minf', box('stbl', box('stsd', [0, 0, 0, 0], be32(1), box('avc1', ascii('slomo')))))));
+    expect(preSlowedFromMoov(new Uint8Array(box('moov', base, stsd)), 30)).toBe(false);
+  });
+  it('flags a slow-motion marker in udta at a 30 fps container', () => {
+    const marked = new Uint8Array(box('moov', [...moov({ timescale: 600, entries: [[300, 20]] })].slice(8), box('udta', ascii('slomo'))));
+    expect(preSlowedFromMoov(marked, 30)).toBe(true);
   });
   it('gives each phone its own frame-rate tip and keeps light and view the same', () => {
     expect(platformFromUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 8)')).toBe('android');

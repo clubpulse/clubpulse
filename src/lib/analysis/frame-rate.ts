@@ -68,16 +68,27 @@ export function frameRateFromMoov(moov: Uint8Array): number | null {
  * is never flagged.
  */
 export function preSlowedFromMoov(moov: Uint8Array, containerFps: number | null): boolean {
-  const text = String.fromCharCode(...moov.subarray(0, Math.min(moov.length, 2_000_000))).toLowerCase();
-  const key = text.indexOf('com.android.capture.fps');
-  if (key >= 0) {
-    // The value sits in the same meta box as a float32 or an integer; read the rate from the bytes after the key list
-    const top = boxes(moov, 0, moov.length).find((x) => x.type === 'moov');
-    const captured = top ? captureFps(moov, top) : null;
-    if (captured != null && containerFps != null && captured >= containerFps * 1.5) return true;
-  }
-  if (containerFps != null && containerFps <= 60 && /slow[_ -]?motion|slowmo|slo[_ -]?mo/.test(text)) return true;
+  const top = boxes(moov, 0, moov.length).find((x) => x.type === 'moov');
+  if (!top) return false;
+  // Android variable frame rate in dim light can drop the container rate to 15-20 fps while the camera still
+  // captured 30, so a capture rate only counts as slow-motion when it is itself high (90 fps or more).
+  const captured = captureFps(moov, top);
+  if (captured != null && containerFps != null && captured >= 90 && captured >= containerFps * 1.5) return true;
+  if (containerFps != null && containerFps <= 60 && /slow[_ -]?motion|slowmo|slo[_ -]?mo/.test(metadataText(moov, top))) return true;
   return false;
+}
+
+/** The text of the metadata boxes only (moov/udta, moov/meta keys and ilst, trak/udta), never sample tables or codec boxes. */
+function metadataText(b: Uint8Array, moov: Box): string {
+  const parts: Box[] = [];
+  for (const x of boxes(b, moov.body, moov.end)) {
+    if (x.type === 'udta') parts.push(x);
+    else if (x.type === 'meta') parts.push(...boxes(b, x.body + 4, x.end).filter((y) => y.type === 'keys' || y.type === 'ilst'));
+    else if (x.type === 'trak') parts.push(...boxes(b, x.body, x.end).filter((y) => y.type === 'udta'));
+  }
+  let out = '';
+  for (const p of parts) out += String.fromCharCode(...b.subarray(p.body, Math.min(p.end, p.body + 100_000))).toLowerCase() + ' ';
+  return out;
 }
 
 /** The value of the com.android.capture.fps tag in a moov > meta (mdta keys + ilst), or null */
