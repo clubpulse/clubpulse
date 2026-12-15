@@ -168,3 +168,27 @@ describe('findBatLine: a line along the body is not the bat', () => {
     expect(r.ok).toBe(true);
   });
 });
+
+describe('findBatLine: the bat centre line, not one edge', () => {
+  const origin = { x: 150, y: 60 };
+  const distToAxis = (p: { x: number; y: number }, deg: number) => {
+    const dx = Math.sin((deg * Math.PI) / 180), dy = Math.cos((deg * Math.PI) / 180);
+    return Math.abs((p.x - origin.x) * dy - (p.y - origin.y) * dx);
+  };
+  it('puts the line on the middle of a wide bat even when the hands sit on its edge', () => {
+    const img = picture([{ from: origin, deg: 8, length: 140, width: 12, level: 210 }]);
+    const got = findBatLine(img, { x: origin.x + 5, y: origin.y + 8 }, { batterPx: 300 });
+    expect(got.ok).toBe(true);
+    if (got.ok) {
+      expect(Math.abs(got.angle - 8)).toBeLessThan(2);
+      expect(distToAxis(got.toe, 8)).toBeLessThan(2.5);
+      expect(distToAxis(got.handle, 8)).toBeLessThan(2.5);
+    }
+  });
+  it('does not take a single edge for a bat', () => {
+    const data = new Float32Array(W * H).fill(60);
+    for (let y = 0; y < H; y++) for (let x = 170; x < W; x++) data[y * W + x] = 220;
+    const got = findBatLine({ data, width: W, height: H }, { x: 170, y: 100 }, { batterPx: 300 });
+    expect(got.ok).toBe(false);
+  });
+});

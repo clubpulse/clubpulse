@@ -791,11 +791,24 @@ describe('far clips: bat angle from the bat, shoulder angle hidden', () => {
   });
 });
 
-describe('a lone flagged pan sample does not hide the stroke', () => {
-  it('realPanTimes keeps runs of two or more and drops a lone sample', () => {
-    const { realPanTimes } = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
-    expect(realPanTimes([0.5, 0.53, 0.57, 1.9])).toEqual([0.5, 0.53, 0.57]);
-    expect(realPanTimes([1.9])).toEqual([]);
-    expect(realPanTimes(undefined)).toEqual([]);
+describe('quiet windows are per pan cluster', () => {
+  it('panWindows makes one window per cluster, never first-to-last', () => {
+    const { panWindows, PAN_QUIET } = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+    const w = panWindows([0.667, 0.7, 0.8, 0.9, 3.167, 3.233]);
+    expect(w).toHaveLength(2);
+    expect(w[0].start).toBeCloseTo(0.667); expect(w[0].end).toBeCloseTo(0.9 + PAN_QUIET);
+    expect(w[1].start).toBeCloseTo(3.167); expect(w[1].end).toBeCloseTo(3.233 + PAN_QUIET);
+    expect(panWindows(undefined)).toEqual([]);
+  });
+  it('a stroke between two pans is still found', () => {
+    const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+    const times = Array.from({ length: 150 }, (_, i) => i / 30);
+    const lm = (y: number) => Array.from({ length: 33 }, (_, j) => ({ x: j === 16 ? 0.5 : 0.5, y: j === 16 || j === 15 ? y : 0.1 + j * 0.02, visibility: 0.95 }));
+    // hands rise to a top at 1.6 s, then swing down to arrive at 2.3 s
+    const frames = times.map((t) => lm(t < 1.6 ? 0.6 - 0.15 * (t / 1.6) : t < 2.3 ? 0.45 + 0.3 * ((t - 1.6) / 0.7) ** 2 : 0.75));
+    const pick = metrics.findContact(frames, 'right', 1000, 1000, times, 'drive', [0.667, 0.7, 0.8, 0.9, 4.1, 4.133], 'front');
+    expect(times[pick.frame]).toBeGreaterThan(1.9);
+    expect(times[pick.frame]).toBeLessThan(2.6);
+    expect(metrics.lastContactTrace.windows).toHaveLength(2);
   });
 });

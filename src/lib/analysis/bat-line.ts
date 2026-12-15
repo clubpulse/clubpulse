@@ -94,7 +94,7 @@ function sobel(gray: Gray): { gx: Float32Array; gy: Float32Array } {
   return { gx, gy };
 }
 
-type Scored = { theta: number; score: number; start: number; end: number; strength: number; anchor: Pt };
+type Scored = { theta: number; score: number; start: number; end: number; strength: number; anchor: Pt; wi: number; sign: number };
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const angleGap = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
@@ -139,7 +139,7 @@ export function findBatLine(
 
   const widths = [0.008, 0.016, 0.03].map((f) => Math.max(1, f * H));
   const inArea = (p: Pt) => !opts.area || (p.x >= opts.area.x && p.x <= opts.area.x + opts.area.w && p.y >= opts.area.y && p.y <= opts.area.y + opts.area.h);
-  const offsets = [0, -0.03 * H, 0.03 * H];
+  const offsets = [0, -0.01 * H, 0.01 * H, -0.02 * H, 0.02 * H, -0.03 * H, 0.03 * H, -0.045 * H, 0.045 * H];
   const s0 = Math.max(2, 0.02 * H);
   const startWindow = 0.1 * H;
   const maxGap = Math.max(3, 0.02 * H);
@@ -172,8 +172,10 @@ export function findBatLine(
       const a0 = { x: anchor.x + n.x * off, y: anchor.y + n.y * off };
       const steps = Math.floor(radius - s0);
       if (steps < 8) continue;
-      // v[wi][s]: signed edge strength across the ray at width wi
-      const v = widths.map(() => new Float32Array(steps).fill(Number.NaN));
+      // va/vb[wi][s]: edge strength just either side of the ray at width wi. A bat has an edge on BOTH sides, so a
+      // sample only counts as much as the weaker of the two: a single edge (the side of a bat, a limb) scores nothing.
+      const va = widths.map(() => new Float32Array(steps).fill(Number.NaN));
+      const vb = widths.map(() => new Float32Array(steps).fill(Number.NaN));
       const totals = widths.map(() => 0);
       for (let s = 0; s < steps; s++) {
         const p = { x: a0.x + d.x * (s0 + s), y: a0.y + d.y * (s0 + s) };
@@ -182,13 +184,14 @@ export function findBatLine(
           const g1 = grad(p.x - n.x * wd, p.y - n.y * wd);
           const g2 = grad(p.x + n.x * wd, p.y + n.y * wd);
           if (!g1 || !g2) return;
-          const val = (g1.x * n.x + g1.y * n.y) - (g2.x * n.x + g2.y * n.y);
-          v[wi][s] = val;
-          totals[wi] += val;
+          va[wi][s] = g1.x * n.x + g1.y * n.y;
+          vb[wi][s] = -(g2.x * n.x + g2.y * n.y);
+          totals[wi] += va[wi][s] + vb[wi][s];
         });
       }
       for (let wi = 0; wi < widths.length; wi++) {
         const sign = totals[wi] >= 0 ? 1 : -1;
+        const v = [0, 0, 0].map((_, k) => (k === wi ? Float32Array.from(va[wi], (a, i) => Math.min(sign * a, sign * vb[wi][i])) : new Float32Array(0)));
         // Longest run of strong samples that begins near the hands, allowing short gaps
         let runStart = -1, lastGood = -1, sum = 0, count = 0;
         let bestRun = { start: 0, end: 0, mean: 0 };
@@ -199,7 +202,7 @@ export function findBatLine(
           }
         };
         for (let s = 0; s < steps; s++) {
-          const val = sign * v[wi][s];
+          const val = v[wi][s];
           if (val > tau) {
             if (runStart < 0) { runStart = s; sum = 0; count = 0; }
             lastGood = s; sum += val; count += 1;
@@ -216,7 +219,7 @@ export function findBatLine(
         if (!best || score > best.score) {
           const bad = onBody(a0, d, s0 + bestRun.start, s0 + bestRun.end);
           if (bad) { if (!bodyWhy) bodyWhy = bad; continue; }
-          best = { theta, score, start: s0 + bestRun.start, end: s0 + bestRun.end, strength, anchor: a0 };
+          best = { theta, score, start: s0 + bestRun.start, end: s0 + bestRun.end, strength, anchor: a0, wi, sign };
         }
       }
     }
@@ -243,11 +246,49 @@ export function findBatLine(
   const rival = coarse.filter((c) => angleGap(c.theta, best.theta) > RIVAL_DEG).reduce((a, b) => (b.score > a ? b.score : a), 0);
   if (rival > RIVAL_RATIO * best.score) return { ok: false, why: `several candidate lines (${best.theta.toFixed(0)} and another near as strong)` };
   const d = { x: Math.sin(rad(best.theta)), y: Math.cos(rad(best.theta)) };
-  const handle = { x: best.anchor.x + d.x * best.start, y: best.anchor.y + d.y * best.start };
-  const toe = { x: best.anchor.x + d.x * best.end, y: best.anchor.y + d.y * best.end };
-  const upright = ((best.theta % 180) + 180) % 180;
+  let handle = { x: best.anchor.x + d.x * best.start, y: best.anchor.y + d.y * best.start };
+  let toe = { x: best.anchor.x + d.x * best.end, y: best.anchor.y + d.y * best.end };
+  let dir = d;
+  // The ray only says roughly where the bat is. Fit the bat's CENTRE line: at each step along it, find the point
+  // across the ray where both long edges answer most strongly (the midline between them), then fit a straight
+  // line through those midpoints (principal axis). The angle comes from that fit, not from the ray's grid.
+  const n0 = { x: -d.y, y: d.x };
+  const wd = widths[best.wi];
+  const reach = 0.04 * H;
+  const mids: Pt[] = [];
+  for (let s = best.start; s <= best.end; s += 1) {
+    const base = { x: best.anchor.x + d.x * s, y: best.anchor.y + d.y * s };
+    let top = -Infinity, at = 0;
+    for (let o = -reach; o <= reach; o += 0.5) {
+      const q = { x: base.x + n0.x * o, y: base.y + n0.y * o };
+      const g1 = grad(q.x - n0.x * wd, q.y - n0.y * wd);
+      const g2 = grad(q.x + n0.x * wd, q.y + n0.y * wd);
+      if (!g1 || !g2) continue;
+      const m = Math.min(best.sign * (g1.x * n0.x + g1.y * n0.y), best.sign * -(g2.x * n0.x + g2.y * n0.y));
+      if (m > top) { top = m; at = o; }
+    }
+    if (top > tau) mids.push({ x: base.x + n0.x * at, y: base.y + n0.y * at });
+  }
+  if (mids.length >= 0.6 * (best.end - best.start)) {
+    const mx = mids.reduce((q, p) => q + p.x, 0) / mids.length, my = mids.reduce((q, p) => q + p.y, 0) / mids.length;
+    let sxx = 0, syy = 0, sxy = 0;
+    for (const p of mids) { sxx += (p.x - mx) ** 2; syy += (p.y - my) ** 2; sxy += (p.x - mx) * (p.y - my); }
+    const phi = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+    let fit = { x: Math.cos(phi), y: Math.sin(phi) };
+    if (fit.x * d.x + fit.y * d.y < 0) fit = { x: -fit.x, y: -fit.y };
+    // Only trust the fit when it stays near the ray's direction
+    if (angleGap((Math.atan2(fit.x, fit.y) * 180) / Math.PI, best.theta) <= 12) {
+      const along = (p: Pt) => (p.x - mx) * fit.x + (p.y - my) * fit.y;
+      const lo = Math.min(...mids.map(along)), hi = Math.max(...mids.map(along));
+      handle = { x: mx + fit.x * lo, y: my + fit.y * lo };
+      toe = { x: mx + fit.x * hi, y: my + fit.y * hi };
+      dir = fit;
+    }
+  }
+  const theta = (Math.atan2(dir.x, dir.y) * 180) / Math.PI;
+  const upright = ((theta % 180) + 180) % 180;
   return {
-    ok: true, handle, toe, lengthPx: length, angle: Math.min(upright, 180 - upright),
+    ok: true, handle, toe, lengthPx: Math.hypot(toe.x - handle.x, toe.y - handle.y), angle: Math.min(upright, 180 - upright),
     strength: best.strength, source: opts.source ?? 'handAnchor',
   };
 }

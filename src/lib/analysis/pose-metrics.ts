@@ -630,7 +630,7 @@ export function findReleaseFrame(frames: Landmark[][], hand: Hand, w: number, h:
 export const PAN_QUIET = 0.8;
 
 /** What the last findContact call did: which branch, what it picked, and the window it ignored. For logs and the local diagnostic. */
-export type ContactTrace = { branch: string; panTimes?: number[]; lonePans?: number[]; frame: number; time: number; confidence: ScoreConfidence; windowStart: number | null; windowEnd: number | null;
+export type ContactTrace = { branch: string; windows?: { start: number; end: number }[]; frame: number; time: number; confidence: ScoreConfidence; windowStart: number | null; windowEnd: number | null;
   /** Body-rotation candidates: time, rate (per second) and the shoulder width in trunks at that frame */
   candidates?: { time: number; rate: number; width: number }[];
   /** Whether the shoulder-width (shoulders closed) branch ran, and if not why */
@@ -646,18 +646,21 @@ const BRIDGE_SECONDS = 0.35;
 /** A drive's arrival frame may not come later than the fastest downswing by more than this */
 const DRIVE_LATE_SECONDS = 0.08;
 
-/** Pan samples that belong to a run of at least two within 0.2 s of each other; a lone flagged sample is not a pan */
-export function realPanTimes(panTimes?: number[]): number[] {
+/**
+ * Pan samples grouped into clusters: flags within 0.2 s of each other are one pan or zoom. Each cluster has its
+ * own quiet window (its span plus PAN_QUIET); there is never one window from the first flag to the last, because
+ * a later camera move would then cover a stroke that sits between the two.
+ */
+export function panWindows(panTimes?: number[]): { start: number; end: number }[] {
   if (!panTimes || panTimes.length === 0) return [];
-  const sorted = [...panTimes].sort((a, b) => a - b);
-  const out: number[] = [];
-  let run: number[] = [sorted[0]];
-  const flush = () => { if (run.length >= 2) out.push(...run); };
+  const sorted = [...panTimes].sort((x, y) => x - y);
+  const out: { start: number; end: number }[] = [];
+  let start = sorted[0], end = sorted[0];
   for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i] - sorted[i - 1] <= 0.2) run.push(sorted[i]);
-    else { flush(); run = [sorted[i]]; }
+    if (sorted[i] - end <= 0.2) end = sorted[i];
+    else { out.push({ start, end: end + PAN_QUIET }); start = sorted[i]; end = sorted[i]; }
   }
-  flush();
+  out.push({ start, end: end + PAN_QUIET });
   return out;
 }
 
@@ -666,15 +669,12 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   const n = frames.length;
   if (n === 0) return { frame: 0, confidence: 'low' };
   const clock = times && times.length === n ? times : frames.map((_, i) => i / 30);
-  // A real pan or zoom lasts several samples. A lone flagged sample (a one-frame jump of the detector's box) would
-  // stretch the quiet window over the stroke, so only runs of at least two samples within 0.2 s of each other count.
-  const realPans = realPanTimes(panTimes);
-  const lastPan = realPans.length ? Math.max(...realPans) : -Infinity;
-  // Quiet: from the first pan frame to PAN_QUIET seconds after the last one. Nothing inside it is a stroke.
-  const firstPan = realPans.length ? Math.min(...realPans) : Infinity;
+  const windows = panWindows(panTimes);
+  const firstPan = windows.length ? windows[0].start : Infinity;
+  const lastPan = windows.length ? windows[windows.length - 1].end - PAN_QUIET : -Infinity;
   const quiet = (i: number): boolean => {
     const t = clock[i] ?? 0;
-    return realPans.length > 0 && t >= firstPan && t <= lastPan + PAN_QUIET;
+    return windows.some((win) => t >= win.start && t <= win.end);
   };
   // Every exit goes through here: it keeps the pick out of the quiet window and records what happened
   let bodyCandidates: { time: number; rate: number; width: number }[] | undefined;
@@ -684,7 +684,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   let drivePeakNote = '';
   const finish = (pick: FramePick, branch: string): FramePick => {
     let out = pick;
-    if (realPans.length && quiet(out.frame)) {
+    if (windows.length && quiet(out.frame)) {
       // The wrist gave a pick inside the window: that is the edge of the pan, not the stroke. Read the body instead.
       const body = bodyContact();
       out = body ?? { frame: out.frame, confidence: 'low' };
@@ -692,8 +692,8 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     }
     lastContactTrace = {
       branch, frame: out.frame, time: clock[out.frame] ?? 0, confidence: out.confidence,
-      windowStart: realPans.length ? firstPan : null, windowEnd: realPans.length ? lastPan + PAN_QUIET : null,
-      panTimes: panTimes ? panTimes.map((t) => Math.round(t * 1000) / 1000) : undefined, lonePans: panTimes ? panTimes.filter((t) => !realPans.includes(t)).map((t) => Math.round(t * 1000) / 1000) : undefined,
+      windowStart: windows.length ? firstPan : null, windowEnd: windows.length ? lastPan + PAN_QUIET : null,
+      windows: windows.map((win) => ({ start: Math.round(win.start * 1000) / 1000, end: Math.round(win.end * 1000) / 1000 })),
       candidates: bodyCandidates, note: bodyNote, view, logic: bodyLogic, drive: driveTrace,
     };
     return out;

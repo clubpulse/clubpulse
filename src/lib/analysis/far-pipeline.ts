@@ -94,7 +94,7 @@ export type FarRead = {
   checksum?: string;
 };
 
-export type FarTiming = { decodeMs: number; detectMs: number; poseMs: number; farMs: number; frames: number; backend: string; engine: string | null; threads: number | null };
+export type FarTiming = { decodeMs: number; detectMs: number; poseMs: number; farMs: number; frames: number; backend: string; engine: string | null; threads: number | null; detector?: string | null; boxChecksum?: string };
 
 export type FarOptions = {
   video: HTMLVideoElement;
@@ -117,13 +117,22 @@ export async function loadDetector(categories: string[] = ['person'], scoreThres
     categoryAllowlist: categories,
     maxResults: 10,
   };
-  // GPU first, then CPU if the GPU delegate cannot start
-  try {
-    return await ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'GPU' } });
-  } catch {
-    return ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'CPU' } });
+  // The CPU delegate gives the same boxes on every run; the GPU delegate can differ by a pixel between runs, which
+  // moves the crop and so the landmarks. CPU is the default; ?det=gpu asks for the GPU (then CPU if it cannot start).
+  const wantGpu = (() => { try { return new URLSearchParams(window.location.search).get('det') === 'gpu'; } catch { return false; } })();
+  if (wantGpu) {
+    try {
+      const gpu = await ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'GPU' } });
+      lastDetectorDelegate = 'GPU';
+      return gpu;
+    } catch { /* CPU below */ }
   }
+  lastDetectorDelegate = 'CPU';
+  return ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'CPU' } });
 }
+
+/** Which delegate the last person detector ran on, for the timing line */
+export let lastDetectorDelegate: 'GPU' | 'CPU' | null = null;
 
 // ---------- pose backends ----------
 
@@ -310,6 +319,13 @@ export function panFrames(bodies: (Box | null)[], times: number[], limit = PAN_S
   });
 }
 
+/** A short fingerprint of the batter boxes at one pixel: a different box means a different crop */
+export function boxChecksum(boxes: (Box | null)[]): string {
+  let h = 2166136261;
+  for (const b of boxes) for (const v of b ? [b.x, b.y, b.w, b.h] : [-1, -1, -1, -1]) h = Math.imul(h ^ (Math.round(v) & 0xffff), 16777619) >>> 0;
+  return h.toString(16).padStart(8, '0');
+}
+
 /** A short fingerprint of the landmarks at 1e-3 of the frame: identical runs print the same text */
 export function landmarkChecksum(frames: Landmark[][]): string {
   let h = 2166136261;
@@ -371,6 +387,16 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     for (let k = 0; k * o.step < last; k++) times.push(k * o.step);
     const raw = times.map((t) => boxAt(batter.points, t));
     const panning = panFrames(raw, times);
+    if (farLog()) {
+      const c = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+      const speeds = times.flatMap((t, i) => {
+        const a = raw[Math.max(0, i - 1)], z = raw[Math.min(raw.length - 1, i + 1)], b = raw[i];
+        if (!a || !z || !b || !panning[i]) return [];
+        const dt = times[Math.min(raw.length - 1, i + 1)] - times[Math.max(0, i - 1)];
+        return [{ t: Math.round(t * 1000) / 1000, speed: Math.round((Math.hypot(c(z).x - c(a).x, c(z).y - c(a).y) / Math.max(b.h, 1) / dt) * 100) / 100 }];
+      });
+      console.info('[far] pan frames', JSON.stringify(speeds));
+    }
     const smoothed = smoothBoxes(raw, 0.35, panning);
     const bodies = smoothed.boxes;
     const crops = smoothCrops(bodies, frame, {}, smoothed.reset);
@@ -430,7 +456,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
       // Not read while the camera whips round: every joint is marked unseen so the stroke is never found there
       .map((lm, i) => (blankedAt(i) ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
     const threads = backend.engine === 'wasm' ? (backend.threads ?? null) : null;
-    const timing: FarTiming = { decodeMs: Math.round(decodeMs), detectMs: Math.round(detectMs), poseMs: Math.round(poseMs), farMs: Math.round(performance.now() - started), frames: kept.length, backend: backend.name, engine: backend.engine, threads };
+    const timing: FarTiming = { decodeMs: Math.round(decodeMs), detectMs: Math.round(detectMs), poseMs: Math.round(poseMs), farMs: Math.round(performance.now() - started), frames: kept.length, backend: backend.name, engine: backend.engine, threads, detector: lastDetectorDelegate, boxChecksum: boxChecksum(bodies) };
     return {
       timing, checksum: landmarkChecksum(filtered),
       frames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
