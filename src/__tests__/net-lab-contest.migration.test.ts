@@ -52,3 +52,19 @@ describe('Net Lab contest migration', () => {
     expect(sql).not.toMatch(/FOR SELECT[^;]*USING \(true\)/i);
   });
 });
+
+describe('Net Lab batting hand migration', () => {
+  const hand = fs.readFileSync(path.join(dir, fs.readdirSync(dir).find((f) => f.endsWith('_netlab_batting_hand.sql'))!), 'utf8');
+  it('is additive and only lets a player change their own hand', () => {
+    expect(hand).not.toMatch(/DROP\s+(TABLE|COLUMN)|TRUNCATE|DELETE\s+FROM/i);
+    expect(hand).toContain("batting_hand text NOT NULL DEFAULT 'RHB'");
+    expect(hand).toContain("CHECK (batting_hand IN ('RHB', 'LHB'))");
+    expect(hand).toContain('GRANT UPDATE (batting_hand) ON public.netlab_profiles TO authenticated;');
+    expect(hand).not.toMatch(/GRANT\s+UPDATE\s+ON\s+public\.netlab_profiles/i);
+  });
+  it('copies the hand into the session in the database, as a hardened definer function', () => {
+    expect(hand).toContain('SECURITY DEFINER SET search_path = public, pg_temp');
+    expect(hand).toMatch(/REVOKE ALL ON FUNCTION public\.netlab_snapshot_hand\(\) FROM PUBLIC, anon;/);
+    expect(hand).toContain("'batterHand'");
+  });
+});

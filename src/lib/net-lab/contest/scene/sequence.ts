@@ -2,6 +2,7 @@
 // markers are doing. Pure, so it is tested; the scene only reads it.
 import { PITCH_LENGTH, POPPING_CREASE_Y_BOWLER, STUMPS_Y_BATTER, STUMPS_Y_BOWLER } from '../constants';
 import type { DrsTrack } from '../view';
+import { flight, type Capsule, type Flight } from './ballpath';
 import { lerpCam, smooth, type Cam } from './camera';
 import { toWorld, type V3 } from './frame';
 
@@ -18,33 +19,25 @@ export const SEQ_TOTAL_LBW = 3.9;
 export const SEQ_TOTAL_SIMPLE = 2.6;
 export const BALL_R = 0.0357;
 
-export type Path = { pre: Pt[]; post: Pt[]; projected: Pt[] };
+export type Path = { pre: Pt[]; post: Pt[]; projected: Pt[]; flight: Flight; hit: Pt | null };
 
-/** The tracked flight (release to bounce to pad or stumps) and the projected path (pad to stumps), as ground-frame points. */
-export function trackPath(t: DrsTrack, n = 44): Path {
-  if (!t.bounce) return { pre: [], post: [], projected: [] };
-  const b = t.bounce, r = t.release;
-  const pre = Array.from({ length: n + 1 }, (_, i) => {
-    const u = i / n;
-    return drsPt({ x: r.x + (b.x - r.x) * u, h: Math.max(BALL_R, r.h * Math.pow(1 - u, 1.9)), z: r.z + (b.z - r.z) * u });
-  });
-  const target = t.impact ?? t.end;
-  if (!target) return { pre, post: [], projected: [] };
-  const post = Array.from({ length: n + 1 }, (_, i) => {
-    const u = i / n;
-    return drsPt({ x: b.x + (target.x - b.x) * u, h: BALL_R + (target.h - BALL_R) * (1 - Math.pow(1 - u, 2)), z: b.z + (target.z - b.z) * u });
-  });
-  const projected = t.projected && t.impact
-    ? Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return drsPt({ x: t.impact!.x + (t.projected!.x - t.impact!.x) * u, h: t.impact!.h + (t.projected!.h - t.impact!.h) * u, z: t.impact!.z + (t.projected!.z - t.impact!.z) * u }); })
-    : [];
-  return { pre, post, projected };
+/** The tracked flight (hand to pitch to the first collision) and the projected path (from that collision on), as ground-frame points. The path is the
+ *  ball's real ballistic motion; `colliders` (the batter) stop it at the first thing it touches. */
+export function trackPath(t: DrsTrack, colliders: Capsule[] = [], n = 44): Path {
+  if (!t.bounce) { const f = flight({ release: { x: 0, y: 0, z: 1 }, bounce: { x: 0, y: 0 }, paceMs: null, impact: null, stump: null }, 2); return { pre: [], post: [], projected: [], flight: f, hit: null }; }
+  const rel = drsPt(t.release), tgt = t.impact ?? t.end, st = t.projected ?? t.end;
+  const f = flight({
+    release: rel, bounce: { x: t.bounce.x, y: STUMPS_Y_BOWLER - t.bounce.z }, paceMs: t.paceMs,
+    impact: t.impact ? drsPt(t.impact) : null, stump: st ? { x: st.x, z: st.h } : tgt ? { x: tgt.x, z: tgt.h } : null, colliders,
+  }, n);
+  return { pre: f.pre, post: f.tracked, projected: f.projected, flight: f, hit: f.hit };
 }
 
 /** Where the ball is during a shot's own clock: it falls to the pitch in shot one, and the replay in shot two shows it rising to the pad. */
 export type Events = { pitching: number; impact: number; stumps: number };
 
-export function lbwSequence(t: DrsTrack): { shots: Shot[]; total: number; events: Events; path: Path } {
-  const path = trackPath(t);
+export function lbwSequence(t: DrsTrack, colliders: Capsule[] = []): { shots: Shot[]; total: number; events: Events; path: Path } {
+  const path = trackPath(t, colliders);
   const b = path.post[0] ?? path.pre[path.pre.length - 1] ?? { x: 0, y: 0, z: 0 };
   const im = path.post[path.post.length - 1] ?? b;
   const yMid = (b.y + im.y) / 2, xMid = (b.x + im.x) / 2;

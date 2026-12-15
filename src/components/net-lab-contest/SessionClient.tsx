@@ -67,6 +67,7 @@ export function SessionClient({ opponentId = null, opponentName = null, showDev 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) { setError(body.error ?? 'Could not start the session.'); return; }
       setSessionId(body.id);
+      if (body.batterHand === 'LHB' || body.batterHand === 'RHB') setFormat((f) => ({ ...f, batterHand: body.batterHand }));
     }
     setStage('live');
   };

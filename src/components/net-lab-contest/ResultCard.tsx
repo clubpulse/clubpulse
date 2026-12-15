@@ -8,6 +8,7 @@
 import { LBW_NOTE } from '@/lib/net-lab/contest/copy';
 import { ballLabel } from '@/lib/net-lab/contest/session';
 import type { BallCall, Field, Format, Outcome, ReviewVerdict } from '@/lib/net-lab/contest/types';
+import { impactLabel } from '@/lib/net-lab/contest/impact';
 import { callFacts, footLabel, shotPoints } from '@/lib/net-lab/contest/view';
 import { DrsView } from './DrsView';
 import { FootFrame } from './FootFrame';
@@ -49,14 +50,15 @@ const verdictWord = (v: ReviewVerdict) => (v === 'umpires-call' ? "Umpire's call
 const zoneWord = (z: string) => z.replace('-', ' ');
 
 function Visual({ call, field, boundary, format }: { call: Called; field: Field; boundary?: number; format: Partial<Format> }) {
+  const hand = format.batterHand;
   if (call.outcome === 'no-ball' && (call.evidence.footMarginM != null || call.evidence.landingFrame != null))
     return <FootFrame marginM={call.evidence.footMarginM} frame={call.evidence.landingFrame} />;
   if (call.outcome === 'bowled' || call.outcome === 'lbw' || call.outcome === 'wide')
-    return <DrsView call={call} wideOffM={format.wideOffM} wideLegM={format.wideLegM} />;
+    return <DrsView call={call} wideOffM={format.wideOffM} wideLegM={format.wideLegM} hand={hand} />;
   const pts = shotPoints(call);
   return (
     <Ground3D label={pts.length ? 'The shot on the ground' : 'The field'} field={field} boundary={boundary} single height={320}
-      shots={pts.length ? [{ points: pts, runs: call.runsOffBat, outcome: call.outcome }] : []} highlightId={call.endedAt?.fielderId} />
+      shots={pts.length ? [{ points: pts, runs: call.runsOffBat, outcome: call.outcome }] : []} highlightId={call.endedAt?.fielderId} hand={hand} />
   );
 }
 
@@ -102,6 +104,12 @@ export function ResultCard({ call, field, boundary, format = {}, onAccept, onRep
                 </li>
               ))}
             </ol>
+            {call.evidence.impact && (
+              <p className="mt-3 text-center text-sm text-[#E7EBF8]">
+                <span className={label}>Impact distance</span>{' '}<span className="font-extrabold">{impactLabel(call.evidence.impact)}</span>
+                <span className="block text-xs text-[#8A93B2]">{call.evidence.impact.source === 'pose' ? "Measured at the batter's front pad." : 'No pose read, so the pad is taken at the popping crease and the call is less sure.'}</span>
+              </p>
+            )}
           </div>
         )}
 

@@ -1,8 +1,8 @@
 // The data drawn over the pre-rendered still on devices that do not run the live scene. Positions come from the same pinhole camera the
 // live scene uses (scene/camera.ts), so a fielder, a ball path or a marker sits on the still exactly where the live scene would put it.
 import type { Field, BallCall } from '@/lib/net-lab/contest/types';
-import { groundCamFor, project, topCamFor, type Cam } from '@/lib/net-lab/contest/scene/camera';
-import { toWorld } from '@/lib/net-lab/contest/scene/frame';
+import { groundCamFor, project as projectPx, topCamFor, type Cam } from '@/lib/net-lab/contest/scene/camera';
+import { toWorld, type V3 } from '@/lib/net-lab/contest/scene/frame';
 import { creaseStillCam, drsStillCam, trackPath, type Pt } from '@/lib/net-lab/contest/scene/sequence';
 import { POPPING_CREASE_Y_BOWLER } from '@/lib/net-lab/contest/constants';
 import { drsTrack } from '@/lib/net-lab/contest/view';
@@ -19,11 +19,14 @@ export const peopleScaleFor = (mode: SceneMode) => (mode === 'ground' || mode ==
 const PINK = '#F8509A', LIME = '#C6FF1A', CHERRY = '#D0112B', CREAM = '#F0E2BE';
 const colourFor = (s: { runs: number; outcome: string }) => (['bowled', 'caught', 'lbw'].includes(s.outcome) ? CHERRY : s.runs >= 4 ? PINK : s.runs > 0 ? LIME : CREAM);
 
-export function StillOverlay({ mode, aspect, boundary, field, shots, call, marginM, topDown, highlightId, labels }: {
+export function StillOverlay({ mode, aspect, boundary, field, shots, call, marginM, topDown, highlightId, labels, hand }: {
+  hand?: 'RHB' | 'LHB';
   mode: SceneMode; aspect: number; boundary: number; field?: Field | null; shots?: ShotLine[]; call?: Pick<BallCall, 'outcome' | 'review' | 'evidence'> | null;
   marginM?: number | null; topDown?: boolean; highlightId?: string; labels?: boolean;
 }) {
   const W = 1000, H = 1000 / aspect, cam = stillCamFor(mode, aspect, boundary, topDown);
+  // a left-hander is the picture mirrored: every point is flipped across the middle, the text is not
+  const project = (c: Cam, p: V3) => { const s = projectPx(c, p); return s && hand === 'LHB' ? { ...s, x: 1 - s.x } : s; };
   const k = stillScale(boundary);
   const P = (p: Pt) => project(cam, toWorld(p.x * k, p.y * k, p.z));
   const pts = (a: Pt[]) => a.map((p) => P(p)).filter((p): p is NonNullable<ReturnType<typeof P>> => !!p).map((p) => `${(p.x * W).toFixed(1)},${(p.y * H).toFixed(1)}`).join(' ');

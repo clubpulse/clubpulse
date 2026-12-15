@@ -50,6 +50,8 @@ type Props = {
   field?: Field | null; shots?: ShotLine[]; single?: boolean; highlightId?: string; labels?: boolean;
   call?: Pick<BallCall, 'outcome' | 'review' | 'evidence'> | null; wide?: { off: number; leg: number };
   marginM?: number | null; boundary?: number; topDown?: boolean;
+  /** The batter's hand. A left-hander is the right-hander's picture mirrored (the scene, the labels and the touch points all flip together). */
+  hand?: 'RHB' | 'LHB';
   onFieldMove?: (id: string, x: number, y: number) => void;
   /** Frozen moment in seconds (tests, screenshots). */
   seek?: number;
@@ -62,7 +64,9 @@ const VERDICT = { out: '#D0112B', 'umpires-call': '#F0E2BE', 'not-out': '#C6FF1A
 const zoneWord = (z: string) => z.replace('-', ' ');
 
 export function Scene3D(props: Props) {
-  const { mode, label, field, shots, single, highlightId, labels, call, wide, marginM, topDown, onFieldMove, frameSrc, className } = props;
+  const { mode, label, field, shots, single, highlightId, labels, call, wide, marginM, topDown, onFieldMove, frameSrc, className, hand } = props;
+  const flip = hand === 'LHB';
+  const mx = (x: number) => (flip ? 1 - x : x);
   const seek = props.seek ?? forcedSeek();
   const boundary = props.boundary ?? BOUNDARY_RADIUS;
   const host = useRef<HTMLDivElement | null>(null);
@@ -106,7 +110,7 @@ export function Scene3D(props: Props) {
   useEffect(() => { rt.current?.update(runtimeProps); }, [runtimeProps]);
 
   // Dragging a fielder: the same pinhole maths as the picture, so what you touch is what moves.
-  const norm = (e: React.PointerEvent) => { const r = host.current!.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] as const; };
+  const norm = (e: React.PointerEvent) => { const r = host.current!.getBoundingClientRect(); return [mx((e.clientX - r.left) / r.width), (e.clientY - r.top) / r.height] as const; };
   const held = useRef(false);
   const down = (e: React.PointerEvent) => {
     if (mode !== 'setter') return;
@@ -160,16 +164,16 @@ export function Scene3D(props: Props) {
         onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={stillSrc(mode, topDown)} alt="" width={1000} height={Math.round(1000 / aspect)} draggable={false}
-          className="absolute inset-0 h-full w-full object-cover" style={{ opacity: showStill ? 1 : 0, transition: 'opacity 160ms linear' }} />
-        <canvas ref={canvas} className="absolute inset-0 h-full w-full" style={{ opacity: ready && tier !== 'still' ? 1 : 0, transition: 'opacity 160ms linear' }} />
-        {tier === 'still' && <StillOverlay mode={mode} aspect={aspect} boundary={boundary} field={field} shots={shots} call={call} marginM={marginM} topDown={topDown} highlightId={highlightId} labels={labels} />}
+          className="absolute inset-0 h-full w-full object-cover" style={{ opacity: showStill ? 1 : 0, transition: 'opacity 160ms linear', transform: flip ? 'scaleX(-1)' : undefined }} />
+        <canvas ref={canvas} className="absolute inset-0 h-full w-full" style={{ opacity: ready && tier !== 'still' ? 1 : 0, transition: 'opacity 160ms linear', transform: flip ? 'scaleX(-1)' : undefined }} />
+        {tier === 'still' && <StillOverlay hand={hand} mode={mode} aspect={aspect} boundary={boundary} field={field} shots={shots} call={call} marginM={marginM} topDown={topDown} highlightId={highlightId} labels={labels} />}
         {mode === 'crease' && frameSrc && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={frameSrc} alt="The front foot, from your clip" className="absolute bottom-2 right-2 w-[34%] rounded-xl ring-1 ring-white/40" />
         )}
-        {labels && tier !== 'still' && tags.filter((t) => t.on).map((t) => (
-          <span key={t.id} className="pointer-events-none absolute -translate-x-1/2 text-[10px] font-semibold text-white [text-shadow:0_0_3px_#0A1024,0_0_3px_#0A1024]"
-            style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%`, marginTop: 6 }}>{t.text}</span>
+        {(labels || mode === 'drs') && tier !== 'still' && tags.filter((t) => t.on).map((t) => (
+          <span key={t.id} className={`pointer-events-none absolute -translate-x-1/2 whitespace-nowrap font-semibold text-white [text-shadow:0_0_3px_#0A1024,0_0_3px_#0A1024] ${t.id === 'impact' ? 'rounded-full bg-[#0A1024]/80 px-2.5 py-1 text-[11px] ring-1 ring-white/20' : 'text-[10px]'}`}
+            style={{ left: `${mx(t.x) * 100}%`, top: `${t.y * 100}%`, marginTop: 6 }}>{t.text}</span>
         ))}
         {banner && (
           <div aria-hidden className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-full bg-[#0A1024]/85 px-3 py-1.5 text-sm text-white ring-1 ring-white/15">

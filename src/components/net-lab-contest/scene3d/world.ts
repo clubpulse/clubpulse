@@ -1,7 +1,7 @@
 // The ground as three.js objects: outfield, pitch, creases at real size, rope, stands, sky, stumps and bails, ball, players, lights.
 // Built once per scene from a few parameters. Units are metres and the frame is three's (see scene/frame.ts for the map from the engine's).
 import * as THREE from 'three';
-import { BALL_RADIUS, POPPING_CREASE_OFFSET, STUMP_HALF_WIDTH, STUMP_HEIGHT, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, INNER_RING_RADIUS, WIDE_OFF_M } from '@/lib/net-lab/contest/constants';
+import { BALL_RADIUS, POPPING_CREASE_OFFSET, STUMP_HALF_WIDTH, STUMP_HEIGHT, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, INNER_RING_RADIUS } from '@/lib/net-lab/contest/constants';
 import { toWorld } from '@/lib/net-lab/contest/scene/frame';
 import type { Tier } from '@/lib/net-lab/contest/scene/tier';
 import { PITCH_L, PITCH_W, blobMap, grassMaps, leatherMap, pitchMaps, skyMap, standsMap, woodMap } from './textures';
@@ -18,9 +18,9 @@ function stripeGrass(m: THREE.MeshStandardMaterial) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float band = smoothstep(0.46, 0.54, abs(fract(vWP.z / 9.0) - 0.5) * 2.0);
-        float sq = (1.0 - smoothstep(13.0, 15.0, abs(vWP.x))) * (1.0 - smoothstep(14.0, 16.0, abs(vWP.z)));
-        float lum = mix(0.80, 1.14, band) * mix(1.0, 1.06, sq);
+        // mowing stripes: wide soft bands running along the pitch, a little lighter and darker; no hard edges and no marks
+        float band = smoothstep(-0.5, 0.5, sin(vWP.x * 3.14159265 / 4.5));
+        float lum = mix(0.92, 1.07, band);
         float far = smoothstep(55.0, 120.0, length(vWP.xz));
         diffuseColor.rgb *= lum * mix(1.0, 0.86, far);`);
   };
@@ -151,7 +151,9 @@ export function buildWorld(o: WorldOpts): World {
   const beyond = new THREE.Mesh(new THREE.CircleGeometry(900, 48).rotateX(-Math.PI / 2), std(0x2d4a28, 1)); beyond.position.y = -0.2; scene.add(beyond);
 
   const rope = new THREE.Mesh(new THREE.TorusGeometry(R, 0.07, 8, 160).rotateX(Math.PI / 2), std(0xf3f0e4, 0.6)); rope.position.y = 0.075; scene.add(rope);
-  const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.7, 0.16).rotateX(-Math.PI / 2), std(0xf2f0e6, 0.9), 132), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  // the 30-yard circle: a faint white dashed ring (the only line on the outfield)
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xf2f0e6, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.62, 0.11).rotateX(-Math.PI / 2), dashMat, 132), mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   for (let i = 0; i < 132; i++) { const a = (i / 132) * Math.PI * 2; e.set(0, -a, 0); q.setFromEuler(e); mtx.compose(new THREE.Vector3(Math.cos(a) * INNER_RING_RADIUS, 0.014, Math.sin(a) * INNER_RING_RADIUS), q, new THREE.Vector3(1, 1, 1)); dash.setMatrixAt(i, mtx); }
   scene.add(dash);
 
@@ -170,7 +172,6 @@ export function buildWorld(o: WorldOpts): World {
     scene.add(line(2.64, W, 0, zS, paint));                                    // bowling crease, 2.64 m long
     for (const s of [-1, 1]) {
       scene.add(line(W, POPPING_CREASE_OFFSET * 2, s * 1.32, zS + dir * 0 , paint));          // return creases, 1.22 m either side of the bowling crease
-      scene.add(line(W, POPPING_CREASE_OFFSET, s * WIDE_OFF_M, zS + dir * (POPPING_CREASE_OFFSET / 2), paint)); // wide guidelines
     }
   }
 

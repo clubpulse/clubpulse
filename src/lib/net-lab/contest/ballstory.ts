@@ -26,12 +26,19 @@ const shotSchema = z.object({
   impact: z.object({ x: num(-3, 3), z: num(-1, 3), confidence: unit }).nullable().optional(),
 });
 
+const batterSchema = z.object({
+  frontAnkle: point2.nullable().default(null),
+  frontKnee: point2.nullable().default(null),
+  confidence: unit.default(0),
+});
+
 export const ballStorySchema = z.object({
   fps: num(1, 1000).optional(),
   delivery: deliverySchema.nullable().default(null),
   foot: footSchema.nullable().default(null),
   shot: shotSchema.nullable().default(null),
   stumpsDisturbed: z.boolean().nullable().optional(),
+  batter: batterSchema.nullable().optional(),
 });
 
 export type BallStory = z.infer<typeof ballStorySchema>;
@@ -40,6 +47,6 @@ export type BallStory = z.infer<typeof ballStorySchema>;
 export function parseBallStory(body: unknown): { input: BallInput; fps: number | null } | null {
   const parsed = ballStorySchema.safeParse(body);
   if (!parsed.success) return null;
-  const { delivery, foot, shot, stumpsDisturbed, fps } = parsed.data;
-  return { input: { delivery, foot: foot ?? null, shot: shot ?? null, stumpsDisturbed }, fps: fps ?? null };
+  const { delivery, foot, shot, stumpsDisturbed, fps, batter } = parsed.data;
+  return { input: { delivery, foot: foot ?? null, shot: shot ?? null, stumpsDisturbed, batter: batter ?? null }, fps: fps ?? null };
 }

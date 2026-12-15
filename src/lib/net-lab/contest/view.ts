@@ -1,7 +1,7 @@
 // Pure. What the screens show from a call: the words for pace, line and length, the format choices, and the two cameras
 // the drawings use (the tilted ground for shots, the broadcast view for the DRS). No React here so it can be tested.
 
-import { WIDE_LEG_M, WIDE_LEG_TEST_M, WIDE_OFF_M, WIDE_OFF_TEST_M, PITCH_LENGTH, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT } from './constants';
+import { IMPACT_FALLBACK_M, LENGTH_PACE_M, LENGTH_SPIN_M, SPIN_BELOW_KMH, WIDE_LEG_M, WIDE_LEG_TEST_M, WIDE_OFF_M, WIDE_OFF_TEST_M, PITCH_LENGTH, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT } from './constants';
 import type { BallCall, Format } from './types';
 
 // ── Format choices ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -34,18 +34,21 @@ export function lineLabel(x: number | null | undefined): string | null {
   return a <= LINE_EDGES.offStump ? 'Leg stump' : a <= LINE_EDGES.wide ? 'Outside leg' : 'Wide of leg';
 }
 
-/** Assumption: length by metres from the batter's stumps to where it pitched. Under 2 m a yorker, to 4 m full, to 8 m good, beyond short. */
-export const LENGTH_EDGES = { yorker: 2, full: 4, good: 8 } as const;
+/** Length by metres from the batter's stumps to where it pitched. Pace: under 2 Yorker, 2 to 6 Full, 6 to 8 Good, beyond Short.
+ *  Spin (tracked pace under 90 km/h): under 3 Full, 3 to 5 Good, beyond Short. Bands are named constants in constants.ts. */
+export const LENGTH_EDGES = LENGTH_PACE_M;
 export type LengthZone = 'Yorker' | 'Full' | 'Good' | 'Short';
-export function lengthZone(bounceY: number | null | undefined): LengthZone | null {
+export const isSpin = (paceMs: number | null | undefined): boolean => paceMs != null && paceMs * 3.6 < SPIN_BELOW_KMH;
+export function lengthZone(bounceY: number | null | undefined, paceMs?: number | null): LengthZone | null {
   if (bounceY == null) return null;
   const d = bounceY - STUMPS_Y_BATTER;
-  return d < LENGTH_EDGES.yorker ? 'Yorker' : d < LENGTH_EDGES.full ? 'Full' : d < LENGTH_EDGES.good ? 'Good' : 'Short';
+  if (isSpin(paceMs)) return d < LENGTH_SPIN_M.full ? 'Full' : d < LENGTH_SPIN_M.good ? 'Good' : 'Short';
+  return d < LENGTH_PACE_M.yorker ? 'Yorker' : d < LENGTH_PACE_M.full ? 'Full' : d < LENGTH_PACE_M.good ? 'Good' : 'Short';
 }
 
 export function callFacts(call: Pick<BallCall, 'evidence'>) {
   const ev = call.evidence;
-  return { pace: paceKmh(ev.track?.paceMs), line: lineLabel(ev.bounce?.x ?? ev.track?.atBatter?.x), length: lengthZone(ev.bounce?.y) };
+  return { pace: paceKmh(ev.track?.paceMs), line: lineLabel(ev.bounce?.x ?? ev.track?.atBatter?.x), length: lengthZone(ev.bounce?.y, ev.track?.paceMs) };
 }
 
 /** The wording of the foot margin: "3 cm over" or "2 cm behind", null when not read. */
@@ -98,8 +101,6 @@ export function drsCamera() {
 }
 /** Ground frame y to the DRS z (metres from the bowler's stumps). */
 export const drsZ = (y: number) => STUMPS_Y_BOWLER - y;
-/** Drawing only: the tracker gives where the ball met the pad across the line, not how far in front of the stumps, so the impact is drawn this far out (a batter forward of the crease). */
-export const LBW_IMPACT_FROM_STUMPS_M = 3.5;
 export const RELEASE = { z: 1.0, h: 2.15 } as const;
 
 export type DrsTrack = {
@@ -110,22 +111,29 @@ export type DrsTrack = {
   end: { x: number; h: number; z: number } | null;
   /** The part past the pad, drawn dashed */
   projected: { x: number; h: number; z: number } | null;
+  /** Tracked pace, for the speed of the ball after the bounce */
+  paceMs: number | null;
+  /** LBW: where the ball met the pad along the pitch, and whether pose placed the pad */
+  impactDistanceM: number | null;
+  impactSource: 'pose' | 'crease' | null;
 };
 
 /** Where the ball went, from what was read. Heights in flight are drawn from a simple fall to the bounce, because the tracker only gives the bounce and the arrival. */
 export function drsTrack(call: Pick<BallCall, 'outcome' | 'review' | 'evidence'>): DrsTrack | null {
-  const b = call.evidence.bounce, at = call.evidence.track?.atBatter, pr = call.evidence.track?.projected;
+  const b = call.evidence.bounce, at = call.evidence.track?.atBatter, pr = call.evidence.track?.projected, paceMs = call.evidence.track?.paceMs ?? null;
+  const none = { paceMs, impactDistanceM: null, impactSource: null } as const;
   if (!b || !call.outcome) return null;
   const bounce = { x: b.x, z: drsZ(b.y) };
   const release = { x: b.x * 0.6, h: RELEASE.h, z: RELEASE.z };
   const stumpsZ = PITCH_LENGTH;
   if (call.outcome === 'lbw' && call.review) {
-    const imp = { x: call.review.impact.x, h: at?.z ?? 0.5, z: stumpsZ - LBW_IMPACT_FROM_STUMPS_M };
+    const ev = call.evidence.impact, dist = ev?.distanceM ?? IMPACT_FALLBACK_M;
+    const imp = { x: call.review.impact.x, h: ev?.heightM ?? at?.z ?? 0.5, z: stumpsZ - dist };
     const w = call.review.wicket;
-    return { mode: 'lbw', release, bounce, impact: imp, end: null, projected: { x: w.x, h: w.z, z: stumpsZ } };
+    return { mode: 'lbw', release, bounce, impact: imp, end: null, projected: { x: w.x, h: w.z, z: stumpsZ }, paceMs, impactDistanceM: dist, impactSource: ev?.source ?? 'crease' };
   }
-  if (call.outcome === 'bowled') return { mode: 'bowled', release, bounce, impact: null, end: { x: pr?.x ?? at?.x ?? b.x, h: Math.min(pr?.z ?? 0.45, STUMP_HEIGHT), z: stumpsZ }, projected: null };
-  if (call.outcome === 'wide') return { mode: 'wide', release: { x: release.x, h: RELEASE.h, z: RELEASE.z }, bounce, impact: null, end: { x: at?.x ?? b.x, h: at?.z ?? 0.9, z: stumpsZ }, projected: null };
+  if (call.outcome === 'bowled') return { mode: 'bowled', release, bounce, impact: null, end: { x: pr?.x ?? at?.x ?? b.x, h: Math.min(pr?.z ?? 0.45, STUMP_HEIGHT), z: stumpsZ }, projected: null, ...none };
+  if (call.outcome === 'wide') return { mode: 'wide', release: { x: release.x, h: RELEASE.h, z: RELEASE.z }, bounce, impact: null, end: { x: at?.x ?? b.x, h: at?.z ?? 0.9, z: stumpsZ }, projected: null, ...none };
   return null;
 }
 

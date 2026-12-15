@@ -2,11 +2,28 @@
 
 // Profiles: the Bowler and Batter tabs. Bowler: stat grid, where your balls pitched, best spells. Batter: stat grid, the 3D wagon wheel, best innings.
 // Then head to head. All from `data`.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { NetLabProfileData } from '@/lib/net-lab/contest/profile-types';
 import { Ground3D } from './Ground3D';
 import { card, eyebrow } from './NetLabShell';
 import { PitchMap } from './PitchMap';
+
+function HandPicker() {
+  const [hand, setHand] = useState<'RHB' | 'LHB'>('RHB');
+  useEffect(() => { fetch('/api/net-lab/contest/hand').then((r) => (r.ok ? r.json() : null)).then((d) => d?.hand && setHand(d.hand)).catch(() => {}); }, []);
+  const pick = (h: 'RHB' | 'LHB') => { setHand(h); fetch('/api/net-lab/contest/hand', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hand: h }) }).catch(() => {}); };
+  return (
+    <section className={card}>
+      <p className={eyebrow}>Batting hand</p>
+      <div role="radiogroup" aria-label="Batting hand" className="mt-2 grid grid-cols-2 gap-2">
+        {([['RHB', 'Right handed'], ['LHB', 'Left handed']] as const).map(([h, t]) => (
+          <button key={h} type="button" role="radio" aria-checked={hand === h} onClick={() => pick(h)}
+            className={`min-h-[44px] rounded-full text-sm font-bold ${hand === h ? 'bg-[#C6FF1A] text-[#0A1024]' : 'bg-[#121A36] text-white'}`}>{t}</button>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export function ProfileScreen({ data }: { data: NetLabProfileData | null }) {
   const [tab, setTab] = useState<'bowler' | 'batter'>('bowler');
@@ -32,6 +49,7 @@ export function ProfileScreen({ data }: { data: NetLabProfileData | null }) {
             </section>
           </div>
           <div className="space-y-4">
+            {tab === 'batter' && <HandPicker />}
             <section className={card}>
               <p className={eyebrow}>{tab === 'bowler' ? 'Best spells' : 'Best innings'}</p>
               {side.best.length ? <ul className="mt-2 divide-y divide-white/10">{side.best.map((b) => <li key={b.title} className="py-3"><b>{b.title}</b><br /><span className="text-sm text-[#8A93B2]">{b.detail}</span></li>)}</ul> : <p className="mt-2 text-sm text-[#8A93B2]">None yet.</p>}

@@ -44,20 +44,22 @@ export const ballSchema = z.object({
 type Reply<T> = { ok: true; data: T } | { ok: false; error: string; status: number };
 const fail = (error: string, status = 400): { ok: false; error: string; status: number } => ({ ok: false, error, status });
 
-export async function createContestSession(db: SupabaseClient, userId: string, body: z.infer<typeof createSchema>): Promise<Reply<{ id: string }>> {
+export async function createContestSession(db: SupabaseClient, userId: string, body: z.infer<typeof createSchema>): Promise<Reply<{ id: string; batterHand: 'RHB' | 'LHB' }>> {
   if (body.opponentId === userId) return fail('Choose someone else to play against.');
   const bowlerId = body.role === 'bowler' ? userId : body.opponentId;
   const batterId = body.role === 'batter' ? userId : body.opponentId;
   const { data: session, error } = await db.from('netlab_sessions').insert({
     bowler_id: bowlerId, batter_id: batterId, created_by: userId, total_balls: body.totalBalls, status: 'live', started_at: new Date().toISOString(),
     format: { boundaryM: body.field.boundaryM },
-  }).select('id').single();
+  }).select('id, format').single();
   if (error || !session) return fail(error?.message === 'netlab_consent' ? 'This player needs the guardian check first.' : 'Could not start the session.', error?.message === 'netlab_consent' ? 403 : 400);
   const { error: fieldError } = await db.from('netlab_fields').insert({
     session_id: session.id, created_by: userId, preset: body.field.preset, fielders: body.field.fielders, boundary_m: body.field.boundaryM,
   });
   if (fieldError) { await db.from('netlab_sessions').delete().eq('id', session.id); return fail('Could not save the field.'); }
-  return { ok: true, data: { id: session.id as string } };
+  // The database copied the batter's hand into the session's format when it was created
+  const batterHand = (session.format as { batterHand?: string } | null)?.batterHand === 'LHB' ? 'LHB' : 'RHB';
+  return { ok: true, data: { id: session.id as string, batterHand } };
 }
 
 async function loadField(db: SupabaseClient, sessionId: string): Promise<{ field: Field; boundary: number } | null> {

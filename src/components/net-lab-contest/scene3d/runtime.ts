@@ -8,12 +8,16 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { BALL_RADIUS, POPPING_CREASE_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT, STUMPS_Y_BATTER, STUMPS_Y_BOWLER } from '@/lib/net-lab/contest/constants';
 import { groundCamFor, groundHit, lerpCam, project, smooth, topCamFor, type Cam } from '@/lib/net-lab/contest/scene/camera';
 import { toWorld, fromWorld, type V3 } from '@/lib/net-lab/contest/scene/frame';
-import { SEQ_TOTAL_LBW, SEQ_TOTAL_SIMPLE, along, camAt, creaseStillCam, drsStillCam, lbwSequence, prog, simpleSequence, type Pt, type ShotId } from '@/lib/net-lab/contest/scene/sequence';
+import { impactLabel } from '@/lib/net-lab/contest/impact';
+import { SEQ_TOTAL_LBW, SEQ_TOTAL_SIMPLE, along, camAt, creaseStillCam, drsPt, drsStillCam, lbwSequence, prog, simpleSequence, type Pt, type ShotId } from '@/lib/net-lab/contest/scene/sequence';
 import { pixelRatio, type Tier } from '@/lib/net-lab/contest/scene/tier';
 import type { BallCall, Field, ReviewVerdict } from '@/lib/net-lab/contest/types';
 import { drsTrack } from '@/lib/net-lab/contest/view';
 import { blobMap } from './textures';
 import { buildWorld, makeBall, makeBoot, makePlayer, type PlayerKind, type World } from './world';
+import { createFigure, loadRig, type Figure, type Template } from './rig';
+import { applyBatter, batterLbw, batterShot, lbwTime, roleOut } from './players';
+import { collidersFor, stanceFor, type Stance } from '@/lib/net-lab/contest/scene/stance';
 
 export type SceneMode = 'ground' | 'drs' | 'setter' | 'crease';
 export type ShotLine = { points: Pt[]; runs: number; outcome: string; label?: string };
@@ -118,37 +122,53 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
   };
 
   // ── Players and field ────────────────────────────────────────────────────────────────────────────────────────────
-  const people = new Map<string, { g: THREE.Group; ring: THREE.Mesh; kind: PlayerKind }>();
+  type Person = { g: THREE.Group; ring: THREE.Mesh; kind: PlayerKind; fig: Figure | null };
+  const people = new Map<string, Person>();
   const peopleScale = wide ? Math.max(1, R / 19) : 1;
-  const batter = makePlayer('batter', 1);
-  const batterVisible = true;
+  // The rigged human loads once, in the background; until it is there (or if it cannot load) the low-poly player stands in
+  let tpl: Template | null = null, rigDone = false;
+  const SKIN = ['#C9936B', '#A8744F', '#8A5A3B', '#6B4430', '#D8A982'];
+  const makePerson = (kind: PlayerKind, seed: number, scale = peopleScale): { g: THREE.Group; fig: Figure | null } => {
+    if (tpl) { try { const fig = createFigure(tpl, { skin: SKIN[seed % SKIN.length], cap: kind === 'keeper' ? 0x2b6d8c : 0x1f3a82, kind, scale }); return { g: fig.root, fig }; } catch { /* the stand-in below */ } }
+    const g = makePlayer(kind, seed); g.scale.setScalar(scale); return { g, fig: null };
+  };
+  let batter: { g: THREE.Group; fig: Figure | null } | null = null;
+  const creaseStance = stanceFor(null, null);
+  const releasePeople = () => { for (const [, p] of people) { dynamic.remove(p.g); p.fig?.dispose(); } people.clear(); if (batter) { dynamic.remove(batter.g); batter.fig?.dispose(); batter = null; } };
   const syncField = () => {
     const f = props.field, ids = new Set((f?.fielders ?? []).map((x) => x.id));
-    for (const [id, p] of people) if (!ids.has(id)) { dynamic.remove(p.g); people.delete(id); }
+    for (const [id, p] of people) if (!ids.has(id)) { dynamic.remove(p.g); p.fig?.dispose(); people.delete(id); }
     (f?.fielders ?? []).forEach((fd, i) => {
       let p = people.get(fd.id);
       if (!p) {
-        const g = makePlayer(fd.role as PlayerKind, i + 2); g.scale.setScalar(peopleScale);
+        const made = makePerson(fd.role as PlayerKind, i + 2);
         const ring = ringMesh(0.9, 1.15, CREAM); ring.material = new THREE.MeshBasicMaterial({ color: CREAM, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide }); (ring as THREE.Mesh).position.y = 0.05;
-        g.add(ring); people.set(fd.id, p = { g, ring: ring as THREE.Mesh, kind: fd.role as PlayerKind }); dynamic.add(g);
+        made.g.add(ring); people.set(fd.id, p = { g: made.g, ring: ring as THREE.Mesh, kind: fd.role as PlayerKind, fig: made.fig }); dynamic.add(made.g);
       }
       const [X, , Z] = toWorld(fd.x, fd.y);
-      p.g.position.set(X, 0, Z);
-      const bx = 0, bz = toWorld(0, STUMPS_Y_BATTER)[2];
-      p.g.rotation.y = fd.role === 'keeper' ? 0 : Math.atan2(bx - X, bz - Z);
-      if (fd.role === 'keeper') p.g.rotation.y = Math.PI; // the keeper faces the bowler, from behind the stumps
-      (p.ring.scale as THREE.Vector3).setScalar(1 / peopleScale * 0 + 1);
+      if (p.fig) {
+        const face = fd.role === 'keeper' ? { x: 0, y: 1 } : { x: -fd.x, y: STUMPS_Y_BATTER - fd.y };
+        p.fig.pose(roleOut(p.fig, fd.role === 'keeper' ? 'keeper' : fd.role === 'bowler' ? 'bowler' : 'fielder', { x: fd.x, y: fd.y }, face, peopleScale));
+        p.ring.position.set(X, 0.05, Z); p.ring.scale.setScalar(peopleScale);
+      } else {
+        p.g.position.set(X, 0, Z);
+        const bx = 0, bz = toWorld(0, STUMPS_Y_BATTER)[2];
+        p.g.rotation.y = fd.role === 'keeper' ? Math.PI : Math.atan2(bx - X, bz - Z); // the keeper faces the bowler, from behind the stumps
+      }
       const m = p.ring.material as THREE.MeshBasicMaterial, on = props.mode === 'setter';
       m.opacity = on ? (props.activeId === fd.id ? 0.95 : 0.55) : fd.id === props.highlightId ? 0.95 : 0; m.color.setHex(props.activeId === fd.id || fd.id === props.highlightId ? (props.mode === 'setter' ? LIME : CHERRY) : CREAM);
     });
-    if (!batter.parent) dynamic.add(batter);
-    const [bx2, , bz2] = toWorld(0.35, STUMPS_Y_BATTER + 1.0); batter.position.set(bx2, 0, bz2); batter.scale.setScalar(peopleScale); batter.rotation.y = 0.35;
-    batter.visible = batterVisible && (props.mode !== 'drs');
+    // the batter: the crease stance, side-on, until a shot is being played (poseShots) or an LBW is being reviewed (the review's own batter)
+    if (!batter) { batter = makePerson('batter', 1); dynamic.add(batter.g); }
+    batter.g.visible = props.mode !== 'drs';
+    if (batter.fig) applyBatter(batter.fig, batterLbw(batter.fig, creaseStance, { back: 0, stride: 0 }));
+    else { const [bx2, , bz2] = toWorld(0.35, STUMPS_Y_BATTER + 1.0); batter.g.position.set(bx2, 0, bz2); batter.g.rotation.y = 0.35; }
   };
 
   // ── Directors ────────────────────────────────────────────────────────────────────────────────────────────────────
   let state: SeqState = { t: 0, total: 0, shot: null, pitching: false, impact: false, wicket: false, done: false };
   let seqBall: THREE.Group | null = null;
+  let drsBatter: { g: THREE.Group; fig: Figure | null } | null = null, drsStance: Stance = creaseStance;
   let tracked: { pre: THREE.Mesh | null; post: THREE.Mesh | null; proj: THREE.Mesh | null; seq: ReturnType<typeof lbwSequence>; simple: boolean; markers: { pitch: THREE.Object3D; impact: THREE.Object3D; end: THREE.Object3D; zone: THREE.Object3D; padBatter: THREE.Group; ghost: THREE.Mesh; verdict: { p: ReviewVerdict | undefined; i: ReviewVerdict | undefined; w: ReviewVerdict | undefined } }; mode: string } | null = null;
   type ShotBall = { pts: Pt[]; tube: THREE.Mesh | null; ball: THREE.Group; shadow: THREE.Mesh; end: THREE.Object3D };
   let shotAnim: { balls: ShotBall[] } | null = null;
@@ -159,7 +179,11 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     clear(content); tracked = null; seqBall = null;
     const c = props.call; if (!c) return;
     const track = drsTrack(c); if (!track) return;
-    const simple = track.mode !== 'lbw', seq = simple ? simpleSequence(track) : lbwSequence(track);
+    const simple = track.mode !== 'lbw';
+    // the batter's stance: from the tracked pose when there is one, else the crease; the pad is where the ball met it, and it stops the ball
+    const impG = track.impact ? drsPt(track.impact) : null;
+    drsStance = simple ? creaseStance : stanceFor(track.impactSource === 'pose' && impG ? { frontAnkle: { x: impG.x, y: impG.y }, frontKnee: null, confidence: 1 } : null, impG);
+    const seq = simple ? simpleSequence(track) : lbwSequence(track, collidersFor(drsStance));
     const pre = tube(seq.path.pre, 0.026, glow(PINK, 0.55), 72), post = tube(seq.path.post, 0.026, glow(PINK, 0.55), 72);
     const proj = seq.path.projected.length ? tube(seq.path.projected, 0.045, glow(LIME, 1.1, 0.62), 48) : null;
     for (const m of [pre, post, proj]) if (m) content.add(m);
@@ -179,9 +203,9 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
       zone.add(plane, edge); zone.position.set(0, 0, toWorld(0, STUMPS_Y_BATTER)[2] - 0.06); content.add(zone);
     }
     // the batter, standing so that the pad is where the ball met it
-    const padBatter = makePlayer('batter', 3);
-    if (impactPt) { const [X, , Z] = toWorld(impactPt.x, impactPt.y, 0); padBatter.position.set(X + 0.0, 0, Z - 0.24); padBatter.rotation.y = 0.0; }
-    content.add(padBatter);
+    drsBatter = makePerson('batter', 3, 1);
+    if (!drsBatter.fig && impactPt) { const [X, , Z] = toWorld(impactPt.x, impactPt.y, 0); drsBatter.g.position.set(X, 0, Z - 0.24); }
+    const padBatter = drsBatter.g; content.add(padBatter);
     // wide guides
     if (track.mode === 'wide' && props.wide) {
       for (const [x, col] of [[props.wide.off, LIME], [-props.wide.leg, LIME]] as const) {
@@ -221,16 +245,22 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     const showEnd = !simple ? (id === 'settle' || (id === 'stumps' && t >= ev.stumps)) : false;
     m.end.visible = showEnd; m.zone.visible = !simple && (id === 'stumps' || id === 'settle');
     m.ghost.visible = !simple && id === 'stumps' && t < ev.stumps; if (m.ghost.visible && projected.length) m.ghost.position.copy(W(along(projected, prog(t, 2.6, ev.stumps))));
-    m.padBatter.visible = !simple && id !== 'stumps' && id !== 'behind' ? true : !simple && id === 'behind' ? true : false;
-    if (id === 'behind') m.padBatter.visible = !simple;
-    m.padBatter.visible = !simple && id !== 'stumps' && id !== 'settle';
-    // bowled: the bails go
-    const st = world.stumpsBatter, hit = tracked.mode === 'bowled' && t > ev.stumps;
+    m.padBatter.visible = !simple;
+    if (!simple && drsBatter?.fig) applyBatter(drsBatter.fig, batterLbw(drsBatter.fig, drsStance, lbwTime(t, ev.impact), 1));
+    // the bails go when the ball hits the wickets (bowled, or the review's projection hitting): they leave along the ball's line and fall under gravity
+    const st = world.stumpsBatter, wv = m.verdict.w, hit = (tracked.mode === 'bowled' || (tracked.mode === 'lbw' && (wv === 'out' || wv === 'umpires-call'))) && t > ev.stumps;
+    const tail = (tracked.mode === 'lbw' ? projected : post).slice(-2), dirG = tail.length === 2 ? { x: tail[1].x - tail[0].x, y: tail[1].y - tail[0].y } : { x: 0, y: -1 }, dl = Math.hypot(dirG.x, dirG.y) || 1;
+    const dirW = new THREE.Vector3(-dirG.x / dl, 0, dirG.y / dl);
     st.bails.forEach((b, i) => {
       if (!hit) { b.position.copy(st.bailHome[i]); b.rotation.set(0, 0, 0); return; }
-      const dt = t - ev.stumps, s = i ? 1 : -1;
-      b.position.set(st.bailHome[i].x + s * 0.5 * dt, Math.max(0.02, st.bailHome[i].y + 1.6 * dt - 4.9 * dt * dt), st.bailHome[i].z - 1.4 * dt);
-      b.rotation.set(dt * 9 * s, dt * 5, dt * 7);
+      const dt = t - ev.stumps, sgn = i ? 1 : -1, v0 = dirW.clone().multiplyScalar(1.7 + 0.3 * i).add(new THREE.Vector3(sgn * 0.5 * -1 * 0.7, 1.9 + 0.35 * i, 0));
+      const home = st.bailHome[i], g = 9.81, tLand = (v0.y + Math.sqrt(v0.y * v0.y + 2 * g * (home.y - 0.012))) / g;
+      // one bounce at 35 per cent, then it rolls to rest
+      const bt = Math.max(0, dt - tLand), vy1 = 0.35 * (g * tLand - v0.y), air = Math.min(dt, tLand), roll = bt > 0 ? Math.exp(-bt * 2.2) : 1;
+      const y = dt <= tLand ? home.y + v0.y * dt - 0.5 * g * dt * dt : Math.max(0.012, vy1 * Math.min(bt, 2 * vy1 / g) - 0.5 * g * Math.min(bt, 2 * vy1 / g) ** 2 + 0.012);
+      const hz = air + (bt > 0 ? (1 - roll) / 2.2 * 0.5 : 0);
+      b.position.set(home.x + v0.x * hz, y, home.z + v0.z * hz);
+      const spin = Math.min(dt, tLand + 0.2); b.rotation.set(spin * 7 * sgn, spin * 4, spin * 9);
     });
     const next: SeqState = { t, total: seq.total, shot: id, pitching: pitched, impact: !simple && (id === 'settle' || id === 'stumps' || (id === 'side' && t >= ev.impact)), wicket: !simple && (id === 'settle' || (id === 'stumps' && t >= ev.stumps)), done: t >= seq.total - 1e-6 };
     if (next.shot !== state.shot || next.pitching !== state.pitching || next.impact !== state.impact || next.wicket !== state.wicket || next.done !== state.done) { state = next; cb.onState?.(next); } else state = next;
@@ -255,6 +285,8 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
   };
   const poseShots = (t: number) => {
     if (!shotAnim) return;
+    const sl = props.shots ?? [];
+    if (batter?.fig && sl.length === 1 && sl[0].points.length > 1) { const pp = sl[0].points, c0 = pp[0], c1 = pp[Math.min(pp.length - 1, 3)]; applyBatter(batter.fig, batterShot(batter.fig, creaseStance, c0, { x: c1.x - c0.x, y: c1.y - c0.y }, t - 0.05)); }
     const u = props.single === false || (props.shots?.length ?? 0) > 1 ? 1 : prog(t, 0.15, 2.5);
     for (const b of shotAnim.balls) {
       reveal(b.tube, u);
@@ -293,11 +325,17 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     if (props.bare && props.mode === 'drs') applyCam(drsStillCam(w / h)); else if (props.mode === 'drs') poseDrs(tt); else if (props.mode === 'ground') { applyCam(shotCam(w / h)); poseShots(tt); }
     else if (props.mode === 'setter') applyCam(props.topDown ? topCam(w / h) : groundCam(46, w / h)); else poseCrease();
     (composer ?? { render: () => renderer.render(world.scene, camera) }).render();
-    if (props.labels) emitLabels();
-    cb.onReady?.(); cb.onReady = undefined;
+    if (props.labels || props.mode === 'drs') emitLabels();
+    if (rigDone) { cb.onReady?.(); cb.onReady = undefined; }
   };
   const emitLabels = () => {
     const out: Label[] = [];
+    const imp = props.call?.evidence.impact;
+    if (props.mode === 'drs' && tracked && !tracked.simple && imp) {
+      const wp = tracked.markers.impact.getWorldPosition(new THREE.Vector3());
+      const q = project(cam, [wp.x, wp.y, wp.z]);
+      out.push({ id: 'impact', text: `Impact ${impactLabel(imp)}`, x: q ? q.x : 0, y: q ? Math.max(0.06, q.y - 0.08) : 0, on: !!q && state.impact });
+    }
     props.field?.fielders.forEach((f) => { if (f.role !== 'fielder' || !f.label) return; const p = project(cam, toWorld(f.x, f.y, 0)); out.push({ id: f.id, text: f.label, x: p ? p.x : 0, y: p ? p.y : 0, on: !!p }); });
     (props.shots ?? []).forEach((s, i) => { if (!s.label) return; const e = s.points[s.points.length - 1]; const p = e && project(cam, toWorld(e.x, e.y, 0.6)); out.push({ id: `s${i}`, text: s.label, x: p ? p.x : 0, y: p ? p.y : 0, on: !!p }); });
     const key = out.map((l) => `${l.id}${l.x.toFixed(3)}${l.y.toFixed(3)}${l.on}`).join('|');
@@ -338,6 +376,11 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     syncField();
   };
   resize(); setupComposer(); rebuild(); inited = true; start();
+  loadRig().then((t) => { tpl = t; }).catch(() => { /* the stand-in players stay */ }).finally(() => {
+    rigDone = true; if (disposed) return;
+    if (tpl) { releasePeople(); drsBatter = null; rebuild(); start(); }
+    ask();
+  });
 
   // ── Setter: picking and dragging, through the same pinhole maths in every tier ─────────────────────────────────────────
   let held: { id: string; dx: number; dy: number } | null = null;
@@ -370,7 +413,7 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     },
     drop() { held = null; props = { ...props, activeId: null }; syncField(); ask(); },
     dispose() {
-      disposed = true; cancelAnimationFrame(raf); ro.disconnect(); vis.disconnect(); world.dispose(); blob.dispose(); composer?.dispose(); renderer.dispose();
+      disposed = true; releasePeople(); cancelAnimationFrame(raf); ro.disconnect(); vis.disconnect(); world.dispose(); blob.dispose(); composer?.dispose(); renderer.dispose();
     },
   };
 }
