@@ -6,6 +6,7 @@
 //
 // The ideal ranges are coaching rules of thumb, not validated biomechanics. Treat scores as a guide.
 
+import type { BatRead } from '@/lib/analysis/bat-line';
 import { consistentArmAngle } from '@/lib/analysis/arm-check';
 import { repairBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
 import { CLEAR_IMAGE, clearReasonFrom, judgeMetric, type ClearReason } from '@/lib/analysis/metric-confidence';
@@ -65,7 +66,23 @@ export type MetricResult = MetricDef & {
   confidence?: ScoreConfidence;
   /** Why a low reading was dropped, so the retake line can name it. */
   clearReason?: ClearReason;
+  /** The bat line found in the picture (far clips), full-frame normalised: where the angle was read from */
+  bat?: { handle: { x: number; y: number }; toe: { x: number; y: number } };
 };
+
+/** Index of the two extra points a far clip's bat line is drawn with, after the 33 pose landmarks */
+export const BAT_HANDLE = 33;
+export const BAT_TOE = 34;
+
+/** The pose with the bat line's two ends appended (handle, toe), when the bat was read from the picture */
+export function withBatLandmarks<T extends { x: number; y: number; visibility?: number }>(pose: T[], metrics: MetricResult[]): T[] {
+  const bat = metrics.find((m) => m.key === 'batSwingPlane' && !m.excused && m.bat)?.bat;
+  if (!bat) return pose;
+  const out = pose.slice(0, BAT_HANDLE);
+  while (out.length < BAT_HANDLE) out.push({ x: 0, y: 0, visibility: 0 } as T);
+  out.push({ x: bat.handle.x, y: bat.handle.y, visibility: 1 } as T, { x: bat.toe.x, y: bat.toe.y, visibility: 1 } as T);
+  return out;
+}
 
 /** Where the camera is: square of the wicket (side-on), or looking straight down the pitch (front-on) */
 export type View = 'side' | 'front';
@@ -452,7 +469,7 @@ export const VIEW_CALIBRATION = {
   /** Eyes and ears count as seen above this visibility. */
   seen: 0.5,
   /** Face: nose offset from the ear midpoint / ear distance. Below this, with both eyes seen and the nose between the ears, the face is toward the camera. */
-  noseOffsetFront: 0.35,
+  noseOffsetFront: 0.45,
   /** Feet: horizontal ankle spread / leg length. At or below FRONT the feet are one behind the other, at or above SIDE they spread across the frame. */
   feetFront: 0.22, feetSide: 0.42,
   /** Shoulders (weak): width / trunk length. Narrow reads front-on, wide reads side-on. */
@@ -463,6 +480,8 @@ export const VIEW_CALIBRATION = {
   decisive: 0.5,
   /** Stance window: the swing or run-up starts when wrist speed (trunk lengths per frame) reaches this share of its peak. */
   swingStart: 0.4, minPeakSpeed: 0.05,
+  /** With the contact time known, the stance is the quiet period from this long before contact to this long before contact. */
+  stanceBeforeContact: { from: 1.1, to: 0.4 },
   /** With no clear swing, the first share of the clip is the stance. */
   stanceShare: 0.3, minStance: 3,
 } as const;
@@ -477,13 +496,48 @@ export type ViewReading = {
   frames: number;
 };
 
-/** The frames before the swing or run-up peaks. The contact frame is never in them. */
-export function stanceFrames(frames: Landmark[][], w: number, h: number): Landmark[][] {
+/**
+ * A frame counts for view detection when both shoulders and at least one hip are seen. From front-on the far hip is
+ * often hidden (visibility 0.15 to 0.22), so asking for both hips dropped every real stance frame.
+ */
+export function viewVisible(lm: Landmark[]) {
+  return visible(lm, L.lShoulder, L.rShoulder) && (visible(lm, L.lHip) || visible(lm, L.rHip));
+}
+/** The hip to measure from: the midpoint when both are seen, else the one that is. */
+function viewHip(lm: Landmark[], w: number, h: number): Point {
+  const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  const l = visible(lm, L.lHip), r = visible(lm, L.rHip);
+  return l && r ? mid(px(L.lHip), px(L.rHip)) : l ? px(L.lHip) : px(L.rHip);
+}
+function viewTorso(lm: Landmark[], w: number, h: number) {
+  if (!viewVisible(lm)) return null;
+  const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  return Math.max(1, dist(mid(px(L.lShoulder), px(L.rShoulder)), viewHip(lm, w, h)));
+}
+
+export type ViewTiming = {
+  /** Seconds for each frame */
+  times: number[];
+  /** When the ball is struck or released, from the far path's contact finder. Null or missing: unknown. */
+  contactTime?: number | null;
+};
+
+/**
+ * The frames used to read the view, never the contact frame.
+ * With the contact time known: the quiet period from 1.1 s to 0.4 s before it (before swing onset).
+ * Otherwise: the frames before wrist speed first reaches 40% of its peak, or the first 30% of the clip.
+ */
+export function stanceFrames(frames: Landmark[][], w: number, h: number, timing?: ViewTiming): Landmark[][] {
   const C = VIEW_CALIBRATION;
+  if (timing && timing.contactTime != null && Number.isFinite(timing.contactTime) && timing.times.length === frames.length) {
+    const from = timing.contactTime - C.stanceBeforeContact.from, to = timing.contactTime - C.stanceBeforeContact.to;
+    const quiet = frames.filter((_, i) => timing.times[i] >= from && timing.times[i] <= to);
+    if (quiet.filter(viewVisible).length >= C.minStance) return quiet;
+  }
   const speeds: number[] = [];
   for (let i = 1; i < frames.length; i++) {
     const a = frames[i - 1], b = frames[i];
-    const t = torsoOf(b, w, h) ?? torsoOf(a, w, h);
+    const t = viewTorso(b, w, h) ?? viewTorso(a, w, h);
     if (!t) { speeds.push(0); continue; }
     const d = (k: number) => Math.hypot((b[k].x - a[k].x) * w, (b[k].y - a[k].y) * h);
     speeds.push(Math.max(d(L.lWrist), d(L.rWrist)) / t);
@@ -504,14 +558,14 @@ const lerp = (v: number, front: number, side: number) => clamp1(1 - 2 * ((v - fr
  * Which way the camera looks at the player, from the stance frames (median over them, so the same clip always gives the same answer).
  * Face is the main signal, feet the second, shoulders a weak tie-breaker. Confident only when face and feet agree; otherwise ask.
  */
-export function detectView(frames: Landmark[][], w: number, h: number): ViewReading {
+export function detectView(frames: Landmark[][], w: number, h: number, timing?: ViewTiming): ViewReading {
   const C = VIEW_CALIBRATION;
-  const stance = stanceFrames(frames, w, h);
+  const stance = stanceFrames(frames, w, h, timing);
   const ratios: number[] = [], faces: number[] = [], feet: number[] = [];
   for (const lm of stance) {
-    if (!coreVisible(lm)) continue;
+    if (!viewVisible(lm)) continue;
     const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
-    const torso = Math.max(1, dist(mid(px(L.lShoulder), px(L.rShoulder)), mid(px(L.lHip), px(L.rHip))));
+    const torso = viewTorso(lm, w, h) ?? 1;
     ratios.push(dist(px(L.lShoulder), px(L.rShoulder)) / torso);
     // Face: 1 toward the camera, -1 in profile, 0 when the face is not readable
     const seen = (i: number) => (lm[i].visibility ?? 0) > C.seen;
@@ -527,7 +581,7 @@ export function detectView(frames: Landmark[][], w: number, h: number): ViewRead
       } else faces.push(0);
     } else if (seen(L.nose) && (seen(FACE.lEar) || seen(FACE.rEar) || seen(FACE.lEye) || seen(FACE.rEye))) faces.push(-1);
     else faces.push(0);
-    const leg = Math.max(1, dist(mid(px(L.lHip), px(L.rHip)), mid(px(L.lAnkle), px(L.rAnkle))));
+    const leg = Math.max(1, dist(viewHip(lm, w, h), mid(px(L.lAnkle), px(L.rAnkle))));
     feet.push(Math.abs(px(L.lAnkle).x - px(L.rAnkle).x) / leg);
   }
   if (ratios.length < C.minStance) return { view: 'side', confident: false, ratio: 0, face: 0, feet: 0, shoulders: 0, score: 0, frames: ratios.length };
@@ -560,6 +614,15 @@ const torsoOf = (lm: Landmark[], w: number, h: number) => {
   const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
   return Math.max(1, dist(mid(px(L.lShoulder), px(L.rShoulder)), mid(px(L.lHip), px(L.rHip))));
 };
+
+/** Trunk length from the joint positions alone: the shoulder and hip midpoints, whatever their visibility. Null only when they coincide. */
+function trunkByPosition(lm: Landmark[] | undefined, w: number, h: number): number | null {
+  if (!lm) return null;
+  const a = lm[L.lShoulder], b = lm[L.rShoulder], c = lm[L.lHip], d = lm[L.rHip];
+  if (!a || !b || !c || !d) return null;
+  const v = Math.hypot(((a.x + b.x) / 2 - (c.x + d.x) / 2) * w, ((a.y + b.y) / 2 - (c.y + d.y) / 2) * h);
+  return v > 1 ? v : null;
+}
 
 export type FramePick = { frame: number; confidence: ScoreConfidence };
 
@@ -685,14 +748,171 @@ export function findReleaseFrame(frames: Landmark[][], hand: Hand, w: number, h:
  * Contact is on the downswing after the first backlift, at or just before the hand is fastest.
  * The finish can be faster, so a later swing is not used once the first downswing has peaked.
  */
-export function findContact(frames: Landmark[][], hand: Hand, w: number, h: number, times?: number[], shot?: ShotType): FramePick {
+/** Seconds after the last pan frame in which the wrist is not read: the picture is still settling (measured: 0.8 s covers IMG_1002 and leaves IMG_1010's stroke) */
+export const PAN_QUIET = 0.8;
+
+/** What the last findContact call did: which branch, what it picked, and the window it ignored. For logs and the local diagnostic. */
+export type ContactTrace = { branch: string; windows?: { start: number; end: number }[]; frame: number; time: number; confidence: ScoreConfidence; windowStart: number | null; windowEnd: number | null;
+  /** Body-rotation candidates: time, rate (per second) and the shoulder width in trunks at that frame */
+  candidates?: { time: number; rate: number; width: number }[];
+  /** Whether the shoulder-width (shoulders closed) branch ran, and if not why */
+  note?: string;
+  /** The camera view the pick was made for (always the one the user chose) and which body logic ran */
+  view?: View;
+  logic?: 'front-width' | 'side-angle';
+  /** Drive shots: where the hands arrived at the front shoulder, where the downswing was fastest, and which was used */
+  drive?: { arrivalFrame: number; arrivalTime: number; peakFrame: number | null; peakTime: number | null; chosen: 'arrival' | 'peak-speed'; why: string } };
+export let lastContactTrace: ContactTrace | null = null;
+/** A hidden stretch shorter than this is bridged by a straight line between the wrist points either side of it */
+const BRIDGE_SECONDS = 0.35;
+/** A drive's arrival frame may not come later than the fastest downswing by more than this */
+const DRIVE_LATE_SECONDS = 0.08;
+
+/**
+ * Pan samples grouped into clusters: flags within 0.2 s of each other are one pan or zoom. Each cluster has its
+ * own quiet window (its span plus PAN_QUIET); there is never one window from the first flag to the last, because
+ * a later camera move would then cover a stroke that sits between the two.
+ */
+export function panWindows(panTimes?: number[]): { start: number; end: number }[] {
+  if (!panTimes || panTimes.length === 0) return [];
+  const sorted = [...panTimes].sort((x, y) => x - y);
+  const out: { start: number; end: number }[] = [];
+  let start = sorted[0], end = sorted[0];
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] - end <= 0.2) end = sorted[i];
+    else { out.push({ start, end: end + PAN_QUIET }); start = sorted[i]; end = sorted[i]; }
+  }
+  out.push({ start, end: end + PAN_QUIET });
+  return out;
+}
+
+export function findContact(frames: Landmark[][], hand: Hand, w: number, h: number, times?: number[], shot?: ShotType, panTimes?: number[], view: View = 'side'): FramePick {
   const wrist = hand === 'right' ? L.rWrist : L.lWrist;
   const n = frames.length;
   if (n === 0) return { frame: 0, confidence: 'low' };
   const clock = times && times.length === n ? times : frames.map((_, i) => i / 30);
+  const windows = panWindows(panTimes);
+  const firstPan = windows.length ? windows[0].start : Infinity;
+  const lastPan = windows.length ? windows[windows.length - 1].end - PAN_QUIET : -Infinity;
+  const quiet = (i: number): boolean => {
+    const t = clock[i] ?? 0;
+    return windows.some((win) => t >= win.start && t <= win.end);
+  };
+  // Every exit goes through here: it keeps the pick out of the quiet window and records what happened
+  let bodyCandidates: { time: number; rate: number; width: number }[] | undefined;
+  let bodyNote: string | undefined;
+  let bodyLogic: 'front-width' | 'side-angle' | undefined;
+  let driveTrace: ContactTrace['drive'];
+  let drivePeakNote = '';
+  const finish = (pick: FramePick, branch: string): FramePick => {
+    let out = pick;
+    if (windows.length && quiet(out.frame)) {
+      // The wrist gave a pick inside the window: that is the edge of the pan, not the stroke. Read the body instead.
+      const body = bodyContact();
+      out = body ?? { frame: out.frame, confidence: 'low' };
+      branch += body ? '+body-rotation' : '+unusable-in-window';
+    }
+    lastContactTrace = {
+      branch, frame: out.frame, time: clock[out.frame] ?? 0, confidence: out.confidence,
+      windowStart: windows.length ? firstPan : null, windowEnd: windows.length ? lastPan + PAN_QUIET : null,
+      windows: windows.map((win) => ({ start: Math.round(win.start * 1000) / 1000, end: Math.round(win.end * 1000) / 1000 })),
+      candidates: bodyCandidates, note: bodyNote, view, logic: bodyLogic, drive: driveTrace,
+    };
+    return out;
+  };
+  // With no usable wrist around the stroke, contact is the fastest trunk turn outside the pan window: the shoulder
+  // line turning (and its separation from the hip line), plus the shoulders opening or closing to the camera.
+  function bodyContact(): FramePick | null {
+    const ok = (lm: Landmark[] | undefined, ...ids: number[]) => !!lm && ids.every((id) => (lm[id]?.visibility ?? 0) >= MIN_VISIBILITY);
+    const turn: ({ sep: number; width: number } | null)[] = frames.map((lm, i) => {
+      if (quiet(i) || !ok(lm, L.lShoulder, L.rShoulder)) return null;
+      const sx = (lm[L.rShoulder].x - lm[L.lShoulder].x) * w;
+      const sy = (lm[L.rShoulder].y - lm[L.lShoulder].y) * h;
+      let sep = Math.atan2(sy, sx);
+      if (ok(lm, L.lHip, L.rHip)) {
+        sep -= Math.atan2((lm[L.rHip].y - lm[L.lHip].y) * h, (lm[L.rHip].x - lm[L.lHip].x) * w);
+      }
+      return { sep, width: Math.hypot(sx, sy) / Math.max(trunk, 1) };
+    });
+    // The view is the one the user chose and is never inferred from the batter's turn. Front view reads the shoulder
+    // width only; side view reads the shoulder angle only.
+    // Front view: the shoulders close (width near zero) as the trunk turns, then open again through the hit.
+    // Contact is where they start to open fast, just after the closed moment. The shoulder angle is not used here:
+    // it is noisy at that moment and its peak lands in the follow-through.
+    // The far shoulder is hidden exactly when the shoulders are closed, so one clear shoulder is enough for the width
+    // (the model still places the other). A single missing frame between two good ones is filled by a straight line.
+    const widthAt: (number | null)[] = frames.map((lm, i) => {
+      if (quiet(i) || !lm) return null;
+      const lv = lm[L.lShoulder]?.visibility ?? 0;
+      const rv = lm[L.rShoulder]?.visibility ?? 0;
+      if (Math.max(lv, rv) < 0.3) return null;
+      return Math.hypot((lm[L.rShoulder].x - lm[L.lShoulder].x) * w, (lm[L.rShoulder].y - lm[L.lShoulder].y) * h) / Math.max(trunk, 1);
+    });
+    for (let i = 1; i < n - 1; i++) {
+      const before = widthAt[i - 1];
+      const after = widthAt[i + 1];
+      if (widthAt[i] == null && !quiet(i) && before != null && after != null) widthAt[i] = (before + after) / 2;
+    }
+    const wide = widthAt.map((v, i) => (v != null && i >= lo && i <= hi ? { i, width: v } : null)).filter((v): v is { i: number; width: number } => v !== null);
+    if (view === 'front') {
+    bodyLogic = 'front-width';
+    bodyCandidates = wide.map((v) => ({ time: clock[v.i] ?? 0, rate: 0, width: v.width }));
+    if (wide.length < 6) bodyNote = `width branch skipped: only ${wide.length} usable shoulder frames`;
+    if (wide.length >= 6) {
+      const widths = wide.map((v) => v.width).sort((a, b) => a - b);
+      const typical = widths[Math.floor(widths.length / 2)];
+      const narrowest = widths[0];
+      if (!(typical > 0 && narrowest < typical * 0.4)) {
+        bodyNote = `width branch skipped: narrowest ${narrowest.toFixed(2)} is not below 40% of median ${typical.toFixed(2)}`;
+      } else {
+        bodyNote = 'width branch ran';
+        // The last frame of the narrow stretch, then the fastest opening within 0.4 s after it
+        let low = wide.findIndex((v) => v.width <= narrowest * 1.15);
+        for (let k = low; k < wide.length && wide[k].width <= narrowest * 1.15; k++) low = k;
+        const opening: { i: number; rate: number }[] = [];
+        for (let k = low + 1; k < wide.length && (clock[wide[k].i] ?? 0) - (clock[wide[low].i] ?? 0) <= 0.4; k++) {
+          const dt = Math.max(1 / 240, (clock[wide[k].i] ?? 0) - (clock[wide[k - 1].i] ?? 0));
+          if (dt > 0.3) break;
+          opening.push({ i: wide[k - 1].i, rate: (wide[k].width - wide[k - 1].width) / dt });
+        }
+        bodyCandidates = bodyCandidates.map((c) => ({ ...c, rate: opening.find((o) => (clock[o.i] ?? 0) === c.time)?.rate ?? 0 }));
+        if (opening.length > 0) {
+          const best = opening.reduce((a, b) => (b.rate > a.rate ? b : a));
+          if (best.rate > 0) return { frame: best.i, confidence: 'medium' };
+        }
+        return { frame: wide[low].i, confidence: 'low' };
+      }
+    }
+    // Front view never falls through to the side-view shoulder angle
+    return null;
+    }
+    bodyLogic = 'side-angle';
+    bodyNote = 'side view: shoulder angle';
+    const rates: { i: number; rate: number }[] = [];
+    let prev = -1;
+    for (let i = lo; i <= hi; i++) {
+      const here = turn[i];
+      if (!here) continue;
+      if (prev >= 0 && turn[prev]) {
+        const dt = Math.max(1 / 240, (clock[i] ?? 0) - (clock[prev] ?? 0));
+        if (dt <= 0.5) {
+          let d = here.sep - (turn[prev] as { sep: number }).sep;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          rates.push({ i, rate: (Math.abs(d) + Math.abs(here.width - (turn[prev] as { width: number }).width)) / dt });
+        }
+      }
+      prev = i;
+    }
+    if (rates.length < 3) return null;
+    const peak = rates.reduce((a, b) => (b.rate > a.rate ? b : a));
+    const sorted = [...rates].sort((a, b) => a.rate - b.rate);
+    const median = sorted[Math.floor(sorted.length / 2)].rate;
+    if (peak.rate <= 0) return null;
+    return { frame: peak.i, confidence: peak.rate >= median * 1.5 ? 'medium' : 'low' };
+  }
   const point = (i: number): Point | null => {
     const lm = frames[i];
-    if (!lm || (lm[wrist]?.visibility ?? 0) < MIN_VISIBILITY) return null;
+    if (!lm || quiet(i) || (lm[wrist]?.visibility ?? 0) < MIN_VISIBILITY) return null;
     return { x: lm[wrist].x * w, y: lm[wrist].y * h };
   };
   const trunks = frames.map((lm) => (lm ? torsoOf(lm, w, h) : null)).filter((value): value is number => value != null && value > 1);
@@ -702,6 +922,21 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   // A small figure is a noisy figure. Average the wrist over a wider window before reading its speed.
   const radius = personPx < 180 ? 2 : 0;
   const rawPts = frames.map((_, i) => point(i));
+  // Bridge a short hidden stretch (not a pan) so one lost frame does not look like a new start
+  for (let i = 1; i < n - 1; i++) {
+    if (rawPts[i] || quiet(i)) continue;
+    const a = i - 1;
+    let b = i;
+    while (b < n && !rawPts[b] && !quiet(b)) b++;
+    if (b >= n || !rawPts[a] || !rawPts[b] || quiet(b)) { i = Math.max(i, b); continue; }
+    if ((clock[b] ?? 0) - (clock[a] ?? 0) <= BRIDGE_SECONDS) {
+      for (let k = a + 1; k < b; k++) {
+        const u = ((clock[k] ?? 0) - (clock[a] ?? 0)) / Math.max((clock[b] ?? 0) - (clock[a] ?? 0), 1e-6);
+        rawPts[k] = { x: rawPts[a]!.x + (rawPts[b]!.x - rawPts[a]!.x) * u, y: rawPts[a]!.y + (rawPts[b]!.y - rawPts[a]!.y) * u };
+      }
+    }
+    i = b;
+  }
   const smoothAt = (i: number): Point | null => {
     let sx = 0;
     let sy = 0;
@@ -794,6 +1029,8 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   for (let i = Math.max(1, top + 1); i <= end; i++) {
     const prev = smoothAt(i - 1);
     const here = smoothAt(i);
+    // Once the downswing is under way, a hidden stretch ends the search: the best peak is the one just before it
+    if (!here && speeds.length >= 2) break;
     if (!prev || !here) continue;
     const y = yAt(i);
     // Speed on the way down only. Movement while the hands are still at the top is the backlift.
@@ -807,13 +1044,35 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   }
   if (shot === 'drive') {
     const arrived = driveArrival();
-    if (arrived != null) return { frame: arrived, confidence: 'medium' };
+    if (arrived != null) {
+      // The hands arriving at the front shoulder can come after the hit, with the arms folding into the follow-through.
+      // Contact is not later than the fastest part of the downswing by more than DRIVE_LATE_SECONDS.
+      // The backlift top comes before the arrival and the downswing between them: find it on the wrists directly,
+      // because the back wrist is often too faint at the top for the speed search above to have started.
+      let peakFrame: number | null = drivePeak(arrived);
+      if (peakFrame == null && speeds.length > 0) {
+        const top = speeds.reduce((a, b) => (b.speed > a.speed ? b : a));
+        const band = speeds.filter((sample) => sample.i <= top.i && sample.speed >= top.speed * 0.9);
+        peakFrame = (band.length > 0 ? band : [top]).reduce((a, b) => (a.i <= b.i ? a : b)).i;
+      }
+      const late = peakFrame != null && (clock[arrived] ?? 0) - (clock[peakFrame] ?? 0) > DRIVE_LATE_SECONDS;
+      const frame = late && peakFrame != null ? levelBat(peakFrame) : arrived;
+      driveTrace = {
+        arrivalFrame: arrived, arrivalTime: clock[arrived] ?? 0, peakFrame, peakTime: peakFrame != null ? clock[peakFrame] ?? 0 : null,
+        chosen: late ? 'peak-speed' : 'arrival',
+        why: peakFrame == null ? `no downswing speed to compare: ${drivePeakNote || 'no wrist speed'}` : late ? `arrival is more than ${DRIVE_LATE_SECONDS} s after the fastest downswing` : 'arrival is within the limit of the fastest downswing',
+      };
+      return finish({ frame, confidence: 'medium' }, late ? 'drive-peak-speed' : 'drive-arrival');
+    }
   }
   if (speeds.length === 0) {
     let frame = Math.min(hi, Math.max(lo, top));
     if (rising) frame = arrivalFrame(frame);
     frame = levelBat(frame);
-    return { frame, confidence: 'medium' };
+    // No downswing was seen in the wrist at all: the wrist is hidden or too faint through the stroke
+    const body = bodyContact();
+    if (body) return finish(body, 'no-downswing-speed:body-rotation');
+    return finish({ frame, confidence: 'medium' }, 'no-downswing-speed');
   }
   const peak = speeds.reduce((a, b) => (b.speed > a.speed ? b : a));
   const band = speeds.filter((sample) => sample.i <= peak.i && sample.speed >= peak.speed * 0.9);
@@ -822,7 +1081,65 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   const sorted = [...speeds].sort((a, b) => a.speed - b.speed);
   const mid = sorted[Math.floor(sorted.length / 2)].speed;
   const confidence: ScoreConfidence = peak.speed >= Math.max(mid * 1.4, 1) ? 'high' : 'medium';
-  return { frame: best.i, confidence };
+  return finish({ frame: best.i, confidence }, 'speed-peak');
+
+  // Fastest downswing before a drive's arrival. Speed trace only: wrist points at visibility 0.3 or more count, short
+  // gaps are bridged, and the back wrist is used unless it is too thin, then the front wrist.
+  function drivePeak(arrived: number): number | null {
+    const trunkPx = medianTrunk(frames, w, h) || trunk;
+    const track = (joint: number): (Point | null)[] => {
+      const raw = frames.map((lm, i) => (!lm || quiet(i) || (lm[joint]?.visibility ?? 0) < 0.3 ? null : { x: lm[joint].x * w, y: lm[joint].y * h }));
+      for (let i = 1; i < n - 1; i++) {
+        if (raw[i]) continue;
+        const a = i - 1;
+        let b = i;
+        while (b < n && !raw[b]) b++;
+        if (b < n && raw[a] && (clock[b] ?? 0) - (clock[a] ?? 0) <= BRIDGE_SECONDS) {
+          for (let k = a + 1; k < b; k++) {
+            const u = ((clock[k] ?? 0) - (clock[a] ?? 0)) / Math.max((clock[b] ?? 0) - (clock[a] ?? 0), 1e-6);
+            raw[k] = { x: raw[a]!.x + (raw[b]!.x - raw[a]!.x) * u, y: raw[a]!.y + (raw[b]!.y - raw[a]!.y) * u };
+          }
+        }
+        i = b;
+      }
+      return raw;
+    };
+    const frontWristIdx = hand === 'right' ? L.lWrist : L.rWrist;
+    drivePeakNote = 'neither wrist was readable between the backlift top and the arrival';
+    for (const joint of [wrist, frontWristIdx]) {
+      const pts = track(joint);
+      const t0 = clock[arrived] ?? 0;
+      // The lowest the hands get in the 0.6 s before arrival is the bottom of the downswing. The follow-through that
+      // rises after it can go higher than the backlift, so the highest point overall is not the top.
+      let bottom = -1;
+      for (let i = lo; i <= arrived; i++) {
+        const p = pts[i];
+        if (!p || t0 - (clock[i] ?? 0) > 0.6) continue;
+        if (bottom < 0 || p.y > (pts[bottom] as Point).y) bottom = i;
+      }
+      if (bottom < 0) continue;
+      // The backlift top is the highest point in the 1.5 s before that bottom
+      let top = -1;
+      for (let i = lo; i < bottom; i++) {
+        const p = pts[i];
+        if (!p || (clock[bottom] ?? 0) - (clock[i] ?? 0) > 1.5) continue;
+        if (top < 0 || p.y < (pts[top] as Point).y) top = i;
+      }
+      if (top < 0) { drivePeakNote = 'no backlift top before the bottom of the downswing'; continue; }
+      const found: { i: number; speed: number }[] = [];
+      for (let i = top + 1; i <= arrived; i++) {
+        const a = pts[i - 1], b = pts[i];
+        if (!a || !b || b.y <= a.y) continue; // downswing only
+        const dt = Math.max(1 / 240, (clock[i] ?? 0) - (clock[i - 1] ?? 0));
+        found.push({ i, speed: dist(a, b) / dt / Math.max(trunkPx, 1) });
+      }
+      if (found.length === 0) { drivePeakNote = 'no downward wrist movement between the top and the arrival'; continue; }
+      const peak = found.reduce((a, b) => (b.speed > a.speed ? b : a));
+      drivePeakNote = '';
+      return found.filter((f) => f.i <= peak.i && f.speed >= peak.speed * 0.9).reduce((a, b) => (a.i <= b.i ? a : b)).i;
+    }
+    return null;
+  }
 
   // A drive meets the ball as the hands first arrive at the front shoulder and check.
   function driveArrival(): number | null {
@@ -958,10 +1275,11 @@ export function headBehindFrontKnee(lm: Landmark[], hand: Hand, w: number, h: nu
  * which skilled batters do, is along the pitch and does not count either. What remains is the
  * head bobbing or swaying off the body.
  */
-export function headWobble(frames: Landmark[][], w: number, h: number): number | null {
+export function headWobble(frames: Landmark[][], w: number, h: number, minVisibility = MIN_VISIBILITY): number | null {
   const rows: { size: number; across: number; along: number; rise: number }[] = [];
+  const seen = (lm: Landmark[], ...indices: number[]) => indices.every((i) => (lm[i]?.visibility ?? 0) >= minVisibility);
   for (const lm of frames) {
-    if (!visible(lm, L.nose) || !coreVisible(lm)) continue;
+    if (!seen(lm, L.nose, L.lShoulder, L.rShoulder, L.lHip, L.rHip)) continue;
     const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
     const size = torsoOf(lm, w, h);
     if (!size) continue;
@@ -993,13 +1311,20 @@ export function headWobble(frames: Landmark[][], w: number, h: number): number |
  * A pull turns the body under the head, so movement against the hips is expected.
  * Movement along the trunk is the part that is actually unstable.
  */
-export function headOnTrunk(frames: Landmark[][], w: number, h: number): number | null {
+export function headOnTrunk(frames: Landmark[][], w: number, h: number, minVisibility = MIN_VISIBILITY, clearerSide = false): number | null {
   const samples: number[] = [];
+  const seen = (lm: Landmark[], ...indices: number[]) => indices.every((i) => (lm[i]?.visibility ?? 0) >= minVisibility);
+  // With shoulders closed and one hip faint, one shoulder and one hip stand for the trunk line. The clearer of each
+  // pair over the whole window is used on every frame, so the line does not jump between sides.
+  const medVis = (joint: number) => median(frames.map((lm) => lm[joint]?.visibility ?? 0));
+  const shoulder = medVis(L.lShoulder) >= medVis(L.rShoulder) ? L.lShoulder : L.rShoulder;
+  const hip = medVis(L.lHip) >= medVis(L.rHip) ? L.lHip : L.rHip;
   for (const lm of frames) {
-    if (!visible(lm, L.nose) || !coreVisible(lm)) continue;
+    const ok = clearerSide ? seen(lm, L.nose, shoulder, hip) : seen(lm, L.nose, L.lShoulder, L.rShoulder, L.lHip, L.rHip);
+    if (!ok) continue;
     const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
-    const hips = mid(px(L.lHip), px(L.rHip));
-    const shoulders = mid(px(L.lShoulder), px(L.rShoulder));
+    const hips = clearerSide ? px(hip) : mid(px(L.lHip), px(L.rHip));
+    const shoulders = clearerSide ? px(shoulder) : mid(px(L.lShoulder), px(L.rShoulder));
     const trunk = { x: shoulders.x - hips.x, y: shoulders.y - hips.y };
     const length = Math.hypot(trunk.x, trunk.y);
     if (length < 1) continue;
@@ -1068,9 +1393,9 @@ function medianOrNull(values: number[]): number | null {
 
 // Averages each metric across the contact window, not the whole clip. Each measure uses only the
 // joints it needs. Shot-type ranges and tips override the drive defaults.
-export function analyse(frames: Landmark[][], mode: Mode, hand: Hand, w: number, h: number, shotType?: ShotType, view: View = 'side', times?: number[], lengths?: BoneLengths): MetricResult[] | null {
+export function analyse(frames: Landmark[][], mode: Mode, hand: Hand, w: number, h: number, shotType?: ShotType, view: View = 'side', times?: number[], lengths?: BoneLengths, panTimes?: number[], far?: FarBat): MetricResult[] | null {
   if (mode === 'bowling') return bowlingAnalysis(frames, hand, w, h, view, times, lengths)?.metrics ?? null;
-  return scoreBatting(frames, hand, w, h, shotType, view, times, lengths);
+  return scoreBatting(frames, hand, w, h, shotType, view, times, lengths, panTimes, far);
 }
 
 /** Joints a batting measure needs. Missing feet do not throw away an elbow reading. */
@@ -1153,12 +1478,41 @@ function battingValue(lm: Landmark[], key: string, hand: Hand, w: number, h: num
   return null;
 }
 
-function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths): MetricResult[] | null {
+/** Wrists closer than this many pixels cannot give a bat line: a fraction of a pixel of jitter swings the angle by degrees */
+export const MIN_WRIST_GAP_PX = 10;
+
+/**
+ * Where the hands sit within MIN_WRIST_GAP_PX the wrist line is not trusted. This gives the wrist gap in pixels
+ * (median over the window's frames with both wrists seen) and, for a close pair, the bat angle from the clearer
+ * forearm (elbow to wrist). The wrist line stays the primary reading; this only supplies the fallback.
+ */
+export function wristGapAndForearm(frames: Landmark[][], w: number, h: number): { gapPx: number | null; forearm: number | null } {
+  const px = (lm: Landmark[], i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  const both = frames.filter((lm) => visible(lm, L.lWrist, L.rWrist));
+  if (both.length === 0) return { gapPx: null, forearm: null };
+  const gapPx = median(both.map((lm) => dist(px(lm, L.lWrist), px(lm, L.rWrist))));
+  const sides = [{ elbow: L.lElbow, wrist: L.lWrist }, { elbow: L.rElbow, wrist: L.rWrist }];
+  const clarity = (s: { elbow: number; wrist: number }) => median(frames.map((lm) => Math.min(lm[s.elbow]?.visibility ?? 0, lm[s.wrist]?.visibility ?? 0)));
+  const best = [...sides].sort((a, b) => clarity(b) - clarity(a))[0];
+  const angles = frames
+    .filter((lm) => visible(lm, best.elbow, best.wrist) && dist(px(lm, best.elbow), px(lm, best.wrist)) >= MIN_WRIST_GAP_PX)
+    .map((lm) => {
+      const a = px(lm, best.elbow), b = px(lm, best.wrist);
+      const line = Math.abs((Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI);
+      return Math.min(line, 180 - line);
+    });
+  return { gapPx, forearm: angles.length >= 2 ? median(angles) : null };
+}
+
+/** Set on a far clip: the bat angle is read from the picture (null while it has not been read), never from the wrists */
+export type FarBat = { bat: BatRead | null };
+
+function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths, panTimes?: number[], far?: FarBat): MetricResult[] | null {
   const repaired = repairBoneLengths(framesIn, w, h, lengths);
   const frames = prepareFrames(repaired);
   if (frames.length < 4) return null;
   // Contact is read on the raw wrists. Smoothing a one-frame bat angle hides the hit on a mirrored clip.
-  const contactPick = findContact(framesIn, hand, w, h, times, shotType);
+  const contactPick = findContact(framesIn, hand, w, h, times, shotType, panTimes, view);
   const contact = contactPick.frame;
   const clock = times && times.length === frames.length ? times : frames.map((_, i) => i / 30);
   const at = clock[contact] ?? 0;
@@ -1167,15 +1521,85 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
   const defs = METRICS_BY_VIEW[view][ 'batting' ].filter((def) => !NOT_SCORED.includes(def.key) && !(shotType && (SHOT_SKIPS[shotType] ?? []).includes(def.key)));
   const overrides = shotType ? (SHOT_OVERRIDES[shotType] ?? {}) : {};
   const metrics: MetricResult[] = [];
+  const fixedKeys = new Set<string>();
   for (const def of defs) {
     let value: number | null;
-    if (def.key === 'headStability') value = shotType === 'pull' ? headOnTrunk(scored, w, h) : headWobble(scored, w, h);
-    else value = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
+    if (def.key === 'headStability') {
+      value = shotType === 'pull' ? headOnTrunk(scored, w, h) : headWobble(scored, w, h);
+      if (value === null) {
+        // The key frame can land where the nose or a hip is not clear. Read the clearest frames in a wider window
+        // around it, then with a looser gate (and, in front view with shoulders closed, the clearer side of each
+        // pair) before giving up.
+        const wide = frames.filter((_, i) => Math.abs((clock[i] ?? 0) - at) <= 0.35);
+        value = shotType === 'pull'
+          ? headOnTrunk(wide, w, h) ?? headOnTrunk(wide, w, h, 0.3) ?? (view === 'front' ? headOnTrunk(wide, w, h, 0.3, true) : null)
+          : headWobble(wide, w, h) ?? headWobble(wide, w, h, 0.3);
+      }
+      if (value === null) {
+        // Never a silent drop: show it as set aside, with the reason
+        const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+        metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'hidden' });
+        continue;
+      }
+    }
+    else if (def.key === 'headLevel') {
+      const head = headLine(scored, w, h, view, medianTrunk(frames, w, h));
+      lastEyeTrace = head.trace;
+      if (head.line === 'none') {
+        // Too far to read: shown as a set-aside measure, never as a score
+        if (head.trace.sepPx > 0 || head.trace.earSepPx != null) {
+          const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+          metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far' });
+        }
+        continue;
+      }
+      value = head.value;
+    } else if (def.key === 'shoulderLevel' && far) {
+      // Not shown on far clips until it has been checked against hand-marked frames
+      const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+      metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far' });
+      continue;
+    } else if (def.key === 'batSwingPlane' && far) {
+      // Read from the bat in the picture, like a protractor. Never from the wrists or the forearm.
+      const read = far.bat;
+      lastBatTrace = { line: read?.source ?? 'none', sepPx: 0, frames: read?.frames ?? 0, value: read?.value ?? null, lengthPx: read?.lengthPx ?? 0, why: read?.why ?? ['the bat was not read'] };
+      const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+      if (!read || read.value === null) {
+        metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'bat' });
+        continue;
+      }
+      fixedKeys.add(def.key);
+      metrics.push({
+        ...def, tip: shotTip(def, shotType), ideal: ideal0, value: read.value, score: scoreFor(read.value, ideal0, def.tolerance, def.best), confidence: 'medium',
+        ...(read.handle && read.toe ? { bat: { handle: read.handle, toe: read.toe } } : {}),
+      });
+      continue;
+    } else if (def.key === 'batSwingPlane') {
+      // The wrist line is the reading. Only when the hands are under MIN_WRIST_GAP_PX apart is the clearer forearm used.
+      const wristValue = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
+      const close = wristGapAndForearm(scored, w, h);
+      if (close.gapPx !== null && close.gapPx < MIN_WRIST_GAP_PX) {
+        value = close.forearm;
+        lastBatTrace = { line: value === null ? 'none' : 'forearm', sepPx: Math.round(close.gapPx * 10) / 10, frames: scored.length, value: value === null ? null : Math.round(value * 100) / 100 };
+        if (value === null) {
+          // Hands too close to give a line and no readable forearm: set aside, like eyes level at a distance
+          const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+          metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far' });
+          continue;
+        }
+      } else {
+        value = wristValue;
+        lastBatTrace = { line: wristValue === null ? 'none' : 'wrists', sepPx: close.gapPx === null ? 0 : Math.round(close.gapPx * 10) / 10, frames: scored.length, value: wristValue === null ? null : Math.round(wristValue * 100) / 100 };
+      }
+    } else value = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
     if (value === null) continue;
     const ideal: [number, number] = overrides[def.key] ?? def.ideal;
     metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best) });
   }
-  const checked = annotateConfidence(metrics, scored, w, h, hand);
+  // Measures already set aside keep their reason; the rest are judged on how well they were seen
+  const aside = [...metrics.filter((m) => m.excused && m.clearReason), ...metrics.filter((m) => fixedKeys.has(m.key))];
+  const checked = [...annotateConfidence(metrics.filter((m) => !(m.excused && m.clearReason) && !fixedKeys.has(m.key)), scored, w, h, hand, view), ...aside];
+  checked.sort((a, b) => metrics.findIndex((m) => m.key === a.key) - metrics.findIndex((m) => m.key === b.key));
   return checked.length >= 2 ? checked : null;
 }
 
@@ -1204,6 +1628,48 @@ function median(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+
+function medianTrunk(frames: Landmark[][], w: number, h: number): number {
+  const t = frames.map((lm) => trunkByPosition(lm, w, h)).filter((v): v is number => v != null);
+  return t.length ? median(t) : 0;
+}
+
+/** Below this the eye line is a few pixels long and its tilt is noise */
+export const MIN_EYE_PX = 8;
+export const MIN_EYE_TRUNKS = 0.08;
+
+export type EyeTrace = { sepPx: number; sepTrunks: number; line: 'eyes' | 'ears' | 'none'; earSepPx: number | null; decision: string };
+export type BatTrace = { line: 'wrists' | 'forearm' | 'batBox' | 'handAnchor' | 'none'; sepPx: number; frames: number; value: number | null; lengthPx?: number; why?: string[] };
+export let lastBatTrace: BatTrace | null = null;
+export let lastEyeTrace: EyeTrace | null = null;
+
+/**
+ * Which head line can be read: the eyes if they are far enough apart in the source picture, else the ears if they
+ * are, else none. A tilt from a line that short is noise (34 degrees on a straight drive), so it is set aside.
+ */
+function headLine(window: Landmark[][], w: number, h: number, view: View, clipTrunk: number): { line: 'eyes' | 'ears' | 'none'; value: number | null; trace: EyeTrace } {
+  const sep = (lm: Landmark[], a: number, b: number) => Math.hypot((lm[a].x - lm[b].x) * w, (lm[a].y - lm[b].y) * h);
+  const seen = (lm: Landmark[], a: number, b: number) => (lm[a]?.visibility ?? 0) >= 0.3 && (lm[b]?.visibility ?? 0) >= 0.3;
+  const eyes = window.filter((lm) => seen(lm, 2, 5));
+  // Side view only: both ears clearly seen. From the front, with the shoulders closed, the ears overlap and say nothing.
+  const ears = view === 'side' ? window.filter((lm) => (lm[7]?.visibility ?? 0) >= MIN_VISIBILITY && (lm[8]?.visibility ?? 0) >= MIN_VISIBILITY) : [];
+  const trunks = window.map((lm) => trunkByPosition(lm, w, h)).filter((v): v is number => v != null);
+  const trunk = trunks.length ? median(trunks) : clipTrunk;
+  const eyePx = eyes.length ? median(eyes.map((lm) => sep(lm, 2, 5))) : 0;
+  const earPx = ears.length ? median(ears.map((lm) => sep(lm, 7, 8))) : 0;
+  const passes = (px: number) => px >= MIN_EYE_PX && (trunk <= 0 || px / trunk >= MIN_EYE_TRUNKS);
+  const base = { sepPx: eyePx, sepTrunks: trunk > 0 ? eyePx / trunk : 0, earSepPx: ears.length ? earPx : null };
+  if (eyes.length && passes(eyePx)) {
+    const value = medianOrNull(eyes.map((lm) => tilt({ x: lm[2].x * w, y: lm[2].y * h }, { x: lm[5].x * w, y: lm[5].y * h })));
+    return { line: 'eyes', value, trace: { ...base, line: 'eyes', decision: 'scored on the eyes' } };
+  }
+  if (ears.length && passes(earPx)) {
+    const value = medianOrNull(ears.map((lm) => tilt({ x: lm[7].x * w, y: lm[7].y * h }, { x: lm[8].x * w, y: lm[8].y * h })));
+    return { line: 'ears', value, trace: { ...base, line: 'ears', decision: 'eyes too close together, scored on the ear line (side view)' } };
+  }
+  return { line: 'none', value: null, trace: { ...base, line: 'none', decision: 'set aside: too far to read the eyes' } };
 }
 
 /** How far a line is from level, 0 to 90 degrees, whichever way it runs */
@@ -1278,6 +1744,24 @@ export function overallScore(metrics: MetricResult[]) {
   return Math.round(mean(pool.map((m) => m.score)));
 }
 
+/** Fewer clear measures than this and no overall score is shown: a mean of one or two readings is not a score */
+export const MIN_CLEAR_METRICS = 3;
+
+/** Measures that were actually read: not set aside as part of a unique action and not low confidence */
+export function clearMetricCount(metrics: MetricResult[]): number {
+  return metrics.filter((m) => !m.excused && m.confidence !== 'low').length;
+}
+
+/**
+ * Enough clear measures for an overall score. A measure set aside as "far" (eyes too small to read) is a filming
+ * distance limit, not a failed reading: it does not count as applicable. Needs min(3, applicable) clear, and at least 2.
+ */
+export function hasEnoughClear(metrics: MetricResult[]): boolean {
+  // A far measure, or a head stability set aside as hidden, is a filming limit and does not count as applicable
+  const applicable = metrics.filter((m) => m.clearReason !== 'far' && m.clearReason !== 'bat' && !(m.key === 'headStability' && m.clearReason === 'hidden')).length;
+  return clearMetricCount(metrics) >= Math.max(2, Math.min(MIN_CLEAR_METRICS, applicable));
+}
+
 /** The measure with the most room to improve. Excused unique-action measures are left out. */
 export function weakestMeasure(metrics: MetricResult[]): MetricResult | null {
   const counted = metrics.filter((m) => !m.excused);
@@ -1303,27 +1787,73 @@ export function wholeBodyVisible(lm: Landmark[] | undefined): boolean {
   return head > 0.02 && feet < 0.98;
 }
 
+/** Left and right of the same joint. With the shoulders closed the far one is hidden, which says nothing about the pose. */
+const JOINT_PAIRS: [number, number][] = [
+  [L.lShoulder, L.rShoulder], [L.lElbow, L.rElbow], [L.lWrist, L.rWrist], [L.lHip, L.rHip], [L.lKnee, L.rKnee], [L.lAnkle, L.rAnkle],
+];
+
+/** Shoulder width as a share of trunk length, from the joint positions alone (visibility is not asked: the far shoulder is faint when closed) */
+function shoulderShare(lm: Landmark[], w: number, h: number): number | null {
+  const a = lm[L.lShoulder], b = lm[L.rShoulder], c = lm[L.lHip], d = lm[L.rHip];
+  if (!a || !b || !c || !d) return null;
+  const mx = ((a.x + b.x) / 2 - (c.x + d.x) / 2) * w;
+  const my = ((a.y + b.y) / 2 - (c.y + d.y) / 2) * h;
+  const trunk = Math.hypot(mx, my);
+  return trunk > 1 ? Math.hypot((a.x - b.x) * w, (a.y - b.y) * h) / trunk : null;
+}
+
+/** Shoulders closed: the batter's turn has put them in line with the camera. Not the camera angle. */
+export const CLOSED_SHOULDER_SHARE = 0.3;
+
+/**
+ * Visibility of one joint in one frame. In a front view with the shoulders closed, the clearer side of each
+ * left/right pair stands for both, because the far side is hidden by the body, not lost.
+ */
+function jointVisibility(lm: Landmark[], joint: number, view: View | undefined, closed: boolean): number {
+  const own = lm[joint]?.visibility ?? 0;
+  if (view !== 'front' || !closed) return own;
+  const pair = JOINT_PAIRS.find(([l, r]) => l === joint || r === joint);
+  return pair ? Math.max(lm[pair[0]]?.visibility ?? 0, lm[pair[1]]?.visibility ?? 0) : own;
+}
+
+function isClosed(lm: Landmark[], w: number, h: number): boolean {
+  const share = shoulderShare(lm, w, h);
+  return share !== null && share < CLOSED_SHOULDER_SHARE;
+}
+
 /**
  * One number's confidence, from how well its joints were seen and whether a frame jumps off the path.
  * A low number is left out of the overall score and is not shown as a firm reading.
  */
-function annotateConfidence(metrics: MetricResult[], pool: Landmark[][], w: number, h: number, hand: Hand): MetricResult[] {
+function annotateConfidence(metrics: MetricResult[], pool: Landmark[][], w: number, h: number, hand: Hand, view?: View): MetricResult[] {
   return metrics.map((metric) => {
     const chains = metricJoints(metric.key, 'batting', hand).flat();
     const joints = chains.length > 0 ? chains : [L.lShoulder, L.rShoulder, L.lHip, L.rHip];
-    const visibility = pool.map((lm) => {
-      const values = joints.map((index) => lm[index]?.visibility ?? 0);
+    let visibility = pool.map((lm) => {
+      const closed = isClosed(lm, w, h);
+      const values = joints.map((index) => jointVisibility(lm, index, view, closed));
       return values.reduce((sum, value) => sum + value, 0) / values.length;
     });
+    // Front view: judge the clearest half of the window. The frames either side of contact are where the shoulders
+    // are closed and the picture is faintest; the hit itself is what is being scored.
+    if (view === 'front' && visibility.length > 2) {
+      visibility = [...visibility].sort((a, b) => b - a).slice(0, Math.ceil(visibility.length / 2));
+    }
     const jumps: number[] = [];
+    // Trunk from the joint positions (the far hip may be hidden); the clip's median when a frame has none
+    const clipTrunk = medianTrunk(pool, w, h) || 1;
     for (let i = 1; i < pool.length - 1; i++) {
-      const torso = torsoOf(pool[i], w, h) ?? 1;
+      const torso = trunkByPosition(pool[i], w, h) ?? clipTrunk;
+      const closed = isClosed(pool[i], w, h);
       let worst = 0;
       for (const joint of joints) {
         const prev = pool[i - 1]?.[joint];
         const here = pool[i]?.[joint];
         const next = pool[i + 1]?.[joint];
         if (!prev || !here || !next) continue;
+        // A joint that is not seen on one of the three frames has no measured path to jump along
+        if (Math.min(jointVisibility(pool[i - 1], joint, view, isClosed(pool[i - 1], w, h)), jointVisibility(pool[i], joint, view, closed),
+          jointVisibility(pool[i + 1], joint, view, isClosed(pool[i + 1], w, h))) < MIN_VISIBILITY) continue;
         const mid = { x: (prev.x + next.x) / 2, y: (prev.y + next.y) / 2 };
         worst = Math.max(worst, Math.hypot((here.x - mid.x) * w, (here.y - mid.y) * h) / torso);
       }
@@ -1656,6 +2186,11 @@ export function readingConfidence(input: {
   crowded?: boolean;
   motion?: CameraMotion;
   view?: View;
+  /** Batter height in source pixels after a far read; replaces the share-of-frame size test */
+  farPlayerPx?: number;
+  /** Picture size in pixels, to tell whether the shoulders are closed */
+  width?: number;
+  height?: number;
 }): ScoreConfidence {
   let confidence: ScoreConfidence = 'high';
   const worse = (next: ScoreConfidence) => { confidence = combineConfidence(confidence, next); };
@@ -1666,11 +2201,16 @@ export function readingConfidence(input: {
   // One collapsed frame is not a player who was far away. Use the size the rest of the clip shows.
   const size = frameSize > 0 && typical > 0 && frameSize < typical * 0.75 ? typical : frameSize;
   // A small figure, or a moving broadcast camera, is not a net close-up.
-  if (size < 0.25 || input.motion === 'pan' || input.motion === 'zoom') worse('low');
+  if (input.farPlayerPx !== undefined) {
+    // A far read crops the batter, so share of frame says nothing: 11% of a 4K picture is still 300 pixels
+    if (input.farPlayerPx < FAR_SMALL_PLAYER_PX || input.motion === 'pan' || input.motion === 'zoom') worse('low');
+  } else if (size < 0.25 || input.motion === 'pan' || input.motion === 'zoom') worse('low');
   else if (size < 0.36) worse('medium');
   if (frame) {
     const joints = [L.lShoulder, L.rShoulder, L.lElbow, L.rElbow, L.lWrist, L.rWrist, L.lHip, L.rHip, L.lKnee, L.rKnee];
-    const seen = joints.map((i) => frame[i]?.visibility ?? 0);
+    // Front view, shoulders closed: the clearer side of each pair stands for both
+    const closed = input.view === 'front' && input.width != null && input.height != null && isClosed(frame, input.width, input.height);
+    const seen = joints.map((i) => jointVisibility(frame, i, input.view, closed));
     const meanVis = seen.reduce((sum, v) => sum + v, 0) / seen.length;
     if (meanVis < 0.5) worse('low');
     else if (meanVis < 0.7) worse('medium');
@@ -1695,7 +2235,16 @@ export function readingConfidence(input: {
 }
 
 /** Scores a clip and picks the position to show. Says why when it cannot. */
+/** Under this many pixels tall in the source, a batter is too small for every number to be trusted */
+export const FAR_SMALL_PLAYER_PX = 120;
+
 export type ClipContext = {
+  /** Set after a far-distance read: the batter's height in source pixels. Size is then judged by it, not by share of frame. */
+  farPlayerPx?: number;
+  /** Times of frames where the camera panned or zoomed (far read). The stroke is not looked for within PAN_QUIET seconds after them. */
+  panTimes?: number[];
+  /** Far clips: the bat read from the picture around contact. Absent until it has been read. */
+  batRead?: BatRead | null;
   /** MediaPipe world landmarks, one body per frame, in metres. Same order as `frames`. */
   world?: Landmark[][];
   /** Camera movement seen in the background, not in the player. */
@@ -1762,12 +2311,12 @@ export function analyseDetailed(
     };
   }
 
-  const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths);
+  const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths, context?.panTimes, context?.farPlayerPx !== undefined ? { bat: context.batRead ?? null } : undefined);
   if (!metrics) return { ok: false, problem: feetMissing ? 'feet-out-of-frame' : 'no-body' };
-  const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType);
+  const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType, context?.panTimes, resolved.view);
   const keyFrame = sampled.toOriginal(contact.frame);
   const confidence = combineConfidence(
-    readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion }),
+    readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion, farPlayerPx: context?.farPlayerPx, view: resolved.view, width: w, height: h }),
     contact.confidence,
   );
   metrics.forEach((metric) => { if (metric.confidence !== 'low') metric.confidence = confidence; });

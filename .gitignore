@@ -58,3 +58,6 @@ netlab/local/
 *.mov
 *.avi
 *.heic
+
+# Private test clips and data derived from them. Never commit.
+/.local-fixtures/

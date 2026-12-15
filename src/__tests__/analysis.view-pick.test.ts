@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { VIEW_CALIBRATION, detectView, stanceFrames } from '@/lib/analysis/pose-metrics';
+import { L, VIEW_CALIBRATION, detectView, stanceFrames, viewVisible, type Landmark } from '@/lib/analysis/pose-metrics';
 import { VIEW_THRESHOLDS, chooseView, otherView, viewLabel } from '@/lib/analysis/view-pick';
 
 import { H, W, closedShoulderContactOnly, closedShoulderFrontOnDrive, diagonal, frontOnStance, openChestSideOn, pose, sideOnStance } from './fixtures/view-poses';
@@ -61,7 +61,57 @@ describe('auto camera view', () => {
     expect(otherView('side')).toBe('front');
     expect(viewLabel('front')).toBe('front-on');
     expect(VIEW_THRESHOLDS).toBe(VIEW_CALIBRATION);
-    expect(VIEW_CALIBRATION).toMatchObject({ noseOffsetFront: 0.35, feetFront: 0.22, feetSide: 0.42, seen: 0.5 });
+    expect(VIEW_CALIBRATION).toMatchObject({ noseOffsetFront: 0.45, feetFront: 0.22, feetSide: 0.42, seen: 0.5 });
+  });
+});
+
+describe('view detection on far, front-on clips', () => {
+  const hideFarHip = (lm: Landmark[]): Landmark[] => lm.map((p, i) => (i === L.rHip ? { ...p, visibility: 0.15 } : p));
+
+  it('counts a frame with both shoulders and one hip, not only both hips', () => {
+    expect(viewVisible(hideFarHip(frontOnStance()[0]))).toBe(true);
+    const noHips = frontOnStance()[0].map((p, i) => (i === L.rHip || i === L.lHip ? { ...p, visibility: 0.1 } : p));
+    expect(viewVisible(noHips)).toBe(false);
+  });
+  it('a front-on stance with the far hip below 0.5 is still read, front and confident', () => {
+    const clip = frontOnStance().map(hideFarHip);
+    expect(detectView(clip, W, H)).toMatchObject({ view: 'front', confident: true, face: 1 });
+    expect(detectView(clip, W, H).frames).toBeGreaterThanOrEqual(3);
+  });
+  it('a nose offset up to 0.45 of the ear distance still counts as facing the camera', () => {
+    const clip = Array.from({ length: 20 }, () => { const lm = pose({ face: 'camera', shoulderWidth: 50, feet: 8 }); lm[L.nose] = { ...lm[L.nose], x: lm[L.nose].x + (0.4 * 26) / W }; return lm; });
+    expect(detectView(clip, W, H)).toMatchObject({ view: 'front', confident: true });
+  });
+
+  // 30 fps for 8 s. Walk-in and pan first (the body moves and the face turns), quiet stance, swing, contact at 6 s, then follow-through in profile.
+  const fps = 30;
+  const times = Array.from({ length: 8 * fps }, (_, i) => i / fps);
+  const contact = 6;
+  const farClip = () => times.map((t) => {
+    if (t < 3) return hideFarHip(pose({ face: 'profile', shoulderWidth: 90, feet: 80, swing: 60 * Math.sin(t * 9) }));
+    if (t <= contact + 0.1) return hideFarHip(pose({ face: 'camera', shoulderWidth: 50, feet: 8, swing: t > contact - 0.3 ? 120 * (t - (contact - 0.3)) : 0 }));
+    return hideFarHip(pose({ face: 'profile', shoulderWidth: 100, feet: 90 }));
+  });
+  it('with the contact time the stance window runs from 1.1 s to 0.4 s before it and ends before contact', () => {
+    const clip = farClip();
+    const used = stanceFrames(clip, W, H, { times, contactTime: contact });
+    const idx = used.map((f) => clip.indexOf(f));
+    expect(times[idx[0]]).toBeGreaterThanOrEqual(contact - 1.1 - 1e-9);
+    expect(times[idx[idx.length - 1]]).toBeLessThanOrEqual(contact - 0.4 + 1e-9);
+    expect(times[idx[idx.length - 1]]).toBeLessThan(contact);
+  });
+  it('reads front-on, confident, from that window even though the walk-in and the follow-through look side-on', () => {
+    const d = detectView(farClip(), W, H, { times, contactTime: contact });
+    expect(d).toMatchObject({ view: 'front', confident: true, face: 1, score: 1 });
+  });
+  it('falls back to the older rule only when contact is unknown', () => {
+    expect(stanceFrames(farClip(), W, H).length).toBeGreaterThanOrEqual(VIEW_CALIBRATION.minStance);
+    expect(stanceFrames(farClip(), W, H, { times, contactTime: null })).toEqual(stanceFrames(farClip(), W, H));
+  });
+  it('chooseView passes the timing through and is repeatable', () => {
+    const first = JSON.stringify(chooseView(farClip(), W, H, null, { times, contactTime: contact }));
+    expect(first).toContain('"view":"front"');
+    for (let i = 0; i < 10; i++) expect(JSON.stringify(chooseView(farClip(), W, H, null, { times, contactTime: contact }))).toBe(first);
   });
 });
 

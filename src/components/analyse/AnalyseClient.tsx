@@ -18,8 +18,8 @@ import { PoseFigure } from '@/components/analyse/PoseFigure';
 import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib/analysis/reference';
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
-  ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
-  LOW_CONFIDENCE_MESSAGE, capConfidence, choosePose, overallScore, segmentScore, weakestMeasure,
+  ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, detectView, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
+  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastBatTrace, lastContactTrace, withBatLandmarks, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
@@ -31,15 +31,18 @@ import { GUIDE_SEEN_KEY, guideCardFor, guideIndex, type GuideCardId } from '@/li
 import {
   highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
 } from '@/lib/analysis/pose-overlay';
-import { framingPrompt } from '@/lib/analysis/framing';
+import { SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/analysis/framing';
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
 import { CLEAR_IMAGE, heavyFrameIndexes, preferLiteModel, retakeLine, retakePlan } from '@/lib/analysis/metric-confidence';
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
+import type { BatRead } from '@/lib/analysis/bat-line';
+import { readBat } from '@/lib/analysis/bat-read';
+import { farRequested, lastFarFailure, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
 type PastAnalysis = SavedAnalysis & { token: string };
 import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-detect';
-import { BULK_BALL_LIMIT, BULK_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
+import { BULK_BALL_LIMIT, BULK_READ_MS, SINGLE_CLIP_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
 import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type ShotWindow } from '@/lib/analysis/shot-split';
 
 export type AnalyseTab = 'pose' | 'net';
@@ -160,18 +163,52 @@ function ViewQuestion({ onAnswer }: { onAnswer: (view: View) => void }) {
   );
 }
 
-function seekTo(video: HTMLVideoElement, time: number): Promise<void> {
+
+function seekTo(video: HTMLVideoElement, time: number, wait = true, limitMs = 8000): Promise<void> {
   return new Promise((resolve, reject) => {
-    const timer = window.setTimeout(() => { video.removeEventListener('seeked', done); reject(new Error('unreadable')); }, 8000);
+    const timer = window.setTimeout(() => { video.removeEventListener('seeked', done); reject(new Error('unreadable')); }, limitMs);
     const done = () => {
       window.clearTimeout(timer);
-      // One more frame so the new picture has been drawn before it is read
-      requestAnimationFrame(() => resolve());
+      // One more frame so the new picture has been drawn before it is read (the far detector does not need it)
+      if (wait) requestAnimationFrame(() => resolve());
+      else resolve();
     };
     video.addEventListener('seeked', done, { once: true });
     // Asking for the moment it is already on would never report back
     video.currentTime = Math.abs(video.currentTime - time) < 0.001 ? time + 0.001 : time;
   });
+}
+
+/** How the far read's seeks went: printed with ?farlog=1. Logging only, nothing is decided from it. */
+const seekStats = { count: 0, waitedForSeeked: 0, maxDeltaMs: 0 };
+
+/**
+ * The plain seek (as before) with two guards for a loaded machine: the clip is paused first, and a new seek is
+ * never started while the last one is still running (setting currentTime then restarts it, and under load it
+ * can stall for good). The presented media time is logged for each sample and never used to decide anything.
+ */
+async function seekGuarded(video: HTMLVideoElement, time: number, wait = true): Promise<void> {
+  if (!video.paused) video.pause();
+  if (video.seeking) {
+    seekStats.waitedForSeeked += 1;
+    await new Promise<void>((resolve) => {
+      const done = () => { window.clearTimeout(limit); video.removeEventListener('seeked', done); resolve(); };
+      const limit = window.setTimeout(done, 5000);
+      video.addEventListener('seeked', done);
+    });
+  }
+  type Rvfc = { requestVideoFrameCallback?: (cb: (now: number, meta: { mediaTime: number }) => void) => number };
+  let presented: number | null = null;
+  const rv = video as unknown as Rvfc;
+  // Only a frame shown while the clip is paused counts for the log
+  if (rv.requestVideoFrameCallback) rv.requestVideoFrameCallback((_now, meta) => { if (video.paused) presented = meta.mediaTime; });
+  // A loaded machine can take far longer than 8 s over one seek; the far read waits up to 30 s, then skips that sample
+  await seekTo(video, time, wait, 30000);
+  seekStats.count += 1;
+  const shown = presented ?? video.currentTime;
+  const delta = Math.round(Math.abs(shown - time) * 1000);
+  seekStats.maxDeltaMs = Math.max(seekStats.maxDeltaMs, delta);
+  if (new URLSearchParams(window.location.search).get('farlog') === '1') console.info(`[far] seek ${time.toFixed(3)} s presented ${shown.toFixed(3)} s (${delta} ms)`);
 }
 
 /** What to tell the player when an uploaded clip cannot be read. */
@@ -245,7 +282,8 @@ function drawPose(ctx: CanvasRenderingContext2D, lm: NormalizedLandmark[], optio
 }) {
   const { width: w, height: h } = ctx.canvas;
   const k = screenScale(ctx.canvas);
-  const points = lm.map((point) => ({ x: point.x * w, y: point.y * h, visibility: point.visibility }));
+  const withBat = options?.metrics ? withBatLandmarks(lm, options.metrics) : lm;
+  const points = withBat.map((point) => ({ x: point.x * w, y: point.y * h, visibility: point.visibility }));
   paintOverlay(ctx, points, {
     mode: options?.mode ?? 'batting',
     hand: options?.hand ?? 'right',
@@ -303,6 +341,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
+  // Set when the far-distance read produced the poses: size is then judged in source pixels, not share of frame
+  // Frame rate of the file and the view the detector read, kept for the [far] timing line (logging only)
+  const clipFpsRef = useRef<{ fps: number | null; preSlowed: boolean }>({ fps: null, preSlowed: false });
+  const viewLogRef = useRef<Record<string, unknown> | null>(null);
+  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string; bat?: BatRead | null; contactAt?: number } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
   const [hand, setHand] = useState<Hand>('right');
@@ -341,7 +384,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const consent = useUploadConsent('analyse');
   const fileUrlRef = useRef<string | null>(null);
   // The position shown in the figure under the video
-  const [detail, setDetail] = useState<(Analysis & { pose: NormalizedLandmark[]; width: number; height: number }) | null>(null);
+  const [detail, setDetail] = useState<(Analysis & { pose: NormalizedLandmark[]; width: number; height: number; farPx?: number; farNotice?: string | null }) | null>(null);
   const [coaching, setCoaching] = useState<{ state: 'idle' | 'loading' | 'ready'; text?: string }>({ state: 'idle' });
   // Shape of the picture, so an upright phone video gets an upright box
   const [aspect, setAspect] = useState<number>(16 / 9);
@@ -623,7 +666,18 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     }
 
     // The view comes from the clip's own frames. Not sure: ask once, before scoring, and never guess.
-    const picked = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+    // A far read knows when contact was, so the view is read from the quiet stance before it (1.1 s to 0.4 s earlier)
+    const viewTiming = farRef.current?.contactAt != null ? { times: recording.times, contactTime: farRef.current.contactAt } : undefined;
+    const picked = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current, viewTiming);
+    if (farRef.current) {
+      const d = detectView(recording.frames, video.videoWidth, video.videoHeight, viewTiming);
+      viewLogRef.current = {
+        decision: picked.kind === 'use' ? picked.view : picked.kind, source: picked.kind === 'use' ? picked.source : null, confident: d.confident,
+        face: d.face, feet: Math.round(d.feet * 100) / 100, shoulders: Math.round(d.shoulders * 100) / 100, score: Math.round(d.score * 100) / 100,
+        shoulderRatio: Math.round(d.ratio * 100) / 100, stanceFrames: d.frames,
+      };
+      if (new URLSearchParams(window.location.search).get('farlog') === '1') console.info('[far] view', JSON.stringify(viewLogRef.current));
+    }
     if (picked.kind === 'ask') {
       replayRef.current = { frames: recording.frames, times: recording.times, seen: recording.seen, extra: recording.extra };
       setViewShown(null);
@@ -678,7 +732,17 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const read = m === 'batting' ? detectShot(recording.frames, video.videoWidth, video.videoHeight, { view: vw, hand: hd }) : null;
     const st: ShotType = m === 'batting' ? shotToScore(read, choice) : 'drive';
     setReading(read);
-    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current });
+    const far = m === 'batting' && fromFile ? farRef.current : null;
+    const metricsStart = performance.now();
+    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes, batRead: far?.bat ?? null });
+    if (far && new URLSearchParams(window.location.search).get('farlog') === '1') {
+      console.info('[far] contact', JSON.stringify(lastContactTrace));
+      if (far.timing) {
+        const metricsMs = Math.round(performance.now() - metricsStart);
+        console.info('[far] timing', JSON.stringify({ ...far.timing, metricsMs, totalMs: far.timing.farMs + metricsMs, landmarkChecksum: far.checksum, fps: clipFpsRef.current.fps, preSlowed: clipFpsRef.current.preSlowed, view: viewLogRef.current, panFrames: far.panTimes.length, seeks: { ...seekStats }, firstKeptS: recording.times[0] ?? null }));
+      }
+      if (outcome.ok) console.info('[far] metrics', JSON.stringify({ eye: lastEyeTrace, bat: lastBatTrace, metrics: outcome.analysis.metrics.map((x) => ({ key: x.key, value: Math.round(x.value * 10) / 10, score: x.score, confidence: x.confidence, excused: !!x.excused, reason: x.clearReason ?? null })) }));
+    }
     if (!outcome.ok) {
       setError(outcome.problem === 'no-action'
         ? `We could see a player but not a bowling action after the front foot landed. Check Bowling and ${hd === 'right' ? 'Right' : 'Left'}-handed, and that the clip includes the delivery.`
@@ -700,13 +764,14 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       analysis.warnings.push('more than one person');
       analysis.confidence = capConfidence(analysis.confidence, 'medium');
     }
-    const framing = framingPrompt(recording.frames[analysis.keyFrame], vw);
+    // A far read is judged by the batter's height in source pixels; "Step closer" is for the live camera
+    const framing = far ? null : framingPrompt(recording.frames[analysis.keyFrame], vw);
     if (framing && !analysis.warnings.includes(framing)) analysis.warnings.push(framing);
     setFramingHint(framing);
     const metrics = analysis.metrics;
     setFrameCount(analysis.framesSeen);
     setResults(metrics);
-    setDetail({ ...analysis, pose: recording.frames[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight });
+    setDetail({ ...analysis, pose: recording.frames[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight, farPx: far?.playerPx, farNotice: far?.notice ?? null });
     replayRef.current = fromFile ? { frames: recording.frames, times: recording.times, seen: recording.seen, extra: recording.extra } : null;
     setFrameAt(fromFile ? { index: analysis.keyFrame, total: recording.frames.length, key: analysis.keyFrame } : null);
     setPhase('done');
@@ -731,7 +796,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
 
     // Written feedback, saved to history with the result
     requestCoaching(analysis, m === 'batting' ? st : undefined, recording.frames.length, null, true, { keypoints: sampleKeypoints(recording.frames) });
-    if (fromFile) void refineUpload(video, recording.frames, recording.times, analysis.keyFrame, st);
+    // The refine step re-reads key frames on the whole frame, which would overwrite a far read's landmarks
+    if (fromFile && !far) void refineUpload(video, recording.frames, recording.times, analysis.keyFrame, st);
   }, [stopCamera, presentShot, requestCoaching, refineUpload]);
 
   const startLoop = useCallback(() => {
@@ -896,6 +962,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setCoaching({ state: 'idle' });
     setCompare({ state: 'idle' });
     replayRef.current = null;
+    farRef.current = null;
     // Some phones hand over a clip with no type at all, so the file name is checked too
     const isVideo = file.type.startsWith('video/') || (!file.type && /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(file.name));
     if (!isVideo) {
@@ -917,9 +984,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     // Reads bytes of the file only; the video and the analysis are not touched, and the upload is never held back
     setClipFps(null);
     setClipPreSlowed(false);
+    clipFpsRef.current = { fps: null, preSlowed: false };
     void readFileClipInfo(file).then((info) => {
       setClipFps(info.fps);
       setClipPreSlowed(info.preSlowed);
+      clipFpsRef.current = { fps: info.fps, preSlowed: info.preSlowed };
       if (info.fps != null) console.info(`[far] fps ${info.fps.toFixed(2)} (file index)${info.preSlowed ? ', saved already slowed' : ''}`);
     });
     try {
@@ -942,6 +1011,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       video.src = url;
       video.onended = () => finishRecording();
       await clipReady(video);
+      // The far-distance read steps through the clip, so it never needs play() to be allowed (?far=1, batting only)
+      if (settingsRef.current.mode === 'batting' && farRequested()) {
+        await readBySeeking(video, false);
+        return;
+      }
       try {
         await video.play();
       } catch (err) {
@@ -982,13 +1056,79 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
     const recording: ClipFrames = { until: Infinity, frames: [], times: [], seen: 0, extra: 0, limitSec, bulk };
     recordingRef.current = recording;
+    // Seeking onto the last frame fires 'ended', which would finish the recording half way through the read
+    const endedHandler = video.onended;
+    video.onended = null;
+    try {
+      await readClipBySeeking(video, landmarker, canvas, recording);
+    } finally {
+      video.onended = endedHandler;
+    }
+  }
+
+  async function readClipBySeeking(
+    video: HTMLVideoElement, landmarker: PoseLandmarker, canvas: HTMLCanvasElement,
+    recording: ClipFrames,
+  ) {
     setProgress(0);
     setPhase('recording');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     const ctx = canvas.getContext('2d');
-    const end = Math.min(video.duration, limitSec);
-    const step = seekStepSeconds(end, bulk);
+    // The far read keeps the end and step it was measured with: the first three minutes, a thirtieth of a second or
+    // end / 2400. The normal read below takes the window and step from clip-read, which for a single clip are the same numbers.
+    const farEnd = Math.min(video.duration, SINGLE_CLIP_READ_MS / 1000);
+    const farStep = Math.max(1 / 30, farEnd / 2400);
+    // Far-distance batting read (not yet measured, so only with ?far=1). Anything but a confident read falls
+    // through to the normal whole-frame read below.
+    if (settingsRef.current.mode === 'batting' && farRequested()) {
+      seekStats.count = 0; seekStats.waitedForSeeked = 0; seekStats.maxDeltaMs = 0;
+      const far = await readFarClip({
+        video, end: farEnd, step: farStep, seekTo: (v, time, wait) => seekGuarded(v, time, wait),
+        isCancelled: () => recordingRef.current !== recording,
+        onProgress: setProgress,
+      });
+      if (recordingRef.current !== recording) return;
+      if (!far || far.unsure || far.frames.length === 0) console.info(`[far] fell back to the normal read: ${far ? (far.unsure ? 'batter not picked with confidence' : 'no frames') : (lastFarFailure ?? 'unknown')}`);
+      if (far && !far.unsure && far.frames.length > 0) {
+        recording.frames.push(...(far.frames as NormalizedLandmark[][]));
+        recording.times.push(...far.times);
+        recording.seen = far.seen;
+        recording.extra = far.extra;
+        farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice, timing: far.timing, checksum: far.checksum };
+        if (far.notice) setNotice(far.notice);
+        // No camera view toggle exists, so the far read takes the view from its own frames, as the normal read does.
+        // Not sure: the view stays as it is for finding contact, and the question card is asked before scoring.
+        {
+          const early = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+          if (early.kind === 'use') settingsRef.current = { ...settingsRef.current, view: early.view };
+        }
+        // The bat is read from the picture around contact. Contact is found first with the bat left unread (it does
+        // not take part in finding contact), then the video is looked at for the bat line.
+        try {
+          const { mode: bm, hand: bh, shotType: bchoice, view: bview } = settingsRef.current;
+          if (bm === 'batting') {
+            const first = detectShot(recording.frames, video.videoWidth, video.videoHeight, { view: bview, hand: bh });
+            const firstOutcome = analyseDetailed(recording.frames, bm, bh, video.videoWidth, video.videoHeight, shotToScore(first, bchoice), bview, recording.times, { lengths: lengthsRef.current, farPlayerPx: far.playerPx, panTimes: far.panTimes });
+            const at = lastContactTrace?.time;
+            if (firstOutcome.ok && at != null && farRef.current) {
+              farRef.current.contactAt = at;
+              farRef.current.bat = await readBat({
+                video, contactTime: at, seekTo: (v, t, wait) => seekGuarded(v, t, wait),
+                frames: recording.frames, times: recording.times, batterPx: far.playerPx, hand: bh,
+                log: new URLSearchParams(window.location.search).get('farlog') === '1',
+              });
+            }
+          }
+        } catch (err) { console.info(`[far] bat read failed: ${err instanceof Error ? err.message : String(err)}`); }
+        setProgress(null);
+        finishRecording();
+        return;
+      }
+      setProgress(0);
+    }
+    const end = Math.min(video.duration, recording.limitSec ?? SINGLE_CLIP_READ_MS / 1000);
+    const step = seekStepSeconds(end, recording.bulk ?? false);
     for (let time = 0; time < end; time += step) {
       await seekTo(video, time);
       // Someone started the camera or chose another clip while this one was being read
@@ -1371,20 +1511,22 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
           <div className="flex flex-wrap gap-2">
             {([['auto', '✨ Auto'], ...Object.entries(SHOT_TYPE_LABELS)] as [ShotChoice, string][]).map(([key, label]) => {
               const active = shotType === key;
+              const [emoji, ...words] = label.split(' ');
               return (
                 <button
                   key={key}
                   type="button"
                   disabled={phase === 'recording'}
                   onClick={() => changeShot(key)}
-                  className="rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
                   style={{
                     borderColor: active ? GOLD : 'rgba(255,255,255,0.12)',
                     background:  active ? 'rgba(198,255,26,0.12)' : 'rgba(255,255,255,0.03)',
                     color:       active ? GOLD : 'rgba(255,255,255,0.65)',
                   }}
                 >
-                  {label}
+                  <Glyph e={emoji} size="1.1em" />
+                  {words.join(' ')}
                 </button>
               );
             })}
@@ -1604,12 +1746,20 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         >
           {(() => {
             const viewMismatch = detail.warnings.some((warning) => /front-on|side-on|Turn the phone|Face the camera/i.test(warning));
-            const plan = retakePlan(results, mode, view, { playerSize: detail.playerSize, viewMismatch });
-            const clipLine = detail.confidence === 'low'
-              ? retakeLine('head', detail.playerSize < 0.36 ? 'small' : viewMismatch ? 'angle' : detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' : 'blur', view)
-              : null;
+            const tooSmall = detail.farPx !== undefined ? detail.farPx < SMALL_PLAYER_PX : detail.playerSize < 0.36;
+            const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch });
+            const fewClear = !hasEnoughClear(results);
+            const eyesFar = results.some((m) => m.key === 'headLevel' && m.clearReason === 'far');
+            const batNotClear = results.some((m) => m.clearReason === 'bat');
+            const shoulderHidden = results.some((m) => m.key === 'shoulderLevel' && m.clearReason === 'far');
+            // The reason named is always one a measure actually reported; never "blur" without a blurred measure
+            const clipReason = tooSmall ? 'small' as const : viewMismatch ? 'angle' as const
+              : results.find((m) => m.confidence === 'low' && m.clearReason && m.clearReason !== 'far' && m.clearReason !== 'bat')?.clearReason
+              ?? (detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' as const : null);
+            const clipLine = (detail.confidence === 'low' || fewClear) && clipReason ? retakeLine('head', clipReason, view) : null;
             const retakeText = clipLine ?? plan.line;
-            const hidden = detail.confidence === 'low' || plan.withhold;
+            const hidden = detail.confidence === 'low' || plan.withhold || fewClear;
+            const farNote = detail.farNotice ?? (detail.farPx !== undefined && detail.farPx < SMALL_PLAYER_PX ? SMALL_PLAYER_MESSAGE : null);
             const fix = topFix(results);
             const weak = weakestMeasure(results);
             const strong = strongestMeasure(results);
@@ -1632,6 +1782,18 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                 )}
                 {hidden && !retakeText && (
                   <p className="mt-3 text-sm leading-relaxed text-amber-200">{LOW_CONFIDENCE_MESSAGE}</p>
+                )}
+                {eyesFar && (
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-300">Eyes level was too far to read at this distance, so it is left out of the score.</p>
+                )}
+                {batNotClear && (
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-300">Bat not clear: the bat could not be seen well enough to measure its angle, so it is left out of the score.</p>
+                )}
+                {shoulderHidden && (
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-300">Shoulder alignment is not shown on far clips yet, so it is left out of the score.</p>
+                )}
+                {farNote && (
+                  <p className="mt-3 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{farNote}</p>
                 )}
                 {!hidden && strong && (
                   <p className="mt-4 text-sm leading-relaxed text-white">
@@ -1706,7 +1868,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
               {reading.confident ? '.' : ', though it was a close call.'} If that is not the shot you played, pick the right one above and it will be marked again.
             </p>
           )}
-          {detail && detail.playerSize < 0.3 && (
+          {detail && detail.farPx === undefined && detail.playerSize < 0.3 && (
             <p className="mb-4 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">
               The player is small in this video (about {Math.round(detail.playerSize * 100)}% of the picture height), so these
               numbers are less reliable. Film closer, with the player filling at least a third of the height.
@@ -1739,7 +1901,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">You · {detail.keyLabel}</p>
-                    <PoseFigure pose={detail.pose} width={detail.width} height={detail.height} metrics={results} mode={mode} hand={hand}
+                    <PoseFigure pose={withBatLandmarks(detail.pose, results)} width={detail.width} height={detail.height} metrics={results} mode={mode} hand={hand}
                       view={view} shot={mode === 'batting' ? shownShot : undefined} mirrored={mirrored} size={300} />
                   </div>
                   <div>

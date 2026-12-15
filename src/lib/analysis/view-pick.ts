@@ -1,7 +1,7 @@
 // Pure. Where the camera view comes from now that the player no longer picks it: the clip's own frames.
 // The same frames always give the same answer. Scoring maths is untouched; this only decides which view is used.
 
-import { VIEW_CALIBRATION, detectView, type Landmark, type View } from './pose-metrics';
+import { VIEW_CALIBRATION, detectView, type Landmark, type View, type ViewTiming } from './pose-metrics';
 
 export type { View };
 export type ViewSource = 'auto' | 'asked' | 'corrected';
@@ -18,8 +18,8 @@ export type ViewChoice =
  * `forced` is what the player answered or corrected. Without it: confident gives the detected view, not confident asks
  * (never a silent guess), and a clip with too few readable frames is left to the analysis to report.
  */
-export function chooseView(frames: Landmark[][], w: number, h: number, forced?: { view: View; source: ViewSource } | null): ViewChoice {
-  const d = detectView(frames, w, h);
+export function chooseView(frames: Landmark[][], w: number, h: number, forced?: { view: View; source: ViewSource } | null, timing?: ViewTiming): ViewChoice {
+  const d = detectView(frames, w, h, timing);
   if (forced) return { kind: 'use', view: forced.view, source: forced.source, ratio: d.ratio };
   if (d.ratio === 0) return { kind: 'unread' };
   return d.confident ? { kind: 'use', view: d.view, source: 'auto', ratio: d.ratio } : { kind: 'ask', ratio: d.ratio };
