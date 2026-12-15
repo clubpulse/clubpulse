@@ -9,9 +9,12 @@ import { PILLARS, type Pillar } from '@/lib/nav/pillars';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
 
-type Props = { pillar: Pillar; sections: Array<{ title: string | null; links: NavLink[] }>; /** Shown straight after the header, before the page links */ lead?: ReactNode };
+type Props = { pillar: Pillar; sections: Array<{ title: string | null; links: NavLink[] }>; /** Shown straight after the header, before the page links */ lead?: ReactNode;
+  /** Calm layout: the lead is the page; every other page link sits in one closed "More" list, and "On the way" is hidden */ calm?: boolean };
 
-export function PillarPageView({ pillar, sections, lead }: Props) {
+export function PillarPageView({ pillar, sections: given, lead, calm = false }: Props) {
+  const all = given.flatMap((sec) => sec.links);
+  const sections = calm && lead && all.length > 0 ? [{ title: 'More', links: all }] : given;
   const colours = { '--mg-from': pillar.from, '--mg-to': pillar.to } as CSSProperties;
   // Where each section's cards start in the order they appear, so they fade in one after another
   const starts = sections.map((_, i) => sections.slice(0, i).reduce((n, sec) => n + sec.links.length, 0));
@@ -76,7 +79,7 @@ export function PillarPageView({ pillar, sections, lead }: Props) {
         );
       })}
 
-      {pillar.soon.length > 0 && (
+      {!calm && pillar.soon.length > 0 && (
         <section aria-label="On the way" className="mg-in" style={{ '--mg-i': total + 1, padding: '18px', borderRadius: '16px', border: '1px dashed rgba(255,255,255,0.2)' } as CSSProperties}>
           <h2 style={{ margin: '0 0 12px', fontSize: '13px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' }}>On the way</h2>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px' }}>

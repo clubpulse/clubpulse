@@ -23,17 +23,20 @@ import { MagicCard } from '@/components/magic/MagicCard';
 import { getHomeCards, type HomeRole } from '@/lib/home/cards';
 import { HomeGreeting } from '@/components/home/HomeGreeting';
 import { TodayPlayer } from '@/components/home/TodayPlayer';
+import { HomeTabs } from '@/components/home/HomeTabs';
+import { PlayerProgress } from '@/components/home/PlayerProgress';
+import { PlayerSchedule } from '@/components/home/PlayerSchedule';
 import { nextStep } from '@/lib/home/cards';
 import { daysAgoIso } from '@/lib/utils/dates';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
 const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ as?: string; child?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ as?: string; child?: string; seg?: string }> }) {
   const user = await requireUser();
   const supabase = await createClient();
   const clubId = await getPrimaryClubId(user.id);
-  const [{ as: asked, child }, jar] = await Promise.all([searchParams, cookies()]);
+  const [{ as: asked, child, seg: segParam }, jar] = await Promise.all([searchParams, cookies()]);
 
   const [profile, play, fixtures, club, activity, base, adminClubs] = await Promise.all([
     fetchProfile(supabase, user.id),
@@ -90,10 +93,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {page && roleData ? (
         <>
           <HomeGreeting greeting={`${greeting}${name ? `, ${name}` : ''}`} role={page.role} pages={pages} />
-          {todayCards}
+          {page.role === 'player' ? (
+            // All three views are on the page; switching between them is local, so it is instant
+            <HomeTabs
+              initial={segParam === 'progress' || segParam === 'schedule' ? segParam : 'today'}
+              today={todayCards}
+              progress={<PlayerProgress userId={user.id} />}
+              schedule={<PlayerSchedule fixtures={fixtures as never[]} />}
+            />
+          ) : todayCards}
           {page.role === 'player' ? (
             // The design's Today is the five cards above. The four cards and the tools grid stay one tap away.
-            <details className="app-more" style={{ maxWidth: 980, borderRadius: 16, border: '1px solid rgba(255,255,255,0.12)', background: '#121A36' }}>
+            <details className="app-more" style={{ maxWidth: 'none', borderRadius: 16, border: '1px solid rgba(255,255,255,0.12)', background: '#121A36' }}>
               <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, padding: '14px 18px', fontWeight: 700, color: '#fff' }}>
                 <span>All player tools <span style={{ fontWeight: 500, color: 'rgba(255,255,255,0.72)' }}>every page, in one place</span></span>
               </summary>
