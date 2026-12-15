@@ -525,8 +525,8 @@ describe('eyes too close together to read', () => {
     return { x: 0.5, y: 0.35 + j * 0.003, visibility: 0.9 };
   });
   const times = Array.from({ length: 30 }, (_, i) => i / 30);
-  const run = (eyePx: number, earPx: number) => {
-    const out = metrics.analyse(times.map(() => frame(eyePx, earPx)), 'batting', 'right', W, H, 'drive', 'front', times);
+  const run = (eyePx: number, earPx: number, view: 'front' | 'side' = 'front') => {
+    const out = metrics.analyse(times.map(() => frame(eyePx, earPx)), 'batting', 'right', W, H, 'drive', view, times);
     return out?.find((m: { key: string }) => m.key === 'headLevel');
   };
   it('sets the measure aside as too far to read, so it never scores or counts', () => {
@@ -538,12 +538,63 @@ describe('eyes too close together to read', () => {
     expect(metrics.lastEyeTrace.line).toBe('none');
     expect(metrics.overallScore([m])).toBeDefined();
   });
-  it('falls back to the ear line when that passes the floor, and scores normally when the eyes do', () => {
-    const ears = run(3, 14);
-    expect(metrics.lastEyeTrace.line).toBe('ears');
-    expect(ears.excused).not.toBe(true);
+  it('never uses the ear line from the front: the ears overlap when the shoulders are closed', () => {
+    const m = run(3, 14, 'front');
+    expect(metrics.lastEyeTrace.line).toBe('none');
+    expect(m.clearReason).toBe('far');
+  });
+  it('scores normally when the eyes pass the floors', () => {
     const eyes = run(14, 20);
     expect(metrics.lastEyeTrace.line).toBe('eyes');
     expect(eyes.excused).not.toBe(true);
+  });
+});
+
+describe('drive contact with the backlift top hidden on the back wrist', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 1000, H = 1000;
+  const times = Array.from({ length: 160 }, (_, i) => i * 0.05);
+  const handY = (t: number) => (t < 3 ? 0.6 : t < 4.5 ? 0.6 - (t - 3) * 0.2 : t < 6.6 ? 0.3 : t < 6.8 ? 0.3 + (t - 6.6) * 1.6 : t < 7.0 ? 0.62 + (t - 6.8) * 0.2 : 0.66);
+  const make = (backVis: (t: number) => number) => times.map((t) => Array.from({ length: 33 }, (_, j) => {
+    if (j === 16) return { x: 0.55, y: handY(t), visibility: backVis(t) };
+    if (j === 15) return { x: 0.5, y: Math.min(0.5, handY(t) + 0.05), visibility: 0.9 }; // front wrist moves with the hands
+    if (j === 11) return { x: 0.45, y: 0.3, visibility: 0.9 };
+    if (j === 12) return { x: 0.55, y: 0.3, visibility: 0.9 };
+    return { x: 0.5, y: 0.1 + j * 0.02, visibility: 0.9 };
+  })).map((f, i) => f.map((p, j) => (j === 15 && times[i] >= 7.0 ? { ...p, y: 0.31 } : p)));
+  it('finds the downswing peak on the faint back wrist (visibility 0.3 to 0.5)', () => {
+    const frames = make((t) => (t > 6.15 && t < 6.7 ? 0.35 : 0.9));
+    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front');
+    expect(metrics.lastContactTrace.drive.peakFrame).not.toBeNull();
+    expect(metrics.lastContactTrace.branch).toContain('drive-peak-speed');
+    expect(times[pick.frame]).toBeGreaterThan(6.55);
+    expect(times[pick.frame]).toBeLessThan(6.9);
+  });
+  it('falls back to the front wrist when the back wrist is hidden through the top', () => {
+    const frames = make((t) => (t > 6.15 && t < 6.7 ? 0.05 : 0.9));
+    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front');
+    expect(metrics.lastContactTrace.drive.peakFrame).not.toBeNull();
+    expect(times[pick.frame]).toBeLessThan(6.9);
+  });
+});
+
+describe('metric jumps with a hidden far hip', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 3840, H = 2160;
+  // Shoulders closed: the far hip and shoulder are faint, so the visibility-gated trunk is null on every frame.
+  // The joints barely move; none of that may read as a jump.
+  const times = Array.from({ length: 13 }, (_, i) => 2.17 + i * 0.0167);
+  const faint = (i: number) => i >= 4 && i <= 8;
+  const frames = times.map((_, i) => Array.from({ length: 33 }, (_, j) => {
+    const v = faint(i) && [12, 24, 14, 26, 16].includes(j) ? 0.05 : 0.9;
+    const x = 0.5 + (j % 3) * 0.01 + (i % 2) * 0.001; // 3.8 px of jitter on every joint
+    const y = j === 11 || j === 12 ? 0.3 : j === 23 || j === 24 ? 0.3 + 90 / H : 0.1 + j * 0.01;
+    return { x, y, visibility: v };
+  }));
+  it('does not turn the metrics low on a trunk that the visibility gate could not measure', () => {
+    const out = metrics.analyse(frames, 'batting', 'right', W, H, 'pull', 'front', times);
+    expect(out).not.toBeNull();
+    const bad = out.filter((m: { confidence: string; clearReason?: string }) => m.confidence === 'low' && m.clearReason !== 'far');
+    expect(bad).toEqual([]);
   });
 });

@@ -476,6 +476,15 @@ const torsoOf = (lm: Landmark[], w: number, h: number) => {
   return Math.max(1, dist(mid(px(L.lShoulder), px(L.rShoulder)), mid(px(L.lHip), px(L.rHip))));
 };
 
+/** Trunk length from the joint positions alone: the shoulder and hip midpoints, whatever their visibility. Null only when they coincide. */
+function trunkByPosition(lm: Landmark[] | undefined, w: number, h: number): number | null {
+  if (!lm) return null;
+  const a = lm[L.lShoulder], b = lm[L.rShoulder], c = lm[L.lHip], d = lm[L.rHip];
+  if (!a || !b || !c || !d) return null;
+  const v = Math.hypot(((a.x + b.x) / 2 - (c.x + d.x) / 2) * w, ((a.y + b.y) / 2 - (c.y + d.y) / 2) * h);
+  return v > 1 ? v : null;
+}
+
 export type FramePick = { frame: number; confidence: ScoreConfidence };
 
 /**
@@ -879,8 +888,10 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     if (arrived != null) {
       // The hands arriving at the front shoulder can come after the hit, with the arms folding into the follow-through.
       // Contact is not later than the fastest part of the downswing by more than DRIVE_LATE_SECONDS.
-      let peakFrame: number | null = null;
-      if (speeds.length > 0) {
+      // The backlift top comes before the arrival and the downswing between them: find it on the wrists directly,
+      // because the back wrist is often too faint at the top for the speed search above to have started.
+      let peakFrame: number | null = drivePeak(arrived);
+      if (peakFrame == null && speeds.length > 0) {
         const top = speeds.reduce((a, b) => (b.speed > a.speed ? b : a));
         const band = speeds.filter((sample) => sample.i <= top.i && sample.speed >= top.speed * 0.9);
         peakFrame = (band.length > 0 ? band : [top]).reduce((a, b) => (a.i <= b.i ? a : b)).i;
@@ -890,7 +901,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
       driveTrace = {
         arrivalFrame: arrived, arrivalTime: clock[arrived] ?? 0, peakFrame, peakTime: peakFrame != null ? clock[peakFrame] ?? 0 : null,
         chosen: late ? 'peak-speed' : 'arrival',
-        why: peakFrame == null ? 'no downswing speed to compare' : late ? `arrival is more than ${DRIVE_LATE_SECONDS} s after the fastest downswing` : 'arrival is within the limit of the fastest downswing',
+        why: peakFrame == null ? 'no downswing speed to compare (neither wrist was readable between the backlift top and the arrival)' : late ? `arrival is more than ${DRIVE_LATE_SECONDS} s after the fastest downswing` : 'arrival is within the limit of the fastest downswing',
       };
       return finish({ frame, confidence: 'medium' }, late ? 'drive-peak-speed' : 'drive-arrival');
     }
@@ -912,6 +923,50 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   const mid = sorted[Math.floor(sorted.length / 2)].speed;
   const confidence: ScoreConfidence = peak.speed >= Math.max(mid * 1.4, 1) ? 'high' : 'medium';
   return finish({ frame: best.i, confidence }, 'speed-peak');
+
+  // Fastest downswing before a drive's arrival. Speed trace only: wrist points at visibility 0.3 or more count, short
+  // gaps are bridged, and the back wrist is used unless it is too thin, then the front wrist.
+  function drivePeak(arrived: number): number | null {
+    const trunkPx = medianTrunk(frames, w, h) || trunk;
+    const track = (joint: number): (Point | null)[] => {
+      const raw = frames.map((lm, i) => (!lm || quiet(i) || (lm[joint]?.visibility ?? 0) < 0.3 ? null : { x: lm[joint].x * w, y: lm[joint].y * h }));
+      for (let i = 1; i < n - 1; i++) {
+        if (raw[i]) continue;
+        const a = i - 1;
+        let b = i;
+        while (b < n && !raw[b]) b++;
+        if (b < n && raw[a] && (clock[b] ?? 0) - (clock[a] ?? 0) <= BRIDGE_SECONDS) {
+          for (let k = a + 1; k < b; k++) {
+            const u = ((clock[k] ?? 0) - (clock[a] ?? 0)) / Math.max((clock[b] ?? 0) - (clock[a] ?? 0), 1e-6);
+            raw[k] = { x: raw[a]!.x + (raw[b]!.x - raw[a]!.x) * u, y: raw[a]!.y + (raw[b]!.y - raw[a]!.y) * u };
+          }
+        }
+        i = b;
+      }
+      return raw;
+    };
+    const frontWristIdx = hand === 'right' ? L.lWrist : L.rWrist;
+    for (const joint of [wrist, frontWristIdx]) {
+      const pts = track(joint);
+      let top = -1;
+      for (let i = lo; i < arrived; i++) {
+        const p = pts[i];
+        if (p && (top < 0 || p.y < (pts[top] as Point).y)) top = i;
+      }
+      if (top < 0 || top >= arrived - 1) continue;
+      const found: { i: number; speed: number }[] = [];
+      for (let i = top + 1; i <= arrived; i++) {
+        const a = pts[i - 1], b = pts[i];
+        if (!a || !b || b.y <= a.y) continue; // downswing only
+        const dt = Math.max(1 / 240, (clock[i] ?? 0) - (clock[i - 1] ?? 0));
+        found.push({ i, speed: dist(a, b) / dt / Math.max(trunkPx, 1) });
+      }
+      if (found.length === 0) continue;
+      const peak = found.reduce((a, b) => (b.speed > a.speed ? b : a));
+      return found.filter((f) => f.i <= peak.i && f.speed >= peak.speed * 0.9).reduce((a, b) => (a.i <= b.i ? a : b)).i;
+    }
+    return null;
+  }
 
   // A drive meets the ball as the hands first arrive at the front shoulder and check.
   function driveArrival(): number | null {
@@ -1260,7 +1315,7 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
     let value: number | null;
     if (def.key === 'headStability') value = shotType === 'pull' ? headOnTrunk(scored, w, h) : headWobble(scored, w, h);
     else if (def.key === 'headLevel') {
-      const head = headLine(scored, w, h);
+      const head = headLine(scored, w, h, view, medianTrunk(frames, w, h));
       lastEyeTrace = head.trace;
       if (head.line === 'none') {
         // Too far to read: shown as a set-aside measure, never as a score
@@ -1311,6 +1366,11 @@ function median(values: number[]) {
 }
 
 
+function medianTrunk(frames: Landmark[][], w: number, h: number): number {
+  const t = frames.map((lm) => trunkByPosition(lm, w, h)).filter((v): v is number => v != null);
+  return t.length ? median(t) : 0;
+}
+
 /** Below this the eye line is a few pixels long and its tilt is noise */
 export const MIN_EYE_PX = 8;
 export const MIN_EYE_TRUNKS = 0.08;
@@ -1322,13 +1382,14 @@ export let lastEyeTrace: EyeTrace | null = null;
  * Which head line can be read: the eyes if they are far enough apart in the source picture, else the ears if they
  * are, else none. A tilt from a line that short is noise (34 degrees on a straight drive), so it is set aside.
  */
-function headLine(window: Landmark[][], w: number, h: number): { line: 'eyes' | 'ears' | 'none'; value: number | null; trace: EyeTrace } {
+function headLine(window: Landmark[][], w: number, h: number, view: View, clipTrunk: number): { line: 'eyes' | 'ears' | 'none'; value: number | null; trace: EyeTrace } {
   const sep = (lm: Landmark[], a: number, b: number) => Math.hypot((lm[a].x - lm[b].x) * w, (lm[a].y - lm[b].y) * h);
   const seen = (lm: Landmark[], a: number, b: number) => (lm[a]?.visibility ?? 0) >= 0.3 && (lm[b]?.visibility ?? 0) >= 0.3;
   const eyes = window.filter((lm) => seen(lm, 2, 5));
-  const ears = window.filter((lm) => seen(lm, 7, 8));
-  const trunks = window.map((lm) => torsoOf(lm, w, h)).filter((v): v is number => v != null);
-  const trunk = trunks.length ? median(trunks) : 0;
+  // Side view only: both ears clearly seen. From the front, with the shoulders closed, the ears overlap and say nothing.
+  const ears = view === 'side' ? window.filter((lm) => (lm[7]?.visibility ?? 0) >= MIN_VISIBILITY && (lm[8]?.visibility ?? 0) >= MIN_VISIBILITY) : [];
+  const trunks = window.map((lm) => trunkByPosition(lm, w, h)).filter((v): v is number => v != null);
+  const trunk = trunks.length ? median(trunks) : clipTrunk;
   const eyePx = eyes.length ? median(eyes.map((lm) => sep(lm, 2, 5))) : 0;
   const earPx = ears.length ? median(ears.map((lm) => sep(lm, 7, 8))) : 0;
   const passes = (px: number) => px >= MIN_EYE_PX && (trunk <= 0 || px / trunk >= MIN_EYE_TRUNKS);
@@ -1339,7 +1400,7 @@ function headLine(window: Landmark[][], w: number, h: number): { line: 'eyes' | 
   }
   if (ears.length && passes(earPx)) {
     const value = medianOrNull(ears.map((lm) => tilt({ x: lm[7].x * w, y: lm[7].y * h }, { x: lm[8].x * w, y: lm[8].y * h })));
-    return { line: 'ears', value, trace: { ...base, line: 'ears', decision: 'eyes too close together, scored on the ear line' } };
+    return { line: 'ears', value, trace: { ...base, line: 'ears', decision: 'eyes too close together, scored on the ear line (side view)' } };
   }
   return { line: 'none', value: null, trace: { ...base, line: 'none', decision: 'set aside: too far to read the eyes' } };
 }
@@ -1502,14 +1563,20 @@ function annotateConfidence(metrics: MetricResult[], pool: Landmark[][], w: numb
       visibility = [...visibility].sort((a, b) => b - a).slice(0, Math.ceil(visibility.length / 2));
     }
     const jumps: number[] = [];
+    // Trunk from the joint positions (the far hip may be hidden); the clip's median when a frame has none
+    const clipTrunk = medianTrunk(pool, w, h) || 1;
     for (let i = 1; i < pool.length - 1; i++) {
-      const torso = torsoOf(pool[i], w, h) ?? 1;
+      const torso = trunkByPosition(pool[i], w, h) ?? clipTrunk;
+      const closed = isClosed(pool[i], w, h);
       let worst = 0;
       for (const joint of joints) {
         const prev = pool[i - 1]?.[joint];
         const here = pool[i]?.[joint];
         const next = pool[i + 1]?.[joint];
         if (!prev || !here || !next) continue;
+        // A joint that is not seen on one of the three frames has no measured path to jump along
+        if (Math.min(jointVisibility(pool[i - 1], joint, view, isClosed(pool[i - 1], w, h)), jointVisibility(pool[i], joint, view, closed),
+          jointVisibility(pool[i + 1], joint, view, isClosed(pool[i + 1], w, h))) < MIN_VISIBILITY) continue;
         const mid = { x: (prev.x + next.x) / 2, y: (prev.y + next.y) / 2 };
         worst = Math.max(worst, Math.hypot((here.x - mid.x) * w, (here.y - mid.y) * h) / torso);
       }
