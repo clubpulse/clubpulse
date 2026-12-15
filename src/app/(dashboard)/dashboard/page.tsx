@@ -104,7 +104,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ) : todayCards}
           {page.role === 'player' ? (
             // The design's Today is the five cards above. The four cards and the tools grid stay one tap away.
-            <details className="app-more" style={{ maxWidth: 980, borderRadius: 16, border: '1px solid rgba(255,255,255,0.12)', background: '#121A36' }}>
+            <details className="app-more" style={{ maxWidth: 'none', borderRadius: 16, border: '1px solid rgba(255,255,255,0.12)', background: '#121A36' }}>
               <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, padding: '14px 18px', fontWeight: 700, color: '#fff' }}>
                 <span>All player tools <span style={{ fontWeight: 500, color: 'rgba(255,255,255,0.72)' }}>every page, in one place</span></span>
               </summary>

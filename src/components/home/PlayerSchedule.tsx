@@ -6,7 +6,7 @@ const day = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', 
 /** Home > Schedule for a player: club nets and fixtures from the availability list, and the way to find a coach. */
 export function PlayerSchedule({ fixtures }: { fixtures: Fixture[] }) {
   return (
-    <section aria-label="Schedule" style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 980 }}>
+    <section aria-label="Schedule" style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 'none' }}>
       <span className="app-section">Club nets and fixtures</span>
       {fixtures.length === 0 ? (
         <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,.72)' }}>No fixtures listed yet.</p>
