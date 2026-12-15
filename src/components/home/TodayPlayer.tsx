@@ -5,6 +5,8 @@ import { pickFix } from '@/lib/launch/fix';
 import { daysAgoIso } from '@/lib/utils/dates';
 import { momentumLine, quoteFor } from '@/lib/home/today';
 import { AppIcon } from '@/components/app/AppIcon';
+import { OneFixCard } from '@/components/home/OneFixCard';
+import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
 
 type Row = { created_at: string; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
 
@@ -33,21 +35,19 @@ export async function TodayPlayer({ userId, scoresThisWeek, nextUp }: { userId: 
         <blockquote className="app-big" style={{ margin: 0, textWrap: 'pretty' }}>{quoteFor(today)}</blockquote>
       </figure>
 
-      <div className="app-card app-lime">
-        <span className="app-eyebrow">YOUR ONE FIX</span>
-        {fix?.fixLabel ? (
-          <>
-            <span className="app-big">{fix.fixLabel}</span>
-            {rows[0]?.coaching_paragraph ? <span style={{ fontSize: 14, lineHeight: 1.45 }}>{rows[0].coaching_paragraph}</span> : null}
-            <Link href="/academy/plan" className="app-ink-pill">Turn it into a drill</Link>
-          </>
-        ) : (
-          <>
-            <span className="app-big">Film one clip to get one clear fix.</span>
-            <Link href="/analyse" className="app-ink-pill">Film a clip</Link>
-          </>
-        )}
-      </div>
+      {fix?.fixLabel ? (() => {
+        // The card shows a validated short answer, never the paragraph. Older clips with no answer get the safe default.
+        const card = oneFixFor((rows[0]?.result_json as { oneFix?: unknown } | undefined)?.oneFix, fix.fixLabel);
+        const delta = fix.before != null ? fix.mark - fix.before : null;
+        const chips = [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])];
+        return <OneFixCard fix={card} bullets={whyBullets(card, null)} chips={chips} />;
+      })() : (
+        <div className="app-card app-lime">
+          <span className="app-eyebrow">YOUR ONE FIX</span>
+          <span className="app-big">Film one clip to get one clear fix.</span>
+          <Link href="/analyse" className="app-ink-pill">Film a clip</Link>
+        </div>
+      )}
 
       <div className="app-card app-ask">
         <span className="app-eyebrow" style={{ color: '#C6FF1A' }}>COACH AI</span>
