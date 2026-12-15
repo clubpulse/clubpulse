@@ -19,7 +19,7 @@ import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
-  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastBatTrace, lastContactTrace, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
+  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastContactTrace, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
@@ -33,7 +33,7 @@ import { SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/anal
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
 import { CLEAR_IMAGE, heavyFrameIndexes, preferLiteModel, retakeLine, retakePlan } from '@/lib/analysis/metric-confidence';
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
-import { farRequested, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
+import { farRequested, readFarClip } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
 type PastAnalysis = SavedAnalysis & { token: string };
@@ -135,18 +135,11 @@ const SEEK_STEP = 1 / 30;
 function seekTo(video: HTMLVideoElement, time: number, wait = true): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => { video.removeEventListener('seeked', done); reject(new Error('unreadable')); }, 8000);
-    // Where the browser says when a frame is presented, wait for it, so a read never sees the previous picture
-    let presented = typeof (video as HTMLVideoElement & { requestVideoFrameCallback?: unknown }).requestVideoFrameCallback !== 'function';
-    if (!presented) (video as HTMLVideoElement & { requestVideoFrameCallback: (cb: () => void) => number }).requestVideoFrameCallback(() => { presented = true; });
     const done = () => {
       window.clearTimeout(timer);
-      // One more frame so the new picture has been drawn before it is read
-      const finish = () => { if (wait) requestAnimationFrame(() => resolve()); else resolve(); };
-      if (presented) { finish(); return; }
-      // A seek to the picture already on screen presents nothing new: do not wait for ever
-      const until = performance.now() + 150;
-      const poll = () => { if (presented || performance.now() > until) finish(); else requestAnimationFrame(poll); };
-      poll();
+      // One more frame so the new picture has been drawn before it is read (the far detector does not need it)
+      if (wait) requestAnimationFrame(() => resolve());
+      else resolve();
     };
     video.addEventListener('seeked', done, { once: true });
     // Asking for the moment it is already on would never report back
@@ -284,7 +277,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
   // Set when the far-distance read produced the poses: size is then judged in source pixels, not share of frame
-  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string } | null>(null);
+  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
   const [hand, setHand] = useState<Hand>('right');
@@ -632,15 +625,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const st: ShotType = m === 'batting' ? shotToScore(read, choice) : 'drive';
     setReading(read);
     const far = m === 'batting' && fromFile ? farRef.current : null;
-    const metricsStart = performance.now();
     const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes });
     if (far && new URLSearchParams(window.location.search).get('farlog') === '1') {
       console.info('[far] contact', JSON.stringify(lastContactTrace));
-      if (far.timing) {
-        const metricsMs = Math.round(performance.now() - metricsStart);
-        console.info('[far] timing', JSON.stringify({ ...far.timing, metricsMs, totalMs: far.timing.farMs + metricsMs, landmarkChecksum: far.checksum, panFrames: far.panTimes.length }));
-      }
-      if (outcome.ok) console.info('[far] metrics', JSON.stringify({ eye: lastEyeTrace, bat: lastBatTrace, metrics: outcome.analysis.metrics.map((x) => ({ key: x.key, value: Math.round(x.value * 10) / 10, score: x.score, confidence: x.confidence, excused: !!x.excused, reason: x.clearReason ?? null })) }));
+      if (outcome.ok) console.info('[far] metrics', JSON.stringify({ eye: lastEyeTrace, metrics: outcome.analysis.metrics.map((x) => ({ key: x.key, value: Math.round(x.value * 10) / 10, score: x.score, confidence: x.confidence, excused: !!x.excused, reason: x.clearReason ?? null })) }));
     }
     if (!outcome.ok) {
       setError(outcome.problem === 'no-action'
@@ -956,7 +944,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         recording.times.push(...far.times);
         recording.seen = far.seen;
         recording.extra = far.extra;
-        farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice, timing: far.timing, checksum: far.checksum };
+        farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice };
         if (far.notice) setNotice(far.notice);
         setProgress(null);
         finishRecording();
