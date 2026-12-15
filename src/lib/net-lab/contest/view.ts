@@ -25,7 +25,7 @@ export const formatFor = (key: FormatKey): Partial<Format> => WIDE_BY_FORMAT[key
 export const paceKmh = (paceMs: number | null | undefined): number | null => (paceMs == null ? null : Math.round(paceMs * 3.6));
 
 /** Assumption: how far from the middle of the stumps counts as which line, in metres (stump half width is 0.114). */
-export const LINE_EDGES = { stumps: STUMP_HALF_WIDTH, offStump: 0.35, wide: 1.0 } as const;
+export const LINE_EDGES = { stumps: STUMP_HALF_WIDTH, offStump: 0.35, wide: WIDE_OFF_M } as const;
 export function lineLabel(x: number | null | undefined): string | null {
   if (x == null) return null;
   const a = Math.abs(x);
