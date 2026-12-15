@@ -9,7 +9,7 @@ export const CLEAR_IMAGE = 'Clear image not obtained';
 
 export const UNMEASURED_MESSAGE = CLEAR_IMAGE;
 
-export type ClearReason = 'blur' | 'small' | 'angle' | 'hidden';
+export type ClearReason = 'blur' | 'small' | 'angle' | 'hidden' | 'far';
 
 /** The readings a skill stands on. A miss here is worth a retake, not a quiet dash. */
 const KEY_METRICS: Record<'bowling' | 'batting', Record<'side' | 'front', readonly string[]>> = {
@@ -51,6 +51,7 @@ export function retakeLine(key: string, reason: ClearReason, view: 'side' | 'fro
       ? 'Body was side-on: film from front-on for this check'
       : 'Body was front-on: film from the side for this check';
   }
+  if (reason === 'far') return 'Too far to read the eyes: step closer, or zoom in so the head is bigger';
   if (reason === 'hidden') return 'Joint hidden: make sure the whole body stays in view';
   const part = key.startsWith('arm') ? 'Arm' : key.toLowerCase().includes('knee') ? 'Knee' : key.toLowerCase().includes('head') ? 'Head' : 'It';
   return `${part} was blurred: film in brighter light, use slow-mo/60fps if available`;
@@ -78,7 +79,7 @@ export function retakePlan(
     if (opts?.viewMismatch) return 'angle';
     return metric.clearReason ?? 'blur';
   };
-  const rank: Record<ClearReason, number> = { small: 0, angle: 1, hidden: 2, blur: 3 };
+  const rank: Record<ClearReason, number> = { small: 0, angle: 1, hidden: 2, blur: 3, far: 4 };
   const ordered = [...keyFails].sort((a, b) => rank[reasonFor(a)] - rank[reasonFor(b)] || keys.indexOf(a.key) - keys.indexOf(b.key));
   const first = ordered[0];
   const failed = keyFails.length;

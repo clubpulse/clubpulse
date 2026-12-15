@@ -19,7 +19,7 @@ import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
-  LOW_CONFIDENCE_MESSAGE, MIN_CLEAR_METRICS, lastContactTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
+  LOW_CONFIDENCE_MESSAGE, MIN_CLEAR_METRICS, lastContactTrace, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
@@ -626,7 +626,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setReading(read);
     const far = m === 'batting' && fromFile ? farRef.current : null;
     const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes });
-    if (far && new URLSearchParams(window.location.search).get('farlog') === '1') console.info('[far] contact', JSON.stringify(lastContactTrace));
+    if (far && new URLSearchParams(window.location.search).get('farlog') === '1') {
+      console.info('[far] contact', JSON.stringify(lastContactTrace));
+      if (outcome.ok) console.info('[far] metrics', JSON.stringify({ eye: lastEyeTrace, metrics: outcome.analysis.metrics.map((x) => ({ key: x.key, value: Math.round(x.value * 10) / 10, score: x.score, confidence: x.confidence, excused: !!x.excused, reason: x.clearReason ?? null })) }));
+    }
     if (!outcome.ok) {
       setError(outcome.problem === 'no-action'
         ? `We could see a player but not a bowling action after the front foot landed. Check Bowling and ${hd === 'right' ? 'Right' : 'Left'}-handed, and that the clip includes the delivery.`
@@ -1592,7 +1595,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch });
             const fewClear = clearMetricCount(results) < MIN_CLEAR_METRICS;
             const clipLine = detail.confidence === 'low' || fewClear
-              ? retakeLine('head', tooSmall ? 'small' : viewMismatch ? 'angle' : results.find((m) => m.confidence === 'low' && m.clearReason)?.clearReason ?? (detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' : 'blur'), view)
+              ? retakeLine('head', tooSmall ? 'small' : viewMismatch ? 'angle' : results.find((m) => m.confidence === 'low' && m.clearReason && m.clearReason !== 'far')?.clearReason ?? (detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' : 'blur'), view)
               : null;
             const retakeText = clipLine ?? plan.line;
             const hidden = detail.confidence === 'low' || plan.withhold || fewClear;

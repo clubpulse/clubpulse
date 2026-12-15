@@ -611,10 +611,14 @@ export type ContactTrace = { branch: string; frame: number; time: number; confid
   note?: string;
   /** The camera view the pick was made for (always the one the user chose) and which body logic ran */
   view?: View;
-  logic?: 'front-width' | 'side-angle' };
+  logic?: 'front-width' | 'side-angle';
+  /** Drive shots: where the hands arrived at the front shoulder, where the downswing was fastest, and which was used */
+  drive?: { arrivalFrame: number; arrivalTime: number; peakFrame: number | null; peakTime: number | null; chosen: 'arrival' | 'peak-speed'; why: string } };
 export let lastContactTrace: ContactTrace | null = null;
 /** A hidden stretch shorter than this is bridged by a straight line between the wrist points either side of it */
 const BRIDGE_SECONDS = 0.35;
+/** A drive's arrival frame may not come later than the fastest downswing by more than this */
+const DRIVE_LATE_SECONDS = 0.08;
 
 export function findContact(frames: Landmark[][], hand: Hand, w: number, h: number, times?: number[], shot?: ShotType, panTimes?: number[], view: View = 'side'): FramePick {
   const wrist = hand === 'right' ? L.rWrist : L.lWrist;
@@ -632,6 +636,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   let bodyCandidates: { time: number; rate: number; width: number }[] | undefined;
   let bodyNote: string | undefined;
   let bodyLogic: 'front-width' | 'side-angle' | undefined;
+  let driveTrace: ContactTrace['drive'];
   const finish = (pick: FramePick, branch: string): FramePick => {
     let out = pick;
     if (panTimes?.length && quiet(out.frame)) {
@@ -643,7 +648,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     lastContactTrace = {
       branch, frame: out.frame, time: clock[out.frame] ?? 0, confidence: out.confidence,
       windowStart: panTimes?.length ? firstPan : null, windowEnd: panTimes?.length ? lastPan + PAN_QUIET : null,
-      candidates: bodyCandidates, note: bodyNote, view, logic: bodyLogic,
+      candidates: bodyCandidates, note: bodyNote, view, logic: bodyLogic, drive: driveTrace,
     };
     return out;
   };
@@ -871,7 +876,24 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   }
   if (shot === 'drive') {
     const arrived = driveArrival();
-    if (arrived != null) return finish({ frame: arrived, confidence: 'medium' }, 'drive-arrival');
+    if (arrived != null) {
+      // The hands arriving at the front shoulder can come after the hit, with the arms folding into the follow-through.
+      // Contact is not later than the fastest part of the downswing by more than DRIVE_LATE_SECONDS.
+      let peakFrame: number | null = null;
+      if (speeds.length > 0) {
+        const top = speeds.reduce((a, b) => (b.speed > a.speed ? b : a));
+        const band = speeds.filter((sample) => sample.i <= top.i && sample.speed >= top.speed * 0.9);
+        peakFrame = (band.length > 0 ? band : [top]).reduce((a, b) => (a.i <= b.i ? a : b)).i;
+      }
+      const late = peakFrame != null && (clock[arrived] ?? 0) - (clock[peakFrame] ?? 0) > DRIVE_LATE_SECONDS;
+      const frame = late && peakFrame != null ? levelBat(peakFrame) : arrived;
+      driveTrace = {
+        arrivalFrame: arrived, arrivalTime: clock[arrived] ?? 0, peakFrame, peakTime: peakFrame != null ? clock[peakFrame] ?? 0 : null,
+        chosen: late ? 'peak-speed' : 'arrival',
+        why: peakFrame == null ? 'no downswing speed to compare' : late ? `arrival is more than ${DRIVE_LATE_SECONDS} s after the fastest downswing` : 'arrival is within the limit of the fastest downswing',
+      };
+      return finish({ frame, confidence: 'medium' }, late ? 'drive-peak-speed' : 'drive-arrival');
+    }
   }
   if (speeds.length === 0) {
     let frame = Math.min(hi, Math.max(lo, top));
@@ -1237,12 +1259,27 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
   for (const def of defs) {
     let value: number | null;
     if (def.key === 'headStability') value = shotType === 'pull' ? headOnTrunk(scored, w, h) : headWobble(scored, w, h);
-    else value = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
+    else if (def.key === 'headLevel') {
+      const head = headLine(scored, w, h);
+      lastEyeTrace = head.trace;
+      if (head.line === 'none') {
+        // Too far to read: shown as a set-aside measure, never as a score
+        if (head.trace.sepPx > 0 || head.trace.earSepPx != null) {
+          const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+          metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far' });
+        }
+        continue;
+      }
+      value = head.value;
+    } else value = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
     if (value === null) continue;
     const ideal: [number, number] = overrides[def.key] ?? def.ideal;
     metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best) });
   }
-  const checked = annotateConfidence(metrics, scored, w, h, hand, view);
+  // Measures already set aside keep their reason; the rest are judged on how well they were seen
+  const aside = metrics.filter((m) => m.clearReason === 'far');
+  const checked = [...annotateConfidence(metrics.filter((m) => m.clearReason !== 'far'), scored, w, h, hand, view), ...aside];
+  checked.sort((a, b) => metrics.findIndex((m) => m.key === a.key) - metrics.findIndex((m) => m.key === b.key));
   return checked.length >= 2 ? checked : null;
 }
 
@@ -1271,6 +1308,40 @@ function median(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+
+/** Below this the eye line is a few pixels long and its tilt is noise */
+export const MIN_EYE_PX = 8;
+export const MIN_EYE_TRUNKS = 0.08;
+
+export type EyeTrace = { sepPx: number; sepTrunks: number; line: 'eyes' | 'ears' | 'none'; earSepPx: number | null; decision: string };
+export let lastEyeTrace: EyeTrace | null = null;
+
+/**
+ * Which head line can be read: the eyes if they are far enough apart in the source picture, else the ears if they
+ * are, else none. A tilt from a line that short is noise (34 degrees on a straight drive), so it is set aside.
+ */
+function headLine(window: Landmark[][], w: number, h: number): { line: 'eyes' | 'ears' | 'none'; value: number | null; trace: EyeTrace } {
+  const sep = (lm: Landmark[], a: number, b: number) => Math.hypot((lm[a].x - lm[b].x) * w, (lm[a].y - lm[b].y) * h);
+  const seen = (lm: Landmark[], a: number, b: number) => (lm[a]?.visibility ?? 0) >= 0.3 && (lm[b]?.visibility ?? 0) >= 0.3;
+  const eyes = window.filter((lm) => seen(lm, 2, 5));
+  const ears = window.filter((lm) => seen(lm, 7, 8));
+  const trunks = window.map((lm) => torsoOf(lm, w, h)).filter((v): v is number => v != null);
+  const trunk = trunks.length ? median(trunks) : 0;
+  const eyePx = eyes.length ? median(eyes.map((lm) => sep(lm, 2, 5))) : 0;
+  const earPx = ears.length ? median(ears.map((lm) => sep(lm, 7, 8))) : 0;
+  const passes = (px: number) => px >= MIN_EYE_PX && (trunk <= 0 || px / trunk >= MIN_EYE_TRUNKS);
+  const base = { sepPx: eyePx, sepTrunks: trunk > 0 ? eyePx / trunk : 0, earSepPx: ears.length ? earPx : null };
+  if (eyes.length && passes(eyePx)) {
+    const value = medianOrNull(eyes.map((lm) => tilt({ x: lm[2].x * w, y: lm[2].y * h }, { x: lm[5].x * w, y: lm[5].y * h })));
+    return { line: 'eyes', value, trace: { ...base, line: 'eyes', decision: 'scored on the eyes' } };
+  }
+  if (ears.length && passes(earPx)) {
+    const value = medianOrNull(ears.map((lm) => tilt({ x: lm[7].x * w, y: lm[7].y * h }, { x: lm[8].x * w, y: lm[8].y * h })));
+    return { line: 'ears', value, trace: { ...base, line: 'ears', decision: 'eyes too close together, scored on the ear line' } };
+  }
+  return { line: 'none', value: null, trace: { ...base, line: 'none', decision: 'set aside: too far to read the eyes' } };
 }
 
 /** How far a line is from level, 0 to 90 degrees, whichever way it runs */

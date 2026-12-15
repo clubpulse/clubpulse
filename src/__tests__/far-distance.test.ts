@@ -483,3 +483,67 @@ describe('retake line uses the measures own reason', () => {
     expect(retakeLine('head', 'blur', 'front')).toContain('blurred');
   });
 });
+
+describe('drive contact is not after the fastest downswing', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 1000, H = 1000;
+  // 8 s at 20 fps. Right-hander: wrist 16 is the batting hand, 15 the front wrist. Hands rise (backlift) to 4.5 s,
+  // sweep down fastest 6.6 to 6.8 s, then keep moving; the front wrist reaches the front shoulder only at 7.0 s.
+  const times = Array.from({ length: 160 }, (_, i) => i * 0.05);
+  const handY = (t: number) => (t < 3 ? 0.6 : t < 4.5 ? 0.6 - (t - 3) * 0.2 : t < 6.6 ? 0.3 : t < 6.8 ? 0.3 + (t - 6.6) * 1.6 : t < 7.0 ? 0.62 + (t - 6.8) * 0.2 : 0.66);
+  const frames = times.map((t) => Array.from({ length: 33 }, (_, j) => {
+    if (j === 16) return { x: 0.55, y: handY(t), visibility: 0.9 };
+    if (j === 15) return { x: 0.5, y: t < 7.0 ? 0.5 : 0.31, visibility: 0.9 }; // front wrist crosses the shoulder line at 7.0 s
+    if (j === 11) return { x: 0.45, y: 0.3, visibility: 0.9 };
+    if (j === 12) return { x: 0.55, y: 0.3, visibility: 0.9 };
+    return { x: 0.5, y: 0.1 + j * 0.02, visibility: 0.9 };
+  }));
+  it('takes the fastest-downswing frame when the arrival comes later than 0.08 s after it', () => {
+    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front');
+    const trace = metrics.lastContactTrace;
+    expect(trace.drive).toBeDefined();
+    expect(trace.drive.arrivalTime).toBeGreaterThanOrEqual(6.95);
+    expect(trace.drive.chosen).toBe('peak-speed');
+    expect(times[pick.frame]).toBeLessThanOrEqual(6.85);
+  });
+});
+
+describe('eyes too close together to read', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 3840, H = 2160;
+  // A batter 200 px tall: trunk about 60 px, eyes 3 px apart and 34 degrees off level (noise)
+  const frame = (eyePx: number, earPx: number) => Array.from({ length: 33 }, (_, j) => {
+    const tiltDy = eyePx * Math.tan((34 * Math.PI) / 180);
+    if (j === 2) return { x: 0.5 - eyePx / 2 / W, y: 0.4 - tiltDy / 2 / H, visibility: 0.8 };
+    if (j === 5) return { x: 0.5 + eyePx / 2 / W, y: 0.4 + tiltDy / 2 / H, visibility: 0.8 };
+    if (j === 7) return { x: 0.5 - earPx / 2 / W, y: 0.4, visibility: 0.8 };
+    if (j === 8) return { x: 0.5 + earPx / 2 / W, y: 0.4, visibility: 0.8 };
+    if (j === 11) return { x: 0.5 - 20 / W, y: 0.43, visibility: 0.9 };
+    if (j === 12) return { x: 0.5 + 20 / W, y: 0.43, visibility: 0.9 };
+    if (j === 23) return { x: 0.5 - 12 / W, y: 0.43 + 60 / H, visibility: 0.9 };
+    if (j === 24) return { x: 0.5 + 12 / W, y: 0.43 + 60 / H, visibility: 0.9 };
+    return { x: 0.5, y: 0.35 + j * 0.003, visibility: 0.9 };
+  });
+  const times = Array.from({ length: 30 }, (_, i) => i / 30);
+  const run = (eyePx: number, earPx: number) => {
+    const out = metrics.analyse(times.map(() => frame(eyePx, earPx)), 'batting', 'right', W, H, 'drive', 'front', times);
+    return out?.find((m: { key: string }) => m.key === 'headLevel');
+  };
+  it('sets the measure aside as too far to read, so it never scores or counts', () => {
+    const m = run(3, 4);
+    expect(m).toBeDefined();
+    expect(m.excused).toBe(true);
+    expect(m.confidence).toBe('low');
+    expect(m.clearReason).toBe('far');
+    expect(metrics.lastEyeTrace.line).toBe('none');
+    expect(metrics.overallScore([m])).toBeDefined();
+  });
+  it('falls back to the ear line when that passes the floor, and scores normally when the eyes do', () => {
+    const ears = run(3, 14);
+    expect(metrics.lastEyeTrace.line).toBe('ears');
+    expect(ears.excused).not.toBe(true);
+    const eyes = run(14, 20);
+    expect(metrics.lastEyeTrace.line).toBe('eyes');
+    expect(eyes.excused).not.toBe(true);
+  });
+});
