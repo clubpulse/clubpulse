@@ -19,7 +19,7 @@ import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
-  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastContactTrace, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
+  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastBatTrace, lastContactTrace, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
@@ -33,7 +33,7 @@ import { SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/anal
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
 import { CLEAR_IMAGE, heavyFrameIndexes, preferLiteModel, retakeLine, retakePlan } from '@/lib/analysis/metric-confidence';
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
-import { farRequested, readFarClip } from '@/lib/analysis/far-pipeline';
+import { farRequested, lastFarFailure, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
 type PastAnalysis = SavedAnalysis & { token: string };
@@ -145,6 +145,66 @@ function seekTo(video: HTMLVideoElement, time: number, wait = true): Promise<voi
     // Asking for the moment it is already on would never report back
     video.currentTime = Math.abs(video.currentTime - time) < 0.001 ? time + 0.001 : time;
   });
+}
+
+/** How the exact seeks of the far read went: printed with ?farlog=1 */
+const seekStats = { count: 0, retries: 0, maxDeltaMs: 0 };
+
+/**
+ * Moves a paused clip to an exact moment and waits for a presented frame whose media time is that moment (within
+ * half a frame at 30 a second). There is no time-out that reads whatever is showing: a frame that does not match is
+ * waited for, then the seek is asked again, and after the last try the read fails rather than use a stale picture.
+ */
+function seekExact(video: HTMLVideoElement, time: number): Promise<void> {
+  const HALF_FRAME = 1 / 60;
+  const ATTEMPTS = 5;
+  const PER_ATTEMPT_MS = 3000;
+  type WithRvfc = { requestVideoFrameCallback?: (cb: (now: number, meta: { mediaTime: number }) => void) => number; cancelVideoFrameCallback?: (id: number) => void };
+  const v = video as unknown as WithRvfc;
+  const attempt = (n: number): Promise<number> => new Promise((resolve) => {
+    let settled = false;
+    let handle = 0;
+    const finish = (delta: number) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      video.removeEventListener('seeked', onSeeked);
+      if (handle && v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(handle);
+      resolve(delta);
+    };
+    const timer = window.setTimeout(() => finish(Number.POSITIVE_INFINITY), PER_ATTEMPT_MS);
+    // Already stopped on this very moment: the picture showing is the one asked for, and no seek would present another
+    if (n === 0 && !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - time) <= 1 / 240) { finish(Math.abs(video.currentTime - time)); return; }
+    const watch = () => {
+      handle = v.requestVideoFrameCallback!((_now, meta) => {
+        const delta = Math.abs(meta.mediaTime - time);
+        if (delta <= HALF_FRAME) finish(delta);
+        else if (!settled) watch();
+      });
+    };
+    // Without frame callbacks the media time after 'seeked' is all there is to check
+    const onSeeked = () => { if (!v.requestVideoFrameCallback) finish(Math.abs(video.currentTime - time)); };
+    video.addEventListener('seeked', onSeeked);
+    if (v.requestVideoFrameCallback) watch();
+    // Asking for the moment it is already on would never report back; later tries step off it and back
+    const nudge = n > 0 ? (n % 2 === 1 ? 0.002 : -0.002) : 0;
+    video.currentTime = Math.abs(video.currentTime - time) < 0.001 && n === 0 ? time + 0.001 : time + nudge;
+    if (n > 0) window.setTimeout(() => { if (!settled) video.currentTime = time; }, 50);
+  });
+  return (async () => {
+    for (let n = 0; n < ATTEMPTS; n++) {
+      const delta = await attempt(n);
+      seekStats.count += n === 0 ? 1 : 0;
+      if (delta <= HALF_FRAME) {
+        seekStats.maxDeltaMs = Math.max(seekStats.maxDeltaMs, Math.round(delta * 1000));
+        if (n > 0) seekStats.retries += n;
+        return;
+      }
+    }
+    seekStats.retries += ATTEMPTS;
+    console.info(`[far] seek to ${time.toFixed(3)} s never presented a matching frame after ${ATTEMPTS} tries`);
+    throw new Error('unreadable');
+  })();
 }
 
 /** What to tell the player when an uploaded clip cannot be read. */
@@ -277,7 +337,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
   // Set when the far-distance read produced the poses: size is then judged in source pixels, not share of frame
-  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null } | null>(null);
+  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
   const [hand, setHand] = useState<Hand>('right');
@@ -625,10 +685,15 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const st: ShotType = m === 'batting' ? shotToScore(read, choice) : 'drive';
     setReading(read);
     const far = m === 'batting' && fromFile ? farRef.current : null;
+    const metricsStart = performance.now();
     const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes });
     if (far && new URLSearchParams(window.location.search).get('farlog') === '1') {
       console.info('[far] contact', JSON.stringify(lastContactTrace));
-      if (outcome.ok) console.info('[far] metrics', JSON.stringify({ eye: lastEyeTrace, metrics: outcome.analysis.metrics.map((x) => ({ key: x.key, value: Math.round(x.value * 10) / 10, score: x.score, confidence: x.confidence, excused: !!x.excused, reason: x.clearReason ?? null })) }));
+      if (far.timing) {
+        const metricsMs = Math.round(performance.now() - metricsStart);
+        console.info('[far] timing', JSON.stringify({ ...far.timing, metricsMs, totalMs: far.timing.farMs + metricsMs, landmarkChecksum: far.checksum, panFrames: far.panTimes.length, seeks: { ...seekStats }, firstKeptS: recording.times[0] ?? null }));
+      }
+      if (outcome.ok) console.info('[far] metrics', JSON.stringify({ eye: lastEyeTrace, bat: lastBatTrace, metrics: outcome.analysis.metrics.map((x) => ({ key: x.key, value: Math.round(x.value * 10) / 10, score: x.score, confidence: x.confidence, excused: !!x.excused, reason: x.clearReason ?? null })) }));
     }
     if (!outcome.ok) {
       setError(outcome.problem === 'no-action'
@@ -933,18 +998,20 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     // Far-distance batting read (not yet measured, so only with ?far=1). Anything but a confident read falls
     // through to the normal whole-frame read below.
     if (settingsRef.current.mode === 'batting' && farRequested()) {
+      seekStats.count = 0; seekStats.retries = 0; seekStats.maxDeltaMs = 0;
       const far = await readFarClip({
-        video, end, step, seekTo: (v, time, wait) => seekTo(v, time, wait),
+        video, end, step, seekTo: (v, time) => seekExact(v, time),
         isCancelled: () => recordingRef.current !== recording,
         onProgress: setProgress,
       });
       if (recordingRef.current !== recording) return;
+      if (!far || far.unsure || far.frames.length === 0) console.info(`[far] fell back to the normal read: ${far ? (far.unsure ? 'batter not picked with confidence' : 'no frames') : (lastFarFailure ?? 'unknown')}`);
       if (far && !far.unsure && far.frames.length > 0) {
         recording.frames.push(...(far.frames as NormalizedLandmark[][]));
         recording.times.push(...far.times);
         recording.seen = far.seen;
         recording.extra = far.extra;
-        farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice };
+        farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice, timing: far.timing, checksum: far.checksum };
         if (far.notice) setNotice(far.notice);
         setProgress(null);
         finishRecording();

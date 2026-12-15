@@ -58,6 +58,14 @@ function farLog(): boolean {
  * Measured on IMG_1002 and IMG_1010: stroke max 0.91 to 1.01, whip pan 1.85 to 3.3, zoom up to 5.5. */
 export const PAN_SPEED = 1.25;
 
+/** Why the last far read gave nothing (null when it produced a read). Printed by the caller so the far path never ends silently. */
+export let lastFarFailure: string | null = null;
+function failFar(reason: string): null {
+  lastFarFailure = reason;
+  console.info(`[far] no far read: ${reason}`);
+  return null;
+}
+
 export function farRequested(): boolean {
   try { return new URLSearchParams(window.location.search).get('far') === '1'; } catch { return false; }
 }
@@ -80,7 +88,13 @@ export type FarRead = {
   panTimes: number[];
   /** The pick was close: the normal read is better than guessing, and tap-to-confirm is not built yet */
   unsure: boolean;
+  /** Milliseconds per stage, for ?farlog=1 */
+  timing?: FarTiming;
+  /** A checksum of the rounded landmarks: two runs of the same clip should print the same one */
+  checksum?: string;
 };
+
+export type FarTiming = { decodeMs: number; detectMs: number; poseMs: number; farMs: number; frames: number; backend: string; engine: string | null; threads: number | null };
 
 export type FarOptions = {
   video: HTMLVideoElement;
@@ -116,6 +130,7 @@ async function loadDetector() {
 type PoseBackend = {
   name: FarRead['backend'];
   engine: string | null;
+  threads?: number;
   /** Landmarks in full-frame normalised coordinates for the batter in this body box, or null */
   read: (video: HTMLVideoElement, body: Box, crop: Box | null, frame: Frame) => Promise<Landmark[] | null>;
   close: () => void;
@@ -167,6 +182,7 @@ async function rtmposeBackend(): Promise<PoseBackend> {
   return {
     name: 'rtmpose-m',
     engine,
+    threads: ort.env.wasm.numThreads,
     close: () => { void live.release(); },
     read: async (video, body, _crop, frame) => {
       const box = modelBox(body, input);
@@ -291,12 +307,27 @@ export function panFrames(bodies: (Box | null)[], times: number[], limit = PAN_S
   });
 }
 
+/** A short fingerprint of the landmarks at 1e-3 of the frame: identical runs print the same text */
+export function landmarkChecksum(frames: Landmark[][]): string {
+  let h = 2166136261;
+  for (const lm of frames) for (const p of lm) {
+    for (const v of [Math.round(p.x * 1000), Math.round(p.y * 1000), Math.round((p.visibility ?? 0) * 100)]) {
+      h = Math.imul(h ^ (v & 0xffff), 16777619) >>> 0;
+    }
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
 // ---------- the read ----------
 
 /** Returns null when anything fails or the batter cannot be picked with confidence, so the normal read runs. */
 export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
   const { video } = o;
   const frame: Frame = { width: video.videoWidth, height: video.videoHeight };
+  lastFarFailure = null;
+  const started = performance.now();
+  let decodeMs = 0, detectMs = 0, poseMs = 0;
+  const timed = async (work: () => Promise<void>) => { const t0 = performance.now(); await work(); decodeMs += performance.now() - t0; };
   let backend: PoseBackend | null = null;
   let small: PoseBackend | null = null;
   try {
@@ -304,15 +335,17 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const detector = await loadDetector();
     const tracker = new PlayerTracker();
     const firstSecond: SeenPerson[] = [];
-    const detectStep = o.step * DETECT_EVERY;
     // Seeking onto the very last frame ends the clip, so both passes stop one step short of it
     const last = o.end - o.step;
     try {
       // The first second is detected on every sampled frame so a batter who is in shot from the start is found at once
-      for (let t = 0; t < last; t += t < FIRST_SECOND ? o.step : detectStep) {
-        await o.seekTo(video, t, false);
+      for (let k = 0; k * o.step < last; k += k * o.step < FIRST_SECOND ? 1 : DETECT_EVERY) {
+        const t = k * o.step;
+        await timed(() => o.seekTo(video, t, false));
         if (o.isCancelled()) return null;
+        const d0 = performance.now();
         const found = detector.detect(video);
+        detectMs += performance.now() - d0;
         const dets: Detection[] = (found.detections ?? []).flatMap((d) => {
           const b = d.boundingBox;
           return b ? [{ box: { x: b.originX, y: b.originY, w: b.width, h: b.height }, score: d.categories[0]?.score ?? 0 }] : [];
@@ -324,13 +357,15 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     } finally { detector.close(); }
 
     const choice = chooseBatter(tracker.tracks, frame);
+    if (choice.id === null || choice.margin < SURE_MARGIN) console.info(`[far] batter not picked with confidence: id ${choice.id}, margin ${choice.margin}; the normal read runs`);
     if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'mediapipe-heavy', engine: null, playerPx: 0, notice: null, smallHeavyFrames: 0, panTimes: [], unsure: true };
     const batter = tracker.tracks.find((tr) => tr.id === choice.id);
-    if (!batter) return null;
+    if (!batter) return failFar(`the chosen track ${choice.id} is not in the tracker (tracks: ${tracker.tracks.map((tr) => tr.id).join(',')})`);
 
     // Pass 2: one smoothed box per sampled frame, then pose on each crop
+    // A fixed grid from t = 0: sample k is always at k * step, whatever frames are kept or rejected
     const times: number[] = [];
-    for (let t = 0; t < last; t += o.step) times.push(t);
+    for (let k = 0; k * o.step < last; k++) times.push(k * o.step);
     const raw = times.map((t) => boxAt(batter.points, t));
     const panning = panFrames(raw, times);
     const smoothed = smoothBoxes(raw, 0.35, panning);
@@ -346,17 +381,21 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const keptBody: number[] = [];
     const keptPan: boolean[] = [];
     let seen = 0;
+    let noBox = 0;
     for (let i = 0; i < times.length; i++) {
-      await o.seekTo(video, times[i]);
+      await timed(() => o.seekTo(video, times[i]));
       if (o.isCancelled()) return null;
       const body = bodies[i];
+      if (!body) noBox += 1;
       if (body) {
         // A batter under SMALL_BODY_PX is read with Heavy on a large upscale; the rest with the main model
         const useSmall: boolean = body.h < SMALL_BODY_PX && backend.name !== 'mediapipe-heavy';
         if (useSmall && !small) small = await heavyBackend().catch(() => null);
         const reader: PoseBackend = useSmall && small ? small : backend;
         if (reader !== backend) smallHeavyFrames += 1;
+        const p0 = performance.now();
         const lm = await reader.read(video, body, crops[i], frame);
+        poseMs += performance.now() - p0;
         if (lm && (poseBox(lm, frame) || usablePose(lm))) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
         else {
           if (body.h < SMALL_BODY_PX && !panning[i]) unreadSmall.push(times[i]);
@@ -373,7 +412,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
       }
       o.onProgress(40 + Math.round((i / times.length) * 60));
     }
-    if (frames.length === 0) return null;
+    if (frames.length === 0) return failFar(`no frame read: ${times.length} sampled, ${noBox} without a batter box, ${times.length - noBox} read but rejected; batter track ${choice.id} of ${tracker.tracks.length}`);
 
     const heights = batter.points.filter((p) => p.seen).map((p) => p.box.h).sort((a, b) => a - b);
     const playerPx = heights[Math.floor(heights.length / 2)] ?? 0;
@@ -387,13 +426,16 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const filtered = filterJoints(frames, { fps: 1 / o.step, width: frame.width, height: frame.height, bodyHeights: keptBody, times: kept })
       // Not read while the camera whips round: every joint is marked unseen so the stroke is never found there
       .map((lm, i) => (blankedAt(i) ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
+    const threads = backend.engine === 'wasm' ? (backend.threads ?? null) : null;
+    const timing: FarTiming = { decodeMs: Math.round(decodeMs), detectMs: Math.round(detectMs), poseMs: Math.round(poseMs), farMs: Math.round(performance.now() - started), frames: kept.length, backend: backend.name, engine: backend.engine, threads };
     return {
+      timing, checksum: landmarkChecksum(filtered),
       frames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
       notice: note.tooSmall ? SMALL_PLAYER_MESSAGE : unreadSmall.length >= 3 ? SMALL_START_MESSAGE : note.advice,
       smallHeavyFrames, panTimes: times.filter((_, i) => panning[i]), unsure: false,
     };
-  } catch {
-    return null;
+  } catch (err) {
+    return failFar(`error: ${err instanceof Error ? err.message : String(err)}`);
   } finally {
     backend?.close();
     small?.close();

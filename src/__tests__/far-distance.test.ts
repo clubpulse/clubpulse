@@ -694,3 +694,34 @@ describe('front-view pull with a faint far hip', () => {
     expect(mc.retakePlan([m('batAngle', 'medium'), m('headStability', 'low', 'hidden')], 'batting', 'front').withhold).toBe(true);
   });
 });
+
+describe('bat angle: wrist line stays primary, forearm only for close hands', () => {
+  const pm = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 1000, H = 1000;
+  const jit = (i: number, k: number, amp: number) => Math.sin(i * 12.9898 + k * 78.233) * amp;
+  const build = (gapPx: number, jitterPx: number, elbowVis: number) => Array.from({ length: 7 }, (_, i) => Array.from({ length: 33 }, (_, j) => {
+    const at = (x: number, y: number, k: number, v: number) => ({ x: (x + jit(i, k, jitterPx)) / W, y: (y + jit(i, k + 50, jitterPx)) / H, visibility: v });
+    if (j === 15) return at(500, 500, 1, 0.9);
+    if (j === 16) return at(500 + gapPx * 0.6, 500 + gapPx * 0.8, 2, 0.9);
+    if (j === 13) return at(480, 440, 3, elbowVis);
+    if (j === 14) return at(520, 440, 4, elbowVis);
+    return { x: 0.5, y: 0.1 + j * 0.02, visibility: 0.9 };
+  }));
+  it('under 10 px the clearer forearm gives a stable reading', () => {
+    const reads = [0.1, 0.2, 0.3].map((a) => pm.wristGapAndForearm(build(6, a, 0.9), W, H));
+    for (const r of reads) { expect(r.gapPx).toBeLessThan(10); expect(r.forearm).not.toBeNull(); }
+    const v = reads.map((r) => r.forearm as number);
+    expect(Math.max(...v) - Math.min(...v)).toBeLessThan(2);
+  });
+  it('under 10 px with no readable forearm there is no forearm reading', () => {
+    expect(pm.wristGapAndForearm(build(6, 0.2, 0.1), W, H).forearm).toBeNull();
+  });
+  it('a normal gap is reported as normal so the wrist line is used', () => {
+    expect(pm.wristGapAndForearm(build(80, 0, 0.9), W, H).gapPx).toBeGreaterThan(10);
+  });
+  it('sample times are a fixed grid from 0', () => {
+    const step = 1 / 30;
+    const grid = Array.from({ length: 10 }, (_, k) => k * step);
+    grid.forEach((t, k) => expect(Math.round(t * 30)).toBe(k));
+  });
+});

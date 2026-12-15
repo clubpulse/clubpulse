@@ -1320,6 +1320,32 @@ function battingValue(lm: Landmark[], key: string, hand: Hand, w: number, h: num
   return null;
 }
 
+/** Wrists closer than this many pixels cannot give a bat line: a fraction of a pixel of jitter swings the angle by degrees */
+export const MIN_WRIST_GAP_PX = 10;
+
+/**
+ * Where the hands sit within MIN_WRIST_GAP_PX the wrist line is not trusted. This gives the wrist gap in pixels
+ * (median over the window's frames with both wrists seen) and, for a close pair, the bat angle from the clearer
+ * forearm (elbow to wrist). The wrist line stays the primary reading; this only supplies the fallback.
+ */
+export function wristGapAndForearm(frames: Landmark[][], w: number, h: number): { gapPx: number | null; forearm: number | null } {
+  const px = (lm: Landmark[], i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  const both = frames.filter((lm) => visible(lm, L.lWrist, L.rWrist));
+  if (both.length === 0) return { gapPx: null, forearm: null };
+  const gapPx = median(both.map((lm) => dist(px(lm, L.lWrist), px(lm, L.rWrist))));
+  const sides = [{ elbow: L.lElbow, wrist: L.lWrist }, { elbow: L.rElbow, wrist: L.rWrist }];
+  const clarity = (s: { elbow: number; wrist: number }) => median(frames.map((lm) => Math.min(lm[s.elbow]?.visibility ?? 0, lm[s.wrist]?.visibility ?? 0)));
+  const best = [...sides].sort((a, b) => clarity(b) - clarity(a))[0];
+  const angles = frames
+    .filter((lm) => visible(lm, best.elbow, best.wrist) && dist(px(lm, best.elbow), px(lm, best.wrist)) >= MIN_WRIST_GAP_PX)
+    .map((lm) => {
+      const a = px(lm, best.elbow), b = px(lm, best.wrist);
+      const line = Math.abs((Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI);
+      return Math.min(line, 180 - line);
+    });
+  return { gapPx, forearm: angles.length >= 2 ? median(angles) : null };
+}
+
 function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths, panTimes?: number[]): MetricResult[] | null {
   const repaired = repairBoneLengths(framesIn, w, h, lengths);
   const frames = prepareFrames(repaired);
@@ -1366,6 +1392,23 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
         continue;
       }
       value = head.value;
+    } else if (def.key === 'batSwingPlane') {
+      // The wrist line is the reading. Only when the hands are under MIN_WRIST_GAP_PX apart is the clearer forearm used.
+      const wristValue = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
+      const close = wristGapAndForearm(scored, w, h);
+      if (close.gapPx !== null && close.gapPx < MIN_WRIST_GAP_PX) {
+        value = close.forearm;
+        lastBatTrace = { line: value === null ? 'none' : 'forearm', sepPx: Math.round(close.gapPx * 10) / 10, frames: scored.length, value: value === null ? null : Math.round(value * 100) / 100 };
+        if (value === null) {
+          // Hands too close to give a line and no readable forearm: set aside, like eyes level at a distance
+          const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+          metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far' });
+          continue;
+        }
+      } else {
+        value = wristValue;
+        lastBatTrace = { line: wristValue === null ? 'none' : 'wrists', sepPx: close.gapPx === null ? 0 : Math.round(close.gapPx * 10) / 10, frames: scored.length, value: wristValue === null ? null : Math.round(wristValue * 100) / 100 };
+      }
     } else value = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
     if (value === null) continue;
     const ideal: [number, number] = overrides[def.key] ?? def.ideal;
@@ -1416,6 +1459,8 @@ export const MIN_EYE_PX = 8;
 export const MIN_EYE_TRUNKS = 0.08;
 
 export type EyeTrace = { sepPx: number; sepTrunks: number; line: 'eyes' | 'ears' | 'none'; earSepPx: number | null; decision: string };
+export type BatTrace = { line: 'wrists' | 'forearm' | 'none'; sepPx: number; frames: number; value: number | null };
+export let lastBatTrace: BatTrace | null = null;
 export let lastEyeTrace: EyeTrace | null = null;
 
 /**
