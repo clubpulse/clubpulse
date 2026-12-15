@@ -40,3 +40,17 @@ describe('v6 tabs', () => {
     expect(hrefs.join(' ')).not.toMatch(/dm|direct/i);
   });
 });
+
+describe('Clip page has no Technique | Net Lab toggle', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../components/analyse/AnalyseClient.tsx'), 'utf8'); // eslint-disable-line @typescript-eslint/no-require-imports
+  it('renders no mode toggle, no second Analyse heading, and no Net Lab text on the Clip page', () => {
+    expect(src).not.toContain("['net', 'Net Lab'");
+    expect(src).not.toContain('>Analyse</h1>');
+    expect(src).not.toMatch(/Technique, and Net Lab/);
+    expect(src).toContain('Film or upload a clip to see your technique. Clips stay on this phone.');
+  });
+  it('still opens Net Lab for ?tab=net', () => {
+    const page = require('fs').readFileSync(require('path').join(__dirname, '../app/analyse/page.tsx'), 'utf8'); // eslint-disable-line @typescript-eslint/no-require-imports
+    expect(page).toContain("tab === 'netlab' ? 'net' : 'pose'");
+  });
+});

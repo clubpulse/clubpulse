@@ -106,11 +106,11 @@ describe('tracking and view', () => {
     expect(first).toBeTruthy();
   });
 
-  it('reads a wide shoulder line as front-on', () => {
-    const side = Array.from({ length: 6 }, () => person());
-    const front = Array.from({ length: 6 }, () => person({ lShoulder: [40, 80], rShoulder: [160, 80] }));
-    expect(detectView(side, W, H).view).toBe('side');
-    expect(detectView(front, W, H).view).toBe('front');
+  it('reads a narrow, overlapping shoulder line as the weak front-on hint, never confident alone', () => {
+    const narrow = Array.from({ length: 6 }, () => person({ lShoulder: [90, 80], rShoulder: [110, 80] }));
+    const d = detectView(narrow, W, H);
+    expect(d.shoulders).toBeGreaterThan(0);
+    expect(d.confident).toBe(false);
   });
 
   it('treats 159° as a straight bowling arm and 150° as a braced front knee', () => {

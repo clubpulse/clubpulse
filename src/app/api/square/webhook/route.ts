@@ -4,7 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyWebhookSignature } from '@/lib/square/client';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { fulfilPayment, revokePaidPurchase } from '@/lib/payments/fulfil';
+import { fulfilPayment, isRefundStillDue, revokePaidPurchase } from '@/lib/payments/fulfil';
 import { mapSquareSubscription, type SquareSubscription } from '@/lib/payments/subscription';
 import { getInvoiceOrderId } from '@/lib/square/client';
 
@@ -23,7 +23,15 @@ export async function POST(req: NextRequest) {
   const pay = event.data?.object?.payment;
   if ((event.type === 'payment.updated' || event.type === 'payment.created') && pay?.status === 'COMPLETED' && pay.order_id && pay.id) {
     const { data: row } = await admin.from('square_payments').select('id').eq('square_order_id', pay.order_id).maybeSingle();
-    if (row) await fulfilPayment(row.id, pay.id);
+    if (row) {
+      try {
+        await fulfilPayment(row.id, pay.id);
+      } catch (err) {
+        // Square retries a 500. A refund that did not finish is left as refund_failed and tried again.
+        if (isRefundStillDue(err)) return NextResponse.json({ error: 'Refund still due' }, { status: 500 });
+        throw err;
+      }
+    }
   }
   // Subscription lifecycle: keeps the plan's status, renewal date and cancel-at-period-end in step with Square.
   const sub = event.data?.object?.subscription;

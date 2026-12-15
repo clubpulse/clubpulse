@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { sampleKeypoints } from '@/lib/analysis/keypoints';
+import { chooseView, otherView as flipView, viewLabel, type ViewSource } from '@/lib/analysis/view-pick';
 import type { NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -13,18 +14,19 @@ import { createClient } from '@/lib/supabase/client';
 import { HIGHLIGHT_UPLOAD_ENABLED, HIGHLIGHTS_BUCKET, MAX_CLIPS, SEGMENT_SECONDS } from '@/lib/highlights';
 import { seedDemoHighlights } from '@/app/analyse/actions';
 import { NetLabClient } from '@/components/analyse/NetLabClient';
-import { Target, User } from 'lucide-react';
 import { PoseFigure } from '@/components/analyse/PoseFigure';
 import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib/analysis/reference';
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
-  ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
+  ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, detectView, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
   LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastBatTrace, lastContactTrace, withBatLandmarks, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
 import { ComparisonPanel } from '@/components/analyse/ComparisonPanel';
 import { FilmGuide } from '@/components/analyse/FilmGuide';
+import { FilmTipList } from '@/components/analyse/FilmTips';
+import { batBlurNote, PRE_SLOWED_NOTE, readFileClipInfo } from '@/lib/analysis/frame-rate';
 import { GUIDE_SEEN_KEY, guideCardFor, guideIndex, type GuideCardId } from '@/lib/analysis/film-guide';
 import {
   highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
@@ -40,6 +42,7 @@ import { farRequested, lastFarFailure, readFarClip, type FarTiming } from '@/lib
 /** An earlier analysis, tagged with the recording it came from */
 type PastAnalysis = SavedAnalysis & { token: string };
 import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-detect';
+import { BULK_BALL_LIMIT, BULK_READ_MS, SINGLE_CLIP_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
 import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type ShotWindow } from '@/lib/analysis/shot-split';
 
 export type AnalyseTab = 'pose' | 'net';
@@ -55,14 +58,8 @@ const HEAVY_URL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task';
 
 const RECORD_MS = 5000;
-// An uploaded clip is analysed from the start up to this length
-// An uploaded clip can be a stretch of a net session with several shots in it
-const MAX_UPLOAD_MS = 180000;
-// A bulk clip (a whole net session filmed or uploaded in one go) is marked up to this many balls
-const MAX_BULK_BALLS = 18;
+// How far an uploaded clip is read depends on bulk vs one clip. See clip-read.ts.
 const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;
-/** The most frames read from one clip; a longer clip is read at wider steps to stay inside it */
-const MAX_SEEK_FRAMES = 2400;
 // Segments shorter than this (e.g. the tail when the camera stops) aren't worth keeping as clips
 const MIN_CLIP_SECONDS = 2;
 
@@ -130,10 +127,43 @@ function clipReady(video: HTMLVideoElement): Promise<void> {
   });
 }
 
-/** Time between the frames read when a clip is stepped through, in seconds (30 a second). */
-const SEEK_STEP = 1 / 30;
+type ClipFrames = {
+  until: number;
+  frames: NormalizedLandmark[][];
+  times: number[];
+  seen: number;
+  extra: number;
+  /** Video time, in seconds, at which a file read stops. Camera takes use the wall clock in `until`. */
+  limitSec?: number;
+  bulk?: boolean;
+  /** The file continued after limitSec. */
+  cutShort?: boolean;
+};
 
 /** Moves a paused clip to a moment and waits until that picture is on screen. */
+/** "How was this filmed?": asked once, before scoring, when the clip is too diagonal to tell. */
+function ViewQuestion({ onAnswer }: { onAnswer: (view: View) => void }) {
+  // The same pictures as the How to film guide, not line figures.
+  const option = (view: View, label: string, src: string, alt: string, hint: string) => (
+    <button type="button" onClick={() => onAnswer(view)} className="flex flex-1 flex-col gap-2 overflow-hidden rounded-2xl border border-white/10 bg-[#0A1024] text-left transition hover:border-[#C6FF1A]/60" style={{ minHeight: 44 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} className="h-28 w-full object-cover" />
+      <span className="px-4 text-sm font-semibold text-[#F0E2BE]">{label}</span>
+      <span className="px-4 pb-3 text-xs text-neutral-400">{hint}</span>
+    </button>
+  );
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4" role="group" aria-label="How was this filmed?">
+      <p className="mb-3 text-base font-semibold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>How was this filmed?</p>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        {option('front', 'Front-on', '/site/media/3d-front-on.jpg', 'A bowler seen from the camera at the bowler\'s end, facing the lens.', 'Camera looks straight down the pitch.')}
+        {option('side', 'Side-on', '/site/media/how-to-film.png', 'A bowler seen from the side, with a phone on a tripod square of the wicket.', 'Camera is square of the wicket.')}
+      </div>
+    </div>
+  );
+}
+
+
 function seekTo(video: HTMLVideoElement, time: number, wait = true, limitMs = 8000): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => { video.removeEventListener('seeked', done); reject(new Error('unreadable')); }, limitMs);
@@ -299,19 +329,22 @@ function Toggle<T extends string>({ value, options, onChange, disabled, label }:
 }
 
 export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseOnly?: boolean; initialTab?: AnalyseTab }) {
-  const [tab, setTab] = useState<AnalyseTab>(initialTab);
+  const tab: AnalyseTab = initialTab;
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const landmarkerRef = useRef<PoseLandmarker | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastVideoTimeRef = useRef(-1);
-  const recordingRef = useRef<{ until: number; frames: NormalizedLandmark[][]; times: number[]; seen: number; extra: number } | null>(null);
+  const recordingRef = useRef<ClipFrames | null>(null);
   // The last analysed clip's poses and when each was seen, for replaying an uploaded video with the skeleton
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
   // Set when the far-distance read produced the poses: size is then judged in source pixels, not share of frame
+  // Frame rate of the file and the view the detector read, kept for the [far] timing line (logging only)
+  const clipFpsRef = useRef<{ fps: number | null; preSlowed: boolean }>({ fps: null, preSlowed: false });
+  const viewLogRef = useRef<Record<string, unknown> | null>(null);
   const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string; bat?: BatRead | null } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
@@ -341,6 +374,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const [guideStep, setGuideStep] = useState(0);
   // Upload picks from the library or files; bulk film opens the camera for one long clip
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // The uploaded clip's real frame rate, read from the file's own index; null for the camera or an unknown format
+  const [clipFps, setClipFps] = useState<number | null>(null);
+  const [clipPreSlowed, setClipPreSlowed] = useState(false);
   const bulkInputRef = useRef<HTMLInputElement>(null);
   const [filmOpen, setFilmOpen] = useState(false);
   const busy = phase === 'loading' || phase === 'recording';
@@ -372,6 +408,14 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   // Where the camera is standing: square of the wicket, or looking straight down the pitch
   const [view, setView] = useState<View>('side');
   const settingsRef = useRef({ mode, hand, shotType, view });
+  // Where the view came from: detected from the clip, answered by the player, or corrected by them.
+  const forcedViewRef = useRef<{ view: View; source: ViewSource } | null>(null);
+  const viewSourceRef = useRef<ViewSource | null>(null);
+  const [viewShown, setViewShown] = useState<{ view: View; source: ViewSource } | null>(null);
+  const [viewAsk, setViewAsk] = useState(false);
+  // Film: the first seconds of stance decide the view, which is then locked for the session
+  const askPending = useRef(false);
+  const liveProbe = useRef<{ t0: number; frames: NormalizedLandmark[][]; locked: boolean }>({ t0: 0, frames: [], locked: false });
   const lengthsRef = useRef<BoneLengths | undefined>(undefined);
   const sizingRef = useRef(false);
   const sizeFrames = useRef<NormalizedLandmark[][]>([]);
@@ -388,7 +432,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as { mode?: Mode; hand?: Hand; view?: View; facing?: 'user' | 'environment' } | null;
         if (saved?.mode === 'bowling' || saved?.mode === 'batting') setMode(saved.mode);
         if (saved?.hand === 'right' || saved?.hand === 'left') setHand(saved.hand);
-        if (saved?.view === 'side' || saved?.view === 'front') setView(saved.view);
         if (saved?.facing === 'user' || saved?.facing === 'environment') setFacing(saved.facing);
         else if (window.matchMedia('(pointer: coarse)').matches) setFacing('environment');
       } catch { /* a bad saved value just leaves the defaults */ }
@@ -398,8 +441,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   }, []);
   useEffect(() => {
     if (!prefsLoaded) return;
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ mode, hand, view, facing }));
-  }, [prefsLoaded, mode, hand, view, facing]);
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ mode, hand, facing }));
+  }, [prefsLoaded, mode, hand, facing]);
   useEffect(() => {
     if (!prefsLoaded) return;
     let unseen = false;
@@ -431,6 +474,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     streamRef.current = null;
     recordingRef.current = null;
     replayRef.current = null;
+    liveProbe.current = { t0: 0, frames: [], locked: false };
     setReplaying(false);
     const video = videoRef.current;
     if (video) {
@@ -466,7 +510,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const overall = overallScore(analysis.metrics);
     const now = { overall, metrics: analysis.metrics };
     const resultJson = {
-      mode: m, hand: hd, view: vw, shotType: shot, frameCount: frames, overall,
+      mode: m, hand: hd, view: vw, viewSource: viewSourceRef.current ?? undefined, shotType: shot, frameCount: frames, overall,
       elbowCheck: analysis.elbow ?? null, unique: analysis.unique,
       metrics: analysis.metrics.map((mk) => ({ key: mk.key, label: mk.label, value: mk.value, score: mk.score, excused: mk.excused ?? false })),
       ...extra,
@@ -621,6 +665,32 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       rafRef.current = null;
     }
 
+    // The view comes from the clip's own frames. Not sure: ask once, before scoring, and never guess.
+    const picked = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+    if (farRef.current) {
+      const d = detectView(recording.frames, video.videoWidth, video.videoHeight);
+      viewLogRef.current = {
+        decision: picked.kind === 'use' ? picked.view : picked.kind, source: picked.kind === 'use' ? picked.source : null, confident: d.confident,
+        face: d.face, feet: Math.round(d.feet * 100) / 100, shoulders: Math.round(d.shoulders * 100) / 100, score: Math.round(d.score * 100) / 100,
+        shoulderRatio: Math.round(d.ratio * 100) / 100, stanceFrames: d.frames,
+      };
+      if (new URLSearchParams(window.location.search).get('farlog') === '1') console.info('[far] view', JSON.stringify(viewLogRef.current));
+    }
+    if (picked.kind === 'ask') {
+      replayRef.current = { frames: recording.frames, times: recording.times, seen: recording.seen, extra: recording.extra };
+      setViewShown(null);
+      askPending.current = true;
+      setViewAsk(true);
+      setPhase('done');
+      return;
+    }
+    if (picked.kind === 'use') {
+      settingsRef.current = { ...settingsRef.current, view: picked.view };
+      viewSourceRef.current = picked.source;
+      setView(picked.view);
+      setViewShown({ view: picked.view, source: picked.source });
+    }
+    setViewAsk(false);
     const { mode: m, hand: hd, shotType: choice, view: vw } = settingsRef.current;
 
     // A clip with several shots or deliveries in it is marked one at a time
@@ -629,9 +699,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       const found = m === 'batting'
         ? splitShots(data.frames, data.times, video.videoWidth, video.videoHeight)
         : splitDeliveries(data.frames, data.times, hd, video.videoWidth, video.videoHeight);
-      const entries = found.slice(0, MAX_BULK_BALLS).flatMap((win) => markWindow(data, win, settingsRef.current, video.videoWidth, video.videoHeight, lengthsRef.current) ?? []);
+      const note = clipReadNotice({ bulk: !!recording.bulk, cutShort: !!recording.cutShort, ballsFound: found.length });
+      if (note) setNotice(note);
+      const entries = found.slice(0, BULK_BALL_LIMIT).flatMap((win) => markWindow(data, win, settingsRef.current, video.videoWidth, video.videoHeight, lengthsRef.current) ?? []);
       if (entries.length >= 2) {
-        if (found.length > MAX_BULK_BALLS) setNotice(`That clip had more than ${MAX_BULK_BALLS} balls. The first ${MAX_BULK_BALLS} are marked.`);
         if (recording.seen > 0 && recording.extra / recording.seen >= 0.3) {
           for (const entry of entries) {
             if (!entry.analysis.warnings.includes('more than one person')) {
@@ -666,7 +737,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       console.info('[far] contact', JSON.stringify(lastContactTrace));
       if (far.timing) {
         const metricsMs = Math.round(performance.now() - metricsStart);
-        console.info('[far] timing', JSON.stringify({ ...far.timing, metricsMs, totalMs: far.timing.farMs + metricsMs, landmarkChecksum: far.checksum, panFrames: far.panTimes.length, seeks: { ...seekStats }, firstKeptS: recording.times[0] ?? null }));
+        console.info('[far] timing', JSON.stringify({ ...far.timing, metricsMs, totalMs: far.timing.farMs + metricsMs, landmarkChecksum: far.checksum, fps: clipFpsRef.current.fps, preSlowed: clipFpsRef.current.preSlowed, view: viewLogRef.current, panFrames: far.panTimes.length, seeks: { ...seekStats }, firstKeptS: recording.times[0] ?? null }));
       }
       if (outcome.ok) console.info('[far] metrics', JSON.stringify({ eye: lastEyeTrace, bat: lastBatTrace, metrics: outcome.analysis.metrics.map((x) => ({ key: x.key, value: Math.round(x.value * 10) / 10, score: x.score, confidence: x.confidence, excused: !!x.excused, reason: x.clearReason ?? null })) }));
     }
@@ -744,6 +815,22 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         const pose = choosePose(result.landmarks as NormalizedLandmark[][], trackedPose.current, video.videoWidth, video.videoHeight) as NormalizedLandmark[] | null;
         if (pose) trackedPose.current = pose;
         if (pose && sizingRef.current) sizeFrames.current.push(pose);
+        // Film: the first seconds of stance decide the camera view, and it stays that way for the session
+        const probe = liveProbe.current;
+        if (pose && sourceRef.current === 'camera' && !probe.locked && !sizingRef.current) {
+          if (!probe.t0) probe.t0 = now;
+          probe.frames.push(pose);
+          if (now - probe.t0 >= 3000 && probe.frames.length >= 8) {
+            probe.locked = true;
+            const c = chooseView(probe.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+            if (c.kind === 'use') {
+              settingsRef.current = { ...settingsRef.current, view: c.view };
+              viewSourceRef.current = c.source;
+              setView(c.view);
+              setViewShown({ view: c.view, source: c.source });
+            } else if (c.kind === 'ask') setViewAsk(true);
+          }
+        }
         if (sourceRef.current === 'camera') {
           const hint = framingPrompt(pose, settingsRef.current.view);
           setFramingHint((current) => (current === hint ? current : hint));
@@ -762,8 +849,13 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             recording.frames.push(pose);
             recording.times.push(video.currentTime);
           }
-          setSecondsLeft(Math.max(0, Math.ceil((recording.until - now) / 1000)));
-          if (now >= recording.until) finishRecording();
+          if (recording.limitSec == null) {
+            setSecondsLeft(Math.max(0, Math.ceil((recording.until - now) / 1000)));
+            if (now >= recording.until) finishRecording();
+          } else if (video.currentTime >= recording.limitSec) {
+            recording.cutShort = videoWasCut(video.duration, recording.limitSec);
+            finishRecording();
+          }
         }
 
         const session = sessionRef.current;
@@ -860,7 +952,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
 
   // Runs the same body tracking over a clip from the player's device. Nothing is uploaded:
   // the video is read on the device, and only the scores are saved.
-  async function analyseFile(file: File) {
+  async function analyseFile(file: File, bulk = false) {
     setError(null);
     setResults(null);
     setDetail(null);
@@ -887,6 +979,16 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     sourceRef.current = 'file';
     setSource('file');
     setPhase('loading');
+    // Reads bytes of the file only; the video and the analysis are not touched, and the upload is never held back
+    setClipFps(null);
+    setClipPreSlowed(false);
+    clipFpsRef.current = { fps: null, preSlowed: false };
+    void readFileClipInfo(file).then((info) => {
+      setClipFps(info.fps);
+      setClipPreSlowed(info.preSlowed);
+      clipFpsRef.current = { fps: info.fps, preSlowed: info.preSlowed };
+      if (info.fps != null) console.info(`[far] fps ${info.fps.toFixed(2)} (file index)${info.preSlowed ? ', saved already slowed' : ''}`);
+    });
     try {
       await loadLandmarker();
       const video = videoRef.current;
@@ -909,7 +1011,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       await clipReady(video);
       // The far-distance read steps through the clip, so it never needs play() to be allowed (?far=1, batting only)
       if (settingsRef.current.mode === 'batting' && farRequested()) {
-        await readBySeeking(video);
+        await readBySeeking(video, false);
         return;
       }
       try {
@@ -919,12 +1021,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         // straight after the photo picker closes). The clip does not need to play to be read:
         // step through it frame by frame instead.
         if (err instanceof DOMException && err.name === 'NotAllowedError') {
-          await readBySeeking(video);
+          await readBySeeking(video, bulk);
           return;
         }
         throw err;
       }
-      readWhilePlaying();
+      readWhilePlaying(bulk);
     } catch (err) {
       stopCamera();
       setProgress(null);
@@ -933,21 +1035,24 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     }
   }
 
-  // The clip is playing: collect poses from it as it goes
-  function readWhilePlaying() {
+  // The clip is playing: collect poses from it as it goes. The stop is video time, so a stall does not eat the window.
+  function readWhilePlaying(bulk: boolean) {
     lastVideoTimeRef.current = -1;
-    recordingRef.current = { until: performance.now() + MAX_UPLOAD_MS, frames: [], times: [], seen: 0, extra: 0 };
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
+    recordingRef.current = { until: Number.POSITIVE_INFINITY, frames: [], times: [], seen: 0, extra: 0, limitSec: readWindowMs(bulk) / 1000, bulk };
     setPhase('recording');
     startLoop();
   }
 
   // Reads a clip without playing it: moves through it a frame at a time and reads the pose at
   // each stop. Slower than playing, but it needs no permission from the phone and misses nothing.
-  async function readBySeeking(video: HTMLVideoElement) {
+  async function readBySeeking(video: HTMLVideoElement, bulk: boolean) {
     const landmarker = landmarkerRef.current;
     const canvas = canvasRef.current;
     if (!landmarker || !canvas || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('unreadable');
-    const recording = { until: Infinity, frames: [] as NormalizedLandmark[][], times: [] as number[], seen: 0, extra: 0 };
+    const limitSec = readWindowMs(bulk) / 1000;
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
+    const recording: ClipFrames = { until: Infinity, frames: [], times: [], seen: 0, extra: 0, limitSec, bulk };
     recordingRef.current = recording;
     // Seeking onto the last frame fires 'ended', which would finish the recording half way through the read
     const endedHandler = video.onended;
@@ -961,21 +1066,23 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
 
   async function readClipBySeeking(
     video: HTMLVideoElement, landmarker: PoseLandmarker, canvas: HTMLCanvasElement,
-    recording: { until: number; frames: NormalizedLandmark[][]; times: number[]; seen: number; extra: number },
+    recording: ClipFrames,
   ) {
     setProgress(0);
     setPhase('recording');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     const ctx = canvas.getContext('2d');
-    const end = Math.min(video.duration, MAX_UPLOAD_MS / 1000);
-    const step = Math.max(SEEK_STEP, end / MAX_SEEK_FRAMES);
+    // The far read keeps the end and step it was measured with: the first three minutes, a thirtieth of a second or
+    // end / 2400. The normal read below takes the window and step from clip-read, which for a single clip are the same numbers.
+    const farEnd = Math.min(video.duration, SINGLE_CLIP_READ_MS / 1000);
+    const farStep = Math.max(1 / 30, farEnd / 2400);
     // Far-distance batting read (not yet measured, so only with ?far=1). Anything but a confident read falls
     // through to the normal whole-frame read below.
     if (settingsRef.current.mode === 'batting' && farRequested()) {
       seekStats.count = 0; seekStats.waitedForSeeked = 0; seekStats.maxDeltaMs = 0;
       const far = await readFarClip({
-        video, end, step, seekTo: (v, time, wait) => seekGuarded(v, time, wait),
+        video, end: farEnd, step: farStep, seekTo: (v, time, wait) => seekGuarded(v, time, wait),
         isCancelled: () => recordingRef.current !== recording,
         onProgress: setProgress,
       });
@@ -988,6 +1095,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         recording.extra = far.extra;
         farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice, timing: far.timing, checksum: far.checksum };
         if (far.notice) setNotice(far.notice);
+        // No camera view toggle exists, so the far read takes the view from its own frames, as the normal read does.
+        // Not sure: the view stays as it is for finding contact, and the question card is asked before scoring.
+        {
+          const early = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+          if (early.kind === 'use') settingsRef.current = { ...settingsRef.current, view: early.view };
+        }
         // The bat is read from the picture around contact. Contact is found first with the bat left unread (it does
         // not take part in finding contact), then the video is looked at for the bat line.
         try {
@@ -1011,6 +1124,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       }
       setProgress(0);
     }
+    const end = Math.min(video.duration, recording.limitSec ?? SINGLE_CLIP_READ_MS / 1000);
+    const step = seekStepSeconds(end, recording.bulk ?? false);
     for (let time = 0; time < end; time += step) {
       await seekTo(video, time);
       // Someone started the camera or chose another clip while this one was being read
@@ -1031,6 +1146,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       }
       setProgress(Math.round((time / end) * 100));
     }
+    recording.cutShort = videoWasCut(video.duration, end);
     setProgress(null);
     finishRecording();
   }
@@ -1071,10 +1187,27 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     else setResults(null);
   }
 
-  function changeView(next: View) {
+  // The player's answer to "How was this filmed?". A clip waiting to be scored is scored now; a Film session just locks the view.
+  function answerView(next: View) {
+    forcedViewRef.current = { view: next, source: 'asked' };
+    setViewAsk(false);
+    setView(next);
+    settingsRef.current = { ...settingsRef.current, view: next };
+    if (askPending.current && replayRef.current) {
+      askPending.current = false;
+      reanalyse({ mode, hand, view: next, shotType });
+    } else {
+      viewSourceRef.current = 'asked';
+      setViewShown({ view: next, source: 'asked' });
+    }
+  }
+
+  // "Not right?": score again with the other view, and keep a note that the detector was corrected
+  function correctView() {
+    const next = flipView(view);
+    forcedViewRef.current = { view: next, source: 'corrected' };
     setView(next);
     if (clipLoaded()) reanalyse({ mode, hand, view: next, shotType });
-    else setResults(null);
   }
 
   // Picking a shot type. With a session on screen it corrects the shot being looked at; with a
@@ -1214,6 +1347,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setCoaching({ state: 'idle' });
     setCompare({ state: 'idle' });
     setCountdown(null);
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
     recordingRef.current = { until: performance.now() + RECORD_MS, frames: [], times: [], seen: 0, extra: 0 };
     setPhase('recording');
   }
@@ -1323,49 +1457,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   return (
     <div className="space-y-6">
       {consent.gate}
-      {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-semibold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>Analyse</h1>
-        <p className="mt-1 text-sm text-neutral-400">
-          {poseOnly
-            ? 'Film your batting or bowling. The technique clip stays on this phone.'
-            : 'Technique, and Net Lab for a ball-by-ball net. Technique clips stay on this phone. Net Lab clips are stored privately.'}
-        </p>
-      </div>
-
-      {!poseOnly && (
-        <div style={{ display: 'flex', gap: '4px', padding: '4px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', width: 'fit-content' }}>
-          {([
-            ['pose', 'Technique', User],
-            ['net', 'Net Lab', Target],
-          ] as const).map(([key, label, Icon]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                minHeight: 44,
-                padding: '8px 20px',
-                borderRadius: '9px',
-                border: 'none',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: tab === key ? '#111' : 'transparent',
-                color: tab === key ? '#f0ece4' : 'rgba(240,236,228,0.45)',
-                boxShadow: tab === key ? '0 1px 4px rgba(0,0,0,0.4)' : 'none',
-                transition: 'all 0.15s',
-                fontFamily: "'Inter', sans-serif",
-              }}
-            >
-              <Icon size={16} aria-hidden />
-              {label}
-            </button>
-          ))}
-        </div>
+      {tab === 'pose' && (
+        <p className="text-sm text-neutral-400">Film or upload a clip to see your technique. Clips stay on this phone.</p>
       )}
 
       {tab === 'net' && !poseOnly && <NetLabClient />}
@@ -1396,18 +1489,17 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         <Toggle label="Handedness" value={hand} onChange={changeHand}
           disabled={phase === 'recording'}
           options={[{ value: 'right', label: 'Right-handed' }, { value: 'left', label: 'Left-handed' }]} />
-        <Toggle label="Camera view" value={view} onChange={changeView}
-          disabled={phase === 'recording'}
-          options={[{ value: 'side', label: 'Side-on view' }, { value: 'front', label: 'Front-on view' }]} />
       </div>
-      <p className="-mt-3 text-xs text-neutral-500">
-        {view === 'side'
-          ? 'Side-on: camera square of the wicket, level with the crease. Shows the knee, the arm coming over and the lean.'
-          : mode === 'bowling'
-            ? 'Front-on: camera looking straight down the pitch from the batter\'s end, with the bowler coming towards it. Shows arm height, side bend, head and alignment.'
-            : 'Front-on: camera looking straight down the pitch from the bowler\'s end, facing the batter. Shows the head, the line of the bat and balance.'}
-        {' '}Film both views for the full picture.
-      </p>
+
+      {viewAsk && <ViewQuestion onAnswer={answerView} />}
+      {viewShown && !viewAsk && (
+        <p className="-mt-3 flex items-center gap-2 text-sm text-neutral-300" aria-live="polite">
+          <span>Filmed {viewLabel(viewShown.view)}</span>
+          {clipLoaded() && (
+            <button type="button" onClick={correctView} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">Not right?</button>
+          )}
+        </p>
+      )}
 
       {/* Shot type selector — batting only */}
       {mode === 'batting' && (
@@ -1464,9 +1556,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
               <span className="text-4xl" aria-hidden><Glyph e="🎯" /></span>
               {notice && <p className="max-w-sm text-sm font-medium text-white">{notice}</p>}
               <p className="max-w-sm text-sm text-neutral-400">
-                Set your phone or laptop {view === 'side' ? 'side-on' : 'front-on, looking straight down the pitch'}, step back so your whole body is in frame, then start the camera.
+                Set your phone or laptop level and steady, step back so your whole body is in frame, then start the camera.
                 Or upload a clip you have already filmed.
               </p>
+              <FilmTipList compact />
             </div>
           )}
 
@@ -1537,12 +1630,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                   <div className="flex flex-wrap gap-3">
                     <Button onClick={() => consent.run(() => { setFilmOpen(false); void startCamera(); })} disabled={busy}>Ball by ball</Button>
                     <Button onClick={() => consent.run(() => { setFilmOpen(false); bulkInputRef.current?.click(); })} loading={phase === 'loading' && source === 'file'} disabled={busy}>
-                      Bulk, up to {MAX_BULK_BALLS} balls
+                      Bulk, up to {BULK_BALL_LIMIT} balls
                     </Button>
                     <Button variant="secondary" onClick={() => setFilmOpen(false)}>Back</Button>
                   </div>
                   <p className="mt-2 text-xs text-neutral-400">
-                    Ball by ball: film one delivery or shot at a time with the live camera. Bulk: film the whole session in one video and each ball is marked for you, up to {MAX_BULK_BALLS}.
+                    Ball by ball: film one delivery or shot at a time with the live camera. Bulk: film the session in one video. Each ball is marked, up to {BULK_BALL_LIMIT}, from the first {BULK_READ_MS / 60000} minutes. A longer video says so, and the rest is not marked.
                   </p>
                 </div>
               )}
@@ -1562,7 +1655,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   event.target.value = '';
-                  if (file) void analyseFile(file);
+                  if (file) void analyseFile(file, true);
                 }} />
             </>
           )}
@@ -1831,7 +1924,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                     mode={mode} hand={hand} view={otherView} labels="target" bat={referenceBat(other, hand)} size={240}
                     label={`Diagram of the ${other.title.toLowerCase()}`} />
                   <p className="mt-2 text-xs text-neutral-500">
-                    Film a {otherView === 'side' ? 'side-on' : 'front-on'} clip and switch Camera view to have this side of your technique measured too.
+                    Film a {otherView === 'side' ? 'side-on' : 'front-on'} clip to have this side of your technique measured too.
                   </p>
                 </div>
 
@@ -1860,6 +1953,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             );
           })()}
 
+          {clipPreSlowed && <p className="mb-4 text-sm leading-relaxed text-neutral-300">{PRE_SLOWED_NOTE}</p>}
           <ul className="space-y-5">
             {results.map((m) => {
               const offerOptionalRetake = m.confidence === 'low' && retakePlan(results, mode, view).keyFails.length === 0;
@@ -1897,6 +1991,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                   {m.score >= 97 ? 'Textbook.' : m.score >= ON_TARGET ? `Inside the range. ${m.tip}` : m.tip}
                 </p>
                   </>
+                )}
+                {batBlurNote(clipFps, m) && (
+                  <p className="mt-1.5 text-xs leading-relaxed text-neutral-400">{batBlurNote(clipFps, m)}</p>
                 )}
               </li>
             );

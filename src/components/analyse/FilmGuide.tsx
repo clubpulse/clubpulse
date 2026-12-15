@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { GUIDE_CARDS, guideKey } from '@/lib/analysis/film-guide';
+import { FilmTipList } from '@/components/analyse/FilmTips';
 
 type Props = {
   open: boolean;
@@ -103,14 +104,20 @@ export function FilmGuide({ open, step, onStep, onClose }: Props) {
       >
         <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">How to film · {step + 1} of {GUIDE_CARDS.length}</p>
         <h2 id={titleId} className="mt-1 text-lg font-semibold text-white">{card.title}</h2>
-        <div className="mt-4 rounded-xl bg-black/40 px-3 py-2">
-          <Drawing />
-        </div>
-        <ul className="mt-4 space-y-2">
-          {card.lines.map((line) => (
-            <li key={line} className="text-sm leading-relaxed text-neutral-200">{line}</li>
-          ))}
-        </ul>
+        {card.id === 'settings' ? (
+          <div className="mt-4"><FilmTipList /></div>
+        ) : (
+          <>
+            <div className="mt-4 rounded-xl bg-black/40 px-3 py-2">
+              <Drawing />
+            </div>
+            <ul className="mt-4 space-y-2">
+              {card.lines.map((line) => (
+                <li key={line} className="text-sm leading-relaxed text-neutral-200">{line}</li>
+              ))}
+            </ul>
+          </>
+        )}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <button type="button" onClick={onClose} className="text-sm font-medium text-neutral-400 underline-offset-2 hover:underline">
             Skip
