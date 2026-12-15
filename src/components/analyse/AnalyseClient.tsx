@@ -43,6 +43,8 @@ import { farRequested, lastFarFailure, readFarClip, type FarTiming } from '@/lib
 /** An earlier analysis, tagged with the recording it came from */
 type PastAnalysis = SavedAnalysis & { token: string };
 import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-detect';
+import { MAX_BALLS, pickBestWorst, settledBalls } from '@/lib/analysis/film-session';
+import { FilmBalls } from '@/components/analyse/FilmBalls';
 import { BULK_BALL_LIMIT, BULK_READ_MS, SINGLE_CLIP_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
 import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type ShotWindow } from '@/lib/analysis/shot-split';
 
@@ -130,6 +132,8 @@ function clipReady(video: HTMLVideoElement): Promise<void> {
 
 type ClipFrames = {
   until: number;
+  /** Film session: runs until 18 balls are counted or the player taps Done */
+  live?: boolean;
   frames: NormalizedLandmark[][];
   /** Real-world points in metres for each frame, in step with `frames`; null where the detector gave none. */
   world?: Array<NormalizedLandmark[] | null>;
@@ -389,6 +393,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   // How far through an uploaded clip the frame-by-frame read is, as a percentage
   const [progress, setProgress] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
+  // Film session: the next recording is a live 18-ball session; the count of balls seen so far; whether the result on screen is one
+  const [liveNext, setLiveNext] = useState(false);
+  const [ballCount, setBallCount] = useState(0);
+  const [liveResult, setLiveResult] = useState(false);
+  const liveTickRef = useRef(0);
   const [results, setResults] = useState<MetricResult[] | null>(null);
   const [frameCount, setFrameCount] = useState(0);
   const [highlights, setHighlights] = useState<'idle' | 'uploading' | 'ready'>('idle');
@@ -734,7 +743,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const { mode: m, hand: hd, shotType: choice, view: vw } = settingsRef.current;
 
     // A clip with several shots or deliveries in it is marked one at a time
-    if (fromFile) {
+    if (fromFile || recording.live) {
       const data = { frames: recording.frames, times: recording.times };
       const found = m === 'batting'
         ? splitShots(data.frames, data.times, video.videoWidth, video.videoHeight)
@@ -755,6 +764,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         coachCache.current.clear();
         replayRef.current = { frames: recording.frames, world: recording.world, times: recording.times, seen: recording.seen, extra: recording.extra };
         setShots(entries);
+        setLiveResult(!!recording.live);
         setPhase('done');
         presentShot(entries[first], first);
         // History keeps the best one in full and a line for each of the others
@@ -892,7 +902,15 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             recording.world?.push(worldFor(result, pose));
             recording.times.push(video.currentTime);
           }
-          if (recording.limitSec == null) {
+          if (recording.live) {
+            // One look every half second is enough for a counter and keeps the camera loop light
+            if (now - liveTickRef.current >= 500) {
+              liveTickRef.current = now;
+              const count = settledBalls(recording.frames, recording.times, video.videoWidth, video.videoHeight).length;
+              setBallCount((current) => (count > current ? count : current));
+              if (count >= MAX_BALLS) finishRecording();
+            }
+          } else if (recording.limitSec == null) {
             setSecondsLeft(Math.max(0, Math.ceil((recording.until - now) / 1000)));
             if (now >= recording.until) finishRecording();
           } else if (video.currentTime >= recording.limitSec) {
@@ -1393,7 +1411,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setCompare({ state: 'idle' });
     setCountdown(null);
     forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
-    recordingRef.current = { until: performance.now() + RECORD_MS, frames: [], world: [], times: [], seen: 0, extra: 0 };
+    const live = liveNext;
+    setLiveResult(false);
+    setBallCount(0);
+    liveTickRef.current = 0;
+    recordingRef.current = { until: live ? Number.POSITIVE_INFINITY : performance.now() + RECORD_MS, live, frames: [], world: [], times: [], seen: 0, extra: 0 };
     setPhase('recording');
   }
 
@@ -1627,7 +1649,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           {phase === 'recording' && (
             <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-sm font-medium">
               <span className="h-2.5 w-2.5 animate-pulse rounded-full" style={{ background: CRIMSON }} aria-hidden />
-              {source === 'file' ? `Analysing your video…${progress !== null ? ` ${progress}%` : ''}` : `Recording · ${secondsLeft}s`}
+              {source === 'file' ? `Analysing your video…${progress !== null ? ` ${progress}%` : ''}` : liveNext ? <span key={ballCount} className="ball-pop">{ballCount === 0 ? `Ready · ${MAX_BALLS} balls` : `Ball ${ballCount} of ${MAX_BALLS}`}</span> : `Recording · ${secondsLeft}s`}
             </div>
           )}
         </div>
@@ -1673,7 +1695,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 <div className="w-full">
                   <p className="mb-2 text-sm font-semibold text-white">How do you want to film?</p>
                   <div className="flex flex-wrap gap-3">
-                    <Button onClick={() => consent.run(() => { setFilmOpen(false); void startCamera(); })} disabled={busy}>Ball by ball</Button>
+                    <Button onClick={() => consent.run(() => { setFilmOpen(false); setLiveNext(true); void startCamera(); })} disabled={busy}>Live session, {MAX_BALLS} balls</Button>
+                    <Button variant="secondary" onClick={() => consent.run(() => { setFilmOpen(false); setLiveNext(false); void startCamera(); })} disabled={busy}>Ball by ball</Button>
                     <Button onClick={() => consent.run(() => { setFilmOpen(false); bulkInputRef.current?.click(); })} loading={phase === 'loading' && source === 'file'} disabled={busy}>
                       Bulk, up to {BULK_BALL_LIMIT} balls
                     </Button>
@@ -1707,8 +1730,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           {cameraOn && (
             <>
               <Button onClick={startRecording} disabled={phase === 'recording' || countdown !== null}>
-                {countdown !== null ? countdown : phase === 'done' ? 'Record again' : 'Record 5 seconds'}
+                {countdown !== null ? countdown : liveNext ? (phase === 'done' ? 'Start again' : 'Start') : phase === 'done' ? 'Record again' : 'Record 5 seconds'}
               </Button>
+              {phase === 'recording' && liveNext && source === 'camera' && (
+                <Button onClick={finishRecording}>Done</Button>
+              )}
               {phase === 'ready' && !sizing && (
                 <button type="button" onClick={startSizeCheck} className="self-center text-sm font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
                   Stand in a T for 2 seconds
@@ -1737,7 +1763,21 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         )}
       </Card>
 
-      {shots && phase === 'done' && (
+      {shots && phase === 'done' && liveResult && (
+        <Card title="Your session">
+          <FilmBalls
+            selected={shotPick + 1}
+            onPick={(n) => { const entry = shots[n - 1]; if (entry) pickShot(entry, n - 1); }}
+            balls={shots.map((e, i) => ({
+              number: i + 1, score: e.overall, shot: e.shot, startSec: e.win.start, endSec: e.win.end, contactSec: e.time,
+              contact: e.analysis.metrics.find((m) => m.key === 'batSwingPlane')?.score ?? null,
+              label: e.shot ? SHOT_TYPE_LABELS[e.shot].replace(/^\S+\s/, '') : '',
+            }))}
+          />
+        </Card>
+      )}
+
+      {shots && phase === 'done' && !liveResult && (
           <Card title={mode === 'bowling' ? 'Deliveries in this clip' : 'Shots in this clip'}
             description={`We found ${shots.length} ${mode === 'bowling' ? (shots.length === 1 ? 'delivery' : 'deliveries') : (shots.length === 1 ? 'shot' : 'shots')} and marked each one. Tap one to see it in full.`}>
             {pick && (
