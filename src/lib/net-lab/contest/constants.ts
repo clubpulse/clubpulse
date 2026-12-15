@@ -22,9 +22,16 @@ export const BALL_RADIUS = 0.0357;
 export const BALL_MASS = 0.1559;
 
 // ── Format settings (defaults; the format can override) ───────────────────────────────────────────────────────────
-/** Wide guideline, from the middle-stump line, off side and leg side */
-export const WIDE_OFF_M = 1.0;
-export const WIDE_LEG_M = 0.6;
+/** Return crease, from the middle-stump line (4 ft 4 in) */
+export const RETURN_CREASE_M = 1.32;
+/** T20 and One-day playing conditions: the off-side wide guideline is 17 in inside the return crease, 0.89 m from middle stump */
+export const WIDE_GUIDELINE_INSIDE_M = 0.432;
+export const WIDE_OFF_M = Math.round((RETURN_CREASE_M - WIDE_GUIDELINE_INSIDE_M) * 100) / 100;
+/** Leg side: any ball that passes outside leg stump without touching the batter is a wide, so the line is the outer edge of leg stump */
+export const WIDE_LEG_M = STUMP_HALF_WIDTH;
+/** Test: the Laws set no guideline, so this is a lenient default, "umpire's judgement": the return crease off side, 0.5 m leg side */
+export const WIDE_OFF_TEST_M = RETURN_CREASE_M;
+export const WIDE_LEG_TEST_M = 0.5;
 export const NO_BALL_PENALTY = 1;
 export const WIDE_PENALTY = 1;
 /** Boundary rope, from the middle of the pitch */

@@ -34,6 +34,7 @@ export function DrsView({ call, wideOffM = 1.0, wideLegM = 0.6 }: { call: Pick<B
         <linearGradient id={`${uid}p`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B9A873" /><stop offset="1" stopColor="#D8C99A" /></linearGradient>
         <radialGradient id={`${uid}b`} cx="35%" cy="35%" r="70%"><stop offset="0" stopColor="#ff7a8e" /><stop offset="1" stopColor="#9E0F22" /></radialGradient>
       </defs>
+      <filter id={`${uid}glow`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5" /></filter>
       <rect width="340" height="300" fill={`url(#${uid}g)`} />
       {bands.map((b, i) => <polygon key={i} points={b} fill="#fff" opacity="0.05" />)}
       <polygon points={pitch} fill={`url(#${uid}p)`} />
@@ -41,18 +42,19 @@ export function DrsView({ call, wideOffM = 1.0, wideLegM = 0.6 }: { call: Pick<B
       {track.mode === 'wide' && (
         <g>
           <polygon points={toPoints([g(wideOffM, 0), g(3, 0), g(3, PITCH_LENGTH), g(wideOffM, PITCH_LENGTH)])} fill="#F8509A" opacity="0.16" />
+          <polygon points={toPoints([g(-wideLegM, 0), g(-3, 0), g(-3, PITCH_LENGTH), g(-wideLegM, PITCH_LENGTH)])} fill="#F8509A" opacity="0.16" />
           {[wideOffM, -wideLegM].map((x) => <line key={x} x1={g(x, 0)[0]} y1={g(x, 0)[1]} x2={g(x, PITCH_LENGTH)[0]} y2={g(x, PITCH_LENGTH)[1]} stroke="#F8509A" strokeWidth="1.6" strokeDasharray="5 4" />)}
         </g>
       )}
       {track.mode === 'lbw' && <polygon points={toPoints([g(-STUMP_HALF_WIDTH, PITCH_LENGTH), g(STUMP_HALF_WIDTH, PITCH_LENGTH), P(STUMP_HALF_WIDTH, STUMP_HEIGHT, PITCH_LENGTH), P(-STUMP_HALF_WIDTH, STUMP_HEIGHT, PITCH_LENGTH)])} fill="#C6FF1A" opacity="0.18" />}
-      <g stroke="#F4E3B0" strokeWidth="2.6" strokeLinecap="round">{s.map((q, i) => <line key={i} x1={q.b[0]} y1={q.b[1]} x2={q.t[0]} y2={q.t[1]} />)}</g>
-      <line x1={s[0].t[0]} y1={s[0].t[1]} x2={s[2].t[0]} y2={s[2].t[1]} stroke="#fff" strokeWidth="1.6" />
-      {[line(pre), line(post)].map((d, i) => (<g key={i}><path d={d} fill="none" stroke="#0A1024" strokeOpacity="0.5" strokeWidth="5.4" strokeLinecap="round" /><path d={d} fill="none" stroke="#F8509A" strokeWidth="3" strokeLinecap="round" /></g>))}
-      {projected && <path d={projected} fill="none" stroke={verdictColour} strokeWidth="2.4" strokeLinecap="round" strokeDasharray="4 3" />}
-      {bn && <g><circle cx={bn[0]} cy={bn[1]} r="5.5" fill="none" stroke="#C6FF1A" strokeWidth="2" /><circle cx={bn[0]} cy={bn[1]} r="1.8" fill="#C6FF1A" /></g>}
-      {track.impact && last && <g><circle cx={last[0]} cy={last[1]} r="6" fill="none" stroke="#F0E2BE" strokeWidth="2" /><circle cx={last[0]} cy={last[1]} r="2.2" fill="#F0E2BE" /></g>}
-      <circle cx={rel[0]} cy={rel[1]} r="4.2" fill={`url(#${uid}b)`} stroke="#0A1024" strokeWidth="0.8" />
-      {track.end && last && <circle cx={last[0]} cy={last[1]} r="5" fill={`url(#${uid}b)`} stroke="#fff" strokeWidth="1.2" />}
+      <g stroke="#F4E3B0" strokeWidth="5.2" strokeLinecap="round">{s.map((q, i) => <line key={i} x1={q.b[0]} y1={q.b[1]} x2={q.t[0]} y2={q.t[1]} />)}</g>
+      <line x1={s[0].t[0]} y1={s[0].t[1]} x2={s[2].t[0]} y2={s[2].t[1]} stroke="#fff" strokeWidth="3" />
+      {[line(pre), line(post)].map((d, i) => (<g key={i}><path d={d} fill="none" stroke="#0A1024" strokeOpacity="0.55" strokeWidth="8" strokeLinecap="round" /><path d={d} fill="none" stroke="#F8509A" strokeWidth="4.6" strokeLinecap="round" /></g>))}
+      {bn && <g><circle cx={bn[0]} cy={bn[1]} r="10" fill="none" stroke="#C6FF1A" strokeWidth="3" /><circle cx={bn[0]} cy={bn[1]} r="3.4" fill="#C6FF1A" /><Tag x={bn[0] + 14} y={bn[1] + 4} text="Pitching" /></g>}
+      {track.impact && last && <g><circle cx={last[0]} cy={last[1]} r="11" fill="none" stroke="#F0E2BE" strokeWidth="3.2" /><circle cx={last[0]} cy={last[1]} r="4" fill="#F0E2BE" /><Tag x={last[0] + 15} y={last[1] - 8} text="Impact" /></g>}
+      {projected && (<g><path d={projected} fill="none" stroke="#C6FF1A" strokeWidth="11" strokeLinecap="round" opacity="0.55" filter={`url(#${uid}glow)`} /><path d={projected} fill="none" stroke="#C6FF1A" strokeWidth="6" strokeLinecap="round" strokeDasharray="10 7" /></g>)}
+      <circle cx={rel[0]} cy={rel[1]} r="5.4" fill={`url(#${uid}b)`} stroke="#0A1024" strokeWidth="1" />
+      {track.end && last && <circle cx={last[0]} cy={last[1]} r="6.5" fill={`url(#${uid}b)`} stroke="#fff" strokeWidth="1.4" />}
       {ins && (
         <g transform="translate(10 182)">
           <rect width="88" height="112" rx="12" fill="#0A1024" opacity="0.9" stroke="#fff" strokeOpacity="0.18" />
@@ -65,4 +67,8 @@ export function DrsView({ call, wideOffM = 1.0, wideLegM = 0.6 }: { call: Pick<B
       )}
     </svg>
   );
+}
+
+function Tag({ x, y, text }: { x: number; y: number; text: string }) {
+  return <text x={x} y={y} fontSize="12" fontWeight="800" fill="#fff" stroke="#0A1024" strokeWidth="3.2" paintOrder="stroke" style={{ fontFamily: 'Inter, sans-serif' }}>{text}</text>;
 }

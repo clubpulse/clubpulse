@@ -1,12 +1,26 @@
-import { callFacts, drsCamera, drsSamples, drsTrack, FORMAT_KEYS, formatFor, footLabel, groundCamera, lengthZone, lineLabel, paceKmh, shotPoints, WIDE_BY_FORMAT } from '@/lib/net-lab/contest/view';
+import { callFacts, drsCamera, drsSamples, drsTrack, FORMAT_KEYS, FORMAT_NOTE, formatFor, footLabel, groundCamera, lengthZone, lineLabel, paceKmh, shotPoints, WIDE_BY_FORMAT } from '@/lib/net-lab/contest/view';
 import { decide } from '@/lib/net-lab/contest/engine';
 import { SCENARIOS } from '@/lib/net-lab/contest/scenarios';
 
 describe('format choices', () => {
-  it('wides get stricter from Test to T20', () => {
-    expect(WIDE_BY_FORMAT.t20.wideOffM).toBeLessThan(WIDE_BY_FORMAT['one-day'].wideOffM);
-    expect(WIDE_BY_FORMAT['one-day'].wideOffM).toBeLessThan(WIDE_BY_FORMAT.test.wideOffM);
+  it('T20 and One-day use 0.89 m off side (17 in inside the 1.32 m return crease) and the leg stump line', () => {
+    for (const k of ['t20', 'one-day'] as const) {
+      expect(WIDE_BY_FORMAT[k].wideOffM).toBeCloseTo(0.89, 2);
+      expect(WIDE_BY_FORMAT[k].wideLegM).toBeCloseTo(0.1143, 4);
+    }
+  });
+  it("Test is lenient and labelled umpire's judgement", () => {
+    expect(WIDE_BY_FORMAT.test).toEqual({ wideOffM: 1.32, wideLegM: 0.5 });
+    expect(FORMAT_NOTE.test).toMatch(/umpire's judgement/);
     expect(FORMAT_KEYS.every((k) => formatFor(k).wideLegM! > 0)).toBe(true);
+  });
+  it('calls wides from those lines', () => {
+    const s = SCENARIOS.find((x) => x.id === 'dot-left')!;
+    const at = (x: number, fk: 't20' | 'test') => decide({ ...s.input, delivery: { ...s.input.delivery, atBatter: { x, z: 0.9 }, projected: { x, z: 0.9 } } as never }, s.field, { ...formatFor(fk) }).outcome;
+    expect(at(0.9, 't20')).toBe('wide'); expect(at(0.88, 't20')).not.toBe('wide');
+    expect(at(-0.13, 't20')).toBe('wide'); expect(at(-0.10, 't20')).not.toBe('wide');
+    expect(at(1.0, 'test')).not.toBe('wide'); expect(at(1.4, 'test')).toBe('wide');
+    expect(at(-0.4, 'test')).not.toBe('wide'); expect(at(-0.6, 'test')).toBe('wide');
   });
 });
 

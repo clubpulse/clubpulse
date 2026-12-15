@@ -93,12 +93,12 @@ export function ResultCard({ call, field, boundary, format = {}, onAccept, onRep
         {call.review && (
           <div className="rounded-2xl bg-[#121A36] p-3 text-sm">
             <p className={`${label} mb-2`}>{LBW_NOTE}</p>
-            <ol className="grid grid-cols-3 gap-2 text-center">
+            <ol className="grid grid-cols-3 gap-3 text-center">
               {([['Pitching', zoneWord(call.review.pitching.zone), call.review.pitching.verdict], ['Impact', zoneWord(call.review.impact.zone), call.review.impact.verdict], ['Wickets', verdictWord(call.review.wicket.verdict), call.review.wicket.verdict]] as const).map(([k, z, v]) => (
-                <li key={k} className="rounded-xl bg-[#0F1730] px-2 py-2">
+                <li key={k} className="rounded-2xl bg-[#0F1730] px-2 py-4">
                   <p className={label}>{k}</p>
-                  <p className="font-bold capitalize">{z}</p>
-                  <p className="text-xs font-bold" style={{ color: v === 'out' ? '#D0112B' : v === 'umpires-call' ? '#F0E2BE' : '#C6FF1A' }}>{v === 'umpires-call' ? "Umpire's call" : v === 'out' ? 'Out' : 'Not out'}</p>
+                  <p className="mt-1 text-lg font-extrabold capitalize leading-tight">{z}</p>
+                  <p className="mt-1 text-sm font-extrabold" style={{ color: v === 'out' ? '#D0112B' : v === 'umpires-call' ? '#F0E2BE' : '#C6FF1A' }}>{v === 'umpires-call' ? "Umpire's call" : v === 'out' ? 'Out' : 'Not out'}</p>
                 </li>
               ))}
             </ol>

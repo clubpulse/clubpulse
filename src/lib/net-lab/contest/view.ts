@@ -1,21 +1,23 @@
 // Pure. What the screens show from a call: the words for pace, line and length, the format choices, and the two cameras
 // the drawings use (the tilted ground for shots, the broadcast view for the DRS). No React here so it can be tested.
 
-import { PITCH_LENGTH, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT, POPPING_CREASE_OFFSET } from './constants';
+import { WIDE_LEG_M, WIDE_LEG_TEST_M, WIDE_OFF_M, WIDE_OFF_TEST_M, PITCH_LENGTH, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT, POPPING_CREASE_OFFSET } from './constants';
 import type { BallCall, Format } from './types';
 
 // ── Format choices ───────────────────────────────────────────────────────────────────────────────────────────────
 export const FORMAT_KEYS = ['t20', 'one-day', 'test'] as const;
 export type FormatKey = (typeof FORMAT_KEYS)[number];
 export const FORMAT_LABEL: Record<FormatKey, string> = { t20: 'T20', 'one-day': 'One-day', test: 'Test' };
-/** Assumption: wide guidelines are tightest in T20 and widest in a Test. Metres from the stump line on the off side and the leg side. */
+/** Wide lines from middle stump. T20 and One-day use the playing conditions; Test has no guideline in the Laws, so it is a lenient default. */
 export const WIDE_BY_FORMAT: Record<FormatKey, Pick<Format, 'wideOffM' | 'wideLegM'>> = {
-  t20: { wideOffM: 0.8, wideLegM: 0.5 },
-  'one-day': { wideOffM: 1.0, wideLegM: 0.6 },
-  test: { wideOffM: 1.2, wideLegM: 0.8 },
+  t20: { wideOffM: WIDE_OFF_M, wideLegM: WIDE_LEG_M },
+  'one-day': { wideOffM: WIDE_OFF_M, wideLegM: WIDE_LEG_M },
+  test: { wideOffM: WIDE_OFF_TEST_M, wideLegM: WIDE_LEG_TEST_M },
 };
 export const FORMAT_NOTE: Record<FormatKey, string> = {
-  t20: 'T20 has the strictest wides.', 'one-day': 'One-day wides sit in the middle.', test: 'A Test allows the widest wides.',
+  t20: 'Off side wide line 0.89 m, and any ball outside leg stump is a wide.',
+  'one-day': 'Off side wide line 0.89 m, and any ball outside leg stump is a wide.',
+  test: "No wide guideline in the Laws: umpire's judgement (1.32 m off, 0.5 m leg).",
 };
 export const formatFor = (key: FormatKey): Partial<Format> => WIDE_BY_FORMAT[key];
 
@@ -82,8 +84,8 @@ export function shotPoints(call: Pick<BallCall, 'flight' | 'endedAt'>, max = 40)
 }
 
 // ── The DRS view: a broadcast camera behind the bowler's end, a little to one side and above ────────────────────────
-const DRS = { f: 700, camH: 4.2, camZ: -12, camX: -2.6, hc: 150, tilt: (14 * Math.PI) / 180 };
-const DRS_YAW = Math.atan(-DRS.camX / 22);
+const DRS = { f: 950, camH: 6, camZ: -8, camX: -1.0, hc: 205, tilt: (18 * Math.PI) / 180 };
+const DRS_YAW = Math.atan(-DRS.camX / (22 - DRS.camZ));
 /** Pitch frame for this view: x off side, h height, z metres from the bowler's stumps towards the batter. */
 export function drsCamera() {
   const cT = Math.cos(DRS.tilt), sT = Math.sin(DRS.tilt), cP = Math.cos(DRS_YAW), sP = Math.sin(DRS_YAW);
@@ -96,6 +98,8 @@ export function drsCamera() {
 }
 /** Ground frame y to the DRS z (metres from the bowler's stumps). */
 export const drsZ = (y: number) => STUMPS_Y_BOWLER - y;
+/** Drawing only: the tracker gives where the ball met the pad across the line, not how far in front of the stumps, so the impact is drawn this far out (a batter forward of the crease). */
+export const LBW_IMPACT_FROM_STUMPS_M = 3.5;
 export const RELEASE = { z: 1.0, h: 2.15 } as const;
 
 export type DrsTrack = {
@@ -116,7 +120,7 @@ export function drsTrack(call: Pick<BallCall, 'outcome' | 'review' | 'evidence'>
   const release = { x: b.x * 0.6, h: RELEASE.h, z: RELEASE.z };
   const stumpsZ = PITCH_LENGTH;
   if (call.outcome === 'lbw' && call.review) {
-    const imp = { x: call.review.impact.x, h: at?.z ?? 0.5, z: stumpsZ - POPPING_CREASE_OFFSET - 0.1 };
+    const imp = { x: call.review.impact.x, h: at?.z ?? 0.5, z: stumpsZ - LBW_IMPACT_FROM_STUMPS_M };
     const w = call.review.wicket;
     return { mode: 'lbw', release, bounce, impact: imp, end: null, projected: { x: w.x, h: w.z, z: stumpsZ } };
   }

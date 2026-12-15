@@ -43,4 +43,12 @@ describe('Net Lab contest migration', () => {
     expect(sql).toContain('length(evidence::text) <= 1000');
     expect(sql).not.toMatch(/bytea|\bblob\b/i);
   });
+  it('RLS: a player reads only sessions they play in, and only the balls and field of those sessions', () => {
+    expect(sql).toContain('CREATE POLICY netlab_sessions_select ON public.netlab_sessions FOR SELECT TO authenticated\n  USING (bowler_id = (SELECT auth.uid()) OR batter_id = (SELECT auth.uid()));');
+    expect(sql).toContain('CREATE POLICY netlab_balls_select ON public.netlab_balls FOR SELECT TO authenticated USING (public.netlab_is_participant(session_id));');
+    expect(sql).toContain('CREATE POLICY netlab_fields_select ON public.netlab_fields FOR SELECT TO authenticated USING (public.netlab_is_participant(session_id));');
+    expect(sql).toContain('CREATE POLICY netlab_profiles_select ON public.netlab_profiles FOR SELECT TO authenticated USING (user_id = (SELECT auth.uid()));');
+    // no select policy opens a table to everyone signed in
+    expect(sql).not.toMatch(/FOR SELECT[^;]*USING \(true\)/i);
+  });
 });
