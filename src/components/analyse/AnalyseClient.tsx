@@ -345,7 +345,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   // Frame rate of the file and the view the detector read, kept for the [far] timing line (logging only)
   const clipFpsRef = useRef<{ fps: number | null; preSlowed: boolean }>({ fps: null, preSlowed: false });
   const viewLogRef = useRef<Record<string, unknown> | null>(null);
-  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string; bat?: BatRead | null } | null>(null);
+  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string; bat?: BatRead | null; contactAt?: number } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
   const [hand, setHand] = useState<Hand>('right');
@@ -666,9 +666,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     }
 
     // The view comes from the clip's own frames. Not sure: ask once, before scoring, and never guess.
-    const picked = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+    // A far read knows when contact was, so the view is read from the quiet stance before it (1.1 s to 0.4 s earlier)
+    const viewTiming = farRef.current?.contactAt != null ? { times: recording.times, contactTime: farRef.current.contactAt } : undefined;
+    const picked = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current, viewTiming);
     if (farRef.current) {
-      const d = detectView(recording.frames, video.videoWidth, video.videoHeight);
+      const d = detectView(recording.frames, video.videoWidth, video.videoHeight, viewTiming);
       viewLogRef.current = {
         decision: picked.kind === 'use' ? picked.view : picked.kind, source: picked.kind === 'use' ? picked.source : null, confident: d.confident,
         face: d.face, feet: Math.round(d.feet * 100) / 100, shoulders: Math.round(d.shoulders * 100) / 100, score: Math.round(d.score * 100) / 100,
@@ -1110,6 +1112,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             const firstOutcome = analyseDetailed(recording.frames, bm, bh, video.videoWidth, video.videoHeight, shotToScore(first, bchoice), bview, recording.times, { lengths: lengthsRef.current, farPlayerPx: far.playerPx, panTimes: far.panTimes });
             const at = lastContactTrace?.time;
             if (firstOutcome.ok && at != null && farRef.current) {
+              farRef.current.contactAt = at;
               farRef.current.bat = await readBat({
                 video, contactTime: at, seekTo: (v, t, wait) => seekGuarded(v, t, wait),
                 frames: recording.frames, times: recording.times, batterPx: far.playerPx, hand: bh,

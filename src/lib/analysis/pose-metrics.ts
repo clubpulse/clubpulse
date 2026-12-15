@@ -469,7 +469,7 @@ export const VIEW_CALIBRATION = {
   /** Eyes and ears count as seen above this visibility. */
   seen: 0.5,
   /** Face: nose offset from the ear midpoint / ear distance. Below this, with both eyes seen and the nose between the ears, the face is toward the camera. */
-  noseOffsetFront: 0.35,
+  noseOffsetFront: 0.45,
   /** Feet: horizontal ankle spread / leg length. At or below FRONT the feet are one behind the other, at or above SIDE they spread across the frame. */
   feetFront: 0.22, feetSide: 0.42,
   /** Shoulders (weak): width / trunk length. Narrow reads front-on, wide reads side-on. */
@@ -480,6 +480,8 @@ export const VIEW_CALIBRATION = {
   decisive: 0.5,
   /** Stance window: the swing or run-up starts when wrist speed (trunk lengths per frame) reaches this share of its peak. */
   swingStart: 0.4, minPeakSpeed: 0.05,
+  /** With the contact time known, the stance is the quiet period from this long before contact to this long before contact. */
+  stanceBeforeContact: { from: 1.1, to: 0.4 },
   /** With no clear swing, the first share of the clip is the stance. */
   stanceShare: 0.3, minStance: 3,
 } as const;
@@ -494,13 +496,48 @@ export type ViewReading = {
   frames: number;
 };
 
-/** The frames before the swing or run-up peaks. The contact frame is never in them. */
-export function stanceFrames(frames: Landmark[][], w: number, h: number): Landmark[][] {
+/**
+ * A frame counts for view detection when both shoulders and at least one hip are seen. From front-on the far hip is
+ * often hidden (visibility 0.15 to 0.22), so asking for both hips dropped every real stance frame.
+ */
+export function viewVisible(lm: Landmark[]) {
+  return visible(lm, L.lShoulder, L.rShoulder) && (visible(lm, L.lHip) || visible(lm, L.rHip));
+}
+/** The hip to measure from: the midpoint when both are seen, else the one that is. */
+function viewHip(lm: Landmark[], w: number, h: number): Point {
+  const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  const l = visible(lm, L.lHip), r = visible(lm, L.rHip);
+  return l && r ? mid(px(L.lHip), px(L.rHip)) : l ? px(L.lHip) : px(L.rHip);
+}
+function viewTorso(lm: Landmark[], w: number, h: number) {
+  if (!viewVisible(lm)) return null;
+  const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  return Math.max(1, dist(mid(px(L.lShoulder), px(L.rShoulder)), viewHip(lm, w, h)));
+}
+
+export type ViewTiming = {
+  /** Seconds for each frame */
+  times: number[];
+  /** When the ball is struck or released, from the far path's contact finder. Null or missing: unknown. */
+  contactTime?: number | null;
+};
+
+/**
+ * The frames used to read the view, never the contact frame.
+ * With the contact time known: the quiet period from 1.1 s to 0.4 s before it (before swing onset).
+ * Otherwise: the frames before wrist speed first reaches 40% of its peak, or the first 30% of the clip.
+ */
+export function stanceFrames(frames: Landmark[][], w: number, h: number, timing?: ViewTiming): Landmark[][] {
   const C = VIEW_CALIBRATION;
+  if (timing && timing.contactTime != null && Number.isFinite(timing.contactTime) && timing.times.length === frames.length) {
+    const from = timing.contactTime - C.stanceBeforeContact.from, to = timing.contactTime - C.stanceBeforeContact.to;
+    const quiet = frames.filter((_, i) => timing.times[i] >= from && timing.times[i] <= to);
+    if (quiet.filter(viewVisible).length >= C.minStance) return quiet;
+  }
   const speeds: number[] = [];
   for (let i = 1; i < frames.length; i++) {
     const a = frames[i - 1], b = frames[i];
-    const t = torsoOf(b, w, h) ?? torsoOf(a, w, h);
+    const t = viewTorso(b, w, h) ?? viewTorso(a, w, h);
     if (!t) { speeds.push(0); continue; }
     const d = (k: number) => Math.hypot((b[k].x - a[k].x) * w, (b[k].y - a[k].y) * h);
     speeds.push(Math.max(d(L.lWrist), d(L.rWrist)) / t);
@@ -521,14 +558,14 @@ const lerp = (v: number, front: number, side: number) => clamp1(1 - 2 * ((v - fr
  * Which way the camera looks at the player, from the stance frames (median over them, so the same clip always gives the same answer).
  * Face is the main signal, feet the second, shoulders a weak tie-breaker. Confident only when face and feet agree; otherwise ask.
  */
-export function detectView(frames: Landmark[][], w: number, h: number): ViewReading {
+export function detectView(frames: Landmark[][], w: number, h: number, timing?: ViewTiming): ViewReading {
   const C = VIEW_CALIBRATION;
-  const stance = stanceFrames(frames, w, h);
+  const stance = stanceFrames(frames, w, h, timing);
   const ratios: number[] = [], faces: number[] = [], feet: number[] = [];
   for (const lm of stance) {
-    if (!coreVisible(lm)) continue;
+    if (!viewVisible(lm)) continue;
     const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
-    const torso = Math.max(1, dist(mid(px(L.lShoulder), px(L.rShoulder)), mid(px(L.lHip), px(L.rHip))));
+    const torso = viewTorso(lm, w, h) ?? 1;
     ratios.push(dist(px(L.lShoulder), px(L.rShoulder)) / torso);
     // Face: 1 toward the camera, -1 in profile, 0 when the face is not readable
     const seen = (i: number) => (lm[i].visibility ?? 0) > C.seen;
@@ -544,7 +581,7 @@ export function detectView(frames: Landmark[][], w: number, h: number): ViewRead
       } else faces.push(0);
     } else if (seen(L.nose) && (seen(FACE.lEar) || seen(FACE.rEar) || seen(FACE.lEye) || seen(FACE.rEye))) faces.push(-1);
     else faces.push(0);
-    const leg = Math.max(1, dist(mid(px(L.lHip), px(L.rHip)), mid(px(L.lAnkle), px(L.rAnkle))));
+    const leg = Math.max(1, dist(viewHip(lm, w, h), mid(px(L.lAnkle), px(L.rAnkle))));
     feet.push(Math.abs(px(L.lAnkle).x - px(L.rAnkle).x) / leg);
   }
   if (ratios.length < C.minStance) return { view: 'side', confident: false, ratio: 0, face: 0, feet: 0, shoulders: 0, score: 0, frames: ratios.length };
