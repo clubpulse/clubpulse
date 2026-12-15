@@ -1242,7 +1242,7 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
     const ideal: [number, number] = overrides[def.key] ?? def.ideal;
     metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best) });
   }
-  const checked = annotateConfidence(metrics, scored, w, h, hand);
+  const checked = annotateConfidence(metrics, scored, w, h, hand, view);
   return checked.length >= 2 ? checked : null;
 }
 
@@ -1378,18 +1378,58 @@ export function wholeBodyVisible(lm: Landmark[] | undefined): boolean {
   return head > 0.02 && feet < 0.98;
 }
 
+/** Left and right of the same joint. With the shoulders closed the far one is hidden, which says nothing about the pose. */
+const JOINT_PAIRS: [number, number][] = [
+  [L.lShoulder, L.rShoulder], [L.lElbow, L.rElbow], [L.lWrist, L.rWrist], [L.lHip, L.rHip], [L.lKnee, L.rKnee], [L.lAnkle, L.rAnkle],
+];
+
+/** Shoulder width as a share of trunk length, from the joint positions alone (visibility is not asked: the far shoulder is faint when closed) */
+function shoulderShare(lm: Landmark[], w: number, h: number): number | null {
+  const a = lm[L.lShoulder], b = lm[L.rShoulder], c = lm[L.lHip], d = lm[L.rHip];
+  if (!a || !b || !c || !d) return null;
+  const mx = ((a.x + b.x) / 2 - (c.x + d.x) / 2) * w;
+  const my = ((a.y + b.y) / 2 - (c.y + d.y) / 2) * h;
+  const trunk = Math.hypot(mx, my);
+  return trunk > 1 ? Math.hypot((a.x - b.x) * w, (a.y - b.y) * h) / trunk : null;
+}
+
+/** Shoulders closed: the batter's turn has put them in line with the camera. Not the camera angle. */
+export const CLOSED_SHOULDER_SHARE = 0.3;
+
+/**
+ * Visibility of one joint in one frame. In a front view with the shoulders closed, the clearer side of each
+ * left/right pair stands for both, because the far side is hidden by the body, not lost.
+ */
+function jointVisibility(lm: Landmark[], joint: number, view: View | undefined, closed: boolean): number {
+  const own = lm[joint]?.visibility ?? 0;
+  if (view !== 'front' || !closed) return own;
+  const pair = JOINT_PAIRS.find(([l, r]) => l === joint || r === joint);
+  return pair ? Math.max(lm[pair[0]]?.visibility ?? 0, lm[pair[1]]?.visibility ?? 0) : own;
+}
+
+function isClosed(lm: Landmark[], w: number, h: number): boolean {
+  const share = shoulderShare(lm, w, h);
+  return share !== null && share < CLOSED_SHOULDER_SHARE;
+}
+
 /**
  * One number's confidence, from how well its joints were seen and whether a frame jumps off the path.
  * A low number is left out of the overall score and is not shown as a firm reading.
  */
-function annotateConfidence(metrics: MetricResult[], pool: Landmark[][], w: number, h: number, hand: Hand): MetricResult[] {
+function annotateConfidence(metrics: MetricResult[], pool: Landmark[][], w: number, h: number, hand: Hand, view?: View): MetricResult[] {
   return metrics.map((metric) => {
     const chains = metricJoints(metric.key, 'batting', hand).flat();
     const joints = chains.length > 0 ? chains : [L.lShoulder, L.rShoulder, L.lHip, L.rHip];
-    const visibility = pool.map((lm) => {
-      const values = joints.map((index) => lm[index]?.visibility ?? 0);
+    let visibility = pool.map((lm) => {
+      const closed = isClosed(lm, w, h);
+      const values = joints.map((index) => jointVisibility(lm, index, view, closed));
       return values.reduce((sum, value) => sum + value, 0) / values.length;
     });
+    // Front view: judge the clearest half of the window. The frames either side of contact are where the shoulders
+    // are closed and the picture is faintest; the hit itself is what is being scored.
+    if (view === 'front' && visibility.length > 2) {
+      visibility = [...visibility].sort((a, b) => b - a).slice(0, Math.ceil(visibility.length / 2));
+    }
     const jumps: number[] = [];
     for (let i = 1; i < pool.length - 1; i++) {
       const torso = torsoOf(pool[i], w, h) ?? 1;
@@ -1733,6 +1773,9 @@ export function readingConfidence(input: {
   view?: View;
   /** Batter height in source pixels after a far read; replaces the share-of-frame size test */
   farPlayerPx?: number;
+  /** Picture size in pixels, to tell whether the shoulders are closed */
+  width?: number;
+  height?: number;
 }): ScoreConfidence {
   let confidence: ScoreConfidence = 'high';
   const worse = (next: ScoreConfidence) => { confidence = combineConfidence(confidence, next); };
@@ -1750,7 +1793,9 @@ export function readingConfidence(input: {
   else if (size < 0.36) worse('medium');
   if (frame) {
     const joints = [L.lShoulder, L.rShoulder, L.lElbow, L.rElbow, L.lWrist, L.rWrist, L.lHip, L.rHip, L.lKnee, L.rKnee];
-    const seen = joints.map((i) => frame[i]?.visibility ?? 0);
+    // Front view, shoulders closed: the clearer side of each pair stands for both
+    const closed = input.view === 'front' && input.width != null && input.height != null && isClosed(frame, input.width, input.height);
+    const seen = joints.map((i) => jointVisibility(frame, i, input.view, closed));
     const meanVis = seen.reduce((sum, v) => sum + v, 0) / seen.length;
     if (meanVis < 0.5) worse('low');
     else if (meanVis < 0.7) worse('medium');
@@ -1854,7 +1899,7 @@ export function analyseDetailed(
   const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType, context?.panTimes, resolved.view);
   const keyFrame = sampled.toOriginal(contact.frame);
   const confidence = combineConfidence(
-    readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion, farPlayerPx: context?.farPlayerPx }),
+    readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion, farPlayerPx: context?.farPlayerPx, view: resolved.view, width: w, height: h }),
     contact.confidence,
   );
   metrics.forEach((metric) => { if (metric.confidence !== 'low') metric.confidence = confidence; });

@@ -455,3 +455,31 @@ describe('the chosen camera view is never swapped', () => {
     expect(metrics.resolveView('side', { view: 'front', confident: true }).view).toBe('side');
   });
 });
+
+describe('front view with the shoulders closed', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 1000, H = 1000;
+  // Visibility at 2.27 s on IMG_1010: the near side is clear, the far side hidden by the body
+  const vis: Record<number, number> = { 11: 0.75, 12: 0.49, 13: 0.63, 14: 0.28, 15: 0.57, 16: 0.35, 23: 0.62, 24: 0.09, 25: 0.40, 26: 0.05, 27: 0.8, 28: 0.8 };
+  const body = (shoulderGap: number, v: Record<number, number> = vis) => Array.from({ length: 33 }, (_, j) => {
+    const x = j === 11 ? 0.5 - shoulderGap / 2 : j === 12 ? 0.5 + shoulderGap / 2 : 0.5;
+    const y = j === 11 || j === 12 ? 0.3 : j === 23 || j === 24 ? 0.55 : 0.1 + j * 0.02;
+    return { x, y, visibility: v[j] ?? 0.9 };
+  });
+  it('does not call the reading low when only the far side is hidden', () => {
+    const closed = [body(0.03)];
+    expect(metrics.readingConfidence({ frames: closed, keyFrame: 0, view: 'front', width: W, height: H, farPlayerPx: 350 })).not.toBe('low');
+  });
+  it('still calls it low from the side view, or when the shoulders are open and the joints really are faint', () => {
+    expect(metrics.readingConfidence({ frames: [body(0.03)], keyFrame: 0, view: 'side', width: W, height: H, farPlayerPx: 350 })).toBe('low');
+    expect(metrics.readingConfidence({ frames: [body(0.3)], keyFrame: 0, view: 'front', width: W, height: H, farPlayerPx: 350 })).toBe('low');
+  });
+});
+
+describe('retake line uses the measures own reason', () => {
+  const { retakeLine } = require('@/lib/analysis/metric-confidence'); // eslint-disable-line @typescript-eslint/no-require-imports
+  it('names hidden joints, not blur, when that is the reason', () => {
+    expect(retakeLine('head', 'hidden', 'front')).toContain('hidden');
+    expect(retakeLine('head', 'blur', 'front')).toContain('blurred');
+  });
+});

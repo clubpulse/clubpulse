@@ -626,7 +626,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setReading(read);
     const far = m === 'batting' && fromFile ? farRef.current : null;
     const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes });
-    if (far && new URLSearchParams(window.location.search).get('farlog') === '1') console.info('[far] contact', lastContactTrace);
+    if (far && new URLSearchParams(window.location.search).get('farlog') === '1') console.info('[far] contact', JSON.stringify(lastContactTrace));
     if (!outcome.ok) {
       setError(outcome.problem === 'no-action'
         ? `We could see a player but not a bowling action after the front foot landed. Check Bowling and ${hd === 'right' ? 'Right' : 'Left'}-handed, and that the clip includes the delivery.`
@@ -1592,7 +1592,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch });
             const fewClear = clearMetricCount(results) < MIN_CLEAR_METRICS;
             const clipLine = detail.confidence === 'low' || fewClear
-              ? retakeLine('head', tooSmall ? 'small' : viewMismatch ? 'angle' : detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' : 'blur', view)
+              ? retakeLine('head', tooSmall ? 'small' : viewMismatch ? 'angle' : results.find((m) => m.confidence === 'low' && m.clearReason)?.clearReason ?? (detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' : 'blur'), view)
               : null;
             const retakeText = clipLine ?? plan.line;
             const hidden = detail.confidence === 'low' || plan.withhold || fewClear;
