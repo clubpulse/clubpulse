@@ -25,6 +25,8 @@ import {
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
 import { ComparisonPanel } from '@/components/analyse/ComparisonPanel';
 import { FilmGuide } from '@/components/analyse/FilmGuide';
+import { FilmTipList } from '@/components/analyse/FilmTips';
+import { batBlurNote, PRE_SLOWED_NOTE, readFileClipInfo } from '@/lib/analysis/frame-rate';
 import { GUIDE_SEEN_KEY, guideCardFor, guideIndex, type GuideCardId } from '@/lib/analysis/film-guide';
 import {
   highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
@@ -307,6 +309,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const [guideStep, setGuideStep] = useState(0);
   // Upload picks from the library or files; bulk film opens the camera for one long clip
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // The uploaded clip's real frame rate, read from the file's own index; null for the camera or an unknown format
+  const [clipFps, setClipFps] = useState<number | null>(null);
+  const [clipPreSlowed, setClipPreSlowed] = useState(false);
   const bulkInputRef = useRef<HTMLInputElement>(null);
   const [filmOpen, setFilmOpen] = useState(false);
   const busy = phase === 'loading' || phase === 'recording';
@@ -846,6 +851,14 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     sourceRef.current = 'file';
     setSource('file');
     setPhase('loading');
+    // Reads bytes of the file only; the video and the analysis are not touched, and the upload is never held back
+    setClipFps(null);
+    setClipPreSlowed(false);
+    void readFileClipInfo(file).then((info) => {
+      setClipFps(info.fps);
+      setClipPreSlowed(info.preSlowed);
+      if (info.fps != null) console.info(`[far] fps ${info.fps.toFixed(2)} (file index)${info.preSlowed ? ', saved already slowed' : ''}`);
+    });
     try {
       await loadLandmarker();
       const video = videoRef.current;
@@ -1366,6 +1379,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                 Set your phone or laptop {view === 'side' ? 'side-on' : 'front-on, looking straight down the pitch'}, step back so your whole body is in frame, then start the camera.
                 Or upload a clip you have already filmed.
               </p>
+              <FilmTipList compact />
             </div>
           )}
 
@@ -1739,6 +1753,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             );
           })()}
 
+          {clipPreSlowed && <p className="mb-4 text-sm leading-relaxed text-neutral-300">{PRE_SLOWED_NOTE}</p>}
           <ul className="space-y-5">
             {results.map((m) => {
               const offerOptionalRetake = m.confidence === 'low' && retakePlan(results, mode, view).keyFails.length === 0;
@@ -1776,6 +1791,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                   {m.score >= 97 ? 'Textbook.' : m.score >= ON_TARGET ? `Inside the range. ${m.tip}` : m.tip}
                 </p>
                   </>
+                )}
+                {batBlurNote(clipFps, m) && (
+                  <p className="mt-1.5 text-xs leading-relaxed text-neutral-400">{batBlurNote(clipFps, m)}</p>
                 )}
               </li>
             );
