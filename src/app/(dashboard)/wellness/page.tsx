@@ -38,5 +38,5 @@ export default async function WellnessPage() {
       )
       : <p role="alert" style={{ padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.75)' }}>{today.error}</p>;
   }
-  return <PillarPageView pillar={pillar} sections={sections} lead={lead} />;
+  return <PillarPageView calm pillar={pillar} sections={sections} lead={lead} />;
 }

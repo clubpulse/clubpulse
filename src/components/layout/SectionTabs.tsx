@@ -18,6 +18,8 @@ export function SectionTabs({ role, junior, viewed }: { role: HubRole; junior: b
   const active: HubRole = shown && shown !== 'volunteer' ? shown : role;
   const found = locate(active, pathname, search.toString(), { junior });
   const coachMenu = active === 'coach';
+  // A player's Home draws its own instant Today / Progress / Schedule, so the bar is not drawn twice
+  if (pathname === '/dashboard' && active === 'player') return null;
   if (!found?.tab.segments.length && !coachMenu) return null;
   const segments = found?.tab.segments ?? [];
 
