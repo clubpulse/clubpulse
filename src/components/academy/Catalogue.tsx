@@ -44,6 +44,17 @@ export function Catalogue({ academy }: { academy: AcademyResponse }) {
         <Link href={next.href} className="app-ink-pill" style={{ background: TEAL, color: '#0A1024', marginTop: 0 }}>{next.button}</Link>
       </div>
 
+      {academy.plan && academy.plan.days.length > 0 && (
+        <>
+          <span className="app-section">This week · {academy.plan.focus}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {academy.plan.days.slice(0, 4).map((d) => (
+              <Row key={d.day} href="/academy/plan" icon="clip" title={d.title} sub={`${d.minutes} min`} tag={`Day ${d.day}`} />
+            ))}
+          </div>
+        </>
+      )}
+
       <div style={{ ...panel, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <span style={{ fontSize: 14, fontWeight: 600 }}>{academy.level.title} <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}>· {academy.level.passed} of {academy.level.total} lessons passed</span></span>
         <Link href="/academy/progress" className="app-arrow-link" style={{ margin: 0 }}>Your progress</Link>
