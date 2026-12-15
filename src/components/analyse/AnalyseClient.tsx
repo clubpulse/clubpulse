@@ -139,24 +139,21 @@ type ClipFrames = {
 /** Moves a paused clip to a moment and waits until that picture is on screen. */
 /** "How was this filmed?": asked once, before scoring, when the clip is too diagonal to tell. */
 function ViewQuestion({ onAnswer }: { onAnswer: (view: View) => void }) {
-  const stroke = { fill: 'none', stroke: '#C6FF1A', strokeWidth: 2, strokeLinecap: 'round' as const };
-  const option = (view: View, label: string, drawing: React.ReactNode, hint: string) => (
-    <button type="button" onClick={() => onAnswer(view)} className="flex flex-1 flex-col items-center gap-2 rounded-2xl border border-white/10 bg-[#0A1024] p-4 text-left transition hover:border-[#C6FF1A]/60" style={{ minHeight: 44 }}>
-      <svg viewBox="0 0 160 110" className="h-24 w-full" role="img" aria-label={hint}>{drawing}</svg>
-      <span className="text-sm font-semibold text-[#F0E2BE]">{label}</span>
-      <span className="text-xs text-neutral-400">{hint}</span>
+  // The same pictures as the How to film guide, not line figures.
+  const option = (view: View, label: string, src: string, alt: string, hint: string) => (
+    <button type="button" onClick={() => onAnswer(view)} className="flex flex-1 flex-col gap-2 overflow-hidden rounded-2xl border border-white/10 bg-[#0A1024] text-left transition hover:border-[#C6FF1A]/60" style={{ minHeight: 44 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} className="h-28 w-full object-cover" />
+      <span className="px-4 text-sm font-semibold text-[#F0E2BE]">{label}</span>
+      <span className="px-4 pb-3 text-xs text-neutral-400">{hint}</span>
     </button>
   );
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4" role="group" aria-label="How was this filmed?">
       <p className="mb-3 text-base font-semibold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>How was this filmed?</p>
       <div className="flex flex-col gap-3 sm:flex-row">
-        {option('front', 'Front-on', (
-          <g {...stroke}><circle cx="80" cy="26" r="10" /><path d="M80 36 V70 M80 44 H56 M80 44 H104 M80 70 L68 98 M80 70 L92 98" /><rect x="68" y="102" width="24" height="6" rx="2" /></g>
-        ), 'Camera looks straight down the pitch.')}
-        {option('side', 'Side-on', (
-          <g {...stroke}><circle cx="80" cy="26" r="10" /><path d="M80 36 V70 M80 46 H100 M80 70 L72 98 M80 70 L90 98" /><rect x="16" y="52" width="14" height="22" rx="3" /></g>
-        ), 'Camera is square of the wicket.')}
+        {option('front', 'Front-on', '/site/media/3d-front-on.jpg', 'A bowler seen from the camera at the bowler\'s end, facing the lens.', 'Camera looks straight down the pitch.')}
+        {option('side', 'Side-on', '/site/media/how-to-film.png', 'A bowler seen from the side, with a phone on a tripod square of the wicket.', 'Camera is square of the wicket.')}
       </div>
     </div>
   );

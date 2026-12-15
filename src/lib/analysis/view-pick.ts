@@ -1,13 +1,13 @@
 // Pure. Where the camera view comes from now that the player no longer picks it: the clip's own frames.
 // The same frames always give the same answer. Scoring maths is untouched; this only decides which view is used.
 
-import { detectView, type Landmark, type View } from './pose-metrics';
+import { VIEW_CALIBRATION, detectView, type Landmark, type View } from './pose-metrics';
 
 export type { View };
 export type ViewSource = 'auto' | 'asked' | 'corrected';
 
-/** Shoulder width / trunk length. At or above FRONT_RATIO is front-on, at or below SIDE_RATIO side-on; between them is too diagonal to say. */
-export const VIEW_THRESHOLDS = { confidentFront: 1.45, confidentSide: 0.28, frontLeans: 1.15 } as const;
+/** Every threshold lives in VIEW_CALIBRATION (pose-metrics). Face and feet must agree for a confident answer. */
+export const VIEW_THRESHOLDS = VIEW_CALIBRATION;
 
 export type ViewChoice =
   | { kind: 'use'; view: View; source: ViewSource; ratio: number }
