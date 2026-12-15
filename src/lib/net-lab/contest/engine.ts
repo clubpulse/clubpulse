@@ -177,7 +177,10 @@ export function decide(input: BallInput, field: Field, format: Partial<Format> =
   if (shot && shot.contact === 'pad' && !shot.impact) missing.push('where it hit the pad');
   if (missing.length || !delivery || !foot || !shot) return empty(missing);
 
-  const evidence: BallCall['evidence'] = { footMarginM: null, landingFrame: foot.frame ?? null, bounce: delivery.bounce };
+  const evidence: BallCall['evidence'] = {
+    footMarginM: null, landingFrame: foot.frame ?? null, bounce: delivery.bounce,
+    track: { paceMs: delivery.paceMs, atBatter: delivery.atBatter, projected: delivery.projected },
+  };
   const footMargin = foot.rearEdgeY - C.POPPING_CREASE_Y_BOWLER;
   evidence.footMarginM = round(footMargin, 3);
   const noBall = footMargin < 0;

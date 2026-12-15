@@ -88,5 +88,9 @@ export type BallCall = {
   flight: Flight | null;
   /** Where the ball ended: caught or picked up by this fielder, or crossed the rope */
   endedAt: { kind: 'caught' | 'fielded' | 'boundary' | 'stopped'; x: number; y: number; t: number; fielderId?: string } | null;
-  evidence: { footMarginM: number | null; landingFrame: number | null; bounce: { x: number; y: number } | null };
+  evidence: {
+    footMarginM: number | null; landingFrame: number | null; bounce: { x: number; y: number } | null;
+    /** What the tracker read of the delivery, for the result card (pace, line, length) and the DRS view. Never stored. */
+    track?: { paceMs: number | null; atBatter: { x: number; z: number } | null; projected: { x: number; z: number } | null };
+  };
 };

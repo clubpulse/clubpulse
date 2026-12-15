@@ -57,7 +57,7 @@ export function FieldSetter({ field, onChange, boundary = BOUNDARY_RADIUS, prese
               if (d) { e.preventDefault(); move(f.id, f.x + d[0], f.y + d[1]); }
             }}>
             <circle cx={f.x} cy={f.y} r="4" fill="transparent" />
-            <Player x={f.x} y={f.y} role={f.role} active={drag === f.id} size={2.3} />
+            <Player x={f.x} y={f.y} role={f.role} active={drag === f.id} size={3.1} label={f.role === 'fielder' ? f.label : undefined} />
           </g>
         ))}
       </GroundSvg>

@@ -60,14 +60,27 @@ export function GroundSvg({ boundary, angled = false, children, label, style, sv
   );
 }
 
-/** A fielder from above: a shadow, shoulders in the team shirt, a head. The keeper wears a darker kit, the bowler a lighter one. */
-export function Player({ x, y, role = 'fielder', active = false, size = 1 }: { x: number; y: number; role?: 'fielder' | 'keeper' | 'bowler'; active?: boolean; size?: number }) {
-  const shirt = role === 'keeper' ? '#B8860B' : role === 'bowler' ? '#E8E2D0' : '#1E3A8A';
+/** A fielder from above: a shadow, shoulders and arms in the team shirt turned to face the batter, a head. The keeper wears a darker kit, the bowler a lighter one.
+ *  `label` is drawn upright (the ground is drawn flipped, so the text is flipped back). */
+export function Player({ x, y, role = 'fielder', active = false, size = 1, label, faces = { x: 0, y: STUMPS_Y_BATTER } }: {
+  x: number; y: number; role?: 'fielder' | 'keeper' | 'bowler'; active?: boolean; size?: number; label?: string; faces?: { x: number; y: number };
+}) {
+  const shirt = role === 'keeper' ? '#B8860B' : role === 'bowler' ? '#E8E2D0' : '#2447A8';
+  const turn = (Math.atan2(faces.y - y, faces.x - x) * 180) / Math.PI; // 0 = facing right; shoulders run across this
   return (
-    <g transform={`translate(${x} ${y}) scale(${size})`}>
-      <ellipse cx="0.35" cy="-0.35" rx="1.5" ry="1.05" fill="#000" opacity="0.28" />
-      <ellipse cx="0" cy="0" rx="1.35" ry="0.95" fill={shirt} stroke={active ? '#C6FF1A' : '#0A1024'} strokeWidth={active ? 0.45 : 0.18} />
-      <circle cx="0" cy="0.1" r="0.62" fill="#C99872" stroke="#0A1024" strokeWidth="0.1" />
+    <g transform={`translate(${x} ${y})`}>
+      <g transform={`scale(${size})`}>
+        <ellipse cx="0.35" cy="-0.3" rx="1.6" ry="1.1" fill="#000" opacity="0.28" />
+        {active && <circle r="2.1" fill="none" stroke="#D0112B" strokeWidth="0.35" />}
+        <g transform={`rotate(${turn + 90})`}>
+          <ellipse cx="-1.25" cy="0.35" rx="0.38" ry="0.7" fill={shirt} stroke="#0A1024" strokeWidth="0.1" />
+          <ellipse cx="1.25" cy="0.35" rx="0.38" ry="0.7" fill={shirt} stroke="#0A1024" strokeWidth="0.1" />
+          <ellipse rx="1.3" ry="0.85" fill={shirt} stroke="#0A1024" strokeWidth="0.12" />
+        </g>
+        <circle cx="0" cy="0" r="0.62" fill={role === 'bowler' ? '#C99872' : '#C99872'} stroke="#0A1024" strokeWidth="0.1" />
+        <circle cx="0" cy="0" r="0.62" fill="#0A1024" opacity={role === 'keeper' ? 0.0 : 0.18} />
+      </g>
+      {label && <text transform="scale(1,-1)" y="4.6" textAnchor="middle" fontSize="2.7" fontWeight="600" fill="#fff" stroke="#0A1024" strokeWidth="0.55" paintOrder="stroke" style={{ fontFamily: 'Inter, sans-serif' }}>{label}</text>}
     </g>
   );
 }

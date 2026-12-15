@@ -1,0 +1,136 @@
+// Pure. What the screens show from a call: the words for pace, line and length, the format choices, and the two cameras
+// the drawings use (the tilted ground for shots, the broadcast view for the DRS). No React here so it can be tested.
+
+import { PITCH_LENGTH, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT, POPPING_CREASE_OFFSET } from './constants';
+import type { BallCall, Format } from './types';
+
+// ── Format choices ───────────────────────────────────────────────────────────────────────────────────────────────
+export const FORMAT_KEYS = ['t20', 'one-day', 'test'] as const;
+export type FormatKey = (typeof FORMAT_KEYS)[number];
+export const FORMAT_LABEL: Record<FormatKey, string> = { t20: 'T20', 'one-day': 'One-day', test: 'Test' };
+/** Assumption: wide guidelines are tightest in T20 and widest in a Test. Metres from the stump line on the off side and the leg side. */
+export const WIDE_BY_FORMAT: Record<FormatKey, Pick<Format, 'wideOffM' | 'wideLegM'>> = {
+  t20: { wideOffM: 0.8, wideLegM: 0.5 },
+  'one-day': { wideOffM: 1.0, wideLegM: 0.6 },
+  test: { wideOffM: 1.2, wideLegM: 0.8 },
+};
+export const FORMAT_NOTE: Record<FormatKey, string> = {
+  t20: 'T20 has the strictest wides.', 'one-day': 'One-day wides sit in the middle.', test: 'A Test allows the widest wides.',
+};
+export const formatFor = (key: FormatKey): Partial<Format> => WIDE_BY_FORMAT[key];
+
+// ── Words for the stats tiles ────────────────────────────────────────────────────────────────────────────────────
+export const paceKmh = (paceMs: number | null | undefined): number | null => (paceMs == null ? null : Math.round(paceMs * 3.6));
+
+/** Assumption: how far from the middle of the stumps counts as which line, in metres (stump half width is 0.114). */
+export const LINE_EDGES = { stumps: STUMP_HALF_WIDTH, offStump: 0.35, wide: 1.0 } as const;
+export function lineLabel(x: number | null | undefined): string | null {
+  if (x == null) return null;
+  const a = Math.abs(x);
+  if (a <= LINE_EDGES.stumps) return 'Stumps';
+  if (x > 0) return a <= LINE_EDGES.offStump ? 'Off stump' : a <= LINE_EDGES.wide ? 'Outside off' : 'Wide of off';
+  return a <= LINE_EDGES.offStump ? 'Leg stump' : a <= LINE_EDGES.wide ? 'Outside leg' : 'Wide of leg';
+}
+
+/** Assumption: length by metres from the batter's stumps to where it pitched. Under 2 m a yorker, to 4 m full, to 8 m good, beyond short. */
+export const LENGTH_EDGES = { yorker: 2, full: 4, good: 8 } as const;
+export type LengthZone = 'Yorker' | 'Full' | 'Good' | 'Short';
+export function lengthZone(bounceY: number | null | undefined): LengthZone | null {
+  if (bounceY == null) return null;
+  const d = bounceY - STUMPS_Y_BATTER;
+  return d < LENGTH_EDGES.yorker ? 'Yorker' : d < LENGTH_EDGES.full ? 'Full' : d < LENGTH_EDGES.good ? 'Good' : 'Short';
+}
+
+export function callFacts(call: Pick<BallCall, 'evidence'>) {
+  const ev = call.evidence;
+  return { pace: paceKmh(ev.track?.paceMs), line: lineLabel(ev.bounce?.x ?? ev.track?.atBatter?.x), length: lengthZone(ev.bounce?.y) };
+}
+
+/** The wording of the foot margin: "3 cm over" or "2 cm behind", null when not read. */
+export function footLabel(marginM: number | null | undefined): string | null {
+  if (marginM == null) return null;
+  const cm = Math.round(Math.abs(marginM) * 100);
+  return marginM < 0 ? `${cm} cm over` : `${cm} cm behind`;
+}
+
+// ── The tilted ground (shots, wagon wheel, batter's view of the field) ───────────────────────────────────────────
+const TILT = { sin: 0.58, cos: 0.82, scale: 2.95, depth: 0.0022 } as const;
+export type Pt = [number, number];
+/** Ground metres (x off side to the right, y towards the bowler, z up) to the screen of a 400 wide drawing of height `vh`. */
+export function groundCamera(vh: number) {
+  const cx = 200, cy = vh * 0.54;
+  return (x: number, y: number, z = 0): Pt => {
+    const sy = -y; // the bowler is far away, so up the screen
+    const f = 1 / (1 - TILT.depth * sy);
+    return [cx + x * TILT.scale * f, cy + sy * TILT.scale * f * TILT.sin - z * TILT.scale * f * TILT.cos];
+  };
+}
+export const toPoints = (pts: Pt[]) => pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+export const toPath = (pts: Pt[]) => (pts.length ? 'M' + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ') : '');
+
+/** The shot in the air: the real simulated flight, thinned to at most `max` points. */
+export function shotPoints(call: Pick<BallCall, 'flight' | 'endedAt'>, max = 40): Array<{ x: number; y: number; z: number }> {
+  const f = call.flight;
+  if (!f) return [];
+  const limit = call.endedAt ? call.endedAt.t : f.stop.t;
+  const pts = f.points.filter((p) => p.t <= limit + 1e-6);
+  const step = Math.max(1, Math.ceil(pts.length / max));
+  const out = pts.filter((_, i) => i % step === 0);
+  const last = pts[pts.length - 1];
+  if (last && out[out.length - 1] !== last) out.push(last);
+  return out;
+}
+
+// ── The DRS view: a broadcast camera behind the bowler's end, a little to one side and above ────────────────────────
+const DRS = { f: 700, camH: 4.2, camZ: -12, camX: -2.6, hc: 150, tilt: (14 * Math.PI) / 180 };
+const DRS_YAW = Math.atan(-DRS.camX / 22);
+/** Pitch frame for this view: x off side, h height, z metres from the bowler's stumps towards the batter. */
+export function drsCamera() {
+  const cT = Math.cos(DRS.tilt), sT = Math.sin(DRS.tilt), cP = Math.cos(DRS_YAW), sP = Math.sin(DRS_YAW);
+  return (x: number, h: number, z: number): Pt => {
+    const dz = z - DRS.camZ, dy = h - DRS.camH, xp = x - DRS.camX;
+    const d1 = dz * cP + xp * sP, xr = xp * cP - dz * sP;
+    const v = dy * cT + d1 * sT, dd = d1 * cT - dy * sT;
+    return [170 + (DRS.f * xr) / dd, DRS.hc - (DRS.f * v) / dd];
+  };
+}
+/** Ground frame y to the DRS z (metres from the bowler's stumps). */
+export const drsZ = (y: number) => STUMPS_Y_BOWLER - y;
+export const RELEASE = { z: 1.0, h: 2.15 } as const;
+
+export type DrsTrack = {
+  mode: 'bowled' | 'lbw' | 'wide' | 'other';
+  release: { x: number; h: number; z: number };
+  bounce: { x: number; z: number } | null;
+  impact: { x: number; h: number; z: number } | null;
+  end: { x: number; h: number; z: number } | null;
+  /** The part past the pad, drawn dashed */
+  projected: { x: number; h: number; z: number } | null;
+};
+
+/** Where the ball went, from what was read. Heights in flight are drawn from a simple fall to the bounce, because the tracker only gives the bounce and the arrival. */
+export function drsTrack(call: Pick<BallCall, 'outcome' | 'review' | 'evidence'>): DrsTrack | null {
+  const b = call.evidence.bounce, at = call.evidence.track?.atBatter, pr = call.evidence.track?.projected;
+  if (!b || !call.outcome) return null;
+  const bounce = { x: b.x, z: drsZ(b.y) };
+  const release = { x: b.x * 0.6, h: RELEASE.h, z: RELEASE.z };
+  const stumpsZ = PITCH_LENGTH;
+  if (call.outcome === 'lbw' && call.review) {
+    const imp = { x: call.review.impact.x, h: at?.z ?? 0.5, z: stumpsZ - POPPING_CREASE_OFFSET - 0.1 };
+    const w = call.review.wicket;
+    return { mode: 'lbw', release, bounce, impact: imp, end: null, projected: { x: w.x, h: w.z, z: stumpsZ } };
+  }
+  if (call.outcome === 'bowled') return { mode: 'bowled', release, bounce, impact: null, end: { x: pr?.x ?? at?.x ?? b.x, h: Math.min(pr?.z ?? 0.45, STUMP_HEIGHT), z: stumpsZ }, projected: null };
+  if (call.outcome === 'wide') return { mode: 'wide', release: { x: release.x, h: RELEASE.h, z: RELEASE.z }, bounce, impact: null, end: { x: at?.x ?? b.x, h: at?.z ?? 0.9, z: stumpsZ }, projected: null };
+  return null;
+}
+
+/** Samples along the delivery: a fall under gravity to the bounce, then a rise to the arrival. */
+export function drsSamples(t: DrsTrack, n = 28): { pre: Array<{ x: number; h: number; z: number }>; post: Array<{ x: number; h: number; z: number }> } {
+  if (!t.bounce) return { pre: [], post: [] };
+  const pre = Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return { x: t.release.x + (t.bounce!.x - t.release.x) * u, h: t.release.h * Math.pow(1 - u, 1.9), z: t.release.z + (t.bounce!.z - t.release.z) * u }; });
+  const target = t.impact ?? t.end;
+  if (!target) return { pre, post: [] };
+  const post = Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return { x: t.bounce!.x + (target.x - t.bounce!.x) * u, h: 0.55 * Math.sin(Math.PI * 0.8 * u) * (1 - 0.3 * u) + target.h * u * 0.9, z: t.bounce!.z + (target.z - t.bounce!.z) * u }; });
+  return { pre, post };
+}

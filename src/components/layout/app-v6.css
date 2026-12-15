@@ -149,3 +149,6 @@
 .nlc-pop { animation: nlc-pop 200ms ease-out both; }
 @keyframes nlc-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .nlc-icon path, .nlc-icon circle, .nlc-pop { animation: none; } }
+.nlc-load { animation: nlc-load 1200ms ease-in-out infinite alternate; }
+@keyframes nlc-load { from { transform: translateX(0); } to { transform: translateX(200%); } }
+@media (prefers-reduced-motion: reduce) { .nlc-load { animation: none; } }
