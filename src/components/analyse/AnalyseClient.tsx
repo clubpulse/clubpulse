@@ -148,62 +148,74 @@ function seekTo(video: HTMLVideoElement, time: number, wait = true): Promise<voi
 }
 
 /** How the exact seeks of the far read went: printed with ?farlog=1 */
-const seekStats = { count: 0, retries: 0, maxDeltaMs: 0 };
+const seekStats = { count: 0, retries: 0, skipped: 0, bySeeked: 0, maxDeltaMs: 0 };
 
 /**
- * Moves a paused clip to an exact moment and waits for a presented frame whose media time is that moment (within
- * half a frame at 30 a second). There is no time-out that reads whatever is showing: a frame that does not match is
- * waited for, then the seek is asked again, and after the last try the read fails rather than use a stale picture.
+ * Moves a paused clip to an exact moment and waits for a presented frame whose media time is within one frame
+ * interval of it (1/60 s, the shortest a phone clip uses). Returns the PRESENTED media time, which the read then
+ * uses as that sample's time, or null when no matching frame turns up (the sample is skipped, never read stale).
+ * A frame callback that reports a different time is not accepted. When the seek finished ('seeked') and no frame
+ * callback came because the picture on screen already is that frame, the video's own current time is what matches.
  */
-function seekExact(video: HTMLVideoElement, time: number): Promise<void> {
-  const HALF_FRAME = 1 / 60;
-  const ATTEMPTS = 5;
-  const PER_ATTEMPT_MS = 3000;
-  type WithRvfc = { requestVideoFrameCallback?: (cb: (now: number, meta: { mediaTime: number }) => void) => number; cancelVideoFrameCallback?: (id: number) => void };
-  const v = video as unknown as WithRvfc;
-  const attempt = (n: number): Promise<number> => new Promise((resolve) => {
+function seekExact(video: HTMLVideoElement, time: number): Promise<number | null> {
+  const FRAME = 1 / 60 + 1e-3;
+  const ATTEMPT_MS = 1000;
+  const ATTEMPTS = 3;
+  const SETTLE_MS = 250;
+  type Rvfc = { requestVideoFrameCallback?: (cb: (now: number, meta: { mediaTime: number }) => void) => number; cancelVideoFrameCallback?: (id: number) => void };
+  const v = video as unknown as Rvfc;
+  const presentedTimes: number[] = [];
+  let seekedFired = false;
+  // Frame k of a 60 a second grid and its centre: a retry asks for the middle of the frame, never a nudge
+  const centre = (Math.floor(time * 60) + 0.5) / 60;
+  const attempt = (n: number): Promise<number | null> => new Promise((resolve) => {
     let settled = false;
     let handle = 0;
-    const finish = (delta: number) => {
+    let settle = 0;
+    const finish = (got: number | null) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
+      window.clearTimeout(settle);
       video.removeEventListener('seeked', onSeeked);
       if (handle && v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(handle);
-      resolve(delta);
+      resolve(got);
     };
-    const timer = window.setTimeout(() => finish(Number.POSITIVE_INFINITY), PER_ATTEMPT_MS);
-    // Already stopped on this very moment: the picture showing is the one asked for, and no seek would present another
-    if (n === 0 && !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - time) <= 1 / 240) { finish(Math.abs(video.currentTime - time)); return; }
+    const timer = window.setTimeout(() => finish(null), ATTEMPT_MS);
     const watch = () => {
       handle = v.requestVideoFrameCallback!((_now, meta) => {
-        const delta = Math.abs(meta.mediaTime - time);
-        if (delta <= HALF_FRAME) finish(delta);
+        presentedTimes.push(meta.mediaTime);
+        if (Math.abs(meta.mediaTime - time) <= FRAME) finish(meta.mediaTime);
         else if (!settled) watch();
       });
     };
-    // Without frame callbacks the media time after 'seeked' is all there is to check
-    const onSeeked = () => { if (!v.requestVideoFrameCallback) finish(Math.abs(video.currentTime - time)); };
+    const onSeeked = () => {
+      seekedFired = true;
+      // The picture on screen is the one asked for when no new frame is presented: take the clip's own time for it
+      settle = window.setTimeout(() => {
+        if (!settled && !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - time) <= FRAME) { seekStats.bySeeked += 1; finish(video.currentTime); }
+      }, v.requestVideoFrameCallback ? SETTLE_MS : 0);
+    };
     video.addEventListener('seeked', onSeeked);
     if (v.requestVideoFrameCallback) watch();
-    // Asking for the moment it is already on would never report back; later tries step off it and back
-    const nudge = n > 0 ? (n % 2 === 1 ? 0.002 : -0.002) : 0;
-    video.currentTime = Math.abs(video.currentTime - time) < 0.001 && n === 0 ? time + 0.001 : time + nudge;
-    if (n > 0) window.setTimeout(() => { if (!settled) video.currentTime = time; }, 50);
+    // Already stopped on this moment: the picture showing is the one asked for
+    if (n === 0 && !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - time) <= 1 / 240) { finish(video.currentTime); return; }
+    video.currentTime = n === 0 ? time : centre;
   });
   return (async () => {
+    seekStats.count += 1;
     for (let n = 0; n < ATTEMPTS; n++) {
-      const delta = await attempt(n);
-      seekStats.count += n === 0 ? 1 : 0;
-      if (delta <= HALF_FRAME) {
-        seekStats.maxDeltaMs = Math.max(seekStats.maxDeltaMs, Math.round(delta * 1000));
-        if (n > 0) seekStats.retries += n;
-        return;
+      const got = await attempt(n);
+      if (got !== null) {
+        seekStats.maxDeltaMs = Math.max(seekStats.maxDeltaMs, Math.round(Math.abs(got - time) * 1000));
+        seekStats.retries += n;
+        return got;
       }
     }
-    seekStats.retries += ATTEMPTS;
-    console.info(`[far] seek to ${time.toFixed(3)} s never presented a matching frame after ${ATTEMPTS} tries`);
-    throw new Error('unreadable');
+    seekStats.retries += ATTEMPTS - 1;
+    seekStats.skipped += 1;
+    console.info(`[far] seek to ${time.toFixed(3)} s unreadable after ${ATTEMPTS} tries: last presented ${JSON.stringify(presentedTimes.slice(-3).map((x) => Math.round(x * 1000) / 1000))}, currentTime ${video.currentTime.toFixed(3)}, readyState ${video.readyState}, seeked fired ${seekedFired}`);
+    return null;
   })();
 }
 
@@ -998,7 +1010,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     // Far-distance batting read (not yet measured, so only with ?far=1). Anything but a confident read falls
     // through to the normal whole-frame read below.
     if (settingsRef.current.mode === 'batting' && farRequested()) {
-      seekStats.count = 0; seekStats.retries = 0; seekStats.maxDeltaMs = 0;
+      seekStats.count = 0; seekStats.retries = 0; seekStats.skipped = 0; seekStats.bySeeked = 0; seekStats.maxDeltaMs = 0;
       const far = await readFarClip({
         video, end, step, seekTo: (v, time) => seekExact(v, time),
         isCancelled: () => recordingRef.current !== recording,

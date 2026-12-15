@@ -100,8 +100,8 @@ export type FarOptions = {
   video: HTMLVideoElement;
   end: number;
   step: number;
-  /** wait false skips the extra animation-frame wait (enough for the detector, which reads the decoded frame) */
-  seekTo: (video: HTMLVideoElement, time: number, wait?: boolean) => Promise<void>;
+  /** Resolves with the presented media time of the frame now showing, or null when no matching frame turned up */
+  seekTo: (video: HTMLVideoElement, time: number, wait?: boolean) => Promise<number | null>;
   isCancelled: () => boolean;
   onProgress: (percent: number) => void;
 };
@@ -165,7 +165,10 @@ async function rtmposeBackend(): Promise<PoseBackend> {
   // WebGPU first, then WebGL, then wasm, as the brief asks. A provider that cannot start throws, so try each.
   let session: Awaited<ReturnType<typeof ort.InferenceSession.create>> | null = null;
   let engine = '';
-  for (const provider of ['webgpu', 'webgl', 'wasm']) {
+  // ?ep=wasm (or webgpu, webgl) pins one provider so a measurement run can be repeated exactly
+  const wanted = (() => { try { return new URLSearchParams(window.location.search).get('ep'); } catch { return null; } })();
+  const providers = wanted && ['webgpu', 'webgl', 'wasm'].includes(wanted) ? [wanted] : ['webgpu', 'webgl', 'wasm'];
+  for (const provider of providers) {
     try { session = await ort.InferenceSession.create(bytes, { executionProviders: [provider] }); engine = provider; break; } catch { /* next */ }
   }
   if (!session) throw new Error('no onnx provider');
@@ -327,7 +330,10 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
   lastFarFailure = null;
   const started = performance.now();
   let decodeMs = 0, detectMs = 0, poseMs = 0;
-  const timed = async (work: () => Promise<void>) => { const t0 = performance.now(); await work(); decodeMs += performance.now() - t0; };
+  const timed = async (work: () => Promise<number | null>): Promise<number | null> => { const t0 = performance.now(); const got = await work(); decodeMs += performance.now() - t0; return got; };
+  // One unreadable sample is skipped and counted; the read fails only when more than a tenth of them are
+  let attempted = 0, unreadable = 0;
+  const tooManyUnreadable = () => attempted > 0 && unreadable / attempted > 0.1;
   let backend: PoseBackend | null = null;
   let small: PoseBackend | null = null;
   try {
@@ -341,8 +347,10 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
       // The first second is detected on every sampled frame so a batter who is in shot from the start is found at once
       for (let k = 0; k * o.step < last; k += k * o.step < FIRST_SECOND ? 1 : DETECT_EVERY) {
         const t = k * o.step;
-        await timed(() => o.seekTo(video, t, false));
+        attempted += 1;
+        const shown = await timed(() => o.seekTo(video, t, false));
         if (o.isCancelled()) return null;
+        if (shown === null) { unreadable += 1; if (tooManyUnreadable() && attempted >= 10) return failFar(`${unreadable} of ${attempted} detector samples unreadable`); continue; }
         const d0 = performance.now();
         const found = detector.detect(video);
         detectMs += performance.now() - d0;
@@ -383,8 +391,14 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     let seen = 0;
     let noBox = 0;
     for (let i = 0; i < times.length; i++) {
-      await timed(() => o.seekTo(video, times[i]));
+      attempted += 1;
+      const shown = await timed(() => o.seekTo(video, times[i]));
       if (o.isCancelled()) return null;
+      if (shown === null) {
+        unreadable += 1;
+        if (tooManyUnreadable() && attempted >= 10) return failFar(`${unreadable} of ${attempted} samples unreadable`);
+        continue;
+      }
       const body = bodies[i];
       if (!body) noBox += 1;
       if (body) {
@@ -396,7 +410,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
         const p0 = performance.now();
         const lm = await reader.read(video, body, crops[i], frame);
         poseMs += performance.now() - p0;
-        if (lm && (poseBox(lm, frame) || usablePose(lm))) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
+        if (lm && (poseBox(lm, frame) || usablePose(lm))) { frames.push(lm); kept.push(shown); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
         else {
           if (body.h < SMALL_BODY_PX && !panning[i]) unreadSmall.push(times[i]);
           if (verbose) {
@@ -412,6 +426,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
       }
       o.onProgress(40 + Math.round((i / times.length) * 60));
     }
+    if (tooManyUnreadable()) return failFar(`${unreadable} of ${attempted} samples unreadable`);
     if (frames.length === 0) return failFar(`no frame read: ${times.length} sampled, ${noBox} without a batter box, ${times.length - noBox} read but rejected; batter track ${choice.id} of ${tracker.tracks.length}`);
 
     const heights = batter.points.filter((p) => p.seen).map((p) => p.box.h).sort((a, b) => a - b);
