@@ -79,7 +79,7 @@ export async function readBat(o: BatReadOptions): Promise<BatRead> {
       const t = Math.max(0, Math.min(video.duration - 0.05, o.contactTime + offset));
       const at = handsAt(o.frames, o.times, t, w, h);
       if (!at) { whys.push(`t=${t.toFixed(3)}: hands not found`); continue; }
-      await o.seekTo(video, t, true);
+      try { await o.seekTo(video, t, true); } catch (err) { whys.push(`t=${t.toFixed(3)}: seek failed (${err instanceof Error ? err.message : String(err)})`); continue; }
       const x0 = Math.max(0, Math.round(at.hands.x - radius)), y0 = Math.max(0, Math.round(at.hands.y - radius));
       const x1 = Math.min(w, Math.round(at.hands.x + radius)), y1 = Math.min(h, Math.round(at.hands.y + radius));
       const cw = x1 - x0, ch = y1 - y0;
@@ -118,7 +118,7 @@ export async function readBat(o: BatReadOptions): Promise<BatRead> {
         angle: result.angle, strength: result.strength, lengthPx: result.lengthPx / scale,
         handle: back(result.handle), toe: back(result.toe), source: result.source, time: t,
       });
-      if (o.log) console.info(`[far] bat t=${t.toFixed(3)} ${result.source} angle ${result.angle.toFixed(1)} length ${Math.round(result.lengthPx / scale)} px strength ${result.strength.toFixed(2)}`);
+      if (o.log) console.info(`[far] bat t=${t.toFixed(3)} ${result.source} angle ${result.angle.toFixed(1)} length ${Math.round(result.lengthPx / scale)} px strength ${result.strength.toFixed(2)} ${result.info ?? ''}`);
     }
   } catch (err) {
     whys.push(`error: ${err instanceof Error ? err.message : String(err)}`);

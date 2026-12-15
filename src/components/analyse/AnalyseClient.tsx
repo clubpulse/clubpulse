@@ -134,9 +134,9 @@ function clipReady(video: HTMLVideoElement): Promise<void> {
 const SEEK_STEP = 1 / 30;
 
 /** Moves a paused clip to a moment and waits until that picture is on screen. */
-function seekTo(video: HTMLVideoElement, time: number, wait = true): Promise<void> {
+function seekTo(video: HTMLVideoElement, time: number, wait = true, limitMs = 8000): Promise<void> {
   return new Promise((resolve, reject) => {
-    const timer = window.setTimeout(() => { video.removeEventListener('seeked', done); reject(new Error('unreadable')); }, 8000);
+    const timer = window.setTimeout(() => { video.removeEventListener('seeked', done); reject(new Error('unreadable')); }, limitMs);
     const done = () => {
       window.clearTimeout(timer);
       // One more frame so the new picture has been drawn before it is read (the far detector does not need it)
@@ -172,7 +172,8 @@ async function seekGuarded(video: HTMLVideoElement, time: number, wait = true): 
   const rv = video as unknown as Rvfc;
   // Only a frame shown while the clip is paused counts for the log
   if (rv.requestVideoFrameCallback) rv.requestVideoFrameCallback((_now, meta) => { if (video.paused) presented = meta.mediaTime; });
-  await seekTo(video, time, wait);
+  // A loaded machine can take far longer than 8 s over one seek; the far read waits up to 30 s, then skips that sample
+  await seekTo(video, time, wait, 30000);
   seekStats.count += 1;
   const shown = presented ?? video.currentTime;
   const delta = Math.round(Math.abs(shown - time) * 1000);

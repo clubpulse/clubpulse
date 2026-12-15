@@ -812,3 +812,10 @@ describe('quiet windows are per pan cluster', () => {
     expect(metrics.lastContactTrace.windows).toHaveLength(2);
   });
 });
+
+describe('a sample that will not seek is skipped, not fatal', () => {
+  it('MAX_SKIPPED_SHARE is a tenth', () => {
+    const { MAX_SKIPPED_SHARE } = require('@/lib/analysis/far-pipeline'); // eslint-disable-line @typescript-eslint/no-require-imports
+    expect(MAX_SKIPPED_SHARE).toBe(0.1);
+  });
+});

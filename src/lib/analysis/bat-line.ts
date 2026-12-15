@@ -23,6 +23,8 @@ export type BatCandidate = {
   /** Mean edge strength along the line, as a multiple of the noise floor */
   strength: number;
   source: 'batBox' | 'handAnchor';
+  /** How the line was fitted, for the log */
+  info?: string;
 };
 
 export type BatFind = ({ ok: true } & BatCandidate) | { ok: false; why: string };
@@ -41,7 +43,7 @@ export type BatRead = {
 };
 
 /** A bat shorter than this share of the batter's height is not taken for a bat */
-export const MIN_BAT_SHARE = 0.2;
+export const MIN_BAT_SHARE = 0.15;
 /** Directions this close to the way an elbow lies from the hands are the forearm, not the bat */
 const ARM_EXCLUDE_DEG = 15;
 /** A second direction this much apart that scores nearly as well makes the pick ambiguous */
@@ -249,6 +251,8 @@ export function findBatLine(
   let handle = { x: best.anchor.x + d.x * best.start, y: best.anchor.y + d.y * best.start };
   let toe = { x: best.anchor.x + d.x * best.end, y: best.anchor.y + d.y * best.end };
   let dir = d;
+  let fitted = false;
+  let offSpread = 0;
   // The ray only says roughly where the bat is. Fit the bat's CENTRE line: at each step along it, find the point
   // across the ray where both long edges answer most strongly (the midline between them), then fit a straight
   // line through those midpoints (principal axis). The angle comes from that fit, not from the ray's grid.
@@ -256,18 +260,28 @@ export function findBatLine(
   const wd = widths[best.wi];
   const reach = 0.04 * H;
   const mids: Pt[] = [];
+  const offs: number[] = [];
   for (let s = best.start; s <= best.end; s += 1) {
     const base = { x: best.anchor.x + d.x * s, y: best.anchor.y + d.y * s };
-    let top = -Infinity, at = 0;
+    const resp: { o: number; m: number }[] = [];
+    let top = -Infinity;
     for (let o = -reach; o <= reach; o += 0.5) {
       const q = { x: base.x + n0.x * o, y: base.y + n0.y * o };
       const g1 = grad(q.x - n0.x * wd, q.y - n0.y * wd);
       const g2 = grad(q.x + n0.x * wd, q.y + n0.y * wd);
       if (!g1 || !g2) continue;
       const m = Math.min(best.sign * (g1.x * n0.x + g1.y * n0.y), best.sign * -(g2.x * n0.x + g2.y * n0.y));
-      if (m > top) { top = m; at = o; }
+      resp.push({ o, m });
+      if (m > top) top = m;
     }
-    if (top > tau) mids.push({ x: base.x + n0.x * at, y: base.y + n0.y * at });
+    if (top > tau) {
+      // Sub-pixel: the response-weighted centre of the peak, not the grid step with the highest value
+      const peak = resp.filter((r) => r.m >= 0.6 * top);
+      const wsum = peak.reduce((q, r) => q + r.m, 0);
+      const at = peak.reduce((q, r) => q + r.o * r.m, 0) / wsum;
+      offs.push(at);
+      mids.push({ x: base.x + n0.x * at, y: base.y + n0.y * at });
+    }
   }
   if (mids.length >= 0.6 * (best.end - best.start)) {
     const mx = mids.reduce((q, p) => q + p.x, 0) / mids.length, my = mids.reduce((q, p) => q + p.y, 0) / mids.length;
@@ -283,13 +297,18 @@ export function findBatLine(
       handle = { x: mx + fit.x * lo, y: my + fit.y * lo };
       toe = { x: mx + fit.x * hi, y: my + fit.y * hi };
       dir = fit;
+      fitted = true;
+      const meanOff = offs.reduce((q, v) => q + v, 0) / offs.length;
+      offSpread = Math.sqrt(offs.reduce((q, v) => q + (v - meanOff) ** 2, 0) / offs.length);
     }
   }
+  if (!fitted) return { ok: false, why: `no centre line confirmed (${mids.length} midpoints of ${Math.round(best.end - best.start)} steps): the angle would be the search grid's, not measured` };
   const theta = (Math.atan2(dir.x, dir.y) * 180) / Math.PI;
   const upright = ((theta % 180) + 180) % 180;
   return {
     ok: true, handle, toe, lengthPx: Math.hypot(toe.x - handle.x, toe.y - handle.y), angle: Math.min(upright, 180 - upright),
     strength: best.strength, source: opts.source ?? 'handAnchor',
+    info: `ray ${best.theta.toFixed(1)} fit ${theta.toFixed(1)} mids ${mids.length} spread ${offSpread.toFixed(2)}`,
   };
 }
 
@@ -297,6 +316,10 @@ export function findBatLine(
 export const MIN_FRAME_STRENGTH = 2;
 /** Frames whose angle is further than this from the median of all the frames are left out */
 export const AGREE_DEGREES = 10;
+/** Agreeing frames further apart than this are not averaged; the frames near contact are used instead */
+export const SPREAD_DEGREES = 4;
+/** A frame this close to contact (seconds) is the bat at contact */
+export const NEAR_CONTACT_SECONDS = 0.034;
 
 type FrameBat = { angle: number; strength: number; lengthPx: number; handle: Pt; toe: Pt; source: 'batBox' | 'handAnchor'; time: number };
 
@@ -309,13 +332,19 @@ type FrameBat = { angle: number; strength: number; lengthPx: number; handle: Pt;
  */
 export function combineBatFrames(frames: FrameBat[], contact: number, whys: string[], total: number, size: { w: number; h: number } = { w: 1, h: 1 }): BatRead {
   const none = (extra: string): BatRead => ({ value: null, source: 'none', lengthPx: 0, frames: frames.length, why: [...whys, extra] });
-  if (frames.length < 2) return none(`only ${frames.length} of ${total} frames had a bat line`);
+  if (frames.length < 1) return none(`no frame of ${total} had a bat line`);
   const strong = frames.filter((f) => f.strength >= MIN_FRAME_STRENGTH);
-  if (strong.length < 2) return none(`fewer than 2 frames above the strength floor (${strong.length} of ${frames.length})`);
+  if (strong.length < 1) return none(`no frame above the strength floor (${frames.length} found)`);
+  const near = strong.filter((f) => Math.abs(f.time - contact) <= NEAR_CONTACT_SECONDS);
   const sorted = strong.map((f) => f.angle).sort((a, b) => a - b);
   const mid = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
-  const agree = strong.filter((f) => Math.abs(f.angle - mid) <= AGREE_DEGREES);
-  if (agree.length < 2) return none(`frames disagree (${sorted.map((a) => a.toFixed(0)).join(', ')} degrees)`);
+  let agree = strong.filter((f) => Math.abs(f.angle - mid) <= AGREE_DEGREES);
+  const spread = agree.length ? Math.max(...agree.map((f) => f.angle)) - Math.min(...agree.map((f) => f.angle)) : 0;
+  // Frames that disagree by more than SPREAD_DEGREES are not averaged: the bat at contact is what counts
+  if (agree.length < 2 || spread > SPREAD_DEGREES) {
+    if (near.length === 0) return none(agree.length < 2 ? `frames disagree or are alone (${sorted.map((a) => a.toFixed(0)).join(', ')} degrees) and none is within ${NEAR_CONTACT_SECONDS} s of contact` : `frames spread ${spread.toFixed(1)} degrees and none is within ${NEAR_CONTACT_SECONDS} s of contact`);
+    agree = near;
+  }
   const weight = agree.reduce((q, f) => q + f.strength, 0);
   const value = agree.reduce((q, f) => q + f.angle * f.strength, 0) / weight;
   // Which way the bat points: the mean direction of the frames' lines (handle to toe), in pixels

@@ -114,20 +114,24 @@ describe('combineBatFrames', () => {
     expect(got.frames).toBe(3);
   });
   it('gives no value from a single frame', () => {
-    expect(combineBatFrames([f(8, 3)], 0, [], 5).value).toBeNull();
+    expect(combineBatFrames([f(8, 3)], 5, [], 5).value).toBeNull();
   });
   it('gives no value when the clear frames disagree', () => {
-    expect(combineBatFrames([f(8, 3), f(50, 3)], 0, [], 5).value).toBeNull();
+    expect(combineBatFrames([f(8, 3), f(50, 3)], 5, [], 5).value).toBeNull();
   });
 });
 
 describe('combineBatFrames: agreement by angle, not by strength', () => {
   const f = (angle: number, strength: number, time: number) => ({ angle, strength, lengthPx: 100, handle: { x: 0.5, y: 0.5 }, toe: { x: 0.5 + 0.1 * Math.sin((angle * Math.PI) / 180), y: 0.5 + 0.1 * Math.cos((angle * Math.PI) / 180) }, source: 'handAnchor' as const, time });
-  it('keeps the frames that agree even when one is much stronger (IMG_1002 numbers)', () => {
-    const r = combineBatFrames([f(11, 6.22, 6.683), f(2, 3.05, 6.708), f(3.5, 3.34, 6.733), f(0.5, 3.71, 6.783)], 6.733, [], 5);
+  it('uses the frame at contact when the frames spread (IMG_1002: 5.6 at contact, 0.0 a frame later)', () => {
+    const r = combineBatFrames([f(5.6, 2.45, 6.733), f(2, 2.5, 6.758), f(11, 3, 6.683)], 6.733, [], 5);
     expect(r.value).not.toBeNull();
-    expect(r.frames).toBe(4);
+    expect(r.frames).toBeLessThanOrEqual(2);
     expect(Math.abs((r.value as number) - 8.2)).toBeLessThanOrEqual(5);
+  });
+  it('a single clear frame at contact is a reading; a single frame far from contact is not', () => {
+    expect(combineBatFrames([f(5.6, 2.45, 6.733)], 6.733, [], 5).value).toBeCloseTo(5.6, 1);
+    expect(combineBatFrames([f(5.6, 2.45, 6.5)], 6.733, [], 5).value).toBeNull();
   });
   it('drops a frame far from the median and still reads the rest', () => {
     const r = combineBatFrames([f(5, 3, 1), f(6, 3, 1.03), f(40, 3, 1.06)], 1.03, [], 5);
@@ -142,7 +146,8 @@ describe('combineBatFrames: agreement by angle, not by strength', () => {
   });
   it('gives nothing when frames are weak or disagree', () => {
     expect(combineBatFrames([f(5, 1.6, 1), f(6, 1.7, 1.03)], 1, [], 5).value).toBeNull();
-    expect(combineBatFrames([f(5, 3, 1), f(45, 3, 1.03)], 1, [], 5).value).toBeNull();
+    expect(combineBatFrames([f(5, 3, 1), f(45, 3, 1.3)], 1, [], 5).value).toBeCloseTo(5, 0);
+    expect(combineBatFrames([f(5, 3, 0.9), f(45, 3, 1.3)], 1, [], 5).value).toBeNull();
   });
 });
 

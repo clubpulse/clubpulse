@@ -66,6 +66,9 @@ function failFar(reason: string): null {
   return null;
 }
 
+/** The far read gives up only when more than this share of its samples would not seek */
+export const MAX_SKIPPED_SHARE = 0.1;
+
 export function farRequested(): boolean {
   try { return new URLSearchParams(window.location.search).get('far') === '1'; } catch { return false; }
 }
@@ -354,13 +357,22 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const detector = await loadDetector();
     const tracker = new PlayerTracker();
     const firstSecond: SeenPerson[] = [];
+    let detectTotal = 0, detectSkipped = 0;
     // Seeking onto the very last frame ends the clip, so both passes stop one step short of it
     const last = o.end - o.step;
     try {
       // The first second is detected on every sampled frame so a batter who is in shot from the start is found at once
       for (let k = 0; k * o.step < last; k += k * o.step < FIRST_SECOND ? 1 : DETECT_EVERY) {
         const t = k * o.step;
-        await timed(() => o.seekTo(video, t, false));
+        detectTotal += 1;
+        try { await timed(() => o.seekTo(video, t, false)); } catch (err) {
+          // One sample that will not seek (a busy machine) is skipped; the read only fails when too many are
+          detectSkipped += 1;
+          console.info(`[far] seek failed at ${t.toFixed(3)} s (detect pass): ${err instanceof Error ? err.message : String(err)}`);
+          if (o.isCancelled()) return null;
+          if (detectSkipped > MAX_SKIPPED_SHARE * detectTotal && detectTotal >= 10) return failFar(`${detectSkipped} of ${detectTotal} detect samples would not seek`);
+          continue;
+        }
         if (o.isCancelled()) return null;
         const d0 = performance.now();
         const found = detector.detect(video);
@@ -411,8 +423,15 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const keptPan: boolean[] = [];
     let seen = 0;
     let noBox = 0;
+    let skipped = 0;
     for (let i = 0; i < times.length; i++) {
-      await timed(() => o.seekTo(video, times[i]));
+      try { await timed(() => o.seekTo(video, times[i])); } catch (err) {
+        skipped += 1;
+        console.info(`[far] seek failed at ${times[i].toFixed(3)} s (pose pass), sample skipped: ${err instanceof Error ? err.message : String(err)}`);
+        if (o.isCancelled()) return null;
+        if (skipped > MAX_SKIPPED_SHARE * times.length) return failFar(`${skipped} of ${times.length} pose samples would not seek`);
+        continue;
+      }
       if (o.isCancelled()) return null;
       const body = bodies[i];
       if (!body) noBox += 1;
