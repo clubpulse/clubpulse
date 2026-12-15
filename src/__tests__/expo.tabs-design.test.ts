@@ -85,7 +85,10 @@ describe('3D replay and quiz', () => {
   });
   it('saves body points when a clip is analysed', () => {
     const a = fs.readFileSync(path.join(__dirname, '../components/analyse/AnalyseClient.tsx'), 'utf8');
-    expect(a.match(/sampleKeypoints\(recording\.frames\)/g)?.length).toBe(2);
+    // both saves (one shot, a whole session) and the 3D hand-off go through replayExtra, which keeps the image points and the world points
+    expect(a.match(/replayExtra\(recording, video\)/g)?.length).toBe(3);
+    expect(a).toContain('sampleKeypoints(recording.frames)');
+    expect(a).toContain('sampleWorld(recording.world');
   });
 });
 

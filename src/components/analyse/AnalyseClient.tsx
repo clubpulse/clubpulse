@@ -5,7 +5,8 @@ import { Glyph } from '@/components/icons/Glyph';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { sampleKeypoints } from '@/lib/analysis/keypoints';
+import { sampleKeypoints, sampleWorld } from '@/lib/analysis/keypoints';
+import { replayClip, replayData, type ReplayData } from '@/lib/replay/clip';
 import { chooseView, otherView as flipView, viewLabel, type ViewSource } from '@/lib/analysis/view-pick';
 import type { NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { Button } from '@/components/ui/Button';
@@ -130,6 +131,8 @@ function clipReady(video: HTMLVideoElement): Promise<void> {
 type ClipFrames = {
   until: number;
   frames: NormalizedLandmark[][];
+  /** Real-world points in metres for each frame, in step with `frames`; null where the detector gave none. */
+  world?: Array<NormalizedLandmark[] | null>;
   times: number[];
   seen: number;
   extra: number;
@@ -141,6 +144,24 @@ type ClipFrames = {
 };
 
 /** Moves a paused clip to a moment and waits until that picture is on screen. */
+/** The real-world points (metres) for the person that was picked, or null when the detector gave none. */
+function worldFor(result: { landmarks?: NormalizedLandmark[][]; worldLandmarks?: NormalizedLandmark[][] }, pose: NormalizedLandmark[]): NormalizedLandmark[] | null {
+  const at = result.landmarks ? result.landmarks.indexOf(pose) : -1;
+  const world = at >= 0 ? result.worldLandmarks?.[at] : undefined;
+  return world && world.length >= 33 ? world : null;
+}
+
+/** What a saved clip keeps for the 3D replay: image points, real-world points, the picture size and the span of the clip. */
+function replayExtra(recording: ClipFrames, video: HTMLVideoElement) {
+  const times = recording.times;
+  return {
+    keypoints: sampleKeypoints(recording.frames),
+    world: sampleWorld(recording.world ?? []),
+    frameSize: [video.videoWidth, video.videoHeight],
+    clipSpan: times.length ? [Math.round(times[0] * 1000) / 1000, Math.round(times[times.length - 1] * 1000) / 1000] : undefined,
+  };
+}
+
 /** "How was this filmed?": asked once, before scoring, when the clip is too diagonal to tell. */
 function ViewQuestion({ onAnswer }: { onAnswer: (view: View) => void }) {
   // The same pictures as the How to film guide, not line figures.
@@ -328,7 +349,10 @@ function Toggle<T extends string>({ value, options, onChange, disabled, label }:
   );
 }
 
-export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseOnly?: boolean; initialTab?: AnalyseTab }) {
+/** The clip on screen, for the 2D/3D switch: a number that stays the same for that clip, and what the 3D view needs from it. */
+export type ClipInfo = { id: number; replay: ReplayData | null };
+
+export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }: { poseOnly?: boolean; initialTab?: AnalyseTab; onClip?: (clip: ClipInfo) => void }) {
   const tab: AnalyseTab = initialTab;
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -338,7 +362,15 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const lastVideoTimeRef = useRef(-1);
   const recordingRef = useRef<ClipFrames | null>(null);
   // The last analysed clip's poses and when each was seen, for replaying an uploaded video with the skeleton
-  const replayRef = useRef<{ frames: NormalizedLandmark[][]; times: number[]; seen: number; extra: number } | null>(null);
+  const onClipRef = useRef(onClip);
+  useEffect(() => { onClipRef.current = onClip; });
+  const clipSeq = useRef(0);
+  const announceClip = useCallback((recording: ClipFrames, video: HTMLVideoElement) => {
+    const id = ++clipSeq.current;
+    const clip = replayClip({ ...replayExtra(recording, video), hand: settingsRef.current.hand });
+    onClipRef.current?.({ id, replay: clip ? { ...replayData(clip), at: String(id) } : null });
+  }, []);
+  const replayRef = useRef<{ frames: NormalizedLandmark[][]; world?: Array<NormalizedLandmark[] | null>; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
   // Set when the far-distance read produced the poses: size is then judged in source pixels, not share of frame
@@ -454,6 +486,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     }, 0);
     return () => window.clearTimeout(timer);
   }, [prefsLoaded]);
+  // The 3D view's empty state asks for the film guide.
+  useEffect(() => {
+    const open = () => { setGuideStep(0); setGuideOpen(true); };
+    window.addEventListener('open-film-guide', open);
+    return () => window.removeEventListener('open-film-guide', open);
+  }, []);
   const closeGuide = useCallback(() => {
     try { localStorage.setItem(GUIDE_SEEN_KEY, 'seen'); } catch { /* ignore */ }
     setGuideOpen(false);
@@ -643,7 +681,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       if (!outcome.ok) return;
       setResults(outcome.analysis.metrics);
       setDetail({ ...outcome.analysis, pose: next[outcome.analysis.keyFrame], width: video.videoWidth, height: video.videoHeight });
-      replayRef.current = { frames: next, times, seen: frames.length, extra: 0 };
+      replayRef.current = { frames: next, world: replayRef.current?.world, times, seen: frames.length, extra: 0 };
     } catch {
       // The lite reading stays. A failed heavy model must not wipe the result.
     } finally {
@@ -715,14 +753,15 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         }
         const first = bestAndWorst(entries.map((e) => e.overall))?.best ?? 0;
         coachCache.current.clear();
-        replayRef.current = { frames: recording.frames, times: recording.times, seen: recording.seen, extra: recording.extra };
+        replayRef.current = { frames: recording.frames, world: recording.world, times: recording.times, seen: recording.seen, extra: recording.extra };
         setShots(entries);
         setPhase('done');
         presentShot(entries[first], first);
         // History keeps the best one in full and a line for each of the others
+        announceClip(recording, video);
         requestCoaching(entries[first].analysis, entries[first].shot, recording.frames.length, first, true, {
           shots: entries.map((e, i) => ({ number: i + 1, at: Math.round(e.time * 10) / 10, shotType: e.shot, overall: e.overall })),
-          keypoints: sampleKeypoints(recording.frames),
+          ...replayExtra(recording, video),
         });
         return;
       }
@@ -772,7 +811,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setFrameCount(analysis.framesSeen);
     setResults(metrics);
     setDetail({ ...analysis, pose: recording.frames[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight, farPx: far?.playerPx, farNotice: far?.notice ?? null });
-    replayRef.current = fromFile ? { frames: recording.frames, times: recording.times, seen: recording.seen, extra: recording.extra } : null;
+    replayRef.current = fromFile ? { frames: recording.frames, world: recording.world, times: recording.times, seen: recording.seen, extra: recording.extra } : null;
     setFrameAt(fromFile ? { index: analysis.keyFrame, total: recording.frames.length, key: analysis.keyFrame } : null);
     setPhase('done');
 
@@ -795,10 +834,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     }
 
     // Written feedback, saved to history with the result
-    requestCoaching(analysis, m === 'batting' ? st : undefined, recording.frames.length, null, true, { keypoints: sampleKeypoints(recording.frames) });
+    announceClip(recording, video);
+    requestCoaching(analysis, m === 'batting' ? st : undefined, recording.frames.length, null, true, replayExtra(recording, video));
     // The refine step re-reads key frames on the whole frame, which would overwrite a far read's landmarks
     if (fromFile && !far) void refineUpload(video, recording.frames, recording.times, analysis.keyFrame, st);
-  }, [stopCamera, presentShot, requestCoaching, refineUpload]);
+  }, [stopCamera, presentShot, requestCoaching, refineUpload, announceClip]);
 
   const startLoop = useCallback(() => {
     const tick = () => {
@@ -849,6 +889,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
           if (bodies.length > 1) recording.extra += 1;
           if (pose) {
             recording.frames.push(pose);
+            recording.world?.push(worldFor(result, pose));
             recording.times.push(video.currentTime);
           }
           if (recording.limitSec == null) {
@@ -1041,7 +1082,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   function readWhilePlaying(bulk: boolean) {
     lastVideoTimeRef.current = -1;
     forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
-    recordingRef.current = { until: Number.POSITIVE_INFINITY, frames: [], times: [], seen: 0, extra: 0, limitSec: readWindowMs(bulk) / 1000, bulk };
+    recordingRef.current = { until: Number.POSITIVE_INFINITY, frames: [], world: [], times: [], seen: 0, extra: 0, limitSec: readWindowMs(bulk) / 1000, bulk };
     setPhase('recording');
     startLoop();
   }
@@ -1054,7 +1095,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     if (!landmarker || !canvas || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('unreadable');
     const limitSec = readWindowMs(bulk) / 1000;
     forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
-    const recording: ClipFrames = { until: Infinity, frames: [], times: [], seen: 0, extra: 0, limitSec, bulk };
+    const recording: ClipFrames = { until: Infinity, frames: [], world: [], times: [], seen: 0, extra: 0, limitSec, bulk };
     recordingRef.current = recording;
     // Seeking onto the last frame fires 'ended', which would finish the recording half way through the read
     const endedHandler = video.onended;
@@ -1145,6 +1186,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       }
       if (pose) {
         recording.frames.push(pose);
+        recording.world?.push(worldFor(found, pose));
         recording.times.push(time);
       }
       setProgress(Math.round((time / end) * 100));
@@ -1162,7 +1204,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const data = replayRef.current;
     if (!data) return;
     settingsRef.current = settings;
-    recordingRef.current = { until: 0, frames: data.frames, times: data.times, seen: data.seen, extra: data.extra };
+    recordingRef.current = { until: 0, frames: data.frames, world: data.world, times: data.times, seen: data.seen, extra: data.extra };
     finishRecording();
   }
 
@@ -1351,7 +1393,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setCompare({ state: 'idle' });
     setCountdown(null);
     forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
-    recordingRef.current = { until: performance.now() + RECORD_MS, frames: [], times: [], seen: 0, extra: 0 };
+    recordingRef.current = { until: performance.now() + RECORD_MS, frames: [], world: [], times: [], seen: 0, extra: 0 };
     setPhase('recording');
   }
 
