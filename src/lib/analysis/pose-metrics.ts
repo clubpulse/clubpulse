@@ -1153,13 +1153,20 @@ export function headWobble(frames: Landmark[][], w: number, h: number, minVisibi
  * A pull turns the body under the head, so movement against the hips is expected.
  * Movement along the trunk is the part that is actually unstable.
  */
-export function headOnTrunk(frames: Landmark[][], w: number, h: number): number | null {
+export function headOnTrunk(frames: Landmark[][], w: number, h: number, minVisibility = MIN_VISIBILITY, clearerSide = false): number | null {
   const samples: number[] = [];
+  const seen = (lm: Landmark[], ...indices: number[]) => indices.every((i) => (lm[i]?.visibility ?? 0) >= minVisibility);
+  // With shoulders closed and one hip faint, one shoulder and one hip stand for the trunk line. The clearer of each
+  // pair over the whole window is used on every frame, so the line does not jump between sides.
+  const medVis = (joint: number) => median(frames.map((lm) => lm[joint]?.visibility ?? 0));
+  const shoulder = medVis(L.lShoulder) >= medVis(L.rShoulder) ? L.lShoulder : L.rShoulder;
+  const hip = medVis(L.lHip) >= medVis(L.rHip) ? L.lHip : L.rHip;
   for (const lm of frames) {
-    if (!visible(lm, L.nose) || !coreVisible(lm)) continue;
+    const ok = clearerSide ? seen(lm, L.nose, shoulder, hip) : seen(lm, L.nose, L.lShoulder, L.rShoulder, L.lHip, L.rHip);
+    if (!ok) continue;
     const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
-    const hips = mid(px(L.lHip), px(L.rHip));
-    const shoulders = mid(px(L.lShoulder), px(L.rShoulder));
+    const hips = clearerSide ? px(hip) : mid(px(L.lHip), px(L.rHip));
+    const shoulders = clearerSide ? px(shoulder) : mid(px(L.lShoulder), px(L.rShoulder));
     const trunk = { x: shoulders.x - hips.x, y: shoulders.y - hips.y };
     const length = Math.hypot(trunk.x, trunk.y);
     if (length < 1) continue;
@@ -1331,11 +1338,14 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
     let value: number | null;
     if (def.key === 'headStability') {
       value = shotType === 'pull' ? headOnTrunk(scored, w, h) : headWobble(scored, w, h);
-      if (value === null && shotType !== 'pull') {
+      if (value === null) {
         // The key frame can land where the nose or a hip is not clear. Read the clearest frames in a wider window
-        // around it, then with a looser gate, before giving up. A pull has its own reading and is left alone.
+        // around it, then with a looser gate (and, in front view with shoulders closed, the clearer side of each
+        // pair) before giving up.
         const wide = frames.filter((_, i) => Math.abs((clock[i] ?? 0) - at) <= 0.35);
-        value = headWobble(wide, w, h) ?? headWobble(wide, w, h, 0.3);
+        value = shotType === 'pull'
+          ? headOnTrunk(wide, w, h) ?? headOnTrunk(wide, w, h, 0.3) ?? (view === 'front' ? headOnTrunk(wide, w, h, 0.3, true) : null)
+          : headWobble(wide, w, h) ?? headWobble(wide, w, h, 0.3);
       }
       if (value === null) {
         // Never a silent drop: show it as set aside, with the reason
@@ -1520,7 +1530,8 @@ export function clearMetricCount(metrics: MetricResult[]): number {
  * distance limit, not a failed reading: it does not count as applicable. Needs min(3, applicable) clear, and at least 2.
  */
 export function hasEnoughClear(metrics: MetricResult[]): boolean {
-  const applicable = metrics.filter((m) => m.clearReason !== 'far').length;
+  // A far measure, or a head stability set aside as hidden, is a filming limit and does not count as applicable
+  const applicable = metrics.filter((m) => m.clearReason !== 'far' && !(m.key === 'headStability' && m.clearReason === 'hidden')).length;
   return clearMetricCount(metrics) >= Math.max(2, Math.min(MIN_CLEAR_METRICS, applicable));
 }
 

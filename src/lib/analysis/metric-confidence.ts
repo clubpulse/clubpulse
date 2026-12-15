@@ -70,8 +70,12 @@ export function retakePlan(
   opts?: { playerSize?: number; viewMismatch?: boolean },
 ): { line: string | null; keyFails: string[]; others: string[]; withhold: boolean } {
   const keys = KEY_METRICS[mode][view];
-  const present = metrics.filter((metric) => keys.includes(metric.key));
-  const low = metrics.filter((metric) => metric.confidence === 'low');
+  // A head stability that could not be read from a faint far joint is a distance limit, not a failed key reading.
+  // It stops counting once two other measures are clear, so it alone never withholds a score.
+  const clearOthers = metrics.filter((metric) => metric.confidence !== 'low' && metric.key !== 'headStability').length;
+  const setAsideHead = (metric: RetakeMetric) => metric.key === 'headStability' && metric.confidence === 'low' && metric.clearReason === 'hidden' && clearOthers >= 2;
+  const present = metrics.filter((metric) => keys.includes(metric.key) && !setAsideHead(metric));
+  const low = metrics.filter((metric) => metric.confidence === 'low' && !setAsideHead(metric));
   const keyFails = low.filter((metric) => keys.includes(metric.key));
   const others = low.filter((metric) => !keys.includes(metric.key)).map((metric) => metric.key);
   const reasonFor = (metric: RetakeMetric): ClearReason => {

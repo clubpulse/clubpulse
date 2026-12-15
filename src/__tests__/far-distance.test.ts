@@ -664,3 +664,33 @@ describe('head stability never disappears silently', () => {
     expect(head.clearReason).toBe('hidden');
   });
 });
+
+describe('front-view pull with a faint far hip', () => {
+  const pm = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const mc = require('@/lib/analysis/metric-confidence'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const times = Array.from({ length: 40 }, (_, i) => i * 0.05);
+  const frames = times.map((t) => Array.from({ length: 33 }, (_, j) => {
+    if (j === 0) return { x: 0.5 + 0.002 * Math.sin(t * 9), y: 0.2, visibility: 0.9 };
+    if (j === 11) return { x: 0.48, y: 0.3, visibility: 0.9 };
+    if (j === 12) return { x: 0.52, y: 0.3, visibility: 0.9 };
+    if (j === 23) return { x: 0.49, y: 0.55, visibility: 0.9 };
+    if (j === 24) return { x: 0.51, y: 0.55, visibility: 0.4 }; // far hip, faint
+    return { x: 0.5, y: 0.1 + j * 0.02, visibility: 0.9 };
+  }));
+  it('headOnTrunk reads the clearer side when the far hip is faint', () => {
+    expect(pm.headOnTrunk(frames, 1000, 1000)).toBeNull();
+    expect(pm.headOnTrunk(frames, 1000, 1000, 0.3, true)).not.toBeNull();
+  });
+  it('a hidden head stability with eyes far and 2 clear measures still shows the score', () => {
+    const m = (key: string, confidence: string, clearReason?: string) => ({ key, confidence, clearReason, excused: confidence === 'low' });
+    const results = [m('batAngle', 'medium'), m('shoulderAlignment', 'medium'), m('headLevel', 'low', 'far'), m('headStability', 'low', 'hidden')];
+    expect(pm.hasEnoughClear(results)).toBe(true);
+    const plan = mc.retakePlan(results, 'batting', 'front');
+    expect(plan.withhold).toBe(false);
+    // Hidden stays a real failure for other measures
+    const bad = [m('batAngle', 'medium'), m('shoulderAlignment', 'medium'), m('headOverFront', 'low', 'hidden')];
+    expect(mc.retakePlan(bad, 'batting', 'front').withhold).toBe(true);
+    // And a hidden head stability with fewer than 2 clear measures still withholds
+    expect(mc.retakePlan([m('batAngle', 'medium'), m('headStability', 'low', 'hidden')], 'batting', 'front').withhold).toBe(true);
+  });
+});
