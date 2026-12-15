@@ -8,10 +8,27 @@ export const MAX_KEYPOINT_FRAMES = 24;
 export function sampleKeypoints(frames: Point[][], max: number = MAX_KEYPOINT_FRAMES): Keypoints {
   const usable = frames.filter((f) => Array.isArray(f) && f.length >= 33);
   if (!usable.length) return [];
-  const n = Math.min(max, usable.length);
+  return sampleIndexes(usable.length, max).map((i) => usable[i].slice(0, 33).map((p) => [round(p.x), round(p.y), round(p.z ?? 0)]));
+}
+
+/** The evenly spaced frame numbers a sample of `count` frames keeps, so a second array can be sampled in step. */
+export function sampleIndexes(count: number, max: number = MAX_KEYPOINT_FRAMES): number[] {
+  if (count <= 0) return [];
+  const n = Math.min(max, count);
+  return Array.from({ length: n }, (_, i) => (n === 1 ? 0 : Math.round((i * (count - 1)) / (n - 1))));
+}
+
+/**
+ * The same sample of frames, but as real-world points in metres (MediaPipe world landmarks: hips at the origin,
+ * y down). A frame the detector gave no world points for is left out and the whole sample is dropped, so the
+ * replay never mixes real and made-up depth. Returns [] when any sampled frame lacks them.
+ */
+export function sampleWorld(frames: Array<Point[] | null | undefined>, max: number = MAX_KEYPOINT_FRAMES): Keypoints {
+  const idx = sampleIndexes(frames.length, max);
   const out: Keypoints = [];
-  for (let i = 0; i < n; i++) {
-    const f = usable[n === 1 ? 0 : Math.round((i * (usable.length - 1)) / (n - 1))];
+  for (const i of idx) {
+    const f = frames[i];
+    if (!Array.isArray(f) || f.length < 33) return [];
     out.push(f.slice(0, 33).map((p) => [round(p.x), round(p.y), round(p.z ?? 0)]));
   }
   return out;
@@ -27,3 +44,6 @@ export function validKeypoints(v: unknown): Keypoints | null {
   }
   return v as Keypoints;
 }
+
+/** World points as they come back from the database: same shape as the image points. */
+export const validWorld = validKeypoints;
