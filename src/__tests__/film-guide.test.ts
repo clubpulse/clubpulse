@@ -1,9 +1,9 @@
-import { GUIDE_CARDS, GUIDE_SEEN_KEY, guideCardFor, guideIndex, guideKey } from '@/lib/analysis/film-guide';
+import { FILM_TIPS, GUIDE_CARDS, GUIDE_SEEN_KEY, guideCardFor, guideIndex, guideKey } from '@/lib/analysis/film-guide';
 import { LOW_FPS_MESSAGE } from '@/lib/analysis/pose-metrics';
 
 describe('filming guide', () => {
-  it('has three short cards and no photos', () => {
-    expect(GUIDE_CARDS.map((card) => card.id)).toEqual(['angle', 'distance', 'steady']);
+  it('has four short cards and no photos', () => {
+    expect(GUIDE_CARDS.map((card) => card.id)).toEqual(['angle', 'distance', 'steady', 'settings']);
     const text = GUIDE_CARDS.flatMap((card) => [card.title, card.alt, ...card.lines]).join('\n');
     expect(text).toMatch(/side-on/i);
     expect(text).toMatch(/chest height/i);
@@ -14,8 +14,10 @@ describe('filming guide', () => {
     expect(text).toMatch(/one person/i);
     expect(text).toMatch(/tripod/i);
     expect(text).toMatch(/do not pan or zoom/i);
-    expect(text).toMatch(/30 fps/i);
-    expect(text).toMatch(/slow motion/i);
+    expect(text).toMatch(/slow-mo \(120 fps\) or at least 60 fps/i);
+    expect(FILM_TIPS.flatMap((tip) => tip.hints).join(' ')).toMatch(/Settings > Camera > Record Video > 60 fps/);
+    expect(text).toMatch(/Film in good light/);
+    expect(text).toMatch(/Pulls, hooks and cuts: film side-on\. Drives: front-on\./);
     expect(text).toMatch(/light behind the camera/i);
     expect(text).toMatch(/last few strides/i);
     expect(text).toMatch(/stance, the shot, and the finish/i);
