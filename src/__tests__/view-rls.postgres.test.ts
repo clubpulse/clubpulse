@@ -13,6 +13,7 @@ const storageAssertions = path.join(__dirname, 'sql/storage-rls.sql');
 const hardeningAssertions = path.join(__dirname, 'sql/rls-hardening.sql');
 const launchScoresAssertions = path.join(__dirname, 'sql/launch-scores.sql');
 const definerExecuteAssertions = path.join(__dirname, 'sql/definer-execute.sql');
+const roleAndPaymentsAssertions = path.join(__dirname, 'sql/role-and-payments.sql');
 const followUp = '20261125000001_view_rls_followup.sql';
 
 function psql(database: string, args: string[]) {
@@ -70,7 +71,9 @@ describe('view RLS against local Postgres', () => {
     psql(db, ['-f', hardeningAssertions]);
     psql(db, ['-f', launchScoresAssertions]);
     psql(db, ['-f', definerExecuteAssertions]);
+    psql(db, ['-f', roleAndPaymentsAssertions]);
     await assertClipLimitSerialises(db);
+    await assertLastSpotSerialises(db);
   });
 });
 
@@ -127,4 +130,47 @@ COMMIT;
   });
   expect(second.code).not.toBe(0);
   expect(psqlValue(database, `SELECT count(*) FROM public.action_baseline_clips WHERE baseline_id = '${raceId}'`)).toBe('5');
+}
+
+/** Two payments for the last spot. The second waits on the session row, then is refused. The first booking stays. */
+async function assertLastSpotSerialises(database: string) {
+  const sessionId = '15151515-1515-4515-8515-151515151515';
+  const firstUser = '11111111-1111-1111-1111-111111111111';
+  const secondUser = '22222222-2222-2222-2222-222222222222';
+  const firstPay = '16161616-1616-4616-8616-161616161616';
+  const secondPay = '17171717-1717-4717-8717-171717171717';
+  psql(database, ['-c', `DELETE FROM public.small_group_bookings WHERE session_id = '${sessionId}'`]);
+  psql(database, ['-c', `DELETE FROM public.square_payments WHERE id IN ('${firstPay}', '${secondPay}')`]);
+  psql(database, ['-c', `DELETE FROM public.small_group_sessions WHERE id = '${sessionId}'`]);
+  psql(database, ['-c', `INSERT INTO public.small_group_sessions (id, title, starts_at, price_pence, min_players, max_players, status) VALUES ('${sessionId}', 'Last spot', now() + interval '1 day', 1500, 1, 1, 'published')`]);
+  psql(database, ['-c', `INSERT INTO public.square_payments (id, user_id, kind, total_pence, status) VALUES ('${firstPay}', '${firstUser}', 'small_group', 1500, 'paid'), ('${secondPay}', '${secondUser}', 'small_group', 1500, 'paid')`]);
+
+  const holder = psqlScript(database, `BEGIN;
+SELECT id FROM public.small_group_sessions WHERE id = '${sessionId}' FOR UPDATE;
+SELECT pg_sleep(3);
+DO $$ BEGIN
+  IF NOT public.claim_small_group_spot('${sessionId}', '${firstUser}', '${firstPay}') THEN
+    RAISE EXCEPTION 'holder lost the spot';
+  END IF;
+END $$;
+COMMIT;
+`);
+  const asleep = await waitFor(() => psqlValue(database, `SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND state = 'active' AND query LIKE '%pg_sleep(%'`) === '1', 5000);
+  expect(asleep).toBe(true);
+
+  const raced = psqlScript(database, `DO $$ BEGIN
+  IF public.claim_small_group_spot('${sessionId}', '${secondUser}', '${secondPay}') THEN
+    RAISE EXCEPTION 'second claim took the last spot';
+  END IF;
+END $$;`);
+  const waiting = await waitFor(() => psqlValue(database, `SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND wait_event_type = 'Lock' AND query LIKE '%${sessionId}%'`) === '1', 3000);
+  const [held, second] = await Promise.all([holder, raced]);
+  expect({ waiting, holder: held.code, raced: second.code, holderError: held.stderr, racedError: second.stderr }).toEqual({
+    waiting: true,
+    holder: 0,
+    raced: 0,
+    holderError: expect.any(String),
+    racedError: expect.any(String),
+  });
+  expect(psqlValue(database, `SELECT count(*) FROM public.small_group_bookings WHERE session_id = '${sessionId}' AND status = 'paid'`)).toBe('1');
 }

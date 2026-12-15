@@ -1,9 +1,10 @@
 const mockRefund = jest.fn();
+const mockEmail = jest.fn((_input: unknown) => Promise.resolve(true));
 jest.mock('@/lib/square/client', () => {
   const actual = jest.requireActual('@/lib/square/client') as Record<string, unknown>;
   return { ...actual, refundPayment: (...args: unknown[]) => mockRefund(...args), squareConfigured: () => false };
 });
-jest.mock('@/lib/email/resend', () => ({ sendEmail: async () => undefined }));
+jest.mock('@/lib/email/resend', () => ({ sendEmail: (input: unknown) => mockEmail(input) }));
 jest.mock('@/lib/community/notify', () => ({ notify: async () => undefined }));
 
 type Row = Record<string, unknown>;
@@ -28,9 +29,10 @@ function chain(table: string) {
     const hits = list.filter((r) => matches(r, filters));
     if (op === 'insert' || op === 'upsert') {
       const row = { ...(payload ?? {}) };
-      const rest = op === 'upsert' && table === 'small_group_bookings'
-        ? list.filter((r) => !(r.session_id === row.session_id && r.user_id === row.user_id))
-        : list;
+      let rest = list;
+      if (op === 'upsert' && table === 'small_group_bookings') rest = list.filter((r) => !(r.session_id === row.session_id && r.user_id === row.user_id));
+      if (op === 'upsert' && table === 'player_subscriptions') rest = list.filter((r) => r.user_id !== row.user_id);
+      if (op === 'upsert' && table === 'plan_subscriptions') rest = list.filter((r) => !(r.user_id === row.user_id && r.role === row.role));
       tables[table] = [...rest, row];
       return { data: row, error: null, count: 1 };
     }
@@ -63,15 +65,17 @@ function chain(table: string) {
   return api;
 }
 
+const rpcs: Record<string, unknown> = {};
+let buyerEmail: string | null = null;
 jest.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
     from: (table: string) => chain(table),
-    rpc: async () => ({ data: null, error: null }),
-    auth: { admin: { getUserById: async () => ({ data: { user: null } }) } },
+    rpc: async (name: string) => (Object.prototype.hasOwnProperty.call(rpcs, name) ? { data: rpcs[name], error: null } : { data: null, error: null }),
+    auth: { admin: { getUserById: async () => ({ data: { user: buyerEmail ? { email: buyerEmail } : null } }) } },
   }),
 }));
 
-import { fulfilPayment, revokePaidPurchase } from '@/lib/payments/fulfil';
+import { fulfilPayment, retryFailedRefund, revokePaidPurchase } from '@/lib/payments/fulfil';
 import { cancelAndRefund } from '@/lib/payments/small-group';
 import { refundIdempotencyKey } from '@/lib/square/client';
 
@@ -80,6 +84,9 @@ const fee = { coachPricePence: 2000, feePence: 100, coachReceivesPence: 1900 };
 beforeEach(() => {
   mockRefund.mockReset();
   mockRefund.mockResolvedValue(undefined);
+  mockEmail.mockClear();
+  buyerEmail = null;
+  for (const k of Object.keys(rpcs)) delete rpcs[k];
   for (const k of Object.keys(tables)) delete tables[k];
 });
 
@@ -106,6 +113,62 @@ describe('fulfilPayment', () => {
     expect(tables.small_group_bookings.filter((b) => b.user_id === 'bea' || b.user_id === 'cy')).toHaveLength(0);
     expect(mockRefund).toHaveBeenCalledWith('sq-full', 1500, refundIdempotencyKey('pay-full'), 'SHIFTUP refund');
     expect(tables.square_payments.find((p) => p.id === 'pay-full')?.status).toBe('refunded');
+  });
+
+  it('does not grant a second plan when one is already live, and keeps the first plan', async () => {
+    tables.player_subscriptions = [{ user_id: 'ada', status: 'active', plan: 'pro', kind: 'individual' }];
+    tables.square_payments = [{ id: 'pay-again', user_id: 'ada', kind: 'plan', ref_id: null, plan: 'player:elite', total_pence: 1499, status: 'created', breakdown: {} }];
+    expect(await fulfilPayment('pay-again', 'sq-again')).toBe(false);
+    expect(tables.player_subscriptions[0]).toMatchObject({ plan: 'pro', status: 'active' });
+    expect(tables.square_payments[0].status).toBe('refunded');
+    expect(mockRefund).toHaveBeenCalledWith('sq-again', 1499, refundIdempotencyKey('pay-again'), 'SHIFTUP refund');
+  });
+
+  it('trusts the database when it refuses the plan, and grants one when it accepts', async () => {
+    rpcs.grant_plan_if_clear = false;
+    tables.square_payments = [{ id: 'pay-race', user_id: 'ada', kind: 'plan', ref_id: null, plan: 'coach:pro', total_pence: 2000, status: 'created', breakdown: {} }];
+    expect(await fulfilPayment('pay-race', 'sq-race')).toBe(false);
+    expect(tables.plan_subscriptions ?? []).toHaveLength(0);
+    expect(tables.square_payments[0].status).toBe('refunded');
+
+    rpcs.grant_plan_if_clear = true;
+    tables.square_payments.push({ id: 'pay-ok', user_id: 'bea', kind: 'plan', ref_id: null, plan: 'player:pro', total_pence: 999, status: 'created', breakdown: {} });
+    expect(await fulfilPayment('pay-ok', 'sq-ok')).toBe(true);
+    expect(mockRefund).not.toHaveBeenCalledWith('sq-ok', expect.anything(), expect.anything(), expect.anything());
+  });
+
+  it('refunds a small-group payment the database did not seat, and keeps one the database did', async () => {
+    rpcs.claim_small_group_spot = false;
+    tables.square_payments = [{ id: 'pay-out', user_id: 'ada', kind: 'small_group', ref_id: 's1', plan: null, total_pence: 1500, status: 'created', breakdown: {} }];
+    expect(await fulfilPayment('pay-out', 'sq-out')).toBe(false);
+    expect(tables.small_group_bookings ?? []).toHaveLength(0);
+    expect(tables.square_payments[0].status).toBe('refunded');
+
+    rpcs.claim_small_group_spot = true;
+    tables.square_payments.push({ id: 'pay-in', user_id: 'bea', kind: 'small_group', ref_id: 's1', plan: null, total_pence: 1500, status: 'created', breakdown: {} });
+    expect(await fulfilPayment('pay-in', 'sq-in')).toBe(true);
+    expect(tables.square_payments.find((p) => p.id === 'pay-in')?.status).toBe('paid');
+  });
+
+  it('keeps a failed refund visible and retries it with the same Square key', async () => {
+    buyerEmail = 'ada@example.com';
+    tables.small_group_sessions = [{ id: 'full', status: 'published', max_players: 1 }];
+    tables.small_group_bookings = [{ id: 'b0', session_id: 'full', user_id: 'other', payment_id: 'old', status: 'paid' }];
+    tables.square_payments = [{ id: 'pay-stuck', user_id: 'ada', kind: 'small_group', ref_id: 'full', plan: null, total_pence: 1500, status: 'created', paid_at: null, breakdown: {} }];
+    mockRefund.mockRejectedValueOnce(new Error('square down'));
+    await expect(fulfilPayment('pay-stuck', 'sq-stuck')).rejects.toThrow(/still due/i);
+    const stuck = tables.square_payments[0];
+    expect(stuck.status).toBe('refund_failed');
+    expect(stuck.paid_at).toEqual(expect.any(String));
+    expect(stuck.breakdown).toMatchObject({ refund_pending: true, refund_error: 'square down' });
+    expect(mockEmail).toHaveBeenCalledWith(expect.objectContaining({ to: 'ada@example.com', subject: expect.stringMatching(/refund/i) }));
+
+    mockEmail.mockClear();
+    await expect(retryFailedRefund('pay-stuck')).resolves.toBe(true);
+    expect(tables.square_payments[0].status).toBe('refunded');
+    expect(tables.square_payments[0].breakdown).toMatchObject({ refund_pending: false });
+    expect(mockRefund).toHaveBeenLastCalledWith('sq-stuck', 1500, refundIdempotencyKey('pay-stuck'), 'SHIFTUP refund');
+    expect(mockEmail).not.toHaveBeenCalled();
   });
 });
 
