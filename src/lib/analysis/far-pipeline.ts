@@ -108,13 +108,13 @@ export type FarOptions = {
 
 // ---------- person detector ----------
 
-async function loadDetector() {
+export async function loadDetector(categories: string[] = ['person'], scoreThreshold = 0.15) {
   const { FilesetResolver, ObjectDetector } = await import('@mediapipe/tasks-vision');
   const vision = await FilesetResolver.forVisionTasks(FAR_WASM_URL);
   const options = {
     runningMode: 'IMAGE' as const,
-    scoreThreshold: 0.15,
-    categoryAllowlist: ['person'],
+    scoreThreshold,
+    categoryAllowlist: categories,
     maxResults: 10,
   };
   // GPU first, then CPU if the GPU delegate cannot start

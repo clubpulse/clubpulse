@@ -6,6 +6,7 @@
 //
 // The ideal ranges are coaching rules of thumb, not validated biomechanics. Treat scores as a guide.
 
+import type { BatRead } from '@/lib/analysis/bat-line';
 import { consistentArmAngle } from '@/lib/analysis/arm-check';
 import { repairBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
 import { CLEAR_IMAGE, clearReasonFrom, judgeMetric, type ClearReason } from '@/lib/analysis/metric-confidence';
@@ -62,7 +63,23 @@ export type MetricResult = MetricDef & {
   confidence?: ScoreConfidence;
   /** Why a low reading was dropped, so the retake line can name it. */
   clearReason?: ClearReason;
+  /** The bat line found in the picture (far clips), full-frame normalised: where the angle was read from */
+  bat?: { handle: { x: number; y: number }; toe: { x: number; y: number } };
 };
+
+/** Index of the two extra points a far clip's bat line is drawn with, after the 33 pose landmarks */
+export const BAT_HANDLE = 33;
+export const BAT_TOE = 34;
+
+/** The pose with the bat line's two ends appended (handle, toe), when the bat was read from the picture */
+export function withBatLandmarks<T extends { x: number; y: number; visibility?: number }>(pose: T[], metrics: MetricResult[]): T[] {
+  const bat = metrics.find((m) => m.key === 'batSwingPlane' && !m.excused && m.bat)?.bat;
+  if (!bat) return pose;
+  const out = pose.slice(0, BAT_HANDLE);
+  while (out.length < BAT_HANDLE) out.push({ x: 0, y: 0, visibility: 0 } as T);
+  out.push({ x: bat.handle.x, y: bat.handle.y, visibility: 1 } as T, { x: bat.toe.x, y: bat.toe.y, visibility: 1 } as T);
+  return out;
+}
 
 /** Where the camera is: square of the wicket (side-on), or looking straight down the pitch (front-on) */
 export type View = 'side' | 'front';
@@ -1235,9 +1252,9 @@ function medianOrNull(values: number[]): number | null {
 
 // Averages each metric across the contact window, not the whole clip. Each measure uses only the
 // joints it needs. Shot-type ranges and tips override the drive defaults.
-export function analyse(frames: Landmark[][], mode: Mode, hand: Hand, w: number, h: number, shotType?: ShotType, view: View = 'side', times?: number[], lengths?: BoneLengths, panTimes?: number[]): MetricResult[] | null {
+export function analyse(frames: Landmark[][], mode: Mode, hand: Hand, w: number, h: number, shotType?: ShotType, view: View = 'side', times?: number[], lengths?: BoneLengths, panTimes?: number[], far?: FarBat): MetricResult[] | null {
   if (mode === 'bowling') return bowlingAnalysis(frames, hand, w, h, view, times, lengths)?.metrics ?? null;
-  return scoreBatting(frames, hand, w, h, shotType, view, times, lengths, panTimes);
+  return scoreBatting(frames, hand, w, h, shotType, view, times, lengths, panTimes, far);
 }
 
 /** Joints a batting measure needs. Missing feet do not throw away an elbow reading. */
@@ -1346,7 +1363,10 @@ export function wristGapAndForearm(frames: Landmark[][], w: number, h: number): 
   return { gapPx, forearm: angles.length >= 2 ? median(angles) : null };
 }
 
-function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths, panTimes?: number[]): MetricResult[] | null {
+/** Set on a far clip: the bat angle is read from the picture (null while it has not been read), never from the wrists */
+export type FarBat = { bat: BatRead | null };
+
+function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths, panTimes?: number[], far?: FarBat): MetricResult[] | null {
   const repaired = repairBoneLengths(framesIn, w, h, lengths);
   const frames = prepareFrames(repaired);
   if (frames.length < 4) return null;
@@ -1360,6 +1380,7 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
   const defs = METRICS_BY_VIEW[view][ 'batting' ].filter((def) => !NOT_SCORED.includes(def.key) && !(shotType && (SHOT_SKIPS[shotType] ?? []).includes(def.key)));
   const overrides = shotType ? (SHOT_OVERRIDES[shotType] ?? {}) : {};
   const metrics: MetricResult[] = [];
+  const fixedKeys = new Set<string>();
   for (const def of defs) {
     let value: number | null;
     if (def.key === 'headStability') {
@@ -1392,6 +1413,26 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
         continue;
       }
       value = head.value;
+    } else if (def.key === 'shoulderLevel' && far) {
+      // Not shown on far clips until it has been checked against hand-marked frames
+      const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+      metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far' });
+      continue;
+    } else if (def.key === 'batSwingPlane' && far) {
+      // Read from the bat in the picture, like a protractor. Never from the wrists or the forearm.
+      const read = far.bat;
+      lastBatTrace = { line: read?.source ?? 'none', sepPx: 0, frames: read?.frames ?? 0, value: read?.value ?? null, lengthPx: read?.lengthPx ?? 0, why: read?.why ?? ['the bat was not read'] };
+      const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+      if (!read || read.value === null) {
+        metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'bat' });
+        continue;
+      }
+      fixedKeys.add(def.key);
+      metrics.push({
+        ...def, tip: shotTip(def, shotType), ideal: ideal0, value: read.value, score: scoreFor(read.value, ideal0, def.tolerance, def.best), confidence: 'medium',
+        ...(read.handle && read.toe ? { bat: { handle: read.handle, toe: read.toe } } : {}),
+      });
+      continue;
     } else if (def.key === 'batSwingPlane') {
       // The wrist line is the reading. Only when the hands are under MIN_WRIST_GAP_PX apart is the clearer forearm used.
       const wristValue = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
@@ -1415,8 +1456,8 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
     metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best) });
   }
   // Measures already set aside keep their reason; the rest are judged on how well they were seen
-  const aside = metrics.filter((m) => m.excused && m.clearReason);
-  const checked = [...annotateConfidence(metrics.filter((m) => !(m.excused && m.clearReason)), scored, w, h, hand, view), ...aside];
+  const aside = [...metrics.filter((m) => m.excused && m.clearReason), ...metrics.filter((m) => fixedKeys.has(m.key))];
+  const checked = [...annotateConfidence(metrics.filter((m) => !(m.excused && m.clearReason) && !fixedKeys.has(m.key)), scored, w, h, hand, view), ...aside];
   checked.sort((a, b) => metrics.findIndex((m) => m.key === a.key) - metrics.findIndex((m) => m.key === b.key));
   return checked.length >= 2 ? checked : null;
 }
@@ -1459,7 +1500,7 @@ export const MIN_EYE_PX = 8;
 export const MIN_EYE_TRUNKS = 0.08;
 
 export type EyeTrace = { sepPx: number; sepTrunks: number; line: 'eyes' | 'ears' | 'none'; earSepPx: number | null; decision: string };
-export type BatTrace = { line: 'wrists' | 'forearm' | 'none'; sepPx: number; frames: number; value: number | null };
+export type BatTrace = { line: 'wrists' | 'forearm' | 'batBox' | 'handAnchor' | 'none'; sepPx: number; frames: number; value: number | null; lengthPx?: number; why?: string[] };
 export let lastBatTrace: BatTrace | null = null;
 export let lastEyeTrace: EyeTrace | null = null;
 
@@ -1576,7 +1617,7 @@ export function clearMetricCount(metrics: MetricResult[]): number {
  */
 export function hasEnoughClear(metrics: MetricResult[]): boolean {
   // A far measure, or a head stability set aside as hidden, is a filming limit and does not count as applicable
-  const applicable = metrics.filter((m) => m.clearReason !== 'far' && !(m.key === 'headStability' && m.clearReason === 'hidden')).length;
+  const applicable = metrics.filter((m) => m.clearReason !== 'far' && m.clearReason !== 'bat' && !(m.key === 'headStability' && m.clearReason === 'hidden')).length;
   return clearMetricCount(metrics) >= Math.max(2, Math.min(MIN_CLEAR_METRICS, applicable));
 }
 
@@ -2061,6 +2102,8 @@ export type ClipContext = {
   farPlayerPx?: number;
   /** Times of frames where the camera panned or zoomed (far read). The stroke is not looked for within PAN_QUIET seconds after them. */
   panTimes?: number[];
+  /** Far clips: the bat read from the picture around contact. Absent until it has been read. */
+  batRead?: BatRead | null;
   /** MediaPipe world landmarks, one body per frame, in metres. Same order as `frames`. */
   world?: Landmark[][];
   /** Camera movement seen in the background, not in the player. */
@@ -2127,7 +2170,7 @@ export function analyseDetailed(
     };
   }
 
-  const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths, context?.panTimes);
+  const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths, context?.panTimes, context?.farPlayerPx !== undefined ? { bat: context.batRead ?? null } : undefined);
   if (!metrics) return { ok: false, problem: feetMissing ? 'feet-out-of-frame' : 'no-body' };
   const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType, context?.panTimes, resolved.view);
   const keyFrame = sampled.toOriginal(contact.frame);

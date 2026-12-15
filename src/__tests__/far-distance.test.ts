@@ -725,3 +725,68 @@ describe('bat angle: wrist line stays primary, forearm only for close hands', ()
     grid.forEach((t, k) => expect(Math.round(t * 30)).toBe(k));
   });
 });
+
+describe('far clips: bat angle from the bat, shoulder angle hidden', () => {
+  const pm = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const po = require('@/lib/analysis/pose-overlay'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 1000, H = 1000;
+  const times = Array.from({ length: 40 }, (_, i) => i * 0.05);
+  // Wrists 30 px apart on a 53 degree line: the wrist line would say about 37 degrees. The bat read says 8.
+  const frames = times.map((t) => Array.from({ length: 33 }, (_, j) => {
+    if (j === 0) return { x: 0.5, y: 0.2, visibility: 0.9 };
+    if (j === 11) return { x: 0.45, y: 0.3, visibility: 0.9 };
+    if (j === 12) return { x: 0.55, y: 0.3, visibility: 0.9 };
+    if (j === 23) return { x: 0.46, y: 0.55, visibility: 0.9 };
+    if (j === 24) return { x: 0.54, y: 0.55, visibility: 0.9 };
+    if (j === 15) return { x: 0.5, y: 0.5, visibility: 0.9 };
+    if (j === 16) return { x: 0.5 + 0.018, y: 0.5 + 0.024, visibility: 0.9 };
+    return { x: 0.5, y: 0.1 + j * 0.02 + 0.0001 * Math.sin(t), visibility: 0.9 };
+  }));
+  const read = { value: 8, source: 'handAnchor', lengthPx: 140, frames: 3, handle: { x: 0.5, y: 0.5 }, toe: { x: 0.52, y: 0.64 }, why: [] };
+  const run = (batRead: unknown) => pm.analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times, undefined, undefined, { bat: batRead });
+  it('reports the bat angle from the bat read, not from the wrists', () => {
+    const out = run(read);
+    const bat = out.find((m: { key: string }) => m.key === 'batSwingPlane');
+    expect(bat.value).toBe(8);
+    expect(bat.excused).toBeFalsy();
+    expect(bat.bat).toBeDefined();
+    expect(pm.lastBatTrace.line).toBe('handAnchor');
+    expect(pm.lastBatTrace.value).toBe(8);
+  });
+  it('sets the bat angle aside as "bat not clear" when no bat line was found, and never uses the wrists', () => {
+    const out = run({ value: null, source: 'none', lengthPx: 0, frames: 0, why: ['line too short'] });
+    const bat = out.find((m: { key: string }) => m.key === 'batSwingPlane');
+    expect(bat.excused).toBe(true);
+    expect(bat.clearReason).toBe('bat');
+    expect(bat.value).toBe(0);
+    const unread = run(null).find((m: { key: string }) => m.key === 'batSwingPlane');
+    expect(unread.clearReason).toBe('bat');
+  });
+  it('hides the shoulder angle on far clips and leaves it alone otherwise', () => {
+    const far = run(read).find((m: { key: string }) => m.key === 'shoulderLevel');
+    expect(far.excused).toBe(true);
+    const near = pm.analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times);
+    expect(near.find((m: { key: string }) => m.key === 'shoulderLevel')?.excused).toBeFalsy();
+  });
+  it('a bat not clear does not count as an applicable measure, so it alone never withholds a score', () => {
+    const m = (key: string, confidence: string, clearReason?: string) => ({ key, confidence, clearReason, excused: confidence === 'low' });
+    expect(pm.hasEnoughClear([m('headStability', 'medium'), m('balance', 'medium'), m('batSwingPlane', 'low', 'bat'), m('shoulderLevel', 'low', 'far'), m('headLevel', 'low', 'far')])).toBe(true);
+    // With only head stability left there is nothing to score
+    expect(pm.hasEnoughClear([m('headStability', 'medium'), m('batSwingPlane', 'low', 'bat'), m('shoulderLevel', 'low', 'far'), m('headLevel', 'low', 'far')])).toBe(false);
+  });
+  it('draws the bat line and protractor from the bat ends, not the wrist line', () => {
+    const out = run(read);
+    const pose = pm.withBatLandmarks(frames[10], out);
+    expect(pose.length).toBe(35);
+    expect(pose[pm.BAT_HANDLE]).toMatchObject({ x: 0.5, y: 0.5, visibility: 1 });
+    const bat = po.pickHighlights(out, 'batting', 'right', 'front', 'drive').find((x: { key: string }) => x.key === 'batSwingPlane');
+    expect(bat.guides[0].kind).toBe('batAngle');
+    expect(bat.limbs).toEqual([]);
+    // No bat read: the pose is returned untouched
+    expect(pm.withBatLandmarks(frames[10], run(null))).toBe(frames[10]);
+  });
+  it('the retake line for a bat not clear never says blur', () => {
+    const mc = require('@/lib/analysis/metric-confidence'); // eslint-disable-line @typescript-eslint/no-require-imports
+    expect(mc.retakeLine('batSwingPlane', 'bat', 'front')).not.toMatch(/blur/i);
+  });
+});

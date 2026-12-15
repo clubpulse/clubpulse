@@ -19,7 +19,7 @@ import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
-  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastBatTrace, lastContactTrace, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
+  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastBatTrace, lastContactTrace, withBatLandmarks, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
@@ -33,6 +33,8 @@ import { SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/anal
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
 import { CLEAR_IMAGE, heavyFrameIndexes, preferLiteModel, retakeLine, retakePlan } from '@/lib/analysis/metric-confidence';
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
+import type { BatRead } from '@/lib/analysis/bat-line';
+import { readBat } from '@/lib/analysis/bat-read';
 import { farRequested, lastFarFailure, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
@@ -249,7 +251,8 @@ function drawPose(ctx: CanvasRenderingContext2D, lm: NormalizedLandmark[], optio
 }) {
   const { width: w, height: h } = ctx.canvas;
   const k = screenScale(ctx.canvas);
-  const points = lm.map((point) => ({ x: point.x * w, y: point.y * h, visibility: point.visibility }));
+  const withBat = options?.metrics ? withBatLandmarks(lm, options.metrics) : lm;
+  const points = withBat.map((point) => ({ x: point.x * w, y: point.y * h, visibility: point.visibility }));
   paintOverlay(ctx, points, {
     mode: options?.mode ?? 'batting',
     hand: options?.hand ?? 'right',
@@ -308,7 +311,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
   // Set when the far-distance read produced the poses: size is then judged in source pixels, not share of frame
-  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string } | null>(null);
+  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string; bat?: BatRead | null } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
   const [hand, setHand] = useState<Hand>('right');
@@ -657,7 +660,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setReading(read);
     const far = m === 'batting' && fromFile ? farRef.current : null;
     const metricsStart = performance.now();
-    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes });
+    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes, batRead: far?.bat ?? null });
     if (far && new URLSearchParams(window.location.search).get('farlog') === '1') {
       console.info('[far] contact', JSON.stringify(lastContactTrace));
       if (far.timing) {
@@ -984,6 +987,23 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         recording.extra = far.extra;
         farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice, timing: far.timing, checksum: far.checksum };
         if (far.notice) setNotice(far.notice);
+        // The bat is read from the picture around contact. Contact is found first with the bat left unread (it does
+        // not take part in finding contact), then the video is looked at for the bat line.
+        try {
+          const { mode: bm, hand: bh, shotType: bchoice, view: bview } = settingsRef.current;
+          if (bm === 'batting') {
+            const first = detectShot(recording.frames, video.videoWidth, video.videoHeight, { view: bview, hand: bh });
+            const firstOutcome = analyseDetailed(recording.frames, bm, bh, video.videoWidth, video.videoHeight, shotToScore(first, bchoice), bview, recording.times, { lengths: lengthsRef.current, farPlayerPx: far.playerPx, panTimes: far.panTimes });
+            const at = lastContactTrace?.time;
+            if (firstOutcome.ok && at != null && farRef.current) {
+              farRef.current.bat = await readBat({
+                video, contactTime: at, seekTo: (v, t, wait) => seekGuarded(v, t, wait),
+                frames: recording.frames, times: recording.times, batterPx: far.playerPx, hand: bh,
+                log: new URLSearchParams(window.location.search).get('farlog') === '1',
+              });
+            }
+          }
+        } catch (err) { console.info(`[far] bat read failed: ${err instanceof Error ? err.message : String(err)}`); }
         setProgress(null);
         finishRecording();
         return;
@@ -1632,10 +1652,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             const tooSmall = detail.farPx !== undefined ? detail.farPx < SMALL_PLAYER_PX : detail.playerSize < 0.36;
             const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch });
             const fewClear = !hasEnoughClear(results);
-            const eyesFar = results.some((m) => m.clearReason === 'far');
+            const eyesFar = results.some((m) => m.key === 'headLevel' && m.clearReason === 'far');
+            const batNotClear = results.some((m) => m.clearReason === 'bat');
+            const shoulderHidden = results.some((m) => m.key === 'shoulderLevel' && m.clearReason === 'far');
             // The reason named is always one a measure actually reported; never "blur" without a blurred measure
             const clipReason = tooSmall ? 'small' as const : viewMismatch ? 'angle' as const
-              : results.find((m) => m.confidence === 'low' && m.clearReason && m.clearReason !== 'far')?.clearReason
+              : results.find((m) => m.confidence === 'low' && m.clearReason && m.clearReason !== 'far' && m.clearReason !== 'bat')?.clearReason
               ?? (detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' as const : null);
             const clipLine = (detail.confidence === 'low' || fewClear) && clipReason ? retakeLine('head', clipReason, view) : null;
             const retakeText = clipLine ?? plan.line;
@@ -1666,6 +1688,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                 )}
                 {eyesFar && (
                   <p className="mt-3 text-sm leading-relaxed text-neutral-300">Eyes level was too far to read at this distance, so it is left out of the score.</p>
+                )}
+                {batNotClear && (
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-300">Bat not clear: the bat could not be seen well enough to measure its angle, so it is left out of the score.</p>
+                )}
+                {shoulderHidden && (
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-300">Shoulder alignment is not shown on far clips yet, so it is left out of the score.</p>
                 )}
                 {farNote && (
                   <p className="mt-3 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{farNote}</p>
@@ -1776,7 +1804,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">You · {detail.keyLabel}</p>
-                    <PoseFigure pose={detail.pose} width={detail.width} height={detail.height} metrics={results} mode={mode} hand={hand}
+                    <PoseFigure pose={withBatLandmarks(detail.pose, results)} width={detail.width} height={detail.height} metrics={results} mode={mode} hand={hand}
                       view={view} shot={mode === 'batting' ? shownShot : undefined} mirrored={mirrored} size={300} />
                   </div>
                   <div>
