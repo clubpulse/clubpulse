@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { SHIFTUP_SAFEGUARDING } from '@/lib/account/lock';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Report a concern' };
 
 // Launch placeholder: tells a parent who to contact. A tracked in-app report form is unfinished (see the PR).

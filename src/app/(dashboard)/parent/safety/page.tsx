@@ -5,7 +5,6 @@ import { SHIFTUP_SAFEGUARDING } from '@/lib/account/lock';
 import ParentApprovals from '../community/page';
 import { ListRow, Note, PageTitle, PillLink } from '@/components/app/blocks';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Safety' };
 
 // One Safety tab: Consent, Coach Outreach Approvals and Report a Concern, which is always free to use.

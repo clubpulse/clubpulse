@@ -4,7 +4,6 @@ import { requireUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Note, PageTitle } from '@/components/app/blocks';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Progress' };
 
 type Kid = { id: string; first_name: string; last_name: string; linked_user_id: string | null };

@@ -4,7 +4,6 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { accountLockFor } from '@/lib/account/lock';
 import { SmallGroupBoard } from '@/components/coach/SmallGroupBoard';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Small-group sessions' };
 
 export default async function SmallGroupPage() {

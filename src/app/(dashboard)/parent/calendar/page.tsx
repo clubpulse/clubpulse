@@ -5,7 +5,6 @@ import { getPrimaryClubId } from '@/lib/scores/context';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { cardStyle } from '@/components/community/ui';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Calendar' };
 
 const wrap = { maxWidth: 680, margin: '0 auto', padding: 16, fontFamily: "'Inter', sans-serif" } as const;

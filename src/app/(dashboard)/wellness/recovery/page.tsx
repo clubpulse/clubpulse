@@ -4,7 +4,6 @@ import { requireUser } from '@/lib/auth/server';
 import { getRecoveryLog } from '@/lib/actions/wellness';
 import { RecoveryLog } from '@/components/wellness/RecoveryLog';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Recovery log | Wellness' };
 
 export default async function RecoveryPage() {

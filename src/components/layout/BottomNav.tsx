@@ -1,5 +1,6 @@
 'use client';
 
+import { usePressed } from '@/lib/nav/pending';
 import { Glyph } from '@/components/icons/Glyph';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -11,6 +12,7 @@ import { AppIcon, iconFor } from '@/components/app/AppIcon';
 
 export function BottomNav({ audience, viewed = null }: { audience: Audience; isPlatformAdmin?: boolean; viewed?: PageRole | null }) {
   const pathname = usePathname();
+  const { pressedHref, press } = usePressed(pathname);
   const role = useViewedRole(viewed);
   const BOTTOM_LINKS = bottomLinksFor(audience, role);
 
@@ -30,11 +32,12 @@ export function BottomNav({ audience, viewed = null }: { audience: Audience; isP
       }}>
         {BOTTOM_LINKS.map((link) => {
           const path = link.href.split('?')[0];
-          const active = pathname === path || (path !== '/dashboard' && pathname.startsWith(`${path}/`));
+          const active = pressedHref ? pressedHref === link.href : pathname === path || (path !== '/dashboard' && pathname.startsWith(`${path}/`));
           return (
             <li key={link.href}>
               <Link
                 href={link.href}
+                onClick={() => press(link.href)}
                 aria-current={active ? 'page' : undefined}
                 className="app-tab"
                 style={{ color: active ? (link.color ?? '#C6FF1A') : 'rgba(255,255,255,0.72)' }}

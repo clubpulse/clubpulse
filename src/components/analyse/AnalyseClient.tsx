@@ -573,7 +573,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         }),
       })
         .then((r) => r.ok ? r.json() : null)
-        .then((coachData: { paragraph?: string } | null) => {
+        .then((coachData: { paragraph?: string; oneFix?: unknown } | null) => {
           if (coachData?.paragraph && cacheKey !== null) coachCache.current.set(cacheKey, coachData.paragraph);
           if (seq === compareSeq.current) setCoaching(coachData?.paragraph ? { state: 'ready', text: coachData.paragraph } : { state: 'idle' });
           if (!save) return;
@@ -585,7 +585,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           fetch('/api/analysis/save-result', {
             method:  'POST',
             headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
-            body:    JSON.stringify({ analysis_type: 'pose', result_json: resultJson, coaching_paragraph: coachData?.paragraph ?? null }),
+            body:    JSON.stringify({ analysis_type: 'pose', result_json: coachData?.oneFix ? { ...resultJson, oneFix: coachData.oneFix } : resultJson, coaching_paragraph: coachData?.paragraph ?? null }),
           }).catch(() => {/* silent */});
         })
         .catch(() => { if (seq === compareSeq.current) setCoaching({ state: 'idle' }); });

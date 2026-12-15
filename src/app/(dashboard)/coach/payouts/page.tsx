@@ -4,7 +4,6 @@ import { requireUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { PayoutsPricing } from '@/components/coach/PayoutsPricing';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Payouts & Pricing' };
 
 export default async function CoachPayoutsPage() {

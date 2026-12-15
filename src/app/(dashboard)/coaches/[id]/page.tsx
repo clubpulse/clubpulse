@@ -6,7 +6,6 @@ import { accountLockFor } from '@/lib/account/lock';
 import { coachHasValidDbs } from '@/lib/payments/checkout';
 import { BookCoach } from '@/components/coach/BookCoach';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Coach profile' };
 
 // id is the coach's user id. Only DBS-verified coaches have a bookable profile.

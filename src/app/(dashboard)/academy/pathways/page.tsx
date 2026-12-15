@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { getAcademy } from '@/lib/academy/service';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Skill pathways' };
 
 export default async function PathwaysPage() {

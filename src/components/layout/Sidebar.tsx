@@ -1,5 +1,6 @@
 'use client';
 
+import { usePressed } from '@/lib/nav/pending';
 import { Glyph } from '@/components/icons/Glyph';
 import { AppIcon, iconFor } from '@/components/app/AppIcon';
 import { BrandLogo } from '@/components/brand/BrandLogo';
@@ -63,7 +64,8 @@ export function Sidebar({ audience, isPlatformAdmin, viewed = null }: { audience
   const role = viewedRoleFor(audience, useViewedRole(viewed));
   const tabs = bottomLinksFor(audience, role);
   const hubRole: HubRole = role === 'volunteer' ? 'player' : (role as HubRole);
-  const here = locate(hubRole, pathname, '', { junior: audience.junior })?.tab.web ?? null;
+  const { pressedHref, press } = usePressed(pathname);
+  const here = pressedHref ?? locate(hubRole, pathname, '', { junior: audience.junior })?.tab.web ?? null;
   const bottom: NavLink[] = [
     ...(audience.admin ? [{ href: '/admin/club', label: 'Club admin', icon: '🛡️' }] : []),
     ...(isPlatformAdmin ? [{ href: '/admin', label: 'Admin', icon: '⚙️' }] : []),
@@ -82,7 +84,7 @@ export function Sidebar({ audience, isPlatformAdmin, viewed = null }: { audience
             const active = here === t.href;
             return (
               <li key={t.href}>
-                <Link href={t.href} aria-current={active ? 'page' : undefined} className="cp-nav-row" style={rowStyle(active, false)}>
+                <Link href={t.href} onClick={() => press(t.href)} aria-current={active ? 'page' : undefined} className="cp-nav-row" style={rowStyle(active, false)}>
                   <span aria-hidden style={{ display: 'inline-flex' }}>{iconFor(t.label) ? <AppIcon name={iconFor(t.label)!} size={20} /> : <Glyph e={t.icon} />}</span>
                   {t.label}
                 </Link>
@@ -94,7 +96,7 @@ export function Sidebar({ audience, isPlatformAdmin, viewed = null }: { audience
           <ul style={{ listStyle: 'none', padding: '10px 0 0', margin: 'auto 0 0' }} className="space-y-1">
             {bottom.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="cp-nav-row" aria-current={isActive(l, pathname) ? 'page' : undefined} style={rowStyle(isActive(l, pathname), false)}>
+                <Link href={l.href} onClick={() => press(l.href)} className="cp-nav-row" aria-current={(pressedHref ? pressedHref === l.href : isActive(l, pathname)) ? 'page' : undefined} style={rowStyle(pressedHref ? pressedHref === l.href : isActive(l, pathname), false)}>
                   <span aria-hidden style={{ display: 'inline-flex' }}><Glyph e={l.icon} /></span>{l.label}
                 </Link>
               </li>

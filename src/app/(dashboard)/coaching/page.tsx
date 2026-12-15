@@ -12,7 +12,6 @@ import { PlayersProgress } from '@/components/coaching/PlayersProgress';
 import { formatScores } from '@/lib/utils/format';
 import { Glyph } from '@/components/icons/Glyph';
 
-export const dynamic = 'force-dynamic';
 
 export default async function CoachingPage({
   searchParams,

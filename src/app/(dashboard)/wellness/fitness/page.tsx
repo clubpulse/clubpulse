@@ -7,7 +7,6 @@ import { bandForAge } from '@/lib/wellness/fitness';
 import { FITNESS_NEEDS_QUALIFIED_COACH_REVIEW } from '@/lib/wellness/fitness';
 import { FitnessBrowser } from '@/components/wellness/FitnessBrowser';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Fitness basics' };
 
 export default async function FitnessPage() {

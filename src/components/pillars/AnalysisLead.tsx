@@ -3,6 +3,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import type { SavedAnalysis } from '@/lib/analysis/compare';
 import { pickFix } from '@/lib/launch/fix';
 
+import { parseOneFix } from '@/lib/coach/one-fix';
+
 type Row = { coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
 
 /** The top of the Analysis page, from the App Dashboard design: the priority fix, three measures, and the coach review button. Same data as Home. */
@@ -21,7 +23,7 @@ export async function AnalysisLead({ userId }: { userId: string }) {
         {fix?.fixLabel ? (
           <>
             <span style={{ fontSize: '15px', fontWeight: 600, lineHeight: 1.4 }}>{fix.fixLabel}</span>
-            <span style={{ fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.75)' }}>{rows[0]?.coaching_paragraph ?? 'One fix at a time. Your drills are lined up in Academy.'}</span>
+            <span style={{ fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.75)' }}>{parseOneFix((rows[0]?.result_json as { oneFix?: unknown } | null)?.oneFix)?.why ?? 'One fix at a time. Your drills are lined up in Academy.'}</span>
           </>
         ) : (
           <>

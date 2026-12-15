@@ -3,7 +3,6 @@ import { requireUser } from '@/lib/auth/server';
 import { getShareSettings } from '@/lib/actions/wellness';
 import { ShareToggle } from '@/components/wellness/ShareToggle';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Sharing | Wellness' };
 
 export default async function WellnessSettingsPage() {

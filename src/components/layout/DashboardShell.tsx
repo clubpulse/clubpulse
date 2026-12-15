@@ -11,6 +11,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { SectionTabs } from '@/components/layout/SectionTabs';
+import { NavTiming } from '@/components/layout/NavTiming';
 import { Suspense } from 'react';
 import { getAudience } from '@/lib/nav/audience';
 import { asAdmin, asStaff, menuFor } from '@/lib/nav/menu';
@@ -107,6 +108,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
           </main>
         </div>
       </div>
+      <NavTiming />
       <BottomNav audience={audience} isPlatformAdmin={isPlatformAdmin} viewed={home?.role ?? null} />
     </div>
   );

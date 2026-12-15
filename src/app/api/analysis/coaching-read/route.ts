@@ -25,6 +25,7 @@ import { requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
 import { getPaidAccess } from '@/lib/billing/access';
 import { PAID_FEATURE_MESSAGE } from '@/lib/billing/access-logic';
 import { refuseIfLocked } from '@/lib/account/lock';
+import { oneFixPrompt, parseOneFix } from '@/lib/coach/one-fix';
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -40,6 +41,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json() as Record<string, unknown>;
 
     let prompt: string;
+    // Pose analysis also gets the small structured answer for the Home card
+    let cardPrompt: string | null = null;
 
     // ── Pose analysis branch ─────────────────────────────────────────────────
     if (body.pose === true) {
@@ -98,6 +101,8 @@ Slipped since then: ${slipped.length ? list(slipped) : 'nothing by a clear margi
 `;
       const progressRule = prevOverall === null ? '' : `
 Also say, in one sentence, what has improved and what has slipped since last time, naming the measures. Use only the changes listed above; if nothing moved by a clear margin, say it is holding steady. Do not invent a change.`;
+
+      cardPrompt = oneFixPrompt({ discipline, shot: shotType ?? null, weakest: worst[0].label, strongest: best.label });
 
       if (discipline === 'batting') {
         const shotLabel = shotType
@@ -215,7 +220,15 @@ Write only the paragraph — no headings, no bullet points, no markdown.`;
 
     const paragraph = (message.content[0] as { type: string; text: string }).text.trim();
 
-    return NextResponse.json({ paragraph });
+    // The card never shows the paragraph: it shows this small answer, or the safe default when it does not fit
+    let oneFix = null;
+    if (cardPrompt) {
+      try {
+        const card = await client.messages.create({ model: 'claude-haiku-4-5-20251001', max_tokens: 200, messages: [{ role: 'user', content: cardPrompt }] });
+        oneFix = parseOneFix((card.content[0] as { type: string; text: string }).text);
+      } catch { oneFix = null; }
+    }
+    return NextResponse.json({ paragraph, oneFix });
   } catch (err) {
     console.error('[coaching-read]', err);
     return NextResponse.json({ error: 'Failed to generate coaching read' }, { status: 500 });

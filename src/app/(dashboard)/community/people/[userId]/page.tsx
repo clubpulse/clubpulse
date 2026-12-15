@@ -11,7 +11,6 @@ import { ReportProfileButton } from '@/components/community/ReportProfileButton'
 import { AskParentForm } from '@/components/community/AskParentForm';
 import { canAskJunior } from '@/lib/community/guardian';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Player Card' };
 
 export default async function PersonPage({ params }: { params: Promise<{ userId: string }> }) {

@@ -3,7 +3,6 @@ import { requireUser } from '@/lib/auth/server';
 import { listJuniorsForParent } from '@/lib/mobile/club-data';
 import { ListRow, Note, PageTitle, PillLink } from '@/components/app/blocks';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My Juniors' };
 
 export default async function MyJuniorsPage() {

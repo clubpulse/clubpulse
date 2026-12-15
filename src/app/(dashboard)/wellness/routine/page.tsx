@@ -3,7 +3,6 @@ import { requireUser } from '@/lib/auth/server';
 import { getMyRoutine } from '@/lib/actions/wellness';
 import { RoutineBuilder } from '@/components/wellness/RoutineBuilder';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My routine | Wellness' };
 
 export default async function RoutinePage() {

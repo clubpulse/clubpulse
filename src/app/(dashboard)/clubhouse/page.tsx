@@ -5,7 +5,6 @@ import { clubhouseFor } from '@/lib/club/home';
 import { Glyph } from '@/components/icons/Glyph';
 import { cardStyle } from '@/components/community/ui';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Clubhouse' };
 
 export default async function ClubhousePage() {

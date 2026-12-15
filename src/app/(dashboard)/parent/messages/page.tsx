@@ -3,7 +3,6 @@ import { requireUser } from '@/lib/auth/server';
 import { getParentRequests } from '@/lib/community/guardian';
 import { ListRow, Note, PageTitle } from '@/components/app/blocks';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Messages' };
 
 // Parent Messages. There is no way to start a direct message with a child here, and no adult can message a child

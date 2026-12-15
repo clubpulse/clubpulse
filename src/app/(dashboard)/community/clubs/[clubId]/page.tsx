@@ -7,7 +7,6 @@ import { ActionButton, ClosedNotice, cardStyle } from '@/components/community/ui
 import { Glyph } from '@/components/icons/Glyph';
 import { ClubProfileEditor } from '@/components/community/ClubProfileEditor';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Club Page' };
 
 export default async function ClubPage({ params }: { params: Promise<{ clubId: string }> }) {

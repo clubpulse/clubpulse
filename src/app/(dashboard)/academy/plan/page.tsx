@@ -4,7 +4,6 @@ import { requireUser } from '@/lib/auth/server';
 import { getAcademy } from '@/lib/academy/service';
 import { PlanForm } from '@/components/academy/PlanForm';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Practice plan | Academy' };
 
 export default async function AcademyPlanPage() {
