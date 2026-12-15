@@ -1320,6 +1320,64 @@ function battingValue(lm: Landmark[], key: string, hand: Hand, w: number, h: num
   return null;
 }
 
+/** Wrists closer than this many pixels cannot give a bat line: a fraction of a pixel of jitter swings the angle by degrees */
+export const MIN_WRIST_GAP_PX = 10;
+
+/**
+ * Bat angle from vertical over a window. The line between the wrists is used when the hands are far enough apart
+ * to give a direction. When they sit within MIN_WRIST_GAP_PX the clearer forearm (elbow to wrist) is used instead.
+ * The median is taken over the clearest frames, not over whichever frames happen to pass the visibility gate.
+ * Returns the reading and which line gave it, or null with `trace.line === 'none'` when neither can be read.
+ */
+export function batAngle(frames: Landmark[][], hand: Hand, w: number, h: number): { value: number | null; trace: BatTrace } {
+  const px = (lm: Landmark[], i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  const from = (a: Point, b: Point) => {
+    const line = Math.abs((Math.atan2(b.x - a.x, b.y - a.y) * 180) / Math.PI);
+    return Math.min(line, 180 - line);
+  };
+  const vis = (lm: Landmark[], i: number) => lm[i]?.visibility ?? 0;
+  const GATE = 0.3;
+  const rows = frames
+    .filter((lm) => vis(lm, L.lWrist) >= GATE && vis(lm, L.rWrist) >= GATE)
+    .map((lm) => {
+      const size = torsoOf(lm, w, h);
+      const a = px(lm, L.lWrist), b = px(lm, L.rWrist);
+      return { lm, clarity: Math.min(vis(lm, L.lWrist), vis(lm, L.rWrist)), gap: dist(a, b), size, angle: from(hand === 'right' ? a : b, hand === 'right' ? b : a) };
+    })
+    // Hands a trunk apart are a lost hand, not the bat
+    .filter((row) => !(row.size && row.gap > row.size * 0.9));
+  const gapPx = rows.length ? median(rows.map((row) => row.gap)) : 0;
+  const trace = (line: BatTrace['line'], used: number, value: number | null, side?: 'left' | 'right'): BatTrace => ({ line, sepPx: Math.round(gapPx * 10) / 10, frames: frames.length, used, side, value: value === null ? null : Math.round(value * 100) / 100 });
+  // Clearest half of the window (at least three frames), not the frames that scrape past a gate
+  const clearest = <T extends { clarity: number }>(list: T[]): T[] => {
+    if (list.length <= 3) return list;
+    return [...list].sort((a, b) => b.clarity - a.clarity).slice(0, Math.max(3, Math.ceil(list.length / 2)));
+  };
+  if (rows.length >= 2 && gapPx >= MIN_WRIST_GAP_PX) {
+    const strong = rows.filter((row) => row.clarity >= MIN_VISIBILITY);
+    const use = strong.length >= 3 ? strong : clearest(rows);
+    const value = median(use.map((row) => row.angle));
+    return { value, trace: trace('wrists', use.length, value) };
+  }
+  // Hands together: the clearer forearm, by the median visibility of its elbow and wrist over the window
+  const sides: { side: 'left' | 'right'; elbow: number; wrist: number }[] = [
+    { side: 'left', elbow: L.lElbow, wrist: L.lWrist },
+    { side: 'right', elbow: L.rElbow, wrist: L.rWrist },
+  ];
+  const clarityOf = (s: { elbow: number; wrist: number }) => median(frames.map((lm) => Math.min(vis(lm, s.elbow), vis(lm, s.wrist))));
+  const best = [...sides].sort((a, b) => clarityOf(b) - clarityOf(a))[0];
+  const arm = frames
+    .filter((lm) => vis(lm, best.elbow) >= GATE && vis(lm, best.wrist) >= GATE)
+    .map((lm) => ({ clarity: Math.min(vis(lm, best.elbow), vis(lm, best.wrist)), angle: from(px(lm, best.elbow), px(lm, best.wrist)), length: dist(px(lm, best.elbow), px(lm, best.wrist)) }))
+    // A forearm of a few pixels has no direction either
+    .filter((row) => row.length >= MIN_WRIST_GAP_PX);
+  if (arm.length >= 2) {
+    const value = median(clearest(arm).map((row) => row.angle));
+    return { value, trace: trace('forearm', Math.min(arm.length, Math.max(3, Math.ceil(arm.length / 2))), value, best.side) };
+  }
+  return { value: null, trace: trace('none', 0, null) };
+}
+
 function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths, panTimes?: number[]): MetricResult[] | null {
   const repaired = repairBoneLengths(framesIn, w, h, lengths);
   const frames = prepareFrames(repaired);
@@ -1366,6 +1424,18 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
         continue;
       }
       value = head.value;
+    } else if (def.key === 'batSwingPlane') {
+      const read = batAngle(scored, hand, w, h);
+      lastBatTrace = read.trace;
+      value = read.value;
+      if (value === null) {
+        // Hands too close together to give a line and no readable forearm: set aside, like eyes level at a distance
+        if (read.trace.sepPx > 0 && read.trace.sepPx < MIN_WRIST_GAP_PX) {
+          const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+          metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far' });
+        }
+        continue;
+      }
     } else value = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
     if (value === null) continue;
     const ideal: [number, number] = overrides[def.key] ?? def.ideal;
@@ -1416,6 +1486,8 @@ export const MIN_EYE_PX = 8;
 export const MIN_EYE_TRUNKS = 0.08;
 
 export type EyeTrace = { sepPx: number; sepTrunks: number; line: 'eyes' | 'ears' | 'none'; earSepPx: number | null; decision: string };
+export type BatTrace = { line: 'wrists' | 'forearm' | 'none'; sepPx: number; frames: number; used: number; side?: 'left' | 'right'; value: number | null };
+export let lastBatTrace: BatTrace | null = null;
 export let lastEyeTrace: EyeTrace | null = null;
 
 /**

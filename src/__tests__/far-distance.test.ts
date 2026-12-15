@@ -694,3 +694,42 @@ describe('front-view pull with a faint far hip', () => {
     expect(mc.retakePlan([m('batAngle', 'medium'), m('headStability', 'low', 'hidden')], 'batting', 'front').withhold).toBe(true);
   });
 });
+
+describe('bat angle at small scale', () => {
+  const pm = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 1000, H = 1000;
+  // Deterministic jitter in [-amp, amp]
+  const jit = (i: number, k: number, amp: number) => Math.sin(i * 12.9898 + k * 78.233) * amp;
+  const build = (gapPx: number, jitterPx: number, elbowVis: number, wristVis = 0.45) => Array.from({ length: 7 }, (_, i) => Array.from({ length: 33 }, (_, j) => {
+    const px = (x: number, y: number, k: number, v: number) => ({ x: (x + jit(i, k, jitterPx)) / W, y: (y + jit(i, k + 50, jitterPx)) / H, visibility: v });
+    if (j === 15) return px(500, 500, 1, wristVis);               // left wrist
+    if (j === 16) return px(500 + gapPx * 0.6, 500 + gapPx * 0.8, 2, wristVis);  // right wrist, gap along a 53 degree line
+    if (j === 13) return px(480, 440, 3, elbowVis);               // left elbow, forearm 62 px
+    if (j === 14) return px(520, 440, 4, elbowVis);
+    return { x: 0.5, y: 0.1 + j * 0.02, visibility: 0.9 };
+  }));
+  const spread = (runs: number[]) => Math.max(...runs) - Math.min(...runs);
+  it('a 6 px wrist gap with 0.2 px jitter gives a stable reading from the forearm, and says which line', () => {
+    const reads = [0, 1, 2, 3].map((r) => pm.batAngle(build(6, 0.2 + r * 0.01, 0.8).map((f) => f.map((p: { x: number; y: number; visibility: number }) => p)), 'right', W, H));
+    for (const read of reads) { expect(read.trace.line).toBe('forearm'); expect(read.trace.sepPx).toBeLessThan(10); expect(read.value).not.toBeNull(); }
+    expect(spread(reads.map((r) => r.value))).toBeLessThan(2);
+  });
+  it('wrists too close and no readable forearm: no reading, so the measure is set aside', () => {
+    const read = pm.batAngle(build(6, 0.2, 0.1), 'right', W, H);
+    expect(read.value).toBeNull();
+    expect(read.trace.line).toBe('none');
+    expect(read.trace.sepPx).toBeLessThan(10);
+  });
+  it('a normal-size batter keeps the wrist line', () => {
+    const frames = build(80, 0, 0.9, 0.9);
+    const read = pm.batAngle(frames, 'right', W, H);
+    expect(read.trace.line).toBe('wrists');
+    const expected = Math.atan2(48, 64) * 180 / Math.PI; // 0.6*80, 0.8*80
+    expect(Math.abs(read.value - Math.min(Math.abs(expected), 180 - Math.abs(expected)))).toBeLessThan(1);
+  });
+  it('the far read fingerprints landmarks the same way twice', () => {
+    const { landmarkChecksum } = require('@/lib/analysis/far-pipeline'); // eslint-disable-line @typescript-eslint/no-require-imports
+    const f = build(80, 0, 0.9, 0.9);
+    expect(landmarkChecksum(f)).toBe(landmarkChecksum(f.map((x) => x.map((p: { x: number; y: number; visibility: number }) => ({ ...p })))));
+  });
+});

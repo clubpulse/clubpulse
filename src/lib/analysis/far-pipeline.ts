@@ -80,7 +80,13 @@ export type FarRead = {
   panTimes: number[];
   /** The pick was close: the normal read is better than guessing, and tap-to-confirm is not built yet */
   unsure: boolean;
+  /** Milliseconds per stage, for ?farlog=1 */
+  timing?: FarTiming;
+  /** A checksum of the rounded landmarks: two runs of the same clip should print the same one */
+  checksum?: string;
 };
+
+export type FarTiming = { decodeMs: number; detectMs: number; poseMs: number; farMs: number; frames: number; backend: string; engine: string | null; threads: number | null };
 
 export type FarOptions = {
   video: HTMLVideoElement;
@@ -103,12 +109,9 @@ async function loadDetector() {
     categoryAllowlist: ['person'],
     maxResults: 10,
   };
-  // GPU first, then CPU if the GPU delegate cannot start
-  try {
-    return await ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'GPU' } });
-  } catch {
-    return ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'CPU' } });
-  }
+  // CPU only: the GPU delegate rounds differently from run to run and from device to device, which moved the
+  // tracked box (and so the crop and the landmarks) between runs of the same clip. The detector is small.
+  return ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'CPU' } });
 }
 
 // ---------- pose backends ----------
@@ -116,6 +119,7 @@ async function loadDetector() {
 type PoseBackend = {
   name: FarRead['backend'];
   engine: string | null;
+  threads?: number;
   /** Landmarks in full-frame normalised coordinates for the batter in this body box, or null */
   read: (video: HTMLVideoElement, body: Box, crop: Box | null, frame: Frame) => Promise<Landmark[] | null>;
   close: () => void;
@@ -150,7 +154,10 @@ async function rtmposeBackend(): Promise<PoseBackend> {
   // WebGPU first, then WebGL, then wasm, as the brief asks. A provider that cannot start throws, so try each.
   let session: Awaited<ReturnType<typeof ort.InferenceSession.create>> | null = null;
   let engine = '';
-  for (const provider of ['webgpu', 'webgl', 'wasm']) {
+  // ?ep=wasm (or webgpu, webgl) picks one provider so a run can be repeated exactly
+  const wanted = (() => { try { return new URLSearchParams(window.location.search).get('ep'); } catch { return null; } })();
+  const providers = wanted && ['webgpu', 'webgl', 'wasm'].includes(wanted) ? [wanted] : ['webgpu', 'webgl', 'wasm'];
+  for (const provider of providers) {
     try { session = await ort.InferenceSession.create(bytes, { executionProviders: [provider] }); engine = provider; break; } catch { /* next */ }
   }
   if (!session) throw new Error('no onnx provider');
@@ -167,6 +174,7 @@ async function rtmposeBackend(): Promise<PoseBackend> {
   return {
     name: 'rtmpose-m',
     engine,
+    threads: ort.env.wasm.numThreads,
     close: () => { void live.release(); },
     read: async (video, body, _crop, frame) => {
       const box = modelBox(body, input);
@@ -188,7 +196,7 @@ async function heavyBackend(): Promise<PoseBackend> {
   const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
   const vision = await FilesetResolver.forVisionTasks(FAR_WASM_URL);
   const landmarker = await PoseLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: FAR_HEAVY_MODEL_URL, delegate: 'GPU' },
+    baseOptions: { modelAssetPath: FAR_HEAVY_MODEL_URL, delegate: 'CPU' },
     runningMode: 'IMAGE',
     numPoses: 1,
   });
@@ -291,12 +299,26 @@ export function panFrames(bodies: (Box | null)[], times: number[], limit = PAN_S
   });
 }
 
+/** A short fingerprint of the landmarks at 1e-3 of the frame: identical runs print the same text */
+export function landmarkChecksum(frames: Landmark[][]): string {
+  let h = 2166136261;
+  for (const lm of frames) for (const p of lm) {
+    for (const v of [Math.round(p.x * 1000), Math.round(p.y * 1000), Math.round((p.visibility ?? 0) * 100)]) {
+      h = Math.imul(h ^ (v & 0xffff), 16777619) >>> 0;
+    }
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
 // ---------- the read ----------
 
 /** Returns null when anything fails or the batter cannot be picked with confidence, so the normal read runs. */
 export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
   const { video } = o;
   const frame: Frame = { width: video.videoWidth, height: video.videoHeight };
+  const started = performance.now();
+  let decodeMs = 0, detectMs = 0, poseMs = 0;
+  const timed = async (kind: 'decode', work: () => Promise<void>) => { const t0 = performance.now(); await work(); decodeMs += performance.now() - t0; void kind; };
   let backend: PoseBackend | null = null;
   let small: PoseBackend | null = null;
   try {
@@ -310,9 +332,11 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     try {
       // The first second is detected on every sampled frame so a batter who is in shot from the start is found at once
       for (let t = 0; t < last; t += t < FIRST_SECOND ? o.step : detectStep) {
-        await o.seekTo(video, t, false);
+        await timed('decode', () => o.seekTo(video, t, true));
         if (o.isCancelled()) return null;
+        const d0 = performance.now();
         const found = detector.detect(video);
+        detectMs += performance.now() - d0;
         const dets: Detection[] = (found.detections ?? []).flatMap((d) => {
           const b = d.boundingBox;
           return b ? [{ box: { x: b.originX, y: b.originY, w: b.width, h: b.height }, score: d.categories[0]?.score ?? 0 }] : [];
@@ -347,7 +371,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const keptPan: boolean[] = [];
     let seen = 0;
     for (let i = 0; i < times.length; i++) {
-      await o.seekTo(video, times[i]);
+      await timed('decode', () => o.seekTo(video, times[i], true));
       if (o.isCancelled()) return null;
       const body = bodies[i];
       if (body) {
@@ -356,7 +380,9 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
         if (useSmall && !small) small = await heavyBackend().catch(() => null);
         const reader: PoseBackend = useSmall && small ? small : backend;
         if (reader !== backend) smallHeavyFrames += 1;
+        const p0 = performance.now();
         const lm = await reader.read(video, body, crops[i], frame);
+        poseMs += performance.now() - p0;
         if (lm && (poseBox(lm, frame) || usablePose(lm))) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
         else {
           if (body.h < SMALL_BODY_PX && !panning[i]) unreadSmall.push(times[i]);
@@ -387,7 +413,11 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const filtered = filterJoints(frames, { fps: 1 / o.step, width: frame.width, height: frame.height, bodyHeights: keptBody, times: kept })
       // Not read while the camera whips round: every joint is marked unseen so the stroke is never found there
       .map((lm, i) => (blankedAt(i) ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
+    const checksum = landmarkChecksum(filtered);
+    const threads = backend.engine === 'wasm' ? (backend.threads ?? null) : null;
+    const timing: FarTiming = { decodeMs: Math.round(decodeMs), detectMs: Math.round(detectMs), poseMs: Math.round(poseMs), farMs: Math.round(performance.now() - started), frames: kept.length, backend: backend.name, engine: backend.engine, threads };
     return {
+      timing, checksum,
       frames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
       notice: note.tooSmall ? SMALL_PLAYER_MESSAGE : unreadSmall.length >= 3 ? SMALL_START_MESSAGE : note.advice,
       smallHeavyFrames, panTimes: times.filter((_, i) => panning[i]), unsure: false,
