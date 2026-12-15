@@ -1,7 +1,7 @@
 // Pure. What the screens show from a call: the words for pace, line and length, the format choices, and the two cameras
 // the drawings use (the tilted ground for shots, the broadcast view for the DRS). No React here so it can be tested.
 
-import { WIDE_LEG_M, WIDE_LEG_TEST_M, WIDE_OFF_M, WIDE_OFF_TEST_M, PITCH_LENGTH, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT, POPPING_CREASE_OFFSET } from './constants';
+import { WIDE_LEG_M, WIDE_LEG_TEST_M, WIDE_OFF_M, WIDE_OFF_TEST_M, PITCH_LENGTH, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT } from './constants';
 import type { BallCall, Format } from './types';
 
 // ── Format choices ───────────────────────────────────────────────────────────────────────────────────────────────
