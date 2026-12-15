@@ -1,7 +1,7 @@
 'use client';
 
 import { Gauge, Smartphone, Sun, type LucideIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { filmTips, platformFromUserAgent, type FilmTipId, type Platform } from '@/lib/analysis/film-guide';
 
 // Animated line icons from the V6 set: gl / gl-* are the shared motion classes (globals.css), which stop
@@ -14,8 +14,7 @@ const ICONS: Record<FilmTipId, { Icon: LucideIcon; motion: string }> = {
 
 export function FilmTipList({ compact = false }: { compact?: boolean }) {
   // The server and the first paint show the generic set; the phone's own set follows once the browser is known
-  const [platform, setPlatform] = useState<Platform>('other');
-  useEffect(() => { setPlatform(platformFromUserAgent(navigator.userAgent)); }, []);
+  const platform = useSyncExternalStore<Platform>(() => () => {}, () => platformFromUserAgent(navigator.userAgent), () => 'other');
   return (
     <ul className={compact ? 'mx-auto mt-3 max-w-sm space-y-2 text-left' : 'space-y-3'}>
       {filmTips(platform).map((tip) => {
