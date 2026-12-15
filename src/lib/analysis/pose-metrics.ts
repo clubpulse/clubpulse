@@ -646,6 +646,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   let bodyNote: string | undefined;
   let bodyLogic: 'front-width' | 'side-angle' | undefined;
   let driveTrace: ContactTrace['drive'];
+  let drivePeakNote = '';
   const finish = (pick: FramePick, branch: string): FramePick => {
     let out = pick;
     if (panTimes?.length && quiet(out.frame)) {
@@ -901,7 +902,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
       driveTrace = {
         arrivalFrame: arrived, arrivalTime: clock[arrived] ?? 0, peakFrame, peakTime: peakFrame != null ? clock[peakFrame] ?? 0 : null,
         chosen: late ? 'peak-speed' : 'arrival',
-        why: peakFrame == null ? 'no downswing speed to compare (neither wrist was readable between the backlift top and the arrival)' : late ? `arrival is more than ${DRIVE_LATE_SECONDS} s after the fastest downswing` : 'arrival is within the limit of the fastest downswing',
+        why: peakFrame == null ? `no downswing speed to compare: ${drivePeakNote || 'no wrist speed'}` : late ? `arrival is more than ${DRIVE_LATE_SECONDS} s after the fastest downswing` : 'arrival is within the limit of the fastest downswing',
       };
       return finish({ frame, confidence: 'medium' }, late ? 'drive-peak-speed' : 'drive-arrival');
     }
@@ -946,14 +947,27 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
       return raw;
     };
     const frontWristIdx = hand === 'right' ? L.lWrist : L.rWrist;
+    drivePeakNote = 'neither wrist was readable between the backlift top and the arrival';
     for (const joint of [wrist, frontWristIdx]) {
       const pts = track(joint);
-      let top = -1;
-      for (let i = lo; i < arrived; i++) {
+      const t0 = clock[arrived] ?? 0;
+      // The lowest the hands get in the 0.6 s before arrival is the bottom of the downswing. The follow-through that
+      // rises after it can go higher than the backlift, so the highest point overall is not the top.
+      let bottom = -1;
+      for (let i = lo; i <= arrived; i++) {
         const p = pts[i];
-        if (p && (top < 0 || p.y < (pts[top] as Point).y)) top = i;
+        if (!p || t0 - (clock[i] ?? 0) > 0.6) continue;
+        if (bottom < 0 || p.y > (pts[bottom] as Point).y) bottom = i;
       }
-      if (top < 0 || top >= arrived - 1) continue;
+      if (bottom < 0) continue;
+      // The backlift top is the highest point in the 1.5 s before that bottom
+      let top = -1;
+      for (let i = lo; i < bottom; i++) {
+        const p = pts[i];
+        if (!p || (clock[bottom] ?? 0) - (clock[i] ?? 0) > 1.5) continue;
+        if (top < 0 || p.y < (pts[top] as Point).y) top = i;
+      }
+      if (top < 0) { drivePeakNote = 'no backlift top before the bottom of the downswing'; continue; }
       const found: { i: number; speed: number }[] = [];
       for (let i = top + 1; i <= arrived; i++) {
         const a = pts[i - 1], b = pts[i];
@@ -961,8 +975,9 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
         const dt = Math.max(1 / 240, (clock[i] ?? 0) - (clock[i - 1] ?? 0));
         found.push({ i, speed: dist(a, b) / dt / Math.max(trunkPx, 1) });
       }
-      if (found.length === 0) continue;
+      if (found.length === 0) { drivePeakNote = 'no downward wrist movement between the top and the arrival'; continue; }
       const peak = found.reduce((a, b) => (b.speed > a.speed ? b : a));
+      drivePeakNote = '';
       return found.filter((f) => f.i <= peak.i && f.speed >= peak.speed * 0.9).reduce((a, b) => (a.i <= b.i ? a : b)).i;
     }
     return null;
@@ -1483,6 +1498,15 @@ export const MIN_CLEAR_METRICS = 3;
 /** Measures that were actually read: not set aside as part of a unique action and not low confidence */
 export function clearMetricCount(metrics: MetricResult[]): number {
   return metrics.filter((m) => !m.excused && m.confidence !== 'low').length;
+}
+
+/**
+ * Enough clear measures for an overall score. A measure set aside as "far" (eyes too small to read) is a filming
+ * distance limit, not a failed reading: it does not count as applicable. Needs min(3, applicable) clear, and at least 2.
+ */
+export function hasEnoughClear(metrics: MetricResult[]): boolean {
+  const applicable = metrics.filter((m) => m.clearReason !== 'far').length;
+  return clearMetricCount(metrics) >= Math.max(2, Math.min(MIN_CLEAR_METRICS, applicable));
 }
 
 /** The measure with the most room to improve. Excused unique-action measures are left out. */

@@ -598,3 +598,42 @@ describe('metric jumps with a hidden far hip', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('drive contact when the follow-through rises higher than the backlift', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 1000, H = 1000;
+  const times = Array.from({ length: 160 }, (_, i) => i * 0.05);
+  // Backlift top y 0.3 (6.0 s), fast downswing 6.6 to 6.8 s to y 0.66, then the hands climb to y 0.15 by 7.0 s
+  const handY = (t: number) => (t < 3 ? 0.6 : t < 4.5 ? 0.6 - (t - 3) * 0.2 : t < 6.6 ? 0.3 : t < 6.8 ? 0.3 + (t - 6.6) * 1.8 : t < 7.0 ? 0.66 - (t - 6.8) * 2.55 : 0.15);
+  const frames = times.map((t) => Array.from({ length: 33 }, (_, j) => {
+    if (j === 16) return { x: 0.55, y: handY(t), visibility: 0.9 };
+    if (j === 15) return { x: 0.5, y: t < 7.0 ? 0.5 : 0.31, visibility: 0.9 };
+    if (j === 11) return { x: 0.45, y: 0.3, visibility: 0.9 };
+    if (j === 12) return { x: 0.55, y: 0.3, visibility: 0.9 };
+    return { x: 0.5, y: 0.1 + j * 0.02, visibility: 0.9 };
+  }));
+  it('uses the bottom of the downswing and the top before it, not the highest point overall', () => {
+    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front');
+    const trace = metrics.lastContactTrace;
+    expect(trace.drive.peakFrame).not.toBeNull();
+    expect(trace.branch).toContain('drive-peak-speed');
+    expect(times[pick.frame]).toBeGreaterThan(6.55);
+    expect(times[pick.frame]).toBeLessThan(6.85);
+  });
+});
+
+describe('overall score with a measure too far to read', () => {
+  const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const m = (confidence: string, clearReason?: string) => ({ confidence, clearReason, excused: confidence === 'low' });
+  it('counts a far measure as not applicable', () => {
+    expect(metrics.hasEnoughClear([m('medium'), m('medium'), m('low', 'far')])).toBe(true);
+    expect(metrics.hasEnoughClear([m('medium'), m('low', 'far'), m('low', 'far')])).toBe(false);
+    expect(metrics.hasEnoughClear([m('medium'), m('high'), m('medium'), m('low', 'blur')])).toBe(true);
+    expect(metrics.hasEnoughClear([m('medium'), m('low', 'blur'), m('low', 'blur'), m('low', 'hidden')])).toBe(false);
+    expect(metrics.hasEnoughClear([m('high'), m('medium'), m('medium'), m('low', 'blur'), m('low', 'blur')])).toBe(true);
+  });
+  it('never offers a blur retake line without a blurred measure (the far reason has its own wording)', () => {
+    const { retakeLine } = require('@/lib/analysis/metric-confidence'); // eslint-disable-line @typescript-eslint/no-require-imports
+    expect(retakeLine('head', 'far', 'front')).not.toContain('blur');
+  });
+});

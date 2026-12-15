@@ -19,7 +19,7 @@ import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
-  LOW_CONFIDENCE_MESSAGE, MIN_CLEAR_METRICS, lastContactTrace, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
+  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastContactTrace, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
@@ -1593,10 +1593,13 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             const viewMismatch = detail.warnings.some((warning) => /front-on|side-on|Turn the phone|Face the camera/i.test(warning));
             const tooSmall = detail.farPx !== undefined ? detail.farPx < SMALL_PLAYER_PX : detail.playerSize < 0.36;
             const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch });
-            const fewClear = clearMetricCount(results) < MIN_CLEAR_METRICS;
-            const clipLine = detail.confidence === 'low' || fewClear
-              ? retakeLine('head', tooSmall ? 'small' : viewMismatch ? 'angle' : results.find((m) => m.confidence === 'low' && m.clearReason && m.clearReason !== 'far')?.clearReason ?? (detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' : 'blur'), view)
-              : null;
+            const fewClear = !hasEnoughClear(results);
+            const eyesFar = results.some((m) => m.clearReason === 'far');
+            // The reason named is always one a measure actually reported; never "blur" without a blurred measure
+            const clipReason = tooSmall ? 'small' as const : viewMismatch ? 'angle' as const
+              : results.find((m) => m.confidence === 'low' && m.clearReason && m.clearReason !== 'far')?.clearReason
+              ?? (detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' as const : null);
+            const clipLine = (detail.confidence === 'low' || fewClear) && clipReason ? retakeLine('head', clipReason, view) : null;
             const retakeText = clipLine ?? plan.line;
             const hidden = detail.confidence === 'low' || plan.withhold || fewClear;
             const farNote = detail.farNotice ?? (detail.farPx !== undefined && detail.farPx < SMALL_PLAYER_PX ? SMALL_PLAYER_MESSAGE : null);
@@ -1622,6 +1625,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                 )}
                 {hidden && !retakeText && (
                   <p className="mt-3 text-sm leading-relaxed text-amber-200">{LOW_CONFIDENCE_MESSAGE}</p>
+                )}
+                {eyesFar && (
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-300">Eyes level was too far to read at this distance, so it is left out of the score.</p>
                 )}
                 {farNote && (
                   <p className="mt-3 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{farNote}</p>
