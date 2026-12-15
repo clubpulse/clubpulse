@@ -147,76 +147,35 @@ function seekTo(video: HTMLVideoElement, time: number, wait = true): Promise<voi
   });
 }
 
-/** How the exact seeks of the far read went: printed with ?farlog=1 */
-const seekStats = { count: 0, retries: 0, skipped: 0, bySeeked: 0, maxDeltaMs: 0 };
+/** How the far read's seeks went: printed with ?farlog=1. Logging only, nothing is decided from it. */
+const seekStats = { count: 0, waitedForSeeked: 0, maxDeltaMs: 0 };
 
 /**
- * Moves a paused clip to an exact moment and waits for a presented frame whose media time is within one frame
- * interval of it (1/60 s, the shortest a phone clip uses). Returns the PRESENTED media time, which the read then
- * uses as that sample's time, or null when no matching frame turns up (the sample is skipped, never read stale).
- * A frame callback that reports a different time is not accepted. When the seek finished ('seeked') and no frame
- * callback came because the picture on screen already is that frame, the video's own current time is what matches.
+ * The plain seek (as before) with two guards for a loaded machine: the clip is paused first, and a new seek is
+ * never started while the last one is still running (setting currentTime then restarts it, and under load it
+ * can stall for good). The presented media time is logged for each sample and never used to decide anything.
  */
-function seekExact(video: HTMLVideoElement, time: number): Promise<number | null> {
-  const FRAME = 1 / 60 + 1e-3;
-  const ATTEMPT_MS = 1000;
-  const ATTEMPTS = 3;
-  const SETTLE_MS = 250;
-  type Rvfc = { requestVideoFrameCallback?: (cb: (now: number, meta: { mediaTime: number }) => void) => number; cancelVideoFrameCallback?: (id: number) => void };
-  const v = video as unknown as Rvfc;
-  const presentedTimes: number[] = [];
-  let seekedFired = false;
-  // Frame k of a 60 a second grid and its centre: a retry asks for the middle of the frame, never a nudge
-  const centre = (Math.floor(time * 60) + 0.5) / 60;
-  const attempt = (n: number): Promise<number | null> => new Promise((resolve) => {
-    let settled = false;
-    let handle = 0;
-    let settle = 0;
-    const finish = (got: number | null) => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timer);
-      window.clearTimeout(settle);
-      video.removeEventListener('seeked', onSeeked);
-      if (handle && v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(handle);
-      resolve(got);
-    };
-    const timer = window.setTimeout(() => finish(null), ATTEMPT_MS);
-    const watch = () => {
-      handle = v.requestVideoFrameCallback!((_now, meta) => {
-        presentedTimes.push(meta.mediaTime);
-        if (Math.abs(meta.mediaTime - time) <= FRAME) finish(meta.mediaTime);
-        else if (!settled) watch();
-      });
-    };
-    const onSeeked = () => {
-      seekedFired = true;
-      // The picture on screen is the one asked for when no new frame is presented: take the clip's own time for it
-      settle = window.setTimeout(() => {
-        if (!settled && !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - time) <= FRAME) { seekStats.bySeeked += 1; finish(video.currentTime); }
-      }, v.requestVideoFrameCallback ? SETTLE_MS : 0);
-    };
-    video.addEventListener('seeked', onSeeked);
-    if (v.requestVideoFrameCallback) watch();
-    // Already stopped on this moment: the picture showing is the one asked for
-    if (n === 0 && !video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - time) <= 1 / 240) { finish(video.currentTime); return; }
-    video.currentTime = n === 0 ? time : centre;
-  });
-  return (async () => {
-    seekStats.count += 1;
-    for (let n = 0; n < ATTEMPTS; n++) {
-      const got = await attempt(n);
-      if (got !== null) {
-        seekStats.maxDeltaMs = Math.max(seekStats.maxDeltaMs, Math.round(Math.abs(got - time) * 1000));
-        seekStats.retries += n;
-        return got;
-      }
-    }
-    seekStats.retries += ATTEMPTS - 1;
-    seekStats.skipped += 1;
-    console.info(`[far] seek to ${time.toFixed(3)} s unreadable after ${ATTEMPTS} tries: last presented ${JSON.stringify(presentedTimes.slice(-3).map((x) => Math.round(x * 1000) / 1000))}, currentTime ${video.currentTime.toFixed(3)}, readyState ${video.readyState}, seeked fired ${seekedFired}`);
-    return null;
-  })();
+async function seekGuarded(video: HTMLVideoElement, time: number, wait = true): Promise<void> {
+  if (!video.paused) video.pause();
+  if (video.seeking) {
+    seekStats.waitedForSeeked += 1;
+    await new Promise<void>((resolve) => {
+      const done = () => { window.clearTimeout(limit); video.removeEventListener('seeked', done); resolve(); };
+      const limit = window.setTimeout(done, 5000);
+      video.addEventListener('seeked', done);
+    });
+  }
+  type Rvfc = { requestVideoFrameCallback?: (cb: (now: number, meta: { mediaTime: number }) => void) => number };
+  let presented: number | null = null;
+  const rv = video as unknown as Rvfc;
+  // Only a frame shown while the clip is paused counts for the log
+  if (rv.requestVideoFrameCallback) rv.requestVideoFrameCallback((_now, meta) => { if (video.paused) presented = meta.mediaTime; });
+  await seekTo(video, time, wait);
+  seekStats.count += 1;
+  const shown = presented ?? video.currentTime;
+  const delta = Math.round(Math.abs(shown - time) * 1000);
+  seekStats.maxDeltaMs = Math.max(seekStats.maxDeltaMs, delta);
+  if (new URLSearchParams(window.location.search).get('farlog') === '1') console.info(`[far] seek ${time.toFixed(3)} s presented ${shown.toFixed(3)} s (${delta} ms)`);
 }
 
 /** What to tell the player when an uploaded clip cannot be read. */
@@ -1010,9 +969,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     // Far-distance batting read (not yet measured, so only with ?far=1). Anything but a confident read falls
     // through to the normal whole-frame read below.
     if (settingsRef.current.mode === 'batting' && farRequested()) {
-      seekStats.count = 0; seekStats.retries = 0; seekStats.skipped = 0; seekStats.bySeeked = 0; seekStats.maxDeltaMs = 0;
+      seekStats.count = 0; seekStats.waitedForSeeked = 0; seekStats.maxDeltaMs = 0;
       const far = await readFarClip({
-        video, end, step, seekTo: (v, time) => seekExact(v, time),
+        video, end, step, seekTo: (v, time, wait) => seekGuarded(v, time, wait),
         isCancelled: () => recordingRef.current !== recording,
         onProgress: setProgress,
       });
