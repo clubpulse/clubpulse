@@ -37,6 +37,7 @@ import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-ca
 /** An earlier analysis, tagged with the recording it came from */
 type PastAnalysis = SavedAnalysis & { token: string };
 import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-detect';
+import { BULK_BALL_LIMIT, BULK_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
 import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type ShotWindow } from '@/lib/analysis/shot-split';
 
 export type AnalyseTab = 'pose' | 'net';
@@ -52,14 +53,8 @@ const HEAVY_URL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task';
 
 const RECORD_MS = 5000;
-// An uploaded clip is analysed from the start up to this length
-// An uploaded clip can be a stretch of a net session with several shots in it
-const MAX_UPLOAD_MS = 180000;
-// A bulk clip (a whole net session filmed or uploaded in one go) is marked up to this many balls
-const MAX_BULK_BALLS = 18;
+// How far an uploaded clip is read depends on bulk vs one clip. See clip-read.ts.
 const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;
-/** The most frames read from one clip; a longer clip is read at wider steps to stay inside it */
-const MAX_SEEK_FRAMES = 2400;
 // Segments shorter than this (e.g. the tail when the camera stops) aren't worth keeping as clips
 const MIN_CLIP_SECONDS = 2;
 
@@ -127,8 +122,18 @@ function clipReady(video: HTMLVideoElement): Promise<void> {
   });
 }
 
-/** Time between the frames read when a clip is stepped through, in seconds (30 a second). */
-const SEEK_STEP = 1 / 30;
+type ClipFrames = {
+  until: number;
+  frames: NormalizedLandmark[][];
+  times: number[];
+  seen: number;
+  extra: number;
+  /** Video time, in seconds, at which a file read stops. Camera takes use the wall clock in `until`. */
+  limitSec?: number;
+  bulk?: boolean;
+  /** The file continued after limitSec. */
+  cutShort?: boolean;
+};
 
 /** Moves a paused clip to a moment and waits until that picture is on screen. */
 function seekTo(video: HTMLVideoElement, time: number): Promise<void> {
@@ -269,7 +274,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastVideoTimeRef = useRef(-1);
-  const recordingRef = useRef<{ until: number; frames: NormalizedLandmark[][]; times: number[]; seen: number; extra: number } | null>(null);
+  const recordingRef = useRef<ClipFrames | null>(null);
   // The last analysed clip's poses and when each was seen, for replaying an uploaded video with the skeleton
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
@@ -590,9 +595,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       const found = m === 'batting'
         ? splitShots(data.frames, data.times, video.videoWidth, video.videoHeight)
         : splitDeliveries(data.frames, data.times, hd, video.videoWidth, video.videoHeight);
-      const entries = found.slice(0, MAX_BULK_BALLS).flatMap((win) => markWindow(data, win, settingsRef.current, video.videoWidth, video.videoHeight, lengthsRef.current) ?? []);
+      const note = clipReadNotice({ bulk: !!recording.bulk, cutShort: !!recording.cutShort, ballsFound: found.length });
+      if (note) setNotice(note);
+      const entries = found.slice(0, BULK_BALL_LIMIT).flatMap((win) => markWindow(data, win, settingsRef.current, video.videoWidth, video.videoHeight, lengthsRef.current) ?? []);
       if (entries.length >= 2) {
-        if (found.length > MAX_BULK_BALLS) setNotice(`That clip had more than ${MAX_BULK_BALLS} balls. The first ${MAX_BULK_BALLS} are marked.`);
         if (recording.seen > 0 && recording.extra / recording.seen >= 0.3) {
           for (const entry of entries) {
             if (!entry.analysis.warnings.includes('more than one person')) {
@@ -711,8 +717,13 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
             recording.frames.push(pose);
             recording.times.push(video.currentTime);
           }
-          setSecondsLeft(Math.max(0, Math.ceil((recording.until - now) / 1000)));
-          if (now >= recording.until) finishRecording();
+          if (recording.limitSec == null) {
+            setSecondsLeft(Math.max(0, Math.ceil((recording.until - now) / 1000)));
+            if (now >= recording.until) finishRecording();
+          } else if (video.currentTime >= recording.limitSec) {
+            recording.cutShort = videoWasCut(video.duration, recording.limitSec);
+            finishRecording();
+          }
         }
 
         const session = sessionRef.current;
@@ -809,7 +820,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
 
   // Runs the same body tracking over a clip from the player's device. Nothing is uploaded:
   // the video is read on the device, and only the scores are saved.
-  async function analyseFile(file: File) {
+  async function analyseFile(file: File, bulk = false) {
     setError(null);
     setResults(null);
     setDetail(null);
@@ -862,12 +873,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         // straight after the photo picker closes). The clip does not need to play to be read:
         // step through it frame by frame instead.
         if (err instanceof DOMException && err.name === 'NotAllowedError') {
-          await readBySeeking(video);
+          await readBySeeking(video, bulk);
           return;
         }
         throw err;
       }
-      readWhilePlaying();
+      readWhilePlaying(bulk);
     } catch (err) {
       stopCamera();
       setProgress(null);
@@ -876,29 +887,30 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     }
   }
 
-  // The clip is playing: collect poses from it as it goes
-  function readWhilePlaying() {
+  // The clip is playing: collect poses from it as it goes. The stop is video time, so a stall does not eat the window.
+  function readWhilePlaying(bulk: boolean) {
     lastVideoTimeRef.current = -1;
-    recordingRef.current = { until: performance.now() + MAX_UPLOAD_MS, frames: [], times: [], seen: 0, extra: 0 };
+    recordingRef.current = { until: Number.POSITIVE_INFINITY, frames: [], times: [], seen: 0, extra: 0, limitSec: readWindowMs(bulk) / 1000, bulk };
     setPhase('recording');
     startLoop();
   }
 
   // Reads a clip without playing it: moves through it a frame at a time and reads the pose at
   // each stop. Slower than playing, but it needs no permission from the phone and misses nothing.
-  async function readBySeeking(video: HTMLVideoElement) {
+  async function readBySeeking(video: HTMLVideoElement, bulk: boolean) {
     const landmarker = landmarkerRef.current;
     const canvas = canvasRef.current;
     if (!landmarker || !canvas || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('unreadable');
-    const recording = { until: Infinity, frames: [] as NormalizedLandmark[][], times: [] as number[], seen: 0, extra: 0 };
+    const limitSec = readWindowMs(bulk) / 1000;
+    const recording: ClipFrames = { until: Infinity, frames: [], times: [], seen: 0, extra: 0, limitSec, bulk };
     recordingRef.current = recording;
     setProgress(0);
     setPhase('recording');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     const ctx = canvas.getContext('2d');
-    const end = Math.min(video.duration, MAX_UPLOAD_MS / 1000);
-    const step = Math.max(SEEK_STEP, end / MAX_SEEK_FRAMES);
+    const end = Math.min(video.duration, limitSec);
+    const step = seekStepSeconds(end, bulk);
     for (let time = 0; time < end; time += step) {
       await seekTo(video, time);
       // Someone started the camera or chose another clip while this one was being read
@@ -919,6 +931,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       }
       setProgress(Math.round((time / end) * 100));
     }
+    recording.cutShort = videoWasCut(video.duration, end);
     setProgress(null);
     finishRecording();
   }
@@ -1423,12 +1436,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                   <div className="flex flex-wrap gap-3">
                     <Button onClick={() => consent.run(() => { setFilmOpen(false); void startCamera(); })} disabled={busy}>Ball by ball</Button>
                     <Button onClick={() => consent.run(() => { setFilmOpen(false); bulkInputRef.current?.click(); })} loading={phase === 'loading' && source === 'file'} disabled={busy}>
-                      Bulk, up to {MAX_BULK_BALLS} balls
+                      Bulk, up to {BULK_BALL_LIMIT} balls
                     </Button>
                     <Button variant="secondary" onClick={() => setFilmOpen(false)}>Back</Button>
                   </div>
                   <p className="mt-2 text-xs text-neutral-400">
-                    Ball by ball: film one delivery or shot at a time with the live camera. Bulk: film the whole session in one video and each ball is marked for you, up to {MAX_BULK_BALLS}.
+                    Ball by ball: film one delivery or shot at a time with the live camera. Bulk: film the session in one video. Each ball is marked, up to {BULK_BALL_LIMIT}, from the first {BULK_READ_MS / 60000} minutes. A longer video says so, and the rest is not marked.
                   </p>
                 </div>
               )}
@@ -1448,7 +1461,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   event.target.value = '';
-                  if (file) void analyseFile(file);
+                  if (file) void analyseFile(file, true);
                 }} />
             </>
           )}

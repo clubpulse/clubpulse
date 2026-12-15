@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth/admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { parseAdminStats } from '@/lib/platform-admin';
 import { ErrorNote, PageHeader, StatCard } from '@/components/platform-admin/ui';
+import { ActionButton } from '@/components/platform-admin/ActionButton';
 import { ledgerTotals, pounds } from '@/lib/payments/pricing';
 import { daysAgoIso } from '@/lib/utils/dates';
 
@@ -16,12 +17,13 @@ export default async function AdminDashboardPage() {
   // v6 marketplace KPIs. Each query is best-effort: before the v6 migration is applied they simply read as zero.
   const db = createAdminClient();
   const since = daysAgoIso(30);
-  const [paid, ledger, groups, enquiries, dbs] = await Promise.all([
+  const [paid, ledger, groups, enquiries, dbs, refunds] = await Promise.all([
     db.from('square_payments').select('total_pence').eq('status', 'paid').gte('paid_at', since),
     db.from('coach_payout_ledger').select('state, amount_pence'),
     db.from('small_group_sessions').select('id', { count: 'exact', head: true }).eq('status', 'published'),
     db.from('club_enquiries').select('id', { count: 'exact', head: true }),
     db.from('dbs_checks').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    db.from('square_payments').select('id', { count: 'exact', head: true }).or('status.eq.refund_failed,breakdown->>refund_pending.eq.true'),
   ]);
   const revenue30 = (paid.data ?? []).reduce((n, r) => n + (r.total_pence as number), 0);
   const led = ledgerTotals((ledger.data ?? []).map((r) => ({ state: r.state as 'pending' | 'available' | 'paid', amount_pence: r.amount_pence as number })));
@@ -45,7 +47,13 @@ export default async function AdminDashboardPage() {
         <StatCard label="Open small-group adverts" value={groups.count ?? 0} />
         <StatCard label="Club interest enquiries" value={enquiries.count ?? 0} />
         <StatCard label="DBS checks awaiting review" value={dbs.count ?? 0} accent="crimson" />
+        <StatCard label="Refunds to retry" value={refunds.count ?? 0} accent="crimson" hint="Charged, nothing granted, refund did not finish" />
       </div>
+      {(refunds.count ?? 0) > 0 && (
+        <div className="mt-4">
+          <ActionButton url="/api/admin/refunds" body={{}} label="Retry refunds" confirm="Try the unfinished refunds again?" />
+        </div>
+      )}
     </>
   );
 }
