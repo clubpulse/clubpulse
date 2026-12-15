@@ -790,3 +790,12 @@ describe('far clips: bat angle from the bat, shoulder angle hidden', () => {
     expect(mc.retakeLine('batSwingPlane', 'bat', 'front')).not.toMatch(/blur/i);
   });
 });
+
+describe('a lone flagged pan sample does not hide the stroke', () => {
+  it('realPanTimes keeps runs of two or more and drops a lone sample', () => {
+    const { realPanTimes } = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+    expect(realPanTimes([0.5, 0.53, 0.57, 1.9])).toEqual([0.5, 0.53, 0.57]);
+    expect(realPanTimes([1.9])).toEqual([]);
+    expect(realPanTimes(undefined)).toEqual([]);
+  });
+});

@@ -50,6 +50,17 @@ export function handsAt(frames: Landmark[][], times: number[], t: number, w: num
   return { hands: { x: hands.x, y: hands.y }, elbows: elbow.ok ? [{ x: elbow.x, y: elbow.y }] : [] };
 }
 
+/** Shoulders and hips at time t in source pixels (the model places hidden ones too), nearest kept frame */
+export function bodyAt(frames: Landmark[][], times: number[], t: number, w: number, h: number): Pt[] | null {
+  if (frames.length === 0) return null;
+  let idx = 0;
+  for (let i = 1; i < times.length; i++) if (Math.abs(times[i] - t) < Math.abs(times[idx] - t)) idx = i;
+  const lm = frames[idx];
+  const pts = [L.lShoulder, L.rShoulder, L.rHip, L.lHip].map((i) => lm[i]);
+  if (pts.some((p) => !p || (p.visibility ?? 0) < 0.05)) return null;
+  return pts.map((p) => ({ x: p.x * w, y: p.y * h }));
+}
+
 export async function readBat(o: BatReadOptions): Promise<BatRead> {
   const { video } = o;
   const w = video.videoWidth, h = video.videoHeight;
@@ -83,6 +94,8 @@ export async function readBat(o: BatReadOptions): Promise<BatRead> {
       const anchor = { x: (at.hands.x - x0) * scale, y: (at.hands.y - y0) * scale };
       const avoid = at.elbows.map((e) => ({ x: (e.x - x0) * scale, y: (e.y - y0) * scale }));
       const batterPx = o.batterPx * scale;
+      const bodyPx = bodyAt(o.frames, o.times, t, w, h);
+      const body = bodyPx?.map((p) => ({ x: (p.x - x0) * scale, y: (p.y - y0) * scale }));
 
       // (a) the detector's bat box, when it fires near the hands
       let area: { x: number; y: number; w: number; h: number } | undefined;
@@ -96,9 +109,9 @@ export async function readBat(o: BatReadOptions): Promise<BatRead> {
           .sort((a, b) => b.score - a.score)[0];
         if (near) { const pad = 0.15; area = { x: near.x - pad * near.w, y: near.y - pad * near.h, w: near.w * (1 + 2 * pad), h: near.h * (1 + 2 * pad) }; }
       }
-      let result = area ? findBatLine(gray, anchor, { batterPx, area, avoid, source: 'batBox' }) : null;
+      let result = area ? findBatLine(gray, anchor, { batterPx, area, avoid, body, source: 'batBox' }) : null;
       // (b) otherwise, or when the box gave nothing, the area around the hands
-      if (!result || !result.ok) result = findBatLine(gray, anchor, { batterPx, avoid, source: 'handAnchor' });
+      if (!result || !result.ok) result = findBatLine(gray, anchor, { batterPx, avoid, body, source: 'handAnchor' });
       if (!result.ok) { whys.push(`t=${t.toFixed(3)}: ${result.why}`); continue; }
       const back = (p: Pt): Pt => ({ x: (x0 + p.x / scale) / w, y: (y0 + p.y / scale) / h });
       found.push({
@@ -112,7 +125,7 @@ export async function readBat(o: BatReadOptions): Promise<BatRead> {
   } finally {
     detector?.close();
   }
-  const read = combineBatFrames(found, o.contactTime, whys, BAT_OFFSETS.length);
+  const read = combineBatFrames(found, o.contactTime, whys, BAT_OFFSETS.length, { w, h });
   if (o.log) console.info('[far] bat', JSON.stringify({ source: read.source, lengthPx: read.lengthPx, frames: read.frames, value: read.value, why: read.why }));
   return read;
 }

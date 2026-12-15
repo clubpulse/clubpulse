@@ -48,6 +48,27 @@ const ARM_EXCLUDE_DEG = 15;
 const RIVAL_DEG = 15;
 const RIVAL_RATIO = 0.8;
 const MIN_STRENGTH = 1.5;
+/** A line with more than this share of its length on the shoulders/torso polygon (grown by BODY_MARGIN of the batter's height) is the body */
+const BODY_SHARE = 0.6;
+const BODY_MARGIN = 0.03;
+
+function distToSegment(p: Pt, a: Pt, b: Pt): number {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy;
+  const u = len2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0;
+  return Math.hypot(p.x - (a.x + u * dx), p.y - (a.y + u * dy));
+}
+
+/** Inside the polygon, or within margin of its edge */
+export function nearPolygon(p: Pt, poly: Pt[], margin: number): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+    if (distToSegment(p, a, b) <= margin) return true;
+  }
+  return inside;
+}
 
 /** Luminance of an RGBA buffer */
 export function toGray(rgba: ArrayLike<number>, width: number, height: number): Float32Array {
@@ -89,6 +110,8 @@ export function findBatLine(
     /** Points the bat does not run toward: the elbows */
     avoid?: Pt[];
     source?: 'batBox' | 'handAnchor';
+    /** The shoulders and hips polygon in this picture's pixels: a line along it is the body, not the bat */
+    body?: Pt[];
   },
 ): BatFind {
   const { width: w, height: h } = gray;
@@ -122,6 +145,25 @@ export function findBatLine(
   const maxGap = Math.max(3, 0.02 * H);
   const avoidDirs = (opts.avoid ?? []).map((p) => (Math.atan2(p.x - anchor.x, p.y - anchor.y) * 180) / Math.PI);
 
+  const body = opts.body && opts.body.length >= 3 ? opts.body : null;
+  const bodyCentre = body ? { x: body.reduce((q, p) => q + p.x, 0) / body.length, y: body.reduce((q, p) => q + p.y, 0) / body.length } : null;
+  /** Why a candidate run lies on the body, or null when it is clear of it */
+  const onBody = (a0: Pt, d: Pt, start: number, end: number): string | null => {
+    if (!body || !bodyCentre) return null;
+    const margin = BODY_MARGIN * H;
+    const at = (q: number): Pt => ({ x: a0.x + d.x * q, y: a0.y + d.y * q });
+    const n = 12;
+    let inside = 0;
+    for (let i = 0; i <= n; i++) if (nearPolygon(at(start + ((end - start) * i) / n), body, margin)) inside += 1;
+    if (inside / (n + 1) > BODY_SHARE) return 'runs along the shoulders or torso';
+    const toe = at(end), handle = at(start);
+    if (nearPolygon(toe, body, margin)) return 'its far end is still on the body';
+    // The bat leaves the hands away from the body: its far end is clearly further out than the hands
+    if (Math.hypot(toe.x - bodyCentre.x, toe.y - bodyCentre.y) < Math.hypot(handle.x - bodyCentre.x, handle.y - bodyCentre.y) + 0.3 * (end - start)) return 'does not extend away from the body';
+    return null;
+  };
+
+  let bodyWhy = '';
   const scoreRay = (theta: number): Scored | null => {
     const d = { x: Math.sin(rad(theta)), y: Math.cos(rad(theta)) };
     const n = { x: -d.y, y: d.x };
@@ -171,7 +213,11 @@ export function findBatLine(
         if (length <= 0) continue;
         const strength = bestRun.mean / tau;
         const score = length * Math.min(strength, 3);
-        if (!best || score > best.score) best = { theta, score, start: s0 + bestRun.start, end: s0 + bestRun.end, strength, anchor: a0 };
+        if (!best || score > best.score) {
+          const bad = onBody(a0, d, s0 + bestRun.start, s0 + bestRun.end);
+          if (bad) { if (!bodyWhy) bodyWhy = bad; continue; }
+          best = { theta, score, start: s0 + bestRun.start, end: s0 + bestRun.end, strength, anchor: a0 };
+        }
       }
     }
     return best;
@@ -183,7 +229,7 @@ export function findBatLine(
     const scored = scoreRay(theta);
     if (scored) coarse.push(scored);
   }
-  if (coarse.length === 0) return { ok: false, why: 'no straight edge starts at the hands' };
+  if (coarse.length === 0) return { ok: false, why: bodyWhy ? `only lines on the body (${bodyWhy})` : 'no straight edge starts at the hands' };
   let best = coarse.reduce((a, b) => (b.score > a.score ? b : a));
   // Refine around the winner
   for (let delta = -2; delta <= 2; delta += 0.5) {
@@ -206,24 +252,40 @@ export function findBatLine(
   };
 }
 
-/** Median bat angle over the clearest frames. Needs two clear frames that agree. */
-export function combineBatFrames(
-  frames: { angle: number; strength: number; lengthPx: number; handle: Pt; toe: Pt; source: 'batBox' | 'handAnchor'; time: number }[],
-  contact: number,
-  whys: string[],
-  total: number,
-): BatRead {
+/** A frame's line must have at least this much edge strength (times the noise floor) to count */
+export const MIN_FRAME_STRENGTH = 2;
+/** Frames whose angle is further than this from the median of all the frames are left out */
+export const AGREE_DEGREES = 10;
+
+type FrameBat = { angle: number; strength: number; lengthPx: number; handle: Pt; toe: Pt; source: 'batBox' | 'handAnchor'; time: number };
+
+/**
+ * The bat angle over the frames that agree. Frames are judged by angle, not by each other's strength: a frame
+ * counts when its edges are above a modest floor and its angle is within AGREE_DEGREES of the median angle.
+ * The reading is the strength-weighted mean of those frames, and the drawn line is built from that reading
+ * (mean handle, that angle, mean length), so the picture shows what the number says. `size` converts the
+ * normalised ends to pixels (default square).
+ */
+export function combineBatFrames(frames: FrameBat[], contact: number, whys: string[], total: number, size: { w: number; h: number } = { w: 1, h: 1 }): BatRead {
   const none = (extra: string): BatRead => ({ value: null, source: 'none', lengthPx: 0, frames: frames.length, why: [...whys, extra] });
   if (frames.length < 2) return none(`only ${frames.length} of ${total} frames had a bat line`);
-  const top = Math.max(...frames.map((f) => f.strength));
-  const clear = frames.filter((f) => f.strength >= 0.7 * top);
-  if (clear.length < 2) return none('fewer than 2 clear frames');
-  const angles = clear.map((f) => f.angle).sort((a, b) => a - b);
-  if (angles[angles.length - 1] - angles[0] > 12) return none(`frames disagree (${angles[0].toFixed(0)} to ${angles[angles.length - 1].toFixed(0)} degrees)`);
-  const mid = angles.length % 2 ? angles[(angles.length - 1) / 2] : (angles[angles.length / 2 - 1] + angles[angles.length / 2]) / 2;
-  const show = clear.reduce((a, b) => (Math.abs(b.angle - mid) < Math.abs(a.angle - mid) || (Math.abs(b.angle - mid) === Math.abs(a.angle - mid) && Math.abs(b.time - contact) < Math.abs(a.time - contact)) ? b : a));
-  return {
-    value: Math.round(mid * 10) / 10, source: show.source, lengthPx: Math.round(show.lengthPx), frames: clear.length,
-    handle: show.handle, toe: show.toe, why: whys,
-  };
+  const strong = frames.filter((f) => f.strength >= MIN_FRAME_STRENGTH);
+  if (strong.length < 2) return none(`fewer than 2 frames above the strength floor (${strong.length} of ${frames.length})`);
+  const sorted = strong.map((f) => f.angle).sort((a, b) => a - b);
+  const mid = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+  const agree = strong.filter((f) => Math.abs(f.angle - mid) <= AGREE_DEGREES);
+  if (agree.length < 2) return none(`frames disagree (${sorted.map((a) => a.toFixed(0)).join(', ')} degrees)`);
+  const weight = agree.reduce((q, f) => q + f.strength, 0);
+  const value = agree.reduce((q, f) => q + f.angle * f.strength, 0) / weight;
+  // Which way the bat points: the mean direction of the frames' lines (handle to toe), in pixels
+  const dir = agree.reduce((q, f) => ({ x: q.x + (f.toe.x - f.handle.x) * size.w, y: q.y + (f.toe.y - f.handle.y) * size.h }), { x: 0, y: 0 });
+  const sx = dir.x >= 0 ? 1 : -1, sy = dir.y >= 0 ? 1 : -1;
+  const a = (value * Math.PI) / 180;
+  const unit = { x: sx * Math.sin(a), y: sy * Math.cos(a) };
+  const handle = { x: agree.reduce((q, f) => q + f.handle.x * f.strength, 0) / weight, y: agree.reduce((q, f) => q + f.handle.y * f.strength, 0) / weight };
+  const lengths = agree.map((f) => f.lengthPx).sort((p, q) => p - q);
+  const length = lengths[Math.floor(lengths.length / 2)];
+  const toe = { x: handle.x + (unit.x * length) / size.w, y: handle.y + (unit.y * length) / size.h };
+  const nearest = agree.reduce((p, q) => (Math.abs(q.time - contact) < Math.abs(p.time - contact) ? q : p));
+  return { value: Math.round(value * 10) / 10, source: nearest.source, lengthPx: Math.round(length), frames: agree.length, handle, toe, why: whys };
 }

@@ -120,3 +120,51 @@ describe('combineBatFrames', () => {
     expect(combineBatFrames([f(8, 3), f(50, 3)], 0, [], 5).value).toBeNull();
   });
 });
+
+describe('combineBatFrames: agreement by angle, not by strength', () => {
+  const f = (angle: number, strength: number, time: number) => ({ angle, strength, lengthPx: 100, handle: { x: 0.5, y: 0.5 }, toe: { x: 0.5 + 0.1 * Math.sin((angle * Math.PI) / 180), y: 0.5 + 0.1 * Math.cos((angle * Math.PI) / 180) }, source: 'handAnchor' as const, time });
+  it('keeps the frames that agree even when one is much stronger (IMG_1002 numbers)', () => {
+    const r = combineBatFrames([f(11, 6.22, 6.683), f(2, 3.05, 6.708), f(3.5, 3.34, 6.733), f(0.5, 3.71, 6.783)], 6.733, [], 5);
+    expect(r.value).not.toBeNull();
+    expect(r.frames).toBe(4);
+    expect(Math.abs((r.value as number) - 8.2)).toBeLessThanOrEqual(5);
+  });
+  it('drops a frame far from the median and still reads the rest', () => {
+    const r = combineBatFrames([f(5, 3, 1), f(6, 3, 1.03), f(40, 3, 1.06)], 1.03, [], 5);
+    expect(r.frames).toBe(2);
+    expect(r.value).toBeCloseTo(5.5, 0);
+  });
+  it('draws the line it reports: the angle of the drawn line equals the value', () => {
+    const r = combineBatFrames([f(8, 3, 1), f(10, 3, 1.03), f(6, 3, 1.06)], 1.03, [], 5);
+    const t = r.toe as { x: number; y: number }, h = r.handle as { x: number; y: number };
+    const drawn = (Math.atan2(Math.abs(t.x - h.x), Math.abs(t.y - h.y)) * 180) / Math.PI;
+    expect(drawn).toBeCloseTo(r.value as number, 0);
+  });
+  it('gives nothing when frames are weak or disagree', () => {
+    expect(combineBatFrames([f(5, 1.6, 1), f(6, 1.7, 1.03)], 1, [], 5).value).toBeNull();
+    expect(combineBatFrames([f(5, 3, 1), f(45, 3, 1.03)], 1, [], 5).value).toBeNull();
+  });
+});
+
+describe('findBatLine: a line along the body is not the bat', () => {
+  const W = 300, H = 300;
+  const strip = (x0: number, y0: number, x1: number, y1: number, width = 5) => {
+    const data = new Float32Array(W * H).fill(60);
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / (len * len);
+      const dist = Math.abs(((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / len);
+      if (u >= 0 && u <= 1 && dist <= width / 2) data[y * W + x] = 230;
+    }
+    return { data, width: W, height: H };
+  };
+  const body = [{ x: 120, y: 60 }, { x: 200, y: 60 }, { x: 200, y: 160 }, { x: 120, y: 160 }];
+  it('rejects a line lying on the torso', () => {
+    const r = findBatLine(strip(160, 150, 160, 70), { x: 160, y: 150 }, { batterPx: 300, body });
+    expect(r.ok).toBe(false);
+  });
+  it('accepts a line that leaves the hands and ends clear of the body', () => {
+    const r = findBatLine(strip(215, 160, 245, 40), { x: 215, y: 160 }, { batterPx: 300, body });
+    expect(r.ok).toBe(true);
+  });
+});
