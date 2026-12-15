@@ -23,17 +23,20 @@ import { MagicCard } from '@/components/magic/MagicCard';
 import { getHomeCards, type HomeRole } from '@/lib/home/cards';
 import { HomeGreeting } from '@/components/home/HomeGreeting';
 import { TodayPlayer } from '@/components/home/TodayPlayer';
+import { PlayerProgress } from '@/components/home/PlayerProgress';
+import { PlayerSchedule } from '@/components/home/PlayerSchedule';
+import { Seg } from '@/components/app/Seg';
 import { nextStep } from '@/lib/home/cards';
 import { daysAgoIso } from '@/lib/utils/dates';
 
 const SYNE = "'Bricolage Grotesque', sans-serif";
 const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ as?: string; child?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ as?: string; child?: string; seg?: string }> }) {
   const user = await requireUser();
   const supabase = await createClient();
   const clubId = await getPrimaryClubId(user.id);
-  const [{ as: asked, child }, jar] = await Promise.all([searchParams, cookies()]);
+  const [{ as: asked, child, seg: segParam }, jar] = await Promise.all([searchParams, cookies()]);
 
   const [profile, play, fixtures, club, activity, base, adminClubs] = await Promise.all([
     fetchProfile(supabase, user.id),
@@ -75,8 +78,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ? play.data.recent.slice(0, 5).map((r) => ({ id: r.id, title: r.label, amount: r.amount }))
     : activity.map((a) => ({ id: a.id, title: a.title, amount: a.amount }));
 
+  // Home for a player has three views, as in the design: Today, Progress, Schedule
+  const seg = segParam === 'progress' || segParam === 'schedule' ? segParam : 'today';
+  const asParam = asked ? `&as=${encodeURIComponent(asked)}` : '';
+  const homeSeg = page?.role === 'player' ? (
+    <Seg label="Home views" active={seg} items={[
+      { key: 'today', label: 'Today', href: asked ? `/dashboard?as=${encodeURIComponent(asked)}` : '/dashboard' },
+      { key: 'progress', label: 'Progress', href: `/dashboard?seg=progress${asParam}` },
+      { key: 'schedule', label: 'Schedule', href: `/dashboard?seg=schedule${asParam}` },
+    ]} />
+  ) : null;
+  const playerViews = page?.role === 'player' && seg !== 'today';
+
   // Home > Today for a player (laid out above the role cards, as in the design)
-  const todayCards = page?.role === 'player' ? (
+  const todayCards = page?.role === 'player' && seg === 'today' ? (
     <TodayPlayer
       userId={user.id}
       scoresThisWeek={play.success ? play.data.recent.filter((r) => r.created_at >= daysAgoIso(7)).reduce((n, r) => n + Math.max(0, r.amount), 0) : 0}
@@ -90,8 +105,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {page && roleData ? (
         <>
           <HomeGreeting greeting={`${greeting}${name ? `, ${name}` : ''}`} role={page.role} pages={pages} />
+          {homeSeg}
           {todayCards}
-          <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
+          {seg === 'progress' && page.role === 'player' ? <PlayerProgress userId={user.id} /> : null}
+          {seg === 'schedule' && page.role === 'player' ? <PlayerSchedule fixtures={fixtures as never[]} /> : null}
+          {playerViews ? null : page.role === 'player' ? (
+            // The design's Today is the five cards above. The four cards and the tools grid stay one tap away.
+            <details className="app-more" style={{ maxWidth: 980, borderRadius: 16, border: '1px solid rgba(255,255,255,0.12)', background: '#121A36' }}>
+              <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, padding: '14px 18px', fontWeight: 700, color: '#fff' }}>
+                <span>All player tools <span style={{ fontWeight: 500, color: 'rgba(255,255,255,0.72)' }}>every page, in one place</span></span>
+              </summary>
+              <div style={{ padding: '0 14px 14px' }}>
+                <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
+              </div>
+            </details>
+          ) : (
+            <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
+          )}
         </>
       ) : (
         <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '26px', color: '#fff', margin: '4px 0 6px', letterSpacing: '-0.3px' }}>
