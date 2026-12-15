@@ -1117,10 +1117,11 @@ export function headBehindFrontKnee(lm: Landmark[], hand: Hand, w: number, h: nu
  * which skilled batters do, is along the pitch and does not count either. What remains is the
  * head bobbing or swaying off the body.
  */
-export function headWobble(frames: Landmark[][], w: number, h: number): number | null {
+export function headWobble(frames: Landmark[][], w: number, h: number, minVisibility = MIN_VISIBILITY): number | null {
   const rows: { size: number; across: number; along: number; rise: number }[] = [];
+  const seen = (lm: Landmark[], ...indices: number[]) => indices.every((i) => (lm[i]?.visibility ?? 0) >= minVisibility);
   for (const lm of frames) {
-    if (!visible(lm, L.nose) || !coreVisible(lm)) continue;
+    if (!seen(lm, L.nose, L.lShoulder, L.rShoulder, L.lHip, L.rHip)) continue;
     const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
     const size = torsoOf(lm, w, h);
     if (!size) continue;
@@ -1328,7 +1329,21 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
   const metrics: MetricResult[] = [];
   for (const def of defs) {
     let value: number | null;
-    if (def.key === 'headStability') value = shotType === 'pull' ? headOnTrunk(scored, w, h) : headWobble(scored, w, h);
+    if (def.key === 'headStability') {
+      value = shotType === 'pull' ? headOnTrunk(scored, w, h) : headWobble(scored, w, h);
+      if (value === null && shotType !== 'pull') {
+        // The key frame can land where the nose or a hip is not clear. Read the clearest frames in a wider window
+        // around it, then with a looser gate, before giving up. A pull has its own reading and is left alone.
+        const wide = frames.filter((_, i) => Math.abs((clock[i] ?? 0) - at) <= 0.35);
+        value = headWobble(wide, w, h) ?? headWobble(wide, w, h, 0.3);
+      }
+      if (value === null) {
+        // Never a silent drop: show it as set aside, with the reason
+        const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+        metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'hidden' });
+        continue;
+      }
+    }
     else if (def.key === 'headLevel') {
       const head = headLine(scored, w, h, view, medianTrunk(frames, w, h));
       lastEyeTrace = head.trace;
@@ -1347,8 +1362,8 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
     metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best) });
   }
   // Measures already set aside keep their reason; the rest are judged on how well they were seen
-  const aside = metrics.filter((m) => m.clearReason === 'far');
-  const checked = [...annotateConfidence(metrics.filter((m) => m.clearReason !== 'far'), scored, w, h, hand, view), ...aside];
+  const aside = metrics.filter((m) => m.excused && m.clearReason);
+  const checked = [...annotateConfidence(metrics.filter((m) => !(m.excused && m.clearReason)), scored, w, h, hand, view), ...aside];
   checked.sort((a, b) => metrics.findIndex((m) => m.key === a.key) - metrics.findIndex((m) => m.key === b.key));
   return checked.length >= 2 ? checked : null;
 }

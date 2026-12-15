@@ -637,3 +637,30 @@ describe('overall score with a measure too far to read', () => {
     expect(retakeLine('head', 'far', 'front')).not.toContain('blur');
   });
 });
+
+describe('head stability never disappears silently', () => {
+  const pm = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
+  const W = 1000, H = 1000;
+  const times = Array.from({ length: 80 }, (_, i) => i * 0.05);
+  const build = (noseVis: (t: number) => number) => times.map((t) => Array.from({ length: 33 }, (_, j) => {
+    const base = { x: 0.5, y: 0.1 + j * 0.02, visibility: 0.9 };
+    if (j === 0) return { x: 0.5, y: 0.2, visibility: noseVis(t) };
+    if (j === 11) return { x: 0.45, y: 0.3, visibility: 0.9 };
+    if (j === 12) return { x: 0.55, y: 0.3, visibility: 0.9 };
+    if (j === 23) return { x: 0.46, y: 0.55, visibility: 0.9 };
+    if (j === 24) return { x: 0.54, y: 0.55, visibility: 0.9 };
+    return base;
+  }));
+  it('headWobble reads a wider window when the narrow one has too few clear frames', () => {
+    const frames = build((t) => (t > 1.9 && t < 2.1 ? 0.2 : 0.9)).filter((_, i) => Math.abs(times[i] - 2.0) <= 0.35);
+    expect(pm.headWobble(frames, W, H)).not.toBeNull();
+  });
+  it('a metric with no readable nose anywhere is shown set aside with a reason, not dropped', () => {
+    const frames = build(() => 0.1);
+    const out = pm.analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times);
+    const head = out?.find((m: { key: string }) => m.key === 'headStability');
+    expect(head).toBeDefined();
+    expect(head.excused).toBe(true);
+    expect(head.clearReason).toBe('hidden');
+  });
+});
