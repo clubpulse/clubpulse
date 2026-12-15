@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { sampleKeypoints, sampleWorld } from '@/lib/analysis/keypoints';
+import { replayClip, replayData, type ReplayData } from '@/lib/replay/clip';
 import type { NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -286,7 +287,10 @@ function Toggle<T extends string>({ value, options, onChange, disabled, label }:
   );
 }
 
-export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseOnly?: boolean; initialTab?: AnalyseTab }) {
+/** The clip on screen, for the 2D/3D switch: a number that stays the same for that clip, and what the 3D view needs from it. */
+export type ClipInfo = { id: number; replay: ReplayData | null };
+
+export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }: { poseOnly?: boolean; initialTab?: AnalyseTab; onClip?: (clip: ClipInfo) => void }) {
   const [tab, setTab] = useState<AnalyseTab>(initialTab);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -296,6 +300,14 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   const lastVideoTimeRef = useRef(-1);
   const recordingRef = useRef<ClipFrames | null>(null);
   // The last analysed clip's poses and when each was seen, for replaying an uploaded video with the skeleton
+  const onClipRef = useRef(onClip);
+  useEffect(() => { onClipRef.current = onClip; });
+  const clipSeq = useRef(0);
+  const announceClip = useCallback((recording: ClipFrames, video: HTMLVideoElement) => {
+    const id = ++clipSeq.current;
+    const clip = replayClip({ ...replayExtra(recording, video), hand: settingsRef.current.hand });
+    onClipRef.current?.({ id, replay: clip ? { ...replayData(clip), at: String(id) } : null });
+  }, []);
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; world?: Array<NormalizedLandmark[] | null>; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
@@ -640,6 +652,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         setPhase('done');
         presentShot(entries[first], first);
         // History keeps the best one in full and a line for each of the others
+        announceClip(recording, video);
         requestCoaching(entries[first].analysis, entries[first].shot, recording.frames.length, first, true, {
           shots: entries.map((e, i) => ({ number: i + 1, at: Math.round(e.time * 10) / 10, shotType: e.shot, overall: e.overall })),
           ...replayExtra(recording, video),
@@ -704,9 +717,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     }
 
     // Written feedback, saved to history with the result
+    announceClip(recording, video);
     requestCoaching(analysis, m === 'batting' ? st : undefined, recording.frames.length, null, true, replayExtra(recording, video));
     if (fromFile) void refineUpload(video, recording.frames, recording.times, analysis.keyFrame, st);
-  }, [stopCamera, presentShot, requestCoaching, refineUpload]);
+  }, [stopCamera, presentShot, requestCoaching, refineUpload, announceClip]);
 
   const startLoop = useCallback(() => {
     const tick = () => {

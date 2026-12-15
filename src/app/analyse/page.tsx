@@ -25,9 +25,7 @@ export default async function AnalysePage({ searchParams }: { searchParams: Prom
     <DashboardShell user={user}>
       <div style={{ marginBottom: 14 }}><PageTitle tag={initialTab === 'net' ? 'NET LAB · EARLY ACCESS' : undefined}>{initialTab === 'net' ? 'Net Lab' : 'Analysis'}</PageTitle></div>
       {initialTab === 'pose' ? (
-        <ClipWorkspace initialView={view === '3d' ? '3d' : '2d'}>
-          <AnalyseClient key={initialTab} poseOnly={part === 'pose'} initialTab={initialTab} />
-        </ClipWorkspace>
+        <ClipWorkspace initialView={view === '3d' ? '3d' : '2d'} poseOnly={part === 'pose'} initialTab={initialTab} />
       ) : <AnalyseClient key={initialTab} poseOnly={part === 'pose'} initialTab={initialTab} />}
     </DashboardShell>
   );

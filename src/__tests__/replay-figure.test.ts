@@ -135,3 +135,43 @@ describe('what the analysis keeps for the replay', () => {
     expect(sampleWorld(frames)).toEqual([]);
   });
 });
+
+jest.mock('@/components/analyse/AnalyseClient', () => ({ AnalyseClient: () => null }));
+jest.mock('next/navigation', () => ({ redirect: jest.fn() }));
+
+describe('the 2D/3D switch does not navigate or fetch', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const fs = require('fs'), path = require('path');
+  const src: string = fs.readFileSync(path.join(__dirname, '../components/replay/ClipWorkspace.tsx'), 'utf8');
+  const showBody = src.slice(src.indexOf('const show = useCallback'), src.indexOf('useEffect(() => {\n    const onPop'));
+  it('changes view with client state and a shallow history push, with no router call and no fetch', () => {
+    expect(showBody).toContain('window.history.pushState');
+    expect(showBody).not.toMatch(/fetch\(|router\.|location\.(href|assign|replace)\s*=/);
+    expect(src).not.toContain('next/link');
+    expect(src).not.toContain('useRouter');
+  });
+  it('fetches only once, for a deep link with no clip in memory', () => {
+    expect(src.match(/fetch\(/g)).toHaveLength(1);
+    expect(src).toContain("if (initialView !== '3d') return;");
+  });
+  it('shows the same clip in both views: one clip object, keyed by its id', () => {
+    expect(src).toContain('onClip={onClip}');
+    expect(src).toContain('key={clip.replay.at}');
+  });
+  it('renders the toggle in Ink with a Lime active pill, and opens on 3D for a ?view=3d deep link', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { ClipWorkspace } = require('@/components/replay/ClipWorkspace');
+    const html = renderToStaticMarkup(createElement(ClipWorkspace, { initialView: '3d', poseOnly: false, initialTab: 'pose' }));
+    expect(html).toMatch(/aria-selected="true"[^>]*>3D</);
+    expect(html).toContain('background:#C6FF1A');
+    expect(html).toContain('background:#0A1024');
+    expect(html).not.toContain('#FBBF24');
+  });
+  it('turns the old /analyse/replay address into the 3D view of the result page', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { redirect } = require('next/navigation');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('@/app/analyse/replay/page').default();
+    expect(redirect).toHaveBeenCalledWith('/analyse?view=3d');
+  });
+});

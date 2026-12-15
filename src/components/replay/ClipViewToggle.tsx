@@ -12,7 +12,7 @@ export function ClipViewToggle({ active, onSelect, onIntent }: { active: ClipVie
     <button type="button" role="tab" aria-selected={active === view} onClick={() => onSelect(view)} onPointerEnter={() => onIntent?.(view)} onFocus={() => onIntent?.(view)} style={item(active === view)}>{label}</button>
   );
   return (
-    <div role="tablist" aria-label="Clip view" style={{ display: 'inline-flex', gap: 4, padding: 4, borderRadius: 999, border: '1px solid rgba(240,226,190,.14)', background: 'rgba(240,226,190,.05)', marginBottom: 16 }}>
+    <div role="tablist" aria-label="Clip view" style={{ display: 'inline-flex', gap: 4, padding: 4, borderRadius: 999, border: '1px solid rgba(240,226,190,.14)', background: '#0A1024', marginBottom: 16 }}>
       {tab('2d', '2D')}
       {tab('3d', '3D')}
     </div>
