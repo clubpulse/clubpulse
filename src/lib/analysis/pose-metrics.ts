@@ -1630,10 +1630,10 @@ export function analyseDetailed(
   if (framesSeen < 4) return { ok: false, problem: feetMissing ? 'feet-out-of-frame' : 'no-body' };
 
   const detected = detectView(frames, w, h);
-  const resolved = resolveView(view, detected);
+  // The view is detected before scoring now, so the chosen view is always the one scored and there is no mismatch to warn about.
+  const resolved = { view };
   const warnings: string[] = [];
   if (feetMissing) warnings.push('feet out of frame');
-  if (resolved.hint) warnings.push(resolved.hint);
   if (context?.motion === 'pan' || context?.motion === 'zoom') warnings.push('The phone moved. No pan or zoom.');
   const fps = clipFrameRate(times);
   if (fps != null && fps < 20) warnings.push(LOW_FPS_MESSAGE);

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { sampleKeypoints } from '@/lib/analysis/keypoints';
+import { chooseView, otherView as flipView, viewLabel, type ViewSource } from '@/lib/analysis/view-pick';
 import type { NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -136,6 +137,31 @@ type ClipFrames = {
 };
 
 /** Moves a paused clip to a moment and waits until that picture is on screen. */
+/** "How was this filmed?": asked once, before scoring, when the clip is too diagonal to tell. */
+function ViewQuestion({ onAnswer }: { onAnswer: (view: View) => void }) {
+  const stroke = { fill: 'none', stroke: '#C6FF1A', strokeWidth: 2, strokeLinecap: 'round' as const };
+  const option = (view: View, label: string, drawing: React.ReactNode, hint: string) => (
+    <button type="button" onClick={() => onAnswer(view)} className="flex flex-1 flex-col items-center gap-2 rounded-2xl border border-white/10 bg-[#0A1024] p-4 text-left transition hover:border-[#C6FF1A]/60" style={{ minHeight: 44 }}>
+      <svg viewBox="0 0 160 110" className="h-24 w-full" role="img" aria-label={hint}>{drawing}</svg>
+      <span className="text-sm font-semibold text-[#F0E2BE]">{label}</span>
+      <span className="text-xs text-neutral-400">{hint}</span>
+    </button>
+  );
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4" role="group" aria-label="How was this filmed?">
+      <p className="mb-3 text-base font-semibold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>How was this filmed?</p>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        {option('front', 'Front-on', (
+          <g {...stroke}><circle cx="80" cy="26" r="10" /><path d="M80 36 V70 M80 44 H56 M80 44 H104 M80 70 L68 98 M80 70 L92 98" /><rect x="68" y="102" width="24" height="6" rx="2" /></g>
+        ), 'Camera looks straight down the pitch.')}
+        {option('side', 'Side-on', (
+          <g {...stroke}><circle cx="80" cy="26" r="10" /><path d="M80 36 V70 M80 46 H100 M80 70 L72 98 M80 70 L90 98" /><rect x="16" y="52" width="14" height="22" rx="3" /></g>
+        ), 'Camera is square of the wicket.')}
+      </div>
+    </div>
+  );
+}
+
 function seekTo(video: HTMLVideoElement, time: number): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => { video.removeEventListener('seeked', done); reject(new Error('unreadable')); }, 8000);
@@ -338,6 +364,14 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   // Where the camera is standing: square of the wicket, or looking straight down the pitch
   const [view, setView] = useState<View>('side');
   const settingsRef = useRef({ mode, hand, shotType, view });
+  // Where the view came from: detected from the clip, answered by the player, or corrected by them.
+  const forcedViewRef = useRef<{ view: View; source: ViewSource } | null>(null);
+  const viewSourceRef = useRef<ViewSource | null>(null);
+  const [viewShown, setViewShown] = useState<{ view: View; source: ViewSource } | null>(null);
+  const [viewAsk, setViewAsk] = useState(false);
+  // Film: the first seconds of stance decide the view, which is then locked for the session
+  const askPending = useRef(false);
+  const liveProbe = useRef<{ t0: number; frames: NormalizedLandmark[][]; locked: boolean }>({ t0: 0, frames: [], locked: false });
   const lengthsRef = useRef<BoneLengths | undefined>(undefined);
   const sizingRef = useRef(false);
   const sizeFrames = useRef<NormalizedLandmark[][]>([]);
@@ -354,7 +388,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as { mode?: Mode; hand?: Hand; view?: View; facing?: 'user' | 'environment' } | null;
         if (saved?.mode === 'bowling' || saved?.mode === 'batting') setMode(saved.mode);
         if (saved?.hand === 'right' || saved?.hand === 'left') setHand(saved.hand);
-        if (saved?.view === 'side' || saved?.view === 'front') setView(saved.view);
         if (saved?.facing === 'user' || saved?.facing === 'environment') setFacing(saved.facing);
         else if (window.matchMedia('(pointer: coarse)').matches) setFacing('environment');
       } catch { /* a bad saved value just leaves the defaults */ }
@@ -364,8 +397,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   }, []);
   useEffect(() => {
     if (!prefsLoaded) return;
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ mode, hand, view, facing }));
-  }, [prefsLoaded, mode, hand, view, facing]);
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ mode, hand, facing }));
+  }, [prefsLoaded, mode, hand, facing]);
   useEffect(() => {
     if (!prefsLoaded) return;
     let unseen = false;
@@ -397,6 +430,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     streamRef.current = null;
     recordingRef.current = null;
     replayRef.current = null;
+    liveProbe.current = { t0: 0, frames: [], locked: false };
     setReplaying(false);
     const video = videoRef.current;
     if (video) {
@@ -432,7 +466,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const overall = overallScore(analysis.metrics);
     const now = { overall, metrics: analysis.metrics };
     const resultJson = {
-      mode: m, hand: hd, view: vw, shotType: shot, frameCount: frames, overall,
+      mode: m, hand: hd, view: vw, viewSource: viewSourceRef.current ?? undefined, shotType: shot, frameCount: frames, overall,
       elbowCheck: analysis.elbow ?? null, unique: analysis.unique,
       metrics: analysis.metrics.map((mk) => ({ key: mk.key, label: mk.label, value: mk.value, score: mk.score, excused: mk.excused ?? false })),
       ...extra,
@@ -587,6 +621,23 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
       rafRef.current = null;
     }
 
+    // The view comes from the clip's own frames. Not sure: ask once, before scoring, and never guess.
+    const picked = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+    if (picked.kind === 'ask') {
+      replayRef.current = { frames: recording.frames, times: recording.times, seen: recording.seen, extra: recording.extra };
+      setViewShown(null);
+      askPending.current = true;
+      setViewAsk(true);
+      setPhase('done');
+      return;
+    }
+    if (picked.kind === 'use') {
+      settingsRef.current = { ...settingsRef.current, view: picked.view };
+      viewSourceRef.current = picked.source;
+      setView(picked.view);
+      setViewShown({ view: picked.view, source: picked.source });
+    }
+    setViewAsk(false);
     const { mode: m, hand: hd, shotType: choice, view: vw } = settingsRef.current;
 
     // A clip with several shots or deliveries in it is marked one at a time
@@ -699,6 +750,22 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         const pose = choosePose(result.landmarks as NormalizedLandmark[][], trackedPose.current, video.videoWidth, video.videoHeight) as NormalizedLandmark[] | null;
         if (pose) trackedPose.current = pose;
         if (pose && sizingRef.current) sizeFrames.current.push(pose);
+        // Film: the first seconds of stance decide the camera view, and it stays that way for the session
+        const probe = liveProbe.current;
+        if (pose && sourceRef.current === 'camera' && !probe.locked && !sizingRef.current) {
+          if (!probe.t0) probe.t0 = now;
+          probe.frames.push(pose);
+          if (now - probe.t0 >= 3000 && probe.frames.length >= 8) {
+            probe.locked = true;
+            const c = chooseView(probe.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+            if (c.kind === 'use') {
+              settingsRef.current = { ...settingsRef.current, view: c.view };
+              viewSourceRef.current = c.source;
+              setView(c.view);
+              setViewShown({ view: c.view, source: c.source });
+            } else if (c.kind === 'ask') setViewAsk(true);
+          }
+        }
         if (sourceRef.current === 'camera') {
           const hint = framingPrompt(pose, settingsRef.current.view);
           setFramingHint((current) => (current === hint ? current : hint));
@@ -890,6 +957,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   // The clip is playing: collect poses from it as it goes. The stop is video time, so a stall does not eat the window.
   function readWhilePlaying(bulk: boolean) {
     lastVideoTimeRef.current = -1;
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
     recordingRef.current = { until: Number.POSITIVE_INFINITY, frames: [], times: [], seen: 0, extra: 0, limitSec: readWindowMs(bulk) / 1000, bulk };
     setPhase('recording');
     startLoop();
@@ -902,6 +970,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     const canvas = canvasRef.current;
     if (!landmarker || !canvas || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('unreadable');
     const limitSec = readWindowMs(bulk) / 1000;
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
     const recording: ClipFrames = { until: Infinity, frames: [], times: [], seen: 0, extra: 0, limitSec, bulk };
     recordingRef.current = recording;
     setProgress(0);
@@ -972,10 +1041,27 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     else setResults(null);
   }
 
-  function changeView(next: View) {
+  // The player's answer to "How was this filmed?". A clip waiting to be scored is scored now; a Film session just locks the view.
+  function answerView(next: View) {
+    forcedViewRef.current = { view: next, source: 'asked' };
+    setViewAsk(false);
+    setView(next);
+    settingsRef.current = { ...settingsRef.current, view: next };
+    if (askPending.current && replayRef.current) {
+      askPending.current = false;
+      reanalyse({ mode, hand, view: next, shotType });
+    } else {
+      viewSourceRef.current = 'asked';
+      setViewShown({ view: next, source: 'asked' });
+    }
+  }
+
+  // "Not right?": score again with the other view, and keep a note that the detector was corrected
+  function correctView() {
+    const next = flipView(view);
+    forcedViewRef.current = { view: next, source: 'corrected' };
     setView(next);
     if (clipLoaded()) reanalyse({ mode, hand, view: next, shotType });
-    else setResults(null);
   }
 
   // Picking a shot type. With a session on screen it corrects the shot being looked at; with a
@@ -1115,6 +1201,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
     setCoaching({ state: 'idle' });
     setCompare({ state: 'idle' });
     setCountdown(null);
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
     recordingRef.current = { until: performance.now() + RECORD_MS, frames: [], times: [], seen: 0, extra: 0 };
     setPhase('recording');
   }
@@ -1297,18 +1384,17 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
         <Toggle label="Handedness" value={hand} onChange={changeHand}
           disabled={phase === 'recording'}
           options={[{ value: 'right', label: 'Right-handed' }, { value: 'left', label: 'Left-handed' }]} />
-        <Toggle label="Camera view" value={view} onChange={changeView}
-          disabled={phase === 'recording'}
-          options={[{ value: 'side', label: 'Side-on view' }, { value: 'front', label: 'Front-on view' }]} />
       </div>
-      <p className="-mt-3 text-xs text-neutral-500">
-        {view === 'side'
-          ? 'Side-on: camera square of the wicket, level with the crease. Shows the knee, the arm coming over and the lean.'
-          : mode === 'bowling'
-            ? 'Front-on: camera looking straight down the pitch from the batter\'s end, with the bowler coming towards it. Shows arm height, side bend, head and alignment.'
-            : 'Front-on: camera looking straight down the pitch from the bowler\'s end, facing the batter. Shows the head, the line of the bat and balance.'}
-        {' '}Film both views for the full picture.
-      </p>
+
+      {viewAsk && <ViewQuestion onAnswer={answerView} />}
+      {viewShown && !viewAsk && (
+        <p className="-mt-3 flex items-center gap-2 text-sm text-neutral-300" aria-live="polite">
+          <span>Filmed {viewLabel(viewShown.view)}</span>
+          {clipLoaded() && (
+            <button type="button" onClick={correctView} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">Not right?</button>
+          )}
+        </p>
+      )}
 
       {/* Shot type selector — batting only */}
       {mode === 'batting' && (
@@ -1363,7 +1449,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
               <span className="text-4xl" aria-hidden><Glyph e="🎯" /></span>
               {notice && <p className="max-w-sm text-sm font-medium text-white">{notice}</p>}
               <p className="max-w-sm text-sm text-neutral-400">
-                Set your phone or laptop {view === 'side' ? 'side-on' : 'front-on, looking straight down the pitch'}, step back so your whole body is in frame, then start the camera.
+                Set your phone or laptop level and steady, step back so your whole body is in frame, then start the camera.
                 Or upload a clip you have already filmed.
               </p>
             </div>
@@ -1710,7 +1796,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
                     mode={mode} hand={hand} view={otherView} labels="target" bat={referenceBat(other, hand)} size={240}
                     label={`Diagram of the ${other.title.toLowerCase()}`} />
                   <p className="mt-2 text-xs text-neutral-500">
-                    Film a {otherView === 'side' ? 'side-on' : 'front-on'} clip and switch Camera view to have this side of your technique measured too.
+                    Film a {otherView === 'side' ? 'side-on' : 'front-on'} clip to have this side of your technique measured too.
                   </p>
                 </div>
 
