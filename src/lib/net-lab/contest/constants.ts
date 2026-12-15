@@ -1,0 +1,92 @@
+// Net Lab contest: every assumption the outcome engine makes, as a named constant so it can be tuned in one place.
+// Units: metres, seconds, degrees unless the name says otherwise.
+//
+// Ground frame (the same everywhere): origin at the middle of the pitch, x positive towards the OFF side of the batter
+// (a left-hander is mirrored on the way in), y along the pitch, positive towards the bowler's end, z up.
+// Shot direction 0 is straight back down the pitch towards the bowler, positive towards the off side.
+
+// ── Pitch (Laws of Cricket) ───────────────────────────────────────────────────────────────────────────────────────
+export const PITCH_LENGTH = 20.12;
+export const STUMPS_Y_BATTER = -PITCH_LENGTH / 2;
+export const STUMPS_Y_BOWLER = PITCH_LENGTH / 2;
+export const POPPING_CREASE_OFFSET = 1.22;
+/** Popping crease at the bowler's end: the bowler's front foot is judged against it */
+export const POPPING_CREASE_Y_BOWLER = STUMPS_Y_BOWLER - POPPING_CREASE_OFFSET;
+/** Popping crease at the batter's end */
+export const POPPING_CREASE_Y_BATTER = STUMPS_Y_BATTER + POPPING_CREASE_OFFSET;
+/** Distance a batter runs for one run, crease to crease */
+export const RUN_LENGTH = PITCH_LENGTH - 2 * POPPING_CREASE_OFFSET;
+export const STUMP_HALF_WIDTH = 0.2286 / 2;
+export const STUMP_HEIGHT = 0.711;
+export const BALL_RADIUS = 0.0357;
+export const BALL_MASS = 0.1559;
+
+// ── Format settings (defaults; the format can override) ───────────────────────────────────────────────────────────
+/** Wide guideline, from the middle-stump line, off side and leg side */
+export const WIDE_OFF_M = 1.0;
+export const WIDE_LEG_M = 0.6;
+export const NO_BALL_PENALTY = 1;
+export const WIDE_PENALTY = 1;
+/** Boundary rope, from the middle of the pitch */
+export const BOUNDARY_RADIUS = 65;
+/** Inner ring, from the middle of the pitch (30 yards) */
+export const INNER_RING_RADIUS = 27.43;
+/** Who the review defers to when a part of the review is umpire's call */
+export const DEFAULT_ON_FIELD_CALL: 'out' | 'not-out' = 'out';
+
+// ── Ball flight ───────────────────────────────────────────────────────────────────────────────────────────────────
+export const GRAVITY = 9.81;
+export const AIR_DENSITY = 1.2;
+/** Drag coefficient of a cricket ball (assumed; the seam moves it between about 0.35 and 0.5) */
+export const DRAG_COEFFICIENT = 0.42;
+/** Share of vertical speed kept in a bounce on grass */
+export const BOUNCE_RESTITUTION = 0.5;
+/** Share of horizontal speed kept in a bounce on grass */
+export const BOUNCE_FRICTION_KEEP = 0.88;
+/** A rolling ball on outfield grass slows by this much each second */
+export const ROLL_DECELERATION = 1.6;
+/** Height the bat meets the ball at when the tracker gives none */
+export const DEFAULT_CONTACT_HEIGHT = 0.8;
+/** The ball is treated as stopped below this speed */
+export const STOP_SPEED = 0.4;
+/** Time step for the flight simulation */
+export const SIM_DT = 0.004;
+export const SIM_MAX_TIME = 12;
+
+// ── Fielders ──────────────────────────────────────────────────────────────────────────────────────────────────────
+/** Time from the ball leaving the bat to a fielder starting to move */
+export const FIELDER_REACTION_S = 0.35;
+/** Average speed of a fielder tracking a ball (not top sprint) */
+export const FIELDER_SPEED = 6.0;
+/** How far a fielder reaches for a catch, standing or diving */
+export const CATCH_RADIUS = 1.1;
+/** A catch is only possible between these heights */
+export const CATCH_MIN_Z = 0.15;
+export const CATCH_MAX_Z = 2.5;
+/** How far a fielder reaches to gather a ball on the ground */
+export const PICKUP_RADIUS = 0.8;
+/** Time from gathering the ball to releasing the throw */
+export const RELEASE_S = 0.6;
+export const THROW_SPEED = 28;
+/** Wicketkeeper stands this far behind the batter's stumps */
+export const KEEPER_DEPTH = 2.4;
+export const KEEPER_REACTION_S = 0.2;
+
+// ── Batters ───────────────────────────────────────────────────────────────────────────────────────────────────────
+/** Time from contact to setting off */
+export const BATTER_START_S = 0.3;
+export const BATTER_RUN_SPEED = 7.0;
+/** Time to turn at the far end */
+export const BATTER_TURN_S = 0.4;
+/** Most runs the engine will call by running (a boundary is called separately) */
+export const MAX_RUNS_RUN = 3;
+/** A shot with less exit speed than this is a defensive stroke: the ball dies in front of the bat */
+export const DEFENDED_SPEED = 3.0;
+
+// ── Confidence ────────────────────────────────────────────────────────────────────────────────────────────────────
+/** Below this a call is shown with a prompt to accept or replay it */
+export const LOW_CONFIDENCE = 0.6;
+/** Foot measurement noise (1 sigma) by capture rate: more frames, a steadier landing frame */
+export const FOOT_SIGMA_BY_FPS: Record<number, number> = { 60: 0.045, 120: 0.03, 240: 0.02 };
+/** Slowest capture rate the tracker accepts; below it the player is asked to change camera settings */
+export const MIN_FPS = 60;
