@@ -6,7 +6,6 @@ import { ClosedNotice } from '@/components/community/ui';
 import { MyPartnerships } from '@/components/community/MyPartnerships';
 import { FindAPartner, type FindQ } from '@/components/community/FindAPartner';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Partnerships' };
 
 /** One tab, two views. The old Connections and Find a teammate pages redirect here. */

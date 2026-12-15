@@ -6,7 +6,6 @@ import { getJuniorForParent } from '@/lib/mobile/club-data';
 import { JuniorConsents } from '@/components/community/JuniorForms';
 import { cardStyle } from '@/components/community/ui';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Junior' };
 
 function shown(value: string | null): string {

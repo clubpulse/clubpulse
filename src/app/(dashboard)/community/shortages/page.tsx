@@ -8,7 +8,6 @@ import { listShortages } from '@/lib/community/shortages';
 import { ShortageForm, ShortageList } from '@/components/community/ShortageBoard';
 import { ClosedNotice, cardStyle } from '@/components/community/ui';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Looking for players' };
 
 export default async function ShortagesPage({ searchParams }: { searchParams: Promise<{ scope?: string; within?: string }> }) {

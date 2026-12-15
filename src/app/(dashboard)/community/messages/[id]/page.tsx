@@ -5,7 +5,6 @@ import { communityOpen, getMessages } from '@/lib/community/service';
 import { Chat } from '@/components/community/Chat';
 import { ClosedNotice, cardStyle } from '@/components/community/ui';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Messages' };
 
 export default async function MessagesPage({ params }: { params: Promise<{ id: string }> }) {

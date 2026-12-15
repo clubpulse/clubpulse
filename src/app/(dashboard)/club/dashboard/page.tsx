@@ -7,7 +7,6 @@ import { loadClubDashboard } from '@/lib/club-dashboard/loaders';
 import { getMemberRoles } from '@/lib/club-dashboard/session';
 import { ClubDashboard } from '@/components/club-dashboard/ClubDashboard';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Club dashboard' };
 
 export default async function ClubDashboardPage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {

@@ -3,7 +3,7 @@
 // Good afternoon, and the role under it. The same place as on the phone. Choosing a role
 // stays on Home and changes which dashboard, and which tab bar, you see.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, ChevronDown } from 'lucide-react';
 import type { PageRole, RolePage } from '@/lib/nav/role-pages';
@@ -16,7 +16,11 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const current = pages.find((p) => p.role === role) ?? pages[0] ?? null;
+  const [chosen, setChosen] = useState<PageRole | null>(null);
+  const [, startTransition] = useTransition();
+  // The role you pressed shows at once; the page follows
+  const shown = chosen && chosen !== role ? chosen : role;
+  const current = pages.find((p) => p.role === shown) ?? pages[0] ?? null;
 
   useEffect(() => { setViewedRole(role); }, [role]);
 
@@ -33,7 +37,8 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
     setOpen(false);
     if (next === role) return;
     setViewedRole(next);
-    router.push(`/dashboard?as=${next}`);
+    setChosen(next);
+    startTransition(() => router.push(`/dashboard?as=${next}`));
   };
 
   return (
@@ -68,7 +73,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
               }}
             >
               {pages.map((p) => {
-                const on = p.role === role;
+                const on = p.role === shown;
                 return (
                   <li key={p.role}>
                     <button

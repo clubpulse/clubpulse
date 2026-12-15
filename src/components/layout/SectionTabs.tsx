@@ -9,6 +9,7 @@ import { ChevronDown } from 'lucide-react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { COACH_MENU, locate, type HubRole } from '@/lib/nav/hubs';
 import { useViewedRole } from '@/lib/nav/viewed-role';
+import { usePressed } from '@/lib/nav/pending';
 import type { PageRole } from '@/lib/nav/role-pages';
 
 export function SectionTabs({ role, junior, viewed }: { role: HubRole; junior: boolean; viewed: PageRole | null }) {
@@ -16,6 +17,7 @@ export function SectionTabs({ role, junior, viewed }: { role: HubRole; junior: b
   const search = useSearchParams();
   const shown = useViewedRole(viewed);
   const active: HubRole = shown && shown !== 'volunteer' ? shown : role;
+  const { pressedHref, press } = usePressed(pathname);
   const found = locate(active, pathname, search.toString(), { junior });
   const coachMenu = active === 'coach';
   if (!found?.tab.segments.length && !coachMenu) return null;
@@ -36,10 +38,10 @@ export function SectionTabs({ role, junior, viewed }: { role: HubRole; junior: b
       {segments.length > 0 ? (
         <ul role="tablist" className="m-0 grid w-full max-w-[520px] list-none p-1" style={{ gridTemplateColumns: `repeat(${segments.length}, 1fr)`, borderRadius: 14, background: '#121A36' }}>
           {segments.map((s) => {
-            const on = found?.segment?.key === s.key;
+            const on = pressedHref ? pressedHref === s.web : found?.segment?.key === s.key;
             return (
               <li key={s.key} role="presentation">
-                <Link role="tab" aria-selected={on} href={s.web} className="flex min-h-[44px] items-center justify-center text-center text-xs font-bold uppercase no-underline transition-colors duration-300" style={{ borderRadius: 10, letterSpacing: '.08em', ...(on ? { background: '#C6FF1A', color: '#0A1024' } : { color: 'rgba(255,255,255,.8)' }) }}>{s.label}</Link>
+                <Link role="tab" aria-selected={on} href={s.web} onClick={() => press(s.web)} className="flex min-h-[44px] items-center justify-center text-center text-xs font-bold uppercase no-underline transition-colors duration-300" style={{ borderRadius: 10, letterSpacing: '.08em', ...(on ? { background: '#C6FF1A', color: '#0A1024' } : { color: 'rgba(255,255,255,.8)' }) }}>{s.label}</Link>
               </li>
             );
           })}

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { AddJuniorForm } from '@/components/community/JuniorForms';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Add a junior' };
 
 export default async function NewJuniorPage() {

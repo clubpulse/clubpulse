@@ -3,7 +3,6 @@ import { requireUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getTeamReadiness } from '@/lib/actions/wellness';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Team readiness | Wellness' };
 
 export default async function TeamReadinessPage() {

@@ -5,7 +5,6 @@ import { SCOPES, type Scope } from '@/lib/community/rules';
 import { ComingSoon } from '@/components/community/ComingSoon';
 import { Feed } from '@/components/community/Feed';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Community feed' };
 
 export default async function FeedPage({ searchParams }: { searchParams: Promise<{ scope?: string }> }) {

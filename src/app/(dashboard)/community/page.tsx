@@ -5,7 +5,6 @@ import { JuniorHold } from '@/components/community/JuniorHold';
 import { getAudience } from '@/lib/nav/audience';
 import { renderPillarPage } from '@/lib/roles/pillar-page';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Community' };
 
 export default async function CommunityPage() {

@@ -5,7 +5,6 @@ import { requireUser } from '@/lib/auth/server';
 import { getCertificate } from '@/lib/academy/service';
 import { isCertificateKey } from '@/lib/academy/logic';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Academy certificate' };
 
 export default async function CertificatePage({ params }: { params: Promise<{ track: string }> }) {

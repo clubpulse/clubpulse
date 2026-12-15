@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
 import { juniorAcademy } from '@/lib/academy/refine';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Junior Academy' };
 
 export default async function JuniorPage({ params }: { params: Promise<{ id: string }> }) {

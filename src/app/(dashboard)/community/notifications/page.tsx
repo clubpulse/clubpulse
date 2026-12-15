@@ -7,7 +7,6 @@ import { getNotifications } from '@/lib/community/notify';
 import { markNotificationsReadAction } from '@/lib/actions/community-social';
 import { ActionButton, ClosedNotice, cardStyle } from '@/components/community/ui';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Notifications and Messages' };
 
 export default async function NotificationsPage() {

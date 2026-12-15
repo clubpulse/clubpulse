@@ -6,7 +6,6 @@ import { crossBandOpen, getParentThread } from '@/lib/community/guardian';
 import { endContactAction } from '@/lib/actions/community-social';
 import { ActionButton, ClosedNotice, cardStyle } from '@/components/community/ui';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Your child’s conversation' };
 
 export default async function ContactPage({ params }: { params: Promise<{ requestId: string }> }) {

@@ -9,7 +9,6 @@ import { ClosedNotice, cardStyle } from '@/components/community/ui';
 import { SessionList } from '@/components/community/SessionList';
 import { SessionForm } from '@/components/community/SessionForm';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Near me' };
 
 export default async function NearPage({ searchParams }: { searchParams: Promise<{ scope?: string; kind?: string }> }) {

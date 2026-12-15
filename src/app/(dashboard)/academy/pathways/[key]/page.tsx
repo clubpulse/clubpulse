@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
 import { getAcademy } from '@/lib/academy/service';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Skill pathway' };
 
 export default async function PathwayPage({ params }: { params: Promise<{ key: string }> }) {

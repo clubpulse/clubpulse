@@ -6,7 +6,6 @@ import { CareerInnings } from '@/components/community/CareerInnings';
 import { saveMyProfileAction } from '@/lib/actions/community-social';
 import { ClosedNotice, ProfileForm, cardStyle } from '@/components/community/ui';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My Player Card' };
 
 export default async function MyCommunityProfile() {

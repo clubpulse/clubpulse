@@ -8,7 +8,6 @@ import { followAction } from '@/lib/actions/community-social';
 import { ActionButton, ClosedNotice, cardStyle } from '@/components/community/ui';
 import { Glyph } from '@/components/icons/Glyph';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Club Pages' };
 
 const LABELS: Record<Scope, string> = {

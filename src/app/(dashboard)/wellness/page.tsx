@@ -9,7 +9,6 @@ import { getWellnessToday, getReadinessTrend } from '@/lib/actions/wellness';
 import { TrendChart } from '@/components/wellness/TrendChart';
 import { ukToday } from '@/lib/utils/uk-date';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Wellness' };
 
 export default async function WellnessPage() {

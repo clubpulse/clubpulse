@@ -4,7 +4,6 @@ import { communityOpen } from '@/lib/community/service';
 import { ChallengesBoard } from '@/components/community/ChallengesBoard';
 import { ComingSoon } from '@/components/community/ComingSoon';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Net Challenges' };
 
 export default async function ChallengesPage() {

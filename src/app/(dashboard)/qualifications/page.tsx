@@ -5,7 +5,6 @@ import { CATEGORY_CONFIG, type CourseCategory } from '@/lib/types/ecb-courses';
 import { QualificationBadge } from '@/components/ecb/QualificationBadge';
 import { LogQualificationForm } from '@/components/ecb/LogQualificationForm';
 
-export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Courses & Qualifications' };
 
 const heading: React.CSSProperties = {

@@ -6,7 +6,6 @@ import { getAcademy, getAcademyLesson } from '@/lib/academy/service';
 import { LessonPlayer } from '@/components/academy/LessonPlayer';
 import { DrillClip } from '@/components/academy/DrillClip';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Academy lesson' };
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {

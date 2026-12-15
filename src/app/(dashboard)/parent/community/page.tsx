@@ -8,7 +8,6 @@ import { getApprovalsForParent } from '@/lib/community/junior-approval';
 import { crossBandOpen, getParentRequests } from '@/lib/community/guardian';
 import { ActionButton, ClosedNotice, cardStyle } from '@/components/community/ui';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Parent approvals' };
 
 export default async function ParentCommunity() {

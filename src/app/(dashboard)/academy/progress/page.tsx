@@ -4,7 +4,6 @@ import { requireUser } from '@/lib/auth/server';
 import { getAcademy } from '@/lib/academy/service';
 import { Glyph } from '@/components/icons/Glyph';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Academy progress' };
 
 const card = { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: 18 } as const;

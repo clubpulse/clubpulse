@@ -7,7 +7,6 @@ import { PillarPageView } from '@/components/pillars/PillarPageView';
 import { Catalogue } from '@/components/academy/Catalogue';
 import { getAcademy } from '@/lib/academy/service';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Academy' };
 
 export default async function AcademyPage() {
