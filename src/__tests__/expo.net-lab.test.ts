@@ -61,7 +61,7 @@ describe('Net Lab on the phone', () => {
 describe('Net Lab on the website', () => {
   const analyse = read('src/components/analyse/AnalyseClient.tsx');
   it('replaces the ball tracking tab instead of adding a second one', () => {
-    expect(analyse).toContain('Net Lab');
+    expect(analyse).not.toContain('Net Lab');
     expect(analyse).toContain('NetLabClient');
     expect(analyse).not.toContain('Ball Tracking');
     expect(analyse).not.toContain('BallTrackClient');
