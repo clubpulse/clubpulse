@@ -39,3 +39,6 @@ export const LAUNCH_HREFS: readonly string[] = [
 /** Pages that belong to a flag. */
 export const FIXTURE_HREFS: readonly string[] = ['/match-day', '/availability', '/team-selection', '/season-wrap', '/gut-feeling', '/admin/club/availability', '/admin/club/gut-feeling'];
 export const PAYMENT_HREFS: readonly string[] = ['/finance', '/fee-offset', '/admin/club/finance'];
+
+/** Net Lab contest (bowler vs batter, called by the phone). Phase 1: invisible unless this is exactly "true". */
+export const netLabContestEnabled = (): boolean => process.env.NEXT_PUBLIC_NETLAB_CONTEST_ENABLED === 'true';

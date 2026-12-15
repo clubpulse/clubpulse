@@ -11,6 +11,9 @@ export const PAR_RUNS_PER_BALL = 1.25;
 export const WICKET_VALUE = 5;
 export const POINTS = { batterPerRun: 1, batterPerBoundary: 2, bowlerPerWicket: 8, bowlerPerDot: 1, win: 10 } as const;
 
+/** What scoring needs from a ball. A stored row and a live call both fit. */
+export type ScoredCall = { outcome: Outcome; extras: { noBall: boolean; wide: boolean }; runsOffBat: number; totalRuns: number; wicket: 'bowled' | 'caught' | 'lbw' | null };
+export type ScoredBall = { index: number; call: ScoredCall };
 export type PlayedBall = { index: number; call: BallCall & { outcome: Outcome } };
 export type Legal = (o: Outcome) => boolean;
 export const isLegalBall = (o: Outcome) => o !== 'wide' && o !== 'no-ball';
@@ -31,14 +34,14 @@ export type SessionStats = {
   ballsLeft: number;
 };
 
-export function sessionStats(balls: PlayedBall[], total: number): SessionStats {
+export function sessionStats(balls: ScoredBall[], total: number): SessionStats {
   let legal = 0, runs = 0, extras = 0, wickets = 0, dots = 0, fours = 0, sixes = 0;
   for (const { call } of balls) {
     runs += call.totalRuns;
     extras += (call.extras.noBall ? 1 : 0) + (call.extras.wide ? 1 : 0);
     if (call.wicket) wickets += 1;
     if (isLegalBall(call.outcome)) legal += 1;
-    if (call.outcome === 'dot' || call.wicket) dots += call.wicket ? 0 : 1;
+    if (call.outcome === 'dot') dots += 1;
     if (call.runsOffBat === 4) fours += 1;
     if (call.runsOffBat === 6) sixes += 1;
   }
@@ -67,7 +70,7 @@ export function points(stats: SessionStats, v: Verdict): { bowler: number; batte
 }
 
 /** The label on the scoreboard for one ball: "4", "W", "Wd", "Nb+4", "•" */
-export function ballLabel(call: BallCall & { outcome: Outcome }): string {
+export function ballLabel(call: ScoredCall): string {
   if (call.wicket) return 'W';
   if (call.outcome === 'wide') return 'Wd';
   if (call.outcome === 'no-ball') return call.runsOffBat ? `Nb+${call.runsOffBat}` : 'Nb';
