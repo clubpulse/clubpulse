@@ -2,7 +2,7 @@
 
 // The top bar inside the content column, as in the SHIFTUP App Dashboard design: the account and
 // role button on the left, the Scores pill on the right, and an account sheet that holds the roles.
-// Sign out stays one tap away on the bar.
+// The bar holds the account and the Scores balance, as in the design. Sign out is in the account sheet.
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -132,12 +132,6 @@ export function Navbar({ name, balance, showAdmin = false, pages = [], roleTitle
         <Link href="/play" className="app-scores" aria-label={`Scores ${formatScores(balance)}`}>
           <AppIcon name="coins" size={16} stroke={2.2} draw={false} />{formatScores(balance)}
         </Link>
-        <form action="/auth/signout" method="post">
-          <button type="submit" className="app-signout" aria-label="Sign out">
-            <AppIcon name="out" size={16} draw={false} />
-            <span className="app-signout-label">Sign out</span>
-          </button>
-        </form>
       </div>
       {open && <AccountSheet allPages={allPages} pages={pages} name={name} showAdmin={showAdmin} current={current} onClose={close} />}
     </header>

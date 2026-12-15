@@ -1,7 +1,7 @@
 import { LOW_FPS_MESSAGE } from './pose-metrics';
 
 /** Which card of the filming guide to open. */
-export type GuideCardId = 'angle' | 'distance' | 'steady';
+export type GuideCardId = 'angle' | 'distance' | 'steady' | 'settings';
 
 export const GUIDE_SEEN_KEY = 'shiftup.analyse.guide';
 
@@ -13,6 +13,41 @@ export type GuideCard = {
   /** Alt text for the drawing on this card. */
   alt: string;
 };
+
+export type FilmTipId = 'speed' | 'light' | 'view';
+export type Platform = 'ios' | 'android' | 'other';
+export type FilmTip = { id: FilmTipId; text: string; hints: string[] };
+
+/** The phone the person is on, from the browser's user agent (the app's analyse tab is the same page in a web view). */
+export function platformFromUserAgent(ua: string): Platform {
+  if (/android/i.test(ua)) return 'android';
+  if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
+  return 'other';
+}
+
+const IPHONE_HINT = 'iPhone: Slo-Mo, or Settings > Camera > Record Video > 60 fps.';
+const ANDROID_HINTS = [
+  'Samsung: tap the 30/60 badge in Video mode.',
+  'Pixel: Video settings > Frame rate > 60 FPS.',
+  'Others: Video settings > resolution/frame rate.',
+];
+
+/** The three pre-record points, per phone. Android gets 60 fps normal video, not slow-mo (some Android slow-mo files are saved already slowed). */
+export function filmTips(platform: Platform): FilmTip[] {
+  const speed: FilmTip = platform === 'android'
+    ? { id: 'speed', text: 'Set Video to 60 fps. Normal speed, not slow-mo.', hints: ANDROID_HINTS }
+    : platform === 'ios'
+      ? { id: 'speed', text: 'Film in slow-mo (120 fps) or at least 60 fps.', hints: [IPHONE_HINT] }
+      : { id: 'speed', text: 'Film in slow-mo (120 fps) or at least 60 fps.', hints: [IPHONE_HINT, 'Android: set Video to 60 fps, normal speed.'] };
+  return [
+    speed,
+    { id: 'light', text: 'Film in good light.', hints: [] },
+    { id: 'view', text: 'Pulls, hooks and cuts: film side-on. Drives: front-on.', hints: [] },
+  ];
+}
+
+/** The generic set, used for the guide card's text */
+export const FILM_TIPS: FilmTip[] = filmTips('other');
 
 export const GUIDE_CARDS: GuideCard[] = [
   {
@@ -29,13 +64,14 @@ export const GUIDE_CARDS: GuideCard[] = [
   {
     id: 'distance',
     title: 'Distance and framing',
-    alt: 'A full body, head to feet, inside the camera frame. One person.',
+    alt: 'A full body, head to feet, inside the camera frame.',
     lines: [
       'Keep the whole body in frame.',
       'Head to feet, for the whole action.',
       'Bowling: stand about 8–12 m back.',
       'Batting: stand about 4–6 m back.',
-      'One person in the picture.',
+      'One batter is expected. Other people in the picture are ignored.',
+      'Filming from far away? Use 4K at 60 fps and keep the whole player in frame.',
     ],
   },
   {
@@ -45,13 +81,18 @@ export const GUIDE_CARDS: GuideCard[] = [
     lines: [
       'Use a tripod, or prop the phone up.',
       'Do not pan or zoom.',
-      'Film at 30 fps or faster, or use slow motion.',
       'Put the light behind the camera.',
       'One delivery or one shot in each clip.',
       'Bowling: the last few strides, the delivery, and the follow-through.',
       'Batting: the stance, the shot, and the finish.',
       'Use your own footage. Not TV or a broadcast.',
     ],
+  },
+  {
+    id: 'settings',
+    title: 'Phone settings',
+    alt: 'Three icons: a speed gauge for frame rate, a sun for good light, and a phone for the camera view.',
+    lines: FILM_TIPS.map((tip) => tip.text),
   },
 ];
 

@@ -7,7 +7,7 @@
 
 import type { CSSProperties, ReactElement } from 'react';
 import {
-  BarChart3, Banknote, Bandage, Bell, Book, BookOpen, Bot, Brain, Calendar, CalendarDays, Camera, Car, Check, CircleCheck, ClipboardList, Clapperboard,
+  BarChart3, Banknote, Bandage, Bell, Brush, Scissors, Book, BookOpen, Bot, Brain, Calendar, CalendarDays, Camera, Car, Check, CircleCheck, ClipboardList, Clapperboard,
   Coins, Compass, Construction, CreditCard, Dices, Dumbbell, Eye, FileText, Flag, Flame, Flower2, Footprints, Gamepad2, Gift, Goal,
   GraduationCap, Hammer, Hand, HandHeart, HandHelping, Handshake, Hash, Heart, HeartHandshake, HeartPulse, House, Landmark, Library,
   Lightbulb, Link as LinkIcon, Lock, Map as MapIcon, MapPin, Medal, Megaphone, MessageCircle, Moon, NotebookPen, PartyPopper, Pencil, Pin,
@@ -25,6 +25,7 @@ const GOLD = '#C6FF1A', BLUE = '#60A5FA', GREEN = '#22C55E', RED = '#F87171', OR
 const d = (icon: Def['icon'], colour: string, motion: Motion = 'float', fill = false): Def => ({ icon, colour, motion, fill });
 
 const MAP: Record<string, Def> = {
+  '✂️': d(Scissors, TEAL, 'wiggle'), '🧹': d(Brush, ORANGE, 'wiggle'),
   '🏏': d('bat', AMBER, 'wiggle'), '⭐': d(Star, GOLD, 'twinkle', true), '🌟': d(Star, GOLD, 'twinkle', true), '✨': d(Sparkles, GOLD, 'twinkle'),
   '🎯': d(Target, RED, 'float'), '🏆': d(Trophy, GOLD, 'wiggle'), '🏅': d(Medal, GOLD, 'wiggle'), '🎖️': d(Medal, GOLD, 'wiggle'),
   '🥇': d(Medal, GOLD, 'wiggle'), '🥈': d(Medal, '#CBD5E1', 'wiggle'), '🥉': d(Medal, '#D97706', 'wiggle'),

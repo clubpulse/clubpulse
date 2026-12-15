@@ -4,7 +4,7 @@
  * so they cannot drift apart.
  */
 import {
-  L, MIN_VISIBILITY, ON_TARGET, formatRange, formatValue,
+  BAT_HANDLE, BAT_TOE, L, MIN_VISIBILITY, ON_TARGET, formatRange, formatValue,
   type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 
@@ -91,7 +91,9 @@ export function boneIsQuiet(a: number, b: number, mode: Mode, hand: Hand): boole
 export type OverlayGuide =
   | { kind: 'vertical'; at: number }
   | { kind: 'plumb'; at: number; nose: number }
-  | { kind: 'bat'; a: number; b: number };
+  | { kind: 'bat'; a: number; b: number }
+  /** The bat read from the picture: its line from the handle (a) to the toe (b) and a protractor arc from vertical */
+  | { kind: 'batAngle'; a: number; b: number };
 
 export type OverlayHighlight = {
   key: string;
@@ -234,6 +236,8 @@ function toHighlight(metric: MetricResult, hand: Hand, target: boolean): Overlay
     case 'headStability':
       return base;
     case 'batSwingPlane':
+      // Read from the bat itself: its own line and a protractor arc from vertical, not the wrist line
+      if (metric.bat) return { ...base, joint: BAT_HANDLE, guides: [{ kind: 'batAngle', a: BAT_HANDLE, b: BAT_TOE }] };
       return { ...base, limbs: [[L.lWrist, L.rWrist]], guides: [{ kind: 'bat', a: L.lWrist, b: L.rWrist }] };
     default:
       return base;
@@ -277,7 +281,10 @@ export function pickHighlights(
       add(head);
     }
   }
-  return chosen.map((metric) => toHighlight(metric, hand, target));
+  // A bat angle read from the bat itself is always drawn: that is the measure the picture shows best
+  const bat = mode === 'batting' ? take(metrics, 'batSwingPlane') : undefined;
+  if (bat?.bat && !bat.excused && bat.confidence !== 'low' && !chosen.includes(bat)) chosen.unshift(bat);
+  return chosen.slice(0, 3).map((metric) => toHighlight(metric, hand, target));
 }
 
 /** True for a few frames before the key moment and a short hold on it, so a label can be read. */
@@ -465,6 +472,36 @@ function drawGuides(ctx: CanvasRenderingContext2D, points: OverlayPoint[], guide
       ctx.moveTo(nose.x, nose.y);
       ctx.lineTo(at.x, nose.y);
       ctx.stroke();
+    } else if (guide.kind === 'batAngle') {
+      const a = points[guide.a];
+      const b = points[guide.b];
+      if (!seen(a) || !seen(b)) continue;
+      const length = Math.hypot(b.x - a.x, b.y - a.y);
+      if (length < 4) continue;
+      // The bat, solid; the vertical it is measured from, dashed; and the arc between them
+      ctx.setLineDash([]);
+      ctx.lineWidth = width * 1.8;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      const down = b.y >= a.y ? 1 : -1;
+      ctx.setLineDash([5 * scale, 4 * scale]);
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(a.x, a.y + down * length * 0.9);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const from = down > 0 ? Math.PI / 2 : -Math.PI / 2;
+      const to = Math.atan2(b.y - a.y, b.x - a.x);
+      let delta = to - from;
+      while (delta > Math.PI) delta -= 2 * Math.PI;
+      while (delta < -Math.PI) delta += 2 * Math.PI;
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, length * 0.42, from, from + delta, delta < 0);
+      ctx.stroke();
+      ctx.setLineDash([5 * scale, 4 * scale]);
     } else if (guide.kind === 'bat') {
       const a = points[guide.a];
       const b = points[guide.b];

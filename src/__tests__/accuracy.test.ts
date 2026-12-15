@@ -15,17 +15,21 @@ function body(over: Partial<Record<number, { x: number; y: number; visibility?: 
   return points;
 }
 
-/** A player who fills the frame. Shoulders can be side-on (narrow) or front-on (wide). */
+/** A player who fills the frame. Front-on: face to the camera, feet in line. Side-on: profile, feet spread across the frame. */
 function posed(front: boolean): Landmark[] {
-  const shoulder = front ? 0.28 : 0.01;
+  const face = front
+    ? { [L.nose]: { x: 0.5, y: 0.12 }, 2: { x: 0.49, y: 0.11 }, 5: { x: 0.51, y: 0.11 }, 7: { x: 0.47, y: 0.12 }, 8: { x: 0.53, y: 0.12 } }
+    : { [L.nose]: { x: 0.56, y: 0.12 }, 2: { x: 0.52, y: 0.11, visibility: 0.1 }, 5: { x: 0.54, y: 0.11 }, 7: { x: 0.49, y: 0.12, visibility: 0.1 }, 8: { x: 0.5, y: 0.12 } };
+  const shoulder = front ? 0.1 : 0.2;
+  const feet = front ? 0.02 : 0.2;
   return body({
-    [L.nose]: { x: 0.5, y: 0.12 },
+    ...face,
     [L.lShoulder]: { x: 0.5 - shoulder, y: 0.28 },
     [L.rShoulder]: { x: 0.5 + shoulder, y: 0.28 },
     [L.lHip]: { x: 0.48, y: 0.55 },
     [L.rHip]: { x: 0.52, y: 0.55 },
-    [L.lAnkle]: { x: 0.46, y: 0.9 },
-    [L.rAnkle]: { x: 0.54, y: 0.9 },
+    [L.lAnkle]: { x: 0.5 - feet, y: 0.9 },
+    [L.rAnkle]: { x: 0.5 + feet, y: 0.9 },
   });
 }
 
