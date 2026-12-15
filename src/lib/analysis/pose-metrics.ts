@@ -20,6 +20,9 @@ export const MIN_VISIBILITY = 0.5;
 export const L = { nose: 0, lShoulder: 11, rShoulder: 12, lElbow: 13, rElbow: 14, lWrist: 15, rWrist: 16,
   lHip: 23, rHip: 24, lKnee: 25, rKnee: 26, lAnkle: 27, rAnkle: 28 };
 
+/** Face landmarks (MediaPipe Pose). Kept apart from L, which is the set of body joints. */
+const FACE = { lEye: 2, rEye: 5, lEar: 7, rEar: 8 } as const;
+
 export type Mode = 'bowling' | 'batting';
 export type Hand = 'right' | 'left';
 export type Point = { x: number; y: number };
@@ -440,22 +443,104 @@ export function prepareFrames(frames: Landmark[][]): Landmark[][] {
   return smoothKeypoints(interpolateGaps(frames));
 }
 
-/** Shoulder width divided by trunk length. Front-on is wide; side-on the shoulders overlap. */
-export function detectView(frames: Landmark[][], w: number, h: number): { view: View; confident: boolean; ratio: number } {
-  const ratios: number[] = [];
-  for (const lm of frames) {
+/**
+ * Every threshold the camera-view detector uses, in one place. A batter stands side-on to the bowler, so a FRONT-ON camera
+ * (the bowler's end) sees the face and narrow, overlapping shoulders with the feet one behind the other, and a SIDE-ON
+ * camera sees a profile, the full chest and feet spread across the frame.
+ */
+export const VIEW_CALIBRATION = {
+  /** Eyes and ears count as seen above this visibility. */
+  seen: 0.5,
+  /** Face: nose offset from the ear midpoint / ear distance. Below this, with both eyes seen and the nose between the ears, the face is toward the camera. */
+  noseOffsetFront: 0.35,
+  /** Feet: horizontal ankle spread / leg length. At or below FRONT the feet are one behind the other, at or above SIDE they spread across the frame. */
+  feetFront: 0.22, feetSide: 0.42,
+  /** Shoulders (weak): width / trunk length. Narrow reads front-on, wide reads side-on. */
+  shouldersFront: 0.65, shouldersSide: 0.9,
+  /** Weights of the combined score (face, feet, shoulders); positive is front-on. */
+  weights: { face: 0.5, feet: 0.35, shoulders: 0.15 },
+  /** A signal counts as decisive at or beyond this magnitude (-1..1). */
+  decisive: 0.5,
+  /** Stance window: the swing or run-up starts when wrist speed (trunk lengths per frame) reaches this share of its peak. */
+  swingStart: 0.4, minPeakSpeed: 0.05,
+  /** With no clear swing, the first share of the clip is the stance. */
+  stanceShare: 0.3, minStance: 3,
+} as const;
+
+export type ViewReading = {
+  view: View; confident: boolean;
+  /** Shoulder width / trunk length. 0 means too few readable frames. */
+  ratio: number;
+  /** -1 side-on .. +1 front-on, per signal and combined. */
+  face: number; feet: number; shoulders: number; score: number;
+  /** Frames used: the stance, never the contact frame. */
+  frames: number;
+};
+
+/** The frames before the swing or run-up peaks. The contact frame is never in them. */
+export function stanceFrames(frames: Landmark[][], w: number, h: number): Landmark[][] {
+  const C = VIEW_CALIBRATION;
+  const speeds: number[] = [];
+  for (let i = 1; i < frames.length; i++) {
+    const a = frames[i - 1], b = frames[i];
+    const t = torsoOf(b, w, h) ?? torsoOf(a, w, h);
+    if (!t) { speeds.push(0); continue; }
+    const d = (k: number) => Math.hypot((b[k].x - a[k].x) * w, (b[k].y - a[k].y) * h);
+    speeds.push(Math.max(d(L.lWrist), d(L.rWrist)) / t);
+  }
+  const peak = Math.max(0, ...speeds);
+  const fallback = Math.max(C.minStance, Math.floor(frames.length * C.stanceShare));
+  if (peak >= C.minPeakSpeed) {
+    const start = speeds.findIndex((v) => v >= peak * C.swingStart) + 1;
+    if (start >= C.minStance) return frames.slice(0, start);
+  }
+  return frames.slice(0, Math.min(frames.length, fallback));
+}
+
+const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
+const lerp = (v: number, front: number, side: number) => clamp1(1 - 2 * ((v - front) / (side - front)));
+
+/**
+ * Which way the camera looks at the player, from the stance frames (median over them, so the same clip always gives the same answer).
+ * Face is the main signal, feet the second, shoulders a weak tie-breaker. Confident only when face and feet agree; otherwise ask.
+ */
+export function detectView(frames: Landmark[][], w: number, h: number): ViewReading {
+  const C = VIEW_CALIBRATION;
+  const stance = stanceFrames(frames, w, h);
+  const ratios: number[] = [], faces: number[] = [], feet: number[] = [];
+  for (const lm of stance) {
     if (!coreVisible(lm)) continue;
     const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
     const torso = Math.max(1, dist(mid(px(L.lShoulder), px(L.rShoulder)), mid(px(L.lHip), px(L.rHip))));
     ratios.push(dist(px(L.lShoulder), px(L.rShoulder)) / torso);
+    // Face: 1 toward the camera, -1 in profile, 0 when the face is not readable
+    const seen = (i: number) => (lm[i].visibility ?? 0) > C.seen;
+    const eyes = seen(FACE.lEye) && seen(FACE.rEye);
+    const ears = seen(FACE.lEar) && seen(FACE.rEar);
+    if (ears) {
+      const lo = Math.min(lm[FACE.lEar].x, lm[FACE.rEar].x) * w, hi = Math.max(lm[FACE.lEar].x, lm[FACE.rEar].x) * w;
+      const span = hi - lo;
+      if (span > 1) {
+        const nx = lm[L.nose].x * w;
+        const offset = Math.abs(nx - (lo + hi) / 2) / span;
+        faces.push(eyes && nx >= lo && nx <= hi && offset < C.noseOffsetFront ? 1 : -1);
+      } else faces.push(0);
+    } else if (seen(L.nose) && (seen(FACE.lEar) || seen(FACE.rEar) || seen(FACE.lEye) || seen(FACE.rEye))) faces.push(-1);
+    else faces.push(0);
+    const leg = Math.max(1, dist(mid(px(L.lHip), px(L.rHip)), mid(px(L.lAnkle), px(L.rAnkle))));
+    feet.push(Math.abs(px(L.lAnkle).x - px(L.rAnkle).x) / leg);
   }
-  if (ratios.length < 3) return { view: 'side', confident: false, ratio: 0 };
+  if (ratios.length < C.minStance) return { view: 'side', confident: false, ratio: 0, face: 0, feet: 0, shoulders: 0, score: 0, frames: ratios.length };
   const ratio = median(ratios);
-  // A front-on chest is often only about 0.7 of the trunk. Side-on shoulders almost overlap.
-  // Only those extremes contradict a chosen view. 0.68 and 0.94 do not.
-  const view: View = ratio >= 1.15 ? 'front' : 'side';
-  const confident = ratio >= 1.45 || ratio <= 0.28;
-  return { view, confident, ratio };
+  const face = faces.length ? median(faces) : 0;
+  const feetSignal = lerp(median(feet), C.feetFront, C.feetSide);
+  const shoulders = lerp(ratio, C.shouldersFront, C.shouldersSide);
+  const score = C.weights.face * face + C.weights.feet * feetSignal + C.weights.shoulders * shoulders;
+  const view: View = score > 0 ? 'front' : 'side';
+  const faceCall = Math.abs(face) >= C.decisive ? Math.sign(face) : 0;
+  const feetCall = Math.abs(feetSignal) >= C.decisive ? Math.sign(feetSignal) : 0;
+  const confident = faceCall !== 0 && faceCall === feetCall;
+  return { view, confident, ratio, face, feet: feetSignal, shoulders, score, frames: ratios.length };
 }
 
 /**
@@ -1630,10 +1715,10 @@ export function analyseDetailed(
   if (framesSeen < 4) return { ok: false, problem: feetMissing ? 'feet-out-of-frame' : 'no-body' };
 
   const detected = detectView(frames, w, h);
-  const resolved = resolveView(view, detected);
+  // The view is detected before scoring now, so the chosen view is always the one scored and there is no mismatch to warn about.
+  const resolved = { view };
   const warnings: string[] = [];
   if (feetMissing) warnings.push('feet out of frame');
-  if (resolved.hint) warnings.push(resolved.hint);
   if (context?.motion === 'pan' || context?.motion === 'zoom') warnings.push('The phone moved. No pan or zoom.');
   const fps = clipFrameRate(times);
   if (fps != null && fps < 20) warnings.push(LOW_FPS_MESSAGE);
