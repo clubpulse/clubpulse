@@ -13,7 +13,6 @@ import { createClient } from '@/lib/supabase/client';
 import { HIGHLIGHT_UPLOAD_ENABLED, HIGHLIGHTS_BUCKET, MAX_CLIPS, SEGMENT_SECONDS } from '@/lib/highlights';
 import { seedDemoHighlights } from '@/app/analyse/actions';
 import { NetLabClient } from '@/components/analyse/NetLabClient';
-import { Target, User } from 'lucide-react';
 import { PoseFigure } from '@/components/analyse/PoseFigure';
 import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib/analysis/reference';
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
@@ -269,7 +268,7 @@ function Toggle<T extends string>({ value, options, onChange, disabled, label }:
 }
 
 export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseOnly?: boolean; initialTab?: AnalyseTab }) {
-  const [tab, setTab] = useState<AnalyseTab>(initialTab);
+  const tab: AnalyseTab = initialTab;
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const landmarkerRef = useRef<PoseLandmarker | null>(null);
@@ -1237,49 +1236,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose' }: { poseO
   return (
     <div className="space-y-6">
       {consent.gate}
-      {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-semibold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>Analyse</h1>
-        <p className="mt-1 text-sm text-neutral-400">
-          {poseOnly
-            ? 'Film your batting or bowling. The technique clip stays on this phone.'
-            : 'Technique, and Net Lab for a ball-by-ball net. Technique clips stay on this phone. Net Lab clips are stored privately.'}
-        </p>
-      </div>
-
-      {!poseOnly && (
-        <div style={{ display: 'flex', gap: '4px', padding: '4px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', width: 'fit-content' }}>
-          {([
-            ['pose', 'Technique', User],
-            ['net', 'Net Lab', Target],
-          ] as const).map(([key, label, Icon]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                minHeight: 44,
-                padding: '8px 20px',
-                borderRadius: '9px',
-                border: 'none',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: tab === key ? '#111' : 'transparent',
-                color: tab === key ? '#f0ece4' : 'rgba(240,236,228,0.45)',
-                boxShadow: tab === key ? '0 1px 4px rgba(0,0,0,0.4)' : 'none',
-                transition: 'all 0.15s',
-                fontFamily: "'Inter', sans-serif",
-              }}
-            >
-              <Icon size={16} aria-hidden />
-              {label}
-            </button>
-          ))}
-        </div>
+      {tab === 'pose' && (
+        <p className="text-sm text-neutral-400">Film or upload a clip to see your technique. Clips stay on this phone.</p>
       )}
 
       {tab === 'net' && !poseOnly && <NetLabClient />}
