@@ -41,6 +41,30 @@ def test_no_keys_rather_than_a_made_up_swing():
     assert kp.select_keys(short, 60.0, 0.5625, 10, 30) is None             # a clip that ends at the impact has no finish
 
 
-def test_without_weights_there_is_nothing(monkeypatch, tmp_path):
-    monkeypatch.delenv("NETLAB_POSE_WEIGHTS", raising=False)
-    assert not kp.configured() and kp.extract_pose(tmp_path / "x.mp4") is None
+def _doc(stride, n=60, high_at=20, sure=True):
+    """A stored clip pose sampled every `stride` frames: 17 points per frame, wrists highest at sample `high_at`."""
+    frames = []
+    for i in range(n):
+        wy = 0.1 if i == high_at else 0.5
+        kp17 = [[0.5, 0.5, 0.9 if sure else 0.1] for _ in range(17)]
+        kp17[9][1] = kp17[10][1] = wy
+        frames.append({"i": i * stride, "t": i * stride / 240.0, "kp": kp17})
+    return {"version": 1, "stride": stride, "width": 1080, "height": 1920, "frames": frames}
+
+
+def test_stored_pose_is_read_back_in_frames_of_the_original_clip():
+    # 240 fps clip, a pose every 8th frame: release at frame 80, impact at frame 240, hands highest at sample 20 = frame 160
+    k = kp.keys_from_clip_pose(_doc(8), 240.0, 80, 240)
+    assert k and [s["stage"] for s in k["stages"]] == ["stance", "backlift", "impact", "finish"]
+    assert k["fps"] == 240.0 and k["releaseFrame"] == 80
+    assert [s["frame"] for s in k["stages"]][1:3] == [160, 240]
+    assert all(s["frame"] % 8 == 0 for s in k["stages"])
+
+
+def test_stored_pose_without_a_sure_batter_gives_no_keys():
+    assert kp.keys_from_clip_pose(_doc(8, sure=False), 240.0, 80, 240) is None
+    assert kp.keys_from_clip_pose(_doc(8), 240.0, None, 240) is None
+
+
+def test_visibility_matches_the_website_calibration():
+    assert kp.visibility(0.54) == 0.5 and kp.visibility(0) == 0.0 and kp.visibility(0.75) > 0.95 and kp.visibility(0.3) < 0.02

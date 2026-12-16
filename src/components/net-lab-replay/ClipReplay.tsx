@@ -1,7 +1,7 @@
 'use client';
 
 // One ball, replayed from its own clip with clean overlays. The video is the clip. The canvas over it draws the ball path, the bat path and
-// the body, each on its own switch, from what was read on this device. No generic figure, no made-up pose: where something is not clear,
+// the body, each on its own switch, from what was read: the ball from this clip on this device, the body from the keypoints the tracker service stored for this ball. No generic figure, no made-up pose: where something is not clear,
 // the overlay is hidden and the screen says so. Controls: play, pause, scrub, 0.25x, 0.5x, 1x, one frame either way, and a jump to impact.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BALL_GATE, BALL_MAX_GAP_S, BAT_NOT_CLEAR, ballMarkers } from '@/lib/net-lab/replay/confidence';
@@ -14,14 +14,15 @@ import type { CameraEnd, Hand } from '@/lib/net-lab/model';
 import { drawBallHead, drawBallRuns, drawBat, drawBody, drawMarkers } from './draw';
 import { BallPathIcon, BatPathIcon, BodyIcon, ImpactIcon, PauseIcon, PlayIcon, StepBackIcon, StepForwardIcon } from './ReplayIcons';
 import { PitchPanel, type PitchPanelHandle } from './PitchPanel';
+import type { ClipPose } from '@/lib/net-lab/replay/clip-pose';
 import { useReplayAnalysis, type ReplayPreset } from './useReplayAnalysis';
 
 const ICON: Record<OverlayKey, () => React.JSX.Element> = { ball: BallPathIcon, bat: BatPathIcon, body: BodyIcon };
 const pill = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors duration-150';
 const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 
-export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, preset }: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; title?: string; preset?: ReplayPreset }) {
-  const rs = useReplayAnalysis(ballId, clipUrl, hand, preset);
+export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = null, preset }: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; title?: string; pose?: ClipPose | null; preset?: ReplayPreset }) {
+  const rs = useReplayAnalysis(ballId, clipUrl, pose, preset);
   const a = rs.analysis;
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -116,7 +117,7 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, preset }: 
   if (a && prep) {
     if (on.ball && !prep.line) notes.push('Ball not clear in this clip');
     if (on.bat && !prep.bat.ok) notes.push(BAT_NOT_CLEAR);
-    if (!rs.poseOk) notes.push('Body overlay not available on this device');
+    if (!rs.poseOk) notes.push('Body overlay not available for this ball');
     else if (on.body && a.pose.length === 0) notes.push('Body not clear in this clip');
   }
   const onKey = (e: React.KeyboardEvent) => {

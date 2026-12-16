@@ -2,7 +2,7 @@
 
 A standalone Python tool. One phone clip of a net delivery in, a ball story out (`net_lab_balls.v1`). It is not part of the Node build, it does not touch Supabase, Vercel, Expo or any env var, and it never uses production data.
 
-The ball detector is Ultralytics YOLO. Read the licence note before shipping anything.
+Body pose is RTMDet + RTMPose (both Apache-2.0, on ONNX Runtime). The ball detector is still Ultralytics YOLO (AGPL-3.0) until RTMDet beats it on the benchmark. Read the licence note before shipping anything.
 
 ## What it measures, and what it does not
 
@@ -86,7 +86,7 @@ netlab analyse /tmp/test.avi --calib /tmp/test.calib.json --fps 240 --detector b
 python tools/synth_accuracy.py --n 30 # accuracy over randomised synthetic deliveries
 ```
 
-The `blob` detector is for synthetic clips only. Real nets need the YOLO detector.
+The `blob` detector is for synthetic clips only. Real nets need the YOLO detector, or RTMDet (`--detector rtmdet`) once it has passed the benchmark.
 
 ## What the tracker does about real-clip problems
 
@@ -186,14 +186,34 @@ Until you have trained weights, `netlab analyse` uses the stock COCO "sports bal
 
 ## Licence note
 
-- **The ball detector stays Ultralytics YOLO** (Ishwar, 11 Dec 2026). The commercial Ultralytics licence is being secured before SHIFTUP sells or ships this feature.
+- **The ball detector is still Ultralytics YOLO** (Ishwar, 11 Dec 2026), and is to be replaced by RTMDet (Apache-2.0) if the benchmark shows it is equal or better (16 Dec 2026). Pose never used Ultralytics any more: it is RTMDet + RTMPose.
 - **Until that licence is in place, Ultralytics is AGPL-3.0.** Do not ship the detector as if the commercial licence were already bought.
 - Do not copy PerceptStudio's virtual-field design (Indian patent application 202541012829). The ball story, the wagon wheel and the simulated ground here are our own design.
 
-### Per-ball batter motion and the keypoint fallback
+### Per-ball batter motion and the body keypoints
 
-For an allowed person (`wantBody`), `/analyse` returns that ball's own batter motion, never another ball's:
+`/analyse` takes two optional form fields and returns, for that ball's own clip only, never another ball's:
 
-- `body`: GVHMR's SMPL motion for this clip, with `releaseFrame` (the ball's first detection) and `impactFrame` (the detected contact) as frames of the same clip. The replay lines both up with its ball.
-- `keys`: only when GVHMR gave nothing. This ball's own 2D keypoints at stance, backlift, impact and finish (`netlab/keypoints.py`). Needs `ultralytics` and pose weights you provide at `NETLAB_POSE_WEIGHTS` (never commit them; same AGPL note as the ball detector). The website blends them and labels the replay "Approximate motion".
-- Neither: both are `null`, and the replay holds the tracked stance with the note "No motion read for this ball". It does not play a stock swing.
+- `pose` (`want_pose`): the batter's 17 body keypoints for the whole clip, from RTMDet (finds people) and RTMPose (reads the points). One person is followed from frame to frame, so other people in the nets are ignored. Returned as `pose`: `{version, models, fps, sourceFps, stride, width, height, frames: [{i, t, kp: [[x, y, score] x 17] | null}]}`, with x and y as fractions of the frame. The website stores it privately next to the clip and the replay reads it; no pose model runs on a phone or in a browser.
+- `body` (`wantBody`, allowed people only): GVHMR's SMPL motion with `releaseFrame` and `impactFrame`. When GVHMR gave nothing, `keys` (stance, backlift, impact, finish) are cut from the same RTMPose keypoints. Neither: both `null`.
+
+Repeatability: the same clip gives byte-identical `pose` every time. Frames are sampled at fixed indices (30 per second, at most 600), ONNX Runtime runs on one CPU thread in sequential, deterministic mode, there is no random augmentation, keypoints are decoded by arg-max, and numbers are rounded to 4 decimals (3 for scores) before they are written with sorted keys. `tests/test_pose.py` runs a clip three times; `tests/test_pose_real.py` does the same with the real weights.
+
+#### Set up the models (weights are never committed)
+
+`netlab/models.json` lists each model with its official release URL, licence and SHA-256. A model with no pinned hash, a non-permissive licence or a hash mismatch is refused. Weights download once to `NETLAB_MODEL_DIR` (default `~/.cache/shiftup-netlab`).
+
+```bash
+python tools/pin_models.py        # run once where openmmlab.com is reachable: writes each model's SHA-256 into models.json. Review the diff and commit it.
+export NETLAB_POSE_SIZE=m         # s, m or x (default m)
+export NETLAB_PERSON_ONNX=/path/to/rtmdet-person.onnx   # until models.json has a verified URL for it
+python tools/bench_pose.py clip.mp4 --budget 20          # times s, m and x on this machine and names the largest within the budget
+```
+
+`rtmpose-m` is the default because the website's score-to-visibility calibration was fitted on it. Choose a larger size only after `bench_pose.py` shows it fits the time budget on the real server and the calibration is refitted for it. The website waits `NET_LAB_TRACKER_TIMEOUT_MS` (default 8000) for the reply; set it above the measured time per clip.
+
+#### Ball detector: YOLO against RTMDet
+
+`tools/bench_detectors.py` scores both detectors on the same labelled clips (ball found %, mean position error in px, missed bounces) and exits 0 only when RTMDet is equal or better on all three. Use `--detector rtmdet` with a fine-tuned single-class ONNX (`NETLAB_BALL_ONNX`, NMS baked in). Do not remove `ultralytics` until that passes; the only licence exception is the one in `../licence-exceptions.json`.
+
+CI runs `npm run lint:licences`, which fails on any AGPL or GPL dependency (LGPL is allowed) in `package-lock.json`, `expo/package-lock.json` and `netlab/pyproject.toml`; every Python dependency has to be listed with its licence in `netlab/licences.json`.

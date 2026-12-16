@@ -1,0 +1,30 @@
+{
+  "_note": "Model files are never committed. They are fetched from their official release URL at build or run time and checked against the SHA-256 below. A model with sha256 null is NOT pinned and will not load: run `python tools/pin_models.py` on a machine that can reach the host, review the hashes, and commit this file.",
+  "models": {
+    "rtmpose-s": {
+      "licence": "Apache-2.0",
+      "kind": "pose", "input": [192, 256], "member": "end2end.onnx",
+      "url": "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/rtmpose-s_simcc-body7_pt-body7_420e-256x192-acd4a1ef_20230504.zip",
+      "sha256": null
+    },
+    "rtmpose-m": {
+      "licence": "Apache-2.0",
+      "kind": "pose", "input": [192, 256], "member": "end2end.onnx",
+      "url": "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/rtmpose-m_simcc-body7_pt-body7_420e-256x192-e48f03d0_20230504.zip",
+      "sha256": null
+    },
+    "rtmpose-x": {
+      "licence": "Apache-2.0",
+      "kind": "pose", "input": [288, 384], "member": "end2end.onnx",
+      "url": "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/rtmpose-x_simcc-body7_pt-body7_700e-384x288-71d7b7e9_20230629.zip",
+      "sha256": null
+    },
+    "rtmdet-person": {
+      "licence": "Apache-2.0",
+      "kind": "person", "input": [640, 640], "member": "end2end.onnx",
+      "url": null,
+      "sha256": null,
+      "_todo": "MMPose publishes the RTMDet-m person checkpoint (rtmdet_m_8xb32-100e_coco-obj365-person) as a .pth. Export it to ONNX with MMDeploy (Apache-2.0), put the file where NETLAB_PERSON_ONNX points, and pin its hash with tools/pin_models.py --file. No ONNX download URL is recorded here because none could be checked."
+    }
+  }
+}

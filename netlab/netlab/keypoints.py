@@ -4,12 +4,11 @@ Four moments, all from the clip itself: the stance (before the release), the bac
 (the detected contact frame) and the finish (a little after the impact). Nothing here is a template: if the clip gives no usable pose at one of the moments,
 there are no keys, and the website says "No motion read for this ball" instead of making a swing up.
 
-`select_keys` is pure and tested without a model. `extract_pose` needs ultralytics and pose weights you provide (NETLAB_POSE_WEIGHTS, never committed).
+`select_keys` is pure and tested without a model. The poses come from `pose.py` (RTMDet + RTMPose, Apache-2.0); the weights are fetched and hash-checked by `models.py`, never committed.
 """
 from __future__ import annotations
 
-import os
-from pathlib import Path
+import math
 
 NAMES = ["nose", "leftShoulder", "rightShoulder", "leftElbow", "rightElbow", "leftWrist", "rightWrist", "leftHip", "rightHip", "leftKnee", "rightKnee", "leftAnkle", "rightAnkle"]
 COCO = [0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
@@ -64,42 +63,35 @@ def select_keys(poses: list[Pose | None], fps: float, aspect: float, release: in
 
     frames = [stance, backlift, imp, finish]
     return {"fps": float(fps), "aspect": round(float(aspect), 4), "releaseFrame": int(release),
-            "stages": [{"stage": s, "frame": int(f), "pts": pack(f)} for s, f in zip(["stance", "backlift", "impact", "finish"], frames)]}
+            "stages": [{"stage": s, "frame": int(f), "pts": pack(f)} for s, f in zip(["stance", "backlift", "impact", "finish"], frames, strict=True)]}
 
 
-def configured() -> bool:
-    w = os.environ.get("NETLAB_POSE_WEIGHTS")
-    return bool(w) and Path(w).is_file()
+# RTMPose-m's raw score to a 0..1 value, the same provisional fit the website uses (midpoint 0.54, slope 18)
+def visibility(score: float) -> float:
+    return 0.0 if score <= 0 else 1.0 / (1.0 + math.exp(-18.0 * (score - 0.54)))
 
 
-def extract_pose(clip: Path, near_px: tuple[float, float] | None = None) -> tuple[list[Pose | None], float, int] | None:
-    """Per-frame pose of the batter (the person nearest `near_px`, else the biggest), the frame aspect and the frame count. None without weights or on any failure."""
-    if not configured():
+def poses_from_clip_pose(doc: dict) -> list[Pose | None]:
+    """The sampled frames of a `pose.read_clip_pose` result as per-frame poses of the 13 points used here."""
+    out: list[Pose | None] = []
+    for f in doc["frames"]:
+        kp = f["kp"]
+        out.append(None if kp is None else {n: (kp[i][0], kp[i][1], visibility(kp[i][2])) for n, i in zip(NAMES, COCO, strict=True)})
+    return out
+
+
+def keys_from_clip_pose(doc: dict, fps: float, release: int | None, impact: int | None) -> dict | None:
+    """Stance, backlift, impact and finish from a clip's stored pose. Frame numbers in and out are of the original clip; the pose was sampled
+    every `stride` frames, so they are converted for the selection and back again."""
+    stride = int(doc.get("stride") or 1)
+    if release is None or impact is None or fps <= 0:
         return None
-    try:
-        import cv2  # noqa: PLC0415
-        from ultralytics import YOLO  # noqa: PLC0415 - AGPL-3.0, prototype only, same as the ball detector
-
-        model = YOLO(os.environ["NETLAB_POSE_WEIGHTS"])
-        cap = cv2.VideoCapture(str(clip))
-        w, h = cap.get(cv2.CAP_PROP_FRAME_WIDTH), cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
-        if not w or not h:
-            return None
-        out: list[Pose | None] = []
-        while len(out) < MAX_FRAMES:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            r = model(frame, verbose=False)[0]
-            best, score = None, 0.0
-            if r.keypoints is not None and r.boxes is not None:
-                for kp, box in zip(r.keypoints.data.cpu().numpy(), r.boxes.xyxy.cpu().numpy()):
-                    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-                    s = (box[2] - box[0]) * (box[3] - box[1]) if near_px is None else 1.0 / (1.0 + ((cx - near_px[0]) ** 2 + (cy - near_px[1]) ** 2) ** 0.5)
-                    if s > score:
-                        best, score = kp, s
-            out.append(None if best is None else {n: (float(best[i][0] / w), float(best[i][1] / h), float(best[i][2])) for n, i in zip(NAMES, COCO)})
-        cap.release()
-        return out, float(w / h), len(out)
-    except Exception:  # noqa: BLE001 - no keys just means "no motion read", never a made-up one
+    aspect = doc["width"] / doc["height"]
+    keys = select_keys(poses_from_clip_pose(doc), fps / stride, aspect, release // stride, impact // stride)
+    if keys is None:
         return None
+    keys["fps"] = float(fps)
+    keys["releaseFrame"] = int(release)
+    for st in keys["stages"]:
+        st["frame"] = int(st["frame"]) * stride
+    return keys

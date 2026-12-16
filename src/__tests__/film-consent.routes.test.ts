@@ -112,7 +112,9 @@ describe('direct storage uploads from clients', () => {
     .filter((f) => /\.storage\.from\([^)]*\)\s*\.(upload|uploadToSignedUrl)\(/.test(fs.readFileSync(f, 'utf8')))
     .map((f) => path.relative(root, f).split(path.sep).join('/')).sort();
   it('lists every client that uploads a file', () => {
-    expect(found).toEqual(['expo/lib/net-lab.ts', 'src/components/analyse/AnalyseClient.tsx', 'src/components/analyse/NetLabClient.tsx']);
+    // src/lib/net-lab/service.ts is not a client: the server stores a ball's body keypoints (a small JSON file, not film) next to its clip,
+    // inside analyseBall, which has already passed netLabGate (the film consent and under-18 lock) for the owner.
+    expect(found).toEqual(['expo/lib/net-lab.ts', 'src/components/analyse/AnalyseClient.tsx', 'src/components/analyse/NetLabClient.tsx', 'src/lib/net-lab/service.ts']);
   });
   it('the highlights upload checks consent first, and the storage policy backs it', () => {
     expect(fs.readFileSync(path.join(root, 'src/components/analyse/AnalyseClient.tsx'), 'utf8')).toContain('/api/academy/v1/consent');

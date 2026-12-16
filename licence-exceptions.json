@@ -1,0 +1,12 @@
+{
+  "_note": "The only dependencies allowed to be AGPL or GPL. Each needs a reason and a review date. Remove an entry when the dependency goes.",
+  "exceptions": [
+    {
+      "ecosystem": "python",
+      "name": "ultralytics",
+      "licence": "AGPL-3.0",
+      "reason": "YOLO ball detector. Stays until tools/bench_detectors.py shows RTMDet (Apache-2.0) is equal or better on the same clips, then it is removed.",
+      "review_by": "2027-01-31"
+    }
+  ]
+}

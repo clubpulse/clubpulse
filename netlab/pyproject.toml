@@ -8,7 +8,11 @@ version = "0.2.0"
 description = "SHIFTUP Net Lab: single-camera cricket ball and shot tracking"
 requires-python = ">=3.11"
 dependencies = [
+  # Ultralytics is AGPL-3.0. It stays ONLY for the YOLO ball detector until tools/bench_detectors.py shows RTMDet is equal or better
+  # (see licence-exceptions.json). Nothing else uses it: pose is RTMDet + RTMPose.
   "ultralytics>=8.3",
+  "rtmlib==0.0.16",          # Apache-2.0
+  "onnxruntime==1.32.0",     # MIT
   "opencv-python>=4.9",
   "numpy>=1.26",
   "scipy>=1.11",

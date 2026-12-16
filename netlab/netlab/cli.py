@@ -144,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     an.add_argument("--calib", required=True)
     an.add_argument("--fps", type=float, help="the fps the clip was FILMED at. Optional: read from the file if left out, but slow-mo files can report the wrong rate")
     an.add_argument("--out", default="out")
-    an.add_argument("--detector", choices=["yolo", "blob", "bright"], default="yolo")
+    an.add_argument("--detector", choices=["yolo", "rtmdet", "blob", "bright"], default="yolo")
     an.add_argument("--weights", help="YOLO weights (default yolov8n.pt)")
     an.add_argument("--classes", help="YOLO class ids, e.g. 0 for our fine-tuned 'ball' (default 32, COCO sports ball)")
     an.add_argument("--left-handed", action="store_true", help="the batter is left-handed (flips the line bands and the wagon wheel)")

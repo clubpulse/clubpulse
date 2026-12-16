@@ -1,9 +1,11 @@
 'use client';
 
 // Gets a ball's clip and what is read from it. A reading is cached on this device per ball, so the second opening is instant and the
-// clip plays straight from its signed link. The first opening downloads the clip once, plays it at once and reads it in the background.
+// clip plays straight from its signed link. The first opening downloads the clip once, plays it at once and reads the ball in the background.
+// The body is never read here: it is the keypoints the tracker service stored for this ball, merged in on every opening (cheap, and the ball cache stays small).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { browserKV, readCached, writeCached } from '@/lib/net-lab/replay/cache';
+import { withPose, type ClipPose } from '@/lib/net-lab/replay/clip-pose';
 import type { ReplayAnalysis } from '@/lib/net-lab/replay/types';
 import { fetchClip, readClip } from './readClip';
 
@@ -18,7 +20,7 @@ export type ReplayState = {
   error: string | null;
 };
 
-const start: ReplayState = { phase: 'loading', progress: 0, src: null, analysis: null, poseOk: true, error: null };
+const start: ReplayState = { phase: 'loading', progress: 0, src: null, analysis: null, poseOk: false, error: null };
 
 /** `preset` is for screenshots and tests: a clip and a reading that are handed in, so nothing is downloaded or read. */
 export type ReplayPreset = { src: string; analysis: ReplayAnalysis };
@@ -28,10 +30,10 @@ const LINK_STALE_MS = 12 * 60 * 1000;
 
 export type ReplayControls = { refresh: () => Promise<boolean>; linkStale: () => boolean };
 
-export function useReplayAnalysis(ballId: string, clipUrl: string, hand: 'RHB' | 'LHB', preset?: ReplayPreset): ReplayState & ReplayControls {
+export function useReplayAnalysis(ballId: string, clipUrl: string, pose: ClipPose | null, preset?: ReplayPreset): ReplayState & ReplayControls {
   const issued = useRef(0);
   const live = useRef(false);
-  const [state, setState] = useState<ReplayState>(preset ? { phase: 'ready', progress: 1, src: preset.src, analysis: preset.analysis, poseOk: true, error: null } : start);
+  const [state, setState] = useState<ReplayState>(preset ? { phase: 'ready', progress: 1, src: preset.src, analysis: preset.analysis, poseOk: preset.analysis.pose.length > 0, error: null } : start);
   useEffect(() => {
     if (preset) return;
     issued.current = Date.now();
@@ -40,20 +42,21 @@ export function useReplayAnalysis(ballId: string, clipUrl: string, hand: 'RHB' |
     const kv = browserKV();
     (async () => {
       const cached = await readCached(kv, ballId);
-      if (cached) { live.current = true; setState({ phase: 'ready', progress: 1, src: clipUrl, analysis: cached, poseOk: true, error: null }); return; }
+      if (cached) { live.current = true; const a = withPose(cached, pose); setState({ phase: 'ready', progress: 1, src: clipUrl, analysis: a, poseOk: a.pose.length > 0, error: null }); return; }
       const blob = await fetchClip(clipUrl, ctl.signal);
       blobUrl = URL.createObjectURL(blob);
       setState({ ...start, phase: 'reading', src: blobUrl });
-      const { analysis, poseOk } = await readClip(blob, { hand, signal: ctl.signal, onProgress: (p) => setState((s) => (s.phase === 'reading' ? { ...s, progress: p } : s)) });
-      // an empty body reading is not kept: it would hide a clip that reads fine next time
-      if (poseOk) await writeCached(kv, ballId, analysis);
-      setState({ phase: 'ready', progress: 1, src: blobUrl, analysis, poseOk, error: null });
+      const { analysis } = await readClip(blob, { signal: ctl.signal, onProgress: (p) => setState((s) => (s.phase === 'reading' ? { ...s, progress: p } : s)) });
+      // only the ball reading is cached; the body comes from the server each time, so a pose that arrives later is never hidden by the cache
+      await writeCached(kv, ballId, analysis);
+      const a = withPose(analysis, pose);
+      setState({ phase: 'ready', progress: 1, src: blobUrl, analysis: a, poseOk: a.pose.length > 0, error: null });
     })().catch((e: unknown) => {
       if ((e as { name?: string })?.name === 'AbortError') return;
       setState((s) => ({ ...s, phase: 'error', error: e instanceof Error ? e.message : 'This clip could not be read.' }));
     });
     return () => { ctl.abort(); if (blobUrl) URL.revokeObjectURL(blobUrl); };
-  }, [ballId, clipUrl, hand, preset]);
+  }, [ballId, clipUrl, pose, preset]);
   // The clip plays from its signed link when the reading was cached. When the link has run out the video is given a new one;
   // the caller keeps the playback position. A downloaded copy never expires, so there is nothing to refresh for it.
   const refresh = useCallback(async (): Promise<boolean> => {
