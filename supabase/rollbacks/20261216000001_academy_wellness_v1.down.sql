@@ -21,6 +21,9 @@ ALTER TABLE public.analysis_results DROP COLUMN IF EXISTS lesson_id;
 ALTER TABLE public.analysis_results DROP CONSTRAINT IF EXISTS analysis_results_analysis_type_check;
 ALTER TABLE public.analysis_results ADD CONSTRAINT analysis_results_analysis_type_check CHECK (analysis_type IN ('ball', 'pose'));
 
+DROP POLICY IF EXISTS "clips: under 13 need guardian consent to upload" ON storage.objects;
+DROP POLICY IF EXISTS "clips: under 13 need guardian consent to replace" ON storage.objects;
+DROP FUNCTION IF EXISTS public.film_consent_ok(uuid);
 DROP TABLE IF EXISTS public.junior_film_consents;
 DROP TRIGGER IF EXISTS academy_progress_rules ON public.academy_lesson_progress;
 DROP TABLE IF EXISTS public.academy_lesson_progress;

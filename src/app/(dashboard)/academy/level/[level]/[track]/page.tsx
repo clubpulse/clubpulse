@@ -1,9 +1,9 @@
 // A3 Track: five lessons in order, each with two small marks (Theory, Practical).
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
-import { levelByKey } from '@/lib/academy-v1/content';
+import { levelByKey, levelComingSoon } from '@/lib/academy-v1/content';
 import { loadProgress, summarise } from '@/lib/academy-v1/server';
 import { AcademyFrame, LockNote, Mark, card } from '@/components/academy/v1/ui';
 
@@ -15,6 +15,7 @@ export default async function TrackPage({ params }: { params: Promise<{ level: s
   const level = levelByKey(lk);
   const track = level?.tracks.find((t) => t.key === tk);
   if (!level || !track) notFound();
+  if (levelComingSoon(level)) redirect(`/academy/level/${level.key}`);
   const rows = await loadProgress(user.id);
   const byId = new Map(rows.map((r) => [r.lesson_id, r]));
   const sum = summarise(rows);
@@ -30,7 +31,7 @@ export default async function TrackPage({ params }: { params: Promise<{ level: s
             <>
               <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>Lesson {i + 1}</span>
               <strong style={{ fontSize: 17 }}>{l.title}</strong>
-              <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>{l.goal}</span>
+              {l.written && <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>{l.goal}</span>}
               {l.written
                 ? <span style={{ display: 'flex', gap: 12 }}><Mark done={!!p?.theory_done} label="Theory" /><Mark done={!!p?.practical_done} label="Practical" />{p?.passed && <Mark done label="Passed" />}</span>
                 : <span style={{ fontSize: 13, color: '#F0E2BE' }}>Coming soon</span>}

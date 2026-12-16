@@ -3,6 +3,7 @@
 // The phone or the browser uploads the clip straight to storage with the token,
 // then calls POST /api/net-lab/balls/:id/analyse.
 
+import { refuseIfFilmConsentMissing } from '@/lib/academy-v1/server';
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
@@ -19,6 +20,7 @@ const body = z.object({
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
   { const refused = await requireUploadConsent(req, user.id, ['netlab']); if (refused) return refused; }
   const { id } = await params;
   if (!UUID.test(id)) return fail('Session not found.', 404);

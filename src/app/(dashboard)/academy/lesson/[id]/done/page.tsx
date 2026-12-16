@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
-import { lessonById, nextLesson, trackOf, levelByKey } from '@/lib/academy-v1/content';
+import { lessonById, nextLesson, trackOf, levelByKey, levelComingSoon } from '@/lib/academy-v1/content';
 import { PASS_MARK, levelComplete } from '@/lib/academy-v1/rules';
 import { loadProgress, summarise } from '@/lib/academy-v1/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -61,9 +61,9 @@ export default async function DonePage({ params }: { params: Promise<{ id: strin
       <section style={{ ...card, display: 'grid', gap: 10, justifyItems: 'start' }} data-academy-state={justFinished ? 'level-complete' : 'passed'}>
         <AnimatedTick />
         <div style={{ fontSize: 40, fontWeight: 800 }}>{p.score}<span style={{ fontSize: 18, opacity: 0.7 }}> / 100</span></div>
-        {justFinished && <p style={{ margin: 0, fontSize: 16 }}>{lv.passed} lessons passed.{levelsAfter ? ` ${levelByKey(levelsAfter.key)!.title} is unlocked.` : ''}</p>}
+        {justFinished && <p style={{ margin: 0, fontSize: 16 }}>{lv.passed} lessons passed.{levelsAfter ? (levelComingSoon(levelByKey(levelsAfter.key)!) ? ` ${levelByKey(levelsAfter.key)!.title} is coming soon.` : ` ${levelByKey(levelsAfter.key)!.title} is unlocked.`) : ''}</p>}
       </section>
-      {justFinished && levelsAfter
+      {justFinished && levelsAfter && !levelComingSoon(levelByKey(levelsAfter.key)!)
         ? <Link href={`/academy/level/${levelsAfter.key}`} style={primaryButton}>Go to {levelByKey(levelsAfter.key)!.title}</Link>
         : next?.written ? <Link href={`/academy/lesson/${next.id}`} style={primaryButton} data-academy-next={next.id}>Next lesson: {next.title}</Link> : <Link href="/academy" style={primaryButton}>Academy home</Link>}
       <Link href="/home" style={quietButton}>See my Fix card</Link>

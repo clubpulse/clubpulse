@@ -164,3 +164,39 @@ BEGIN
   IF pg_get_functiondef('public.seed_infamy_categories(uuid)'::regprocedure) ~ v_pat THEN RAISE EXCEPTION 'seed_infamy_categories still contains an emoji'; END IF;
   IF has_function_privilege('anon', 'public.award_match_creds(uuid,uuid,integer,text)', 'EXECUTE') THEN RAISE EXCEPTION 'anon can run award_match_creds'; END IF;
 END $$;
+
+-- Under 13 uploads: a restrictive storage policy refuses a clip without an active guardian consent (3333 is 12, 1111 is an adult)
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub', '', false);
+GRANT SELECT, INSERT, UPDATE, DELETE ON storage.objects TO authenticated;
+UPDATE public.profiles SET date_of_birth = (CURRENT_DATE - INTERVAL '12 years')::date WHERE id = '33333333-3333-3333-3333-333333333333';
+UPDATE public.profiles SET date_of_birth = '1990-01-01' WHERE id = '11111111-1111-1111-1111-111111111111';
+UPDATE public.junior_film_consents SET revoked_at = now() WHERE player_id = '33333333-3333-3333-3333-333333333333';
+SELECT set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+SET ROLE authenticated;
+DO $$
+DECLARE b text;
+BEGIN
+  FOREACH b IN ARRAY ARRAY['session-videos', 'net-lab-clips'] LOOP
+    BEGIN
+      INSERT INTO storage.objects (bucket_id, name) VALUES (b, '33333333-3333-3333-3333-333333333333/film-gate/clip.webm');
+      RAISE EXCEPTION 'an under 13 without consent uploaded to %', b;
+    EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  END LOOP;
+END $$;
+RESET ROLE;
+INSERT INTO public.junior_film_consents (player_id, guardian_name, guardian_contact, method) VALUES ('33333333-3333-3333-3333-333333333333', 'Pat Guardian', 'pat@example.test', 'on_device');
+SELECT set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  INSERT INTO storage.objects (bucket_id, name) VALUES ('session-videos', '33333333-3333-3333-3333-333333333333/film-gate/clip.webm');
+  DELETE FROM storage.objects WHERE name = '33333333-3333-3333-3333-333333333333/film-gate/clip.webm';
+END $$;
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+SET ROLE authenticated;
+DO $$ BEGIN
+  INSERT INTO storage.objects (bucket_id, name) VALUES ('session-videos', '11111111-1111-1111-1111-111111111111/film-gate/clip.webm');
+  DELETE FROM storage.objects WHERE name = '11111111-1111-1111-1111-111111111111/film-gate/clip.webm';
+END $$;
+RESET ROLE;

@@ -83,3 +83,26 @@ describe('Academy v1 screens', () => {
     expect(text).toContain('Illustration to come');
   });
 });
+
+describe('levels with no written lessons', () => {
+  const { LEVELS, levelComingSoon } = jest.requireActual('@/lib/academy-v1/content') as typeof import('@/lib/academy-v1/content');
+  const fs = jest.requireActual('fs') as typeof import('fs');
+  const path = jest.requireActual('path') as typeof import('path');
+  const src = (p: string) => fs.readFileSync(path.join(__dirname, '../app/(dashboard)/academy', p), 'utf8');
+  it('Club and Performance are coming soon and Foundation is not', () => {
+    expect(LEVELS.filter(levelComingSoon).map((l) => l.key)).toEqual(['club', 'performance']);
+  });
+  it('the level page shows only the Coming soon card for them, before any track or lesson, whether or not unlocked', () => {
+    const page = src('level/[level]/page.tsx');
+    expect(page.indexOf('levelComingSoon(level)')).toBeGreaterThan(-1);
+    expect(page.indexOf('<ComingSoon')).toBeLessThan(page.indexOf('level.tracks.map'));
+    expect(page.indexOf('levelComingSoon(level)')).toBeLessThan(page.indexOf('me.unlocked'));
+  });
+  it('a track page for such a level redirects to it, so no placeholder lesson title or goal is reachable', () => {
+    expect(src('level/[level]/[track]/page.tsx')).toContain('if (levelComingSoon(level)) redirect(');
+  });
+  it('an unwritten lesson never shows its goal text, and its pages are not found', () => {
+    expect(src('level/[level]/[track]/page.tsx')).toContain('{l.written && <span');
+    for (const p of ['lesson/[id]/page.tsx', 'lesson/[id]/theory/page.tsx', 'lesson/[id]/practical/page.tsx', 'lesson/[id]/film/page.tsx', 'lesson/[id]/done/page.tsx']) expect(src(p)).toMatch(/written/);
+  });
+});

@@ -268,6 +268,29 @@ CREATE POLICY "net-lab-clips: read own or linked coach" ON storage.objects FOR S
     )
   );
 
+-- 8. Under-13 uploads need an active guardian consent, enforced where the file lands.
+-- The browser uploads highlight clips straight to session-videos, and Net Lab clips go to a signed URL, so the API
+-- routes alone cannot stop a request. A RESTRICTIVE policy is ANDed with whatever permissive upload policies already
+-- exist on these buckets, so no existing policy name needs to be known or changed.
+CREATE OR REPLACE FUNCTION public.film_consent_ok(p_player uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT CASE
+    WHEN p.id IS NULL THEN true
+    WHEN COALESCE(date_part('year', age(p.date_of_birth))::int, p.age_years::int, 99) >= 13 THEN true
+    ELSE EXISTS (SELECT 1 FROM public.junior_film_consents c WHERE c.player_id = p_player AND c.revoked_at IS NULL)
+  END
+  FROM (SELECT p_player AS uid) u LEFT JOIN public.profiles p ON p.id = u.uid;
+$$;
+REVOKE ALL ON FUNCTION public.film_consent_ok(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.film_consent_ok(uuid) TO authenticated, service_role;
+
+DROP POLICY IF EXISTS "clips: under 13 need guardian consent to upload" ON storage.objects;
+CREATE POLICY "clips: under 13 need guardian consent to upload" ON storage.objects AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (bucket_id NOT IN ('session-videos', 'net-lab-clips', 'academy-clips') OR public.film_consent_ok((SELECT auth.uid())));
+DROP POLICY IF EXISTS "clips: under 13 need guardian consent to replace" ON storage.objects;
+CREATE POLICY "clips: under 13 need guardian consent to replace" ON storage.objects AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (bucket_id NOT IN ('session-videos', 'net-lab-clips', 'academy-clips') OR public.film_consent_ok((SELECT auth.uid())));
+
 -- anon has no access to any of the new tables.
 REVOKE ALL ON public.academy_lessons, public.academy_lesson_progress, public.junior_film_consents FROM PUBLIC, anon;
 GRANT SELECT ON public.academy_lessons, public.academy_lesson_progress, public.junior_film_consents TO authenticated;

@@ -68,3 +68,15 @@ export function Illustration({ brief }: { brief: string }) {
     </figure>
   );
 }
+
+/** The state for a level with no written lessons: calm, no lesson titles, no placeholder content. */
+export function ComingSoon({ level }: { level: string }) {
+  return (
+    <section data-academy-state="coming-soon" aria-label={`${level} is coming soon`}
+      style={{ borderRadius: 16, padding: 20, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)', display: 'grid', gap: 10, justifyItems: 'start' }}>
+      <Glyph e="lock" size={28} motion="none" />
+      <strong style={{ fontSize: 20 }}>Coming soon</strong>
+      <span style={{ fontSize: 15, lineHeight: 1.5, color: 'rgba(255,255,255,0.8)' }}>{level} lessons are being written. They will appear here when they are ready.</span>
+    </section>
+  );
+}

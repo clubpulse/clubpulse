@@ -1,3 +1,5 @@
+// The under-13 film consent gate has its own tests (film-consent.routes.test.ts); here the player is an adult.
+jest.mock('@/lib/academy-v1/server', () => ({ refuseIfFilmConsentMissing: async () => null }));
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { makeBaselineClips, makeClip } from './helpers/bowler-synth';

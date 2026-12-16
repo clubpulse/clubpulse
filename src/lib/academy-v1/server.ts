@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server';
 // Server-only Academy v1 state: progress, level locks and the under-13 consent gate. The database enforces the pass
 // rule and the level lock in a trigger (20261216000001_academy_wellness_v1.sql); this module reads the result and
 // writes through the service role, because players cannot write progress rows themselves.
@@ -37,6 +38,13 @@ export async function filmBlockedForConsent(userId: string): Promise<boolean> {
   const age = (await getAgeInfo(userId)).age;
   if (age == null || age >= 13) return false;
   return needsGuardianConsent(age, await hasActiveConsent(userId));
+}
+
+/** The one server-side film-consent check. Null when the request may go ahead, otherwise the 403 to send back. Every route that
+ *  uploads, saves or shares a clip calls this (a test lists them all and fails if one is missing). */
+export const FILM_CONSENT_REQUIRED = { error: 'A parent or guardian needs to say yes before this clip is saved.', code: 'consent_required', consent_required: true } as const;
+export async function refuseIfFilmConsentMissing(userId: string): Promise<NextResponse | null> {
+  return (await filmBlockedForConsent(userId)) ? NextResponse.json(FILM_CONSENT_REQUIRED, { status: 403 }) : null;
 }
 
 type Part = 'theory' | 'practical';

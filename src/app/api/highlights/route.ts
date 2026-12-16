@@ -4,6 +4,7 @@
 // (pose detection needs MediaPipe in the browser). This validates them and saves the reel.
 // Auth: Bearer access token (Expo) or cookie session (web).
 
+import { refuseIfFilmConsentMissing } from '@/lib/academy-v1/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { HIGHLIGHTS_BUCKET, SIGNED_URL_SECONDS, clipLabel, clipUploadProblem, parseHighlightRequest, type HighlightClip } from '@/lib/highlights';
@@ -13,6 +14,7 @@ import { requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
 export async function POST(req: NextRequest) {
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return unauthorized();
+  { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
   { const refused = await requireUploadConsent(req, user.id, ['highlights', 'analyse']); if (refused) return refused; }
 
   const parsed = parseHighlightRequest(await readJson(req), user.id);

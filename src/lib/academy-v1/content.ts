@@ -32,6 +32,8 @@ export const trackOf = (lessonId: string): { level: Level; track: Track; index: 
   }
   return undefined;
 };
+/** A level with no written lesson yet. It shows a calm "Coming soon" state, never placeholder lesson content, even when it is unlocked. */
+export const levelComingSoon = (level: Level): boolean => !level.tracks.some((t) => t.lessons.some((l) => l.written));
 export const levelShapes = (): LevelShape[] => LEVELS.map((l) => ({ key: l.key, lessonIds: l.tracks.flatMap((t) => t.lessons.filter((x) => x.written).map((x) => x.id)) }));
 
 /** The lesson after this one: next in the track, else the first lesson of the next track in the level, else null. */

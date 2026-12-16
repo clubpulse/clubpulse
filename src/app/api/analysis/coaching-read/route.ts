@@ -18,6 +18,7 @@
  *   { paragraph: string }
  */
 
+import { refuseIfFilmConsentMissing } from '@/lib/academy-v1/server';
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
@@ -34,6 +35,7 @@ export async function POST(req: NextRequest) {
   const { user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
+  { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
   { const refused = await requireUploadConsent(req, user.id, ['analyse', 'balltrack']); if (refused) return refused; }
   if (!(await getPaidAccess(user.id, user.email)).allowed) return NextResponse.json({ error: PAID_FEATURE_MESSAGE }, { status: 402 });
 

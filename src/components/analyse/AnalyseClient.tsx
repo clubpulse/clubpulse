@@ -1490,6 +1490,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Sign in to save highlights');
+      // Under 13: a parent or guardian says yes first. The server and the storage policy enforce this too.
+      const gate = await fetch('/api/academy/v1/consent').then((r) => (r.ok ? r.json() : null)).catch(() => null) as { needed?: boolean } | null;
+      if (gate?.needed) throw new Error('A parent or guardian needs to say yes before this clip is saved. Open Academy to give consent.');
 
       const contentType = session.mimeType.split(';')[0];
       const extension = contentType === 'video/mp4' ? 'mp4' : 'webm';

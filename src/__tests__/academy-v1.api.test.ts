@@ -14,6 +14,8 @@ jest.mock('@/lib/academy-v1/server', () => {
     ...real, markPart: (...a: [string, string, string]) => markPart(...a), recordScore: (...a: [string, string, string, number]) => recordScore(...a),
     hasActiveConsent: async () => consented, loadProgress: async () => [],
     filmBlockedForConsent: async () => age != null && age < 13 && !consented,
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    refuseIfFilmConsentMissing: async () => (age != null && age < 13 && !consented ? require('next/server').NextResponse.json(real.FILM_CONSENT_REQUIRED, { status: 403 }) : null),
   };
 });
 jest.mock('@/lib/supabase/server', () => ({ createClient: async () => ({

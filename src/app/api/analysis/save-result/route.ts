@@ -32,7 +32,7 @@ import { refuseIfLocked }          from '@/lib/account/lock';
 import { requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
 import { ANALYSIS_TYPES, type AnalysisType } from '@/lib/academy-v1/rules';
 import { lessonById, nextLesson } from '@/lib/academy-v1/content';
-import { filmBlockedForConsent, recordScore } from '@/lib/academy-v1/server';
+import { refuseIfFilmConsentMissing, recordScore } from '@/lib/academy-v1/server';
 
 const STORED_TYPES = ['ball', 'pose', 'throw', 'catch', 'ground_fielding'];
 
@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
     }
     { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
+    { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
     { const refused = await requireUploadConsent(req, user.id, ['analyse', 'balltrack']); if (refused) return refused; }
 
     const body = await req.json();
@@ -60,10 +61,6 @@ export async function POST(req: NextRequest) {
 
     if (!analysis_type || !result_json || !STORED_TYPES.includes(analysis_type)) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-    }
-    // Players under 13 need a parent or guardian to have said yes before a clip result is kept.
-    if (await filmBlockedForConsent(user.id)) {
-      return NextResponse.json({ error: 'A parent or guardian needs to say yes before you film.', consent_required: true }, { status: 403 });
     }
     // A lesson score: whole number 0-100, for a real lesson, with the film type that lesson asks for.
     let lessonScore: number | null = null;
