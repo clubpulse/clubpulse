@@ -1,17 +1,37 @@
-// A rigged human for the scene: the "Cesium Man" skeleton and skin (CC BY 4.0, (c) 2017 Cesium, see THIRD_PARTY_NOTICES.md), recoloured with vertex
-// colours into whites, boots and gloves, and dressed with pads, helmet with grille, caps and a bat. It is posed, not played: `pose()` takes where the
-// pelvis, feet, hands and head should be and solves the legs and arms (two-bone IK) and the spine, so one rig can stand, stride, play a shot or
-// crouch behind the stumps. All positions are three.js world coordinates in metres (use `G` to go from the engine's ground frame).
+// A rigged human for the scene. THIS FILE IS THE ONE PLACE THE FIGURE IS DEFINED: to swap the model, change `RIG` below (file, bone names, scale,
+// where the head sits) and nothing else. The current model is "Man Base Character" by Grab3D (CC0 1.0, AI-assisted base mesh, see THIRD_PARTY_NOTICES.md).
+// It is dressed in whites (vertex colours by the bone that moves each vertex; the face and hair keep the model's own texture), boots and gloves, with
+// pads, helmet with grille, caps and a bat built in code. It is posed, not played: `pose()` takes where the pelvis, feet, hands and head should be and
+// solves the legs and arms (two-bone IK) and the spine, so one rig can stand, stride, play a shot or crouch behind the stumps. All positions are
+// three.js world coordinates in metres (use `G` to go from the engine's ground frame).
 import * as THREE from 'three';
+import { SMPL_PARENT } from '@/lib/net-lab/contest/body';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { woodMap } from './textures';
 
-export const MODEL_URL = '/net-lab/models/cesium-man.glb';
-/** The skin is 1.51 m tall as modelled; this makes a 1.80 m player */
-export const BASE_SCALE = 1.19;
-/** The skin's head is big for the body (a box 0.34 wide); the head bone is shrunk to a natural size, and the helmet and caps are built for the full-size head and shrink with it */
-export const HEAD_SCALE = 0.66;
+/** Everything that is specific to the model file. */
+export const RIG = {
+  url: '/net-lab/models/batter_grab3d_man_base_web.glb',
+  /** the model is 1.80 m as supplied (its Armature node carries the cm-to-m scale); this multiplies it */
+  baseScale: 1,
+  /** the head bone is scaled by this (1 for a natural head); the helmet and caps are built for a head this much bigger */
+  headScale: 1,
+  /** where the middle of the skull is, from the head bone, in metres up the head */
+  headUp: 0.135,
+  /** helmet and cap size relative to the geometry below, which is built for a large head */
+  headgearScale: 0.84,
+  bones: {
+    pelvis: 'Hips', spine: 'Spine01', chest: 'Spine', neck: 'neck', head: 'Head',
+    shL: 'LeftArm', elL: 'LeftForeArm', wrL: 'LeftHand', shR: 'RightArm', elR: 'RightForeArm', wrR: 'RightHand',
+    hipL: 'LeftUpLeg', knL: 'LeftLeg', anL: 'LeftFoot', toL: 'LeftToeBase', hipR: 'RightUpLeg', knR: 'RightLeg', anR: 'RightFoot', toR: 'RightToeBase',
+  },
+  /** GVHMR's 24 SMPL joints to this model's bones (22 and 23, the hands, are skipped: this model has no fingers and GVHMR gives no rotation for them) */
+  smpl: ['Hips', 'LeftUpLeg', 'RightUpLeg', 'Spine02', 'LeftLeg', 'RightLeg', 'Spine01', 'LeftFoot', 'RightFoot', 'Spine', 'LeftToeBase', 'RightToeBase', 'neck', 'LeftShoulder', 'RightShoulder', 'Head', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'],
+} as const;
+export const MODEL_URL = RIG.url;
+export const BASE_SCALE = RIG.baseScale;
+export const HEAD_SCALE = RIG.headScale;
 export const G = (x: number, y: number, z = 0) => new THREE.Vector3(-x, z, y);
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -28,6 +48,8 @@ export type Figure = {
   /** The body's own measurements in the world, after scaling: where a joint sits when the pelvis is at a point */
   hipOffset: { l: THREE.Vector3; r: THREE.Vector3 }; legLen: { thigh: number; shin: number }; ankleH: number; armLen: { up: number; fore: number };
   pose: (s: Spec) => void;
+  /** Pose from GVHMR: world rotations of SMPL joints 0..21 (as `place` returns them) and where the pelvis is. The feet are put on the ground. */
+  poseBody: (rot: THREE.Quaternion[], pelvis: THREE.Vector3) => void;
   /** Where the joints are now */
   joint: (name: 'shoulderL' | 'shoulderR' | 'head' | 'wristL' | 'wristR' | 'pelvis' | 'ankleL' | 'ankleR') => THREE.Vector3;
   /** A bat held by the figure: place it from the grip and the toe */
@@ -42,13 +64,7 @@ export function loadRig(url = MODEL_URL): Promise<Template> {
   return loading;
 }
 
-const NAMES = {
-  pelvis: 'Skeleton_torso_joint_1', spine: 'Skeleton_torso_joint_2', chest: 'torso_joint_3', neck: 'Skeleton_neck_joint_1', head: 'Skeleton_neck_joint_2',
-  shL: 'Skeleton_arm_joint_L__4_', elL: 'Skeleton_arm_joint_L__3_', wrL: 'Skeleton_arm_joint_L__2_',
-  shR: 'Skeleton_arm_joint_R', elR: 'Skeleton_arm_joint_R__2_', wrR: 'Skeleton_arm_joint_R__3_',
-  hipL: 'leg_joint_L_1', knL: 'leg_joint_L_2', anL: 'leg_joint_L_3', toL: 'leg_joint_L_5',
-  hipR: 'leg_joint_R_1', knR: 'leg_joint_R_2', anR: 'leg_joint_R_3', toR: 'leg_joint_R_5',
-} as const;
+const NAMES = RIG.bones;
 type Key = keyof typeof NAMES;
 
 const col = (hex: string | number) => new THREE.Color(hex);
@@ -77,20 +93,31 @@ export function createFigure(tpl: Template, look: Look): Figure {
   const mUp = p0.head.clone().sub(p0.pelvis).normalize(), mFwd = p0.toL.clone().sub(p0.anL).setY(0).normalize(), mLeft = p0.hipL.clone().sub(p0.hipR).setY(0).normalize();
   void mLeft; const bindInv = basis(mFwd, mUp).invert();
 
-  // colours: whites, skin for the head and neck, gloves on the hands, boots on the feet
-  const skin = col(look.skin).convertSRGBToLinear(), white = col(look.kind === 'keeper' ? 0xf0eadb : 0xfbf9f2).convertSRGBToLinear(), glove = col(look.kind === 'keeper' ? 0xcdbb83 : 0xe7e3d4).convertSRGBToLinear(), boot = col(0xeeebe0).convertSRGBToLinear();
+  // colours: whites for the kit, gloves on the hands, boots on the feet. The head and neck keep the model's own texture (face and hair), tinted a little
+  // by the look's skin tone, so every other vertex gets a plain colour from the bone that moves it.
+  const white = col(look.kind === 'keeper' ? 0xf0eadb : 0xfbf9f2).convertSRGBToLinear(), glove = col(look.kind === 'keeper' ? 0xcdbb83 : 0xe7e3d4).convertSRGBToLinear(), boot = col(0xeeebe0).convertSRGBToLinear();
   model.traverse((o) => {
     const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
+    const src = m.material as THREE.MeshStandardMaterial;
     const geo = m.geometry.clone(), j = geo.getAttribute('skinIndex'), w = geo.getAttribute('skinWeight'), n = geo.getAttribute('position').count, colors = new Float32Array(n * 3);
-    const names = m.skeleton.bones.map((b) => b.name);
+    const names = m.skeleton.bones.map((b) => b.name), skinBone = new Uint8Array(n);
     for (let i = 0; i < n; i++) {
       let best = 0, bw = -1; for (let k = 0; k < 4; k++) { const wk = w.getComponent(i, k); if (wk > bw) { bw = wk; best = j.getComponent(i, k); } }
       const nm = names[best]; let c = white;
-      if (nm === NAMES.head || nm === NAMES.neck) c = skin; else if (nm === NAMES.wrL || nm === NAMES.wrR) c = glove; else if (nm === NAMES.toL || nm === NAMES.toR || nm === NAMES.anL || nm === NAMES.anR) c = boot;
+      if (nm === NAMES.head || nm === NAMES.neck || nm === 'head_end' || nm === 'headfront') skinBone[i] = 1; else if (nm === NAMES.wrL || nm === NAMES.wrR) c = glove; else if (nm === NAMES.toL || nm === NAMES.toR || nm === NAMES.anL || nm === NAMES.anR) c = boot;
       colors.set([c.r, c.g, c.b], i * 3);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    m.geometry = geo; m.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 }); m.frustumCulled = false; m.castShadow = true;
+    // two draw groups: the kit (vertex colours) and the head (the model's texture)
+    const idx = geo.getIndex();
+    if (idx) {
+      const kit: number[] = [], head: number[] = [];
+      for (let t = 0; t < idx.count; t += 3) { const a = idx.getX(t), b2 = idx.getX(t + 1), c2 = idx.getX(t + 2); (skinBone[a] + skinBone[b2] + skinBone[c2] >= 2 ? head : kit).push(a, b2, c2); }
+      geo.setIndex([...kit, ...head]); geo.clearGroups(); geo.addGroup(0, kit.length, 0); geo.addGroup(kit.length, head.length, 1);
+    }
+    const kitMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 });
+    const headMat = new THREE.MeshStandardMaterial({ map: src.map, color: new THREE.Color(0xffffff).lerp(col(look.skin), 0.3), roughness: 0.75, metalness: 0 });
+    m.geometry = geo; m.material = idx ? [kitMat, headMat] : kitMat; m.frustumCulled = false; m.castShadow = true;
   });
 
   // ── dressing: parts built at bind pose in world metres, then attached to their bone ──────────────────────────────
@@ -108,17 +135,17 @@ export function createFigure(tpl: Template, look: Look): Figure {
     for (const [side, kn, an] of [['L', 'knL', 'anL'], ['R', 'knR', 'anR']] as const) {
       const top = p0[kn], bot = p0[an], mid = top.clone().add(bot).multiplyScalar(0.5), len = top.distanceTo(bot) * 1.4;
       const kQ = bindQ.clone(), g = new THREE.Group();
-      const pad = new THREE.Mesh(keep(new THREE.BoxGeometry(0.15, len, 0.085)), m.pad); g.add(pad);
+      const pad = new THREE.Mesh(keep(new THREE.BoxGeometry(0.135, len, 0.07)), m.pad); g.add(pad);
       for (const k of [-1, 0, 1]) { const r = new THREE.Mesh(keep(new THREE.BoxGeometry(0.024, len * 0.84, 0.014)), m.rib); r.position.set(k * 0.045, 0, 0.048); g.add(r); }
       const knee = new THREE.Mesh(keep(new THREE.BoxGeometry(0.13, 0.1, 0.11)), m.pad); knee.position.set(0, len / 2 - 0.05, 0.012); g.add(knee);
-      void side; fit(bones[kn], g, mid.clone().addScaledVector(mFwd, 0.062).addScaledVector(mUp, 0.07), kQ);
+      void side; fit(bones[kn], g, mid.clone().addScaledVector(mFwd, 0.05).addScaledVector(mUp, 0.06), kQ);
       // the pad's long axis is up in the model frame; the bone's shin leans a little, but the pad is tied on and follows the bone
     }
   }
   // the head: a helmet with a grille for a batter, a cap for the others
-  const headC = at(p0.head, 0, 0.145, 0.0);
+  const headC = at(p0.head, 0, RIG.headUp / scale, 0.0);
   if (look.kind === 'batter') {
-    const g = new THREE.Group(), r = 0.158; g.scale.setScalar(1 / HEAD_SCALE);
+    const g = new THREE.Group(), r = 0.158; g.scale.setScalar(RIG.headgearScale / HEAD_SCALE);
     const dome = new THREE.Mesh(keep(new THREE.SphereGeometry(r, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.56)), m.helm); dome.scale.set(1, 1.02, 1.12); g.add(dome);
     const peak = new THREE.Mesh(keep(new THREE.BoxGeometry(0.2, 0.012, 0.1)), m.helm); peak.position.set(0, r * 0.28, 0.16); peak.rotation.x = 0.12; g.add(peak);
     for (const s of [-1, 1]) { const ear = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.075, 0.075, 0.014, 18)), m.helm); ear.rotation.z = Math.PI / 2; ear.position.set(s * (r * 0.97), -0.02, 0.0); g.add(ear); }
@@ -126,7 +153,7 @@ export function createFigure(tpl: Template, look: Look): Figure {
     for (const x of [-0.07, 0, 0.07]) { const b = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.0042, 0.0042, 0.17, 6)), m.bar); b.position.set(x, -0.0, 0.168); g.add(b); }
     fit(bones.head, g, headC, bindQ);
   } else {
-    const g = new THREE.Group(), r = 0.152; g.scale.setScalar(1 / HEAD_SCALE);
+    const g = new THREE.Group(), r = 0.152; g.scale.setScalar(RIG.headgearScale / HEAD_SCALE);
     const dome = new THREE.Mesh(keep(new THREE.SphereGeometry(r, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5)), m.cap); dome.scale.set(1, 0.9, 1.1); g.add(dome);
     const peak = new THREE.Mesh(keep(new THREE.BoxGeometry(0.2, 0.01, 0.1)), m.cap); peak.position.set(0, 0.02, 0.17); peak.rotation.x = 0.14; g.add(peak);
     fit(bones.head, g, headC.clone().addScaledVector(mUp, 0.02), bindQ);
@@ -174,6 +201,33 @@ export function createFigure(tpl: Template, look: Look): Figure {
     root.updateMatrixWorld(true);
   };
 
+  // ── GVHMR playback: SMPL's T-pose rest against this model's A-pose ────────────────────────────────────────────────────
+  // A SMPL joint's rotation is about world axes with the body in a T-pose facing +z. This model rests in an A-pose facing mFwd. For every joint
+  // `rest` is the model's bind orientation turned so its bone lies along the SMPL rest direction (the arms out level) and its front faces +z; the
+  // joint's world orientation is then simply SMPL's rotation times that. Leaf joints (toes, wrists) take their parent's correction.
+  const sb = RIG.smpl.map((n) => { const b = model.getObjectByName(n); if (!b) throw new Error(`rig: no bone ${n}`); return b; });
+  const sw = sb.map((b) => b.getWorldPosition(new THREE.Vector3())), sq = sb.map((b) => b.getWorldQuaternion(new THREE.Quaternion()));
+  const smplDir = (l: number, u: number, f: number) => mLeft.clone().multiplyScalar(l).addScaledVector(mUp, u).addScaledVector(mFwd, f).normalize();
+  const REST: Array<[number, number, number] | null> = [[0, 1, 0], [0, -1, 0], [0, -1, 0], [0, 1, 0], [0, -1, 0], [0, -1, 0], [0, 1, 0], [0, -0.35, 0.94], [0, -0.35, 0.94], [0, 1, 0], null, null, [0, 1, 0], [1, 0.2, 0], [-1, 0.2, 0], [0, 1, 0], [1, 0, 0], [-1, 0, 0], [1, 0, 0], [-1, 0, 0], null, null];
+  const KID: Array<number | string | null> = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, null, null, 15, 16, 17, 'head_end', 18, 19, 20, 21, null, null];
+  const corr: THREE.Quaternion[] = [], rest: THREE.Quaternion[] = [], bindQInv = bindQ.clone().invert();
+  for (let j = 0; j < sb.length; j++) {
+    const dir = REST[j], kid = KID[j], kidPos = typeof kid === 'number' ? sw[kid] : typeof kid === 'string' ? model.getObjectByName(kid)?.getWorldPosition(new THREE.Vector3()) : null;
+    corr[j] = dir && kidPos ? new THREE.Quaternion().setFromUnitVectors(smplDir(...dir), kidPos.clone().sub(sw[j]).normalize()) : (corr[SMPL_PARENT[j]] ?? new THREE.Quaternion()).clone();
+    rest[j] = bindQInv.clone().multiply(corr[j].clone().invert()).multiply(sq[j]);
+  }
+  const poseBody = (rot: THREE.Quaternion[], pelvisP: THREE.Vector3) => {
+    for (const [o, h] of home) { o.position.copy(h.p); o.quaternion.copy(h.q); o.scale.copy(h.s); }
+    root.updateMatrixWorld(true);
+    setP(sb[0], pelvisP);
+    for (let j = 0; j < sb.length; j++) setQ(sb[j], rot[j].clone().multiply(rest[j]));
+    // feet on the ground: the lower ankle sits at ankle height (the model is a little taller or shorter than SMPL's body, so this keeps it planted)
+    const low = Math.min(world('anL').y, world('anR').y);
+    setP(sb[0], pelvisP.clone().add(new THREE.Vector3(0, ankleH - low, 0)));
+    bones.head.scale.multiplyScalar(HEAD_SCALE); bones.head.updateMatrixWorld(true);
+    root.updateMatrixWorld(true);
+  };
+
   // the bat: blade, shoulders, handle and grip in one group; set from the top hand's grip and where the toe is
   let bat: THREE.Group | null = null;
   if (look.kind === 'batter') {
@@ -192,8 +246,8 @@ export function createFigure(tpl: Template, look: Look): Figure {
 
   const height = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).y;
   return {
-    root, look, scale, height, hipOffset, legLen: { thigh: L.thigh, shin: L.shin }, ankleH, armLen: { up: L.up, fore: L.fore }, pose, bat, setBat,
+    root, look, scale, height, hipOffset, legLen: { thigh: L.thigh, shin: L.shin }, ankleH, armLen: { up: L.up, fore: L.fore }, pose, poseBody, bat, setBat,
     joint: (n) => world(({ shoulderL: 'shL', shoulderR: 'shR', head: 'head', wristL: 'wrL', wristR: 'wrR', pelvis: 'pelvis', ankleL: 'anL', ankleR: 'anR' } as const)[n]),
-    dispose: () => { owned.forEach((o) => o.dispose()); model.traverse((o) => { const mm = o as THREE.SkinnedMesh; if (mm.isSkinnedMesh) { mm.geometry.dispose(); (mm.material as THREE.Material).dispose(); } }); },
+    dispose: () => { owned.forEach((o) => o.dispose()); model.traverse((o) => { const mm = o as THREE.SkinnedMesh; if (mm.isSkinnedMesh) { mm.geometry.dispose(); for (const mat of ([] as THREE.Material[]).concat(mm.material)) mat.dispose(); } }); },
   };
 }

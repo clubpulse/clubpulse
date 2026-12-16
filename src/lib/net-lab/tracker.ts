@@ -16,7 +16,8 @@
 //     "storagePath": "<user>/<session>/<ball>.mp4",
 //     "playbackUrl": "<short-lived signed url, or null>",
 //     "handedness": "RHB" | "LHB",
-//     "cameraEnd": "bowler" | "batter"
+//     "cameraEnd": "bowler" | "batter",
+//     "wantBody": true               // only for people allowed GVHMR output (see contest/body.ts `gvhmrAllowed`)
 //   }
 //
 //   200 JSON:
@@ -28,12 +29,14 @@
 //     "length": "yorker" | "full" | "good" | "short" | null,
 //     "projectedRuns": 0 | 1 | 2 | 3 | 4 | 6 | null,
 //     "wagonDeg": number | null,         // -180..180, 0 straight, positive toward the off side
-//     "note": string | null
+//     "note": string | null,
+//     "body": { fps, globalOrient, bodyPose, transl, impactFrame } | null   // GVHMR SMPL motion, only when wantBody; null when it failed
 //   }
 //
 //   202 means still working (`processing`). Anything else, or a body we cannot read, stays
 //   `pending` so the player can set the runs while the tracker catches up.
 
+import { parseBodyMotion, type BodyMotion } from './contest/bodyspec';
 import {
   isAnalysisState, isLength, isLine, isRunValue,
   type AnalysisState, type CameraEnd, type Hand, type Length, type Line, type RunValue,
@@ -44,6 +47,8 @@ export type TrackerJob = {
   playbackUrl: string | null;
   handedness: Hand;
   cameraEnd: CameraEnd;
+  /** Ask for GVHMR body motion too. Set only for allowed people; the tracker runs GVHMR on its own server, never on a phone. */
+  wantBody?: boolean;
 };
 
 export type TrackerReading = {
@@ -55,6 +60,8 @@ export type TrackerReading = {
   projectedRuns: RunValue | null;
   wagonDeg: number | null;
   note: string | null;
+  /** GVHMR body motion for the replay, when asked for and read. Never stored; absent or null means the replay uses the pose-based placement. */
+  body?: BodyMotion | null;
 };
 
 export interface BallShotTracker {
@@ -101,6 +108,7 @@ export function parseTrackerBody(body: unknown): TrackerReading | null {
     projectedRuns: isRunValue(row.projectedRuns) ? row.projectedRuns : null,
     wagonDeg: degrees(row.wagonDeg),
     note: note || null,
+    body: parseBodyMotion(row.body),
   };
 }
 

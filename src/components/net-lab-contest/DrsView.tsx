@@ -5,11 +5,12 @@
 // three result chips below). Skippable. Bowled and wide are one broadcast camera behind the bowler.
 import type { BallCall, Format } from '@/lib/net-lab/contest/types';
 import { drsTrack } from '@/lib/net-lab/contest/view';
+import type { BodyMotion } from '@/lib/net-lab/contest/body';
 import { Scene3D } from './Scene3D';
 
-export function DrsView({ call, wideOffM = 0.89, wideLegM = 0.89, seek, hand }: { call: Pick<BallCall, 'outcome' | 'review' | 'evidence'>; wideOffM?: Format['wideOffM']; wideLegM?: Format['wideLegM']; seek?: number; hand?: Format['batterHand'] }) {
+export function DrsView({ call, wideOffM = 0.89, wideLegM = 0.89, seek, hand, body }: { call: Pick<BallCall, 'outcome' | 'review' | 'evidence'>; wideOffM?: Format['wideOffM']; wideLegM?: Format['wideLegM']; seek?: number; hand?: Format['batterHand']; body?: BodyMotion | null }) {
   const track = drsTrack(call);
   if (!track) return null;
   const alt = track.mode === 'bowled' ? 'DRS view: the ball path into the stumps' : track.mode === 'wide' ? 'DRS view: the ball passing outside the wide guideline' : 'DRS review: pitching, impact and the projected path';
-  return <Scene3D mode="drs" label={alt} call={call} wide={{ off: wideOffM, leg: wideLegM }} seek={seek} hand={hand} />;
+  return <Scene3D mode="drs" label={alt} call={call} wide={{ off: wideOffM, leg: wideLegM }} seek={seek} hand={hand} body={body} />;
 }

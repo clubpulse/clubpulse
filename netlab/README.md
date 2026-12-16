@@ -144,6 +144,18 @@ netlab calibrate frame.png --names striker_left,striker_right,bowler_right,bowle
 
 `netlab tune --init tuning.json` writes every other knob: length bands, pace assumptions, the strike window, and the standard ground used for simulated runs. Edit it for a real net and pass `--tune`. It does not read a clip.
 
+## Body motion for the 3D replay (GVHMR, optional, locked down)
+
+`POST /analyse` takes `body=true` to also run [GVHMR](https://github.com/zju3dv/GVHMR) on the clip and return the batter's SMPL motion as `body`
+(`fps`, `globalOrient`, `bodyPose`, `transl`, `impactFrame`). It runs here, on this server, after the clip is uploaded; never on a phone.
+
+- GVHMR is not a dependency and none of its code, weights or outputs are in this repo. Install it on the machine that runs this API and set
+  `NETLAB_GVHMR_DIR` (its checkout, weights in place) and, if it has its own environment, `NETLAB_GVHMR_PYTHON`.
+- Not installed, no GPU, a crash, a timeout, or a clip over 600 frames or 20 seconds: `body` is `null` and the replay uses the pose-based batter.
+- The website asks for it only for people on `NETLAB_GVHMR_USER_IDS` (comma-separated user ids) while `NETLAB_GVHMR_ENABLED=true` and the Net Lab
+  switch is on. Those are website server settings; everyone else never asks for it and never receives it. It is not stored.
+- GVHMR gives no bat: the replay draws the bat from the two hands.
+
 ## Layout
 
 ```

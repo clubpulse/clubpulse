@@ -13,6 +13,7 @@ import type { BallCall, Field } from '@/lib/net-lab/contest/types';
 import type { Label, Runtime, SceneMode, SeqState, ShotLine } from './scene3d/runtime';
 import { groundHit, project } from '@/lib/net-lab/contest/scene/camera';
 import { toWorld, fromWorld } from '@/lib/net-lab/contest/scene/frame';
+import type { BodyMotion } from '@/lib/net-lab/contest/body';
 import { StillOverlay, peopleScaleFor, stillCamFor, stillScale } from './scene3d/StillOverlay';
 
 export const SCENE_ASPECT: Record<SceneMode, number> = { drs: 1.5, ground: 4 / 3, setter: 4 / 3, crease: 1 };
@@ -52,6 +53,8 @@ type Props = {
   marginM?: number | null; boundary?: number; topDown?: boolean;
   /** The batter's hand. A left-hander is the right-hander's picture mirrored (the scene, the labels and the touch points all flip together). */
   hand?: 'RHB' | 'LHB';
+  /** GVHMR body motion for the batter in an LBW review. Only ever passed for people on the allow-list; when absent or unusable the pose-based batter plays. */
+  body?: BodyMotion | null;
   onFieldMove?: (id: string, x: number, y: number) => void;
   /** Frozen moment in seconds (tests, screenshots). */
   seek?: number;
@@ -64,7 +67,7 @@ const VERDICT = { out: '#D0112B', 'umpires-call': '#F0E2BE', 'not-out': '#C6FF1A
 const zoneWord = (z: string) => z.replace('-', ' ');
 
 export function Scene3D(props: Props) {
-  const { mode, label, field, shots, single, highlightId, labels, call, wide, marginM, topDown, onFieldMove, frameSrc, className, hand } = props;
+  const { mode, label, field, shots, single, highlightId, labels, call, wide, marginM, topDown, onFieldMove, frameSrc, className, hand, body } = props;
   const flip = hand === 'LHB';
   const mx = (x: number) => (flip ? 1 - x : x);
   const seek = props.seek ?? forcedSeek();
@@ -85,8 +88,8 @@ export function Scene3D(props: Props) {
   const aspect = SCENE_ASPECT[mode];
 
   const live = tier && tier !== 'still' ? tier : null;
-  const runtimeProps = useMemo(() => ({ mode, tier: (live ?? 'full') as 'full' | 'lite', boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced }),
-    [mode, live, boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced]);
+  const runtimeProps = useMemo(() => ({ mode, tier: (live ?? 'full') as 'full' | 'lite', boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand }),
+    [mode, live, boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand]);
   const latest = useRef(runtimeProps);
   useEffect(() => { latest.current = runtimeProps; moveRef.current = onFieldMove; });
 

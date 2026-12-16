@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import type { Stance } from '@/lib/net-lab/contest/scene/stance';
 import { STANCE_WIDTH_M } from '@/lib/net-lab/contest/scene/stance';
+import { alignTo, bodyAt, clipTime, mirrorFrame, place, SMPL_HEIGHT_M, type Align, type BodyMotion } from '@/lib/net-lab/contest/body';
 import { G, type Figure, type Foot, type Spec } from './rig';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -126,4 +127,31 @@ export function roleOut(fig: Figure, kind: 'fielder' | 'keeper' | 'bowler', at: 
   const hz2 = keeper ? 0.3 : 0.74, fwd = keeper ? 0.42 : 0.3;
   const hand = (s: number) => G(at.x + f.x * fwd + side.x * 0.11 * s, at.y + f.y * fwd + side.y * 0.11 * s, hz2);
   return { pelvis: pel, pelvisFwd: G(f.x, f.y, 0), chestFwd: G(f.x, f.y, 0), lean: keeper ? 0.5 : 0.22, headDir: G(f.x, f.y, keeper ? 0.05 : -0.03), footL: { p: fp(1), dir: dirOut(1) }, footR: { p: fp(-1), dir: dirOut(-1) }, handL: hand(1), handR: hand(-1), elbow: 1 };
+}
+
+export type BodyPlan = { motion: BodyMotion; hand: 'RHB' | 'LHB'; align: Align };
+
+/**
+ * GVHMR's motion for the LBW batter, lined up with the pitch once: the first frame's hips line across the crease (right hip away from the bowler, as
+ * a right-hander stands) and the pelvis over the stance feet. A left-hander's motion is mirrored into the right-hander's picture (the scene mirrors it back).
+ * Throws when a frame is unusable, so the caller can fall back to the pose-based batter.
+ */
+export function planBody(fig: Figure, motion: BodyMotion, hand: 'RHB' | 'LHB', st: Stance): BodyPlan {
+  const mir = (f: ReturnType<typeof bodyAt>) => (hand === 'LHB' ? mirrorFrame(f) : f);
+  const first = mir(bodyAt(motion, 0)), atImpact = mir(bodyAt(motion, clipTime(motion, 0, 0)));
+  // the body is placed so that at the impact frame the pelvis is over where the stance ends (where the pad was when the ball met it); the stride before it comes from GVHMR's own root
+  const mid = G(lerp(st.end.back.x, st.end.front.x, 0.68), lerp(st.end.back.y, st.end.front.y, 0.68), 0);
+  return { motion, hand, align: alignTo(first, { pelvis: { x: mid.x, z: mid.z }, hips: { x: 0, z: -1 } }, fig.height / SMPL_HEIGHT_M, atImpact) };
+}
+
+/** The batter at replay time `t` from GVHMR's frames (the impact frame lined up with the replay's impact), the bat in the hands as they are */
+export function applyBodyBatter(fig: Figure, plan: BodyPlan, t: number, impactAt: number) {
+  const raw = bodyAt(plan.motion, clipTime(plan.motion, t, impactAt)), f = plan.hand === 'LHB' ? mirrorFrame(raw) : raw, p = place(f, plan.align);
+  if (p.rot.some((q) => !Number.isFinite(q.x + q.y + q.z + q.w)) || !Number.isFinite(p.pelvis.x + p.pelvis.y + p.pelvis.z)) throw new Error('body: bad frame');
+  fig.poseBody(p.rot, p.pelvis);
+  // no bat in GVHMR: it follows the hands. The bottom hand is below the top one along the handle, so the blade continues that line.
+  const top = fig.joint('wristL'), bottom = fig.joint('wristR'), d = bottom.clone().sub(top);
+  const along = d.length() > 0.07 ? d.normalize() : new THREE.Vector3(0, -1, 0.2).normalize();
+  const grip = top.clone().add(V(0, -0.02, 0));
+  fig.setBat(grip, grip.clone().addScaledVector(along, BAT_LEN), new THREE.Vector3(0, 0, 1));
 }

@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 
 from . import calibrate as cal_mod
+from . import gvhmr as gvhmr_mod
 from .pipeline import analyse_clip, make_detector
 from .tuning import load_tuning
 
@@ -35,6 +36,7 @@ async def analyse(
     index: int = Form(0),
     session_id: str | None = Form(None),
     details: bool = Form(False),
+    body: bool = Form(False, description="also run GVHMR for the batter's body motion (needs NETLAB_GVHMR_DIR; the website asks only for allowed people)"),
 ) -> dict:
     if bowler not in ("pace", "spin"):
         raise HTTPException(422, "bowler must be 'pace' or 'spin'")
@@ -64,4 +66,7 @@ async def analyse(
             raise HTTPException(422, f"Bad calibration: {e}") from e
         except (RuntimeError, ValueError) as e:
             raise HTTPException(422, str(e)) from e
-    return result.to_dict() if details else result.story.model_dump()
+        motion = gvhmr_mod.run_gvhmr(path, float(result.video.capture_fps)) if body else None
+    out = result.to_dict() if details else result.story.model_dump()
+    # `body` is the SMPL motion, or null when GVHMR is not set up here or failed; the replay then uses the pose-based placement
+    return {**out, "body": motion} if body else out

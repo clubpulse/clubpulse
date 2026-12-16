@@ -16,7 +16,8 @@ import { drsTrack } from '@/lib/net-lab/contest/view';
 import { blobMap } from './textures';
 import { buildWorld, makeBall, makeBoot, makePlayer, type PlayerKind, type World } from './world';
 import { createFigure, loadRig, type Figure, type Template } from './rig';
-import { applyBatter, batterLbw, batterShot, lbwTime, roleOut } from './players';
+import type { BodyMotion } from '@/lib/net-lab/contest/body';
+import { applyBatter, applyBodyBatter, planBody, type BodyPlan, batterLbw, batterShot, lbwTime, roleOut } from './players';
 import { collidersFor, stanceFor, type Stance } from '@/lib/net-lab/contest/scene/stance';
 
 export type SceneMode = 'ground' | 'drs' | 'setter' | 'crease';
@@ -30,6 +31,8 @@ export type RuntimeProps = {
   seek?: number; reduced?: boolean;
   /** Draw the empty scene (no ball, path, markers or people): used to pre-render the stills. */
   bare?: boolean;
+  /** The batter's hand and, for allowed people, GVHMR's body motion for the LBW batter (else the pose-based batter plays) */
+  hand?: 'RHB' | 'LHB'; body?: BodyMotion | null;
 };
 export type SeqState = { t: number; total: number; shot: ShotId | null; pitching: boolean; impact: boolean; wicket: boolean; done: boolean };
 export type Label = { id: string; text: string; x: number; y: number; on: boolean };
@@ -168,7 +171,7 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
   // ── Directors ────────────────────────────────────────────────────────────────────────────────────────────────────
   let state: SeqState = { t: 0, total: 0, shot: null, pitching: false, impact: false, wicket: false, done: false };
   let seqBall: THREE.Group | null = null;
-  let drsBatter: { g: THREE.Group; fig: Figure | null } | null = null, drsStance: Stance = creaseStance;
+  let drsBatter: { g: THREE.Group; fig: Figure | null } | null = null, drsStance: Stance = creaseStance, drsBody: BodyPlan | null = null;
   let tracked: { pre: THREE.Mesh | null; post: THREE.Mesh | null; proj: THREE.Mesh | null; seq: ReturnType<typeof lbwSequence>; simple: boolean; markers: { pitch: THREE.Object3D; impact: THREE.Object3D; end: THREE.Object3D; zone: THREE.Object3D; padBatter: THREE.Group; ghost: THREE.Mesh; verdict: { p: ReviewVerdict | undefined; i: ReviewVerdict | undefined; w: ReviewVerdict | undefined } }; mode: string } | null = null;
   type ShotBall = { pts: Pt[]; tube: THREE.Mesh | null; ball: THREE.Group; shadow: THREE.Mesh; end: THREE.Object3D };
   let shotAnim: { balls: ShotBall[] } | null = null;
@@ -206,6 +209,9 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     drsBatter = makePerson('batter', 3, 1);
     if (!drsBatter.fig && impactPt) { const [X, , Z] = toWorld(impactPt.x, impactPt.y, 0); drsBatter.g.position.set(X, 0, Z - 0.24); }
     const padBatter = drsBatter.g; content.add(padBatter);
+    // GVHMR's motion when it was sent and is usable; any trouble (a bad frame, a missing bone) and the pose-based batter plays instead
+    drsBody = null;
+    if (!simple && drsBatter.fig && props.body) { try { drsBody = planBody(drsBatter.fig, props.body, props.hand ?? 'RHB', drsStance); } catch { drsBody = null; } }
     // wide guides
     if (track.mode === 'wide' && props.wide) {
       for (const [x, col] of [[props.wide.off, LIME], [-props.wide.leg, LIME]] as const) {
@@ -246,7 +252,11 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     m.end.visible = showEnd; m.zone.visible = !simple && (id === 'stumps' || id === 'settle');
     m.ghost.visible = !simple && id === 'stumps' && t < ev.stumps; if (m.ghost.visible && projected.length) m.ghost.position.copy(W(along(projected, prog(t, 2.6, ev.stumps))));
     m.padBatter.visible = !simple;
-    if (!simple && drsBatter?.fig) applyBatter(drsBatter.fig, batterLbw(drsBatter.fig, drsStance, lbwTime(t, ev.impact), 1));
+    if (!simple && drsBatter?.fig) {
+      let done = false;
+      if (drsBody) { try { applyBodyBatter(drsBatter.fig, drsBody, t, ev.impact); done = true; } catch { drsBody = null; } }
+      if (!done) applyBatter(drsBatter.fig, batterLbw(drsBatter.fig, drsStance, lbwTime(t, ev.impact), 1));
+    }
     // the bails go when the ball hits the wickets (bowled, or the review's projection hitting): they leave along the ball's line and fall under gravity
     const st = world.stumpsBatter, wv = m.verdict.w, hit = (tracked.mode === 'bowled' || (tracked.mode === 'lbw' && (wv === 'out' || wv === 'umpires-call'))) && t > ev.stumps;
     const tail = (tracked.mode === 'lbw' ? projected : post).slice(-2), dirG = tail.length === 2 ? { x: tail[1].x - tail[0].x, y: tail[1].y - tail[0].y } : { x: 0, y: -1 }, dl = Math.hypot(dirG.x, dirG.y) || 1;

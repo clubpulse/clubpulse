@@ -10,6 +10,7 @@ import {
   CLIP_BYTES, NET_LAB_BUCKET, OPEN_BALL_CAP, OPEN_MINUTES, extensionFor, sessionClosed, toBall, toSession,
   type BallRow, type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionRow, type SessionSummary,
 } from './model';
+import { gvhmrAllowed, type BodyMotion } from './contest/bodyspec';
 import { trackerFromEnv, type BallShotTracker, type TrackerReading } from './tracker';
 
 type Db = SupabaseClient;
@@ -265,7 +266,7 @@ function readingPatch(reading: TrackerReading) {
   };
 }
 
-export async function analyseBall(db: Db, userId: string, ballId: string, tracker: BallShotTracker = trackerFromEnv()): Promise<ApiResult<{ ball: NonNullable<ReturnType<typeof toBall>> }>> {
+export async function analyseBall(db: Db, userId: string, ballId: string, tracker: BallShotTracker = trackerFromEnv()): Promise<ApiResult<{ ball: NonNullable<ReturnType<typeof toBall>>; body?: BodyMotion }>> {
   const gate = await netLabGate(userId);
   if (gate) return gate;
   const owned = await ownedBall(db, userId, ballId);
@@ -274,18 +275,21 @@ export async function analyseBall(db: Db, userId: string, ballId: string, tracke
   const ready = await fileReady(db, owned.ball.storage_path);
   if (!ready) return fail(400, 'Upload the clip first.');
   const playbackUrl = await signClip(db, owned.ball.storage_path);
+  // GVHMR body motion is behind the Net Lab switch and a list of people (server settings), so everyone else never asks for it and never receives it
+  const wantBody = gvhmrAllowed(userId);
   const reading = await tracker.read({
     storagePath: owned.ball.storage_path,
     playbackUrl,
     handedness: owned.session.handedness as Hand,
     cameraEnd: owned.session.camera_end as CameraEnd,
+    ...(wantBody ? { wantBody: true } : {}),
   });
   const { data, error } = await db.from('net_lab_balls').update(readingPatch(reading)).eq('id', ballId).eq('user_id', userId).select('id, session_id, ball_index, analysis_state, ball_speed_kph, shot_speed_kph, line, length, projected_runs, runs, is_wicket, wagon_deg, tracker_note, uploaded_at, storage_path').single();
   const blocked = problem(error);
   if (blocked) return blocked;
   const ball = toBall(data as BallRow, owned.session.handedness as Hand, playbackUrl);
   if (!ball) return fail(500, 'Could not save the reading.');
-  return { ok: true, data: { ball } };
+  return { ok: true, data: wantBody && reading.body ? { ball, body: reading.body } : { ball } };
 }
 
 export async function updateBall(db: Db, userId: string, ballId: string, patch: { runs?: RunValue | null; wicket?: boolean }): Promise<ApiResult<{ ball: NonNullable<ReturnType<typeof toBall>> }>> {
