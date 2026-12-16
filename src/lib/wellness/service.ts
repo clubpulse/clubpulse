@@ -71,34 +71,3 @@ export async function deleteRecoveryFor(userId: string, id: string): Promise<Act
   return { success: true, data: null };
 }
 
-export type ShareClub = { clubId: string; name: string; share: boolean; canShare: boolean };
-
-/** The player's clubs and whether they share readiness averages with each club's coaches. Under-18s cannot share. */
-export async function shareSettingsFor(userId: string): Promise<ActionResult<ShareClub[]>> {
-  const admin = createAdminClient();
-  const { data: members, error } = await admin.from('club_members').select('club_id, is_junior, clubs ( name )').eq('user_id', userId).eq('is_active', true);
-  if (error) return { success: false, error: 'Something went wrong. Please try again.' };
-  const { data: consent, error: cErr } = await admin.from('wellness_share_consent').select('club_id, share_readiness').eq('user_id', userId);
-  if (cErr) return { success: false, error: friendly(cErr) };
-  return {
-    success: true,
-    data: (members ?? []).map((m) => {
-      const club = (Array.isArray(m.clubs) ? m.clubs[0] : m.clubs) as { name: string } | null;
-      return { clubId: m.club_id as string, name: club?.name ?? 'Your club', share: (consent ?? []).some((c) => c.club_id === m.club_id && c.share_readiness === true), canShare: m.is_junior !== true };
-    }),
-  };
-}
-
-export async function setShareFor(userId: string, clubId: string, share: boolean): Promise<ActionResult<null>> {
-  const settings = await shareSettingsFor(userId);
-  if (!settings.success) return settings;
-  const club = settings.data.find((c) => c.clubId === clubId);
-  if (!club) return { success: false, error: 'Club not found.' };
-  if (share && !club.canShare) return { success: false, error: 'Sharing is not available for under-18s.' };
-  const { error } = await createAdminClient().from('wellness_share_consent').upsert(
-    { user_id: userId, club_id: clubId, share_readiness: share, agreed_at: share ? new Date().toISOString() : null },
-    { onConflict: 'user_id,club_id' },
-  );
-  if (error) return { success: false, error: friendly(error) };
-  return { success: true, data: null };
-}

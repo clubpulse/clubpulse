@@ -15,7 +15,7 @@ describe('menu by role', () => {
   it('lists every page once', () => {
     const all = NAV_GROUPS.flatMap((g) => g.links.map((l) => l.href));
     expect(new Set(all).size).toBe(all.length);
-    expect(all.length).toBe(68);
+    expect(all.length).toBe(64);
   });
 
   it('treats someone with no role as a player', () => {
@@ -74,7 +74,7 @@ describe('menu by role', () => {
 
   it('gives a player the playing pages', () => {
     const h = hrefs(aud(['player']));
-    for (const p of ['/availability', '/analyse', '/development', '/log-performance', '/wellbeing', '/scratch-cards', '/finance']) expect(h).toContain(p);
+    for (const p of ['/availability', '/analyse', '/development', '/log-performance', '/wellness', '/scratch-cards', '/finance']) expect(h).toContain(p);
   });
 
   it('gives a parent the club and rewards, not the player tools', () => {
@@ -85,7 +85,7 @@ describe('menu by role', () => {
 
   it('gives a coach the coaching pages but not a player\'s private ones', () => {
     const h = hrefs(aud(['coach']));
-    for (const p of ['/availability', '/analyse', '/player-report', '/injury-intel', '/qualifications']) expect(h).toContain(p);
+    for (const p of ['/availability', '/analyse', '/player-report', '/qualifications']) expect(h).toContain(p);
     for (const p of ['/wellbeing', '/pulse-score', '/log-performance', '/finance']) expect(h).not.toContain(p);
   });
 
@@ -126,11 +126,10 @@ describe('menu by role', () => {
     expect(player.find((g) => g.key === 'scores')!.label).toBe('Rewards');
   });
 
-  it('gives players the full Wellness pillar and only coaches the team view', () => {
+  it('gives players exactly the six Wellness sections, with no Sharing and no team view', () => {
     const wellness = (r: ReturnType<typeof aud>) => (menuFor(r).find((g) => g.key === 'wellness')?.links ?? []).map((l) => l.href);
-    expect(wellness(aud(['player']))).toEqual(expect.arrayContaining(['/wellness/skills', '/wellness/routine', '/wellness/recovery', '/wellness/settings', '/wellness/support', '/wellbeing', '/match-mood', '/injury-intel']));
-    expect(wellness(aud(['player']))).not.toContain('/wellness/team');
-    expect(wellness(aud(['coach']))).toContain('/wellness/team');
+    expect(wellness(aud(['player']))).toEqual(['/wellness', '/wellness/skills', '/wellness/routine', '/wellness/recovery', '/wellness/fitness', '/wellness/support']);
+    expect(wellness(aud(['coach']))).toEqual([]);
     expect(wellness(aud(['parent']))).toEqual([]);
   });
 

@@ -1,29 +1,33 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { ageOn } from '@/lib/community/age';
-import { bandForAge } from '@/lib/wellness/fitness';
-import { FITNESS_NEEDS_QUALIFIED_COACH_REVIEW } from '@/lib/wellness/fitness';
-import { FitnessBrowser } from '@/components/wellness/FitnessBrowser';
+import { W } from '@/lib/wellness/v1';
+import { WellnessFrame, card, eyebrow } from '@/components/wellness/v1/WellnessFrame';
 
-export const metadata: Metadata = { title: 'Fitness basics' };
+export const metadata: Metadata = { title: 'Fitness | Wellness' };
 
 export default async function FitnessPage() {
-  const user = await requireUser();
-  const { data } = await createAdminClient().from('profiles').select('date_of_birth').eq('id', user.id).maybeSingle();
-  const band = bandForAge(ageOn((data?.date_of_birth as string | null) ?? null));
+  await requireUser();
+  const f = W.fitness;
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, fontFamily: "'Inter', sans-serif" }}>
-      <p><Link href="/wellness">← Wellness</Link></p>
-      <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>Fitness basics</h1>
-      <p>Simple strength, mobility and speed. One age group at a time.</p>
-      {FITNESS_NEEDS_QUALIFIED_COACH_REVIEW && (
-        <p style={{ padding: 12, borderRadius: 12, border: '1px solid rgba(239,200,74,0.35)', background: 'rgba(239,200,74,0.08)' }}>
-          A qualified coach reviews this before it is used with a group.
-        </p>
-      )}
-      <FitnessBrowser initial={band} />
-    </div>
+    <WellnessFrame current="fitness">
+      <p style={{ margin: 0, color: 'rgba(255,255,255,0.8)' }}>{f.intro}</p>
+      {f.sessions.map((s) => (
+        <details key={s.id} style={{ ...card }} data-wellness-row={s.id}>
+          <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 17, minHeight: 32 }}>{s.title} <span style={{ fontWeight: 500, color: 'rgba(255,255,255,0.7)' }}>{s.minutes} minutes</span></summary>
+          <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
+            <p style={{ margin: 0 }}><strong>Warm-up.</strong> {s.warmup}</p>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+                <thead><tr style={{ textAlign: 'left' }}><th style={{ padding: 6 }}>Exercise</th><th style={{ padding: 6 }}>Sets and reps</th><th style={{ padding: 6 }}>Coaching note</th></tr></thead>
+                <tbody>{s.rows.map((r) => <tr key={r.exercise} style={{ borderTop: '1px solid rgba(255,255,255,0.1)' }}><td style={{ padding: 6 }}>{r.exercise}</td><td style={{ padding: 6 }}>{r.sets}</td><td style={{ padding: 6 }}>{r.note}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <p style={{ margin: 0 }}>{s.note}</p>
+            <p style={{ margin: 0 }}><strong>Cool-down.</strong> {s.cooldown}</p>
+          </div>
+        </details>
+      ))}
+      <p style={{ ...eyebrow, textTransform: 'none', letterSpacing: 0, color: 'rgba(255,255,255,0.75)', fontWeight: 500 }}>{f.doneNote}</p>
+    </WellnessFrame>
   );
 }

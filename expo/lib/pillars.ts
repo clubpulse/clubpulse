@@ -86,7 +86,6 @@ export const PILLARS: Pillar[] = [
       { key: 'support', label: 'Talk to Someone', detail: 'Where to turn when things are hard', icon: '🤝', route: '/warmup/support' },
       { key: 'readiness', label: 'Readiness', detail: 'Check in before you play and see your four weeks', icon: '📈', route: '/warmup/readiness', for: PLAYING },
       { key: 'recovery', label: 'Recovery Log', detail: 'How your body feels after playing. Private', icon: '🩹', route: '/warmup/recovery', for: PLAYING },
-      { key: 'sharing', label: 'Sharing', detail: 'Choose whether your coach sees your averages', icon: '🔒', route: '/warmup/sharing', for: PLAYING },
       { key: 'check-in', label: 'The Toss', detail: 'Your daily check-in: keep your streak going', icon: '🔥', route: '/rewards' },
     ],
     soon: ['Support for a bad run of form'],

@@ -25,8 +25,8 @@ export const LAUNCH_HREFS: readonly string[] = [
   '/highlights', '/log-performance', '/mentor-match', '/opposition-intel', '/cricket-cv',
   // Academy: the home, this week's plan, daily games and the qualifications log
   '/academy', '/academy/plan', '/games', '/qualifications',
-  // Wellness: daily check-in, support, fitness basics, and a coach's team readiness
-  '/wellbeing', '/wellness/support', '/wellness/fitness', '/wellness/team',
+  // Wellness: exactly six sections. Overview, Mental Skills, My Routine, Recovery and workload, Fitness, Support.
+  '/wellness', '/wellness/skills', '/wellness/routine', '/wellness/recovery', '/wellness/fitness', '/wellness/support',
   // Rewards: earn Scores
   '/play',
   // Community (adults): Feed and Net Challenges. My Juniors is a parent's own children, live even while the network is closed.

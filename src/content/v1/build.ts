@@ -69,13 +69,13 @@ function need(v: string | undefined, what: string): string {
   return v;
 }
 
-function parseLaw(raw: string): Lesson['theory'] extends infer T ? NonNullable<T>['law'] : never {
+function parseLaw(raw: string): { label: string | null; url: string | null; text: string } {
   const link = /^\[([^\]]+)\]\(([^)]+)\)\s*(?:\(S\d+\))?\.?\s*(.*)$/.exec(raw);
   if (link) return { label: link[1], url: link[2], text: clean(link[3]) };
   return { label: null, url: null, text: clean(raw) };
 }
 
-function parseFilm(raw: string): Lesson['practical'] extends infer T ? NonNullable<T>['film'] : never {
+function parseFilm(raw: string) {
   const m = /^Analysis > ([^.]+)\.\s*(.*)$/.exec(raw);
   if (!m) throw new Error(`content: bad film line ${raw}`);
   const path = m[1];

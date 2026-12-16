@@ -63,7 +63,7 @@ export function holdsRole(audience: Audience, role: PageRole): boolean {
 const FEATURED: Record<PageRole, string[]> = {
   // Launch tools first. The rest are parked (src/lib/flags.ts) and come back one at a time.
   player: ['/analyse', '/development', '/player-report', '/coaching-history', '/companion', '/academy/plan', '/wellbeing', '/coaching', '/match-day', '/availability', '/team-selection', '/games', '/leaderboard'],
-  coach: ['/coaching', '/form-guide', '/analyse', '/player-report', '/wellness/team', '/qualifications', '/match-day', '/team-selection', '/injury-intel', '/companion'],
+  coach: ['/coaching', '/form-guide', '/analyse', '/player-report', '/qualifications', '/match-day', '/team-selection', '/injury-intel', '/companion'],
   parent: ['/coaching', '/noticeboard', '/documents', '/club-bible', '/companion', '/match-day', '/fee-offset', '/finance'],
   admin: [],
   volunteer: ['/match-day', '/noticeboard', '/qualifications', '/play', '/documents', '/club-bible', '/marketplace'],

@@ -18,7 +18,7 @@ jest.mock('@/lib/supabase/server', () => ({ createClient: async () => { throw ne
 import fs from 'fs';
 import path from 'path';
 import { LOCKED_ACTION_ERROR } from '@/lib/account/lock';
-import { saveReadiness, setChecklistTick, saveMyRoutine, saveRecovery, deleteRecovery, setShareReadiness } from '@/lib/actions/wellness';
+import { saveReadiness, setChecklistTick, saveMyRoutine, saveRecovery, deleteRecovery } from '@/lib/actions/wellness';
 import { submitCheckin } from '@/lib/actions/wellbeing';
 import { submitLessonAction, createPlanAction } from '@/lib/actions/academy';
 import { checkIn, claimChallenge, confirmAdult } from '@/lib/actions/scores-engine';
@@ -34,7 +34,6 @@ describe('launch server actions and a locked account', () => {
     await expect(saveMyRoutine([])).resolves.toEqual(denied);
     await expect(saveRecovery({})).resolves.toEqual(denied);
     await expect(deleteRecovery('e1')).resolves.toEqual(denied);
-    await expect(setShareReadiness('c1', true)).resolves.toEqual(denied);
     await expect(submitCheckin('c1', 3, 3)).resolves.toEqual(denied);
     await expect(checkIn()).resolves.toEqual(denied);
     await expect(claimChallenge('wellbeing')).resolves.toEqual(denied);

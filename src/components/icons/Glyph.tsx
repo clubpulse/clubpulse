@@ -58,6 +58,14 @@ const MAP: Record<string, Def> = {
 const strip = (e: string) => e.replace(/️/g, '');
 const LOOKUP = new Map(Object.entries(MAP).map(([k, v]) => [strip(k), v]));
 
+// Icons by name, so new screens never write an emoji. Each name points at an entry above.
+const NAMES: Record<string, string> = {
+  heart: '\u{1F9E1}', brain: '\u{1F9E0}', repeat: '\u{1F501}', moon: '\u{1F4A4}', dumbbell: '\u{1F4AA}', support: '\u{1F91D}',
+  lock: '\u{1F512}', trophy: '\u{1F3C6}', target: '\u{1F3AF}', check: '\u2705', book: '\u{1F4DA}', bat: '\u{1F3CF}', lightbulb: '\u{1F4A1}',
+  video: '\u{1F3A5}', chart: '\u{1F4CA}', shield: '\u{1F6E1}\uFE0F', warning: '\u26A0\uFE0F', camera: '\u{1F4F8}', run: '\u{1F3C3}', hand: '\u{1F44B}',
+};
+for (const [name, emoji] of Object.entries(NAMES)) { const def = LOOKUP.get(strip(emoji)); if (def) LOOKUP.set(name, def); }
+
 export function hasGlyph(e: string): boolean { return LOOKUP.has(strip(e.trim())); }
 
 type Props = {

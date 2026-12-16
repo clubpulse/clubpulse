@@ -40,7 +40,7 @@ const PLAYER: HubTab[] = [
   { key: 'academy', label: 'Academy', icon: '📚', color: '#2DD4BF', web: '/academy', owns: ['/games'],
     segments: [seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('manual', 'Coaching Manual', '/academy/coach')] },
   { key: 'wellness', label: 'Wellness', icon: '🧡', color: '#F472B6', web: '/wellness', hideForJunior: true,
-    segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('sharing', 'Sharing', '/wellness/settings'), seg('support', 'Support', '/wellness/support')] },
+    segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery and workload', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('support', 'Support', '/wellness/support')] },
   { key: 'community', label: 'Community', icon: '🤝', color: '#60A5FA', web: '/community', hideForJunior: true,
     segments: [seg('feed', 'Feed', '/community/feed', ['/community/challenges']), seg('play', 'Play Near You', '/community/near', ['/community/match']), seg('coaches', 'Coaches', '/coaching'), seg('inbox', 'Inbox', '/community/notifications', ['/community/messages'])] },
 ];
