@@ -6,17 +6,16 @@
 import { useState } from 'react';
 import { parseBallStory } from '@/lib/net-lab/contest/ballstory';
 import { SCENARIOS, type Scenario } from '@/lib/net-lab/contest/scenarios';
-import type { BallMotion } from '@/lib/net-lab/contest/bodyspec';
 import type { BallInput } from '@/lib/net-lab/contest/types';
 
-export function DevPanel({ onBall, onField }: { onBall: (input: BallInput, scenario?: Scenario, motion?: BallMotion) => void; onField?: (s: Scenario) => void }) {
+export function DevPanel({ onBall, onField }: { onBall: (input: BallInput, scenario?: Scenario) => void; onField?: (s: Scenario) => void }) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const paste = () => {
     try {
       const parsed = parseBallStory(JSON.parse(text));
       if (!parsed) { setError('That is not a ball story.'); return; }
-      setError(null); onBall(parsed.input, undefined, parsed.motion);
+      setError(null); onBall(parsed.input);
     } catch { setError('That is not valid JSON.'); }
   };
   return (
