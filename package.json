@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed:highlights": "tsx scripts/seed-highlights.ts",
+    "content:build": "tsx scripts/build-content.ts",
     "test": "jest --testPathPatterns=__tests__",
     "test:py": "python -m pytest scripts/cv/tests/ -v",
     "test:all": "npm run test && npm run test:py",

@@ -1,0 +1,1571 @@
+{
+  "content_version": "v1",
+  "passMark": 70,
+  "levels": [
+    {
+      "id": "academy.foundation",
+      "key": "foundation",
+      "title": "Foundation",
+      "tracks": [
+        {
+          "id": "academy.foundation.batting",
+          "key": "batting",
+          "title": "Batting",
+          "lessons": [
+            {
+              "id": "academy.foundation.batting.L1",
+              "title": "Grip, stance and balance",
+              "goal": "Stand still and balanced with both hands working as a pair.",
+              "why": "Every shot starts here. A steady base keeps your eyes still and your body ready to move either way.",
+              "written": true,
+              "theory": {
+                "howItWorks": "Your hands make a V with the thumb and first finger. Line both Vs up between the splice and the outside edge of the bat, so the hands work as a pair and the bat face stays straight. Feet about shoulder-width apart, knees a little bent and weight on the balls of your feet keeps your centre of mass low and inside your base, so you can move forward or back fast. A still head gives your eyes a steady picture, so you judge line and length better.",
+                "whenToUse": "Every ball. Against pace, stand a little taller and stiller. Against spin, some players stand more relaxed. Pick one routine and keep it. Take guard so you know where your stumps are and which balls to leave.",
+                "law": {
+                  "label": null,
+                  "url": null,
+                  "text": "No Law applies. No Law covers your stance. The umpire gives you your guard so you know where the stumps are."
+                },
+                "whatTheBestDo": "Look at any good batter as the bowler lets go: still, level-eyed, relaxed in the hands. Different stances, same calm base.",
+                "illustrationBrief": "Real batter on a real pitch. Camera 1: front-on from the bowler's end at eye height. Camera 2: side-on from cover. Moment: bowler's release. Highlight: level eyes, front shoulder pointing at the bowler (shoulders closed), both Vs of the grip.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "The bowler starts to run in. Where should your head be?",
+                    "a": "Still, eyes level, both eyes looking down the pitch, over the line of the ball."
+                  },
+                  {
+                    "q": "Your weight is on your heels when the ball is bowled. What happens?",
+                    "a": "You are slow to move forward, may fall away and play across the line."
+                  },
+                  {
+                    "q": "Why take guard?",
+                    "a": "So you know where your stumps are and can judge which balls are heading for them."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Grip: both Vs between the splice and the outside edge. Firm, not tight, like holding a small bird.",
+                  "Feet shoulder-width apart, knees soft, weight on the balls of your feet.",
+                  "Shoulders closed, head still, both eyes level looking down the pitch."
+                ],
+                "fault": "Gripping tight with the hands apart, and the chest facing the bowler.",
+                "fix": "Relax to about half grip pressure. Point your front shoulder at the bowler so your shoulders are closed. Check in a mirror.",
+                "illustrationBrief": "Same two cameras as the theory. Moment: stance, before the bowler moves. Highlight: V of the hands, front shoulder, head position.",
+                "drill": {
+                  "setup": "Stand side-on to a mirror, or a phone 6 m away. Tap the bat twice, settle, freeze in your stance for 3 seconds.",
+                  "reps": "3 sets of 10 stance resets, 30 seconds rest.",
+                  "progression": "A partner feeds underarm from 8 m. Stay still in your stance until the ball is released."
+                },
+                "bands": {
+                  "u11_u13": "Light bat, soft ball, partner feeds from 5 m.",
+                  "u14_u17": "Partner feeds from 8 m.",
+                  "adult": "Partner or machine feeds from 10 m."
+                },
+                "film": {
+                  "instruction": "Film side-on from cover. Score looks at stance and head.",
+                  "analysis": "batting",
+                  "options": [
+                    "defence"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.batting.L2",
+              "title": "Backlift and still head",
+              "goal": "Lift the bat straight back and keep your head still.",
+              "why": "A straight backlift gives a straight swing. A still head lets you see the ball properly.",
+              "written": true,
+              "theory": {
+                "howItWorks": "The bat swings like a pendulum. If it goes back straight it comes down on the same line, so the face meets the ball square. If it goes back towards gully it comes down across the ball and you hit across the line. Your eyes work like a camera: when your head moves, the picture shakes and you judge the line later.",
+                "whenToUse": "Every ball. Against pace many players lift higher for power and time. Against spin or on a slow pitch, lift lower and play later. Slower and lower pitch means play later.",
+                "law": {
+                  "label": null,
+                  "url": null,
+                  "text": "No Law applies. No Law covers backlift."
+                },
+                "whatTheBestDo": "Good batters have the bat at the top of the backlift as the ball is released, then wait. They do not rush.",
+                "illustrationBrief": "Real batter, front-on and side-on from the bowler's release. Moment: top of the backlift. Highlight: bat pointing towards the stumps or first slip, still head, hands close to the body.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "Your bat goes back towards gully. What might happen?",
+                    "a": "It comes down across the line. You hit across the ball and risk an edge or an LBW."
+                  },
+                  {
+                    "q": "The pitch is slow and holds the ball up. What changes?",
+                    "a": "Play a little later and lower. Wait for the ball."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Take the bat back straight, towards the stumps or first slip. Hands close to the body.",
+                  "Keep your head still as the bat goes back. Chin level.",
+                  "Reach the top just as the ball is released, and wait."
+                ],
+                "fault": "The bat goes back towards gully and the head falls to the off side.",
+                "fix": "Take the bat up over the stumps. Say up, still. Practise in front of a mirror.",
+                "illustrationBrief": "Side-on camera. Moment: top of the backlift. Highlight: the line of the bat and a vertical line through the head.",
+                "drill": {
+                  "setup": "Put a cone behind you on the line of off stump, 1 m behind the crease. The bat goes up straight and does not touch it.",
+                  "reps": "3 sets of 10 slow backlifts, then 10 with a partner feed.",
+                  "progression": "Feed from 8 m and add the forward defence from the next lesson."
+                },
+                "bands": {
+                  "u11_u13": "Cone at 0.7 m. Soft ball feeds from 5 m.",
+                  "u14_u17": "Cone at 1 m. Feeds from 8 m.",
+                  "adult": "Cone at 1 m. Feeds from 10 m."
+                },
+                "film": {
+                  "instruction": "Side-on from cover. Score looks at bat path and head.",
+                  "analysis": "batting",
+                  "options": [
+                    "defence"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.batting.L3",
+              "title": "Forward defence",
+              "goal": "Block a full ball with a straight bat, head over front knee, soft hands.",
+              "why": "It keeps you in. A good forward defence is the base of every front-foot shot.",
+              "written": true,
+              "theory": {
+                "howItWorks": "A straight bat covers the line of the stumps. Head over the front knee puts your eyes over the line of the ball and keeps your balance forward. Soft hands let the ball's energy go into the bat and then drop dead: a longer contact time means a softer push-back. Keeping the bat close to the pad leaves no gap.",
+                "whenToUse": "Balls that are full or on a good length and heading for the stumps. The new ball. A tough spell. A seaming or turning pitch. Close fielders in front of the bat mean you want to keep it on the ground.",
+                "law": {
+                  "label": "Law 36 Leg before wicket",
+                  "url": "https://www.lords.org/mcc/the-laws/leg-before-wicket",
+                  "text": "Put your pad out without a bat and the ball would have hit the stumps, and you can be out LBW. The ball must not have pitched outside leg stump, and the impact must be in line with the stumps (if you play a shot, impact outside off stump is not out). Bat first, pad next to it."
+                },
+                "whatTheBestDo": "The best players do not lunge. They step to the pitch of the ball, head over the knee, bat in front of the pad, hands soft.",
+                "illustrationBrief": "Real batter on a grass pitch, side-on from cover and front-on from the bowler's end. Moment: contact. Highlight: head over front knee, bat in front of pad, ball dropping at the feet. Second image: field diagram on a real ground with close fielders and the batter's gaps marked.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "A full ball on the stumps. You push your pad out and miss. What can happen?",
+                    "a": "You can be out LBW if it would have hit the stumps and pitched in line or on the off side. Bat first, pad close behind."
+                  },
+                  {
+                    "q": "A seamer is hitting the seam on a green pitch. Two slips and a gully. What is the plan?",
+                    "a": "Defend the ball on the stumps, leave outside off, keep hands soft and wait for the loose ball."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Front foot to the pitch of the ball, toe pointing down the pitch or a little towards cover. Head over front knee.",
+                  "Bat comes down in front of the front pad, bat first and pad behind. No gap.",
+                  "Soft hands: top hand guides, bottom hand loose. The ball drops near your front foot."
+                ],
+                "fault": "The head falls away to the off side and the bat pushes at the ball with hard hands.",
+                "fix": "Look at the ball, put your nose over your front toe, and hold the finish for two seconds with the bat in front of the pad.",
+                "illustrationBrief": "Side-on. Moment: contact. Highlight: nose over toe, bat beside the pad, relaxed top hand.",
+                "drill": {
+                  "setup": "Partner feeds underarm from 8 m. A cone on off-stump line 1 m in front of the crease; front foot and bat finish next to it. A ring or hoop 2 m in front as the landing zone.",
+                  "reps": "3 sets of 8 balls. Keep the ball inside the ring.",
+                  "progression": "Feeder uses a bounce, then adds a fielder in the ring."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, feeds from 5 m, ring 1.5 m.",
+                  "u14_u17": "Hard or tennis ball, feeds from 8 m.",
+                  "adult": "Hard ball, feeds from 10 m or a machine."
+                },
+                "film": {
+                  "instruction": "Side-on from cover. Score uses head position, bat path and finish.",
+                  "analysis": "batting",
+                  "options": [
+                    "defence"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.batting.L4",
+              "title": "The straight drive",
+              "goal": "Drive a full ball straight along the ground.",
+              "why": "The most reliable scoring shot against a full ball, and one of the safest because the ball stays on the ground.",
+              "written": true,
+              "theory": {
+                "howItWorks": "The bat swings like a pendulum. Meet the ball when the bat is moving straight and the face is square, and the ball goes straight. Hit it at the bottom of the swing and it stays down; hit it too early and it goes up. A braced front leg and head over the knee keep your body balanced as the bat comes through.",
+                "whenToUse": "Full balls on the stumps or just outside off. Against pace on a good pitch, or full spin you can reach. If mid-off and mid-on are up, drive along the ground between them. If a fielder is deep, take a single.",
+                "law": {
+                  "label": "Law 19 Boundaries",
+                  "url": "https://www.lords.org/mcc/the-laws/boundaries",
+                  "text": "A shot along the ground that reaches the boundary scores 4. A shot over the boundary without touching the ground scores 6. A ball in the air can be caught (Law 33), so keep it down until you are set."
+                },
+                "whatTheBestDo": "The best drivers lead with the front shoulder, hit the ball under their eyes and finish balanced, bat high over the front shoulder.",
+                "illustrationBrief": "Real batter, front-on and side-on. Moment: contact, then the finish. Highlight: head over front knee, hands leading, straight bat line, balance. Second image: field diagram on a real ground showing the straight-drive zone between mid-off and mid-on, two fielders up and two back.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "Third over, mid-off and mid-on both up. The bowler pitches full on off stump. What is your option?",
+                    "a": "Drive along the ground between them. A ball on the ground cannot be caught."
+                  },
+                  {
+                    "q": "A full ball is well outside off and swinging away. Do you drive?",
+                    "a": "No, or only with care. Driving away from your body risks an edge. Leave it, or wait for one closer."
+                  },
+                  {
+                    "q": "You drive and the ball bounces once before the rope. How many?",
+                    "a": "4. It reached the boundary along the ground (Law 19)."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Head over front knee, front foot to the pitch of the ball, shoulders closed.",
+                  "High backlift, high elbow. Hands lead the bat through a straight line.",
+                  "Finish with the bat high over the front shoulder, head still, balanced."
+                ],
+                "fault": "The front foot goes across and the bat swings across the line (hitting to mid-wicket).",
+                "fix": "Step straight towards the bowler. Swing down the line of the ball. Finish pointing to where the ball is going.",
+                "illustrationBrief": "Front-on and side-on. Moment: contact and finish. Highlight: front foot direction, bat path, finish position.",
+                "drill": {
+                  "setup": "Feeder underarm from 10 m. Two cones 3 m apart, 12 m straight behind the feeder, as a goal.",
+                  "reps": "3 sets of 8 balls. A point for each ball through the goal along the ground.",
+                  "progression": "Feeder bounces the ball, then adds a fielder at mid-off."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, feeds from 6 m, goal 3 m wide at 8 m.",
+                  "u14_u17": "Feeds from 10 m, goal at 12 m.",
+                  "adult": "Feeds from 12 m, goal 2.5 m wide at 15 m."
+                },
+                "film": {
+                  "instruction": "Film side-on and front-on. Score looks at head, front foot, bat path and finish.",
+                  "analysis": "batting",
+                  "options": [
+                    "drive"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.batting.L5",
+              "title": "Leaving well",
+              "goal": "Leave balls outside off calmly, and know the ones you must play.",
+              "why": "Good batters leave a lot. Every ball you leave well is a ball that cannot get you out.",
+              "written": true,
+              "theory": {
+                "howItWorks": "A ball outside off stump that swings or seams away can only get you out if you chase it. Lifting the bat up and away and keeping your head still takes the bat out of its path. Your eyes follow the ball until it is in the keeper's gloves, so you spot the one that comes back.",
+                "whenToUse": "Balls well outside off stump, especially with the new ball or on a seaming pitch. Watch the fifth-stump line: a ball outside it is usually a leave. If the ball is on the stumps or could swing back in, play it.",
+                "law": {
+                  "label": "Law 36 Leg before wicket",
+                  "url": "https://www.lords.org/mcc/the-laws/leg-before-wicket",
+                  "text": "You can be out LBW even if you offer no shot: if the ball pitches in line or on the off side, hits you in line with the stumps and would hit them, you are out. A ball left far outside off can be called wide (Law 22). You can still be bowled (Law 32) if a left ball comes back in."
+                },
+                "whatTheBestDo": "Top players leave without fuss. The bat goes up and away, the head stays still and they watch the ball all the way.",
+                "illustrationBrief": "Real batter: front-on from the bowler's end, and slow-motion side-on from the keeper. Moment: ball passing outside off, bat raised. Highlight: bat above the line of the ball, head still, eyes on the ball. Second image: field diagram showing the fifth-stump channel on a real pitch.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "A ball pitches well outside off and you leave it. Any danger?",
+                    "a": "Not from that ball. It may be called wide if very far out. Judge off stump carefully."
+                  },
+                  {
+                    "q": "You leave a ball that pitched in line and hits your pad in line with the stumps. Can you be out?",
+                    "a": "Yes. LBW, even without a shot (Law 36)."
+                  },
+                  {
+                    "q": "New ball, fifth-stump line, swinging in the air. What do you do?",
+                    "a": "Leave it if it is outside off. Keep your eyes on it. Watch for the one that comes back."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Decide early with your eyes: where is off stump, and is the ball outside it?",
+                  "Lift the bat up and over the ball, hands close to your body. Head still, eyes on the ball into the keeper's gloves.",
+                  "Stay balanced, shoulders closed. Do not poke at it."
+                ],
+                "fault": "A half-shot: the bat dangles and meets the ball with hard hands.",
+                "fix": "Commit to a full leave or a full shot. Say leave out loud as the ball passes.",
+                "illustrationBrief": "Front-on from the bowler's end. Moment: ball passing outside off, bat raised. Highlight: bat position against the ball's line, still head.",
+                "drill": {
+                  "setup": "Two cones: one at off stump, one 40 cm outside it. Feeder throws from 12 m: 6 balls outside the second cone, 6 on the stumps.",
+                  "reps": "3 sets of 12 balls. Say leave, or play defence.",
+                  "progression": "Feeder mixes in balls that swing back. Add a keeper to take the leaves."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, feeds from 6 m, cone at 30 cm.",
+                  "u14_u17": "Feeds from 10 m, cone at 35 cm.",
+                  "adult": "Feeds from 12 m, cone at 40 cm."
+                },
+                "film": {
+                  "instruction": "Film front-on and from behind the stumps. Score looks at bat position, head and balance.",
+                  "analysis": "batting",
+                  "options": [
+                    "leave"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            }
+          ]
+        },
+        {
+          "id": "academy.foundation.bowling",
+          "key": "bowling",
+          "title": "Bowling",
+          "lessons": [
+            {
+              "id": "academy.foundation.bowling.L1",
+              "title": "Holding the ball",
+              "goal": "Learn the seam grip and the spinner's grip.",
+              "why": "The grip decides how the ball leaves your hand. A good hold gives control and a ball that does something.",
+              "written": true,
+              "theory": {
+                "howItWorks": "For pace, the first two fingers sit on top of the seam and the thumb underneath. A ball released with the seam upright spins backwards and stays steady in flight, and the seam bites the pitch. For spin, the first finger lies along the seam and the fingers snap over the top. The spin moves air differently on each side of the ball, so it can dip and curve, and the pitch grips it and turns it.",
+                "whenToUse": "Seam up with the new ball and on pitches that help seam. Spin on a dry or dusty pitch or an old ball. On a flat pitch, seam alone does little, so be ready to change plans.",
+                "law": {
+                  "label": null,
+                  "url": null,
+                  "text": "No Law applies. No Law covers the grip."
+                },
+                "whatTheBestDo": "Bowlers hold the ball in the fingers, not the palm, with a relaxed wrist, and check the seam in the hand before the run-up.",
+                "illustrationBrief": "Close-up real photo of a hand holding a red ball in the seam grip, then the spin grip. Camera: macro from the side, then from above. Moment: before release. Highlight: finger positions along the seam, the gap between ball and palm.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "You want to swing the ball. What does the seam need to do?",
+                    "a": "Stay upright and angled the way you want it to swing, with steady backspin."
+                  },
+                  {
+                    "q": "The pitch is dry and crumbling. Which grip may help?",
+                    "a": "The spinner's grip, to turn the ball off the dry surface."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Hold the ball in the fingers, with a small gap between ball and palm.",
+                  "Pace: first two fingers on top of the seam, thumb under. Spin: first finger along the seam, fingers over the top.",
+                  "Keep your wrist relaxed. A tight grip slows the ball and hurts the action."
+                ],
+                "fault": "Holding the ball deep in the palm, so there is no snap.",
+                "fix": "Hold the ball out in your fingers and look for daylight between ball and palm.",
+                "illustrationBrief": "Same macro shots. Moment: the hold and the release. Highlight: the gap and the seam angle.",
+                "drill": {
+                  "setup": "Pass the ball hand to hand in the grip. Then underarm toss to a partner 5 m away, seam upright.",
+                  "reps": "3 sets of 10 tosses. Partner calls upright or wobble.",
+                  "progression": "Bowl from a standing release with a 3-step run towards a cone 10 m away."
+                },
+                "bands": {
+                  "u11_u13": "Soft or light ball, toss from 4 m.",
+                  "u14_u17": "Toss from 5 m, bowl from 8 m.",
+                  "adult": "Toss from 5 m, bowl from 10 m."
+                },
+                "film": {
+                  "instruction": "Film side-on at the umpire's end. Score looks at wrist and hand at release.",
+                  "analysis": "bowling",
+                  "options": [
+                    "pace",
+                    "spin"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.bowling.L2",
+              "title": "Run-up rhythm and the jump",
+              "goal": "Run in smoothly, jump and land balanced behind the crease.",
+              "why": "A smooth run-up and a balanced jump give you speed and accuracy, and a legal landing.",
+              "written": true,
+              "theory": {
+                "howItWorks": "You build speed in the run-up and the jump carries that speed into the delivery. The jump goes up and a little forward, not out, so you land in balance with the back foot parallel to the crease and shoulders closed. Bowlers land shoulders closed, front-on or semi-open: all three are fine if you repeat the same action every ball. Land off balance and the body twists, so the ball is released early or late.",
+                "whenToUse": "Every ball. In a long spell a smooth run-up saves energy. On a slow pitch you may need more effort. On a wet or slippery run-up, shorten the run and stay in balance.",
+                "law": {
+                  "label": "Law 21 No ball",
+                  "url": "https://www.lords.org/mcc/the-laws/no-ball",
+                  "text": "It is a no-ball if your front foot lands beyond the popping crease, or if your back foot touches or goes outside the return crease at landing. The batting side gets a run, and the ball is bowled again. A batter cannot be bowled, LBW, caught or stumped off a no-ball. A free hit after a no-ball is a playing condition, not a Law."
+                },
+                "whatTheBestDo": "Great bowlers repeat the same run-up and the same jump every ball. Their feet land on the same marks.",
+                "illustrationBrief": "Real bowler on grass. Camera: side-on from the umpire's position at waist height, and from behind. Moment: the jump and back-foot landing. Highlight: back foot inside the return crease, head level, shoulders closed (a front-on or semi-open bowler is shown from behind as well, to show their own action repeated).",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "Your front foot lands over the popping crease. What is the call?",
+                    "a": "No-ball (Law 21). The batting side gets a run and the ball is bowled again."
+                  },
+                  {
+                    "q": "The run-up is wet and slippery. What do you do?",
+                    "a": "Shorten the run, keep the rhythm, land balanced and stay behind the crease."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Run in smoothly and tall. Same steps every time. Count them.",
+                  "Jump up and slightly forward. Land with the back foot parallel to the crease, shoulders closed. If your natural action is front-on or semi-open, keep that action; what matters is that you repeat it every ball.",
+                  "Head level, eyes on the target at landing."
+                ],
+                "fault": "Running too fast and landing off balance, so the front foot goes over the crease.",
+                "fix": "Take two steps off the run-up. Mark your start and landing spot with cones.",
+                "illustrationBrief": "Side-on and from behind. Moment: jump and landing. Highlight: back foot in the return crease, hip and shoulder line.",
+                "drill": {
+                  "setup": "Mark your run-up with two cones. Place a cone just behind the popping crease for the front foot. Bowl at a target stump from the full pitch.",
+                  "reps": "3 sets of 6 balls. A point for each ball with the front foot behind the cone.",
+                  "progression": "Bowl 12 balls without a no-ball."
+                },
+                "bands": {
+                  "u11_u13": "Shorter run (5 to 8 steps). Pitch length per league.",
+                  "u14_u17": "8 to 12 steps. Full pitch.",
+                  "adult": "Your normal run-up. Full pitch."
+                },
+                "film": {
+                  "instruction": "Film from behind and side-on at the umpire's position. Score looks at jump, landing and balance. Side-on, front-on and semi-open actions are all accepted; the score rewards consistency, not one action.",
+                  "analysis": "bowling",
+                  "options": [
+                    "pace"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.bowling.L3",
+              "title": "High front arm and braced front leg",
+              "goal": "Build a strong base and a tall action.",
+              "why": "A braced front leg and a high front arm turn run-up speed into ball speed, and they protect your back.",
+              "written": true,
+              "theory": {
+                "howItWorks": "The front leg lands firm like a post. Your body moves over it and rotates, so run-up speed passes to the hips, then chest, then arm, then the ball: a chain, like a whip. A high front arm pulls the chest round and keeps the head up. The ECB says fast bowling puts about three times your body weight through the lower back on every ball, so a sound action matters.",
+                "whenToUse": "Every ball for pace bowlers. In junior hard-ball matches the ECB limits overs per spell and per day. Ages 12 and 13 can bowl 5 overs a spell and 10 a day, for example. Know your limit before you plan a spell.",
+                "law": {
+                  "label": "Law 21 No ball",
+                  "url": "https://www.lords.org/mcc/the-laws/no-ball",
+                  "text": "The front foot must land behind the popping crease. A braced front leg that lands too far forward gives a no-ball (Law 21)."
+                },
+                "whatTheBestDo": "Top fast bowlers land tall on a firm front leg, finish with the chest facing the batter and the head still, then run off the side of the pitch.",
+                "illustrationBrief": "Real fast bowler. Camera: side-on and from behind. Moment: front foot landing and release. Highlight: braced front leg, high front arm, head level. Second image: a real ground diagram with spell limits by age band in a small table.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "The front knee collapses at landing. What do you lose?",
+                    "a": "Energy. Speed leaks away and your back takes more load."
+                  },
+                  {
+                    "q": "You are 13 in a junior hard-ball match. How many overs in one spell?",
+                    "a": "5 overs per spell, 10 in the day (ECB, S1)."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Land on a firm front leg, knee braced: not locked, not collapsing.",
+                  "High front arm: reach tall, then pull down and round.",
+                  "Finish with the head still and chest facing the batter, then run off the side of the pitch."
+                ],
+                "fault": "The front arm drops early and the front leg collapses.",
+                "fix": "Reach up with your front hand and say tall. Practise standing, with a short run.",
+                "illustrationBrief": "Side-on. Moment: front foot landing. Highlight: front arm height and leg angle.",
+                "drill": {
+                  "setup": "Stand side-on, back foot behind a cone. Mark the front foot spot with a cone 1 m ahead. Bowl from a standing position, no run-up, at a stump 10 m away.",
+                  "reps": "3 sets of 6 balls.",
+                  "progression": "Add a 3-step run, then half your run-up."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, target 8 m. Stop if tired.",
+                  "u14_u17": "Target 12 m.",
+                  "adult": "Target 15 m. Warm up first."
+                },
+                "film": {
+                  "instruction": "Side-on and from behind. Score looks at front arm, front leg and head.",
+                  "analysis": "bowling",
+                  "options": [
+                    "pace"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.bowling.L4",
+              "title": "Hit a line and length",
+              "goal": "Land the ball on a target on a good length.",
+              "why": "A bowler who hits the same spot over after over gives the batter nothing easy. Control comes before pace.",
+              "written": true,
+              "theory": {
+                "howItWorks": "Where the ball lands decides how it bounces. A full ball arrives low and early, so the batter can drive. A short ball sits up and goes over the stumps or is hit hard. A good length leaves the batter unsure whether to go forward or back. Line decides what the batter can hit: straight lines threaten the stumps and LBW; wide lines tempt edges. Coach's guide for adult pace, measured from the batter's stumps: yorker up to 2 m, full 2 to 6 m, good 6 to 8 m, short over 8 m (shorter for juniors).",
+                "whenToUse": "On a pitch with bounce, bowl fuller. On a slow pitch, bowl a touch shorter. With a strong off-side field, bowl on or just outside off stump. With a leg-side field, bowl straighter.",
+                "law": {
+                  "label": "Law 22 Wide ball",
+                  "url": "https://www.lords.org/mcc/the-laws/wide-ball",
+                  "text": "A ball that passes out of the batter's reach is a wide (Law 22). A full toss above waist height is a no-ball (Law 21). A straight ball can bowl the batter (Law 32) or win an LBW (Law 36)."
+                },
+                "whatTheBestDo": "The best bowlers pick a spot on the pitch and hit it again and again. They change it only by plan.",
+                "illustrationBrief": "Real pitch seen from behind the bowler: markers for yorker, full, good and short length, with the line channel marked. Moment: ball landing. Highlight: the target spot with a cone.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "The pitch is slow and the ball is not bouncing. What do you do?",
+                    "a": "Bowl a touch shorter to make the batter play back and mistime."
+                  },
+                  {
+                    "q": "The captain sets 3 slips and a gully. Where do you bowl?",
+                    "a": "On or just outside off stump on a good length, to draw the edge."
+                  },
+                  {
+                    "q": "The ball passes far outside the batter's reach. What is the call?",
+                    "a": "A wide (Law 22). The batting team gets a run and the over gets an extra ball."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Pick a target spot before you run in. Focus on the spot, not the batter.",
+                  "Same run-up, same landing, same release height every ball.",
+                  "Check where each ball lands. Adjust by small amounts."
+                ],
+                "fault": "The ball sprays wide because the front arm and head pull away.",
+                "fix": "Point the front arm at the target. Finish with the chest facing the batter. Keep your head still.",
+                "illustrationBrief": "From behind the bowler. Moment: release. Highlight: front arm pointing at the target spot.",
+                "drill": {
+                  "setup": "Place a cone on a good length (6 to 8 m from the stumps for adults, closer for juniors) on off-stump line. Bowl at a single stump.",
+                  "reps": "4 overs of 6 balls. A point for each ball landing in a 1 m box round the cone.",
+                  "progression": "Move the target to middle stump, then change line every 3 balls."
+                },
+                "bands": {
+                  "u11_u13": "Target 3 to 4 m from the stumps. Box 1.5 m.",
+                  "u14_u17": "Target 4 to 6 m. Box 1.2 m.",
+                  "adult": "Target 6 to 8 m. Box 1 m."
+                },
+                "film": {
+                  "instruction": "Film from behind and side-on. Score uses action and release; the landing spot is your own tally.",
+                  "analysis": "bowling",
+                  "options": [
+                    "pace"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.bowling.L5",
+              "title": "Spin basics: release and flight",
+              "goal": "Release with the fingers and give the ball some air.",
+              "why": "Spin needs control before it needs turn. A good release makes the ball dip and drift, and then turn.",
+              "written": true,
+              "theory": {
+                "howItWorks": "Your fingers rip across the seam and the ball spins quickly. In the air, the spin moves the air differently on each side, so the ball can curve and dip. When it lands, the spin grips the pitch and turns it. More spin and a good landing spot give more effect. A slower ball spends longer in the air, so there is more time to dip and drift.",
+                "whenToUse": "On a dry or dusty pitch, or an old ball. Against a batter who plays on the front foot. With close fielders, try to beat the bat. With a deep field, aim for tight lines.",
+                "law": {
+                  "label": "Law 36 Leg before wicket",
+                  "url": "https://www.lords.org/mcc/the-laws/leg-before-wicket",
+                  "text": "A ball that pitches outside leg stump cannot get a batter out LBW. A spinner aiming at leg stump must pitch in line or on the off side (Law 36). A batter who steps out can be stumped (Law 39)."
+                },
+                "whatTheBestDo": "Good spinners repeat their action, vary the speed and give the ball air. They bowl at the stumps and change the line only by plan.",
+                "illustrationBrief": "Real spinner. Camera: from behind and side-on. Moment: the release. Highlight: the finger flick, wrist angle and the ball leaving the fingers.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "A spinner pitches outside leg stump. The ball hits the pad in front of the stumps. Is it LBW?",
+                    "a": "No. Pitching outside leg stump rules out LBW (Law 36)."
+                  },
+                  {
+                    "q": "The batter dances down the pitch and misses. The keeper whips the bails off. Out?",
+                    "a": "Yes, stumped (Law 39), if the batter is out of their ground."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Fingers rip across the seam at release. Wrist relaxed.",
+                  "Give the ball air. Do not push it flat. Let it loop.",
+                  "Land the ball on your target spot again and again before you chase turn."
+                ],
+                "fault": "Pushing the ball flat with the palm, so there is no spin or flight.",
+                "fix": "Feel the seam under your fingers and flick. Let the ball loop higher.",
+                "illustrationBrief": "Side-on and from above. Moment: release. Highlight: finger movement and ball angle.",
+                "drill": {
+                  "setup": "Bowl from a standing position at a 1 m x 1 m target square 8 m away, with a cone behind it.",
+                  "reps": "3 sets of 8 balls.",
+                  "progression": "Add a 3-step run-up, then bowl at a single stump."
+                },
+                "bands": {
+                  "u11_u13": "Target 6 m. Soft ball.",
+                  "u14_u17": "Target 8 m.",
+                  "adult": "Target 10 m."
+                },
+                "film": {
+                  "instruction": "Side-on and from behind. Score looks at release and body position.",
+                  "analysis": "bowling",
+                  "options": [
+                    "spin"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            }
+          ]
+        },
+        {
+          "id": "academy.foundation.fielding",
+          "key": "fielding",
+          "title": "Fielding",
+          "lessons": [
+            {
+              "id": "academy.foundation.fielding.L1",
+              "title": "Ready position and watching the ball",
+              "goal": "Be on your toes and moving as the bat hits the ball.",
+              "why": "A ready fielder gets to the ball a step earlier. That is a single saved, or a catch taken.",
+              "written": true,
+              "theory": {
+                "howItWorks": "Feet apart, knees bent and weight on the balls of your feet lets you push off in any direction. A small hop as the bowler releases (a split step) loads your legs, so your first step is faster. Watching the batter's bat, not the bowler, shows you the shot early.",
+                "whenToUse": "Every ball. Close to the bat, stay low and wait for the shot. In the deep, walk in as the bowler runs up. In white-ball powerplays fewer fielders may be out on the boundary, so the ring needs sharp fielders (the exact rule is a playing condition for your league).",
+                "law": {
+                  "label": "Law 28 The fielder",
+                  "url": "https://www.lords.org/mcc/the-laws/the-fielder",
+                  "text": "Fielders may stop the ball only with their body. If a fielder uses a cap or other kit to stop or catch the ball, the batting side gets 5 penalty runs (Law 28)."
+                },
+                "whatTheBestDo": "Top fielders move a little before the ball is hit. They never stand still when the bowler runs in.",
+                "illustrationBrief": "Real fielder at cover. Camera: front-on from the batter's end and side-on. Moment: split step as the bowler releases. Highlight: balanced feet, hands ready, eyes on the bat. Second image: field diagram on a real ground with the basic positions named.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "You are at cover. When do you move?",
+                    "a": "As the bowler releases, with a small hop, so you are already moving when the ball is hit."
+                  },
+                  {
+                    "q": "You stop a ball with your cap. What happens?",
+                    "a": "The batting side gets 5 penalty runs (Law 28)."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Feet shoulder-width apart, knees bent, weight on the balls of your feet.",
+                  "Hands in front, relaxed, eyes on the bat.",
+                  "Small hop as the bowler lets go, then go with the ball."
+                ],
+                "fault": "Standing flat-footed with hands on knees.",
+                "fix": "Stand tall, do the hop, hold your hands in front. Count a hop on every ball.",
+                "illustrationBrief": "Side-on. Moment: the split step. Highlight: weight forward, hands in front.",
+                "drill": {
+                  "setup": "Partner stands 10 m away and rolls or hits the ball left or right. Two cones 5 m apart behind you as the goal to run to.",
+                  "reps": "3 sets of 8 balls, one hop each time.",
+                  "progression": "Partner hits with a bat and calls left or right late."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, 6 m, cones 4 m apart.",
+                  "u14_u17": "8 m.",
+                  "adult": "10 m."
+                },
+                "film": {
+                  "instruction": "Film the ready position and first step.",
+                  "analysis": "ground_fielding",
+                  "options": []
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.fielding.L2",
+              "title": "Ground fielding: the long barrier",
+              "goal": "Stop the ball with a solid body line.",
+              "why": "The long barrier stops the ball when you cannot afford to miss it, such as on a quick outfield. It saves boundaries.",
+              "written": true,
+              "theory": {
+                "howItWorks": "Drop one knee to the ground beside your other heel. That makes a wall of your leg and body behind the ball. Even if your hands miss, your leg stops it. Staying behind the ball means a miss still has a second chance.",
+                "whenToUse": "When the ball is hit hard along the ground, on a fast outfield or an uncertain bounce, or near the boundary to stop a four. On a slow outfield, use the quicker pick-up when you need a fast throw.",
+                "law": {
+                  "label": "Law 19 Boundaries",
+                  "url": "https://www.lords.org/mcc/the-laws/boundaries",
+                  "text": "If the ball touches the boundary rope, or a fielder touches it while grounded over or past the rope, it is a boundary: 4 runs (Law 19)."
+                },
+                "whatTheBestDo": "Top fielders get to the line of the ball, get low and stay behind it, eyes on the ball until it is in the hands.",
+                "illustrationBrief": "Real fielder, side-on and from behind. Moment: knee down, hands in front. Highlight: leg behind the line of the ball, head over the ball, relaxed hands.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "A hard ball is coming fast and the outfield is wet. Which method?",
+                    "a": "The long barrier. It stops the ball even if the hands miss."
+                  },
+                  {
+                    "q": "You slide and touch the ball while your body is over the rope. Result?",
+                    "a": "A boundary, 4 runs (Law 19)."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Get behind the line of the ball, head over it.",
+                  "Drop the back knee next to the front heel to make a barrier.",
+                  "Hands relaxed, take the ball in front of the body."
+                ],
+                "fault": "Reaching sideways with the knee off the ground.",
+                "fix": "Run to the line first. Get your feet there, then your knee.",
+                "illustrationBrief": "Side-on and from behind. Moment: ball arrives at the hands, knee down. Highlight: the barrier line.",
+                "drill": {
+                  "setup": "Feeder rolls balls from 8 m. A cone 3 m each side as targets. A cone 2 m behind you marks the barrier.",
+                  "reps": "3 sets of 8 balls.",
+                  "progression": "Feeder hits the ball with a bat; pick up and throw to a cone 15 m away."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, feeder 6 m.",
+                  "u14_u17": "Feeder 8 m.",
+                  "adult": "Feeder 10 m."
+                },
+                "film": {
+                  "instruction": "Film the long barrier: approach, knee down, stop.",
+                  "analysis": "ground_fielding",
+                  "options": []
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.fielding.L3",
+              "title": "Catching with soft hands",
+              "goal": "Catch high and low balls with cupped, giving hands.",
+              "why": "Catches win matches. Soft hands are the difference between holding the ball and juggling it.",
+              "written": true,
+              "theory": {
+                "howItWorks": "A fast ball carries a lot of momentum. If your hands stay hard and stop dead, the force comes back as a sting and the ball can bounce out. If your hands give back with the ball, it takes longer to stop, the force is smaller and the ball stays. High catches: fingers up, thumbs together. Low catches: fingers down, little fingers together.",
+                "whenToUse": "Any chance that comes to hand. Close catchers stay low. In the deep, judge the ball in the air and get under it. On a high ball, call mine, loud and clear.",
+                "law": {
+                  "label": "Law 33 Caught",
+                  "url": "https://www.lords.org/mcc/the-laws/caught",
+                  "text": "A batter is out caught if the ball hits the bat, or the hand holding it, and a fielder catches it before it touches the ground (Law 33). The fielder must have the ball under control."
+                },
+                "whatTheBestDo": "Top catchers watch the ball into the hands, give with it, and keep the head still.",
+                "illustrationBrief": "Real fielder at slip and in the outfield. Camera: side-on and from behind. Moment: ball arriving in the hands. Highlight: cupped hands, giving arms, eyes on the ball.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "The ball is hit hard and straight at your waist. How do you take it?",
+                    "a": "Fingers down, little fingers together, hands give back with the ball."
+                  },
+                  {
+                    "q": "The ball touches the ground just before you catch it. Out?",
+                    "a": "No. The catch must be taken before the ball touches the ground (Law 33)."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Eyes on the ball. Hands cupped in front, fingers soft.",
+                  "Give with the ball: draw the hands towards your body at the catch.",
+                  "Head still. Call mine on high balls."
+                ],
+                "fault": "Hands stiff, so the ball bounces out.",
+                "fix": "Pull the hands in towards your chest as the ball arrives. Think catch and hug.",
+                "illustrationBrief": "Side-on, then from behind. Moment: ball into hands. Highlight: hand shape and arm give.",
+                "drill": {
+                  "setup": "Partner underarm throws from 6 m. Mix high, waist and low throws.",
+                  "reps": "3 sets of 10 catches.",
+                  "progression": "Partner throws harder and from further, then hits with a bat."
+                },
+                "bands": {
+                  "u11_u13": "Soft or tennis ball, 4 m.",
+                  "u14_u17": "Hard ball, 6 m.",
+                  "adult": "Hard ball, 8 m."
+                },
+                "film": {
+                  "instruction": "Film catching: high, waist and low balls.",
+                  "analysis": "catch",
+                  "options": []
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.fielding.L4",
+              "title": "Overarm throwing",
+              "goal": "Throw flat and accurate to the stumps.",
+              "why": "A good throw saves runs and can win a run out. Accuracy comes before power.",
+              "written": true,
+              "theory": {
+                "howItWorks": "A good throw builds up from the ground: back leg pushes, hips turn, chest turns, then the arm whips through and releases. This chain passes momentum from the big muscles to the ball. A flat throw gets there faster and is easier to take. A higher throw goes further. Lead with the front elbow and point your front shoulder at the target.",
+                "whenToUse": "A flat, fast throw over the top of the stumps for a run out. A higher throw from the deep, with a relay. Throw to the end where the batters are about to arrive.",
+                "law": {
+                  "label": "Law 38 Run out",
+                  "url": "https://www.lords.org/mcc/the-laws/run-out",
+                  "text": "A batter is run out if the fielding side breaks the wicket while the batter is out of their ground (Law 38). Misfields and wild throws lead to overthrows (Laws 18 and 19)."
+                },
+                "whatTheBestDo": "Top fielders throw from a strong base. They step towards the target and follow through.",
+                "illustrationBrief": "Real fielder, front-on and side-on. Moment: release. Highlight: front shoulder pointing at the target, elbow high, follow-through. Second image: field diagram of a throw line to the stumps and where to back up.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "The ball is hit to mid-wicket and two batters are running. Where do you aim?",
+                    "a": "At the end where the batter is furthest from the crease, hitting the stumps if you can."
+                  },
+                  {
+                    "q": "You are on the boundary and need to throw far. Flat or high?",
+                    "a": "Higher, or a relay, so the ball goes further."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Grip across the seam with the first two fingers. Back foot pushes, hips turn first.",
+                  "Front shoulder points at the target. Front elbow leads. Arm whips through.",
+                  "Step towards the target and follow through."
+                ],
+                "fault": "Throwing with the arm only, and the feet stay still.",
+                "fix": "Step towards the target and let the back foot push. Whole body first, arm last.",
+                "illustrationBrief": "Side-on. Moment: release and follow-through. Highlight: shoulder line and step.",
+                "drill": {
+                  "setup": "A single stump 15 m away. A partner behind it, with a cone as a target.",
+                  "reps": "3 sets of 8 throws.",
+                  "progression": "Run in and throw after picking up a rolled ball."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, 10 m.",
+                  "u14_u17": "12 m.",
+                  "adult": "15 to 20 m."
+                },
+                "film": {
+                  "instruction": "Film the overarm throw and follow-through.",
+                  "analysis": "throw",
+                  "options": []
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.fielding.L5",
+              "title": "Backing up",
+              "goal": "Back up every throw so a miss never costs runs.",
+              "why": "Overthrows give away easy runs. A fielder who backs up saves them.",
+              "written": true,
+              "theory": {
+                "howItWorks": "A throw that misses the stumps carries on along the same line. If you stand behind the stumps on that line, you are there to stop it. Move when the throw is made, not after the miss. Keep your eyes on the ball and your body behind the line.",
+                "whenToUse": "Every throw at the stumps. The bowler, the keeper and the nearest fielder back up. If the ball may reach the boundary, a deeper fielder runs to cut it off. Strong back-up is worth runs in tight finishes.",
+                "law": {
+                  "label": "Law 19 Boundaries",
+                  "url": "https://www.lords.org/mcc/the-laws/boundaries",
+                  "text": "If an overthrow reaches the boundary, the batting side scores the runs already run plus 4 (Laws 18 and 19). Backing up saves them."
+                },
+                "whatTheBestDo": "Top fielding sides always have somebody behind every throw, even in the nets.",
+                "illustrationBrief": "Real match scene from behind the stumps. Moment: a throw coming in with a back-up fielder on the line. Highlight: the back-up's position on the line of the throw. Second image: field diagram showing back-up positions from cover, mid-wicket and the bowler.",
+                "deeper": [],
+                "scenarios": [
+                  {
+                    "q": "A fielder throws from cover to the bowler's end. Where does the bowler stand?",
+                    "a": "Behind the stumps on the line of the throw. A miss will carry on to him."
+                  },
+                  {
+                    "q": "The back-up misses and the ball runs to the rope. How many extra?",
+                    "a": "The runs already completed plus 4 (Laws 18 and 19)."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Move as the throw is made. Get on the line behind the stumps.",
+                  "Stay a few steps back from the stumps (about 5 m).",
+                  "Eyes on the ball. Stay low and ready."
+                ],
+                "fault": "Waiting to see if the throw misses.",
+                "fix": "Run to the back-up spot the moment the ball is picked up. Make it a habit.",
+                "illustrationBrief": "From behind the stumps. Moment: the throw. Highlight: the back-up on the line.",
+                "drill": {
+                  "setup": "Fielder throws at a stump from 15 m. A back-up stands 5 m behind the stump on the line of the throw.",
+                  "reps": "3 sets of 8 throws. Back-up scores a point for each stop.",
+                  "progression": "Add a second back-up for angled throws."
+                },
+                "bands": {
+                  "u11_u13": "Throw from 10 m, back-up 4 m back.",
+                  "u14_u17": "12 m, 5 m.",
+                  "adult": "15 m, 6 m."
+                },
+                "film": {
+                  "instruction": "Film the back-up position and the stop.",
+                  "analysis": "ground_fielding",
+                  "options": []
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            }
+          ]
+        },
+        {
+          "id": "academy.foundation.gamesense",
+          "key": "gamesense",
+          "title": "Game sense",
+          "lessons": [
+            {
+              "id": "academy.foundation.gamesense.L1",
+              "title": "How the game works",
+              "goal": "Know how runs and wickets happen, and why every ball matters.",
+              "why": "If you know how the game is won, every ball makes more sense, and you stop giving your wicket away.",
+              "written": true,
+              "theory": {
+                "howItWorks": "A team scores runs by running between the wickets or hitting the ball to the boundary. A team loses a wicket when a batter is out. A side bats until it has lost 10 wickets or its overs run out. The side with more runs wins. A wicket is worth more than a run, because it ends a batter's chance to score.",
+                "whenToUse": "Always. Early on, protect your wicket. Late in an innings, with wickets in hand, take more risk. If you are bowling, wickets slow the scoring more than anything else.",
+                "law": {
+                  "label": "Law 32 Bowled",
+                  "url": "https://www.lords.org/mcc/the-laws/bowled",
+                  "text": "Ways to get out in a junior game, in simple form: bowled (Law 32), caught (Law 33), LBW (Law 36), run out (Law 38) and stumped (Law 39). Runs are scored by running (Law 18) or by hitting the boundary: 4 along the ground and 6 in the air (Law 19). Other ways out (hit wicket, handling the ball, obstructing, timed out) come later."
+                },
+                "whatTheBestDo": "Top teams know the score, the overs left and the wickets in hand at all times. They make a plan before every over.",
+                "illustrationBrief": "A real match scene with a scoreboard visible: runs, wickets, overs. Camera: wide shot from the stands. Highlight: the three numbers on the board. Second image: a real ground labelled with the stumps, boundary and the pitch.",
+                "deeper": [
+                  {
+                    "title": "Five ways out you meet first",
+                    "text": "Bowled: the ball hits your stumps. Caught: a fielder catches it before it bounces. LBW: your leg stops a ball that would have hit the stumps. Run out: the fielders break the stumps while you are short of the crease. Stumped: the keeper breaks the stumps while you are out of the crease and the ball has been bowled."
+                  },
+                  {
+                    "title": "What is a good score?",
+                    "text": "It depends on the pitch and the format. Ask: how many runs per over do I need, and how many wickets do I have? Use these two numbers for every decision."
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "q": "You hit the ball along the ground and it reaches the rope. How many runs?",
+                    "a": "4 (Law 19)."
+                  },
+                  {
+                    "q": "The ball hits your pad in front of the stumps, but pitched outside leg. Out?",
+                    "a": "Not out LBW, because the ball pitched outside leg stump (Law 36)."
+                  },
+                  {
+                    "q": "Eight overs left, seven wickets in hand, need 60. What is your approach?",
+                    "a": "Keep wickets in hand, take singles and boundaries. You have time. Increase risk only as the overs run down."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Know the three numbers: runs, wickets and overs.",
+                  "Make a plan for each over: defend, rotate or attack.",
+                  "Respect a good ball. Punish a bad ball."
+                ],
+                "fault": "Playing the same way whatever the score.",
+                "fix": "Before each over, say your plan in one line: defend, rotate or attack.",
+                "illustrationBrief": "Real batter in a net with a scoreboard on a phone or whiteboard beside. Highlight: the target card.",
+                "drill": {
+                  "setup": "Six-ball game. A feeder bowls 6 balls from 10 m. The batter scores 1 for each ball hit on the ground to a gap between two cones, loses 3 for each miss on the stumps. A wall target with cones 4 m apart on each side.",
+                  "reps": "4 overs. Record the score.",
+                  "progression": "Add a fielder and a wicket count: 3 wickets to lose."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, feeder 6 m.",
+                  "u14_u17": "Feeder 10 m.",
+                  "adult": "Feeder 12 m."
+                },
+                "film": {
+                  "instruction": "Film the best 6 balls. The score is on technique; the game result is your own tally.",
+                  "analysis": "batting",
+                  "options": [
+                    "defence",
+                    "drive"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.gamesense.L2",
+              "title": "Reading the field",
+              "goal": "See the gaps and choose where to hit.",
+              "why": "The field tells you where the bowler wants you to hit, and where the safe runs are.",
+              "written": true,
+              "theory": {
+                "howItWorks": "Fielders are placed to stop runs or take catches. Between every pair of fielders is a gap. A ball hit along the ground through a gap runs to the boundary. Fielders close to the bat (slips, short leg) take catches. Fielders on the ring (cover, mid-wicket) save singles. Fielders on the boundary save fours and sixes. The field shows the bowler's plan: three slips and a gully say the bowler wants an edge.",
+                "whenToUse": "Before every ball, look round and count fielders on each side. Which side has fewer? Where is the gap? A gap in the ring, a single. A gap near the boundary, a four. Look again after every change.",
+                "law": {
+                  "label": null,
+                  "url": null,
+                  "text": "No Law applies. The Laws leave the field to the captain, within limits set by the playing conditions of your league or format (for example, how many fielders can be outside a circle in the powerplay: it depends on your league). Check with the umpires before the match."
+                },
+                "whatTheBestDo": "Top batters know every fielder's position without looking twice. They hit the ball into the space and not at the fielder.",
+                "illustrationBrief": "Real ground photographed from above with fielders marked. Show a standard attacking field and a defensive field. Highlight the gaps in a contrasting line. A second image shows how the field moves when the bowler changes plan.",
+                "deeper": [
+                  {
+                    "title": "The 8 names to know",
+                    "text": "Slip (next to the keeper, off side), gully (wider than slip), point (square on the off side), cover (between point and mid-off), mid-off, mid-on, mid-wicket (leg side, square-ish) and square leg (square on the leg side). Fine leg is behind square on the leg side. Third man is behind square on the off side."
+                  },
+                  {
+                    "title": "Attacking and defensive fields",
+                    "text": "An attacking field has close fielders and fewer on the boundary. A defensive field has most fielders on the boundary. A change from attacking to defensive after a boundary tells you the bowler is worried."
+                  },
+                  {
+                    "title": "Where to hit",
+                    "text": "Your best shot is one you can play well into a gap. Do not choose the shot first and the gap after."
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "q": "It is the 18th over of a 20-over game. Fine leg is up. The bowler goes full and straight. What is your option?",
+                    "a": "Fine leg is up, so there is space behind square on the leg side. Play a flick or a scoop to the gap if you have the skill, or drive straight if mid-on is back. Choose the shot you can play well."
+                  },
+                  {
+                    "q": "Two slips and a gully, no fielders on the leg side boundary. A ball is short and wide. What do you do?",
+                    "a": "Cut it into the open space on the off side behind point, or leave it. Do not hit up in the air to the slips."
+                  },
+                  {
+                    "q": "The field spreads after you hit a four. What does it tell you?",
+                    "a": "The captain wants to stop boundaries and you can take singles into the gaps."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Look round before every ball. Count the gaps.",
+                  "Choose the shot you play well that goes to a gap.",
+                  "After a change in the field, look again."
+                ],
+                "fault": "Hitting the ball straight at a fielder.",
+                "fix": "Point to the gap in your head before the ball is bowled.",
+                "illustrationBrief": "Camera behind the batter looking down the pitch at the field. Highlight: the gap. Moment: batter turns head to look.",
+                "drill": {
+                  "setup": "Place 5 cones as fielders on a half circle. Feeder rolls underarm from 10 m. The batter hits to the biggest gap. A call of gap left or gap right by a coach tests it.",
+                  "reps": "3 sets of 8 balls.",
+                  "progression": "Move a cone after each ball. Batter calls the gap before the feed."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, 6 m, cones at 12 m.",
+                  "u14_u17": "10 m, cones at 18 m.",
+                  "adult": "12 m, cones at 25 m."
+                },
+                "film": {
+                  "instruction": "Film your shots to a gap. Score looks at technique; the gap hit is your own tally.",
+                  "analysis": "batting",
+                  "options": [
+                    "drive"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.gamesense.L3",
+              "title": "Calling and running between wickets",
+              "goal": "Call clearly and run safe singles.",
+              "why": "Running between the wickets is a team job. A bad call gives a wicket away, and a good call adds runs.",
+              "written": true,
+              "theory": {
+                "howItWorks": "The batter who can see the ball better makes the call. The striker calls for shots in front of the wicket. The non-striker calls for balls behind the wicket (a ball hit behind square). Calls are loud and clear: Yes, No or Wait. The partner repeats it. Running quickly and turning low, with the bat out in front, saves time.",
+                "whenToUse": "Singles to a fielder who is deep or a long way from the stumps. Never for a ball played straight to a close fielder. Double-check with the speed of the fielder, the arm of the thrower, and the state of the match.",
+                "law": {
+                  "label": "Law 18 Scoring runs",
+                  "url": "https://www.lords.org/mcc/the-laws/scoring-runs",
+                  "text": "A run counts only if both batters make good their ground at the opposite ends (Law 18). If a batter does not reach the crease, it is a short run and does not count. A batter who is out of the ground when the wicket is broken is run out (Law 38)."
+                },
+                "whatTheBestDo": "Top pairs call early, run hard, and trust the call. They never hesitate halfway.",
+                "illustrationBrief": "Real match scene from the side: two batters running, one turning, bat extended. Camera: from the side, at wicket height. Highlight: the bat grounded in the crease at the turn. A field diagram shows who calls in each part of the field.",
+                "deeper": [
+                  {
+                    "title": "Who calls?",
+                    "text": "In front of the wicket, the striker calls. Behind the wicket, the non-striker calls. A ball played to the keeper or right back at the bowler is a No. A call of Wait means hold your ground, see where the fielder is, then call Yes or No."
+                  },
+                  {
+                    "title": "The turn",
+                    "text": "Slide or stretch the bat in as you arrive. Turn on the inside foot so you can start the second run quickly. Push the bat in past the line, not just over it."
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "q": "The ball is hit to point and there is a fielder 5 m away. Do you run?",
+                    "a": "No. A close fielder will get to the stumps quickly. Keep your ground."
+                  },
+                  {
+                    "q": "The ball goes behind square on the leg side. Who calls?",
+                    "a": "The non-striker, because they can see the ball better."
+                  },
+                  {
+                    "q": "You run two but the second batter's bat did not reach the crease on the first run. How many runs?",
+                    "a": "One run fewer. It is a short run (Law 18), so the umpire does not count it."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Call loud and early: Yes, No or Wait.",
+                  "Run with the bat out in front, turn low.",
+                  "Back your partner. Never stop halfway."
+                ],
+                "fault": "A quiet call and both batters at the same end.",
+                "fix": "Make a call of at least two words: Yes, one. Practise with your partner in the nets.",
+                "illustrationBrief": "Side-on at wicket height. Moment: the turn and bat grounded. Highlight: bat in the crease.",
+                "drill": {
+                  "setup": "Two stumps 20 m apart. Partner and you run singles on a coach's call. Cones mark the crease at each end.",
+                  "reps": "6 runs per set, 3 sets. Switch ends.",
+                  "progression": "Coach throws a ball to a fielder who tries to hit the stumps."
+                },
+                "bands": {
+                  "u11_u13": "Pitch length per league (17 to 19 yards).",
+                  "u14_u17": "22 yards, 20.1 m.",
+                  "adult": "22 yards, 20.1 m."
+                },
+                "film": {
+                  "instruction": "Film the shot that starts the run. Score looks at technique; the call and run are your own tally.",
+                  "analysis": "batting",
+                  "options": [
+                    "defence",
+                    "drive"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.gamesense.L4",
+              "title": "Extras and the umpire's signals",
+              "goal": "Know no-ball, wide, bye and leg bye.",
+              "why": "Extras change the score and the plan. A batter who knows them can score free runs, and a bowler who knows them avoids giving them.",
+              "written": true,
+              "theory": {
+                "howItWorks": "An extra is a run that does not come from the bat. No-balls and wides are the bowler's fault and add one run and a new ball. Byes and leg byes are runs taken when the ball misses the bat. A no-ball can come from the front foot over the line, or a high full toss. A wide is a ball too far from the batter to play.",
+                "whenToUse": "Bowlers: aim to avoid no-balls and wides; they give free runs. Batters: on a no-ball, you can hit out as you cannot be bowled, caught, LBW or stumped. In many white-ball games there is a free hit after a no-ball (a playing condition: check yours). On a wide, leave it and run if you can.",
+                "law": {
+                  "label": "Law 21 No ball",
+                  "url": "https://www.lords.org/mcc/the-laws/no-ball",
+                  "text": "No ball (Law 21): front foot over the line, back foot touching the return crease, or a high full toss. Wide ball (Law 22): a ball that passes out of the batter's normal reach. Byes and leg byes (Law 23): runs from balls that miss the bat, with leg byes off the body. A dead ball (Law 20) stops play when the umpire says so."
+                },
+                "whatTheBestDo": "Top bowlers rarely give extras. Their captain checks the front foot and the line after every over.",
+                "illustrationBrief": "Real umpire giving each signal: no-ball (arm out), wide (both arms), bye (arm up), leg bye (touching the knee), four and six. Camera: front-on at the umpire, then a wide shot. Highlight: the arm positions.",
+                "deeper": [
+                  {
+                    "title": "Signals",
+                    "text": "No-ball: one arm out to the side. Wide: both arms out. Bye: open hand raised above the head. Leg bye: touch the raised knee. Four: wave an arm across the body. Six: both arms raised above the head."
+                  },
+                  {
+                    "title": "Free hits and the powerplay",
+                    "text": "The free hit is a playing condition, and many junior leagues do not use it. Ask the umpires before the match."
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "q": "A bowler oversteps, and the batter is clean bowled. Out?",
+                    "a": "No. It is a no-ball (Law 21) so the batter cannot be bowled."
+                  },
+                  {
+                    "q": "The ball goes between bat and pad and the batter runs 2. Which extra is it?",
+                    "a": "If it hit the pad (and the batter was trying to play it), leg byes. If it missed everything, byes."
+                  },
+                  {
+                    "q": "The ball is bowled well down the leg side and the batter does not play at it. Call?",
+                    "a": "Wide (Law 22), as it is out of the batter's reach."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Bowlers: front foot behind the line, ball below waist height, aim at the stumps.",
+                  "Batters: watch the umpire's signal before you run.",
+                  "Everyone: know the six signals."
+                ],
+                "fault": "Starting to run before the umpire calls a wide or a dead ball.",
+                "fix": "Look at the umpire as the ball passes. Run only when it is live.",
+                "illustrationBrief": "Real umpire at the bowler's end. Moment: signal. Highlight: arm position.",
+                "drill": {
+                  "setup": "One player is the umpire and makes a signal after each ball. The batter plays 12 balls, and the others call the signal.",
+                  "reps": "12 balls, 2 sets.",
+                  "progression": "The umpire adds a no-ball with a high full toss from the feeder."
+                },
+                "bands": {
+                  "u11_u13": "Soft ball, feeder 6 m.",
+                  "u14_u17": "Feeder 10 m.",
+                  "adult": "Feeder 12 m."
+                },
+                "film": {
+                  "instruction": "Film the shot or leave on the extra ball. Score looks at technique.",
+                  "analysis": "batting",
+                  "options": [
+                    "defence",
+                    "leave"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            },
+            {
+              "id": "academy.foundation.gamesense.L5",
+              "title": "Simple plans for match situations",
+              "goal": "Pick a sensible plan from score, overs and wickets.",
+              "why": "Good cricketers do not play the same way every ball. They choose a plan from the match, then play it.",
+              "written": true,
+              "theory": {
+                "howItWorks": "Three numbers decide the plan: runs needed, balls left and wickets in hand. Divide the runs needed by the overs left to get the required rate. Compare it with the current rate. Many wickets in hand lets you take more risk. Few wickets in hand means you protect your wicket. For the bowling side, the plan is the reverse: if the other side needs a lot, bowl at the stumps and use dot balls to build pressure.",
+                "whenToUse": "Chasing a score: calculate the rate every over. Setting a score: use the first 6 overs to set up, the middle overs to build, and the last overs to attack. Bowling first: a tight start and wickets in the middle. Bowling second: keep the required rate high and wickets in hand.",
+                "law": {
+                  "label": "Law 18 Scoring runs",
+                  "url": "https://www.lords.org/mcc/the-laws/scoring-runs",
+                  "text": "Law 18 covers how runs are scored. The result is decided under Law 16 (not covered in detail here). In shorter formats the overs per bowler and the field restrictions are playing conditions: check the rules of your match before the toss."
+                },
+                "whatTheBestDo": "Top teams talk through the situation between overs. They agree a plan in one sentence.",
+                "illustrationBrief": "Real captain and batters in a huddle between overs, with a scorecard visible. Camera: side-on from behind the group. A second image: a simple chart on a real scoreboard showing runs needed and balls left.",
+                "deeper": [
+                  {
+                    "title": "The sums",
+                    "text": "Runs needed divided by overs left is the required rate. Example: need 48 from 6 overs is 8 an over. If you score 6 in the first over, you now need 42 from 5, which is 8.4 an over."
+                  },
+                  {
+                    "title": "Pressure and dot balls",
+                    "text": "A bowler who bowls three dot balls in a row raises the pressure. The batter should take a single early to break the chain, then look to the big shot when set."
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "q": "You need 48 from 6 overs with 7 wickets in hand. What is your plan?",
+                    "a": "8 an over. Take singles and a boundary each over. Keep wickets for the last two overs."
+                  },
+                  {
+                    "q": "You are bowling the 18th over. They need 12 from 6 balls with 2 wickets left. Plan?",
+                    "a": "Bowl yorkers at the stumps, set a field to stop singles and boundaries, and use the wickets in hand on your side."
+                  },
+                  {
+                    "q": "Three dot balls in a row. What do you do?",
+                    "a": "Take a single to reset, then look to hit a loose ball. Do not risk your wicket on a good ball."
+                  }
+                ]
+              },
+              "practical": {
+                "points": [
+                  "Before each over, say the plan in one line.",
+                  "Rotate the strike when you cannot hit a boundary.",
+                  "Take risks when the need is clear, not before."
+                ],
+                "fault": "Attacking every ball, or defending every ball.",
+                "fix": "Use the plan line: need 8 an over, singles and one boundary.",
+                "illustrationBrief": "Real batter in a net with a target card in view. Highlight: the required rate on the card.",
+                "drill": {
+                  "setup": "Target game: score 30 off 3 overs (18 balls) against a feeder from 10 m. Two cones mark the boundary at 20 m. A coach tracks runs and wickets.",
+                  "reps": "3 attempts.",
+                  "progression": "Raise the target to 36, or reduce to 2 wickets."
+                },
+                "bands": {
+                  "u11_u13": "Target 18 from 3 overs. Feeder 6 m.",
+                  "u14_u17": "Target 24. Feeder 10 m.",
+                  "adult": "Target 30. Feeder 12 m."
+                },
+                "film": {
+                  "instruction": "Film the first 6 balls. Score looks at technique; the target is your own tally.",
+                  "analysis": "batting",
+                  "options": [
+                    "defence",
+                    "drive"
+                  ]
+                },
+                "passedWhen": "Theory done, Practical done, and the filmed drill is 70 or more."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academy.club",
+      "key": "club",
+      "title": "Club",
+      "tracks": [
+        {
+          "id": "academy.club.batting",
+          "key": "batting",
+          "title": "Batting",
+          "lessons": [
+            {
+              "id": "academy.club.batting.L1",
+              "title": "Front-foot drives: cover and on-drive",
+              "goal": "Hit full balls into the gaps on both sides.",
+              "written": false
+            },
+            {
+              "id": "academy.club.batting.L2",
+              "title": "Back-foot defence and punch",
+              "goal": "Play the shorter ball late and under the eyes.",
+              "written": false
+            },
+            {
+              "id": "academy.club.batting.L3",
+              "title": "Pull and hook",
+              "goal": "Play the short ball in front of the body, with control.",
+              "written": false
+            },
+            {
+              "id": "academy.club.batting.L4",
+              "title": "The cut",
+              "goal": "Cut a short, wide ball square of the wicket.",
+              "written": false
+            },
+            {
+              "id": "academy.club.batting.L5",
+              "title": "Sweep and playing spin",
+              "goal": "Use your feet and the sweep to take spin on.",
+              "written": false
+            }
+          ]
+        },
+        {
+          "id": "academy.club.bowling",
+          "key": "bowling",
+          "title": "Bowling",
+          "lessons": [
+            {
+              "id": "academy.club.bowling.L1",
+              "title": "Seam position and swing",
+              "goal": "Hold the seam upright and make it swing.",
+              "written": false
+            },
+            {
+              "id": "academy.club.bowling.L2",
+              "title": "A repeatable action when tired",
+              "goal": "Keep the same jump and landing late in a spell.",
+              "written": false
+            },
+            {
+              "id": "academy.club.bowling.L3",
+              "title": "Stock ball and a slower ball",
+              "goal": "Add one change of pace without changing your action.",
+              "written": false
+            },
+            {
+              "id": "academy.club.bowling.L4",
+              "title": "Spin: turn, drift and flight",
+              "goal": "Make the ball dip, drift and turn on purpose.",
+              "written": false
+            },
+            {
+              "id": "academy.club.bowling.L5",
+              "title": "Control under pressure",
+              "goal": "Hit your target when the batter attacks.",
+              "written": false
+            }
+          ]
+        },
+        {
+          "id": "academy.club.fielding",
+          "key": "fielding",
+          "title": "Fielding",
+          "lessons": [
+            {
+              "id": "academy.club.fielding.L1",
+              "title": "Close catching: slip and short leg",
+              "goal": "Stay low, watch the edge and take sharp chances.",
+              "written": false
+            },
+            {
+              "id": "academy.club.fielding.L2",
+              "title": "Boundary fielding",
+              "goal": "Slide, stop and throw from the deep.",
+              "written": false
+            },
+            {
+              "id": "academy.club.fielding.L3",
+              "title": "Direct hits",
+              "goal": "Hit the stumps from 15 m.",
+              "written": false
+            },
+            {
+              "id": "academy.club.fielding.L4",
+              "title": "Keeping basics: stance and taking the ball",
+              "goal": "Stand up and stay down, hands soft, head still.",
+              "written": false
+            },
+            {
+              "id": "academy.club.fielding.L5",
+              "title": "Keeping: footwork and stumpings",
+              "goal": "Move your feet first and take the ball by the stumps.",
+              "written": false
+            }
+          ]
+        },
+        {
+          "id": "academy.club.gamesense",
+          "key": "gamesense",
+          "title": "Game sense",
+          "lessons": [
+            {
+              "id": "academy.club.gamesense.L1",
+              "title": "Setting a field as a captain",
+              "goal": "Set attacking and defensive fields for a plan.",
+              "written": false
+            },
+            {
+              "id": "academy.club.gamesense.L2",
+              "title": "Playing the pitch",
+              "goal": "Read pace and bounce in the first few balls.",
+              "written": false
+            },
+            {
+              "id": "academy.club.gamesense.L3",
+              "title": "Rotating the strike",
+              "goal": "Keep the score moving with singles and twos.",
+              "written": false
+            },
+            {
+              "id": "academy.club.gamesense.L4",
+              "title": "Bowling plans for different batters",
+              "goal": "Make a plan for a driver, a cutter or a puller.",
+              "written": false
+            },
+            {
+              "id": "academy.club.gamesense.L5",
+              "title": "Laws in play: LBW, run out, stumped",
+              "goal": "Know when you are out, and when you are not.",
+              "written": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "academy.performance",
+      "key": "performance",
+      "title": "Performance",
+      "tracks": [
+        {
+          "id": "academy.performance.batting",
+          "key": "batting",
+          "title": "Batting",
+          "lessons": [
+            {
+              "id": "academy.performance.batting.L1",
+              "title": "Scoring areas and shot plans",
+              "goal": "Know your scoring zones and your plan for each ball.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.batting.L2",
+              "title": "Playing pace: bounce, swing and seam",
+              "goal": "Handle high pace and the new ball.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.batting.L3",
+              "title": "Lofted drives and sweeps against spin",
+              "goal": "Hit over the infield with control.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.batting.L4",
+              "title": "Building an innings in phases",
+              "goal": "Choose a plan for the start, middle and end.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.batting.L5",
+              "title": "Finishing: yorkers and the death overs",
+              "goal": "Score from the last few overs against full balls and yorkers.",
+              "written": false
+            }
+          ]
+        },
+        {
+          "id": "academy.performance.bowling",
+          "key": "bowling",
+          "title": "Bowling",
+          "lessons": [
+            {
+              "id": "academy.performance.bowling.L1",
+              "title": "The yorker",
+              "goal": "Land the ball at the batter's toes by plan.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.bowling.L2",
+              "title": "Slower balls and variations",
+              "goal": "Hide a change of pace until you want it.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.bowling.L3",
+              "title": "Wrist spin: leg-break and googly",
+              "goal": "Learn the basics of wrist-spin variations.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.bowling.L4",
+              "title": "Bowling in the powerplay and at the death",
+              "goal": "Plan an over for a field.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.bowling.L5",
+              "title": "Bowling under pressure",
+              "goal": "Stay on your routine when the match is tight.",
+              "written": false
+            }
+          ]
+        },
+        {
+          "id": "academy.performance.fielding",
+          "key": "fielding",
+          "title": "Fielding",
+          "lessons": [
+            {
+              "id": "academy.performance.fielding.L1",
+              "title": "Keeping to pace and spin",
+              "goal": "Take clean, quick balls standing up and back.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.fielding.L2",
+              "title": "High catches in the outfield",
+              "goal": "Judge a ball in the air under pressure.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.fielding.L3",
+              "title": "Relay throws",
+              "goal": "Get the ball in from the deep fast.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.fielding.L4",
+              "title": "Inner-ring fielding in the powerplay",
+              "goal": "Pick up and throw in one move.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.fielding.L5",
+              "title": "Run-out mastery",
+              "goal": "Take the throw and break the stumps cleanly.",
+              "written": false
+            }
+          ]
+        },
+        {
+          "id": "academy.performance.gamesense",
+          "key": "gamesense",
+          "title": "Game sense",
+          "lessons": [
+            {
+              "id": "academy.performance.gamesense.L1",
+              "title": "Field settings: powerplay, middle, death",
+              "goal": "Set the field to the plan and the rules.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.gamesense.L2",
+              "title": "Captaincy: bowling changes",
+              "goal": "Pick the right bowler for the right moment.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.gamesense.L3",
+              "title": "Matchups and the opposition",
+              "goal": "Plan for a batter or bowler you have studied.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.gamesense.L4",
+              "title": "Decisions under pressure",
+              "goal": "Decide quickly when the match is on the line.",
+              "written": false
+            },
+            {
+              "id": "academy.performance.gamesense.L5",
+              "title": "Formats: T20, one-day and longer games",
+              "goal": "Change your plan for the format and the Laws in play.",
+              "written": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
