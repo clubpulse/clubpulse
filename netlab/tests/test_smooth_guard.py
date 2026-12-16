@@ -74,3 +74,26 @@ def test_smooth_track_runs_the_guard_first():
     assert max(ys) - min(ys) > 0.2                                                     # not the squiggle's 0.32 tall sliver with no width... a held body
     xs = [p[0] for p in out[10]]
     assert max(xs) - min(xs) > 0.05
+
+
+def test_a_blurred_frame_with_faint_shoulders_and_arms_is_held_even_when_its_shape_looks_fine():
+    # IMG_1010 at about 0.6 s: a fast zoom drops the shoulder, elbow and hip scores to 0.21 to 0.29, under the 0.3 line the old guard waited for
+    frames = [_body() for _ in range(30)]
+    for k in smooth.CORE_ARM:
+        frames[18][k][2] = 0.25
+    out = _run(frames)
+    assert out[18] is not None
+    assert [p[:2] for p in out[18]] == [p[:2] for p in out[17]]
+    assert all(p[2] <= smooth.HOLD_SCORE for p in out[18])
+
+
+def test_the_drawing_line_and_the_guard_line_are_the_same():
+    assert smooth.MIN_SCORE == smooth.SURE == 0.3
+
+
+def test_a_clip_that_is_faint_throughout_is_not_thrown_away():
+    frames = [_body() for _ in range(30)]
+    for f in frames:
+        for k in smooth.CORE_ARM:
+            f[k][2] = 0.25
+    assert all(o is not None for o in _run(frames))

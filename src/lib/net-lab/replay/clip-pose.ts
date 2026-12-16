@@ -60,6 +60,11 @@ export function parseClipPose(raw: unknown): ClipPose | null {
 }
 
 /** The stored keypoints as the 33-point layout the replay's bat and measures read. Points RTMPose cannot give stay missing (visibility 0). */
+/** Under this raw score a joint is not drawn or used, the same line the server's smoothing and collapse guard use (netlab smooth.py SURE). */
+export const DRAW_MIN_SCORE = 0.3;
+/** COCO shoulders, elbows and hips: if any is under the line the frame is held, not drawn. */
+const CORE_ARM = [5, 6, 7, 8, 11, 12];
+
 export function poseSamples(doc: ClipPose): PoseSample[] {
   // Only rtmpose-m has a (provisional) score calibration. A far batter is read with rtmpose-x; its scores are put through the same curve until one is fitted
   // on real clips, so the confidence gates stay as strict as for m and are not loosened by an unfitted model.
@@ -68,7 +73,10 @@ export function poseSamples(doc: ClipPose): PoseSample[] {
   const out: PoseSample[] = [];
   for (const f of doc.frames) {
     if (!f.kp) continue;
-    const points: Keypoint[] = f.kp.map(([x, y, score]) => ({ x, y, score }));
+    // A frame whose shoulders, elbows or hips are under the line is a blurred one (a fast zoom): it is left out, so the drawing holds the last clean pose
+    if (CORE_ARM.some((i) => (f.kp![i]?.[2] ?? 0) < DRAW_MIN_SCORE)) continue;
+    // Any other joint under the line is not drawn at all
+    const points: Keypoint[] = f.kp.map(([x, y, score]) => ({ x, y, score: score >= DRAW_MIN_SCORE ? score : 0 }));
     out.push({ t: f.t, lm: mapCoco17(points, name, calibration) });
   }
   return out;
