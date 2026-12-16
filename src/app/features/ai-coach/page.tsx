@@ -153,7 +153,7 @@ export default function AICoachPage() {
               <div className="ai-scan-overlay" />
               <span className="ai-corner tl" /><span className="ai-corner tr" />
               <span className="ai-corner bl" /><span className="ai-corner br" />
-              <span className="ai-hud-label">MEDIAPIPE · 33PT · 30FPS</span>
+              <span className="ai-hud-label">RTMPOSE · 17PT · LIVE</span>
               <svg viewBox="0 0 160 240" fill="none" style={{width:'140px',height:'200px',position:'relative',zIndex:1}}>
                 <ellipse cx="82" cy="22" rx="14" ry="15" fill="rgba(240,236,228,0.85)"/>
                 <path d="M68 19 Q68 5 82 5 Q96 5 96 19 Z" fill="#C6FF1A"/>
@@ -204,7 +204,7 @@ export default function AICoachPage() {
           <div className="ai-section">
             <p className="ai-section-eyebrow">How it works</p>
             <h2 className="ai-section-h2">Pose tracking runs on your phone.</h2>
-            <p className="ai-section-sub">SHIFTUP uses MediaPipe, Google&apos;s pose-tracking library, to find 33 points on the body from your camera.</p>
+            <p className="ai-section-sub">SHIFTUP uses open pose-tracking models that run in your browser to find the main joints of the body from your camera.</p>
             <div className="ai-steps">
               <div className="ai-step">
                 <p className="ai-step-n">01</p>
@@ -215,8 +215,8 @@ export default function AICoachPage() {
               <div className="ai-step">
                 <p className="ai-step-n">02</p>
                 <div className="ai-step-icon"><Glyph e="robot-face" /></div>
-                <h3 className="ai-step-h">MediaPipe tracks pose</h3>
-                <p className="ai-step-body">MediaPipe Pose runs on your device to map 33 body landmarks from your camera. Ball tracking and session reports are processed on our servers.</p>
+                <h3 className="ai-step-h">Pose tracking</h3>
+                <p className="ai-step-body">Open pose models run on your device to map 17 body joints from your camera. Ball tracking and session reports are processed on our servers.</p>
               </div>
               <div className="ai-step">
                 <p className="ai-step-n">03</p>
@@ -240,7 +240,7 @@ export default function AICoachPage() {
             <div>
               <p className="ai-section-eyebrow">The technology</p>
               <h2 className="ai-section-h2">33 body landmarks, tracked from your camera.</h2>
-              <p className="ai-section-sub">MediaPipe Pose detects 33 key points across your body, from nose to heels, so the app can spot a technical fault mid-shot.</p>
+              <p className="ai-section-sub">The pose model finds 17 key points across your body, from nose to ankles, so the app can spot a technical fault mid-shot.</p>
               <div className="ai-privacy">
                 <span className="ai-privacy-icon"><Glyph e="lock" /></span>
                 <div>
@@ -278,7 +278,7 @@ export default function AICoachPage() {
           <div className="ai-faq-list">
             {[
               ['Where do I find AI Coach?', 'In the SHIFTUP app. Open the AI Coach screen, choose batting or bowling, and film a shot or a delivery. The analysis runs on your phone.'],
-              ['What phone is needed?', 'Any modern iPhone (A12 Bionic or newer, iPhone XS+) or Android flagship from 2020 onward. MediaPipe Pose runs on-device, so a reasonably recent phone gives the smoothest results.'],
+              ['What phone is needed?', 'Any modern iPhone (A12 Bionic or newer, iPhone XS+) or Android flagship from 2020 onward. The pose models run on-device, so a reasonably recent phone gives the smoothest results.'],
               ['Can it be used without an internet connection?', 'Pose tracking runs on your phone, but ball tracking and session reports need a connection, so AI Coach is not fully offline.'],
               ['Will it work for bowling or fielding?', 'Yes for bowling: choose bowling mode and the app checks your action, including front knee and foot position, and gives you a coaching note. Fielding mechanics may follow.'],
               ['Who provides the coaching logic? Is it a real coach?', 'Coach AI is in development and being validated. It is not biomechanically validated, and it is not a qualified coach.'],

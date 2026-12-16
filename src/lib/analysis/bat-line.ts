@@ -22,7 +22,7 @@ export type BatCandidate = {
   angle: number;
   /** Mean edge strength along the line, as a multiple of the noise floor */
   strength: number;
-  source: 'batBox' | 'handAnchor';
+  source: 'handAnchor';
   /** How the line was fitted, for the log */
   info?: string;
 };
@@ -32,7 +32,7 @@ export type BatFind = ({ ok: true } & BatCandidate) | { ok: false; why: string }
 /** What a clip's bat read hands to the scoring: the angle, or why there is none */
 export type BatRead = {
   value: number | null;
-  source: 'batBox' | 'handAnchor' | 'none';
+  source: 'handAnchor' | 'none';
   lengthPx: number;
   frames: number;
   /** Full-frame normalised ends of the bat line at the frame nearest contact, for drawing */
@@ -107,11 +107,11 @@ export function findBatLine(
   opts: {
     /** The batter's height in this picture's pixels */
     batterPx: number;
-    /** Only look inside this box (a detected bat box) */
+    /** Only look inside this box */
     area?: { x: number; y: number; w: number; h: number };
     /** Points the bat does not run toward: the elbows */
     avoid?: Pt[];
-    source?: 'batBox' | 'handAnchor';
+    source?: 'handAnchor';
     /** The shoulders and hips polygon in this picture's pixels: a line along it is the body, not the bat */
     body?: Pt[];
   },
@@ -321,7 +321,7 @@ export const SPREAD_DEGREES = 4;
 /** A frame this close to contact (seconds) is the bat at contact */
 export const NEAR_CONTACT_SECONDS = 0.034;
 
-type FrameBat = { angle: number; strength: number; lengthPx: number; handle: Pt; toe: Pt; source: 'batBox' | 'handAnchor'; time: number };
+type FrameBat = { angle: number; strength: number; lengthPx: number; handle: Pt; toe: Pt; source: 'handAnchor'; time: number };
 
 /**
  * The bat angle over the frames that agree. Frames are judged by angle, not by each other's strength: a frame

@@ -97,12 +97,12 @@ describe('findBatLine', () => {
     if (got.ok) expect(Math.abs(got.angle - 0)).toBeLessThan(4);
   });
 
-  it('keeps inside a detected bat box when given one', () => {
+  it('keeps inside a search area when given one', () => {
     const img = picture([{ from: anchor, deg: 8, length: 130, width: 7, level: 200 }]);
-    const got = findBatLine(img, anchor, { batterPx, area: { x: 120, y: 100, w: 140, h: 200 }, source: 'batBox' });
+    const got = findBatLine(img, anchor, { batterPx, area: { x: 120, y: 100, w: 140, h: 200 } });
     if (!got.ok) throw new Error(got.why);
     expect(got.ok).toBe(true);
-    if (got.ok) expect(got.source).toBe('batBox');
+    if (got.ok) expect(got.source).toBe('handAnchor');
   });
 });
 

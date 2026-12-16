@@ -139,7 +139,7 @@ export const TIER_CONFIG: Record<
       'Up to 200 members',
       '75,000 Scores/month',
       'Everything in Pro',
-      'AI Coach (MediaPipe analysis)',
+      'AI Coach (on-device pose analysis)',
       'Scratch cards + raffle',
       'Community pot + Sponsor a Kid',
       'Club Bible + documents',

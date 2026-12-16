@@ -1,5 +1,5 @@
 // Pure. Turns one frame of body points into flat screen points after turning the figure about its vertical axis, so a
-// player can rotate a clip's replay. MediaPipe's 33 points; x, y are 0..1 across the picture, z is depth.
+// player can rotate a clip's replay. the 33-point layout; x, y are 0..1 across the picture, z is depth.
 
 /** Pairs of points joined by a line: torso, arms and legs. Face points are left out. */
 export const BONES: Array<[number, number]> = [
@@ -17,7 +17,7 @@ export function project(frame: P3[], yaw: number): P2[] {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   return frame.map(([x, y, z]) => {
     const dx = x - hip[0], dz = z - hip[2];
-    // MediaPipe's z uses about the same scale as x
+    // The layout's z uses about the same scale as x
     return { x: dx * c + dz * s, y: y - hip[1] };
   });
 }

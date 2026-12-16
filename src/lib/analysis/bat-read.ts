@@ -1,11 +1,10 @@
 /**
  * Reads the bat's angle from the video around contact (far clips). For a few frames either side of contact the
  * hands are found from the pose, a picture of the area around them is cut out, and the bat line is looked for in
- * it (see bat-line.ts). The COCO "baseball bat" box from the object detector narrows the search when it fires
- * near the hands; otherwise the whole area around the hands is searched.
+ * it (see bat-line.ts). The wrist keypoints from RTMPose place the search; there is no object detector, so the whole
+ * area around the hands is searched and the bat line is chosen by its geometry (straight, anchored at the hands, away from the forearm and body).
  */
 import { combineBatFrames, findBatLine, toGray, type BatRead, type Pt } from '@/lib/analysis/bat-line';
-import { loadDetector } from '@/lib/analysis/far-pipeline';
 import { L, type Landmark } from '@/lib/analysis/pose-metrics';
 
 /** Frames read either side of contact, in seconds */
@@ -65,10 +64,8 @@ export async function readBat(o: BatReadOptions): Promise<BatRead> {
   const { video } = o;
   const w = video.videoWidth, h = video.videoHeight;
   const whys: string[] = [];
-  const found: { angle: number; strength: number; lengthPx: number; handle: Pt; toe: Pt; source: 'batBox' | 'handAnchor'; time: number }[] = [];
-  let detector: Awaited<ReturnType<typeof loadDetector>> | null = null;
+  const found: { angle: number; strength: number; lengthPx: number; handle: Pt; toe: Pt; source: 'handAnchor'; time: number }[] = [];
   try {
-    detector = await loadDetector(['baseball bat'], 0.1).catch(() => null);
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return { value: null, source: 'none', lengthPx: 0, frames: 0, why: ['no canvas'] };
@@ -97,21 +94,8 @@ export async function readBat(o: BatReadOptions): Promise<BatRead> {
       const bodyPx = bodyAt(o.frames, o.times, t, w, h);
       const body = bodyPx?.map((p) => ({ x: (p.x - x0) * scale, y: (p.y - y0) * scale }));
 
-      // (a) the detector's bat box, when it fires near the hands
-      let area: { x: number; y: number; w: number; h: number } | undefined;
-      if (detector) {
-        const boxes = (detector.detect(canvas).detections ?? []).flatMap((d) => {
-          const b = d.boundingBox;
-          return b ? [{ x: b.originX, y: b.originY, w: b.width, h: b.height, score: d.categories[0]?.score ?? 0 }] : [];
-        });
-        const near = boxes
-          .filter((b) => anchor.x >= b.x - 0.1 * batterPx && anchor.x <= b.x + b.w + 0.1 * batterPx && anchor.y >= b.y - 0.1 * batterPx && anchor.y <= b.y + b.h + 0.1 * batterPx)
-          .sort((a, b) => b.score - a.score)[0];
-        if (near) { const pad = 0.15; area = { x: near.x - pad * near.w, y: near.y - pad * near.h, w: near.w * (1 + 2 * pad), h: near.h * (1 + 2 * pad) }; }
-      }
-      let result = area ? findBatLine(gray, anchor, { batterPx, area, avoid, body, source: 'batBox' }) : null;
-      // (b) otherwise, or when the box gave nothing, the area around the hands
-      if (!result || !result.ok) result = findBatLine(gray, anchor, { batterPx, avoid, body, source: 'handAnchor' });
+      // the area around the hands, found from the wrist keypoints
+      const result = findBatLine(gray, anchor, { batterPx, avoid, body, source: 'handAnchor' });
       if (!result.ok) { whys.push(`t=${t.toFixed(3)}: ${result.why}`); continue; }
       const back = (p: Pt): Pt => ({ x: (x0 + p.x / scale) / w, y: (y0 + p.y / scale) / h });
       found.push({
@@ -122,8 +106,6 @@ export async function readBat(o: BatReadOptions): Promise<BatRead> {
     }
   } catch (err) {
     whys.push(`error: ${err instanceof Error ? err.message : String(err)}`);
-  } finally {
-    detector?.close();
   }
   const read = combineBatFrames(found, o.contactTime, whys, BAT_OFFSETS.length, { w, h });
   if (o.log) console.info('[far] bat', JSON.stringify({ source: read.source, lengthPx: read.lengthPx, frames: read.frames, value: read.value, why: read.why }));

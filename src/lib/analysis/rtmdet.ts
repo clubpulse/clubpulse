@@ -1,4 +1,4 @@
-// RTMDet person detector (Apache-2.0, ONNX with the NMS baked in), the browser's replacement for MediaPipe's person detector on the batting path.
+// RTMDet person detector (Apache-2.0, ONNX with the NMS baked in), the browser's person detector everywhere pose is read.
 // Pure helpers: how a frame is prepared and how the model's rows become boxes. Mirrors rtmlib (the same code the pose service runs on the server):
 // the frame is shrunk to fit 640 by 640 keeping its shape, placed top-left on grey 114, and read as BGR with mean [103.53, 116.28, 123.675] and std [57.375, 57.12, 58.395].
 import type { Detection } from '@/lib/analysis/player-track';

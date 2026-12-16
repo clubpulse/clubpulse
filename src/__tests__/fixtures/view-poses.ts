@@ -1,4 +1,4 @@
-// Landmark fixtures for the camera-view detector, laid out like MediaPipe Pose output (normalised x, y, visibility).
+// Landmark fixtures for the camera-view detector, laid out in the 33-point layout (normalised x, y, visibility).
 // 200 x 400 frame, trunk 100 px (shoulders at y 80, hips at y 180), leg 160 px. They are built from real-like proportions,
 // not recorded from a clip: no clip, frame or landmark data from a real clip is kept in the repo.
 

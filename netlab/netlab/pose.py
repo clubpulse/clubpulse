@@ -1,7 +1,7 @@
 """The batter's 2D pose for one clip: RTMDet finds the people, RTMPose reads 17 keypoints on the batter. Server side only.
 
 Models: RTMDet (person) and RTMPose (COCO 17 keypoints), both Apache-2.0, run with ONNX Runtime through rtmlib (Apache-2.0).
-No MediaPipe, no Ultralytics, no SMPL. Weights are fetched and hash-checked by `models.py`; none is committed.
+No Ultralytics, no SMPL. Weights are fetched and hash-checked by `models.py`; none is committed.
 
 Repeatable: the same video gives byte-identical output.
   * frames are sampled by a fixed rule (every `stride`-th frame, `stride = round(fps / 30)`, at most 600), never by a clock or at random

@@ -8,9 +8,9 @@
  *
  * The suite is skipped when PRO_CLIP_FIXTURES is unset, so ordinary CI stays green.
  *
- * Fixtures are the MediaPipe poses for each clip and variant (full, half size,
+ * Fixtures are the poses for each clip and variant (full, half size,
  * mirrored, 10 fps, trimmed). Scoring uses analyseDetailed the same way
- * scripts/analyse-clip.ts does: lockPerson, world landmarks, camera motion,
+ * the clip scorer does: lockPerson, world landmarks, camera motion,
  * and a medium cap when the clip is crowded.
  */
 import { readdirSync, readFileSync } from 'node:fs';

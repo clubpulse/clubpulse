@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { sampleKeypoints, sampleWorld } from '@/lib/analysis/keypoints';
 import { replayClip, replayData, type ReplayData } from '@/lib/replay/clip';
 import { chooseView, otherView as flipView, viewLabel, type ViewSource } from '@/lib/analysis/view-pick';
-import type { NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision';
+import { RtmLandmarker, keepsUp, type NormalizedLandmark } from '@/lib/analysis/rtm-engine';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { createClient } from '@/lib/supabase/client';
@@ -34,7 +34,7 @@ import {
 } from '@/lib/analysis/pose-overlay';
 import { SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/analysis/framing';
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
-import { CLEAR_IMAGE, heavyFrameIndexes, preferLiteModel, retakeLine, retakePlan } from '@/lib/analysis/metric-confidence';
+import { CLEAR_IMAGE, retakeLine, retakePlan } from '@/lib/analysis/metric-confidence';
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
 import type { BatRead } from '@/lib/analysis/bat-line';
 import { readBat } from '@/lib/analysis/bat-read';
@@ -53,12 +53,6 @@ export type AnalyseTab = 'pose' | 'net';
 const GOLD   = '#C6FF1A';
 const CRIMSON = '#C6FF1A';
 
-// Keep in step with the @mediapipe/tasks-vision version in package.json: the wasm runtime must match the JS bundle.
-const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.0/wasm';
-const MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-const HEAVY_URL =
-  'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task';
 
 const RECORD_MS = 5000;
 // How far an uploaded clip is read depends on bulk vs one clip. See clip-read.ts.
@@ -145,15 +139,13 @@ type ClipFrames = {
   bulk?: boolean;
   /** The file continued after limitSec. */
   cutShort?: boolean;
+  /** A phone too slow to read live: the camera is recorded cleanly, and the clip is read right after it ends. */
+  capture?: { recorder: MediaRecorder; chunks: Blob[]; mime: string };
 };
 
 /** Moves a paused clip to a moment and waits until that picture is on screen. */
-/** The real-world points (metres) for the person that was picked, or null when the detector gave none. */
-function worldFor(result: { landmarks?: NormalizedLandmark[][]; worldLandmarks?: NormalizedLandmark[][] }, pose: NormalizedLandmark[]): NormalizedLandmark[] | null {
-  const at = result.landmarks ? result.landmarks.indexOf(pose) : -1;
-  const world = at >= 0 ? result.worldLandmarks?.[at] : undefined;
-  return world && world.length >= 33 ? world : null;
-}
+/** The RTM models give picture points only, so there are no real-world points (metres) to keep; the 3D replay uses the picture points. */
+function worldFor(): null { return null; }
 
 /** What a saved clip keeps for the 3D replay: image points, real-world points, the picture size and the span of the clip. */
 function replayExtra(recording: ClipFrames, video: HTMLVideoElement) {
@@ -244,6 +236,18 @@ function clipError(err: unknown): string {
     return 'This device cannot play that kind of video. Clips filmed on a phone (MP4 or MOV) always work. For another format, save or export it as MP4 first.';
   }
   return 'We could not read that video. Try it again, or use a clip filmed on your phone.';
+}
+
+/** A clip recorded in the browser has no length written in it (it reads as infinite). Jumping far past the end makes the browser work it out. */
+async function settleDuration(video: HTMLVideoElement) {
+  if (Number.isFinite(video.duration)) return;
+  await new Promise<void>((resolve) => {
+    const done = () => { video.removeEventListener('durationchange', check); window.clearTimeout(timer); resolve(); };
+    const check = () => { if (Number.isFinite(video.duration)) { video.currentTime = 0; done(); } };
+    const timer = window.setTimeout(done, 4000);
+    video.addEventListener('durationchange', check);
+    video.currentTime = 1e101;
+  });
 }
 
 function pickMimeType() {
@@ -360,7 +364,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const tab: AnalyseTab = initialTab;
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const landmarkerRef = useRef<PoseLandmarker | null>(null);
+  const landmarkerRef = useRef<RtmLandmarker | null>(null);
+  // Live camera speed: how long each read takes, and (when the phone cannot keep up) the clip being captured to be read right after
+  const msRef = useRef<number[]>([]);
+  const slowRef = useRef(false);
+  const busyRef = useRef(false);
+  const analyseFileRef = useRef<(file: File, bulk?: boolean) => Promise<void>>(async () => undefined);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastVideoTimeRef = useRef(-1);
@@ -410,7 +419,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const [prefsLoaded, setPrefsLoaded] = useState(false);
   const [framingHint, setFramingHint] = useState<string | null>(null);
   const [sizing, setSizing] = useState(false);
-  const [refining, setRefining] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideStep, setGuideStep] = useState(0);
   // Upload picks from the library or files; bulk film opens the camera for one long clip
@@ -432,6 +440,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const [replaying, setReplaying] = useState(false);
   // Shown in the empty video box when a clip was cleared and a new one is needed
   const [notice, setNotice] = useState<string | null>(null);
+  // This phone cannot read the body fast enough to follow the camera live, so it records the clip and reads it right after
+  const [slowDevice, setSlowDevice] = useState(false);
   // The separate shots or deliveries found in an uploaded clip, and the one on screen
   const [shots, setShots] = useState<ShotEntry[] | null>(null);
   const [shotPick, setShotPick] = useState(0);
@@ -460,7 +470,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const lengthsRef = useRef<BoneLengths | undefined>(undefined);
   const sizingRef = useRef(false);
   const sizeFrames = useRef<NormalizedLandmark[][]>([]);
-  const heavyRef = useRef<PoseLandmarker | null>(null);
   const sizeTimer = useRef<number | null>(null);
   useEffect(() => {
     settingsRef.current = { mode, hand, shotType, view };
@@ -519,6 +528,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     rafRef.current = null;
     const recorder = sessionRef.current?.current?.recorder;
     if (recorder && recorder.state !== 'inactive') recorder.stop();
+    const capturing = recordingRef.current?.capture?.recorder;
+    if (capturing && capturing.state !== 'inactive') capturing.stop();
     sessionRef.current = null;
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
@@ -667,50 +678,28 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     }
   }, []);
 
-  const refineUpload = useCallback(async (
-    video: HTMLVideoElement, frames: NormalizedLandmark[][], times: number[], key: number, shot: ShotType,
-  ) => {
-    const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-    if (preferLiteModel({ cores: device.hardwareConcurrency, memory: device.deviceMemory, saveData: device.connection?.saveData })) return;
-    setRefining(true);
-    try {
-      if (!heavyRef.current) {
-        const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
-        const vision = await FilesetResolver.forVisionTasks(WASM_URL);
-        heavyRef.current = await PoseLandmarker.createFromOptions(vision, {
-          baseOptions: { modelAssetPath: HEAVY_URL, delegate: 'GPU' },
-          runningMode: 'IMAGE',
-          numPoses: 1,
-        });
-      }
-      const next = frames.map((frame) => frame.map((point) => ({ ...point })));
-      for (const index of heavyFrameIndexes(key, frames.length, 3)) {
-        await seekTo(video, times[index] ?? 0);
-        const found = heavyRef.current.detect(video);
-        const pose = choosePose(found.landmarks as NormalizedLandmark[][], null, video.videoWidth, video.videoHeight);
-        if (pose) next[index] = pose as NormalizedLandmark[];
-      }
-      const settings = settingsRef.current;
-      const outcome = analyseDetailed(
-        next, settings.mode, settings.hand, video.videoWidth, video.videoHeight,
-        settings.mode === 'batting' ? shot : undefined, settings.view, times, { lengths: lengthsRef.current },
-      );
-      if (!outcome.ok) return;
-      setResults(outcome.analysis.metrics);
-      setDetail({ ...outcome.analysis, pose: next[outcome.analysis.keyFrame], width: video.videoWidth, height: video.videoHeight });
-      replayRef.current = { frames: next, world: replayRef.current?.world, times, seen: frames.length, extra: 0 };
-    } catch {
-      // The lite reading stays. A failed heavy model must not wipe the result.
-    } finally {
-      setRefining(false);
-    }
-  }, []);
-
   const finishRecording = useCallback(() => {
     const recording = recordingRef.current;
     const video = videoRef.current;
     recordingRef.current = null;
     if (!recording || !video) return;
+
+    if (recording.capture) {
+      // A slow phone recorded the camera cleanly: read that clip now, with the same models as any uploaded clip
+      const { recorder, chunks, mime } = recording.capture;
+      setPhase('loading');
+      void (async () => {
+        await new Promise<void>((resolve) => {
+          if (recorder.state === 'inactive') { resolve(); return; }
+          recorder.onstop = () => resolve();
+          recorder.stop();
+        });
+        const type = mime.split(';')[0] || 'video/webm';
+        const file = new File(chunks, type === 'video/mp4' ? 'session.mp4' : 'session.webm', { type });
+        await analyseFileRef.current(file);
+      })();
+      return;
+    }
 
     const fromFile = sourceRef.current === 'file';
     if (fromFile) {
@@ -856,104 +845,123 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     announceClip(recording, video);
     requestCoaching(analysis, m === 'batting' ? st : undefined, recording.frames.length, null, true, replayExtra(recording, video));
     // The refine step re-reads key frames on the whole frame, which would overwrite a far read's landmarks
-    if (fromFile && !far) void refineUpload(video, recording.frames, recording.times, analysis.keyFrame, st);
-  }, [stopCamera, presentShot, requestCoaching, refineUpload, announceClip]);
+  }, [stopCamera, presentShot, requestCoaching, announceClip]);
+
+  // One frame: read the body, draw it, and feed the recording. Awaited, so the loop below never starts a second read before this one ends.
+  const readFrame = useCallback(async (video: HTMLVideoElement, canvas: HTMLCanvasElement, landmarker: RtmLandmarker) => {
+    const frameTime = video.currentTime;
+    const now = performance.now();
+    const result = await landmarker.detect(video);
+    if (landmarkerRef.current !== landmarker) return;
+    // How fast this phone reads: decided once, from the first few seconds, and kept for the session
+    if (sourceRef.current === 'camera' && !slowRef.current && msRef.current.length < 40) {
+      msRef.current.push(landmarker.lastMs);
+      if (keepsUp(msRef.current) === false) {
+        slowRef.current = true;
+        setSlowDevice(true);
+      }
+    }
+    const ctx = canvas.getContext('2d');
+    const pose = choosePose(result.landmarks, trackedPose.current, video.videoWidth, video.videoHeight) as NormalizedLandmark[] | null;
+    if (pose) trackedPose.current = pose;
+    if (pose && sizingRef.current) sizeFrames.current.push(pose);
+    // Film: the first seconds of stance decide the camera view, and it stays that way for the session
+    const probe = liveProbe.current;
+    if (pose && sourceRef.current === 'camera' && !probe.locked && !sizingRef.current) {
+      if (!probe.t0) probe.t0 = now;
+      probe.frames.push(pose);
+      if (now - probe.t0 >= 3000 && probe.frames.length >= 8) {
+        probe.locked = true;
+        const c = chooseView(probe.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+        if (c.kind === 'use') {
+          settingsRef.current = { ...settingsRef.current, view: c.view };
+          viewSourceRef.current = c.source;
+          setView(c.view);
+          setViewShown({ view: c.view, source: c.source });
+        } else if (c.kind === 'ask') setViewAsk(true);
+      }
+    }
+    if (sourceRef.current === 'camera') {
+      const hint = framingPrompt(pose, settingsRef.current.view);
+      setFramingHint((current) => (current === hint ? current : hint));
+    }
+    if (ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (pose) drawPose(ctx, pose, { mode: settingsRef.current.mode, hand: settingsRef.current.hand, view: settingsRef.current.view });
+    }
+
+    const recording = recordingRef.current;
+    if (recording) {
+      if (result.landmarks.length > 0) recording.seen += 1;
+      if (result.people > 1) recording.extra += 1;
+      if (pose) {
+        recording.frames.push(pose);
+        recording.world?.push(worldFor());
+        recording.times.push(frameTime);
+      }
+      if (recording.live) {
+        // One look every half second is enough for a counter and keeps the camera loop light
+        if (now - liveTickRef.current >= 500) {
+          liveTickRef.current = now;
+          const { mode: liveMode, hand: liveHand } = settingsRef.current;
+          const count = settledBalls(recording.frames, recording.times, video.videoWidth, video.videoHeight, liveMode, liveHand).length;
+          setBallCount((current) => (count > current ? count : current));
+          if (count >= MAX_BALLS) finishRecording();
+        }
+      } else if (recording.limitSec == null) {
+        setSecondsLeft(Math.max(0, Math.ceil((recording.until - now) / 1000)));
+        if (now >= recording.until) finishRecording();
+      } else if (video.currentTime >= recording.limitSec) {
+        recording.cutShort = videoWasCut(video.duration, recording.limitSec);
+        finishRecording();
+      }
+    }
+
+    const session = sessionRef.current;
+    if (session?.current) {
+      session.current.totalFrames += 1;
+      if (pose) session.current.frames.push(pose);
+      if (now - session.current.startedAt >= SEGMENT_SECONDS * 1000) {
+        const { mode: m, hand: hd, shotType: st, view: vw } = settingsRef.current;
+        finishSegment(session, session.current, m, hd, now, st, vw);
+        session.current = startSegment(session, now);
+      }
+    }
+  }, [finishRecording]);
 
   const startLoop = useCallback(() => {
     const tick = () => {
       const video = videoRef.current;
       const canvas = canvasRef.current;
       const landmarker = landmarkerRef.current;
+      const recording = recordingRef.current;
 
-      if (video && canvas && landmarker && video.readyState >= 2 && video.currentTime !== lastVideoTimeRef.current) {
+      if (recording?.capture) {
+        // A slow phone is only recording: nothing is read until the clip is done, then it is read right after
+        const now = performance.now();
+        if (!recording.live) {
+          setSecondsLeft(Math.max(0, Math.ceil((recording.until - now) / 1000)));
+          if (now >= recording.until) finishRecording();
+        }
+      } else if (video && canvas && landmarker && !busyRef.current && video.readyState >= 2 && video.currentTime !== lastVideoTimeRef.current) {
         lastVideoTimeRef.current = video.currentTime;
         if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth;
         if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
-
-        const now = performance.now();
-        const result = landmarker.detectForVideo(video, now);
-        const ctx = canvas.getContext('2d');
-        const pose = choosePose(result.landmarks as NormalizedLandmark[][], trackedPose.current, video.videoWidth, video.videoHeight) as NormalizedLandmark[] | null;
-        if (pose) trackedPose.current = pose;
-        if (pose && sizingRef.current) sizeFrames.current.push(pose);
-        // Film: the first seconds of stance decide the camera view, and it stays that way for the session
-        const probe = liveProbe.current;
-        if (pose && sourceRef.current === 'camera' && !probe.locked && !sizingRef.current) {
-          if (!probe.t0) probe.t0 = now;
-          probe.frames.push(pose);
-          if (now - probe.t0 >= 3000 && probe.frames.length >= 8) {
-            probe.locked = true;
-            const c = chooseView(probe.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
-            if (c.kind === 'use') {
-              settingsRef.current = { ...settingsRef.current, view: c.view };
-              viewSourceRef.current = c.source;
-              setView(c.view);
-              setViewShown({ view: c.view, source: c.source });
-            } else if (c.kind === 'ask') setViewAsk(true);
-          }
-        }
-        if (sourceRef.current === 'camera') {
-          const hint = framingPrompt(pose, settingsRef.current.view);
-          setFramingHint((current) => (current === hint ? current : hint));
-        }
-        const bodies = (result.landmarks ?? []).filter((lm) => lm.some((point) => (point.visibility ?? 0) >= 0.5));
-        if (ctx) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          if (pose) drawPose(ctx, pose, { mode: settingsRef.current.mode, hand: settingsRef.current.hand, view: settingsRef.current.view });
-        }
-
-        const recording = recordingRef.current;
-        if (recording) {
-          if (bodies.length > 0) recording.seen += 1;
-          if (bodies.length > 1) recording.extra += 1;
-          if (pose) {
-            recording.frames.push(pose);
-            recording.world?.push(worldFor(result, pose));
-            recording.times.push(video.currentTime);
-          }
-          if (recording.live) {
-            // One look every half second is enough for a counter and keeps the camera loop light
-            if (now - liveTickRef.current >= 500) {
-              liveTickRef.current = now;
-              const { mode: liveMode, hand: liveHand } = settingsRef.current;
-              const count = settledBalls(recording.frames, recording.times, video.videoWidth, video.videoHeight, liveMode, liveHand).length;
-              setBallCount((current) => (count > current ? count : current));
-              if (count >= MAX_BALLS) finishRecording();
-            }
-          } else if (recording.limitSec == null) {
-            setSecondsLeft(Math.max(0, Math.ceil((recording.until - now) / 1000)));
-            if (now >= recording.until) finishRecording();
-          } else if (video.currentTime >= recording.limitSec) {
-            recording.cutShort = videoWasCut(video.duration, recording.limitSec);
-            finishRecording();
-          }
-        }
-
-        const session = sessionRef.current;
-        if (session?.current) {
-          session.current.totalFrames += 1;
-          if (pose) session.current.frames.push(pose);
-          if (now - session.current.startedAt >= SEGMENT_SECONDS * 1000) {
-            const { mode: m, hand: hd, shotType: st, view: vw } = settingsRef.current;
-            finishSegment(session, session.current, m, hd, now, st, vw);
-            session.current = startSegment(session, now);
-          }
-        }
+        busyRef.current = true;
+        readFrame(video, canvas, landmarker)
+          .catch((err) => console.info(`[rtm] frame read failed: ${err instanceof Error ? err.message : String(err)}`))
+          .finally(() => { busyRef.current = false; });
       }
       rafRef.current = requestAnimationFrame(tick);
     };
     tick();
-  }, [finishRecording]);
+  }, [finishRecording, readFrame]);
+
+  useEffect(() => { analyseFileRef.current = analyseFile; });
 
   async function loadLandmarker() {
     if (landmarkerRef.current) return;
-    const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
-    const vision = await FilesetResolver.forVisionTasks(WASM_URL);
-    landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
-      baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' },
-      runningMode: 'VIDEO',
-      numPoses: 3,
-    });
+    landmarkerRef.current = await RtmLandmarker.create();
   }
 
   async function retake() {
@@ -977,6 +985,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setSource('camera');
     try {
       await loadLandmarker();
+      msRef.current = [];
+      slowRef.current = false;
+      setSlowDevice(false);
+      landmarkerRef.current?.reset();
 
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: useFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
@@ -1061,8 +1073,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       if (info.fps != null) console.info(`[far] fps ${info.fps.toFixed(2)} (file index)${info.preSlowed ? ', saved already slowed' : ''}`);
     });
     try {
-      // A batting upload is read by the RTM far path, which needs no MediaPipe landmarker
+      // A batting clip is read by the far path with its own models; the other modes use the shared RTM reader
       if (settingsRef.current.mode !== 'batting') await loadLandmarker();
+      landmarkerRef.current?.reset();
       const video = videoRef.current;
       if (!video) return;
       const url = URL.createObjectURL(file);
@@ -1081,39 +1094,15 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       video.src = url;
       video.onended = () => finishRecording();
       await clipReady(video);
-      // The far-distance read steps through the clip, so it never needs play() to be allowed (every batting upload)
-      if (settingsRef.current.mode === 'batting') {
-        await readBySeeking(video, false);
-        return;
-      }
-      try {
-        await video.play();
-      } catch (err) {
-        // Some phones refuse to start a clip by themselves (always in Low Power Mode, and often
-        // straight after the photo picker closes). The clip does not need to play to be read:
-        // step through it frame by frame instead.
-        if (err instanceof DOMException && err.name === 'NotAllowedError') {
-          await readBySeeking(video, bulk);
-          return;
-        }
-        throw err;
-      }
-      readWhilePlaying(bulk);
+      await settleDuration(video);
+      // Every clip is read by stepping through it: the models read slower than it plays, and it needs no play() permission
+      await readBySeeking(video, bulk);
     } catch (err) {
       stopCamera();
       setProgress(null);
       setError(clipError(err));
       setPhase('idle');
     }
-  }
-
-  // The clip is playing: collect poses from it as it goes. The stop is video time, so a stall does not eat the window.
-  function readWhilePlaying(bulk: boolean) {
-    lastVideoTimeRef.current = -1;
-    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
-    recordingRef.current = { until: Number.POSITIVE_INFINITY, frames: [], world: [], times: [], seen: 0, extra: 0, limitSec: readWindowMs(bulk) / 1000, bulk };
-    setPhase('recording');
-    startLoop();
   }
 
   // Reads a clip without playing it: moves through it a frame at a time and reads the pose at
@@ -1137,7 +1126,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   }
 
   async function readClipBySeeking(
-    video: HTMLVideoElement, landmarker: PoseLandmarker | null, canvas: HTMLCanvasElement,
+    video: HTMLVideoElement, landmarker: RtmLandmarker | null, canvas: HTMLCanvasElement,
     recording: ClipFrames,
   ) {
     setProgress(0);
@@ -1149,7 +1138,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     // end / 2400. The normal read below takes the window and step from clip-read, which for a single clip are the same numbers.
     const farEnd = Math.min(video.duration, SINGLE_CLIP_READ_MS / 1000);
     const farStep = Math.max(1 / 30, farEnd / 2400);
-    // Batting uploads are read by the RTM far path (RTMDet to find people, RTMPose-m on the batter's crop). It does not fall back to MediaPipe:
+    // Batting uploads are read by the RTM far path (RTMDet to find people, RTMPose-m on the batter's crop). It has no other model to fall back to:
     // when it cannot give a confident read the person is told why and can try again.
     if (settingsRef.current.mode === 'batting') {
       seekStats.count = 0; seekStats.waitedForSeeked = 0; seekStats.maxDeltaMs = 0;
@@ -1213,19 +1202,19 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       await seekTo(video, time);
       // Someone started the camera or chose another clip while this one was being read
       if (recordingRef.current !== recording) return;
-      const found = landmarker.detectForVideo(video, performance.now());
-      const pose = choosePose(found.landmarks as NormalizedLandmark[][], trackedPose.current, video.videoWidth, video.videoHeight) as NormalizedLandmark[] | null;
+      const found = await landmarker.detect(video);
+      if (recordingRef.current !== recording) return;
+      const pose = choosePose(found.landmarks, trackedPose.current, video.videoWidth, video.videoHeight) as NormalizedLandmark[] | null;
       if (pose) trackedPose.current = pose;
-      const bodies = (found.landmarks ?? []).filter((lm) => lm.some((point) => (point.visibility ?? 0) >= 0.5));
-      if (bodies.length > 0) recording.seen += 1;
-      if (bodies.length > 1) recording.extra += 1;
+      if (found.landmarks.length > 0) recording.seen += 1;
+      if (found.people > 1) recording.extra += 1;
       if (ctx) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         if (pose) drawPose(ctx, pose, { mode: settingsRef.current.mode, hand: settingsRef.current.hand, view: settingsRef.current.view });
       }
       if (pose) {
         recording.frames.push(pose);
-        recording.world?.push(worldFor(found, pose));
+        recording.world?.push(worldFor());
         recording.times.push(time);
       }
       setProgress(Math.round((time / end) * 100));
@@ -1436,7 +1425,17 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setLiveResult(false);
     setBallCount(0);
     liveTickRef.current = 0;
-    recordingRef.current = { until: live ? Number.POSITIVE_INFINITY : performance.now() + RECORD_MS, live, frames: [], world: [], times: [], seen: 0, extra: 0 };
+    const recording: ClipFrames = { until: live ? Number.POSITIVE_INFINITY : performance.now() + RECORD_MS, live, frames: [], world: [], times: [], seen: 0, extra: 0 };
+    const mime = slowRef.current ? pickMimeType() : null;
+    const stream = streamRef.current;
+    if (mime && stream) {
+      const chunks: Blob[] = [];
+      const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4_000_000 });
+      recorder.ondataavailable = (event) => { if (event.data.size > 0) chunks.push(event.data); };
+      recorder.start(1000);
+      recording.capture = { recorder, chunks, mime };
+    }
+    recordingRef.current = recording;
     setPhase('recording');
   }
 
@@ -1660,15 +1659,20 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             </div>
           )}
 
+          {source === 'camera' && slowDevice && (phase === 'ready' || phase === 'recording') && (
+            <div className="pointer-events-none absolute inset-x-0 top-14 flex justify-center px-3">
+              <p className="rounded-full bg-black/70 px-3 py-1 text-center text-sm font-medium text-white">
+                {phase === 'recording' ? 'Recording. Your clip is read when you finish.' : 'This phone records first, then reads your clip.'}
+              </p>
+            </div>
+          )}
+
           {countdown !== null && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-7xl font-bold text-white" aria-live="assertive">
               {countdown}
             </div>
           )}
 
-          {refining && (
-            <div className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-sm font-medium text-white">Refining…</div>
-          )}
 
           {phase === 'recording' && (
             <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-sm font-medium">
