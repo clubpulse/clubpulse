@@ -29,7 +29,7 @@ export default async function AdminSessionsPage({ searchParams }: { searchParams
       {error && <ErrorNote message={`Couldn't load highlights: ${error.message}`} />}
 
       {!error && rows.length === 0 ? (
-        <EmptyState icon="🎬" title="No highlight reels yet">Reels appear here when players stop the camera on Analyse.</EmptyState>
+        <EmptyState icon="clapper-board" title="No highlight reels yet">Reels appear here when players stop the camera on Analyse.</EmptyState>
       ) : (
         <Table headers={['User', 'Session date', 'Clips', 'Top score', 'Top clip']}>
           {rows.map((row) => {

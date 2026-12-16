@@ -15,7 +15,7 @@ export default async function GiftCardOrdersPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>🎁 Gift card orders</h1>
+        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>Gift card orders</h1>
         <p style={muted}>Gift cards players have redeemed or won that still need ordering in the Tango portal</p>
       </div>
       {result.success

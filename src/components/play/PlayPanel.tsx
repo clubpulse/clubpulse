@@ -69,8 +69,8 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
             <p style={{ margin: '6px 0 0', fontSize: '14px', color: 'rgba(255,255,255,0.8)' }}>Worth £{(summary.balance / 500).toFixed(2)} · 500 Scores = £1</p>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <Link href="/games" style={pill('blue')}><Glyph e="🎮" size={16} /> Games</Link>
-            <Link href="/scratch-cards" style={pill('gold')}><Glyph e="🎟" size={16} /> Scratch cards</Link>
+            <Link href="/games" style={pill('blue')}><Glyph e="video-game" size={16} /> Games</Link>
+            <Link href="/scratch-cards" style={pill('gold')}><Glyph e="admission-tickets" size={16} /> Scratch cards</Link>
           </div>
         </div>
         {weekly.cap !== null && (
@@ -119,7 +119,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
                   }}>
                     <span style={{ display: 'block', fontSize: '9px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap' }}>Day {day}</span>
                     <span style={{ display: 'block', marginTop: '3px', fontSize: '13px', fontWeight: 800, color: done ? '#22C55E' : current ? '#C6FF1A' : 'rgba(255,255,255,0.55)' }}>
-                      {isCard ? '🎁' : `+${checkin.base * mult}`}
+                      {isCard ? 'wrapped-present' : `+${checkin.base * mult}`}
                     </span>
                   </div>
                 );
@@ -180,7 +180,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
               </div>
             ))}
             {challenges.fullHouseClaimed && (
-              <p style={{ ...muted, marginTop: '10px', color: '#22C55E' }}><Glyph e="🏁" size={16} /> Full house. All five challenges done this week.</p>
+              <p style={{ ...muted, marginTop: '10px', color: '#22C55E' }}><Glyph e="chequered-flag" size={16} /> Full house. All five challenges done this week.</p>
             )}
           </div>
         )}

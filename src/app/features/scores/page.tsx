@@ -181,12 +181,12 @@ export default function ScoresPage() {
             <p className="sr-section-sub">Scores are a reward for taking part, not a runs-and-wickets leaderboard. Scores are never sold and are not a fifth pillar. 500 Scores equal £1. Your tier multiplies what you earn: Bronze 1×, Silver 2×, Gold 3× and Platinum 4×.</p>
             <div className="sr-pts-grid">
               {[
-                { icon:'📅', h:'Daily check-in', body:'The base is 5 Scores. The first two days pay that, days 3 and 4 pay double, days 5 and 6 pay triple, and day 7 is a scratch card.', val:'Base 5' },
-                { icon:'🎓', h:'Academy', body:'Passing a lesson pays 10 Scores the first time. Finishing a whole track pays a 30 Score bonus.', val:'+10 / +30' },
-                { icon:'🏏', h:'Training attendance', body:'A player marked present at training earns 10 Scores.', val:'+10' },
-                { icon:'🤝', h:'Community and wellness', body:'The first live Community post of the day earns 3 Scores. A readiness check-in earns 3. Joining a nets or pick-up session earns 5.', val:'+3 / +5' },
-                { icon:'🎮', h:'Games and tasks', body:'Daily games, the quiz and the weekly and monthly tasks each have their own amount. Nothing is staked.', val:'Per task' },
-                { icon:'✖️', h:'Tiers', body:'Bronze multiplies by 1, Silver by 2, Gold by 3 and Platinum by 4. Free is Bronze. Pro is Silver, Elite is Gold and Legend is Platinum.', val:'1× to 4×' },
+                { icon:'calendar', h:'Daily check-in', body:'The base is 5 Scores. The first two days pay that, days 3 and 4 pay double, days 5 and 6 pay triple, and day 7 is a scratch card.', val:'Base 5' },
+                { icon:'graduation-cap', h:'Academy', body:'Passing a lesson pays 10 Scores the first time. Finishing a whole track pays a 30 Score bonus.', val:'+10 / +30' },
+                { icon:'cricket-bat-and-ball', h:'Training attendance', body:'A player marked present at training earns 10 Scores.', val:'+10' },
+                { icon:'handshake', h:'Community and wellness', body:'The first live Community post of the day earns 3 Scores. A readiness check-in earns 3. Joining a nets or pick-up session earns 5.', val:'+3 / +5' },
+                { icon:'video-game', h:'Games and tasks', body:'Daily games, the quiz and the weekly and monthly tasks each have their own amount. Nothing is staked.', val:'Per task' },
+                { icon:'heavy-multiplication-x', h:'Tiers', body:'Bronze multiplies by 1, Silver by 2, Gold by 3 and Platinum by 4. Free is Bronze. Pro is Silver, Elite is Gold and Legend is Platinum.', val:'1× to 4×' },
               ].map((c, i) => (
                 <div key={i} className="sr-pts-cell">
                   <div className="sr-pts-cell-icon"><Glyph e={c.icon} /></div>
@@ -207,19 +207,19 @@ export default function ScoresPage() {
             <p className="sr-section-sub">Scores are worth money at a fixed rate, and a higher tier makes the same action worth more. The amounts below are the defaults.</p>
             <div className="sr-reward-cards">
               <div className="sr-reward-card featured">
-                <div className="sr-reward-icon">💷</div>
+                <div className="sr-reward-icon"><Glyph e="banknote-with-pound-sign" /></div>
                 <div className="sr-reward-pts">The rate</div>
                 <div className="sr-reward-h">500 Scores = £1</div>
                 <div className="sr-reward-body">1,250 Scores are £2.50. The rate is the same everywhere in SHIFTUP.</div>
               </div>
               <div className="sr-reward-card">
-                <div className="sr-reward-icon"><Glyph e="✖️" /></div>
+                <div className="sr-reward-icon"><Glyph e="heavy-multiplication-x" /></div>
                 <div className="sr-reward-pts">The tiers</div>
                 <div className="sr-reward-h">1×, 2×, 3×, 4×</div>
                 <div className="sr-reward-body">Bronze is 1×, Silver is 2×, Gold is 3× and Platinum is 4×. Free includes Bronze. Pro includes Silver, Elite includes Gold and Legend includes Platinum.</div>
               </div>
               <div className="sr-reward-card">
-                <div className="sr-reward-icon"><Glyph e="⚙️" /></div>
+                <div className="sr-reward-icon"><Glyph e="gear" /></div>
                 <div className="sr-reward-pts">Per club</div>
                 <div className="sr-reward-h">Amounts can be set</div>
                 <div className="sr-reward-body">Each earning rule has a default. A club can change an amount or turn a rule off. The weekly cap starts at 300 Scores.</div>

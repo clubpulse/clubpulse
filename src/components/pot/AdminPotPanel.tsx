@@ -102,7 +102,7 @@ function CreateProposalForm({ clubId, onCreated }: { clubId: string; onCreated: 
       {error && <p className="text-xs text-red-400">{error}</p>}
       {success && (
         <p className="rounded-lg bg-emerald-900/30 border border-emerald-800 px-3 py-2 text-sm text-emerald-300">
-          ✅ {success}
+           {success}
         </p>
       )}
       <Button type="submit" loading={isPending} className="w-full">
@@ -131,7 +131,7 @@ function FundButton({ proposalId }: { proposalId: string }) {
   return (
     <div className="space-y-2">
       <Button variant="primary" size="sm" loading={isPending} onClick={handleFund}>
-        <Glyph e="💸" size={16} /> Fund This
+        <Glyph e="money-with-wings" size={16} /> Fund This
       </Button>
       {result && (
         <p className={`text-xs ${result.success ? 'text-emerald-400' : 'text-red-400'}`}>

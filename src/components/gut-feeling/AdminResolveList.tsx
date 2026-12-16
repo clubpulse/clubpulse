@@ -4,11 +4,12 @@ import { useState, useTransition } from 'react';
 import { adminResolvePredictions } from '@/lib/actions/gut-feeling';
 import type { PredictionOutcome } from '@/lib/types/gut-feeling';
 
+import { Glyph } from '@/components/icons/Glyph';
 const OUTCOMES: Array<{ value: PredictionOutcome; emoji: string; label: string }> = [
-  { value: 'win',  emoji: '🏆', label: 'Win' },
-  { value: 'loss', emoji: '💀', label: 'Loss' },
-  { value: 'draw', emoji: '🤝', label: 'Draw' },
-  { value: 'rain', emoji: '🌧️', label: 'Rain' },
+  { value: 'win',  emoji: 'trophy', label: 'Win' },
+  { value: 'loss', emoji: 'skull', label: 'Loss' },
+  { value: 'draw', emoji: 'handshake', label: 'Draw' },
+  { value: 'rain', emoji: 'cloud-with-rain', label: 'Rain' },
 ];
 
 interface PendingFixture {
@@ -116,7 +117,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
               padding: '10px 8px',
               textAlign: 'center',
             }}>
-              <div style={{ fontSize: '18px', lineHeight: 1 }}>{o.emoji}</div>
+              <div style={{ fontSize: '18px', lineHeight: 1 }}><Glyph e={o.emoji} /></div>
               <div style={{ fontSize: '18px', fontWeight: 800, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif", marginTop: '4px' }}>
                 {count}
               </div>
@@ -154,7 +155,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
                     transition: 'all 0.15s',
                   }}
                 >
-                  <span style={{ fontSize: '18px' }}>{o.emoji}</span>
+                  <span style={{ fontSize: '18px' }}><Glyph e={o.emoji} /></span>
                   <span style={{ fontSize: '10px', fontWeight: 700, color: selected === o.value ? '#fff' : 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
                     {o.label}
                   </span>
@@ -196,7 +197,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
           color: '#22c55e',
           fontWeight: 600,
         }}>
-          ✅ Resolved — {correctCount} {correctCount === 1 ? 'player' : 'players'} earned 100 Scores
+           Resolved — {correctCount} {correctCount === 1 ? 'player' : 'players'} earned 100 Scores
         </div>
       )}
     </div>

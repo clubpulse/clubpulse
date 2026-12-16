@@ -2,7 +2,7 @@
 
 import type { LeaderboardEntry } from '@/lib/types/badges';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDALS = ['first-place-medal', 'second-place-medal', 'third-place-medal'];
 
 interface LeaderboardTableProps {
   entries: LeaderboardEntry[];
@@ -150,7 +150,7 @@ export function LeaderboardTable({
                         color: 'rgba(255,255,255,0.7)',
                       }}
                     >
-                      🏅 {badgeCount}
+                       {badgeCount}
                     </span>
                   ) : (
                     <span style={{ color: 'rgba(255,255,255,0.2)', fontSize: '13px' }}>—</span>

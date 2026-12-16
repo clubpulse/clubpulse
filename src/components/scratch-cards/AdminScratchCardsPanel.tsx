@@ -11,10 +11,10 @@ import type { ScratchCardConfig, ScratchCardPrize, ScratchCard, ScratchCardTaskS
 import { CARD_TASKS, DEFAULT_EVERY, DEFAULT_WEEKLY_CAP, MAX_EVERY, MAX_WEEKLY_CAP, type CardTaskSetting } from '@/lib/scratch/tasks';
 
 const PRIZE_TYPE_LABELS: Record<string, string> = {
-  scores:      '🏅 Scores',
-  gift_card:   '🎁 Gift Card',
-  club_reward: '🏆 Club Reward',
-  try_again:   '🔁 Try Again',
+  scores:      'Scores',
+  gift_card:   'Gift Card',
+  club_reward: 'Club Reward',
+  try_again:   'Try Again',
 };
 
 const PRIZE_TYPE_COLOR: Record<string, string> = {
@@ -379,7 +379,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
                 borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '6px',
               }}>
                 <span style={{ color: c.status === 'scratched' ? '#4ade80' : '#facc15' }}>
-                  {c.status === 'scratched' ? '✓' : '⏳'}
+                  {c.status === 'scratched' ? '✓' : 'hourglass-with-flowing-sand'}
                 </span>
                 <span style={{ flex: 1, fontFamily: 'monospace', fontSize: '10px', color: 'rgba(255,255,255,0.2)' }}>
                   {c.id.slice(0, 8)}

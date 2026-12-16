@@ -6,6 +6,7 @@ import { COACHING_TYPE_CONFIG, SESSION_FORMAT_LABEL, type CoachingListing } from
 import { bookSession } from '@/lib/actions/coaching';
 import { formatScores } from '@/lib/utils/format';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface Props {
   listing: CoachingListing;
   userBalance: number;
@@ -53,7 +54,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
             background: 'rgba(198,255,26,0.22)', display: 'flex', alignItems: 'center',
             justifyContent: 'center', fontSize: '22px', flexShrink: 0,
           }}>
-            {typeConfig.emoji}
+            <Glyph e={typeConfig.emoji} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: '0 0 2px', fontWeight: 700, fontSize: '14px', color: '#fff', lineHeight: 1.3 }}>
@@ -114,7 +115,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {listing.avg_rating != null && (
               <span style={{ fontSize: '12px', color: '#C6FF1A' }}>
-                ⭐ {listing.avg_rating.toFixed(1)}
+                 {listing.avg_rating.toFixed(1)}
                 <span style={{ color: 'rgba(255,255,255,0.72)', marginLeft: '4px' }}>
                   ({listing.total_sessions_delivered})
                 </span>

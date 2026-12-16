@@ -37,7 +37,7 @@ export function RaffleCard({ raffle, userBalance, onPurchased }: Props) {
     startTransition(async () => {
       const result = await buyTickets(raffle.id, quantity);
       if (result.success) {
-        setMessage({ ok: true, text: `Got ${result.data.tickets_purchased} ticket(s)! 🎉 #${result.data.ticket_numbers.join(', #')}` });
+        setMessage({ ok: true, text: `Got ${result.data.tickets_purchased} ticket(s)!  #${result.data.ticket_numbers.join(', #')}` });
         setQuantity(1);
         onPurchased?.();
       } else {
@@ -126,7 +126,7 @@ export function RaffleCard({ raffle, userBalance, onPurchased }: Props) {
 
       {(raffle.my_ticket_count ?? 0) > 0 && (
         <p style={{ margin: 0, fontSize: '12px', color: '#C6FF1A', fontWeight: 500 }}>
-          🎟️ You have {raffle.my_ticket_count} ticket(s)
+           You have {raffle.my_ticket_count} ticket(s)
         </p>
       )}
 
@@ -205,7 +205,7 @@ export function DrawnRaffleCard({ raffle, winners }: DrawnRaffleCardProps) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           {winners.map((w) => (
             <p key={w.prize_rank} style={{ margin: 0, fontSize: '13px', color: '#fff' }}>
-              🏆 {ordinal(w.prize_rank)} place — <span style={{ fontWeight: 600 }}>{w.profile?.full_name ?? 'Member'}</span>
+               {ordinal(w.prize_rank)} place — <span style={{ fontWeight: 600 }}>{w.profile?.full_name ?? 'Member'}</span>
             </p>
           ))}
         </div>

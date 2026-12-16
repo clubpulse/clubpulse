@@ -49,7 +49,7 @@ export default async function AdminSchoolPage() {
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
           fontSize: '22px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px',
         }}>
-          🏫 School Cricket
+           School Cricket
         </h1>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
           {program ? `${program.school_name} · School program` : 'Enable school mode for this club'}

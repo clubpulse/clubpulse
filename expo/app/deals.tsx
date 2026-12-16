@@ -10,12 +10,12 @@ import { colors, fonts, radius, spacing } from '../constants/theme';
 
 import { Glyph } from '../components/Glyph';
 const CATEGORY_FILTERS: { key: AwinCategory | 'all'; label: string; icon: string }[] = [
-  { key: 'all',              label: 'All',              icon: '🔥' },
-  { key: 'sports_apparel',   label: 'Apparel',          icon: '👕' },
-  { key: 'sports_equipment', label: 'Equipment',        icon: '🏏' },
-  { key: 'groceries',        label: 'Groceries',        icon: '🛒' },
-  { key: 'electronics',      label: 'Electronics',      icon: '📱' },
-  { key: 'general_value',    label: 'Value',            icon: '🏷️' },
+  { key: 'all',              label: 'All',              icon: 'fire' },
+  { key: 'sports_apparel',   label: 'Apparel',          icon: 't-shirt' },
+  { key: 'sports_equipment', label: 'Equipment',        icon: 'cricket-bat-and-ball' },
+  { key: 'groceries',        label: 'Groceries',        icon: 'shopping-trolley' },
+  { key: 'electronics',      label: 'Electronics',      icon: 'mobile-phone' },
+  { key: 'general_value',    label: 'Value',            icon: 'label' },
 ];
 
 export default function DealsScreen() {

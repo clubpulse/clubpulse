@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { api, ApiError } from '../lib/api';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
+import { Glyph } from '../components/Glyph';
 type Group = 'technique' | 'wellness' | 'academy' | 'club' | 'scores';
 type Badge = {
   key: string;
@@ -102,7 +103,7 @@ export default function BadgesScreen() {
                 <View key={b.key} style={[styles.badge, b.earned && { borderColor: g.tint, backgroundColor: `${g.tint}14` }]}
                   accessible accessibilityLabel={`${b.title}. ${b.earned ? 'Earned' : `${b.progress} of ${b.target}. ${b.how}`}`}>
                   <View style={[styles.medal, b.earned ? { borderColor: g.tint, backgroundColor: `${g.tint}26` } : styles.medalLocked]}>
-                    <Text style={[styles.medalIcon, !b.earned && { opacity: 0.35 }]}>{b.icon}</Text>
+                    <Text style={[styles.medalIcon, !b.earned && { opacity: 0.35 }]}><Glyph e={b.icon} size={28} /></Text>
                   </View>
                   <View style={{ flex: 1, gap: 4 }}>
                     <Text style={[styles.badgeTitle, !b.earned && { color: colors.textMuted }]}>{b.title}</Text>

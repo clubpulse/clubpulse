@@ -48,7 +48,7 @@ export default async function ClubPages({ searchParams }: { searchParams: Promis
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: 16, fontFamily: "'Inter', sans-serif" }}>
       <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <Glyph e="🏟️" size={28} /> Club Pages
+        <Glyph e="stadium" size={28} /> Club Pages
       </h1>
       <p style={{ opacity: 0.75 }}>Find, follow and visit clubs near you.</p>
       <div>

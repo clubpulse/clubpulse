@@ -42,7 +42,7 @@ export default async function AdminClubsPage({ searchParams }: { searchParams: P
       </form>
 
       {(clubs.data ?? []).length === 0 ? (
-        <EmptyState icon="🏟️" title="No clubs yet">Add the first one above.</EmptyState>
+        <EmptyState icon="stadium" title="No clubs yet">Add the first one above.</EmptyState>
       ) : (
         <Table headers={['Club', 'Members', 'Admins', 'Add an admin']}>
           {(clubs.data ?? []).map((club) => {

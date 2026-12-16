@@ -226,12 +226,12 @@ export default function HomeScreen() {
             {VOLUNTEERS_ENABLED && active.includes('volunteer') && (
               <Pressable onPress={() => router.push('/(tabs)/shifts')} accessibilityRole="button" accessibilityLabel="Volunteer. Open volunteer shifts"
                 style={({ pressed }) => [styles.roleBadge, { backgroundColor: ROLE_CONFIG.volunteer.dimColor, borderWidth: 1, borderColor: `${ROLE_CONFIG.volunteer.color}55` }, pressed && { opacity: 0.7 }]}>
-                <Text style={[styles.roleBadgeText, { color: ROLE_CONFIG.volunteer.color }]}>{ROLE_CONFIG.volunteer.icon} {ROLE_CONFIG.volunteer.label}  ›</Text>
+                <Text style={[styles.roleBadgeText, { color: ROLE_CONFIG.volunteer.color }]}>{ROLE_CONFIG.volunteer.label}  ›</Text>
               </Pressable>
             )}
             {waitingRoles.map((r) => (
               <View key={`p-${r}`} style={[styles.roleBadge, { backgroundColor: 'rgba(255,255,255,0.04)' }]}>
-                <Text style={[styles.roleBadgeText, { color: colors.textMuted as string }]}>⏳ {ROLE_CONFIG[r].label} · waiting for your club</Text>
+                <Text style={[styles.roleBadgeText, { color: colors.textMuted as string }]}>{ROLE_CONFIG[r].label} · waiting for your club</Text>
               </View>
             ))}
           </View>
@@ -249,7 +249,7 @@ export default function HomeScreen() {
         {/* ── A card waiting to be scratched ── */}
         {PAID_SCRATCH_CARDS_ENABLED && cards?.on && cards.waiting > 0 && (
           <Pressable onPress={() => router.push('/scratch-cards')} accessibilityRole="button" style={({ pressed }) => [styles.prompt, pressed && { opacity: 0.75 }]}>
-            <Glyph e="🎟️" size={20} />
+            <Glyph e="admission-tickets" size={20} />
             <View style={{ flex: 1 }}>
               <Text style={styles.promptTitle}>{cards.waiting} scratch {cards.waiting === 1 ? 'card' : 'cards'} to open</Text>
               <Text style={fonts.small}>Tap to scratch</Text>
@@ -318,7 +318,7 @@ function MenuSection({ group, open, onToggle, badges, onOpen }: {
     <View style={[styles.group, open && { borderColor: `${group.tint}66` }]}>
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.groupHead}>
         <View style={[styles.groupIcon, { backgroundColor: `${group.tint}26`, borderColor: `${group.tint}66` }]}>
-          <Text style={{ fontSize: 17 }}>{group.icon}</Text>
+          <Glyph e={group.icon} size={20} />
         </View>
         <Text style={[fonts.title, { flex: 1 }]}>{group.label}</Text>
         {waiting > 0 && !open && (
@@ -329,7 +329,7 @@ function MenuSection({ group, open, onToggle, badges, onOpen }: {
       </Pressable>
       {open && group.links.map((link) => (
         <Pressable key={link.key} onPress={() => onOpen(link.route)} accessibilityRole="button" style={({ pressed }) => [styles.linkRow, pressed && { opacity: 0.7 }]}>
-          <Text style={styles.linkIcon}>{link.icon}</Text>
+          <Glyph e={link.icon} size={20} />
           <View style={{ flex: 1 }}>
             <Text style={styles.linkLabel}>{link.label}</Text>
             <Text style={fonts.small} numberOfLines={1}>{link.detail}</Text>

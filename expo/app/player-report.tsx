@@ -65,7 +65,7 @@ export default function PlayerReportScreen() {
     <Screen title="Player Report" intro={`A coaching note from your last ${matches || 10} matches.`}>
       {!report && (
         <GlowCard tint={colors.brandSky}>
-          <Glyph e="📊" size={28} />
+          <Glyph e="bar-chart" size={28} />
           <Text style={[fonts.title, { marginTop: 10 }]}>Get your performance breakdown</Text>
           <Text style={[fonts.small, { marginTop: 4, lineHeight: 20 }]}>Strengths, what to work on, and one target for next time. Generated when you ask, from matches you have logged.</Text>
           <Pressable onPress={generate} disabled={loading} accessibilityRole="button" accessibilityLabel="Generate my report" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: loading ? 'rgba(198,255,26,0.45)' : colors.brandPrimary }}>
@@ -127,7 +127,7 @@ export default function PlayerReportScreen() {
           </GlowCard>
 
           <GlowCard tint={colors.brandSky}>
-            <Glyph e="🎯" size={22} />
+            <Glyph e="direct-hit" size={22} />
             <Text style={[fonts.small, { color: colors.brandSky, fontWeight: '700', marginTop: 8 }]}>Next target</Text>
             <Text style={[fonts.regular, { marginTop: 6, lineHeight: 22, fontWeight: '600' }]}>{report.nextMatchTarget}</Text>
           </GlowCard>

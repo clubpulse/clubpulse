@@ -81,7 +81,7 @@ export function DebutCard({ userId, displayName }: DebutCardProps) {
             letterSpacing: '0.5px',
           }}
         >
-          {copied ? '✓ Link copied!' : '🔗 Share card'}
+          {copied ? '✓ Link copied!' : 'Share card'}
         </button>
         <button
           onClick={handleDownload}

@@ -56,7 +56,7 @@ export function LogPerformanceForm({ clubId, members }: { clubId: string; member
   if (success) {
     return (
       <div style={{ background: 'rgba(0,139,0,0.15)', border: '1px solid rgba(0,200,0,0.25)', borderRadius: '14px', padding: '32px', textAlign: 'center' }}>
-        <div style={{ fontSize: '36px', marginBottom: '12px' }}><Glyph e="✅" /></div>
+        <div style={{ fontSize: '36px', marginBottom: '12px' }}><Glyph e="white-heavy-check-mark" /></div>
         <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', margin: '0 0 6px' }}>Performance logged!</p>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Returning to your profile…</p>
       </div>
@@ -74,7 +74,7 @@ export function LogPerformanceForm({ clubId, members }: { clubId: string; member
       </div>
 
       <div style={sectionStyle}>
-        <div style={{ fontSize: '13px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '16px' }}><Glyph e="🏏" size={16} /> Batting</div>
+        <div style={{ fontSize: '13px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '16px' }}><Glyph e="cricket-bat-and-ball" size={16} /> Batting</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
           <div><label htmlFor="runs_scored" style={labelStyle}>Runs Scored</label><input id="runs_scored" name="runs_scored" type="number" min="0" defaultValue="0" style={fieldStyle} /></div>
           <div><label htmlFor="balls_faced" style={labelStyle}>Balls Faced</label><input id="balls_faced" name="balls_faced" type="number" min="0" defaultValue="0" style={fieldStyle} /></div>
@@ -103,7 +103,7 @@ export function LogPerformanceForm({ clubId, members }: { clubId: string; member
       </div>
 
       <div style={sectionStyle}>
-        <div style={{ fontSize: '13px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '16px' }}><Glyph e="🎯" size={16} /> Bowling</div>
+        <div style={{ fontSize: '13px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '16px' }}><Glyph e="direct-hit" size={16} /> Bowling</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
           <div><label htmlFor="overs_bowled" style={labelStyle}>Overs</label><input id="overs_bowled" name="overs_bowled" type="number" min="0" step="0.1" defaultValue="0" style={fieldStyle} /></div>
           <div><label htmlFor="runs_conceded" style={labelStyle}>Runs</label><input id="runs_conceded" name="runs_conceded" type="number" min="0" defaultValue="0" style={fieldStyle} /></div>
@@ -112,7 +112,7 @@ export function LogPerformanceForm({ clubId, members }: { clubId: string; member
       </div>
 
       <div style={sectionStyle}>
-        <div style={{ fontSize: '13px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '16px' }}><Glyph e="🧤" size={16} /> Fielding</div>
+        <div style={{ fontSize: '13px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '16px' }}><Glyph e="gloves" size={16} /> Fielding</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
           <div><label htmlFor="catches" style={labelStyle}>Catches</label><input id="catches" name="catches" type="number" min="0" defaultValue="0" style={fieldStyle} /></div>
           <div><label htmlFor="run_outs" style={labelStyle}>Run Outs</label><input id="run_outs" name="run_outs" type="number" min="0" defaultValue="0" style={fieldStyle} /></div>
@@ -122,7 +122,7 @@ export function LogPerformanceForm({ clubId, members }: { clubId: string; member
       {error && <p style={{ color: '#ff6b6b', fontSize: '13px', marginBottom: '12px' }}>{error}</p>}
 
       <button type="submit" disabled={isPending} style={{ width: '100%', padding: '14px', background: isPending ? 'rgba(139,0,0,0.4)' : '#8b0000', border: 'none', borderRadius: '12px', fontSize: '15px', fontWeight: 700, color: '#fff', cursor: isPending ? 'not-allowed' : 'pointer', transition: 'background 0.15s', fontFamily: "'Inter', sans-serif" }}>
-        {isPending ? 'Saving…' : '✅ Log Performance'}
+        {isPending ? 'Saving…' : 'Log Performance'}
       </button>
     </form>
   );

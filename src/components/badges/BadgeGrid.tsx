@@ -82,7 +82,7 @@ export function BadgeGrid({ badges, earned }: BadgeGridProps) {
             )}
 
             <span style={{ fontSize: '28px', lineHeight: 1 }} aria-hidden>
-              {badge.emoji}
+              <Glyph e={badge.emoji} />
             </span>
 
             {!isEarned && (
@@ -96,7 +96,7 @@ export function BadgeGrid({ badges, earned }: BadgeGridProps) {
                 }}
                 aria-hidden
               >
-                <Glyph e="🔒" />
+                <Glyph e="lock" />
               </span>
             )}
 

@@ -8,10 +8,10 @@ import type { PotProposal, ProposalStatus } from '@/lib/types/community-pot';
 
 function StatusBadge({ status }: { status: ProposalStatus }) {
   const map: Record<ProposalStatus, { tone: 'green' | 'red' | 'gold' | 'neutral'; label: string }> = {
-    voting:    { tone: 'gold',    label: '🗳️ Voting open' },
-    approved:  { tone: 'green',   label: '✅ Approved' },
-    rejected:  { tone: 'red',     label: '❌ Rejected' },
-    funded:    { tone: 'green',   label: '💸 Funded' },
+    voting:    { tone: 'gold',    label: 'Voting open' },
+    approved:  { tone: 'green',   label: 'Approved' },
+    rejected:  { tone: 'red',     label: 'Rejected' },
+    funded:    { tone: 'green',   label: 'Funded' },
     cancelled: { tone: 'neutral', label: 'Cancelled' },
   };
   const { tone, label } = map[status];
@@ -111,7 +111,7 @@ export function ProposalCard({ proposal }: { proposal: PotProposal }) {
             disabled={isPending}
             onClick={() => handleVote('for')}
           >
-            👍 Vote For
+             Vote For
           </Button>
           <Button
             variant={myVote === 'against' ? 'danger' : 'secondary'}
@@ -119,7 +119,7 @@ export function ProposalCard({ proposal }: { proposal: PotProposal }) {
             disabled={isPending}
             onClick={() => handleVote('against')}
           >
-            👎 Vote Against
+             Vote Against
           </Button>
           {myVote && (
             <span className="ml-auto text-xs text-neutral-500 self-center">

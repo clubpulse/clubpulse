@@ -29,7 +29,7 @@ export default async function ScoutSharePage({ params }: Props) {
         background: '#0A1024', fontFamily: "'Inter', sans-serif",
       }}>
         <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontSize: '14px' }}>
-          <p style={{ fontSize: '32px', margin: '0 0 16px' }}><Glyph e="🔍" /></p>
+          <p style={{ fontSize: '32px', margin: '0 0 16px' }}><Glyph e="left-pointing-magnifying-glass" /></p>
           <p style={{ margin: 0 }}>This Scout Mode report is no longer available.</p>
         </div>
       </main>
@@ -103,7 +103,7 @@ export default async function ScoutSharePage({ params }: Props) {
         {/* Header */}
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-            <span style={{ fontSize: '22px' }}><Glyph e="🔍" /></span>
+            <span style={{ fontSize: '22px' }}><Glyph e="left-pointing-magnifying-glass" /></span>
             <h1 style={{
               fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
               fontSize: '22px', color: '#fff', margin: 0, letterSpacing: '-0.3px',

@@ -29,7 +29,7 @@ export function StreakCard({ streakDay, onUsed }: { streakDay: number; onUsed: (
   return (
     <Card>
       <View style={styles.row}>
-        <Glyph e={streakDay > 0 ? '🔥' : '💤'} size={32} />
+        <Glyph e={streakDay > 0 ? 'fire' : 'sleeping-symbol'} size={32} />
         <View style={{ flex: 1 }}>
           <Text style={fonts.title}>{streakDay} day streak</Text>
           <Text style={fonts.small}>Hit your steps every day to keep it going</Text>

@@ -35,17 +35,17 @@ type Prize = {
 function prizeLines(p: Prize): { icon: string; title: string; detail: string } {
   switch (p.type) {
     case 'scores':
-      return { icon: '⭐', title: p.label, detail: `${(p.scores_amount ?? 0).toLocaleString('en-GB')} Scores have been added to your balance.` };
+      return { icon: 'white-medium-star', title: p.label, detail: `${(p.scores_amount ?? 0).toLocaleString('en-GB')} Scores have been added to your balance.` };
     case 'gift_card':
       return p.voucher?.token
-        ? { icon: '🎁', title: p.label, detail: `Your code: ${p.voucher.token}` }
-        : { icon: '🎁', title: p.label, detail: 'We will email your gift card to you. This can take a few days.' };
+        ? { icon: 'wrapped-present', title: p.label, detail: `Your code: ${p.voucher.token}` }
+        : { icon: 'wrapped-present', title: p.label, detail: 'We will email your gift card to you. This can take a few days.' };
     case 'club_reward':
-      return { icon: '🏏', title: p.label, detail: p.club_reward ? `${p.club_reward}. Claim it at the club.` : 'Claim it at the club.' };
+      return { icon: 'cricket-bat-and-ball', title: p.label, detail: p.club_reward ? `${p.club_reward}. Claim it at the club.` : 'Claim it at the club.' };
     case 'try_again':
-      return { icon: '🙂', title: 'No prize this time', detail: 'Keep going: your next card is not far away.' };
+      return { icon: 'slightly-smiling-face', title: 'No prize this time', detail: 'Keep going: your next card is not far away.' };
     default:
-      return { icon: '🎉', title: p.label, detail: '' };
+      return { icon: 'party-popper', title: p.label, detail: '' };
   }
 }
 
@@ -174,7 +174,7 @@ export default function ScratchCardsScreen() {
             ) : (
               data.waiting.map((c) => (
                 <View key={c.id} style={styles.row}>
-                  <Glyph e="🎟️" size={26} />
+                  <Glyph e="admission-tickets" size={26} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.rowTitle}>{c.source}</Text>
                     <Text style={fonts.small}>Earned {day(c.earned_at)}</Text>

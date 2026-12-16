@@ -13,7 +13,7 @@ export function DrillClip({ clip }: { clip: { title: string | null; url: string 
         </video>
       ) : (
         <div style={{ display: 'grid', placeItems: 'center', gap: 8, minHeight: 160, padding: 20, textAlign: 'center' }}>
-          <Glyph e="🎥" size={28} />
+          <Glyph e="movie-camera" size={28} />
           <p style={{ margin: 0, fontWeight: 700 }}>Clip slot</p>
           <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.65)', maxWidth: 360 }}>
             {clip?.title || 'A short clip from a SHIFTUP session can be played here.'}

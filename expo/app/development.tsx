@@ -56,7 +56,7 @@ export default function DevelopmentScreen() {
       {!!error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
       {report?.sessionCount === 0 && (
         <GlowCard tint={colors.brandSky}>
-          <Glyph e="📈" size={28} />
+          <Glyph e="chart-with-upwards-trend" size={28} />
           <Text style={[fonts.title, { marginTop: 10 }]}>No sessions yet</Text>
           <Text style={[fonts.small, { marginTop: 4 }]}>Analyse a shot or a delivery twice, and the trend shows up here.</Text>
           <Pressable onPress={film} accessibilityRole="button" accessibilityLabel="Start analysing" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.brandPrimary }}>
@@ -103,7 +103,7 @@ export default function DevelopmentScreen() {
           <Text style={fonts.title}>Recent sessions</Text>
           {report.timeline.map((s) => (
             <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-              <Glyph e={s.kind === 'ball' ? '🎯' : '🏏'} size={18} />
+              <Glyph e={s.kind === 'ball' ? 'direct-hit' : 'cricket-bat-and-ball'} size={18} />
               <Text style={[fonts.regular, { flex: 1 }]}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</Text>
               <Text style={fonts.small}>{day(s.at)}</Text>
               <Text style={{ color: s.kind === 'ball' ? colors.brandSky : colors.success, fontWeight: '700' }}>{s.summary}</Text>

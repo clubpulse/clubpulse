@@ -4,6 +4,7 @@ import { getClubDocuments, getMandatoryDocs } from '@/lib/actions/documents';
 import { CATEGORY_CONFIG, type DocumentCategory, type ClubDocument } from '@/lib/types/documents';
 import { AcknowledgeButton } from '@/components/documents/AcknowledgeButton';
 
+import { Glyph } from '@/components/icons/Glyph';
 export const metadata = { title: 'Documents' };
 
 const CATEGORIES = Object.keys(CATEGORY_CONFIG) as DocumentCategory[];
@@ -32,7 +33,7 @@ function DocCard({ doc }: { doc: ClubDocument }) {
       gap: '10px',
     }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-        <span style={{ fontSize: '22px', lineHeight: 1 }}>{cat.emoji}</span>
+        <span style={{ fontSize: '22px', lineHeight: 1 }}><Glyph e={cat.emoji} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff', fontFamily: "'Inter', sans-serif" }}>
@@ -183,7 +184,7 @@ export default async function DocumentsPage() {
                   gap: '10px',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <span style={{ fontSize: '20px', lineHeight: 1 }}>{cat.emoji}</span>
+                    <span style={{ fontSize: '20px', lineHeight: 1 }}><Glyph e={cat.emoji} /></span>
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                         <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff' }}>
@@ -268,7 +269,7 @@ export default async function DocumentsPage() {
                   alignItems: 'center',
                   gap: '8px',
                 }}>
-                  <span>{cat.emoji}</span>
+                  <span><Glyph e={cat.emoji} /></span>
                   {cat.label}
                   <span style={{
                     fontSize: '11px',

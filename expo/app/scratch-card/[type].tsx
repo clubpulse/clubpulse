@@ -178,7 +178,7 @@ function ScratchCardScreenContent() {
                       onPress={() => setChosen(idx)}
                       style={({ pressed }) => [styles.choiceRow, pressed && { opacity: 0.7 }]}
                     >
-                      <Glyph e={choice.awinDeal ? AWIN_CATEGORY_CONFIG[choice.awinDeal.category].icon : '🎁'} size={20} />
+                      <Glyph e={choice.awinDeal ? AWIN_CATEGORY_CONFIG[choice.awinDeal.category].icon : 'wrapped-present'} size={20} />
                       <View style={{ flex: 1 }}>
                         <Text style={fonts.title}>{choice.label}</Text>
                         <Text style={fonts.small}>
@@ -221,7 +221,7 @@ function ScratchCardScreenContent() {
               {/* Bonus prize on top of the chosen discount */}
               {result.bonus && (
                 <View style={styles.scoresPrizeRow}>
-                  <Glyph e={result.bonus.type === 'scores' ? '🪙' : '🎉'} size={24} />
+                  <Glyph e={result.bonus.type === 'scores' ? 'coin' : 'party-popper'} size={24} />
                   <Text style={styles.scoresPrizeValue}>Bonus: {result.bonus.label}</Text>
                 </View>
               )}
@@ -289,7 +289,7 @@ function PanelCard({
           pressed && { opacity: 0.8 },
         ]}
       >
-        <Glyph e="🏏" size={28} />
+        <Glyph e="cricket-bat-and-ball" size={28} />
         <Text style={styles.panelHiddenLabel}>
           {cardTier === 'match_day' ? `Ball ${index + 1}` : `Panel ${index + 1}`}
         </Text>

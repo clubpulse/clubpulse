@@ -6,6 +6,7 @@ import { GenerateBibleButton } from '@/components/club-bible/GenerateBibleButton
 import { DeleteMilestoneButton } from '@/components/club-bible/DeleteMilestoneButton';
 import { MILESTONE_CATEGORY_CONFIG } from '@/lib/types/club-bible';
 
+import { Glyph } from '@/components/icons/Glyph';
 async function getClubName(clubId: string): Promise<string> {
   const supabase = await createClient();
   const { data } = await supabase.from('clubs').select('name').eq('id', clubId).single();
@@ -40,7 +41,7 @@ export default async function AdminClubBiblePage() {
             margin: '0 0 4px',
             letterSpacing: '-0.3px',
           }}>
-            📖 Club Bible
+             Club Bible
           </h1>
           <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
             {clubName} · AI-generated club history
@@ -115,7 +116,7 @@ export default async function AdminClubBiblePage() {
                   alignItems: 'flex-start',
                   gap: '12px',
                 }}>
-                  <span style={{ fontSize: '18px', flexShrink: 0, marginTop: '1px' }}>{cfg.emoji}</span>
+                  <span style={{ fontSize: '18px', flexShrink: 0, marginTop: '1px' }}><Glyph e={cfg.emoji} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
                       <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '11px', color: 'rgba(255,255,255,0.35)', fontWeight: 600 }}>{m.year}</span>

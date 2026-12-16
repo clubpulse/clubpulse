@@ -176,7 +176,7 @@ export default function ContactPage() {
           </div>
 
           <div className="contact-method">
-            <div className="method-icon"><Glyph e="🏏" /></div>
+            <div className="method-icon"><Glyph e="cricket-bat-and-ball" /></div>
             <div>
               <p className="method-label">Status</p>
               <p className="method-val">In development</p>
@@ -208,7 +208,7 @@ export default function ContactPage() {
         <div className="form-card">
           {submitted ? (
             <div className="success-state">
-              <div className="success-icon"><Glyph e="🎉" /></div>
+              <div className="success-icon"><Glyph e="party-popper" /></div>
               <h2 className="success-h">We&apos;ve got your message</h2>
               <p className="success-p">Thanks for getting in touch. We&apos;ll reply within 2 working days to arrange a call and confirm what your club needs.</p>
             </div>

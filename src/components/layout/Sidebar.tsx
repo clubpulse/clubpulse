@@ -14,19 +14,19 @@ import { useViewedRole } from '@/lib/nav/viewed-role';
 
 // Top-level links, also used for the short list on phones
 export const NAV_LINKS: NavLink[] = [
-  { href: '/dashboard',   label: 'Home',        icon: '🏠' },
-  { href: '/match-day',   label: 'Fixtures',   icon: '🏟️' },
-  { href: '/analyse',     label: 'Analysis',    icon: '🎯' },
-  { href: '/companion',   label: 'Coach AI',    icon: '🧠' },
-  { href: '/profile',     label: 'Profile',     icon: '👤' },
+  { href: '/dashboard',   label: 'Home',        icon: 'house-building' },
+  { href: '/match-day',   label: 'Fixtures',   icon: 'stadium' },
+  { href: '/analyse',     label: 'Analysis',    icon: 'direct-hit' },
+  { href: '/companion',   label: 'Coach AI',    icon: 'brain' },
+  { href: '/profile',     label: 'Profile',     icon: 'bust-in-silhouette' },
 ];
 
 // showAdmin: club admin (club_members). isPlatformAdmin: SHIFTUP staff (profiles.role = 'admin').
 export function navLinks({ showAdmin = false, isPlatformAdmin = false }: { showAdmin?: boolean; isPlatformAdmin?: boolean }) {
   return [
     ...NAV_LINKS,
-    ...(showAdmin ? [{ href: '/admin/club', label: 'Club admin', icon: '🛡️' }] : []),
-    ...(isPlatformAdmin ? [{ href: '/admin', label: 'Admin', icon: '⚙️' }] : []),
+    ...(showAdmin ? [{ href: '/admin/club', label: 'Club admin', icon: 'shield' }] : []),
+    ...(isPlatformAdmin ? [{ href: '/admin', label: 'Admin', icon: 'gear' }] : []),
   ];
 }
 
@@ -67,8 +67,8 @@ export function Sidebar({ audience, isPlatformAdmin, viewed = null }: { audience
   const { pressedHref, press } = usePressed(pathname);
   const here = pressedHref ?? locate(hubRole, pathname, '', { junior: audience.junior })?.tab.web ?? null;
   const bottom: NavLink[] = [
-    ...(audience.admin ? [{ href: '/admin/club', label: 'Club admin', icon: '🛡️' }] : []),
-    ...(isPlatformAdmin ? [{ href: '/admin', label: 'Admin', icon: '⚙️' }] : []),
+    ...(audience.admin ? [{ href: '/admin/club', label: 'Club admin', icon: 'shield' }] : []),
+    ...(isPlatformAdmin ? [{ href: '/admin', label: 'Admin', icon: 'gear' }] : []),
   ];
 
   return (

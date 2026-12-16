@@ -4,16 +4,17 @@ import MarketingNav from '@/components/marketing/MarketingNav';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import { FOR_PLAYERS_HREF } from '@/lib/marketing/routes';
 
+import { Glyph } from '@/components/icons/Glyph';
 export const metadata: Metadata = {
   title: 'For clubs',
   description: 'SHIFTUP for clubs: a dashboard to look after Player Analysis, Community, Wellness, Academy and Scores for your players.',
 };
 
 const SATURDAY = [
-  { n: '01', icon: '📣', h: 'Community', body: 'Run the club noticeboard and the dressing room, and keep the club bible and documents in one place.' },
-  { n: '02', icon: '⭐', h: 'Scores', body: 'Your players earn Scores for taking part. The club can change a default amount or switch a rule off, and the weekly cap starts at 300 Scores.' },
-  { n: '03', icon: '🧘', h: 'Wellness', body: 'Players check in privately. Their check-ins are only for them, and they get simple guidance on mental skills, routine, recovery and fitness.' },
-  { n: '04', icon: '🎓', h: 'Academy', body: 'Players work through two-minute lessons and log their ECB courses. Courses written by your own coaches are coming soon.' },
+  { n: '01', icon: 'cheering-megaphone', h: 'Community', body: 'Run the club noticeboard and the dressing room, and keep the club bible and documents in one place.' },
+  { n: '02', icon: 'white-medium-star', h: 'Scores', body: 'Your players earn Scores for taking part. The club can change a default amount or switch a rule off, and the weekly cap starts at 300 Scores.' },
+  { n: '03', icon: 'person-in-lotus-position', h: 'Wellness', body: 'Players check in privately. Their check-ins are only for them, and they get simple guidance on mental skills, routine, recovery and fitness.' },
+  { n: '04', icon: 'graduation-cap', h: 'Academy', body: 'Players work through two-minute lessons and log their ECB courses. Courses written by your own coaches are coming soon.' },
 ];
 
 const CLUB = [
@@ -76,7 +77,7 @@ export default function ForClubsPage() {
             {SATURDAY.map((s) => (
               <div key={s.n} className="fc-card">
                 <div className="fc-n">{s.n}</div>
-                <div className="fc-ic" aria-hidden="true">{s.icon}</div>
+                <div className="fc-ic" aria-hidden="true"><Glyph e={s.icon} /></div>
                 <h3>{s.h}</h3>
                 <p>{s.body}</p>
               </div>

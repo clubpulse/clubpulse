@@ -39,7 +39,7 @@ export default async function HallOfInfamyPage() {
           textAlign: 'center',
         }}
       >
-        <span style={{ fontSize: '40px' }}><Glyph e="🏆" /></span>
+        <span style={{ fontSize: '40px' }}><Glyph e="trophy" /></span>
         <h1
           style={{
             fontFamily: "'Bricolage Grotesque', sans-serif",

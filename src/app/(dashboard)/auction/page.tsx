@@ -69,7 +69,7 @@ export default async function AuctionPage() {
               background: 'rgba(74,222,128,0.15)',
               color: '#4ade80',
             }}>
-              <Glyph e="🟢" size={16} /> Bidding Open
+              <Glyph e="large-green-circle" size={16} /> Bidding Open
             </span>
           )}
           <span style={{
@@ -96,7 +96,7 @@ export default async function AuctionPage() {
         }}>
           {upcomingAuction ? (
             <>
-              <p style={{ margin: '0 0 6px', fontSize: '28px' }}><Glyph e="📅" /></p>
+              <p style={{ margin: '0 0 6px', fontSize: '28px' }}><Glyph e="calendar" /></p>
               <p style={{ margin: '0 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff' }}>
                 {upcomingAuction.name}
               </p>
@@ -106,7 +106,7 @@ export default async function AuctionPage() {
             </>
           ) : (
             <>
-              <p style={{ margin: '0 0 6px', fontSize: '28px' }}><Glyph e="🏏" /></p>
+              <p style={{ margin: '0 0 6px', fontSize: '28px' }}><Glyph e="cricket-bat-and-ball" /></p>
               <p style={{ margin: '0 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff' }}>
                 No auction open yet
               </p>

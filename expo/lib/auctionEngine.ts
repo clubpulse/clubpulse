@@ -101,14 +101,14 @@ function shuffled<T>(items: readonly T[], rand: () => number): T[] {
 // ── The player pool ──────────────────────────────────────────────────────────
 
 const COUNTRY: Record<string, { name: string; flag: string }> = {
-  IND: { name: 'India', flag: '🇮🇳' },
-  AUS: { name: 'Australia', flag: '🇦🇺' },
-  ENG: { name: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
-  NZ: { name: 'New Zealand', flag: '🇳🇿' },
-  SA: { name: 'South Africa', flag: '🇿🇦' },
-  WI: { name: 'West Indies', flag: '🌴' },
-  SL: { name: 'Sri Lanka', flag: '🇱🇰' },
-  AFG: { name: 'Afghanistan', flag: '🇦🇫' },
+  IND: { name: 'India', flag: 'flag-in' },
+  AUS: { name: 'Australia', flag: 'flag-au' },
+  ENG: { name: 'England', flag: 'waving-black-flag' },
+  NZ: { name: 'New Zealand', flag: 'flag-nz' },
+  SA: { name: 'South Africa', flag: 'flag-za' },
+  WI: { name: 'West Indies', flag: 'palm-tree' },
+  SL: { name: 'Sri Lanka', flag: 'flag-lk' },
+  AFG: { name: 'Afghanistan', flag: 'flag-af' },
 };
 
 // name|country|points, with |U on the end for an uncapped player. Points are SHIFTUP's own

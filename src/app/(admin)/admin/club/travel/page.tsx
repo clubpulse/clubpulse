@@ -3,6 +3,7 @@ import { getClubTours, getClubTravelLeaderboard, getClubTravelLogs } from '@/lib
 import { TRAVEL_MODE_CONFIG } from '@/lib/types/travel';
 import { AdminTravelPanel } from '@/components/travel/AdminTravelPanel';
 
+import { Glyph } from '@/components/icons/Glyph';
 export default async function AdminTravelPage() {
   const { clubId } = await requireClubAdminPage();
 
@@ -25,7 +26,7 @@ export default async function AdminTravelPage() {
           fontWeight: 800, fontSize: '24px',
           color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px',
         }}>
-          ✈️ Travel &amp; Touring
+           Travel &amp; Touring
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
           Manage club tours and award participation Scores to players.
@@ -115,14 +116,14 @@ export default async function AdminTravelPage() {
               </thead>
               <tbody>
                 {logs.slice(0, 30).map((log) => {
-                  const modeConfig = TRAVEL_MODE_CONFIG[log.travel_mode] ?? { emoji: '🚶', label: log.travel_mode };
+                  const modeConfig = TRAVEL_MODE_CONFIG[log.travel_mode] ?? { emoji: 'pedestrian', label: log.travel_mode };
                   return (
                     <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                       <td style={{ padding: '10px 14px', fontSize: '12px', color: 'rgba(255,255,255,0.4)', whiteSpace: 'nowrap' }}>{log.travel_date}</td>
                       <td style={{ padding: '10px 14px', fontSize: '13px', color: '#fff', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {log.destination}
                       </td>
-                      <td style={{ padding: '10px 14px', fontSize: '14px' }}>{modeConfig.emoji}</td>
+                      <td style={{ padding: '10px 14px', fontSize: '14px' }}><Glyph e={modeConfig.emoji} /></td>
                       <td style={{ padding: '10px 14px', fontSize: '13px', color: 'rgba(255,255,255,0.5)', fontVariantNumeric: 'tabular-nums' }}>
                         {log.distance_miles ?? '—'}
                       </td>

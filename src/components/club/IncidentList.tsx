@@ -184,7 +184,7 @@ function IncidentCard({
           <div>
             <div style={{ fontWeight: 600, color: '#fff' }}>
               {CATEGORY_LABELS[incident.category]}
-              {incident.is_confidential && <span style={{ color: '#ff5252', fontSize: '0.8rem', marginLeft: '0.5rem' }}><Glyph e="🔒" size={16} /> Confidential</span>}
+              {incident.is_confidential && <span style={{ color: '#ff5252', fontSize: '0.8rem', marginLeft: '0.5rem' }}><Glyph e="lock" size={16} /> Confidential</span>}
             </div>
             <div style={muted}>
               {SEVERITY_LABELS[incident.severity]} · {STATUS_LABELS[incident.status]} · {new Date(incident.created_at).toLocaleDateString()}

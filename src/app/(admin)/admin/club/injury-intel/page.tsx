@@ -12,7 +12,7 @@ function SeverityDot({ severity }: { severity: InjuryAggregate['severity'] }) {
       display: 'inline-flex', alignItems: 'center', gap: '4px',
       fontSize: '12px', fontWeight: 600, color,
     }}>
-      {cfg.emoji} {cfg.label}
+      <Glyph e={cfg.emoji} /> {cfg.label}
     </span>
   );
 }
@@ -30,7 +30,7 @@ export default async function AdminInjuryIntelPage() {
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
           fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px',
         }}>
-          🩹 Injury Intel
+           Injury Intel
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
           Anonymised squad injury overview
@@ -47,7 +47,7 @@ export default async function AdminInjuryIntelPage() {
         gap: '12px',
         alignItems: 'flex-start',
       }}>
-        <span style={{ fontSize: '20px', lineHeight: 1 }}><Glyph e="🔒" /></span>
+        <span style={{ fontSize: '20px', lineHeight: 1 }}><Glyph e="lock" /></span>
         <div>
           <p style={{ margin: '0 0 4px', fontSize: '14px', fontWeight: 700, color: '#E4FF8F' }}>
             Individual injury details are never shown to coaches or admins
@@ -73,7 +73,7 @@ export default async function AdminInjuryIntelPage() {
           textAlign: 'center',
         }}>
           <p style={{ margin: 0, fontSize: '16px', color: 'rgba(255,255,255,0.5)' }}>
-            No aggregate data available — team looking fit! 💪
+            No aggregate data available — team looking fit! 
           </p>
           <p style={{ margin: '8px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>
             Data appears here only when 2 or more players share an injury type.

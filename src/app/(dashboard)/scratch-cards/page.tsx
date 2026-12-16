@@ -11,7 +11,7 @@ import { ScratchCardPlayer } from '@/components/scratch-cards/ScratchCardPlayer'
 import { AgeConfirm } from '@/components/play/AgeConfirm';
 import { card, cardTitle, h1, muted, row, twoCol } from '@/components/play/ui';
 
-const PRIZE_ICON: Record<string, string> = { scores: '🏅', gift_card: '🎁', club_reward: '🏆', try_again: '😅' };
+const PRIZE_ICON: Record<string, string> = { scores: 'sports-medal', gift_card: 'wrapped-present', club_reward: 'trophy', try_again: 'smiling-face-with-open-mouth-and-cold-sweat' };
 
 export default async function ScratchCardsPage() {
   const user = await requireUser();
@@ -87,7 +87,7 @@ export default async function ScratchCardsPage() {
                 <p style={cardTitle}>In the prize pool</p>
                 {pool.map((p, i) => (
                   <div key={i} style={{ ...row, borderBottom: i === pool.length - 1 ? 'none' : row.borderBottom }}>
-                    <span aria-hidden>{PRIZE_ICON[p.prize_type as string] ?? '🎉'}</span>
+                    <span aria-hidden>{PRIZE_ICON[p.prize_type as string] ?? 'party-popper'}</span>
                     <span style={{ flex: 1, fontSize: '13px', color: 'rgba(255,255,255,0.8)' }}>{p.label as string}</span>
                   </div>
                 ))}
@@ -105,7 +105,7 @@ export default async function ScratchCardsPage() {
             const waiting = c.fulfilment_status === 'pending' || c.fulfilment_status === 'failed';
             return (
               <div key={c.id} style={{ ...row, alignItems: 'flex-start', borderBottom: i === scratched.length - 1 ? 'none' : row.borderBottom }}>
-                <span aria-hidden>{PRIZE_ICON[prize.type ?? ''] ?? '🎉'}</span>
+                <span aria-hidden>{PRIZE_ICON[prize.type ?? ''] ?? 'party-popper'}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#fff' }}>{prize.label ?? 'Prize'}</p>
                   <p style={{ ...muted, fontSize: '11px' }}>{c.scratched_at ? formatDate(c.scratched_at) : ''}</p>

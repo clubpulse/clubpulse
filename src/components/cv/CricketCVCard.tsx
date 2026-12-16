@@ -2,6 +2,7 @@ import type { FullCricketCV } from '@/lib/types/cricket-cv';
 import { APP_URL } from '@/lib/share-urls';
 import { BATTING_STYLE_LABELS, BOWLING_STYLE_LABELS, PRIMARY_ROLE_LABELS } from '@/lib/types/cricket-cv';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface Props {
   cv: FullCricketCV;
   isPreview?: boolean;
@@ -65,7 +66,7 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             ) : (
-              '🏏'
+              'cricket-bat-and-ball'
             )}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -106,7 +107,7 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
                     color: '#fde68a',
                   }}
                 >
-                  📍 {currentClub}
+                   {currentClub}
                 </span>
               )}
             </div>
@@ -239,7 +240,7 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
                     color: '#f3f4f6',
                   }}
                 >
-                  <span>{b.emoji}</span>
+                  <span><Glyph e={b.emoji} /></span>
                   {b.name}
                 </span>
               ))}

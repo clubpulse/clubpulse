@@ -39,7 +39,7 @@ function ExpiringAlert({ quals }: { quals: MemberQualification[] }) {
       border: '1px solid rgba(251,191,36,0.2)',
     }}>
       <h2 style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 700, color: '#fde68a' }}>
-        ⚠️ Qualifications expiring in the next 90 days ({quals.length})
+         Qualifications expiring in the next 90 days ({quals.length})
       </h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {quals.map(q => {
@@ -57,7 +57,7 @@ function ExpiringAlert({ quals }: { quals: MemberQualification[] }) {
             }}>
               <div style={{ flex: 1 }}>
                 <span style={{ fontSize: 13, color: '#fff' }}>
-                  {cat?.emoji} {course?.name}
+                  <Glyph e={cat?.emoji ?? ''} /> {course?.name}
                 </span>
               </div>
               <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>
@@ -96,7 +96,7 @@ function MemberRow({ summary }: { summary: ClubQualificationSummary }) {
               background: 'rgba(198,255,26,0.15)',
               color: '#E4FF8F',
             }}>
-              🏏 Coaching L{summary.coaching_level}
+               Coaching L{summary.coaching_level}
             </span>
           )}
         </div>
@@ -116,13 +116,13 @@ function MemberRow({ summary }: { summary: ClubQualificationSummary }) {
                 background: 'rgba(255,255,255,0.02)',
                 borderRadius: 8,
               }}>
-                <span style={{ fontSize: 12 }}>{cat?.emoji}</span>
+                <span style={{ fontSize: 12 }}><Glyph e={cat?.emoji ?? ''} /></span>
                 <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', flex: 1 }}>{course?.name}</span>
                 <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>
                   {new Date(q.completed_date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
                 </span>
                 {q.is_verified ? (
-                  <span style={{ fontSize: 12, color: '#86efac' }}><Glyph e="✅" /></span>
+                  <span style={{ fontSize: 12, color: '#86efac' }}><Glyph e="white-heavy-check-mark" /></span>
                 ) : (
                   <VerifyButton qualId={q.id} />
                 )}

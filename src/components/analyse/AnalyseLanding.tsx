@@ -6,10 +6,10 @@ const GOLD = '#C6FF1A';
 const CRIMSON = '#C6FF1A';
 
 const FEATURES = [
-  { icon: '🎯', text: 'Bowling & batting analysis' },
-  { icon: '📷', text: 'Works on any phone or laptop camera' },
-  { icon: '🦴', text: '33-point body tracking' },
-  { icon: '📊', text: 'A score and tips on what to work on' },
+  { icon: 'direct-hit', text: 'Bowling & batting analysis' },
+  { icon: 'camera', text: 'Works on any phone or laptop camera' },
+  { icon: 'bone', text: '33-point body tracking' },
+  { icon: 'bar-chart', text: 'A score and tips on what to work on' },
 ];
 
 const SAMPLE_SCORE = 87;

@@ -8,9 +8,9 @@ export const BODY_PART_LABELS: Record<BodyPart, string> = {
 }
 
 export const SEVERITY_CONFIG: Record<InjurySeverity, { label: string; color: string; emoji: string }> = {
-  minor:    { label: 'Minor',    color: 'text-yellow-500', emoji: '🟡' },
-  moderate: { label: 'Moderate', color: 'text-orange-500', emoji: '🟠' },
-  serious:  { label: 'Serious',  color: 'text-red-500',    emoji: '🔴' },
+  minor:    { label: 'Minor',    color: 'text-yellow-500', emoji: 'large-yellow-circle' },
+  moderate: { label: 'Moderate', color: 'text-orange-500', emoji: 'large-orange-circle' },
+  serious:  { label: 'Serious',  color: 'text-red-500',    emoji: 'large-red-circle' },
 }
 
 export interface InjuryLog {

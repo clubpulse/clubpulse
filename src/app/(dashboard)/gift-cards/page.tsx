@@ -157,7 +157,7 @@ export default function GiftCardsPage() {
                   background: cardColour(card.title),
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <span style={{ fontSize: 20 }}><Glyph e="🎁" /></span>
+                  <span style={{ fontSize: 20 }}><Glyph e="wrapped-present" /></span>
                 </div>
                 <div style={{ flex: 1 }}>
                   <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: '#0A1024' }}>{card.title}</p>
@@ -185,7 +185,7 @@ export default function GiftCardsPage() {
             borderRadius: 16, padding: '28px 24px', marginBottom: 20,
             textAlign:    'center', color: cardColour(selected.title) === '#C6FF1A' ? '#0A1024' : '#fff',
           }}>
-            <p style={{ margin: '0 0 8px', fontSize: 36 }}><Glyph e="🎁" /></p>
+            <p style={{ margin: '0 0 8px', fontSize: 36 }}><Glyph e="wrapped-present" /></p>
             <p style={{ margin: '0 0 4px', fontSize: 22, fontWeight: 800 }}>{selected.title}</p>
             <p style={{ margin: 0, fontSize: 14, opacity: 0.85 }}>£{selected.tango_amount_gbp?.toFixed(2)} gift card</p>
           </div>
@@ -233,7 +233,7 @@ export default function GiftCardsPage() {
       {/* Processing */}
       {step === 'processing' && (
         <div style={{ textAlign: 'center', padding: '48px 0' }}>
-          <p style={{ fontSize: 36, margin: '0 0 16px' }}>⏳</p>
+          <p style={{ fontSize: 36, margin: '0 0 16px' }}><Glyph e="hourglass-with-flowing-sand" /></p>
           <p style={{ color: '#6b7280', fontSize: 15 }}>Issuing your gift card…</p>
         </div>
       )}
@@ -242,7 +242,7 @@ export default function GiftCardsPage() {
       {step === 'voucher' && voucher && (
         <div>
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <p style={{ fontSize: 48, margin: '0 0 8px' }}><Glyph e="🎉" /></p>
+            <p style={{ fontSize: 48, margin: '0 0 8px' }}><Glyph e="party-popper" /></p>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: '#0A1024', margin: '0 0 4px' }}>
               {voucher.manual ? 'Gift card ordered!' : 'Gift card issued!'}
             </h2>
@@ -313,7 +313,7 @@ export default function GiftCardsPage() {
       {/* Error */}
       {step === 'error' && (
         <div style={{ textAlign: 'center', padding: '32px 0' }}>
-          <p style={{ fontSize: 48, margin: '0 0 16px' }}><Glyph e="⚠️" /></p>
+          <p style={{ fontSize: 48, margin: '0 0 16px' }}><Glyph e="warning-sign" /></p>
           <p style={{ color: '#374151', fontSize: 15, marginBottom: 24 }}>{error}</p>
           <button
             onClick={() => { setStep('browse'); setError(''); setSelected(null); }}

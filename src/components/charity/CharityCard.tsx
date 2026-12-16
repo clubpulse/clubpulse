@@ -64,7 +64,7 @@ export function CharityCard({ charity, settings }: Props) {
           <button onClick={handleDonate} disabled={isPending || numScores < 100} style={{ background: numScores >= 100 ? '#C6FF1A' : 'rgba(255,255,255,0.06)', color: numScores >= 100 ? '#fff' : 'rgba(255,255,255,0.25)', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '13px', fontWeight: 600, cursor: numScores >= 100 ? 'pointer' : 'default', transition: 'background 0.15s', fontFamily: "'Inter', sans-serif" }}>
             {isPending ? 'Donating…' : numScores >= 100 ? `Donate ${numScores.toLocaleString()} Scores (= £${poundsDisplay})` : 'Enter amount to donate'}
           </button>
-          {result && <p style={{ margin: 0, fontSize: '13px', color: result.ok ? '#4ade80' : '#f87171', lineHeight: 1.4 }}>{result.ok ? '❤️ ' : ''}{result.text}</p>}
+          {result && <p style={{ margin: 0, fontSize: '13px', color: result.ok ? '#4ade80' : '#f87171', lineHeight: 1.4 }}>{result.ok ? '' : ''}{result.text}</p>}
         </div>
       ) : (
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)', fontStyle: 'italic' }}>Donations are currently paused by your club admin.</p>

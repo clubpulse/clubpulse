@@ -85,7 +85,7 @@ export default function PostShiftScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['bottom']}>
         <View style={styles.done}>
-          <Glyph e="✅" size={44} />
+          <Glyph e="white-heavy-check-mark" size={44} />
           <Text style={[fonts.heading, { textAlign: 'center' }]}>Shift posted</Text>
           <Text style={[fonts.small, { textAlign: 'center' }]}>Members can now see it on the Shifts tab and sign up.</Text>
           <Pressable style={styles.primary} onPress={() => { setPosted(false); setTitle(''); setStart(''); setEnd(''); }}>

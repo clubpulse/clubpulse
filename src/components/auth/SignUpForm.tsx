@@ -16,10 +16,10 @@ import { parsePlanSlug } from '@/lib/payments/plans';
 type Role = 'player' | 'volunteer' | 'parent' | 'coach';
 
 const ALL_ROLES: { value: Role; label: string; icon: string; desc: string }[] = [
-  { value: 'player',    label: 'Player',    icon: '🏏', desc: 'I play cricket and want to earn Scores' },
-  { value: 'volunteer', label: 'Volunteer', icon: '🙌', desc: 'I help run and support the game' },
-  { value: 'parent',    label: 'Parent',    icon: '👨‍👧', desc: "I follow my child's progress" },
-  { value: 'coach',     label: 'Coach',     icon: '🎯', desc: 'I coach a team or squad' },
+  { value: 'player',    label: 'Player',    icon: 'cricket-bat-and-ball', desc: 'I play cricket and want to earn Scores' },
+  { value: 'volunteer', label: 'Volunteer', icon: 'person-raising-both-hands-in-celebration', desc: 'I help run and support the game' },
+  { value: 'parent',    label: 'Parent',    icon: 'man-girl', desc: "I follow my child's progress" },
+  { value: 'coach',     label: 'Coach',     icon: 'direct-hit', desc: 'I coach a team or squad' },
 ];
 
 // Volunteering is parked for now (set NEXT_PUBLIC_VOLUNTEERS_ENABLED=true to bring it back)

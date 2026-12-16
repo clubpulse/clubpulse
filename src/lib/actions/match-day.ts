@@ -255,7 +255,7 @@ export async function adminCompleteMatch(
   // Add a result commentary entry
   await supabase.from('match_commentary').insert({
     scorecard_id: id,
-    message: `🏆 Match result: ${result}`,
+    message: `Match result: ${result}`,
     event_type: 'result',
   });
 

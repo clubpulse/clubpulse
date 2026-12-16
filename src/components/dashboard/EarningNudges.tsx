@@ -79,7 +79,7 @@ export function EarningNudges() {
               border: '1px solid rgba(255,255,255,0.12)',
               borderRadius: '12px', padding: '12px',
             }}>
-              <span style={{ fontSize: '22px', flexShrink: 0, lineHeight: 1 }}>{nudge.emoji}</span>
+              <span style={{ fontSize: '22px', flexShrink: 0, lineHeight: 1 }}><Glyph e={nudge.emoji} /></span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px' }}>
                   <p style={{ fontSize: '13px', fontWeight: 600, color: '#fff', margin: 0 }}>{nudge.title}</p>

@@ -15,7 +15,7 @@ export default async function MerchandiseOrdersPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>🧢 Merchandise orders</h1>
+        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>Merchandise orders</h1>
         <p style={muted}>Items members have ordered with Scores that still need ordering from the supplier or posting</p>
       </div>
       {result.success

@@ -27,7 +27,7 @@ export default async function ScoresPacksPage() {
       }}
     >
       <div>
-        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>⭐ Scores for your club</h1>
+        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>Scores for your club</h1>
         <p style={muted}>The Scores your club has to reward its members</p>
       </div>
 

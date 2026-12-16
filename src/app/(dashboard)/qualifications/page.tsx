@@ -5,6 +5,7 @@ import { CATEGORY_CONFIG, type CourseCategory } from '@/lib/types/ecb-courses';
 import { QualificationBadge } from '@/components/ecb/QualificationBadge';
 import { LogQualificationForm } from '@/components/ecb/LogQualificationForm';
 
+import { Glyph } from '@/components/icons/Glyph';
 export const metadata = { title: 'Courses & Qualifications' };
 
 const heading: React.CSSProperties = {
@@ -118,7 +119,7 @@ export default async function QualificationsPage() {
             return (
               <div key={cat}>
                 <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  {cfg.emoji} {cfg.label}
+                  <Glyph e={cfg.emoji} /> {cfg.label}
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {courses.map(course => (

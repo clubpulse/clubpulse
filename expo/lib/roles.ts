@@ -70,11 +70,11 @@ export type ApprovalRequest = {
 
 /** Role display helpers */
 export const ROLE_CONFIG: Record<UserRole, { label: string; color: string; dimColor: string; icon: string }> = {
-  club_admin: { label: 'Admin',     color: '#C6FF1A', dimColor: 'rgba(198,255,26,0.15)',  icon: '🛡️' },
-  coach:      { label: 'Coach',     color: '#22C55E', dimColor: 'rgba(34,197,94,0.10)',   icon: '🏏' },
-  parent:     { label: 'Parent',    color: '#F97316', dimColor: 'rgba(249,115,22,0.12)',  icon: '👪' },
-  volunteer:  { label: 'Volunteer', color: '#C6FF1A', dimColor: 'rgba(198,255,26,0.12)',  icon: '🤝' },
-  player:     { label: 'Player',    color: '#E8EDF5', dimColor: 'rgba(232,237,245,0.08)', icon: '🏃' },
+  club_admin: { label: 'Admin',     color: '#C6FF1A', dimColor: 'rgba(198,255,26,0.15)',  icon: 'shield' },
+  coach:      { label: 'Coach',     color: '#22C55E', dimColor: 'rgba(34,197,94,0.10)',   icon: 'cricket-bat-and-ball' },
+  parent:     { label: 'Parent',    color: '#F97316', dimColor: 'rgba(249,115,22,0.12)',  icon: 'family' },
+  volunteer:  { label: 'Volunteer', color: '#C6FF1A', dimColor: 'rgba(198,255,26,0.12)',  icon: 'handshake' },
+  player:     { label: 'Player',    color: '#E8EDF5', dimColor: 'rgba(232,237,245,0.08)', icon: 'runner' },
 };
 
 /** Check if user has a specific role (approved only) */

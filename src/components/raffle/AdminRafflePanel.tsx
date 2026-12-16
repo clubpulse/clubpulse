@@ -216,7 +216,7 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  🎲 Draw Now
+                   Draw Now
                 </button>
               </div>
             ))}

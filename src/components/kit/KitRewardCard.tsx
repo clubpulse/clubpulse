@@ -95,7 +95,7 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
 
         {/* Cost row */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: 'auto', paddingTop: '8px' }}>
-          <span aria-hidden style={{ fontSize: '14px' }}><Glyph e="💰" /></span>
+          <span aria-hidden style={{ fontSize: '14px' }}><Glyph e="money-bag" /></span>
           <span style={{ fontSize: '16px', fontWeight: 700, color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>
             {formatScores(reward.creds_cost)} Scores
           </span>

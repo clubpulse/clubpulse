@@ -57,7 +57,7 @@ export default function MyProgressScreen() {
       {!!error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
       {report?.count === 0 && (
         <GlowCard tint={colors.brandSky}>
-          <Glyph e="📊" size={28} />
+          <Glyph e="bar-chart" size={28} />
           <Text style={[fonts.title, { marginTop: 10 }]}>Nothing saved yet</Text>
           <Text style={[fonts.small, { marginTop: 4 }]}>Film a shot or a delivery. Each mark lands here, newest first.</Text>
           <Pressable onPress={() => router.push('/analyse')} accessibilityRole="button" accessibilityLabel="Analyse a clip" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.brandPrimary }}>
@@ -73,7 +73,7 @@ export default function MyProgressScreen() {
           {report.sessions.map((s) => (
             <View key={s.id} style={{ gap: 4, paddingVertical: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Glyph e={s.kind === 'ball' ? '🎯' : '🏏'} size={18} />
+                <Glyph e={s.kind === 'ball' ? 'direct-hit' : 'cricket-bat-and-ball'} size={18} />
                 <Text style={[fonts.regular, { fontWeight: '700', flex: 1 }]}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</Text>
                 <Text style={{ color: s.kind === 'ball' ? colors.brandSky : colors.success, fontWeight: '700' }}>{s.headline}</Text>
               </View>

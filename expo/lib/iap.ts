@@ -44,7 +44,7 @@ export const IAP_PRODUCTS: Record<IAPProductId, IAPProduct> = {
     description: 'Scratch 3 panels, then choose the discount you want. Some cards carry a bonus prize too.',
     priceGBP: 0.49,
     type: 'consumable',
-    icon: '🏏',
+    icon: 'cricket-bat-and-ball',
     appleProductId: 'com.clubpulse.app.net_session_card',
   },
   match_day_card: {
@@ -53,7 +53,7 @@ export const IAP_PRODUCTS: Record<IAPProductId, IAPProduct> = {
     description: 'Face a full over for bigger discounts to choose from. A wicket ends your innings!',
     priceGBP: 0.99,
     type: 'consumable',
-    icon: '🏟️',
+    icon: 'stadium',
     appleProductId: 'com.clubpulse.app.match_day_card',
   },
   streak_shield: {
@@ -62,7 +62,7 @@ export const IAP_PRODUCTS: Record<IAPProductId, IAPProduct> = {
     description: 'Protect your activity streak for 1 day if you miss your step goal.',
     priceGBP: 0.49,
     type: 'consumable',
-    icon: '🛡️',
+    icon: 'shield',
     appleProductId: 'com.clubpulse.app.streak_shield',
   },
   streak_shield_3pack: {
@@ -71,7 +71,7 @@ export const IAP_PRODUCTS: Record<IAPProductId, IAPProduct> = {
     description: '3 streak shields bundled — save vs buying individually.',
     priceGBP: 0.99,
     type: 'consumable',
-    icon: '🛡️',
+    icon: 'shield',
     appleProductId: 'com.clubpulse.app.streak_shield_3pack',
   },
   coach_ai_session: {
@@ -80,7 +80,7 @@ export const IAP_PRODUCTS: Record<IAPProductId, IAPProduct> = {
     description: '1 premium AI coaching conversation — drill plans, technique analysis, match prep.',
     priceGBP: 0.49,
     type: 'consumable',
-    icon: '🤖',
+    icon: 'robot-face',
     appleProductId: 'com.clubpulse.app.coach_ai_session',
   },
   coach_ai_3pack: {
@@ -89,7 +89,7 @@ export const IAP_PRODUCTS: Record<IAPProductId, IAPProduct> = {
     description: '3 premium AI coaching sessions.',
     priceGBP: 0.99,
     type: 'consumable',
-    icon: '🤖',
+    icon: 'robot-face',
     appleProductId: 'com.clubpulse.app.coach_ai_3pack',
   },
   profile_badge: {
@@ -98,7 +98,7 @@ export const IAP_PRODUCTS: Record<IAPProductId, IAPProduct> = {
     description: 'Collectible badge for your profile — seasonal and achievement-themed.',
     priceGBP: 0.49,
     type: 'non_consumable',
-    icon: '🏅',
+    icon: 'sports-medal',
     appleProductId: 'com.clubpulse.app.profile_badge',
   },
   sporting_soul_theme: {
@@ -107,7 +107,7 @@ export const IAP_PRODUCTS: Record<IAPProductId, IAPProduct> = {
     description: 'Premium visual theme for your Sporting Soul narrative page.',
     priceGBP: 0.99,
     type: 'non_consumable',
-    icon: '🎨',
+    icon: 'artist-palette',
     appleProductId: 'com.clubpulse.app.sporting_soul_theme',
   },
   profile_frame: {
@@ -116,7 +116,7 @@ export const IAP_PRODUCTS: Record<IAPProductId, IAPProduct> = {
     description: 'Animated profile frame visible to your whole club.',
     priceGBP: 0.99,
     type: 'non_consumable',
-    icon: '✨',
+    icon: 'sparkles',
     appleProductId: 'com.clubpulse.app.profile_frame',
   },
 };
@@ -147,11 +147,11 @@ export interface AwinDeal {
 }
 
 export const AWIN_CATEGORY_CONFIG: Record<AwinCategory, { label: string; icon: string; color: string }> = {
-  sports_apparel:   { label: 'Sports Apparel',   icon: '👟', color: '#D6FF5A' },
-  sports_equipment: { label: 'Sports Equipment', icon: '🏏', color: '#22C55E' },
-  groceries:        { label: 'Groceries',        icon: '🛒', color: '#F97316' },
-  electronics:      { label: 'Electronics',      icon: '📱', color: '#8B5CF6' },
-  general_value:    { label: 'Deals & More',     icon: '🏷️', color: '#C6FF1A' },
+  sports_apparel:   { label: 'Sports Apparel',   icon: 'athletic-shoe', color: '#D6FF5A' },
+  sports_equipment: { label: 'Sports Equipment', icon: 'cricket-bat-and-ball', color: '#22C55E' },
+  groceries:        { label: 'Groceries',        icon: 'shopping-trolley', color: '#F97316' },
+  electronics:      { label: 'Electronics',      icon: 'mobile-phone', color: '#8B5CF6' },
+  general_value:    { label: 'Deals & More',     icon: 'label', color: '#C6FF1A' },
 };
 
 /**
@@ -280,24 +280,24 @@ function pickAwinDeal(category?: AwinCategory): AwinDeal {
  */
 export const NET_SESSION_TIERS: PrizeTier[] = [
   {
-    name: 'bowled', label: 'Bowled!', emoji: '😬', minRuns: 0, maxRuns: 2,
+    name: 'bowled', label: 'Bowled!', emoji: 'grimacing-face', minRuns: 0, maxRuns: 2,
     discountCategories: ['groceries', 'general_value', 'sports_equipment'], giftCardPct: null,
     bonusChance: 0, bonuses: [],
   },
   {
-    name: 'steady_start', label: 'Steady Start', emoji: '👏', minRuns: 3, maxRuns: 8,
+    name: 'steady_start', label: 'Steady Start', emoji: 'clapping-hands-sign', minRuns: 3, maxRuns: 8,
     discountCategories: ['sports_equipment', 'groceries'], giftCardPct: 5,
     bonusChance: 0.1,
     bonuses: [{ type: 'streak_shield', label: 'Streak Shield', value: 1 }],
   },
   {
-    name: 'building', label: 'Building an Innings', emoji: '🔥', minRuns: 9, maxRuns: 12,
+    name: 'building', label: 'Building an Innings', emoji: 'fire', minRuns: 9, maxRuns: 12,
     discountCategories: ['sports_apparel', 'electronics'], giftCardPct: 10,
     bonusChance: 0.15,
     bonuses: [{ type: 'profile_badge', label: 'Collectible Badge', value: 1 }],
   },
   {
-    name: 'on_fire', label: 'On Fire!', emoji: '🏆', minRuns: 13, maxRuns: 17,
+    name: 'on_fire', label: 'On Fire!', emoji: 'trophy', minRuns: 13, maxRuns: 17,
     discountCategories: ['sports_apparel', 'sports_equipment'], giftCardPct: 15,
     bonusChance: 0.25,
     bonuses: [
@@ -306,7 +306,7 @@ export const NET_SESSION_TIERS: PrizeTier[] = [
     ],
   },
   {
-    name: 'hat_trick_sixes', label: 'HAT-TRICK OF SIXES!', emoji: '💥', minRuns: 18, maxRuns: 18,
+    name: 'hat_trick_sixes', label: 'HAT-TRICK OF SIXES!', emoji: 'collision-symbol', minRuns: 18, maxRuns: 18,
     discountCategories: ['sports_apparel', 'sports_equipment'], giftCardPct: 20,
     bonusChance: 1,
     bonuses: [{ type: 'scores', label: '150 Scores + Exclusive Badge', value: 150 }],
@@ -315,30 +315,30 @@ export const NET_SESSION_TIERS: PrizeTier[] = [
 
 export const MATCH_DAY_TIERS: PrizeTier[] = [
   {
-    name: 'golden_duck', label: 'Golden Duck', emoji: '🦆', minRuns: -1, maxRuns: 0,
+    name: 'golden_duck', label: 'Golden Duck', emoji: 'duck', minRuns: -1, maxRuns: 0,
     discountCategories: ['groceries', 'general_value', 'sports_equipment'], giftCardPct: null,
     bonusChance: 1,
     bonuses: [{ type: 'profile_badge', label: 'Golden Duck Badge', value: 1 }],
   },
   {
-    name: 'cameo', label: 'Cameo', emoji: '👋', minRuns: 1, maxRuns: 6,
+    name: 'cameo', label: 'Cameo', emoji: 'waving-hand-sign', minRuns: 1, maxRuns: 6,
     discountCategories: ['groceries', 'general_value'], giftCardPct: 5,
     bonusChance: 0, bonuses: [],
   },
   {
-    name: 'useful_knock', label: 'Useful Knock', emoji: '💪', minRuns: 7, maxRuns: 14,
+    name: 'useful_knock', label: 'Useful Knock', emoji: 'flexed-biceps', minRuns: 7, maxRuns: 14,
     discountCategories: ['sports_equipment', 'electronics'], giftCardPct: 10,
     bonusChance: 0.1,
     bonuses: [{ type: 'coach_ai_session', label: 'Coach AI Session', value: 1 }],
   },
   {
-    name: 'match_winner', label: 'Match Winner', emoji: '🏆', minRuns: 15, maxRuns: 24,
+    name: 'match_winner', label: 'Match Winner', emoji: 'trophy', minRuns: 15, maxRuns: 24,
     discountCategories: ['sports_apparel', 'sports_equipment'], giftCardPct: 15,
     bonusChance: 0.15,
     bonuses: [{ type: 'streak_shield', label: 'Streak Shield', value: 1 }],
   },
   {
-    name: 'player_of_match', label: 'Player of the Match', emoji: '⭐', minRuns: 25, maxRuns: 35,
+    name: 'player_of_match', label: 'Player of the Match', emoji: 'white-medium-star', minRuns: 25, maxRuns: 35,
     discountCategories: ['sports_apparel', 'sports_equipment'], giftCardPct: 20,
     bonusChance: 0.5,
     bonuses: [
@@ -347,7 +347,7 @@ export const MATCH_DAY_TIERS: PrizeTier[] = [
     ],
   },
   {
-    name: 'yuvraj_moment', label: 'YUVRAJ MOMENT!', emoji: '🔥', minRuns: 36, maxRuns: 36,
+    name: 'yuvraj_moment', label: 'YUVRAJ MOMENT!', emoji: 'fire', minRuns: 36, maxRuns: 36,
     discountCategories: ['sports_apparel', 'sports_equipment'], giftCardPct: 20,
     bonusChance: 1,
     bonuses: [{ type: 'scores', label: '500 Scores + Exclusive Frame + Coach AI 3-Pack', value: 500 }],
@@ -518,12 +518,12 @@ export function formatOdds(probability: number): string {
 /* ── Ball display helpers ── */
 
 export const BALL_DISPLAY: Record<BallOutcome, { label: string; emoji: string; color: string; bgColor: string }> = {
-  dot:      { label: 'Dot',      emoji: '⚪', color: '#9CA3AF', bgColor: 'rgba(156,163,175,0.15)' },
-  single:   { label: 'Single',   emoji: '1️⃣',  color: '#C6FF1A', bgColor: 'rgba(198,255,26,0.15)' },
-  double:   { label: 'Double',   emoji: '2️⃣',  color: '#34D399', bgColor: 'rgba(52,211,153,0.15)' },
-  boundary: { label: 'FOUR!',    emoji: '4️⃣',  color: '#FBBF24', bgColor: 'rgba(251,191,36,0.15)' },
-  six:      { label: 'SIX!',     emoji: '6️⃣',  color: '#C6FF1A', bgColor: 'rgba(198,255,26,0.2)' },
-  wicket:   { label: 'WICKET!',  emoji: '🔴', color: '#F87171', bgColor: 'rgba(248,113,113,0.15)' },
+  dot:      { label: 'Dot',      emoji: 'medium-white-circle', color: '#9CA3AF', bgColor: 'rgba(156,163,175,0.15)' },
+  single:   { label: 'Single',   emoji: 'keycap-1',  color: '#C6FF1A', bgColor: 'rgba(198,255,26,0.15)' },
+  double:   { label: 'Double',   emoji: 'keycap-2',  color: '#34D399', bgColor: 'rgba(52,211,153,0.15)' },
+  boundary: { label: 'FOUR!',    emoji: 'keycap-4',  color: '#FBBF24', bgColor: 'rgba(251,191,36,0.15)' },
+  six:      { label: 'SIX!',     emoji: 'keycap-6',  color: '#C6FF1A', bgColor: 'rgba(198,255,26,0.2)' },
+  wicket:   { label: 'WICKET!',  emoji: 'large-red-circle', color: '#F87171', bgColor: 'rgba(248,113,113,0.15)' },
 };
 
 /* ── Upsell trigger types ── */
@@ -555,27 +555,27 @@ export function getUpsell(trigger: UpsellTrigger, context?: { streakDays?: numbe
   switch (trigger) {
     case 'streak_at_risk':
       return {
-        trigger, title: `Your 🔥 ${context?.streakDays ?? 0}-day streak expires at midnight!`,
+        trigger, title: `Your  ${context?.streakDays ?? 0}-day streak expires at midnight!`,
         message: 'Protect it now, or try your luck on a scratch card.',
         ctaLabel: 'Streak Shield · £0.49', ctaProduct: 'streak_shield',
         altCtaLabel: 'Scratch a Net Session', altCtaProduct: 'net_session_card',
       };
     case 'post_step_goal':
       return {
-        trigger, title: '🔥 You smashed your step goal!',
+        trigger, title: 'You smashed your step goal!',
         message: 'Carry the momentum — see what you can win.',
         ctaLabel: 'Scratch a Match Day Card · £0.99', ctaProduct: 'match_day_card',
         altCtaLabel: 'Net Session · £0.49', altCtaProduct: 'net_session_card',
       };
     case 'post_scratch':
       return {
-        trigger, title: 'Think bigger? 🏟️',
+        trigger, title: 'Think bigger? ',
         message: 'Match Day cards carry bigger brand discounts and up to 20% off gift cards.',
         ctaLabel: 'Match Day Card · £0.99', ctaProduct: 'match_day_card',
       };
     case 'wallet_nudge':
       return {
-        trigger, title: 'Fancy a discount? 🏏',
+        trigger, title: 'Fancy a discount? ',
         message: 'Scratch a card for brand discounts and money off gift cards.',
         ctaLabel: 'Scratch a Card', ctaProduct: 'net_session_card',
       };
@@ -588,33 +588,33 @@ export function getUpsell(trigger: UpsellTrigger, context?: { streakDays?: numbe
       };
     case 'coach_ai_tease':
       return {
-        trigger, title: 'Want a personalised drill plan? 🏏',
+        trigger, title: 'Want a personalised drill plan? ',
         message: 'Unlock premium AI coaching — or scratch a card for a chance to win a session.',
         ctaLabel: 'Coach AI Session · £0.49', ctaProduct: 'coach_ai_session',
         altCtaLabel: 'Scratch a Net Session', altCtaProduct: 'net_session_card',
       };
     case 'weekly_drop':
       return {
-        trigger, title: 'Your weekly scratch card is here 🏏',
+        trigger, title: 'Your weekly scratch card is here ',
         message: 'Brand discounts and gift card discounts are up for grabs. What will you win?',
         ctaLabel: 'Match Day Card · £0.99', ctaProduct: 'match_day_card',
         altCtaLabel: 'Net Session · £0.49', altCtaProduct: 'net_session_card',
       };
     case 'seasonal_fomo':
       return {
-        trigger, title: '🏆 LIMITED EDITION — Available 5 days only',
+        trigger, title: 'LIMITED EDITION — Available 5 days only',
         message: "Exclusive seasonal badge only from this card. Don't miss it.",
         ctaLabel: 'Scratch Now · £0.99', ctaProduct: 'match_day_card',
       };
     case 'social_proof':
       return {
-        trigger, title: '🎉 A club member just won big!',
+        trigger, title: 'A club member just won big!',
         message: 'See what you could win — brand discounts, gift card discounts, and exclusive badges.',
         ctaLabel: 'Try a Card', ctaProduct: 'net_session_card',
       };
     case 'free_hit':
       return {
-        trigger, title: 'Welcome to SHIFTUP! 🏏',
+        trigger, title: 'Welcome to SHIFTUP! ',
         message: "Here's your free Net Session scratch card — scratch to win discounts and more.",
         ctaLabel: 'Scratch Your Free Card', ctaProduct: 'net_session_card',
       };

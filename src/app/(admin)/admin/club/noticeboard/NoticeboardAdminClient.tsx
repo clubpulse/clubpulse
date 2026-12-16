@@ -101,7 +101,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
           fontSize: '24px', color: '#fff', margin: '0 0 4px',
         }}>
-          📋 Noticeboard
+           Noticeboard
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
           Post and manage club notices
@@ -153,7 +153,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
             >
               {PRIORITY_OPTIONS.map((p) => (
                 <option key={p} value={p}>
-                  {PRIORITY_CONFIG[p].emoji} {PRIORITY_CONFIG[p].label}
+                  <Glyph e={PRIORITY_CONFIG[p].emoji} /> {PRIORITY_CONFIG[p].label}
                 </option>
               ))}
             </select>
@@ -177,7 +177,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
             onChange={(e) => setIsPinned(e.target.checked)}
             style={{ width: '16px', height: '16px', accentColor: '#C6FF1A' }}
           />
-          <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.7)' }}>📌 Pin to top of noticeboard</span>
+          <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.7)' }}>Pin to top of noticeboard</span>
         </label>
 
         {formError && (
@@ -245,10 +245,10 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
                     color: 'rgba(255,255,255,0.6)',
                     textTransform: 'uppercase',
                   }}>
-                    {cfg.emoji} {cfg.label}
+                    <Glyph e={cfg.emoji} /> {cfg.label}
                   </span>
                   {notice.is_pinned && (
-                    <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>📌 Pinned</span>
+                    <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>Pinned</span>
                   )}
                   {isExpired && (
                     <span style={{ fontSize: '11px', color: '#f87171' }}>Expired</span>
@@ -278,7 +278,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
                     cursor: 'pointer',
                   }}
                 >
-                  <Glyph e="📌" />
+                  <Glyph e="pushpin" />
                 </button>
                 <button
                   onClick={() => handleDelete(notice.id)}
@@ -294,7 +294,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
                     cursor: 'pointer',
                   }}
                 >
-                  🗑️
+                  <Glyph e="wastebasket" />
                 </button>
               </div>
             </div>

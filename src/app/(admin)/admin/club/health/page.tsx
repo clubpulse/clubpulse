@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const alerts = [
   {
     type: 'retention',
-    icon: '⚠️',
+    icon: 'warning-sign',
     color: '#e74c3c',
     bg: 'rgba(231,76,60,0.08)',
     border: 'rgba(231,76,60,0.18)',
@@ -23,7 +23,7 @@ const alerts = [
   },
   {
     type: 'fee',
-    icon: '💳',
+    icon: 'credit-card',
     color: '#9b59b6',
     bg: 'rgba(155,89,182,0.08)',
     border: 'rgba(155,89,182,0.18)',
@@ -33,7 +33,7 @@ const alerts = [
   },
   {
     type: 'opportunity',
-    icon: '📈',
+    icon: 'chart-with-upwards-trend',
     color: '#2ecc71',
     bg: 'rgba(46,204,113,0.06)',
     border: 'rgba(46,204,113,0.15)',
@@ -128,7 +128,7 @@ export default async function ClubHealthPage() {
 
       {/* Roadmap notice */}
       <div style={{ background: 'rgba(249,115,22,0.05)', border: '1px solid rgba(249,115,22,0.12)', borderRadius: '12px', padding: '16px 20px', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-        <span style={{ fontSize: '20px', flexShrink: 0 }}><Glyph e="🚧" /></span>
+        <span style={{ fontSize: '20px', flexShrink: 0 }}><Glyph e="construction-sign" /></span>
         <div>
           <p style={{ fontSize: '14px', fontWeight: 600, color: '#f97316', marginBottom: '4px' }}>Full smart alerts on the roadmap</p>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5, margin: 0 }}>

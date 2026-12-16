@@ -72,7 +72,7 @@ export function AdminTransferClient({ clubId, incoming: iIn, outgoing: iOut }: P
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', fontFamily: "'Inter', sans-serif" }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>🔄 Transfer Window</h1>
+          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>Transfer Window</h1>
           <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>Manage incoming and outgoing player transfer requests</p>
         </div>
         <button onClick={() => setShowNew(true)} style={{ padding: '9px 16px', borderRadius: '10px', border: 'none', background: '#C6FF1A', color: '#0A1024', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>

@@ -101,7 +101,7 @@ Only suggest paths they haven't used recently. Keep it motivating and specific.`
     if (!hasLogged) {
       fallbacks.push({
         id: 'log_performance',
-        emoji: '🏏',
+        emoji: 'cricket-bat-and-ball',
         title: 'Log today\'s session',
         description: `Record your ${sport} performance and earn up to 100 Scores instantly.`,
         scoresPotential: 100,
@@ -113,7 +113,7 @@ Only suggest paths they haven't used recently. Keep it motivating and specific.`
     if (!hasVolunteered) {
       fallbacks.push({
         id: 'volunteer',
-        emoji: '🙋',
+        emoji: 'happy-person-raising-one-hand',
         title: 'Volunteer at your club',
         description: 'Help out at a club event or training session and earn 50–150 Scores.',
         scoresPotential: 100,
@@ -124,7 +124,7 @@ Only suggest paths they haven't used recently. Keep it motivating and specific.`
 
     fallbacks.push({
       id: 'refer_friend',
-      emoji: '👥',
+      emoji: 'busts-in-silhouette',
       title: 'Refer a teammate',
       description: 'Invite a friend to SHIFTUP and earn 200 Scores when they join.',
       scoresPotential: 200,

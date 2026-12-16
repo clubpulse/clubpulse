@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import type { ClubMilestone } from '@/lib/types/club-bible';
 import { MILESTONE_CATEGORY_CONFIG } from '@/lib/types/club-bible';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface Props {
   milestones: ClubMilestone[];
 }
@@ -102,7 +103,7 @@ export function MilestoneTimeline({ milestones }: Props) {
                     position: 'relative',
                     zIndex: 1,
                   }}>
-                    {config.emoji}
+                    <Glyph e={config.emoji} />
                   </div>
                 </div>
 

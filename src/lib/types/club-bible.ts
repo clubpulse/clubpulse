@@ -1,14 +1,14 @@
 export type MilestoneCategory = 'victory'|'record'|'founding'|'tradition'|'player'|'ground'|'competition'|'other'
 
 export const MILESTONE_CATEGORY_CONFIG: Record<MilestoneCategory, { emoji: string; label: string }> = {
-  victory:     { emoji: '🏆', label: 'Victory' },
-  record:      { emoji: '📊', label: 'Record' },
-  founding:    { emoji: '🌱', label: 'Founding' },
-  tradition:   { emoji: '🎭', label: 'Tradition' },
-  player:      { emoji: '🌟', label: 'Notable Player' },
-  ground:      { emoji: '🏟️', label: 'Ground' },
-  competition: { emoji: '🏅', label: 'Competition' },
-  other:       { emoji: '📝', label: 'Other' },
+  victory:     { emoji: 'trophy', label: 'Victory' },
+  record:      { emoji: 'bar-chart', label: 'Record' },
+  founding:    { emoji: 'seedling', label: 'Founding' },
+  tradition:   { emoji: 'performing-arts', label: 'Tradition' },
+  player:      { emoji: 'glowing-star', label: 'Notable Player' },
+  ground:      { emoji: 'stadium', label: 'Ground' },
+  competition: { emoji: 'sports-medal', label: 'Competition' },
+  other:       { emoji: 'memo', label: 'Other' },
 }
 
 export interface ClubMilestone {

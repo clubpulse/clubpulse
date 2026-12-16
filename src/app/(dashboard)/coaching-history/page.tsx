@@ -77,7 +77,7 @@ export default async function MyProgressPage() {
 
       {report.count === 0 ? (
         <div style={{ textAlign: 'center', padding: '48px 24px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px' }}>
-          <div style={{ marginBottom: '16px' }}><Glyph e="📊" size={40} /></div>
+          <div style={{ marginBottom: '16px' }}><Glyph e="bar-chart" size={40} /></div>
           <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', margin: '0 0 8px' }}>Nothing saved yet</p>
           <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 24px' }}>Film a shot or a delivery. Each mark lands here, newest first.</p>
           <Link href="/analyse" style={{ display: 'inline-block', padding: '12px 24px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Analyse a clip</Link>
@@ -94,7 +94,7 @@ export default async function MyProgressPage() {
             <h2 style={{ fontFamily: SYNE, fontSize: '16px', fontWeight: 800, color: '#fff', margin: '12px 0' }}>Sessions</h2>
             {report.sessions.map((s, i) => (
               <div key={s.id} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.12)' }}>
-                <Glyph e={s.kind === 'ball' ? '🎯' : '🏏'} size={18} />
+                <Glyph e={s.kind === 'ball' ? 'direct-hit' : 'cricket-bat-and-ball'} size={18} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'baseline' }}>
                     <span style={{ fontSize: '14px', fontWeight: 700, color: '#fff' }}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</span>

@@ -35,10 +35,10 @@ export const COACH_REVIEW_LESSON_IDS = [
 ] as const;
 
 export const TRACKS: Array<{ key: TrackKey; icon: string; title: string; blurb: string }> = [
-  { key: 'skills', icon: '🏏', title: 'Cricket skills', blurb: 'Batting, bowling and fielding, with a drill to practise each time.' },
-  { key: 'game', icon: '🧠', title: 'Game sense and Laws', blurb: 'Read the game, run well, set a field and know the Laws that matter.' },
-  { key: 'body', icon: '💪', title: 'Body and mind', blurb: 'Warm up, fuel up, recover and stay calm when it counts.' },
-  { key: 'beyond', icon: '🌱', title: 'Life beyond playing', blurb: 'Scoring, umpiring, coaching, leading and keeping a club running.' },
+  { key: 'skills', icon: 'cricket-bat-and-ball', title: 'Cricket skills', blurb: 'Batting, bowling and fielding, with a drill to practise each time.' },
+  { key: 'game', icon: 'brain', title: 'Game sense and Laws', blurb: 'Read the game, run well, set a field and know the Laws that matter.' },
+  { key: 'body', icon: 'flexed-biceps', title: 'Body and mind', blurb: 'Warm up, fuel up, recover and stay calm when it counts.' },
+  { key: 'beyond', icon: 'seedling', title: 'Life beyond playing', blurb: 'Scoring, umpiring, coaching, leading and keeping a club running.' },
 ];
 
 const WRITTEN: Lesson[] = [

@@ -35,11 +35,11 @@ export type AwinDeal = {
 };
 
 export const AWIN_CATEGORIES: Record<AwinCategory, { label: string; icon: string; color: string }> = {
-  sports_apparel:   { label: 'Sports Apparel',   icon: '👕', color: '#D6FF5A' },
-  sports_equipment: { label: 'Sports Equipment', icon: '🏏', color: '#22C55E' },
-  groceries:        { label: 'Groceries',        icon: '🛒', color: '#F97316' },
-  electronics:      { label: 'Electronics',      icon: '📱', color: '#8B5CF6' },
-  general_value:    { label: 'General Value',    icon: '🏷️', color: '#C6FF1A' },
+  sports_apparel:   { label: 'Sports Apparel',   icon: 't-shirt', color: '#D6FF5A' },
+  sports_equipment: { label: 'Sports Equipment', icon: 'cricket-bat-and-ball', color: '#22C55E' },
+  groceries:        { label: 'Groceries',        icon: 'shopping-trolley', color: '#F97316' },
+  electronics:      { label: 'Electronics',      icon: 'mobile-phone', color: '#8B5CF6' },
+  general_value:    { label: 'General Value',    icon: 'label', color: '#C6FF1A' },
 };
 
 // ── All Awin Merchants (keyed by category) ───────────────

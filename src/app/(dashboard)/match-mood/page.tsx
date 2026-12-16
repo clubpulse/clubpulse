@@ -4,6 +4,7 @@ import { getMyMoodCorrelation, getMyMoodHistory, getUpcomingFixturesToSetMood } 
 import { MoodPicker } from '@/components/match-mood/MoodPicker';
 import { MOOD_CONFIG, type MoodType } from '@/lib/types/match-mood';
 
+import { Glyph } from '@/components/icons/Glyph';
 export const metadata = { title: 'Match Mood' };
 
 export default async function MatchMoodPage() {
@@ -110,7 +111,7 @@ export default async function MatchMoodPage() {
                       borderBottom: i < correlation.length - 1 ? '1px solid rgba(255,255,255,0.12)' : 'none',
                     }}>
                       <td style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '20px' }}>{config.emoji}</span>
+                        <span style={{ fontSize: '20px' }}><Glyph e={config.emoji} /></span>
                         <span style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>{config.label}</span>
                       </td>
                       <td style={{ padding: '12px 16px', textAlign: 'right', fontSize: '13px', color: 'rgba(255,255,255,0.6)' }}>
@@ -163,7 +164,7 @@ export default async function MatchMoodPage() {
                   borderRadius: '10px',
                   fontFamily: "'Inter', sans-serif",
                 }}>
-                  <span style={{ fontSize: '26px' }}>{config.emoji}</span>
+                  <span style={{ fontSize: '26px' }}><Glyph e={config.emoji} /></span>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>
                       vs {entry.opponent}

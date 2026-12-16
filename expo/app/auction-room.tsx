@@ -312,7 +312,7 @@ function Lobby(props: {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.hero}>
-        <Glyph e="🔨" size={44} />
+        <Glyph e="hammer" size={44} />
         <Text style={[fonts.heading, { marginTop: spacing.sm }]}>Auction Room</Text>
         <Text style={[fonts.small, { textAlign: 'center', marginTop: 4 }]}>
           A T20 franchise auction. Six franchises, ₹100 crore each, and everyone wants the same players.
@@ -487,7 +487,7 @@ function BiddingView(props: {
               </View>
               <Text style={styles.lotName} numberOfLines={2} adjustsFontSizeToFit>{lot.name}</Text>
               <Text style={fonts.small}>
-                {lot.flag} {lot.country} · base {formatMoney(lot.base)}
+                {lot.country} · base {formatMoney(lot.base)}
               </Text>
             </View>
             <View style={styles.ratingBox}>
@@ -654,7 +654,7 @@ function ResultView(props: {
     return prices;
   }, [game.results, game.pool]);
   const met = objectives(me).filter((o) => o.met).length;
-  const trophy = mine.place === 1 ? '🏆' : mine.place === 2 ? '🥈' : mine.place === 3 ? '🥉' : '🏏';
+  const trophy = mine.place === 1 ? 'trophy' : mine.place === 2 ? 'second-place-medal' : mine.place === 3 ? 'third-place-medal' : 'cricket-bat-and-ball';
 
   return (
     <ScrollView contentContainerStyle={styles.content}>

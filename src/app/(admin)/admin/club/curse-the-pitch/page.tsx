@@ -8,6 +8,7 @@ import { PITCH_CONFIG, type PitchCondition, type PitchVoteAggregate, type Ground
 import { AdminResolvePanel } from '@/components/pitch/AdminResolvePanel';
 import type { UpcomingFixture } from '@/lib/actions/pitch';
 
+import { Glyph } from '@/components/icons/Glyph';
 export default async function AdminCurseThePitchPage() {
   const { clubId } = await requireClubAdminPage();
 
@@ -33,7 +34,7 @@ export default async function AdminCurseThePitchPage() {
       {/* Header */}
       <div>
         <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>
-          🌀 Curse the Pitch — Admin
+           Curse the Pitch — Admin
         </h1>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
           Resolve pitch conditions after each match to award Scores to correct predictors.
@@ -80,7 +81,7 @@ export default async function AdminCurseThePitchPage() {
                       const cfg = PITCH_CONFIG[agg.condition];
                       return (
                         <div key={agg.condition} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '14px', width: '18px' }}>{cfg.emoji}</span>
+                          <span style={{ fontSize: '14px', width: '18px' }}><Glyph e={cfg.emoji} /></span>
                           <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)', width: '48px' }}>{cfg.label}</span>
                           <div style={{ flex: 1, height: '6px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px', overflow: 'hidden' }}>
                             <div style={{ width: `${agg.percent}%`, height: '100%', background: 'rgba(198,255,26,0.7)', borderRadius: '3px' }} />
@@ -130,7 +131,7 @@ export default async function AdminCurseThePitchPage() {
                   return (
                     <tr key={h.condition}>
                       <td style={{ padding: '10px 16px', color: '#fff', borderTop: i > 0 ? '1px solid rgba(255,255,255,0.06)' : undefined }}>
-                        {cfg.emoji} {cfg.label}
+                        <Glyph e={cfg.emoji} /> {cfg.label}
                       </td>
                       <td style={{ padding: '10px 16px', color: 'rgba(255,255,255,0.6)', borderTop: i > 0 ? '1px solid rgba(255,255,255,0.06)' : undefined }}>
                         {h.times}

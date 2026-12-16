@@ -22,7 +22,7 @@ export default async function DressingRoomPage() {
         textAlign: 'center',
         padding: '0 24px',
       }}>
-        <span style={{ fontSize: '48px' }}><Glyph e="🏏" /></span>
+        <span style={{ fontSize: '48px' }}><Glyph e="cricket-bat-and-ball" /></span>
         <h2 style={{ margin: 0, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: '20px' }}>
           Not in a club yet
         </h2>

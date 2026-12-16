@@ -93,21 +93,21 @@ export default function SafeguardingScreen() {
                   <Card>
                     <View style={{ gap: spacing.md }}>
                       <AgeRule
-                        emoji="🔴"
+                        emoji="large-red-circle"
                         label="Under 16: required"
                         description="A parent or guardian must be linked and approved by the club before the child can take part."
                         color={colors.danger}
                       />
                       <View style={styles.divider} />
                       <AgeRule
-                        emoji="🟡"
+                        emoji="large-yellow-circle"
                         label="16 to 17: optional"
                         description="They can join on their own. A parent may ask to be linked, and the club approves each link."
                         color={colors.orange}
                       />
                       <View style={styles.divider} />
                       <AgeRule
-                        emoji="🟢"
+                        emoji="large-green-circle"
                         label="Senior players: not needed"
                         description="A full adult member. No parent link applies."
                         color={colors.success}
@@ -132,7 +132,7 @@ export default function SafeguardingScreen() {
                   {juniors.length === 0 ? (
                     <Card>
                       <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-                        <Glyph e="👨‍👧" size={32} />
+                        <Glyph e="man-girl" size={32} />
                         <Text style={fonts.regular}>No linked juniors</Text>
                         <Text style={[fonts.small, { textAlign: 'center' }]}>
                           {isParent
@@ -195,7 +195,7 @@ export default function SafeguardingScreen() {
                           {/* Warning for U16 without approved link */}
                           {linkRequired === 'mandatory' && j.link_status !== 'approved' && (
                             <View style={styles.warningBar}>
-                              <Glyph e="⚠️" size={14} />
+                              <Glyph e="warning-sign" size={14} />
                               <Text style={styles.warningText}>
                                 This junior cannot participate until this link is admin-approved.
                               </Text>
@@ -215,7 +215,7 @@ export default function SafeguardingScreen() {
                   {dbsRecords.length === 0 ? (
                     <Card>
                       <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-                        <Glyph e="🛡️" size={32} />
+                        <Glyph e="shield" size={32} />
                         <Text style={fonts.regular}>No DBS records</Text>
                         <Text style={[fonts.small, { textAlign: 'center' }]}>
                           {isAdmin ? 'DBS checks for your coaches and volunteers will appear here.' : 'Your own DBS check will appear here once your club records it.'}
@@ -253,10 +253,10 @@ export default function SafeguardingScreen() {
                   <Text style={fonts.title}>Club policies</Text>
                   <Card>
                     <View style={{ gap: spacing.md }}>
-                      <PolicyRow label="Safeguarding policy" icon="📄" />
-                      <PolicyRow label="Code of conduct" icon="📋" />
-                      <PolicyRow label="Photography consent" icon="📸" />
-                      <PolicyRow label="Anti-bullying policy" icon="🤝" />
+                      <PolicyRow label="Safeguarding policy" icon="page-facing-up" />
+                      <PolicyRow label="Code of conduct" icon="clipboard" />
+                      <PolicyRow label="Photography consent" icon="camera-with-flash" />
+                      <PolicyRow label="Anti-bullying policy" icon="handshake" />
                     </View>
                   </Card>
                 </View>
@@ -298,7 +298,7 @@ function PolicyRow({ label, icon }: { label: string; icon: string }) {
 /* ─── Helpers ─── */
 
 function ageCategoryEmoji(cat: string) {
-  return cat === 'under_16' ? '🔴' : cat === '16_to_17' ? '🟡' : '🟢';
+  return cat === 'under_16' ? 'large-red-circle' : cat === '16_to_17' ? 'large-yellow-circle' : 'large-green-circle';
 }
 function ageCategoryColor(cat: string) {
   return cat === 'under_16' ? colors.danger : cat === '16_to_17' ? colors.orange : colors.success;

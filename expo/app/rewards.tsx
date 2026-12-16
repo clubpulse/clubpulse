@@ -231,7 +231,7 @@ export default function RewardsScreen() {
         )}
 
         <Pressable onPress={() => router.push('/badges' as never)} style={[styles.card, styles.headRow]} accessibilityRole="button">
-          <Glyph e="🏅" size={22} />
+          <Glyph e="sports-medal" size={22} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.goalTitle, { color: colors.white }]}>Honours Board</Text>
             <Text style={[fonts.small, { marginTop: 2 }]}>Badges for what you have achieved, to share</Text>
@@ -241,7 +241,7 @@ export default function RewardsScreen() {
 
         {cards !== null && (
           <Pressable onPress={() => router.push('/scratch-cards' as never)} style={[styles.card, styles.headRow, cards > 0 && { borderColor: colors.gold }]}>
-            <Glyph e="🎟️" size={22} />
+            <Glyph e="admission-tickets" size={22} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.goalTitle, { color: colors.white }]}>Scratch cards</Text>
               <Text style={[fonts.small, { marginTop: 2 }]}>

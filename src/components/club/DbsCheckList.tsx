@@ -39,7 +39,7 @@ export default function DbsCheckList({ checks }: Props) {
           marginBottom: '0.75rem',
         }}>
           <div style={{ color: '#ff5252', fontWeight: 600, marginBottom: '0.25rem' }}>
-            ⚠️ {expiringSoon.length} DBS check{expiringSoon.length !== 1 ? 's' : ''} expiring within 90 days
+             {expiringSoon.length} DBS check{expiringSoon.length !== 1 ? 's' : ''} expiring within 90 days
           </div>
           <div style={muted}>
             {expiringSoon.map(c => c.user_name).join(', ')}

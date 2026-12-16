@@ -104,7 +104,7 @@ export function InfamyPageClient({
             whiteSpace: 'nowrap',
           }}
         >
-          ☠️ Nominate a Teammate
+           Nominate a Teammate
         </button>
       </div>
 
@@ -179,7 +179,7 @@ export function InfamyPageClient({
                 >
                   {/* Category header */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '24px' }}>{cat.emoji}</span>
+                    <span style={{ fontSize: '24px' }}><Glyph e={cat.emoji} /></span>
                     <div>
                       <div
                         style={{
@@ -251,7 +251,7 @@ export function InfamyPageClient({
               color: '#fff',
             }}
           >
-            <Glyph e="🏛" size={16} /> Past Seasons
+            <Glyph e="classical-building" size={16} /> Past Seasons
           </h2>
 
           {pastSeasons.map((s) => (
@@ -294,7 +294,7 @@ export function InfamyPageClient({
                         fontSize: '20px',
                       }}
                     >
-                      {winner.category?.emoji ?? '🏆'}
+                      <Glyph e={winner.category?.emoji ?? 'trophy'} />
                     </div>
                     <div
                       style={{

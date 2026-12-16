@@ -21,7 +21,7 @@ export default async function AdminScratchCardsPage() {
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
           fontSize: '22px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px',
         }}>
-          🎰 Scratch Cards
+           Scratch Cards
         </h1>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
           Choose what earns a card, and set the prizes and their chances. Cards are earned, never bought.

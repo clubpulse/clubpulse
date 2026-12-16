@@ -16,7 +16,8 @@
     "check:public-env": "tsx scripts/check-public-env.ts",
     "check:build-output": "tsx scripts/check-build-output.ts",
     "audit:client": "tsx scripts/client-graph.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint:emoji": "node scripts/check-emoji.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",

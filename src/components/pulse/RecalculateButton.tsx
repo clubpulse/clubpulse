@@ -61,7 +61,7 @@ export function RecalculateButton({ clubId, lastCalculatedAt }: RecalculateButto
             Recalculating...
           </>
         ) : (
-          '💓 Recalculate Now'
+          'Recalculate Now'
         )}
       </button>
       {error && (

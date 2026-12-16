@@ -219,7 +219,7 @@ export function SubscriptionCard({ clubId, subscription }: Props) {
             cursor: 'pointer',
           }}
         >
-          {loading === 'portal' ? 'Opening...' : '💳 Manage billing & invoices'}
+          {loading === 'portal' ? 'Opening...' : 'Manage billing & invoices'}
         </button>
       )}
     </div>

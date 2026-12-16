@@ -35,7 +35,7 @@ export default async function ScoutModePage({ searchParams }: Props) {
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
           fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px',
         }}>
-          🔍 Scout Mode
+           Scout Mode
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
           Generate anonymous performance reports — players become Alpha, Beta, Gamma…
@@ -105,7 +105,7 @@ export default async function ScoutModePage({ searchParams }: Props) {
                         textDecoration: 'none', transition: 'all 0.15s',
                       }}
                     >
-                      {isViewing ? 'Viewing' : '📊 View'}
+                      {isViewing ? 'Viewing' : 'View'}
                     </a>
 
                     {s.is_active && (

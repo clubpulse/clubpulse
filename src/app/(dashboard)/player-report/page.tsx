@@ -88,7 +88,7 @@ export default function PlayerReportPage() {
       {/* Generate button */}
       {!generated && (
         <div style={{ background: 'rgba(198,255,26,0.07)', border: '1px solid rgba(198,255,26,0.15)', borderRadius: '14px', padding: '28px', textAlign: 'center' }}>
-          <div style={{ fontSize: '44px', marginBottom: '14px' }}><Glyph e="📊" /></div>
+          <div style={{ fontSize: '44px', marginBottom: '14px' }}><Glyph e="bar-chart" /></div>
           <p style={{ fontSize: '16px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>
             Get your performance breakdown
           </p>
@@ -149,13 +149,13 @@ export default function PlayerReportPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
             {report.battingAnalysis && (
               <div style={{ background: 'rgba(198,255,26,0.05)', border: '1px solid rgba(198,255,26,0.12)', borderRadius: '14px', padding: '20px' }}>
-                <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🏏" size={14} /> Batting</p>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="cricket-bat-and-ball" size={14} /> Batting</p>
                 <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: 0 }}>{report.battingAnalysis}</p>
               </div>
             )}
             {report.bowlingAnalysis && (
               <div style={{ background: 'rgba(198,255,26,0.05)', border: '1px solid rgba(198,255,26,0.12)', borderRadius: '14px', padding: '20px' }}>
-                <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="🎯" size={14} /> Bowling</p>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}><Glyph e="direct-hit" size={14} /> Bowling</p>
                 <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: 0 }}>{report.bowlingAnalysis}</p>
               </div>
             )}
@@ -189,7 +189,7 @@ export default function PlayerReportPage() {
 
           {/* Next match target */}
           <div style={{ background: 'rgba(198,255,26,0.08)', border: '1px solid rgba(198,255,26,0.2)', borderRadius: '14px', padding: '20px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
-            <div style={{ fontSize: '28px', flexShrink: 0 }}><Glyph e="🎯" /></div>
+            <div style={{ fontSize: '28px', flexShrink: 0 }}><Glyph e="direct-hit" /></div>
             <div>
               <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Next Match Target</p>
               <p style={{ fontSize: '15px', color: '#fff', fontWeight: 600, lineHeight: 1.5, margin: 0 }}>{report.nextMatchTarget}</p>

@@ -47,7 +47,7 @@ const guided = (id: string, title: string, summary: string, steps: Step[]): Guid
 
 export const SECTIONS: Section[] = [
   {
-    key: 'training', title: 'Mind Nets', plain: 'Psychological training', icon: '🎯',
+    key: 'training', title: 'Mind Nets', plain: 'Psychological training', icon: 'direct-hit',
     intro: 'Six weeks of mental skills training, one skill a week. Each week has an idea to learn, a drill to do at the nets and a short practice for each day. Mental skills are trained like any other: a little, often.',
     items: [
       {
@@ -119,7 +119,7 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    key: 'mindfulness', title: 'Watch the Ball', plain: 'Mindfulness', icon: '👁️',
+    key: 'mindfulness', title: 'Watch the Ball', plain: 'Mindfulness', icon: 'eye',
     intro: 'Mindfulness is paying attention to what is happening now, on purpose. In cricket that means this ball, not the last one and not the scoreboard.',
     items: [
       guided('five-senses', 'Come back to now', 'A two-minute way to settle a busy head before you bat, bowl or walk out to field.', [
@@ -176,7 +176,7 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    key: 'meditation', title: 'Still Head', plain: 'Meditation', icon: '🧘',
+    key: 'meditation', title: 'Still Head', plain: 'Meditation', icon: 'person-in-lotus-position',
     intro: 'A still head on the field starts with a still head off it. These are short, guided and timed. Start with the shortest.',
     items: [
       guided('box-breathing', 'Box breathing', 'In for four, hold for four, out for four, hold for four. Steadying, and easy to do in the changing room.', [
@@ -234,7 +234,7 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    key: 'mindset', title: 'Between the Ears', plain: 'Mindset and sport psychology', icon: '🧠',
+    key: 'mindset', title: 'Between the Ears', plain: 'Mindset and sport psychology', icon: 'brain',
     intro: 'Cricket gives you a lot of time to think. These are the ideas sport psychologists teach most often, in plain words.',
     items: [
       {
@@ -348,7 +348,7 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    key: 'matchday', title: 'Match Day', plain: 'Game preparation', icon: '🏏',
+    key: 'matchday', title: 'Match Day', plain: 'Game preparation', icon: 'cricket-bat-and-ball',
     intro: 'Good preparation means the match feels like the easy part. Tick these off as you go. The ticks are just for you and clear when you leave the page.',
     items: [
       {
@@ -379,7 +379,7 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    key: 'awareness', title: 'Reading the Game', plain: 'Game awareness', icon: '🧭',
+    key: 'awareness', title: 'Reading the Game', plain: 'Game awareness', icon: 'compass',
     intro: 'Game awareness is knowing what the situation needs before it is obvious. It can be learned, by looking for the same few things every time.',
     items: [
       {
@@ -421,7 +421,7 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
-    key: 'tips', title: 'Team Talk', plain: 'Quick tips', icon: '💬',
+    key: 'tips', title: 'Team Talk', plain: 'Quick tips', icon: 'speech-balloon',
     intro: 'Short reminders to read on the way to the ground.',
     items: [
       { id: 'tips-batting', kind: 'tips', minutes: 1, title: 'For batters', summary: 'Six things to remember at the crease.', tips: ['Watch the ball out of the hand, not the bowler\'s face.', 'Play each ball on its merits. The last one is gone.', 'Have a word you say before every ball.', 'When you feel rushed, step away and reset.', 'Running between the wickets is the easiest way to change the game.', 'Bat with your partner, not just beside them.'] },

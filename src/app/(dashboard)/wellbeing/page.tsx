@@ -122,7 +122,7 @@ export default async function WellbeingPage() {
         gap: '10px',
         alignItems: 'flex-start',
       }}>
-        <span style={{ fontSize: '16px', flexShrink: 0 }}><Glyph e="🔒" /></span>
+        <span style={{ fontSize: '16px', flexShrink: 0 }}><Glyph e="lock" /></span>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.6 }}>
           <strong style={{ color: 'rgba(255,255,255,0.72)' }}>Your privacy is protected.</strong>{' '}
           Only you see your responses. Your coach sees only group averages (e.g. &ldquo;6 players rated physical below 3 this week&rdquo;) — never your individual rating, never your name.

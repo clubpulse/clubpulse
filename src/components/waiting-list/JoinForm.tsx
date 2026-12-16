@@ -50,7 +50,7 @@ export function JoinForm({ clubId, clubName }: JoinFormProps) {
         textAlign: 'center',
         fontFamily: "'Inter', sans-serif",
       }}>
-        <div style={{ fontSize: '56px', marginBottom: '16px' }}><Glyph e="🎉" /></div>
+        <div style={{ fontSize: '56px', marginBottom: '16px' }}><Glyph e="party-popper" /></div>
         <p style={{
           fontFamily: "'Bricolage Grotesque', sans-serif",
           fontWeight: 800,

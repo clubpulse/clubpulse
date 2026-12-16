@@ -108,7 +108,7 @@ export default function ProfileScreen() {
                 {pending.map((role) => (
                   <View key={`p-${role}`} style={[styles.roleBadge, { backgroundColor: 'rgba(255,255,255,0.04)' }]}>
                     <Text style={[styles.roleBadgeText, { color: colors.textMuted as string }]}>
-                      ⏳ {ROLE_CONFIG[role].label}
+                       {ROLE_CONFIG[role].label}
                     </Text>
                   </View>
                 ))}

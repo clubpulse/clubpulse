@@ -34,41 +34,41 @@ export type HubTab = {
 const seg = (key: string, label: string, web: string, owns?: string[]): Segment => ({ key, label, web, owns });
 
 const PLAYER: HubTab[] = [
-  { key: 'home', label: 'Home', icon: '🏠', color: '#60A5FA', web: '/dashboard', segments: [seg('today', 'Today', '/dashboard'), seg('progress', 'Progress', '/development', ['/player-report']), seg('schedule', 'Schedule', '/small-group', ['/availability', '/match-day'])] },
-  { key: 'analysis', label: 'Analysis', icon: '🎯', color: '#FBBF24', web: '/technique', owns: ['/small-group'],
+  { key: 'home', label: 'Home', icon: 'house-building', color: '#60A5FA', web: '/dashboard', segments: [seg('today', 'Today', '/dashboard'), seg('progress', 'Progress', '/development', ['/player-report']), seg('schedule', 'Schedule', '/small-group', ['/availability', '/match-day'])] },
+  { key: 'analysis', label: 'Analysis', icon: 'direct-hit', color: '#FBBF24', web: '/technique', owns: ['/small-group'],
     segments: [seg('clip', 'Clip', '/analyse', ['/analyse/replay']), seg('coach-ai', 'Coach AI', '/companion'), seg('net-lab', 'Net Lab', '/analyse?tab=netlab'), seg('history', 'History', '/coaching-history', ['/highlights'])] },
-  { key: 'academy', label: 'Academy', icon: '📚', color: '#2DD4BF', web: '/academy', owns: ['/games'],
+  { key: 'academy', label: 'Academy', icon: 'books', color: '#2DD4BF', web: '/academy', owns: ['/games'],
     segments: [seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('manual', 'Coaching Manual', '/academy/coach')] },
-  { key: 'wellness', label: 'Wellness', icon: '🧡', color: '#F472B6', web: '/wellness', hideForJunior: true,
+  { key: 'wellness', label: 'Wellness', icon: 'orange-heart', color: '#F472B6', web: '/wellness', hideForJunior: true,
     segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery and workload', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('support', 'Support', '/wellness/support')] },
-  { key: 'community', label: 'Community', icon: '🤝', color: '#60A5FA', web: '/community', hideForJunior: true,
+  { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/community', hideForJunior: true,
     segments: [seg('feed', 'Feed', '/community/feed', ['/community/challenges']), seg('play', 'Play Near You', '/community/near', ['/community/match']), seg('coaches', 'Coaches', '/coaching'), seg('inbox', 'Inbox', '/community/notifications', ['/community/messages'])] },
 ];
 
 const COACH: HubTab[] = [
-  { key: 'students', label: 'Students', icon: '👥', color: '#F97316', web: '/form-guide', owns: ['/coach', '/dashboard'], segments: [] },
-  { key: 'reviews', label: 'Reviews', icon: '🎥', color: '#F97316', web: '/analyse', segments: [] },
-  { key: 'sessions', label: 'Sessions', icon: '🗓️', color: '#F97316', web: '/coaching?tab=coach', owns: ['/coaching'],
+  { key: 'students', label: 'Students', icon: 'busts-in-silhouette', color: '#F97316', web: '/form-guide', owns: ['/coach', '/dashboard'], segments: [] },
+  { key: 'reviews', label: 'Reviews', icon: 'movie-camera', color: '#F97316', web: '/analyse', segments: [] },
+  { key: 'sessions', label: 'Sessions', icon: 'spiral-calendar-pad', color: '#F97316', web: '/coaching?tab=coach', owns: ['/coaching'],
     segments: [seg('mine', 'My sessions', '/coaching?tab=coach'), seg('small-group', 'Small-Group Sessions', '/small-group')] },
-  { key: 'messages', label: 'Messages', icon: '💬', color: '#F97316', web: '/community/notifications', owns: ['/community/messages'], segments: [] },
-  { key: 'community', label: 'Community', icon: '🤝', color: '#60A5FA', web: '/community', segments: [seg('feed', 'Feed', '/community/feed'), seg('discover', 'Discover', '/community/people', ['/community/clubs']), seg('play', 'Play Near You', '/community/near')] },
+  { key: 'messages', label: 'Messages', icon: 'speech-balloon', color: '#F97316', web: '/community/notifications', owns: ['/community/messages'], segments: [] },
+  { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/community', segments: [seg('feed', 'Feed', '/community/feed'), seg('discover', 'Discover', '/community/people', ['/community/clubs']), seg('play', 'Play Near You', '/community/near')] },
 ];
 
 const PARENT: HubTab[] = [
-  { key: 'juniors', label: 'My Juniors', icon: '👪', color: '#A78BFA', web: '/parent/juniors', owns: ['/dashboard', '/parent'], segments: [seg('juniors', 'Juniors', '/parent/juniors'), seg('calendar', 'Calendar', '/parent/calendar')] },
-  { key: 'progress', label: 'Progress', icon: '📈', color: '#A78BFA', web: '/parent/progress', segments: [] },
-  { key: 'messages', label: 'Messages', icon: '💬', color: '#A78BFA', web: '/parent/messages', segments: [] },
-  { key: 'community', label: 'Community', icon: '🤝', color: '#60A5FA', web: '/parent/community', owns: ['/community'],
+  { key: 'juniors', label: 'My Juniors', icon: 'family', color: '#A78BFA', web: '/parent/juniors', owns: ['/dashboard', '/parent'], segments: [seg('juniors', 'Juniors', '/parent/juniors'), seg('calendar', 'Calendar', '/parent/calendar')] },
+  { key: 'progress', label: 'Progress', icon: 'chart-with-upwards-trend', color: '#A78BFA', web: '/parent/progress', segments: [] },
+  { key: 'messages', label: 'Messages', icon: 'speech-balloon', color: '#A78BFA', web: '/parent/messages', segments: [] },
+  { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/parent/community', owns: ['/community'],
     segments: [seg('club', 'Club & Parents', '/community/feed'), seg('junior-space', "My Junior's U-18 Space", '/parent/community')] },
-  { key: 'safety', label: 'Safety', icon: '🛡️', color: '#A78BFA', web: '/parent/safety', owns: ['/parent/concern'], segments: [] },
+  { key: 'safety', label: 'Safety', icon: 'shield', color: '#A78BFA', web: '/parent/safety', owns: ['/parent/concern'], segments: [] },
 ];
 
 const ADMIN: HubTab[] = [
-  { key: 'home', label: 'Home', icon: '🏠', color: '#60A5FA', web: '/dashboard', segments: [] },
-  { key: 'members', label: 'Members', icon: '👥', color: '#F87171', web: '/admin/club/members', owns: ['/admin/club/join'], segments: [seg('members', 'Members', '/admin/club/members'), seg('join', 'Join & invites', '/admin/club/join')] },
-  { key: 'coaches', label: 'Coaches', icon: '🎓', color: '#F97316', web: '/admin/club/coaches', segments: [] },
-  { key: 'welfare', label: 'Welfare', icon: '🛡️', color: '#F87171', web: '/admin/club/safeguarding', segments: [] },
-  { key: 'community', label: 'Community', icon: '🤝', color: '#60A5FA', web: '/community', segments: [] },
+  { key: 'home', label: 'Home', icon: 'house-building', color: '#60A5FA', web: '/dashboard', segments: [] },
+  { key: 'members', label: 'Members', icon: 'busts-in-silhouette', color: '#F87171', web: '/admin/club/members', owns: ['/admin/club/join'], segments: [seg('members', 'Members', '/admin/club/members'), seg('join', 'Join & invites', '/admin/club/join')] },
+  { key: 'coaches', label: 'Coaches', icon: 'graduation-cap', color: '#F97316', web: '/admin/club/coaches', segments: [] },
+  { key: 'welfare', label: 'Welfare', icon: 'shield', color: '#F87171', web: '/admin/club/safeguarding', segments: [] },
+  { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/community', segments: [] },
 ];
 
 /** The Coach menu (top left). Payouts & Pricing lives here, on web and in the app. */

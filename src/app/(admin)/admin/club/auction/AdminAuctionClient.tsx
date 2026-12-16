@@ -125,7 +125,7 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
       {/* Header */}
       <div>
         <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px' }}>
-          🏏 Auction Management
+           Auction Management
         </h1>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
           Create auctions, add player lots, open and settle

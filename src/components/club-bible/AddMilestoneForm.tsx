@@ -6,6 +6,7 @@ import { addMilestone } from '@/lib/actions/club-bible';
 import { MILESTONE_CATEGORY_CONFIG } from '@/lib/types/club-bible';
 import type { MilestoneCategory } from '@/lib/types/club-bible';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface Props {
   clubId: string;
 }
@@ -107,7 +108,7 @@ export function AddMilestoneForm({ clubId }: Props) {
           >
             {CATEGORIES.map(([key, cfg]) => (
               <option key={key} value={key} style={{ background: '#121A36' }}>
-                {cfg.emoji} {cfg.label}
+                <Glyph e={cfg.emoji} /> {cfg.label}
               </option>
             ))}
           </select>

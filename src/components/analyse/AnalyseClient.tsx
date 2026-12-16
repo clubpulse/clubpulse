@@ -1544,7 +1544,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       {highlights === 'ready' && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
           style={{ borderColor: 'rgba(198,255,26,0.3)', background: 'rgba(198,255,26,0.08)' }}>
-          <span className="font-medium text-white">✨ Highlights ready</span>
+          <span className="font-medium text-white">Highlights ready</span>
           <Link href="/highlights" className="font-semibold hover:underline" style={{ color: GOLD }}>View your reel →</Link>
         </div>
       )}
@@ -1573,7 +1573,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         <div>
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">Shot type</p>
           <div className="flex flex-wrap gap-2">
-            {([['auto', '✨ Auto'], ...Object.entries(SHOT_TYPE_LABELS)] as [ShotChoice, string][]).map(([key, label]) => {
+            {([['auto', 'sparkles Auto'], ...Object.entries(SHOT_TYPE_LABELS)] as [ShotChoice, string][]).map(([key, label]) => {
               const active = shotType === key;
               const [emoji, ...words] = label.split(' ');
               return (
@@ -1620,7 +1620,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
           {!cameraOn && !fileShown && !(source === 'file' && phase === 'loading') && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-              <span className="text-4xl" aria-hidden><Glyph e="🎯" /></span>
+              <span className="text-4xl" aria-hidden><Glyph e="direct-hit" /></span>
               {notice && <p className="max-w-sm text-sm font-medium text-white">{notice}</p>}
               <p className="max-w-sm text-sm text-neutral-400">
                 Set your phone or laptop level and steady, step back so your whole body is in frame, then start the camera.

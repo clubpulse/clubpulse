@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
 import { getAcademy } from '@/lib/academy/service';
 
+import { Glyph } from '@/components/icons/Glyph';
 export const metadata: Metadata = { title: 'Academy track' };
 
 export default async function TrackPage({ params }: { params: Promise<{ track: string }> }) {
@@ -15,7 +16,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16 }}>
       <p><Link href="/academy">← Academy</Link></p>
-      <h1>{t.icon} {t.title}</h1>
+      <h1><Glyph e={t.icon} /> {t.title}</h1>
       <p>{t.blurb}</p>
       <p>{t.done} of {t.total} passed. Do the lessons in any order.</p>
       <ol style={{ padding: 0, listStyle: 'none' }}>

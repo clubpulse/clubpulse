@@ -20,7 +20,7 @@ export default async function AdminGutFeelingPage() {
           margin: '0 0 4px',
           letterSpacing: '-0.3px',
         }}>
-          ⚡ Gut Feeling — Resolve Fixtures
+           Gut Feeling — Resolve Fixtures
         </h1>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>
           Enter the actual result for each fixture to score predictions and award Scores to correct callers.

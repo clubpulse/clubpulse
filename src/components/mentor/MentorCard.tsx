@@ -5,11 +5,11 @@ import type { MentorProfile } from '@/lib/types/mentor';
 import { requestMentor } from '@/lib/actions/mentor';
 
 const SPECIALITY_LABELS: Record<string, string> = {
-  batting: '🏏 Batting',
-  bowling: '🎯 Bowling',
-  fielding: '🧤 Fielding',
-  wicketkeeping: '🧤 Keeping',
-  allround: '⚡ All-round',
+  batting: 'Batting',
+  bowling: 'Bowling',
+  fielding: 'Fielding',
+  wicketkeeping: 'Keeping',
+  allround: 'All-round',
 };
 
 const STYLE_LABELS: Record<string, string> = {
@@ -130,7 +130,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
           <div style={{ display: 'flex', gap: '16px' }}>
             <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-              ⭐ {mentor.avg_rating != null ? mentor.avg_rating.toFixed(1) : '—'}
+               {mentor.avg_rating != null ? mentor.avg_rating.toFixed(1) : '—'}
             </span>
             <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
               {mentor.total_sessions} sessions

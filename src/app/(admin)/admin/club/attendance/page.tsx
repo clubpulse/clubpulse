@@ -10,7 +10,7 @@ export default async function AdminAttendancePage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>🏋️ Training and fees</h1>
+        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>Training and fees</h1>
         <p style={muted}>Mark who came to training and who has paid their match fee. Both pay Scores automatically</p>
       </div>
       {result.success

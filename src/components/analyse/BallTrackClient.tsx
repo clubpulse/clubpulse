@@ -74,7 +74,7 @@ function DropZone({ onFile, disabled, gate }: DropZoneProps) {
         opacity:      disabled ? 0.5 : 1,
       }}
     >
-      <div style={{ fontSize: '32px', marginBottom: '10px' }}><Glyph e="🎥" /></div>
+      <div style={{ fontSize: '32px', marginBottom: '10px' }}><Glyph e="movie-camera" /></div>
       <p style={{ fontSize: '15px', fontWeight: 600, color: '#f0ece4', marginBottom: '6px' }}>
         Drop a bowling video here
       </p>
@@ -318,7 +318,7 @@ type ResultTab = 'video' | 'pitchmap';
 function ResultTabs({ active, onChange }: { active: ResultTab; onChange: (t: ResultTab) => void }) {
   const tabs: [ResultTab, string][] = [
     ['video',    '▶ Video Overlay'],
-    ['pitchmap', '🏏 Pitch Map'],
+    ['pitchmap', 'Pitch Map'],
   ];
   return (
     <div style={{ display: 'flex', gap: '4px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '3px', width: 'fit-content', marginBottom: '16px' }}>
@@ -361,7 +361,7 @@ function CoachingCard({ paragraph, loading }: { paragraph: string | null; loadin
       padding:      '20px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-        <span style={{ fontSize: '15px' }}><Glyph e="🧠" /></span>
+        <span style={{ fontSize: '15px' }}><Glyph e="brain" /></span>
         <h3 style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.8px', margin: 0 }}>
           AI Coaching Read
         </h3>
@@ -571,7 +571,7 @@ export function BallTrackClient() {
           {/* File info + re-analyse */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '13px', color: 'rgba(240,236,228,0.45)' }}>
-              📹 {file?.name} &nbsp;·&nbsp; {result.frames_processed} frames
+               {file?.name} &nbsp;·&nbsp; {result.frames_processed} frames
             </span>
             <Button variant="secondary" onClick={reset}>
               Analyse another clip

@@ -68,9 +68,9 @@ export function MoodPicker({ fixtureId, initialMood, opponent, matchDate }: Mood
           border: '1px solid rgba(34,197,94,0.2)',
           borderRadius: '12px',
         }}>
-          <span style={{ fontSize: '48px' }}>{selected ? MOOD_CONFIG[selected].emoji : '🔒'}</span>
+          <span style={{ fontSize: '48px' }}><Glyph e={selected ? MOOD_CONFIG[selected].emoji : 'lock'} /></span>
           <div style={{ fontSize: '16px', fontWeight: 600, color: 'rgba(255,255,255,0.9)' }}>
-            Mood locked in <Glyph e="🔒" size={16} />
+            Mood locked in <Glyph e="lock" size={16} />
           </div>
           <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             You&apos;re feeling {selected ? MOOD_CONFIG[selected].label : ''} for this one
@@ -115,7 +115,7 @@ export function MoodPicker({ fixtureId, initialMood, opponent, matchDate }: Mood
                   aria-pressed={isSelected}
                   aria-label={config.label}
                 >
-                  <span style={{ fontSize: '32px', lineHeight: 1 }}>{config.emoji}</span>
+                  <span style={{ fontSize: '32px', lineHeight: 1 }}><Glyph e={config.emoji} /></span>
                   <span style={{
                     fontSize: '12px',
                     fontWeight: 600,

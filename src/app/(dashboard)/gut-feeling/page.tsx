@@ -94,7 +94,7 @@ export default async function GutFeelingPage() {
             />
             <StatPill
               label="Streak"
-              value={stats.current_streak > 0 ? `🔥 ${stats.current_streak}` : stats.current_streak}
+              value={stats.current_streak > 0 ? `${stats.current_streak}` : stats.current_streak}
               sub="consecutive correct"
             />
             <StatPill
@@ -184,7 +184,7 @@ export default async function GutFeelingPage() {
 
       {predictions.length === 0 && (
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.25)', textAlign: 'center', marginTop: '8px' }}>
-          No predictions yet. Vibes only from here on. <Glyph e="👆" size={16} />
+          No predictions yet. Vibes only from here on. <Glyph e="white-up-pointing-backhand-index" size={16} />
         </p>
       )}
     </div>

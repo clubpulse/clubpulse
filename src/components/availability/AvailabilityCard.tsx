@@ -4,25 +4,26 @@ import { useState, useTransition } from 'react';
 import { setAvailability } from '@/lib/actions/availability';
 import type { AvailabilityStatus, FixtureWithMyStatus } from '@/lib/types/availability';
 
+import { Glyph } from '@/components/icons/Glyph';
 const STATUS_BUTTONS: { status: AvailabilityStatus; label: string; icon: string; activeStyle: React.CSSProperties; activeClass: string }[] = [
   {
     status: 'available',
     label: 'Available',
-    icon: '✅',
+    icon: 'white-heavy-check-mark',
     activeStyle: { background: 'rgba(22,163,74,0.2)', borderColor: '#16a34a', color: '#4ade80' },
     activeClass: '',
   },
   {
     status: 'unavailable',
     label: "Can't make it",
-    icon: '❌',
+    icon: 'cross-mark',
     activeStyle: { background: 'rgba(220,38,38,0.2)', borderColor: '#dc2626', color: '#f87171' },
     activeClass: '',
   },
   {
     status: 'maybe',
     label: 'Maybe',
-    icon: '🤔',
+    icon: 'thinking-face',
     activeStyle: { background: 'rgba(217,119,6,0.2)', borderColor: '#d97706', color: '#fbbf24' },
     activeClass: '',
   },
@@ -104,7 +105,7 @@ export function AvailabilityCard({ fixture }: { fixture: FixtureWithMyStatus }) 
 
       {fixture.venue && (
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-          📍 {fixture.venue}
+           {fixture.venue}
         </p>
       )}
 
@@ -118,7 +119,7 @@ export function AvailabilityCard({ fixture }: { fixture: FixtureWithMyStatus }) 
             color: fixture.xi === 'in' ? '#4ade80' : fixture.xi === 'twelfth' ? '#fbbf24' : 'rgba(255,255,255,0.55)',
           }}
         >
-          {fixture.xi === 'in' ? '🏏 You are in the XI' : fixture.xi === 'twelfth' ? 'You are twelfth man' : 'Team named: you are not in the XI this week'}
+          {fixture.xi === 'in' ? 'You are in the XI' : fixture.xi === 'twelfth' ? 'You are twelfth man' : 'Team named: you are not in the XI this week'}
         </p>
       )}
       {fixture.xi === 'pending' && (
@@ -152,7 +153,7 @@ export function AvailabilityCard({ fixture }: { fixture: FixtureWithMyStatus }) 
                 fontFamily: "'Inter', sans-serif",
               }}
             >
-              <span style={{ fontSize: '18px' }}>{icon}</span>
+              <span style={{ fontSize: '18px' }}><Glyph e={icon} /></span>
               {label}
             </button>
           );

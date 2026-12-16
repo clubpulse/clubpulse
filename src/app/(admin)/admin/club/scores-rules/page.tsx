@@ -11,7 +11,7 @@ export default async function AdminScoresRulesPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>🎛️ Scores controls</h1>
+        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>Scores controls</h1>
         <p style={muted}>Set what check-ins, challenges, games and club duties pay, switch them on or off, and cap what a player can earn each week</p>
       </div>
       {scores.success ? (

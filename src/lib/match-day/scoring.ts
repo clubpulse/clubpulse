@@ -189,9 +189,9 @@ export function commentaryFor(
   if (d.wicket) {
     const how = (d.dismissal_type ?? 'out').replace('_', ' ');
     const who = names.dismissed ?? names.batter ?? 'The batter';
-    return { message: `🎯 WICKET! ${who} ${how}${names.bowler ? `, b ${names.bowler}` : ''}. ${tag}`, event_type: 'wicket' };
+    return { message: `WICKET! ${who} ${how}${names.bowler ? `, b ${names.bowler}` : ''}. ${tag}`, event_type: 'wicket' };
   }
-  if (d.runs_off_bat === 6) return { message: `6️⃣ SIX${names.batter ? ` from ${names.batter}` : ''}! ${tag}`, event_type: 'six' };
-  if (d.runs_off_bat === 4) return { message: `4️⃣ FOUR${names.batter ? ` from ${names.batter}` : ''}! ${tag}`, event_type: 'boundary' };
+  if (d.runs_off_bat === 6) return { message: `SIX${names.batter ? ` from ${names.batter}` : ''}! ${tag}`, event_type: 'six' };
+  if (d.runs_off_bat === 4) return { message: `FOUR${names.batter ? ` from ${names.batter}` : ''}! ${tag}`, event_type: 'boundary' };
   return null;
 }

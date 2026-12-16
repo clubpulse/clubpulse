@@ -1,13 +1,13 @@
 export type DocumentCategory = 'constitution'|'safeguarding'|'code_of_conduct'|'ground_rules'|'minutes'|'finance'|'other'
 
 export const CATEGORY_CONFIG: Record<DocumentCategory, { label: string; emoji: string }> = {
-  constitution:    { label: 'Constitution',       emoji: '📜' },
-  safeguarding:   { label: 'Safeguarding',        emoji: '🛡️' },
-  code_of_conduct: { label: 'Code of Conduct',   emoji: '📋' },
-  ground_rules:   { label: 'Ground Rules',        emoji: '🏟️' },
-  minutes:        { label: 'Meeting Minutes',     emoji: '📝' },
-  finance:        { label: 'Finance',             emoji: '💷' },
-  other:          { label: 'Other',               emoji: '📄' },
+  constitution:    { label: 'Constitution',       emoji: 'scroll' },
+  safeguarding:   { label: 'Safeguarding',        emoji: 'shield' },
+  code_of_conduct: { label: 'Code of Conduct',   emoji: 'clipboard' },
+  ground_rules:   { label: 'Ground Rules',        emoji: 'stadium' },
+  minutes:        { label: 'Meeting Minutes',     emoji: 'memo' },
+  finance:        { label: 'Finance',             emoji: 'banknote-with-pound-sign' },
+  other:          { label: 'Other',               emoji: 'page-facing-up' },
 }
 
 export interface ClubDocument {

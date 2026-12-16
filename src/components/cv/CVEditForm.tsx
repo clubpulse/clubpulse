@@ -145,7 +145,7 @@ export function CVEditForm({ cv, onSaved }: Props) {
           <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
             {shareUrl && (
               <Button variant="secondary" size="sm" onClick={handleCopyLink}>
-                {copied ? '✓ Copied' : '📋 Copy link'}
+                {copied ? '✓ Copied' : 'Copy link'}
               </Button>
             )}
             <Button
@@ -154,7 +154,7 @@ export function CVEditForm({ cv, onSaved }: Props) {
               loading={isPending}
               onClick={handleTogglePublic}
             >
-              {profile.is_public ? 'Make Private' : '🌐 Make Public'}
+              {profile.is_public ? 'Make Private' : 'Make Public'}
             </Button>
           </div>
         </div>

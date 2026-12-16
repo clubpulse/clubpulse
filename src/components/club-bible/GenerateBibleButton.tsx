@@ -42,7 +42,7 @@ export function GenerateBibleButton({ clubId, generationCount }: Props) {
           gap: '8px',
         }}
       >
-        <span aria-hidden><Glyph e="✨" /></span>
+        <span aria-hidden><Glyph e="sparkles" /></span>
         {isPending ? 'Generating…' : generationCount === 0 ? 'Generate Club Bible' : 'Regenerate Club Bible'}
       </button>
       {error && (

@@ -47,7 +47,7 @@ function StoreScreenContent() {
             title="Net Session"
             subtitle="3 panels"
             price="£0.49"
-            emoji="🏏"
+            emoji="cricket-bat-and-ball"
             topPrize="Up to 15% off gift cards"
             highlight={false}
             onPress={() => router.push('/scratch-card/net_session')}
@@ -56,7 +56,7 @@ function StoreScreenContent() {
             title="Match Day"
             subtitle="6 balls · wicket ends innings"
             price="£0.99"
-            emoji="🏟️"
+            emoji="stadium"
             topPrize="Up to 20% off gift cards"
             highlight
             onPress={() => router.push('/scratch-card/match_day')}
