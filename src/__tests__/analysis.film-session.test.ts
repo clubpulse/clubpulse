@@ -1,4 +1,5 @@
 import { MAX_BALLS, pickBestWorst, segmentBalls, settledBalls, type FilmBall } from '@/lib/analysis/film-session';
+import { splitDeliveries, splitShots } from '@/lib/analysis/shot-split';
 import { L, type Landmark } from '@/lib/analysis/pose-metrics';
 
 // A stick figure whose hands can be placed in torso lengths from the hips (same idea as the shot-split tests)
@@ -73,6 +74,40 @@ describe('settledBalls (the live counter)', () => {
 });
 
 const ball = (number: number, score: number, contact?: number): FilmBall => ({ number, score, contact, startSec: number, endSec: number + 1 });
+
+describe('settledBalls in bowling', () => {
+  // Right arm comes over slowly: a delivery, not a batting swing (hand speed stays under the shot bar).
+  const pose = (wristY: number): Landmark[] => {
+    const lm: Landmark[] = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0 }));
+    const set = (i: number, x: number, y: number) => { lm[i] = { x: x / 1000, y: y / 1000, visibility: 0.9 }; };
+    set(L.lShoulder, 480, 300); set(L.rShoulder, 520, 300);
+    set(L.lHip, 485, 500); set(L.rHip, 515, 500);
+    set(L.lKnee, 485, 700); set(L.rKnee, 515, 700);
+    set(L.lAnkle, 485, 900); set(L.rAnkle, 515, 900);
+    set(L.lWrist, 490, 520);
+    set(L.rWrist, 520, wristY);
+    return lm;
+  };
+  const over = () => {
+    const rise = Array.from({ length: 90 }, (_, i) => pose(520 - ((i + 1) / 90) * 360));
+    const fall = Array.from({ length: 90 }, (_, i) => pose(160 + ((i + 1) / 90) * 360));
+    return [...rise, ...fall];
+  };
+  it('counts deliveries the same way the finished bowling session does, not batting shots', () => {
+    const frames = [...Array.from({ length: 20 }, () => pose(520)), ...over(), ...Array.from({ length: 90 }, () => pose(520)), ...over(), ...Array.from({ length: 40 }, () => pose(520))];
+    const times = frames.map((_, i) => i / 30);
+    const deliveries = splitDeliveries(frames, times, 'right', 1000, 1000);
+    const shots = splitShots(frames, times, 1000, 1000);
+    expect(deliveries.length).toBeGreaterThan(0);
+    expect(shots).toHaveLength(0);
+    const live = settledBalls(frames, times, 1000, 1000, 'bowling', 'right');
+    expect(live).toHaveLength(deliveries.length);
+    expect(live.map((b) => b.peak)).toEqual(deliveries.map((d) => d.peak));
+    expect(settledBalls(frames, times, 1000, 1000, 'batting', 'right')).toHaveLength(0);
+    expect(settledBalls(frames, times, 1000, 1000, 'bowling', 'left')).toHaveLength(0);
+    expect(segmentBalls(frames, times, 1000, 1000, 'bowling', 'right').map((b) => b.peak)).toEqual(deliveries.map((d) => d.peak));
+  });
+});
 
 describe('pickBestWorst', () => {
   it('takes the top 5 and bottom 5 of 18 with no overlap', () => {

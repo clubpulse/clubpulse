@@ -150,9 +150,10 @@ describe('the 2D/3D switch does not navigate or fetch', () => {
     expect(src).not.toContain('next/link');
     expect(src).not.toContain('useRouter');
   });
-  it('fetches only once, for a deep link with no clip in memory', () => {
+  it('fetches the latest clip whenever 3D is shown with none in memory, and a failed response still settles', () => {
     expect(src.match(/fetch\(/g)).toHaveLength(1);
-    expect(src).toContain("if (initialView !== '3d') return;");
+    expect(src).toContain("if (view !== '3d' || clipRef.current) return;");
+    expect(src).toContain('if (!res.ok) { onClip({ id: 0, replay: null }); return; }');
   });
   it('shows the same clip in both views: one clip object, keyed by its id', () => {
     expect(src).toContain('onClip={onClip}');

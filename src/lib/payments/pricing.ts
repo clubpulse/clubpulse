@@ -135,3 +135,16 @@ export function ledgerTotals(rows: { state: LedgerState; amount_pence: number }[
 export type GroupFill = { paid: number; minPlayers: number; maxPlayers: number };
 export const groupIsFull = (f: GroupFill): boolean => f.paid >= f.maxPlayers;
 export const groupCanRun = (f: GroupFill): boolean => f.paid >= f.minPlayers;
+
+/** True when the row is still waiting for a refund of a purchase that was not granted. */
+export function refundIsPending(breakdown: unknown): boolean {
+  return !!breakdown && typeof breakdown === 'object' && !Array.isArray(breakdown) && (breakdown as { refund_pending?: unknown }).refund_pending === true;
+}
+
+/**
+ * Square revenue from rows already limited to status paid. A charge with refund_pending was refused
+ * and is not revenue, including while the database still rejects status refund_failed and the row stays paid.
+ */
+export function paidRevenuePence(rows: { total_pence?: number | null; breakdown?: unknown }[]): number {
+  return rows.reduce((sum, row) => sum + (refundIsPending(row.breakdown) ? 0 : Math.max(0, row.total_pence ?? 0)), 0);
+}

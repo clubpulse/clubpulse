@@ -498,8 +498,13 @@ describe('drive contact is not after the fastest downswing', () => {
     if (j === 12) return { x: 0.55, y: 0.3, visibility: 0.9 };
     return { x: 0.5, y: 0.1 + j * 0.02, visibility: 0.9 };
   }));
-  it('takes the fastest-downswing frame when the arrival comes later than 0.08 s after it', () => {
+  it('without the far read, a drive still uses the hands arriving at the front shoulder', () => {
     const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front');
+    expect(times[pick.frame]).toBeGreaterThanOrEqual(6.95);
+    expect(metrics.lastContactTrace.branch).toBe('drive-arrival');
+  });
+  it('takes the fastest-downswing frame when the arrival comes later than 0.08 s after it', () => {
+    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front', true);
     const trace = metrics.lastContactTrace;
     expect(trace.drive).toBeDefined();
     expect(trace.drive.arrivalTime).toBeGreaterThanOrEqual(6.95);
@@ -564,7 +569,7 @@ describe('drive contact with the backlift top hidden on the back wrist', () => {
   })).map((f, i) => f.map((p, j) => (j === 15 && times[i] >= 7.0 ? { ...p, y: 0.31 } : p)));
   it('finds the downswing peak on the faint back wrist (visibility 0.3 to 0.5)', () => {
     const frames = make((t) => (t > 6.15 && t < 6.7 ? 0.35 : 0.9));
-    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front');
+    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front', true);
     expect(metrics.lastContactTrace.drive.peakFrame).not.toBeNull();
     expect(metrics.lastContactTrace.branch).toContain('drive-peak-speed');
     expect(times[pick.frame]).toBeGreaterThan(6.55);
@@ -572,7 +577,7 @@ describe('drive contact with the backlift top hidden on the back wrist', () => {
   });
   it('falls back to the front wrist when the back wrist is hidden through the top', () => {
     const frames = make((t) => (t > 6.15 && t < 6.7 ? 0.05 : 0.9));
-    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front');
+    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front', true);
     expect(metrics.lastContactTrace.drive.peakFrame).not.toBeNull();
     expect(times[pick.frame]).toBeLessThan(6.9);
   });
@@ -613,7 +618,7 @@ describe('drive contact when the follow-through rises higher than the backlift',
     return { x: 0.5, y: 0.1 + j * 0.02, visibility: 0.9 };
   }));
   it('uses the bottom of the downswing and the top before it, not the highest point overall', () => {
-    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front');
+    const pick = metrics.findContact(frames, 'right', W, H, times, 'drive', undefined, 'front', true);
     const trace = metrics.lastContactTrace;
     expect(trace.drive.peakFrame).not.toBeNull();
     expect(trace.branch).toContain('drive-peak-speed');
@@ -625,6 +630,14 @@ describe('drive contact when the follow-through rises higher than the backlift',
 describe('overall score with a measure too far to read', () => {
   const metrics = require('@/lib/analysis/pose-metrics'); // eslint-disable-line @typescript-eslint/no-require-imports
   const m = (confidence: string, clearReason?: string) => ({ confidence, clearReason, excused: confidence === 'low' });
+  it('hides the overall number for too few clear measures only on a far clip', () => {
+    const thin = [m('medium'), m('low', 'blur'), m('low', 'hidden')];
+    expect(metrics.hasEnoughClear(thin)).toBe(false);
+    expect(metrics.hideOverallScore('high', false, false, thin)).toBe(false);
+    expect(metrics.hideOverallScore('high', false, true, thin)).toBe(true);
+    expect(metrics.hideOverallScore('low', false, false, [m('high'), m('high'), m('high')])).toBe(true);
+    expect(metrics.hideOverallScore('medium', true, false, [m('high'), m('high'), m('high')])).toBe(true);
+  });
   it('counts a far measure as not applicable', () => {
     expect(metrics.hasEnoughClear([m('medium'), m('medium'), m('low', 'far')])).toBe(true);
     expect(metrics.hasEnoughClear([m('medium'), m('low', 'far'), m('low', 'far')])).toBe(false);

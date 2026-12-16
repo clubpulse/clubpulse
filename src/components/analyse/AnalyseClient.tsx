@@ -20,7 +20,7 @@ import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, detectView, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
-  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, lastBatTrace, lastContactTrace, withBatLandmarks, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
+  LOW_CONFIDENCE_MESSAGE, hasEnoughClear, hideOverallScore, lastBatTrace, lastContactTrace, withBatLandmarks, lastEyeTrace, capConfidence, choosePose, clearMetricCount, overallScore, segmentScore, weakestMeasure,
   type Analysis, type Hand, type MetricResult, type Mode, type ShotType, type View,
 } from '@/lib/analysis/pose-metrics';
 import { compareAnalyses, trendOver, type Comparison, type SavedAnalysis, type Trend } from '@/lib/analysis/compare';
@@ -714,10 +714,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
     // The view comes from the clip's own frames. Not sure: ask once, before scoring, and never guess.
     // A far read knows when contact was, so the view is read from the quiet stance before it (1.1 s to 0.4 s earlier)
+    const onFar = farRef.current != null;
     const viewTiming = farRef.current?.contactAt != null ? { times: recording.times, contactTime: farRef.current.contactAt } : undefined;
-    const picked = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current, viewTiming);
+    const picked = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current, viewTiming, onFar);
     if (farRef.current) {
-      const d = detectView(recording.frames, video.videoWidth, video.videoHeight, viewTiming);
+      const d = detectView(recording.frames, video.videoWidth, video.videoHeight, viewTiming, true);
       viewLogRef.current = {
         decision: picked.kind === 'use' ? picked.view : picked.kind, source: picked.kind === 'use' ? picked.source : null, confident: d.confident,
         face: d.face, feet: Math.round(d.feet * 100) / 100, shoulders: Math.round(d.shoulders * 100) / 100, score: Math.round(d.score * 100) / 100,
@@ -906,7 +907,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             // One look every half second is enough for a counter and keeps the camera loop light
             if (now - liveTickRef.current >= 500) {
               liveTickRef.current = now;
-              const count = settledBalls(recording.frames, recording.times, video.videoWidth, video.videoHeight).length;
+              const { mode: liveMode, hand: liveHand } = settingsRef.current;
+              const count = settledBalls(recording.frames, recording.times, video.videoWidth, video.videoHeight, liveMode, liveHand).length;
               setBallCount((current) => (count > current ? count : current));
               if (count >= MAX_BALLS) finishRecording();
             }
@@ -1159,7 +1161,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         // No camera view toggle exists, so the far read takes the view from its own frames, as the normal read does.
         // Not sure: the view stays as it is for finding contact, and the question card is asked before scoring.
         {
-          const early = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current);
+          const early = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current, undefined, true);
           if (early.kind === 'use') settingsRef.current = { ...settingsRef.current, view: early.view };
         }
         // The bat is read from the picture around contact. Contact is found first with the bat left unread (it does
@@ -1830,17 +1832,18 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             const viewMismatch = detail.warnings.some((warning) => /front-on|side-on|Turn the phone|Face the camera/i.test(warning));
             const tooSmall = detail.farPx !== undefined ? detail.farPx < SMALL_PLAYER_PX : detail.playerSize < 0.36;
             const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch });
-            const fewClear = !hasEnoughClear(results);
-            const eyesFar = results.some((m) => m.key === 'headLevel' && m.clearReason === 'far');
-            const batNotClear = results.some((m) => m.clearReason === 'bat');
-            const shoulderHidden = results.some((m) => m.key === 'shoulderLevel' && m.clearReason === 'far');
+            const onFarClip = detail.farPx !== undefined;
+            const fewClear = onFarClip && !hasEnoughClear(results);
+            const eyesFar = onFarClip && results.some((m) => m.key === 'headLevel' && m.clearReason === 'far');
+            const batNotClear = onFarClip && results.some((m) => m.clearReason === 'bat');
+            const shoulderHidden = onFarClip && results.some((m) => m.key === 'shoulderLevel' && m.clearReason === 'far');
             // The reason named is always one a measure actually reported; never "blur" without a blurred measure
             const clipReason = tooSmall ? 'small' as const : viewMismatch ? 'angle' as const
               : results.find((m) => m.confidence === 'low' && m.clearReason && m.clearReason !== 'far' && m.clearReason !== 'bat')?.clearReason
               ?? (detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' as const : null);
             const clipLine = (detail.confidence === 'low' || fewClear) && clipReason ? retakeLine('head', clipReason, view) : null;
             const retakeText = clipLine ?? plan.line;
-            const hidden = detail.confidence === 'low' || plan.withhold || fewClear;
+            const hidden = hideOverallScore(detail.confidence, plan.withhold, onFarClip, results);
             const farNote = detail.farNotice ?? (detail.farPx !== undefined && detail.farPx < SMALL_PLAYER_PX ? SMALL_PLAYER_MESSAGE : null);
             const fix = topFix(results);
             const weak = weakestMeasure(results);

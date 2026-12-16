@@ -1,10 +1,12 @@
 // Pure. The Film session: up to 18 balls filmed in one go. While the camera runs, each ball played is counted as
 // soon as its follow-through is over (no tap), and afterwards the balls are ranked into a best set and a work-on set.
 //
-// A ball is one shot window from splitShots: the run-up and release before the swing, the swing, the follow-through.
+// A ball is one window from the splitter the finished session uses: splitShots when batting, splitDeliveries when bowling.
 
-import { splitShots, type ShotWindow } from './shot-split';
+import { splitDeliveries, splitShots, type ShotWindow } from './shot-split';
 import type { Landmark } from './pose-metrics';
+
+export type FilmMode = 'batting' | 'bowling';
 
 export const MAX_BALLS = 18;
 /** The follow-through kept after the fastest moment, as splitShots keeps it (seconds) */
@@ -17,19 +19,20 @@ function toBall(w: ShotWindow, number: number, times: number[]): BallWindow {
 }
 
 /** Every ball in a finished recording, in order, never more than 18 (a longer session keeps the first 18). */
-export function segmentBalls(frames: Landmark[][], times: number[], w: number, h: number): BallWindow[] {
-  return splitShots(frames, times, w, h).slice(0, MAX_BALLS).map((win, i) => toBall(win, i + 1, times));
+export function segmentBalls(frames: Landmark[][], times: number[], w: number, h: number, mode: FilmMode = 'batting', hand: 'right' | 'left' = 'right'): BallWindow[] {
+  const windows = mode === 'bowling' ? splitDeliveries(frames, times, hand, w, h) : splitShots(frames, times, w, h);
+  return windows.slice(0, MAX_BALLS).map((win, i) => toBall(win, i + 1, times));
 }
 
 /**
  * The balls that are finished so far in a recording that is still running. A ball counts once its follow-through has
  * been seen, so the counter never ticks for a swing that is still going and never goes backwards.
  */
-export function settledBalls(frames: Landmark[][], times: number[], w: number, h: number): BallWindow[] {
+export function settledBalls(frames: Landmark[][], times: number[], w: number, h: number, mode: FilmMode = 'batting', hand: 'right' | 'left' = 'right'): BallWindow[] {
   const n = Math.min(frames.length, times.length);
   if (n === 0) return [];
   const latest = times[n - 1];
-  return segmentBalls(frames.slice(0, n), times.slice(0, n), w, h).filter((b) => latest - b.peakSec >= FOLLOW_THROUGH - 1e-6);
+  return segmentBalls(frames.slice(0, n), times.slice(0, n), w, h, mode, hand).filter((b) => latest - b.peakSec >= FOLLOW_THROUGH - 1e-6);
 }
 
 export type FilmBall = {

@@ -469,7 +469,7 @@ export const VIEW_CALIBRATION = {
   /** Eyes and ears count as seen above this visibility. */
   seen: 0.5,
   /** Face: nose offset from the ear midpoint / ear distance. Below this, with both eyes seen and the nose between the ears, the face is toward the camera. */
-  noseOffsetFront: 0.45,
+  noseOffsetFront: 0.35,
   /** Feet: horizontal ankle spread / leg length. At or below FRONT the feet are one behind the other, at or above SIDE they spread across the frame. */
   feetFront: 0.22, feetSide: 0.42,
   /** Shoulders (weak): width / trunk length. Narrow reads front-on, wide reads side-on. */
@@ -527,17 +527,19 @@ export type ViewTiming = {
  * With the contact time known: the quiet period from 1.1 s to 0.4 s before it (before swing onset).
  * Otherwise: the frames before wrist speed first reaches 40% of its peak, or the first 30% of the clip.
  */
-export function stanceFrames(frames: Landmark[][], w: number, h: number, timing?: ViewTiming): Landmark[][] {
+export function stanceFrames(frames: Landmark[][], w: number, h: number, timing?: ViewTiming, far = false): Landmark[][] {
   const C = VIEW_CALIBRATION;
   if (timing && timing.contactTime != null && Number.isFinite(timing.contactTime) && timing.times.length === frames.length) {
     const from = timing.contactTime - C.stanceBeforeContact.from, to = timing.contactTime - C.stanceBeforeContact.to;
     const quiet = frames.filter((_, i) => timing.times[i] >= from && timing.times[i] <= to);
     if (quiet.filter(viewVisible).length >= C.minStance) return quiet;
   }
+  // A normal clip still needs both hips, as it did before the far read. One hip is enough only on that read.
+  const torso = (lm: Landmark[]) => (!far && !coreVisible(lm) ? null : viewTorso(lm, w, h));
   const speeds: number[] = [];
   for (let i = 1; i < frames.length; i++) {
     const a = frames[i - 1], b = frames[i];
-    const t = viewTorso(b, w, h) ?? viewTorso(a, w, h);
+    const t = torso(b) ?? torso(a);
     if (!t) { speeds.push(0); continue; }
     const d = (k: number) => Math.hypot((b[k].x - a[k].x) * w, (b[k].y - a[k].y) * h);
     speeds.push(Math.max(d(L.lWrist), d(L.rWrist)) / t);
@@ -558,12 +560,14 @@ const lerp = (v: number, front: number, side: number) => clamp1(1 - 2 * ((v - fr
  * Which way the camera looks at the player, from the stance frames (median over them, so the same clip always gives the same answer).
  * Face is the main signal, feet the second, shoulders a weak tie-breaker. Confident only when face and feet agree; otherwise ask.
  */
-export function detectView(frames: Landmark[][], w: number, h: number, timing?: ViewTiming): ViewReading {
+export function detectView(frames: Landmark[][], w: number, h: number, timing?: ViewTiming, far = false): ViewReading {
   const C = VIEW_CALIBRATION;
-  const stance = stanceFrames(frames, w, h, timing);
+  // A far-distance face reads further off the ear midpoint. Everyone else keeps the measured 0.35 limit.
+  const noseLimit = far ? 0.45 : C.noseOffsetFront;
+  const stance = stanceFrames(frames, w, h, timing, far);
   const ratios: number[] = [], faces: number[] = [], feet: number[] = [];
   for (const lm of stance) {
-    if (!viewVisible(lm)) continue;
+    if (!(far ? viewVisible(lm) : coreVisible(lm))) continue;
     const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
     const torso = viewTorso(lm, w, h) ?? 1;
     ratios.push(dist(px(L.lShoulder), px(L.rShoulder)) / torso);
@@ -577,7 +581,7 @@ export function detectView(frames: Landmark[][], w: number, h: number, timing?: 
       if (span > 1) {
         const nx = lm[L.nose].x * w;
         const offset = Math.abs(nx - (lo + hi) / 2) / span;
-        faces.push(eyes && nx >= lo && nx <= hi && offset < C.noseOffsetFront ? 1 : -1);
+        faces.push(eyes && nx >= lo && nx <= hi && offset < noseLimit ? 1 : -1);
       } else faces.push(0);
     } else if (seen(L.nose) && (seen(FACE.lEar) || seen(FACE.rEar) || seen(FACE.lEye) || seen(FACE.rEye))) faces.push(-1);
     else faces.push(0);
@@ -786,12 +790,15 @@ export function panWindows(panTimes?: number[]): { start: number; end: number }[
   return out;
 }
 
-export function findContact(frames: Landmark[][], hand: Hand, w: number, h: number, times?: number[], shot?: ShotType, panTimes?: number[], view: View = 'side'): FramePick {
+export function findContact(frames: Landmark[][], hand: Hand, w: number, h: number, times?: number[], shot?: ShotType, panTimes?: number[], view: View = 'side', far = false): FramePick {
   const wrist = hand === 'right' ? L.rWrist : L.lWrist;
   const n = frames.length;
   if (n === 0) return { frame: 0, confidence: 'low' };
   const clock = times && times.length === n ? times : frames.map((_, i) => i / 30);
   const windows = panWindows(panTimes);
+  // Pan windows, the drive peak check, gap bridging and the body fallback belong to the far read.
+  // A normal clip keeps the contact rules from before that work.
+  const farRead = far || windows.length > 0;
   const firstPan = windows.length ? windows[0].start : Infinity;
   const lastPan = windows.length ? windows[windows.length - 1].end - PAN_QUIET : -Infinity;
   const quiet = (i: number): boolean => {
@@ -922,20 +929,22 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   // A small figure is a noisy figure. Average the wrist over a wider window before reading its speed.
   const radius = personPx < 180 ? 2 : 0;
   const rawPts = frames.map((_, i) => point(i));
-  // Bridge a short hidden stretch (not a pan) so one lost frame does not look like a new start
-  for (let i = 1; i < n - 1; i++) {
-    if (rawPts[i] || quiet(i)) continue;
-    const a = i - 1;
-    let b = i;
-    while (b < n && !rawPts[b] && !quiet(b)) b++;
-    if (b >= n || !rawPts[a] || !rawPts[b] || quiet(b)) { i = Math.max(i, b); continue; }
-    if ((clock[b] ?? 0) - (clock[a] ?? 0) <= BRIDGE_SECONDS) {
-      for (let k = a + 1; k < b; k++) {
-        const u = ((clock[k] ?? 0) - (clock[a] ?? 0)) / Math.max((clock[b] ?? 0) - (clock[a] ?? 0), 1e-6);
-        rawPts[k] = { x: rawPts[a]!.x + (rawPts[b]!.x - rawPts[a]!.x) * u, y: rawPts[a]!.y + (rawPts[b]!.y - rawPts[a]!.y) * u };
+  // Bridge a short hidden stretch (not a pan) so one lost frame does not look like a new start. Far read only.
+  if (farRead) {
+    for (let i = 1; i < n - 1; i++) {
+      if (rawPts[i] || quiet(i)) continue;
+      const a = i - 1;
+      let b = i;
+      while (b < n && !rawPts[b] && !quiet(b)) b++;
+      if (b >= n || !rawPts[a] || !rawPts[b] || quiet(b)) { i = Math.max(i, b); continue; }
+      if ((clock[b] ?? 0) - (clock[a] ?? 0) <= BRIDGE_SECONDS) {
+        for (let k = a + 1; k < b; k++) {
+          const u = ((clock[k] ?? 0) - (clock[a] ?? 0)) / Math.max((clock[b] ?? 0) - (clock[a] ?? 0), 1e-6);
+          rawPts[k] = { x: rawPts[a]!.x + (rawPts[b]!.x - rawPts[a]!.x) * u, y: rawPts[a]!.y + (rawPts[b]!.y - rawPts[a]!.y) * u };
+        }
       }
+      i = b;
     }
-    i = b;
   }
   const smoothAt = (i: number): Point | null => {
     let sx = 0;
@@ -1030,7 +1039,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     const prev = smoothAt(i - 1);
     const here = smoothAt(i);
     // Once the downswing is under way, a hidden stretch ends the search: the best peak is the one just before it
-    if (!here && speeds.length >= 2) break;
+    if (farRead && !here && speeds.length >= 2) break;
     if (!prev || !here) continue;
     const y = yAt(i);
     // Speed on the way down only. Movement while the hands are still at the top is the backlift.
@@ -1044,6 +1053,7 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
   }
   if (shot === 'drive') {
     const arrived = driveArrival();
+    if (arrived != null && !farRead) return finish({ frame: arrived, confidence: 'medium' }, 'drive-arrival');
     if (arrived != null) {
       // The hands arriving at the front shoulder can come after the hit, with the arms folding into the follow-through.
       // Contact is not later than the fastest part of the downswing by more than DRIVE_LATE_SECONDS.
@@ -1070,8 +1080,10 @@ export function findContact(frames: Landmark[][], hand: Hand, w: number, h: numb
     if (rising) frame = arrivalFrame(frame);
     frame = levelBat(frame);
     // No downswing was seen in the wrist at all: the wrist is hidden or too faint through the stroke
-    const body = bodyContact();
-    if (body) return finish(body, 'no-downswing-speed:body-rotation');
+    if (farRead) {
+      const body = bodyContact();
+      if (body) return finish(body, 'no-downswing-speed:body-rotation');
+    }
     return finish({ frame, confidence: 'medium' }, 'no-downswing-speed');
   }
   const peak = speeds.reduce((a, b) => (b.speed > a.speed ? b : a));
@@ -1512,7 +1524,7 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
   const frames = prepareFrames(repaired);
   if (frames.length < 4) return null;
   // Contact is read on the raw wrists. Smoothing a one-frame bat angle hides the hit on a mirrored clip.
-  const contactPick = findContact(framesIn, hand, w, h, times, shotType, panTimes, view);
+  const contactPick = findContact(framesIn, hand, w, h, times, shotType, panTimes, view, far !== undefined);
   const contact = contactPick.frame;
   const clock = times && times.length === frames.length ? times : frames.map((_, i) => i / 30);
   const at = clock[contact] ?? 0;
@@ -1760,6 +1772,14 @@ export function hasEnoughClear(metrics: MetricResult[]): boolean {
   // A far measure, or a head stability set aside as hidden, is a filming limit and does not count as applicable
   const applicable = metrics.filter((m) => m.clearReason !== 'far' && m.clearReason !== 'bat' && !(m.key === 'headStability' && m.clearReason === 'hidden')).length;
   return clearMetricCount(metrics) >= Math.max(2, Math.min(MIN_CLEAR_METRICS, applicable));
+}
+
+/**
+ * Whether the overall number is replaced with a retake. Too few clear measures hides it only on a far-distance
+ * read. A normal clip keeps the earlier rule: low confidence, or a retake plan, and nothing else.
+ */
+export function hideOverallScore(confidence: ScoreConfidence, withhold: boolean, farClip: boolean, metrics: MetricResult[]): boolean {
+  return confidence === 'low' || withhold || (farClip && !hasEnoughClear(metrics));
 }
 
 /** The measure with the most room to improve. Excused unique-action measures are left out. */
@@ -2313,7 +2333,7 @@ export function analyseDetailed(
 
   const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths, context?.panTimes, context?.farPlayerPx !== undefined ? { bat: context.batRead ?? null } : undefined);
   if (!metrics) return { ok: false, problem: feetMissing ? 'feet-out-of-frame' : 'no-body' };
-  const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType, context?.panTimes, resolved.view);
+  const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType, context?.panTimes, resolved.view, context?.farPlayerPx !== undefined);
   const keyFrame = sampled.toOriginal(contact.frame);
   const confidence = combineConfidence(
     readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion, farPlayerPx: context?.farPlayerPx, view: resolved.view, width: w, height: h }),
