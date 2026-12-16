@@ -1,5 +1,5 @@
 import {
-  MEDIAPIPE_FROM_COCO17, MEDIAPIPE_FROM_RTMW, MODEL_INPUT, WHOLEBODY_COUNT, decodeSimcc, keypointsToFrame, mapCoco17,
+  LAYOUT33_FROM_COCO17, LAYOUT33_FROM_RTMW, MODEL_INPUT, WHOLEBODY_COUNT, decodeSimcc, keypointsToFrame, mapCoco17,
   mapWholeBody, modelBox, cropSource, scoreToVisibility, toTensor, calibrationFor, SCORE_CALIBRATION, DEFAULT_POSE_MODEL,
   UNVERIFIED_INPUT, type Keypoint, type ScoreCalibration,
 } from '@/lib/analysis/rtmw-decode';
@@ -159,9 +159,9 @@ describe('score to visibility', () => {
 });
 
 describe('133 to 33 mapping table', () => {
-  it('covers every MediaPipe landmark once, in order, from a valid RTMW index', () => {
-    expect(MEDIAPIPE_FROM_RTMW.map((r) => r.mp)).toEqual(Array.from({ length: 33 }, (_, i) => i));
-    for (const row of MEDIAPIPE_FROM_RTMW) {
+  it('covers every landmark of the 33-point layout once, in order, from a valid RTMW index', () => {
+    expect(LAYOUT33_FROM_RTMW.map((r) => r.slot)).toEqual(Array.from({ length: 33 }, (_, i) => i));
+    for (const row of LAYOUT33_FROM_RTMW) {
       expect(row.rtmw).toBeGreaterThanOrEqual(0);
       expect(row.rtmw).toBeLessThan(WHOLEBODY_COUNT);
     }
@@ -169,15 +169,15 @@ describe('133 to 33 mapping table', () => {
 
   it('feeds every landmark the analysis reads straight from the body and foot points, never an approximation', () => {
     const read = [L.nose, L.lShoulder, L.rShoulder, L.lElbow, L.rElbow, L.lWrist, L.rWrist, L.lHip, L.rHip, L.lKnee, L.rKnee, L.lAnkle, L.rAnkle, 29, 30, 31, 32];
-    for (const mp of read) {
-      const row = MEDIAPIPE_FROM_RTMW[mp];
+    for (const slot of read) {
+      const row = LAYOUT33_FROM_RTMW[slot];
       expect(row.approx).toBeUndefined();
       expect(row.rtmw).toBeLessThan(23);
     }
   });
 
   it('keeps left and right on the player\'s own sides', () => {
-    const byName = (n: string) => MEDIAPIPE_FROM_RTMW.find((r) => r.name === n)!.rtmw;
+    const byName = (n: string) => LAYOUT33_FROM_RTMW.find((r) => r.name === n)!.rtmw;
     expect(byName('left shoulder')).toBe(5);
     expect(byName('right shoulder')).toBe(6);
     expect(byName('left ankle')).toBe(15);
@@ -195,7 +195,7 @@ describe('133 to 33 mapping table', () => {
     const points: Keypoint[] = Array.from({ length: WHOLEBODY_COUNT }, (_, i) => ({ x: i / 200, y: 0.5, score: 4 }));
     const { landmarks } = mapWholeBody(points);
     expect(landmarks).toHaveLength(33);
-    for (const row of MEDIAPIPE_FROM_RTMW) expect(landmarks[row.mp].x).toBeCloseTo(row.rtmw / 200);
+    for (const row of LAYOUT33_FROM_RTMW) expect(landmarks[row.slot].x).toBeCloseTo(row.rtmw / 200);
     expect(landmarks[L.lAnkle].visibility).toBeCloseTo(scoreToVisibility(4, CAL));
   });
 
@@ -242,7 +242,7 @@ describe('RTMPose-m (17 keypoints)', () => {
     expect(lm[L.lAnkle].x).toBeCloseTo(15 / 20);
     expect(lm[L.rShoulder].x).toBeCloseTo(6 / 20);
     for (const missing of [1, 3, 9, 10, 17, 18, 29, 30, 31, 32]) expect(lm[missing].visibility).toBe(0);
-    expect(MEDIAPIPE_FROM_COCO17.length).toBe(17);
+    expect(LAYOUT33_FROM_COCO17.length).toBe(17);
   });
 });
 

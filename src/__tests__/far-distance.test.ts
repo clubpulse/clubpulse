@@ -331,14 +331,15 @@ describe('small person near skipped frames', () => {
     expect(smallPersonNear(people, 0.3, 1 / 30)).toBe(false);
     expect(smallPersonNear(people, 0.5, 1 / 30)).toBe(false);
   });
-  it('keeps a pose with three faint core joints or three clear joints anywhere', () => {
+  it('keeps a whole person, faint or clear, and never a face or a few joints', () => {
     const { usablePose } = require('@/lib/analysis/crop-map'); // eslint-disable-line @typescript-eslint/no-require-imports
-    const faint = Array.from({ length: 33 }, (_, j) => ({ x: 0, y: 0, visibility: [11, 12, 24].includes(j) ? 0.35 : 0.05 }));
-    expect(usablePose(faint)).toBe(true);
-    const clear = Array.from({ length: 33 }, (_, j) => ({ x: 0, y: 0, visibility: [0, 1, 2].includes(j) ? 0.8 : 0.05 }));
-    expect(usablePose(clear)).toBe(true);
-    const bad = Array.from({ length: 33 }, (_, j) => ({ x: 0, y: 0, visibility: j === 11 ? 0.9 : 0.05 }));
-    expect(usablePose(bad)).toBe(false);
+    const pose = (clear: number[], v = 0.8) => Array.from({ length: 33 }, (_, j) => ({ x: 0, y: 0, visibility: clear.includes(j) ? v : 0.05 }));
+    expect(usablePose(pose([11, 12, 24, 25, 26], 0.35))).toBe(true);         // faint torso and knees
+    expect(usablePose(pose([11, 12, 23, 24, 15, 16]))).toBe(true);           // torso and both wrists, legs out of the picture
+    expect(usablePose(pose([0, 1, 2, 3, 4, 7, 8]))).toBe(false);            // a poster face
+    expect(usablePose(pose([0, 1, 2]))).toBe(false);                         // three clear joints anywhere
+    expect(usablePose(pose([11]))).toBe(false);
+    expect(usablePose(pose([11, 12, 15]))).toBe(false);                      // two shoulders and a wrist
   });
 });
 

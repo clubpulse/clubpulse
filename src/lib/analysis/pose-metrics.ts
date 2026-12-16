@@ -1,4 +1,4 @@
-// Technique scoring from body landmarks (MediaPipe Pose). Pure functions, no browser needed.
+// Technique scoring from body landmarks (33-point layout). Pure functions, no browser needed.
 //
 // Batting is measured in a short window around contact. Bowling is measured at release, after the
 // front foot lands. Averaging a whole clip, including the run-up or the walk back, says nothing
@@ -17,11 +17,11 @@ export type Landmark = { x: number; y: number; z?: number; visibility?: number }
 export const MIN_FRAMES = 10;
 export const MIN_VISIBILITY = 0.5;
 
-// MediaPipe Pose landmark indices ("left" is the player's own left)
+// Landmark indices of the 33-point layout ("left" is the player's own left)
 export const L = { nose: 0, lShoulder: 11, rShoulder: 12, lElbow: 13, rElbow: 14, lWrist: 15, rWrist: 16,
   lHip: 23, rHip: 24, lKnee: 25, rKnee: 26, lAnkle: 27, rAnkle: 28 };
 
-/** Face landmarks (MediaPipe Pose). Kept apart from L, which is the set of body joints. */
+/** Face landmarks (33-point layout). Kept apart from L, which is the set of body joints. */
 const FACE = { lEye: 2, rEye: 5, lEar: 7, rEar: 8 } as const;
 
 export type Mode = 'bowling' | 'batting';
@@ -1653,7 +1653,7 @@ export const MIN_EYE_PX = 8;
 export const MIN_EYE_TRUNKS = 0.08;
 
 export type EyeTrace = { sepPx: number; sepTrunks: number; line: 'eyes' | 'ears' | 'none'; earSepPx: number | null; decision: string };
-export type BatTrace = { line: 'wrists' | 'forearm' | 'batBox' | 'handAnchor' | 'none'; sepPx: number; frames: number; value: number | null; lengthPx?: number; why?: string[] };
+export type BatTrace = { line: 'wrists' | 'forearm' | 'handAnchor' | 'none'; sepPx: number; frames: number; value: number | null; lengthPx?: number; why?: string[] };
 export let lastBatTrace: BatTrace | null = null;
 export let lastEyeTrace: EyeTrace | null = null;
 
@@ -2171,7 +2171,7 @@ export function upscaleFactor(personPx: number): number {
   return personPx >= 256 ? 1 : 256 / personPx;
 }
 
-/** Elbow angle in degrees. 180 is straight. Uses metres when MediaPipe world landmarks are present. */
+/** Elbow angle in degrees. 180 is straight. Uses metres when world landmarks are present. */
 export function elbowAngle3D(world: Landmark[] | undefined, hand: Hand): number | null {
   if (!world) return null;
   const shoulder = world[hand === 'right' ? L.rShoulder : L.lShoulder];
@@ -2265,7 +2265,7 @@ export type ClipContext = {
   panTimes?: number[];
   /** Far clips: the bat read from the picture around contact. Absent until it has been read. */
   batRead?: BatRead | null;
-  /** MediaPipe world landmarks, one body per frame, in metres. Same order as `frames`. */
+  /** World landmarks, one body per frame, in metres. Same order as `frames`. */
   world?: Landmark[][];
   /** Camera movement seen in the background, not in the player. */
   motion?: CameraMotion;
@@ -2343,7 +2343,7 @@ export function analyseDetailed(
   return {
     ok: true,
     analysis: {
-      metrics, keyFrame, keyLabel: 'At contact', framesSeen,
+      metrics, keyFrame, keyLabel: 'At contact (estimated)', framesSeen,
       playerSize: playerSize(frames[keyFrame] ?? frames[0]), warnings, unique: [], confidence,
     },
   };

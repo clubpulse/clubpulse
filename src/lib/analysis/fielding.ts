@@ -1,4 +1,4 @@
-// Throw, Catch and Ground fielding analysis. Pure functions over pose frames (MediaPipe landmarks, normalised), the
+// Throw, Catch and Ground fielding analysis. Pure functions over pose frames (33-point landmarks, normalised), the
 // same input the batting and bowling analysis reads. Each type reads four measures at one key moment (release, catch,
 // pick-up), scores each 0-100 with the shared scoring curve, and returns one score the Academy lesson reads.
 // The ranges are first-pass coaching ranges, in pixel space from one camera. They are a starting point to be tuned

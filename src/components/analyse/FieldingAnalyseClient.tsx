@@ -1,6 +1,6 @@
 'use client';
 // Throw, Catch and Ground fielding. A camera-angle guide, then one clip (filmed on the phone or chosen from the
-// device), read in the browser with the same pose model as batting and bowling. The result is saved, and when it was
+// device), read in the browser with the same RTMDet and RTMPose models as batting and bowling. The result is saved, and when it was
 // opened from a lesson the lesson reads the score back.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -10,13 +10,14 @@ import { ConsentForm } from '@/components/academy/v1/ConsentForm';
 import { PASS_MARK } from '@/lib/academy-v1/rules';
 import { FIELDING_GUIDES, FIELDING_LABELS, analyseFielding, type FieldingOutcome, type FieldingType } from '@/lib/analysis/fielding';
 import type { Landmark } from '@/lib/analysis/pose-metrics';
-
-const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.0/wasm';
-const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task';
+import { RtmLandmarker } from '@/lib/analysis/rtm-engine';
+import { MODEL_UNAVAILABLE } from '@/lib/analysis/far-pipeline';
+import { SkeletonBeside } from '@/components/analyse/SkeletonBeside';
 const SAMPLE_FPS = 15;
 const MAX_SECONDS = 20;
 
-type Stage = { s: 'ready' } | { s: 'reading'; pct: number } | { s: 'done'; outcome: FieldingOutcome; lesson: LessonSave | null } | { s: 'error'; message: string };
+type Shown = { url: string; frames: Landmark[][]; times: number[]; width: number; height: number };
+type Stage = { s: 'ready' } | { s: 'reading'; pct: number } | { s: 'done'; outcome: FieldingOutcome; lesson: LessonSave | null; shown: Shown | null } | { s: 'error'; message: string };
 type LessonSave = { saved: boolean; score?: number; passed?: boolean; next?: string | null; error?: string };
 
 const card = { background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 } as const;
@@ -43,6 +44,18 @@ export function FieldingAnalyseClient({ type, lessonId, backHref }: { type: Fiel
   const [stage, setStage] = useState<Stage>({ s: 'ready' });
   const videoRef = useRef<HTMLVideoElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // The clip kept for the result, and whether the page is still open: leaving stops the read and frees the clip
+  const shownUrl = useRef<string | null>(null);
+  const alive = useRef(true);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      if (shownUrl.current) URL.revokeObjectURL(shownUrl.current);
+      shownUrl.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     fetch('/api/academy/v1/consent').then((r) => (r.ok ? r.json() : null)).then((j: { needed?: boolean } | null) => setConsentNeeded(j?.needed ?? false)).catch(() => setConsentNeeded(false));
@@ -53,24 +66,24 @@ export function FieldingAnalyseClient({ type, lessonId, backHref }: { type: Fiel
     if (!video) return;
     setStage({ s: 'reading', pct: 0 });
     const url = URL.createObjectURL(file);
+    let keep = false;
+    let landmarker: RtmLandmarker | null = null;
     try {
-      const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
-      const vision = await FilesetResolver.forVisionTasks(WASM_URL);
-      const landmarker = await PoseLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 1 });
+      landmarker = await RtmLandmarker.create();
       video.src = url; video.muted = true; video.playsInline = true;
       await new Promise<void>((res, rej) => { video.onloadeddata = () => res(); video.onerror = () => rej(new Error('video')); });
       const duration = Math.min(video.duration || 0, MAX_SECONDS);
       const frames: Landmark[][] = []; const times: number[] = [];
-      let stamp = 0;
       for (let t = 0; t < duration; t += 1 / SAMPLE_FPS) {
+        if (!alive.current) return;                      // left the page: stop, and the clip is freed below
         await new Promise<void>((res) => { video.onseeked = () => res(); video.currentTime = t; });
-        stamp += 1000 / SAMPLE_FPS;
-        const r = landmarker.detectForVideo(video, stamp);
-        const pose = r.landmarks?.[0];
+        const r = await landmarker.detect(video);
+        const pose = r.landmarks[0];
         if (pose) { frames.push(pose as Landmark[]); times.push(t); }
         setStage({ s: 'reading', pct: Math.round((t / Math.max(duration, 0.1)) * 100) });
       }
       landmarker.close();
+      landmarker = null;
       const w = video.videoWidth || 1, h = video.videoHeight || 1;
       const outcome = analyseFielding(type, frames, w, h, times);
       let lesson: LessonSave | null = null;
@@ -87,10 +100,17 @@ export function FieldingAnalyseClient({ type, lessonId, backHref }: { type: Fiel
         if (res.status === 403 && json?.consent_required) { setConsentNeeded(true); setStage({ s: 'ready' }); return; }
         lesson = json?.lesson ?? null;
       }
-      setStage({ s: 'done', outcome, lesson });
-    } catch {
-      setStage({ s: 'error', message: 'We could not read that clip. Try a shorter clip, with your whole body in the frame.' });
-    } finally { URL.revokeObjectURL(url); }
+      // The clip stays so the result can show it clean, with the skeleton on its own panel beside it
+      keep = outcome.ok && frames.length > 0 && alive.current;
+      shownUrl.current = keep ? url : null;
+      setStage({ s: 'done', outcome, lesson, shown: keep ? { url, frames, times, width: w, height: h } : null });
+    } catch (err) {
+      const unavailable = err instanceof Error && err.message.includes(MODEL_UNAVAILABLE);
+      setStage({ s: 'error', message: unavailable ? 'The body model could not be loaded. Check your connection and try again in a minute.' : 'We could not read that clip. Try a shorter clip, with your whole body in the frame.' });
+    } finally {
+      landmarker?.close();
+      if (!keep) URL.revokeObjectURL(url);
+    }
   }, [type, lessonId]);
 
   if (consentNeeded === null) return <p style={{ color: 'rgba(255,255,255,0.7)' }}>One moment.</p>;
@@ -124,7 +144,8 @@ export function FieldingAnalyseClient({ type, lessonId, backHref }: { type: Fiel
         </section>
       )}
       {stage.s === 'error' && <section style={card} role="alert"><p style={{ margin: 0 }}>{stage.message}</p><button type="button" onClick={() => setStage({ s: 'ready' })} style={{ marginTop: 10, minHeight: 44, borderRadius: 12, border: 0, background: '#C6FF1A', fontWeight: 800 }}>Try again</button></section>}
-      {stage.s === 'done' && <Result stage={stage} lessonId={lessonId} onRetry={() => setStage({ s: 'ready' })} />}
+      {stage.s === 'done' && <Result stage={stage} lessonId={lessonId} onRetry={() => { if (stage.shown) URL.revokeObjectURL(stage.shown.url); shownUrl.current = null; setStage({ s: 'ready' }); }} />}
+      {stage.s === 'done' && stage.shown && <SkeletonBeside src={stage.shown.url} frames={stage.shown.frames} times={stage.shown.times} width={stage.shown.width} height={stage.shown.height} />}
     </div>
   );
 }

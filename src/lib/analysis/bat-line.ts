@@ -22,7 +22,7 @@ export type BatCandidate = {
   angle: number;
   /** Mean edge strength along the line, as a multiple of the noise floor */
   strength: number;
-  source: 'batBox' | 'handAnchor';
+  source: 'handAnchor';
   /** How the line was fitted, for the log */
   info?: string;
 };
@@ -32,7 +32,7 @@ export type BatFind = ({ ok: true } & BatCandidate) | { ok: false; why: string }
 /** What a clip's bat read hands to the scoring: the angle, or why there is none */
 export type BatRead = {
   value: number | null;
-  source: 'batBox' | 'handAnchor' | 'none';
+  source: 'handAnchor' | 'none';
   lengthPx: number;
   frames: number;
   /** Full-frame normalised ends of the bat line at the frame nearest contact, for drawing */
@@ -44,6 +44,17 @@ export type BatRead = {
 
 /** A bat shorter than this share of the batter's height is not taken for a bat */
 export const MIN_BAT_SHARE = 0.15;
+/** A far batter (about 8% of the picture's height at 25 yards) shows a bat of only a few pixels more, blurred; the bat is still about half the batter's height, so the line may be this much shorter. */
+export const MIN_BAT_SHARE_FAR = 0.09;
+/** Batters this share of the picture's height or more use the full threshold; at 8% or less, the far one; in between, a straight line. */
+const NEAR_FRACTION = 0.2, FAR_FRACTION = 0.08;
+
+/** The shortest line, as a share of the batter's height, taken for a bat when the batter fills `batterFraction` of the picture's height. */
+export function minBatShare(batterFraction: number): number {
+  if (!Number.isFinite(batterFraction) || batterFraction >= NEAR_FRACTION) return MIN_BAT_SHARE;
+  if (batterFraction <= FAR_FRACTION) return MIN_BAT_SHARE_FAR;
+  return MIN_BAT_SHARE_FAR + ((batterFraction - FAR_FRACTION) / (NEAR_FRACTION - FAR_FRACTION)) * (MIN_BAT_SHARE - MIN_BAT_SHARE_FAR);
+}
 /** Directions this close to the way an elbow lies from the hands are the forearm, not the bat */
 const ARM_EXCLUDE_DEG = 15;
 /** A second direction this much apart that scores nearly as well makes the pick ambiguous */
@@ -107,13 +118,15 @@ export function findBatLine(
   opts: {
     /** The batter's height in this picture's pixels */
     batterPx: number;
-    /** Only look inside this box (a detected bat box) */
+    /** Only look inside this box */
     area?: { x: number; y: number; w: number; h: number };
     /** Points the bat does not run toward: the elbows */
     avoid?: Pt[];
-    source?: 'batBox' | 'handAnchor';
+    source?: 'handAnchor';
     /** The shoulders and hips polygon in this picture's pixels: a line along it is the body, not the bat */
     body?: Pt[];
+    /** The shortest line, as a share of the batter's height. Default MIN_BAT_SHARE; far batters pass minBatShare(). */
+    minShare?: number;
   },
 ): BatFind {
   const { width: w, height: h } = gray;
@@ -243,7 +256,8 @@ export function findBatLine(
     if (scored && scored.score > best.score) best = scored;
   }
   const length = best.end - best.start;
-  if (length < MIN_BAT_SHARE * H) return { ok: false, why: `line too short (${Math.round(length)} px, need ${Math.round(MIN_BAT_SHARE * H)})` };
+  const minShare = opts.minShare ?? MIN_BAT_SHARE;
+  if (length < minShare * H) return { ok: false, why: `line too short (${Math.round(length)} px, need ${Math.round(minShare * H)})` };
   if (best.strength < MIN_STRENGTH) return { ok: false, why: `edges too weak, blurred (${best.strength.toFixed(2)} of noise)` };
   const rival = coarse.filter((c) => angleGap(c.theta, best.theta) > RIVAL_DEG).reduce((a, b) => (b.score > a ? b.score : a), 0);
   if (rival > RIVAL_RATIO * best.score) return { ok: false, why: `several candidate lines (${best.theta.toFixed(0)} and another near as strong)` };
@@ -321,7 +335,7 @@ export const SPREAD_DEGREES = 4;
 /** A frame this close to contact (seconds) is the bat at contact */
 export const NEAR_CONTACT_SECONDS = 0.034;
 
-type FrameBat = { angle: number; strength: number; lengthPx: number; handle: Pt; toe: Pt; source: 'batBox' | 'handAnchor'; time: number };
+type FrameBat = { angle: number; strength: number; lengthPx: number; handle: Pt; toe: Pt; source: 'handAnchor'; time: number };
 
 /**
  * The bat angle over the frames that agree. Frames are judged by angle, not by each other's strength: a frame

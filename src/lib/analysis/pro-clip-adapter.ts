@@ -9,7 +9,7 @@
  *
  * Fixtures store every detected person (image and world landmarks) plus
  * real timestamps. The adapter locks onto one person the same way
- * scripts/analyse-clip.ts does, then passes { world, motion }.
+ * the clip scorer does, then passes { world, motion }.
  */
 import { readFileSync } from 'node:fs';
 import {

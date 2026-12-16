@@ -1,7 +1,7 @@
 // POST /api/highlights  { mode, clips: [{ path, start_sec, end_sec, score }] }
 //   → { highlight_id, clips: [{ url, score, label }] }
 // Clips are already uploaded to the session-videos bucket by the browser, which also scored them
-// (pose detection needs MediaPipe in the browser). This validates them and saves the reel.
+// (pose detection runs in the browser). This validates them and saves the reel.
 // Auth: Bearer access token (Expo) or cookie session (web).
 
 import { refuseIfFilmConsentMissing } from '@/lib/academy-v1/server';

@@ -18,11 +18,11 @@
     "audit:client": "tsx scripts/client-graph.ts",
     "typecheck": "tsc --noEmit",
     "lint:emoji": "node scripts/check-emoji.mjs",
-    "lint:licences": "node scripts/check-licences.mjs"
+    "lint:licences": "node scripts/check-licences.mjs",
+    "lint:stack": "node scripts/check-banned-stack.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",
-    "@mediapipe/tasks-vision": "^1.1.0",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.112.4",
     "@types/three": "^0.187.0",

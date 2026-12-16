@@ -19,7 +19,7 @@ export type P3 = [number, number, number];
 export type V3 = { x: number; y: number; z: number };
 
 export type FigureOptions = {
-  /** The points are real-world metres (MediaPipe world landmarks: hips at the origin, y down), not picture points. */
+  /** The points are real-world metres (world landmarks: hips at the origin, y down), not picture points. */
   world?: boolean;
   /** Picture size in pixels. Picture x and y are fractions of different lengths, so they must be turned into pixels first. */
   size?: [number, number];
@@ -116,7 +116,7 @@ export function creaseLines(): Array<[number, number, number, number]> {
   return lines;
 }
 
-/** Pairs of body points joined by a line: torso, arms and legs (MediaPipe's 33 points). */
+/** Pairs of body points joined by a line: torso, arms and legs (the 33-point layout). */
 export const BONES: Array<[number, number]> = [
   [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
   [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32], [15, 19], [16, 20],

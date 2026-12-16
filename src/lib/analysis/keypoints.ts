@@ -19,7 +19,7 @@ export function sampleIndexes(count: number, max: number = MAX_KEYPOINT_FRAMES):
 }
 
 /**
- * The same sample of frames, but as real-world points in metres (MediaPipe world landmarks: hips at the origin,
+ * The same sample of frames, but as real-world points in metres (world landmarks: hips at the origin,
  * y down). A frame the detector gave no world points for is left out and the whole sample is dropped, so the
  * replay never mixes real and made-up depth. Returns [] when any sampled frame lacks them.
  */

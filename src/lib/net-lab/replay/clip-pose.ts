@@ -4,7 +4,7 @@
 import { calibrationFor, mapCoco17, type Keypoint } from '@/lib/analysis/rtmw-decode';
 import { detectView } from '@/lib/analysis/pose-metrics';
 import { readBat } from './bat';
-import { findImpact } from './events';
+import { impactStill } from './events';
 import type { PoseSample, ReplayAnalysis } from './types';
 
 export const CLIP_POSE_VERSION = 1;
@@ -90,6 +90,10 @@ export function withPose(a: ReplayAnalysis, doc: ClipPose | null): ReplayAnalysi
   const view = pose.length >= 6 ? (() => { const v = detectView(pose.map((p) => p.lm), w, h); return { view: v.view, confident: v.confident }; })() : null;
   const events = { ...a.events };
   const bat = readBat(pose, null, w, h);
-  if (bat.ok) events.impactT = findImpact(a.ball, bat.lines, events.bounceT, w / h);
+  if (bat.ok) {
+    const still = impactStill(a.ball, bat.lines, events.bounceT, w / h);
+    events.impactT = still ? still.t : null;
+    events.impactKind = still?.kind;
+  }
   return { ...a, pose, view, events };
 }

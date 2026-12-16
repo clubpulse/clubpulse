@@ -1,7 +1,7 @@
 /**
  * Action change: compare a bowler's new clip with their own baseline action.
  *
- * Input is the 3D pose output of the technique view (33 MediaPipe world landmarks per frame, metres,
+ * Input is the 3D pose output of the technique view (33 world landmarks per frame, metres,
  * hip-centred, y up, one entry per native frame, plus the per-frame quality string and the coverage score).
  * The shapes below match that output but nothing is imported from it, so this module stands alone.
  *
@@ -9,7 +9,7 @@
  */
 
 export type Vec3 = [number, number, number];
-/** 33 MediaPipe pose landmarks, metres, hip-centred, y up. */
+/** 33 pose landmarks, metres, hip-centred, y up. */
 export type PoseFrame = Vec3[];
 export type Hand = 'right' | 'left';
 

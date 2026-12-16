@@ -32,6 +32,23 @@ class Contact:
     y_px: float
     turn_deg: float
     ground_xy: tuple[float, float]
+    # "ball": the ball was seen touching a measured bat line. "estimated": taken from the turn of the ball's path alone.
+    kind: str = "estimated"
+
+
+@dataclass(frozen=True)
+class BatSegment:
+    """A bat line measured from the picture at one frame: the end at the hands and the toe, in pixels."""
+
+    frame: int
+    handle: tuple[float, float]
+    toe: tuple[float, float]
+
+
+# The bat's half width as a share of its length, and how far past the hands the ball must be to be on the blade
+BAT_HALF_WIDTH = 0.06
+BLADE_FROM = 0.3
+TOUCH_WINDOW_S = 0.15
 
 
 @dataclass(frozen=True)
@@ -104,14 +121,15 @@ def _turn_deg(v1: np.ndarray, v2: np.ndarray) -> float | None:
     return float(np.degrees(np.arccos(c)))
 
 
-def find_contact(track: Track, cal: Calibration, fps: float, cfg: ShotConfig = ShotConfig()) -> Contact | None:  # noqa: B008
+def find_contact(track: Track, cal: Calibration, fps: float, cfg: ShotConfig = ShotConfig(), bat: list[BatSegment] | None = None) -> Contact | None:  # noqa: B008
     """The frame where the ball's image heading turns, after the bounce.
 
     The bounce is a kink of its own (the ball goes down, then up). A strike is the next change of
     direction, the one that sends the ball toward the net. A delivery with no strike returns None.
-    `fps` is part of the tracker signature; the test is in pixels, so the rate is not used here.
+    The turn only narrows the search. With measured bat lines (`bat`), every frame in a short window around the turn is
+    scanned and contact is the first frame the ball is on the bat line (kind "ball"). With none, or when the ball never
+    reaches the bat, the turn's frame is kept and the contact is labelled "estimated": no ball-on-bat claim is made.
     """
-    del fps
     pts = track.measured
     w = cfg.window
     if len(pts) < 2 * w + 3:
@@ -148,7 +166,46 @@ def find_contact(track: Track, cal: Calibration, fps: float, cfg: ShotConfig = S
     frame, px, py = _refine_pixel(frames, xs, ys, i, w)
     ground = cal.to_pitch([(px, py)])[0]
     gx, gy = (float(ground[0]), float(ground[1])) if np.all(np.isfinite(ground)) else (0.0, 0.0)
+    touch = first_touch(track, bat, frame, fps) if bat else None
+    if touch is not None:
+        t_frame, tx, ty = touch
+        tg = cal.to_pitch([(tx, ty)])[0]
+        tgx, tgy = (float(tg[0]), float(tg[1])) if np.all(np.isfinite(tg)) else (gx, gy)
+        return Contact(float(t_frame), tx, ty, strike, (tgx, tgy), "ball")
     return Contact(frame, px, py, strike, (gx, gy))
+
+
+def _on_bat(x: float, y: float, seg: BatSegment) -> bool:
+    ax, ay = seg.handle
+    bx, by = seg.toe
+    dx, dy = bx - ax, by - ay
+    length2 = dx * dx + dy * dy
+    if length2 <= 0:
+        return False
+    u = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / length2))
+    if u < BLADE_FROM:
+        return False
+    return math.hypot(x - (ax + u * dx), y - (ay + u * dy)) <= BAT_HALF_WIDTH * math.sqrt(length2)
+
+
+def first_touch(track: Track, bat: list[BatSegment], around: float, fps: float) -> tuple[int, float, float] | None:
+    """The first measured frame near `around` where the ball sits on the bat line, as (frame, x, y). Every frame of the track is
+    looked at, not only the frames the turn was measured on. None when the ball is never on the bat in that window."""
+    if not bat:
+        return None
+    half = max(2.0, TOUCH_WINDOW_S * fps)
+    by_frame = {seg.frame: seg for seg in bat}
+    frames = sorted(by_frame)
+    for p in sorted(track.points, key=lambda q: q.frame):
+        if abs(p.frame - around) > half or not p.detected:
+            continue
+        # The bat measured at the nearest frame, if that is within two frames of this one
+        near = min(frames, key=lambda f: abs(f - p.frame))
+        if abs(near - p.frame) > 2:
+            continue
+        if _on_bat(p.x, p.y, by_frame[near]):
+            return p.frame, float(p.x), float(p.y)
+    return None
 
 
 def _refine_pixel(frames: np.ndarray, xs: np.ndarray, ys: np.ndarray, i: int, w: int) -> tuple[float, float, float]:

@@ -1,6 +1,6 @@
 import type { Hand, KeyFrames, PoseFrame } from './types';
 
-/** MediaPipe pose landmark indices. */
+/** Pose landmark indices (33-point layout). */
 export const LM = { lShoulder: 11, rShoulder: 12, lWrist: 15, rWrist: 16, lHip: 23, rHip: 24, lKnee: 25, rKnee: 26, lAnkle: 27, rAnkle: 28, lHeel: 29, rHeel: 30, lToe: 31, rToe: 32 } as const;
 
 export type Side = {

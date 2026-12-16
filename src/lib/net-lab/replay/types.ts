@@ -9,7 +9,11 @@ export type Pt = { x: number; y: number };
 export type BallSample = { t: number; x: number; y: number; conf: number };
 
 /** Moments in the clip. A moment the tracker did not find is null, never guessed. */
-export type ReplayEvents = { releaseT: number | null; bounceT: number | null; impactT: number | null };
+export type ReplayEvents = {
+  releaseT: number | null; bounceT: number | null; impactT: number | null;
+  /** 'ball' when impact is the ball touching a measured bat; 'estimated' when it is worked out from the body and the ball's turn. */
+  impactKind?: 'ball' | 'estimated';
+};
 
 /** The body for one sampled moment of the clip, in the 33-point layout the bat and measures read. It comes from the keypoints the tracker service stored (RTMPose, 17 points); points it cannot give have visibility 0. */
 export type PoseSample = { t: number; lm: Landmark[] };

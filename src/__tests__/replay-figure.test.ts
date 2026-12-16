@@ -88,12 +88,31 @@ describe('which clip is good for 3D', () => {
   });
   it('refuses a far clip, a clip with no world points, an old clip, and a clip with the body out of the picture', () => {
     expect(replayClip({ ...good(), range: 'far' })).toBeNull();
-    expect(replayClip({ ...good(), world: undefined })).toBeNull();
     expect(replayClip({ ...good(), frameSize: undefined })).toBeNull();
     expect(replayClip({ keypoints: frames(8, 0.7) })).toBeNull();
     expect(replayClip({ ...good(), keypoints: frames(8, 0.12) })).toBeNull();
     expect(replayClip({ ...good(), keypoints: frames(8, 1.4) })).toBeNull();
     expect(replayClip({ ...good(), world: Array.from({ length: 8 }, () => Array.from({ length: 33 }, () => [0, 0, 0])) })).toBeNull();
+  });
+  it('falls back to the flat picture points when no depth was saved, so a new analysis still has a replay', () => {
+    for (const world of [undefined, [], 'nope', Array.from({ length: 3 }, standingWorld)]) {
+      const c = replayClip({ ...good(), world });
+      expect(c).not.toBeNull();
+      expect(c?.flat).toBe(true);
+      expect(c?.world).toHaveLength(8);
+      expect(c?.world.every((f) => f.every((p) => p[2] === 0))).toBe(true);
+      // The body is a believable size on the pitch: standing about as tall as a person, hips at the origin
+      const f = c!.world[0];
+      expect(Math.max(...f.map((p) => p[1])) - Math.min(...f.map((p) => p[1]))).toBeGreaterThan(1.2);
+      expect(Math.max(...f.map((p) => p[1])) - Math.min(...f.map((p) => p[1]))).toBeLessThan(2.4);
+      expect(((f[23][0] + f[24][0]) / 2)).toBeCloseTo(0);
+      standsUp(f as P3[], { world: true });
+    }
+    expect(replayClip(good())?.flat).toBeUndefined();
+  });
+  it('still refuses a far clip or a clip with the body out of the picture when there is no depth', () => {
+    expect(replayClip({ ...good(), world: undefined, range: 'far' })).toBeNull();
+    expect(replayClip({ ...good(), world: undefined, keypoints: frames(8, 0.12) })).toBeNull();
   });
   it('skips a newer far clip and uses the latest good one', () => {
     const picked = pickReplayClip([{ result_json: { ...good(), range: 'far' } }, { result_json: { keypoints: frames(8, 0.7) } }, { result_json: good() }]);

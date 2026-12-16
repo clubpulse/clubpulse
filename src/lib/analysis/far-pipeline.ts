@@ -3,7 +3,7 @@
  * the batter, run the pose model on the crop and put the landmarks back in full-frame coordinates.
  *
  * This is the batting read for every uploaded clip. People are found with RTMDet (person) and the batter's crop is read with RTMPose-m,
- * both ONNX in onnxruntime-web, loaded from /api/models/<name> (private storage or a CDN, never git). There is no MediaPipe fallback:
+ * both ONNX in onnxruntime-web, loaded from /api/models/<name> (private storage or a CDN, never git). There is no other pose model to fall back to:
  * when a model cannot load, or the batter cannot be picked, the read says so (see lastFarFailure) and the caller tells the person.
  *
  * Runs on the player's device. Nothing here uploads a frame or a landmark anywhere.
@@ -13,7 +13,7 @@ import type { Box, Detection } from '@/lib/analysis/player-track';
 import { PlayerTracker } from '@/lib/analysis/player-track';
 import { DET_PAD, DET_SIZE, letterbox, parseDetections, toDetTensor } from '@/lib/analysis/rtmdet';
 import { chooseBatter, SURE_MARGIN } from '@/lib/analysis/batter-select';
-import { usablePose, smoothCrops, toFrame, upscaleSize, poseBox, type Frame } from '@/lib/analysis/crop-map';
+import { usablePose, smoothCrops, toFrame, upscaleSize, type Frame } from '@/lib/analysis/crop-map';
 import { filterJoints } from '@/lib/analysis/joint-filter';
 import { farClipNotice, SMALL_PLAYER_MESSAGE, SMALL_START_MESSAGE } from '@/lib/analysis/framing';
 import type { Landmark } from '@/lib/analysis/pose-metrics';
@@ -21,12 +21,8 @@ import {
   MODEL_INPUT, cropSource, decodeSimcc, keypointsToFrame, mapCoco17, modelBox, toTensor,
 } from '@/lib/analysis/rtmw-decode';
 
-// Hosts: the MediaPipe wasm loader (only the bat finder still uses it) and the ONNX wasm come from jsDelivr, already in the CSP.
+// Hosts: the ONNX wasm comes from jsDelivr, already in the CSP.
 // The two RTM model files come from this site's /api/models route, which redirects to private storage (a *.supabase.co link, in connect-src) or a CDN.
-export const FAR_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.0/wasm';
-/** The bat finder (bat-read.ts) still uses MediaPipe's object detector for the "baseball bat" class. The batter is never found with it. */
-export const FAR_PERSON_MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float32/1/efficientdet_lite0.tflite';
 export const FAR_ORT_WASM_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 /**
  * The extracted end2end.onnx files of RTMPose-m (body7, 256x192, 17 keypoints, Apache-2.0) and RTMDet person (Apache-2.0). They are NOT in the repo:
@@ -103,37 +99,9 @@ export type FarOptions = {
   onProgress: (percent: number) => void;
 };
 
-// ---------- person detector ----------
-
-export async function loadDetector(categories: string[] = ['person'], scoreThreshold = 0.15) {
-  const { FilesetResolver, ObjectDetector } = await import('@mediapipe/tasks-vision');
-  const vision = await FilesetResolver.forVisionTasks(FAR_WASM_URL);
-  const options = {
-    runningMode: 'IMAGE' as const,
-    scoreThreshold,
-    categoryAllowlist: categories,
-    maxResults: 10,
-  };
-  // The CPU delegate gives the same boxes on every run; the GPU delegate can differ by a pixel between runs, which
-  // moves the crop and so the landmarks. CPU is the default; ?det=gpu asks for the GPU (then CPU if it cannot start).
-  const wantGpu = (() => { try { return new URLSearchParams(window.location.search).get('det') === 'gpu'; } catch { return false; } })();
-  if (wantGpu) {
-    try {
-      const gpu = await ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'GPU' } });
-      lastDetectorDelegate = 'GPU';
-      return gpu;
-    } catch { /* CPU below */ }
-  }
-  lastDetectorDelegate = 'CPU';
-  return ObjectDetector.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: FAR_PERSON_MODEL_URL, delegate: 'CPU' } });
-}
-
-/** Which delegate the last person detector ran on, for the timing line */
-export let lastDetectorDelegate: 'GPU' | 'CPU' | null = null;
-
 // ---------- pose backends ----------
 
-type PoseBackend = {
+export type PoseBackend = {
   name: FarRead['backend'];
   engine: string | null;
   threads?: number;
@@ -226,7 +194,7 @@ async function rtmposeBackend(): Promise<PoseBackend> {
   };
 }
 
-// ---------- person detector (RTMDet, replaces MediaPipe's for the batter) ----------
+// ---------- person detector (RTMDet) ----------
 
 export type PersonDetector = { engine: string; detect: (video: HTMLVideoElement) => Promise<Detection[]>; close: () => void };
 
@@ -259,7 +227,8 @@ export async function loadPersonDetector(): Promise<PersonDetector> {
   };
 }
 
-async function loadBackend(): Promise<PoseBackend> {
+/** The RTMPose-m reader on a batter's box. Shared by the clip read, the live camera and Fielding. */
+export async function loadPoseBackend(): Promise<PoseBackend> {
   return rtmposeBackend();
 }
 
@@ -422,7 +391,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const smoothed = smoothBoxes(raw, 0.35, panning);
     const bodies = smoothed.boxes;
     const crops = smoothCrops(bodies, frame, {}, smoothed.reset);
-    backend = await loadBackend();
+    backend = await loadPoseBackend();
     const verbose = farLog();
     const unreadSmall: number[] = [];
 
@@ -449,7 +418,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
         const p0 = performance.now();
         const lm = await reader.read(video, body, crops[i], frame);
         poseMs += performance.now() - p0;
-        if (lm && (poseBox(lm, frame) || usablePose(lm))) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
+        if (lm && usablePose(lm)) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
         else {
           if (body.h < SMALL_BODY_PX && !panning[i]) unreadSmall.push(times[i]);
           if (verbose) {

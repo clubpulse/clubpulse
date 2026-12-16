@@ -149,3 +149,45 @@ def test_simulated_runs_cover_every_score():
         assert projected.runs == runs, (speed, launch, wagon, projected)
         assert projected.projected is True and projected.simulated is True
         assert projected.runs in (0, 1, 2, 3, 4, 6)
+
+
+def _pt(frame: int, x: float, y: float, detected: bool = True):
+    from netlab.track import TrackPoint
+
+    return TrackPoint(frame, x, y, detected, 0.9)
+
+
+def test_contact_is_the_first_frame_the_ball_is_on_the_measured_bat(cam, cal):
+    from netlab.shot import BatSegment, first_touch
+    from netlab.track import Track
+
+    # A ball moving left to right along y=100 while a bat stands on x=130 from y=60 (hands) to y=140 (toe)
+    track = Track(points=[_pt(f, 100.0 + 3 * (f - 10), 100.0) for f in range(10, 24)])
+    bat = [BatSegment(f, (130.0, 60.0), (130.0, 140.0)) for f in range(10, 24)]
+    got = first_touch(track, bat, 20.0, 240.0)
+    assert got is not None
+    frame, x, _y = got
+    # The ball is 3 px a frame, so it meets the bat's half width (about 4.8 px) at x of about 125.2: frame 19, not the turn frame 20
+    assert frame == 19
+    assert x < 130.0
+
+
+def test_no_measured_bat_or_no_touch_means_no_ball_on_bat_claim(cam, cal):
+    from netlab.shot import BatSegment, first_touch
+    from netlab.track import Track
+
+    track = Track(points=[_pt(f, 100.0 + 3 * (f - 10), 100.0) for f in range(10, 24)])
+    assert first_touch(track, [], 20.0, 240.0) is None
+    far = [BatSegment(f, (300.0, 60.0), (300.0, 140.0)) for f in range(10, 24)]
+    assert first_touch(track, far, 20.0, 240.0) is None
+    # Only the handle end of the line is near the ball: that is the hands, not the blade
+    handle_only = [BatSegment(f, (100.0 + 3 * (f - 10), 100.0), (100.0 + 3 * (f - 10), 300.0)) for f in range(10, 24)]
+    assert first_touch(track, handle_only, 20.0, 240.0) is None
+
+
+def test_find_contact_labels_itself_estimated_without_a_bat(cam, cal):
+    _spec, _sf, tr = _shot_track(cam, wagon=0, launch=8, speed=26)
+    contact = find_contact(tr, cal, 240)
+    if contact is not None:
+        assert contact.kind == "estimated"
+        assert find_contact(tr, cal, 240, bat=[]).kind == "estimated"
