@@ -28,9 +28,11 @@ import * as highlights from '@/app/api/highlights/route';
 import * as netSessions from '@/app/api/net-lab/sessions/route';
 import * as netBalls from '@/app/api/net-lab/sessions/[id]/balls/route';
 import * as netAnalyse from '@/app/api/net-lab/balls/[id]/analyse/route';
+import * as netPose from '@/app/api/net-lab/replay/[ballId]/pose/route';
 
 const call = (url: string, method = 'POST') => new NextRequest(`http://localhost${url}`, { method, headers: { 'x-test-user': 'u12', 'content-type': 'application/json' }, body: JSON.stringify({ analysis_type: 'throw', result_json: { a: 1 }, contentType: 'video/mp4', clips: [], mode: 'batting' }) });
 const params = { params: Promise.resolve({ id: '11111111-1111-1111-1111-111111111111' }) };
+const ballParams = { params: Promise.resolve({ ballId: '11111111-1111-1111-1111-111111111111' }) };
 
 const ROUTES: Array<[string, (req: NextRequest) => Promise<Response>, string]> = [
   ['Analysis save-result', (r) => saveResult.POST(r), '/api/analysis/save-result'],
@@ -41,6 +43,7 @@ const ROUTES: Array<[string, (req: NextRequest) => Promise<Response>, string]> =
   ['Net Lab new session', (r) => netSessions.POST(r), '/api/net-lab/sessions'],
   ['Net Lab signed upload URL for a ball', (r) => netBalls.POST(r, params), '/api/net-lab/sessions/x/balls'],
   ['Net Lab analyse an uploaded ball', (r) => netAnalyse.POST(r, params), '/api/net-lab/balls/x/analyse'],
+  ['Net Lab read the body of an uploaded ball', (r) => netPose.POST(r, ballParams), '/api/net-lab/replay/x/pose'],
 ];
 
 beforeAll(() => { jest.spyOn(console, 'error').mockImplementation(() => undefined); });
@@ -79,7 +82,7 @@ const rel = (f: string) => path.relative(API, f).split(path.sep).join('/');
 const HANDLES_CLIPS = /requireUploadConsent|\.storage\b|createSignedUploadUrl|createSignedUrl|net-lab\/service|lib\/highlights|parsePoseClip|pose_frames|video\/(mp4|webm)/;
 
 const GATED = ['analysis/save-result/route.ts', 'analysis/coaching-read/route.ts', 'analysis/action-baseline/route.ts', 'analysis/action-change/route.ts',
-  'highlights/route.ts', 'net-lab/sessions/route.ts', 'net-lab/sessions/[id]/balls/route.ts', 'net-lab/balls/[id]/analyse/route.ts'];
+  'highlights/route.ts', 'net-lab/sessions/route.ts', 'net-lab/sessions/[id]/balls/route.ts', 'net-lab/balls/[id]/analyse/route.ts', 'net-lab/replay/[ballId]/pose/route.ts'];
 // Reads or deletes the player's own clips and uploads or shares nothing.
 const EXEMPT: Record<string, string> = {
   'net-lab/balls/[id]/route.ts': 'rename or delete the player\'s own ball',
@@ -112,9 +115,9 @@ describe('direct storage uploads from clients', () => {
     .filter((f) => /\.storage\.from\([^)]*\)\s*\.(upload|uploadToSignedUrl)\(/.test(fs.readFileSync(f, 'utf8')))
     .map((f) => path.relative(root, f).split(path.sep).join('/')).sort();
   it('lists every client that uploads a file', () => {
-    // src/lib/net-lab/service.ts is not a client: the server stores a ball's body keypoints (a small JSON file, not film) next to its clip,
-    // inside analyseBall, which has already passed netLabGate (the film consent and under-18 lock) for the owner.
-    expect(found).toEqual(['expo/lib/net-lab.ts', 'src/components/analyse/AnalyseClient.tsx', 'src/components/analyse/NetLabClient.tsx', 'src/lib/net-lab/service.ts']);
+    // src/lib/net-lab/replay/pose-job.ts is not a client: the server (service role) writes a ball's body keypoints (a small JSON file, not film) into the private
+    // net-lab-pose bucket, which has no storage policy at all, so a player or a phone can never write there. It is reached only from routes that passed netLabGate.
+    expect(found).toEqual(['expo/lib/net-lab.ts', 'src/components/analyse/AnalyseClient.tsx', 'src/components/analyse/NetLabClient.tsx', 'src/lib/net-lab/replay/pose-job.ts']);
   });
   it('the highlights upload checks consent first, and the storage policy backs it', () => {
     expect(fs.readFileSync(path.join(root, 'src/components/analyse/AnalyseClient.tsx'), 'utf8')).toContain('/api/academy/v1/consent');

@@ -26,8 +26,11 @@ export type ClipPose = {
   frames: ClipPoseFrame[];
 };
 
-/** Where a ball's keypoints live: next to the clip, in the same private bucket. */
-export const posePathFor = (clipPath: string): string => `${clipPath}.pose.json`;
+/** The private bucket for keypoints. No storage policy exists for it: only the server (service role) reads or writes it, never a player or a phone. */
+export const POSE_BUCKET = 'net-lab-pose';
+
+/** Where a ball's keypoints live in that bucket: the clip's own path, so deleting a ball can find them. */
+export const posePathFor = (clipPath: string): string => `${clipPath}.json`;
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
@@ -58,12 +61,15 @@ export function parseClipPose(raw: unknown): ClipPose | null {
 
 /** The stored keypoints as the 33-point layout the replay's bat and measures read. Points RTMPose cannot give stay missing (visibility 0). */
 export function poseSamples(doc: ClipPose): PoseSample[] {
-  const calibration = calibrationFor('rtmpose-m');
+  // Only rtmpose-m has a (provisional) score calibration. A far batter is read with rtmpose-x; its scores are put through the same curve until one is fitted
+  // on real clips, so the confidence gates stay as strict as for m and are not loosened by an unfitted model.
+  const name = 'rtmpose-m';
+  const calibration = calibrationFor(name);
   const out: PoseSample[] = [];
   for (const f of doc.frames) {
     if (!f.kp) continue;
     const points: Keypoint[] = f.kp.map(([x, y, score]) => ({ x, y, score }));
-    out.push({ t: f.t, lm: mapCoco17(points, 'rtmpose-m', calibration) });
+    out.push({ t: f.t, lm: mapCoco17(points, name, calibration) });
   }
   return out;
 }

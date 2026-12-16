@@ -38,7 +38,7 @@ import { CLEAR_IMAGE, heavyFrameIndexes, preferLiteModel, retakeLine, retakePlan
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
 import type { BatRead } from '@/lib/analysis/bat-line';
 import { readBat } from '@/lib/analysis/bat-read';
-import { farRequested, lastFarFailure, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
+import { lastFarFailure, MODEL_UNAVAILABLE, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
 type PastAnalysis = SavedAnalysis & { token: string };
@@ -1061,7 +1061,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       if (info.fps != null) console.info(`[far] fps ${info.fps.toFixed(2)} (file index)${info.preSlowed ? ', saved already slowed' : ''}`);
     });
     try {
-      await loadLandmarker();
+      // A batting upload is read by the RTM far path, which needs no MediaPipe landmarker
+      if (settingsRef.current.mode !== 'batting') await loadLandmarker();
       const video = videoRef.current;
       if (!video) return;
       const url = URL.createObjectURL(file);
@@ -1080,8 +1081,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       video.src = url;
       video.onended = () => finishRecording();
       await clipReady(video);
-      // The far-distance read steps through the clip, so it never needs play() to be allowed (?far=1, batting only)
-      if (settingsRef.current.mode === 'batting' && farRequested()) {
+      // The far-distance read steps through the clip, so it never needs play() to be allowed (every batting upload)
+      if (settingsRef.current.mode === 'batting') {
         await readBySeeking(video, false);
         return;
       }
@@ -1120,7 +1121,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   async function readBySeeking(video: HTMLVideoElement, bulk: boolean) {
     const landmarker = landmarkerRef.current;
     const canvas = canvasRef.current;
-    if (!landmarker || !canvas || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('unreadable');
+    if ((!landmarker && settingsRef.current.mode !== 'batting') || !canvas || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('unreadable');
     const limitSec = readWindowMs(bulk) / 1000;
     forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
     const recording: ClipFrames = { until: Infinity, frames: [], world: [], times: [], seen: 0, extra: 0, limitSec, bulk };
@@ -1136,7 +1137,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   }
 
   async function readClipBySeeking(
-    video: HTMLVideoElement, landmarker: PoseLandmarker, canvas: HTMLCanvasElement,
+    video: HTMLVideoElement, landmarker: PoseLandmarker | null, canvas: HTMLCanvasElement,
     recording: ClipFrames,
   ) {
     setProgress(0);
@@ -1148,9 +1149,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     // end / 2400. The normal read below takes the window and step from clip-read, which for a single clip are the same numbers.
     const farEnd = Math.min(video.duration, SINGLE_CLIP_READ_MS / 1000);
     const farStep = Math.max(1 / 30, farEnd / 2400);
-    // Far-distance batting read (not yet measured, so only with ?far=1). Anything but a confident read falls
-    // through to the normal whole-frame read below.
-    if (settingsRef.current.mode === 'batting' && farRequested()) {
+    // Batting uploads are read by the RTM far path (RTMDet to find people, RTMPose-m on the batter's crop). It does not fall back to MediaPipe:
+    // when it cannot give a confident read the person is told why and can try again.
+    if (settingsRef.current.mode === 'batting') {
       seekStats.count = 0; seekStats.waitedForSeeked = 0; seekStats.maxDeltaMs = 0;
       const far = await readFarClip({
         video, end: farEnd, step: farStep, seekTo: (v, time, wait) => seekGuarded(v, time, wait),
@@ -1158,7 +1159,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         onProgress: setProgress,
       });
       if (recordingRef.current !== recording) return;
-      if (!far || far.unsure || far.frames.length === 0) console.info(`[far] fell back to the normal read: ${far ? (far.unsure ? 'batter not picked with confidence' : 'no frames') : (lastFarFailure ?? 'unknown')}`);
+      if (!far || far.unsure || far.frames.length === 0) console.info(`[far] no read: ${far ? (far.unsure ? 'batter not picked with confidence' : 'no frames') : (lastFarFailure ?? 'unknown')}`);
       if (far && !far.unsure && far.frames.length > 0) {
         recording.frames.push(...(far.frames as NormalizedLandmark[][]));
         recording.times.push(...far.times);
@@ -1194,8 +1195,18 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         finishRecording();
         return;
       }
-      setProgress(0);
+      setProgress(null);
+      setError(far?.unsure
+        ? 'We could not tell which player is the batter. Trim the clip to the batter, or film with only the batter in the middle of the shot, and try again.'
+        : (lastFarFailure ?? '').includes(MODEL_UNAVAILABLE)
+          ? 'The body model could not be loaded. Check your connection and try again in a minute.'
+          : far
+            ? 'We could not see the batter clearly enough in that clip. Film from a spot where the whole batter is in shot, and try again.'
+            : 'We could not read that clip. Try it again, or use a clip filmed on your phone.');
+      setPhase('idle');
+      return;
     }
+    if (!landmarker) throw new Error('unreadable');
     const end = Math.min(video.duration, recording.limitSec ?? SINGLE_CLIP_READ_MS / 1000);
     const step = seekStepSeconds(end, recording.bulk ?? false);
     for (let time = 0; time < end; time += step) {

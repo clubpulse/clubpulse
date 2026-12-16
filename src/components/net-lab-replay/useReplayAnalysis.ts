@@ -2,8 +2,9 @@
 
 // Gets a ball's clip and what is read from it. A reading is cached on this device per ball, so the second opening is instant and the
 // clip plays straight from its signed link. The first opening downloads the clip once, plays it at once and reads the ball in the background.
-// The body is never read here: it is the keypoints the tracker service stored for this ball, merged in on every opening (cheap, and the ball cache stays small).
-import { useCallback, useEffect, useRef, useState } from 'react';
+// The body is never read here: it is the keypoints the pose service stored for this ball, merged in whenever they arrive (cheap, and the ball cache stays small).
+// A body that turns up later (the background job finishing) changes only what is merged in; it never downloads or reads the clip again.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { browserKV, readCached, writeCached } from '@/lib/net-lab/replay/cache';
 import { withPose, type ClipPose } from '@/lib/net-lab/replay/clip-pose';
 import type { ReplayAnalysis } from '@/lib/net-lab/replay/types';
@@ -42,21 +43,22 @@ export function useReplayAnalysis(ballId: string, clipUrl: string, pose: ClipPos
     const kv = browserKV();
     (async () => {
       const cached = await readCached(kv, ballId);
-      if (cached) { live.current = true; const a = withPose(cached, pose); setState({ phase: 'ready', progress: 1, src: clipUrl, analysis: a, poseOk: a.pose.length > 0, error: null }); return; }
+      if (cached) { live.current = true; setState({ phase: 'ready', progress: 1, src: clipUrl, analysis: cached, poseOk: false, error: null }); return; }
       const blob = await fetchClip(clipUrl, ctl.signal);
       blobUrl = URL.createObjectURL(blob);
       setState({ ...start, phase: 'reading', src: blobUrl });
       const { analysis } = await readClip(blob, { signal: ctl.signal, onProgress: (p) => setState((s) => (s.phase === 'reading' ? { ...s, progress: p } : s)) });
       // only the ball reading is cached; the body comes from the server each time, so a pose that arrives later is never hidden by the cache
       await writeCached(kv, ballId, analysis);
-      const a = withPose(analysis, pose);
-      setState({ phase: 'ready', progress: 1, src: blobUrl, analysis: a, poseOk: a.pose.length > 0, error: null });
+      setState({ phase: 'ready', progress: 1, src: blobUrl, analysis, poseOk: false, error: null });
     })().catch((e: unknown) => {
       if ((e as { name?: string })?.name === 'AbortError') return;
       setState((s) => ({ ...s, phase: 'error', error: e instanceof Error ? e.message : 'This clip could not be read.' }));
     });
     return () => { ctl.abort(); if (blobUrl) URL.revokeObjectURL(blobUrl); };
-  }, [ballId, clipUrl, pose, preset]);
+  }, [ballId, clipUrl, preset]);
+  // the body is merged in here, so it can arrive after the clip has been read without reading the clip again
+  const merged = useMemo(() => (state.analysis && !preset ? withPose(state.analysis, pose) : state.analysis), [state.analysis, pose, preset]);
   // The clip plays from its signed link when the reading was cached. When the link has run out the video is given a new one;
   // the caller keeps the playback position. A downloaded copy never expires, so there is nothing to refresh for it.
   const refresh = useCallback(async (): Promise<boolean> => {
@@ -74,5 +76,5 @@ export function useReplayAnalysis(ballId: string, clipUrl: string, pose: ClipPos
     }
   }, [ballId]);
   const linkStale = useCallback(() => live.current && Date.now() - issued.current > LINK_STALE_MS, []);
-  return { ...state, refresh, linkStale };
+  return { ...state, analysis: merged, poseOk: !!merged && merged.pose.length > 0, refresh, linkStale };
 }

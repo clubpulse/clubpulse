@@ -1,7 +1,8 @@
 /** @jest-environment node */
-// The server-stored body keypoints for one ball: what is accepted, how it maps into the replay's layout, and how it is kept and removed.
-import { CLIP_POSE_VERSION, parseClipPose, poseSamples, posePathFor, withPose, type ClipPose } from '@/lib/net-lab/replay/clip-pose';
-import { parseTrackerBody, timeoutMs } from '@/lib/net-lab/tracker';
+// The server-stored body keypoints for one ball: what is accepted, how it maps into the replay's layout, and how it is removed.
+jest.mock('server-only', () => ({}));
+import { CLIP_POSE_VERSION, parseClipPose, poseSamples, POSE_BUCKET, posePathFor, withPose, type ClipPose } from '@/lib/net-lab/replay/clip-pose';
+import { timeoutMs } from '@/lib/net-lab/tracker';
 import { REPLAY_VERSION, type ReplayAnalysis } from '@/lib/net-lab/replay/types';
 
 jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({}) }));
@@ -67,16 +68,6 @@ describe('withPose', () => {
   it('never carries an on-device pose from an older cache entry: version 1 is not trusted', () => { expect(REPLAY_VERSION).toBeGreaterThanOrEqual(2); });
 });
 
-describe('the tracker reply', () => {
-  const reply = (pose: unknown) => parseTrackerBody({ state: 'ready', pose });
-  it('carries the pose when it is a good document', () => { expect(reply(doc())?.pose?.frames).toHaveLength(8); });
-  it('treats a bad pose as none, without losing the rest of the reading', () => {
-    const r = reply({ nonsense: true });
-    expect(r?.state).toBe('ready');
-    expect(r?.pose).toBeNull();
-  });
-});
-
 describe('the tracker wait', () => {
   it('is 8 seconds unless set, and only a sane setting is taken', () => {
     expect(timeoutMs({})).toBe(8000);
@@ -88,7 +79,7 @@ describe('the tracker wait', () => {
 const ballRow = { id: 'b1', session_id: 's1', ball_index: 0, analysis_state: 'pending', ball_speed_kph: null, shot_speed_kph: null, line: null, length: null, projected_runs: null, runs: null, is_wicket: false, wagon_deg: null, tracker_note: null, uploaded_at: '2026-12-16T10:00:00.000Z', storage_path: 'u/s1/b1.mp4' };
 const sessionRow = { id: 's1', over_choice: 6, handedness: 'RHB', camera_end: 'bowler', started_at: new Date().toISOString(), ends_at: null };
 
-function fakeDb(log: { uploads: Array<{ path: string; body: string; type: string | undefined }>; removed: string[][] }) {
+function fakeDb(log: { uploads: Array<{ path: string; body: string; type: string | undefined }>; removed: string[][]; removedFrom: Array<{ bucket: string; names: string[] }> }) {
   const chain = (row: unknown): Record<string, unknown> => {
     const c: Record<string, unknown> = {};
     for (const k of ['select', 'eq', 'order', 'update', 'delete']) c[k] = () => c;
@@ -100,36 +91,36 @@ function fakeDb(log: { uploads: Array<{ path: string; body: string; type: string
   return {
     from: (t: string) => chain(t === 'net_lab_sessions' ? sessionRow : ballRow),
     storage: {
-      from: () => ({
+      from: (bucket: string) => ({
+        download: async () => ({ data: null, error: { message: 'not found' } }),
         list: async () => ({ data: [{ name: 'b1.mp4', metadata: { size: 1000 } }], error: null }),
         createSignedUrl: async () => ({ data: { signedUrl: 'https://signed.test/x' } }),
         upload: async (path: string, body: string, o?: { contentType?: string }) => { log.uploads.push({ path, body, type: o?.contentType }); return { error: null }; },
-        remove: async (names: string[]) => { log.removed.push(names); return { error: null }; },
+        remove: async (names: string[]) => { log.removed.push(names); log.removedFrom.push({ bucket, names }); return { error: null }; },
       }),
     },
   } as never;
 }
 
-describe('analyseBall and the stored pose', () => {
-  it('always asks the tracker for the pose, keeps it next to the clip in the private bucket, and does not return it to the phone', async () => {
-    const log = { uploads: [] as Array<{ path: string; body: string; type: string | undefined }>, removed: [] as string[][] };
-    const asked: Array<{ wantPose?: boolean }> = [];
-    const tracker = { read: async (job: { wantPose?: boolean }) => { asked.push(job); return { state: 'ready' as const, ballSpeedKph: 100, shotSpeedKph: null, line: null, length: null, projectedRuns: null, wagonDeg: null, note: null, pose: doc() }; } };
+describe('analyseBall, deleteBall and the stored pose', () => {
+  const buckets = (log: { removedFrom: Array<{ bucket: string; names: string[] }> }) => log.removedFrom;
+  it('never waits for the body: the ball tracker is not asked for it and nothing is stored by the analyse request', async () => {
+    const log = { uploads: [] as Array<{ path: string; body: string; type: string | undefined }>, removed: [] as string[][], removedFrom: [] as Array<{ bucket: string; names: string[] }> };
+    const asked: Array<Record<string, unknown>> = [];
+    const tracker = { read: async (job: Record<string, unknown>) => { asked.push(job); return { state: 'ready' as const, ballSpeedKph: 100, shotSpeedKph: null, line: null, length: null, projectedRuns: null, wagonDeg: null, note: null }; } };
     const out = await analyseBall(fakeDb(log), 'someone-else', 'b1', tracker);
-    expect(asked[0].wantPose).toBe(true);
-    expect(log.uploads).toHaveLength(1);
-    expect(log.uploads[0]).toMatchObject({ path: 'u/s1/b1.mp4.pose.json', type: 'application/json' });
-    expect(parseClipPose(JSON.parse(log.uploads[0].body))?.frames).toHaveLength(8);
+    expect(out.ok).toBe(true);
+    expect('wantPose' in asked[0]).toBe(false);
     expect(out.ok && 'pose' in out.data).toBe(false);
+    // with no NET_LAB_POSE_URL the job is simply not started, and the ball is still saved
+    expect(log.uploads.every((u) => u.type === 'application/json')).toBe(true);
   });
-  it('stores nothing when the tracker sent no pose', async () => {
-    const log = { uploads: [] as Array<{ path: string; body: string; type: string | undefined }>, removed: [] as string[][] };
-    await analyseBall(fakeDb(log), 'u', 'b1', { read: async () => ({ state: 'manual' as const, ballSpeedKph: null, shotSpeedKph: null, line: null, length: null, projectedRuns: null, wagonDeg: null, note: null }) });
-    expect(log.uploads).toHaveLength(0);
-  });
-  it('removes the keypoints with the clip when the ball is deleted', async () => {
-    const log = { uploads: [], removed: [] as string[][] };
+  it('removes the keypoints from their own bucket with the clip when the ball is deleted', async () => {
+    const log = { uploads: [], removed: [] as string[][], removedFrom: [] as Array<{ bucket: string; names: string[] }> };
     await deleteBall(fakeDb(log), 'u', 'b1');
-    expect(log.removed.flat()).toEqual(['u/s1/b1.mp4', posePathFor('u/s1/b1.mp4')]);
+    expect(buckets(log)).toEqual([
+      { bucket: 'net-lab-clips', names: ['u/s1/b1.mp4'] },
+      { bucket: POSE_BUCKET, names: [posePathFor('u/s1/b1.mp4')] },
+    ]);
   });
 });

@@ -11,7 +11,8 @@ import {
   type BallRow, type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionRow, type SessionSummary,
 } from './model';
 import { gvhmrAllowed, type BodyMotion, type KeyPose } from './contest/bodyspec';
-import { posePathFor, type ClipPose } from './replay/clip-pose';
+import { POSE_BUCKET, posePathFor } from './replay/clip-pose';
+import { startPoseJob } from './replay/pose-job';
 import { trackerFromEnv, type BallShotTracker, type TrackerReading } from './tracker';
 
 type Db = SupabaseClient;
@@ -170,10 +171,11 @@ export async function readSession(db: Db, userId: string, sessionId: string): Pr
 }
 
 async function removePaths(db: Db, paths: Array<string | null | undefined>) {
-  // a clip and its stored keypoints go together
-  const names = paths.filter((path): path is string => !!path).flatMap((path) => [path, posePathFor(path)]);
+  const names = paths.filter((path): path is string => !!path);
   if (names.length === 0) return;
   await db.storage.from(NET_LAB_BUCKET).remove(names);
+  // the keypoints live in their own private bucket, under the clip's path; they go with the clip
+  await db.storage.from(POSE_BUCKET).remove(names.map(posePathFor)).catch(() => undefined);
 }
 
 export async function deleteSession(db: Db, userId: string, sessionId: string): Promise<ApiResult<{ ok: true }>> {
@@ -268,14 +270,6 @@ function readingPatch(reading: TrackerReading) {
   };
 }
 
-/** Keeps this ball's keypoints next to its clip, privately. A failure only means the replay shows no body for this ball. */
-async function storePose(db: Db, clipPath: string, pose: ClipPose | null | undefined): Promise<void> {
-  if (!pose) return;
-  try {
-    await db.storage.from(NET_LAB_BUCKET).upload(posePathFor(clipPath), JSON.stringify(pose), { contentType: 'application/json', upsert: true });
-  } catch { /* the reading is still saved; the body overlay says it is not available */ }
-}
-
 export async function analyseBall(db: Db, userId: string, ballId: string, tracker: BallShotTracker = trackerFromEnv()): Promise<ApiResult<{ ball: NonNullable<ReturnType<typeof toBall>>; body?: BodyMotion; keys?: KeyPose }>> {
   const gate = await netLabGate(userId);
   if (gate) return gate;
@@ -292,10 +286,10 @@ export async function analyseBall(db: Db, userId: string, ballId: string, tracke
     playbackUrl,
     handedness: owned.session.handedness as Hand,
     cameraEnd: owned.session.camera_end as CameraEnd,
-    wantPose: true,
     ...(wantBody ? { wantBody: true } : {}),
   });
-  await storePose(db, owned.ball.storage_path, reading.pose);
+  // the body is read as a background job (minutes, not seconds); this never waits for it and never fails the ball
+  if (owned.ball.storage_path) await startPoseJob(db as never, { id: owned.ball.id, storage_path: owned.ball.storage_path }).catch(() => undefined);
   const { data, error } = await db.from('net_lab_balls').update(readingPatch(reading)).eq('id', ballId).eq('user_id', userId).select('id, session_id, ball_index, analysis_state, ball_speed_kph, shot_speed_kph, line, length, projected_runs, runs, is_wicket, wagon_deg, tracker_note, uploaded_at, storage_path').single();
   const blocked = problem(error);
   if (blocked) return blocked;

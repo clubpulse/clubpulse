@@ -59,11 +59,11 @@ describe('loadReplay', () => {
 const POSE = { version: 1, models: {}, fps: 30, sourceFps: 30, width: 1920, height: 1080, frames: [{ i: 0, t: 0, kp: Array.from({ length: 17 }, () => [0.5, 0.5, 0.9]) }] };
 
 describe('loadReplay and the stored keypoints', () => {
-  it('gives the owner the keypoints stored next to the clip', async () => {
+  it('gives the owner the keypoints stored for this ball', async () => {
     stored.doc = POSE;
     const r = await loadReplay(OWNER, BALL);
     expect(r.ok && r.data.pose?.frames).toHaveLength(1);
-    expect(stored.downloads).toEqual(['u/c.mp4.pose.json']);
+    expect(stored.downloads).toEqual(['u/c.mp4.json']);  // in the private pose bucket, not the clips bucket
   });
   it('gives a linked coach the same, by the same rule as the clip', async () => {
     stored.doc = POSE;
@@ -73,9 +73,22 @@ describe('loadReplay and the stored keypoints', () => {
   it('has no body, and still replays, when none was stored or it cannot be read', async () => {
     const none = await loadReplay(OWNER, BALL);
     expect(none.ok && none.data.pose).toBeNull();
+    expect(none.ok && none.data.poseRecord.state).toBe('none');
     stored.doc = { nonsense: true };
     const bad = await loadReplay(OWNER, BALL);
     expect(bad.ok && bad.data.pose).toBeNull();
+  });
+  it('says the body is being read while a fresh job is waiting, and failed once it is stale', async () => {
+    stored.doc = { status: 'reading', startedAt: new Date().toISOString() };
+    const fresh = await loadReplay(OWNER, BALL);
+    expect(fresh.ok && fresh.data.poseRecord.state).toBe('reading');
+    expect(fresh.ok && fresh.data.pose).toBeNull();
+    stored.doc = { status: 'reading', startedAt: new Date(Date.now() - 31 * 60 * 1000).toISOString() };
+    const stale = await loadReplay(OWNER, BALL);
+    expect(stale.ok && stale.data.poseRecord.state).toBe('failed');
+    stored.doc = { status: 'failed', reason: 'No batter was found in this clip.' };
+    const failed = await loadReplay(OWNER, BALL);
+    expect(failed.ok && failed.data.poseRecord).toEqual({ state: 'failed', reason: 'No batter was found in this clip.' });
   });
   it('never touches the keypoints for someone who may not see the clip', async () => {
     stored.doc = POSE;

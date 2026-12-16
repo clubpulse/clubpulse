@@ -1,7 +1,7 @@
--- Net Lab: the tracker service now stores each ball's body keypoints next to its clip, as a small JSON file in the same private bucket
--- (<clip path>.pose.json). The bucket only allowed video types, so JSON is added. Nothing else about the bucket changes: it stays private,
--- 40 MiB, and the file is written and read only by the server, after the same owner / linked coach / consent / junior DBS checks as the clip.
-UPDATE storage.buckets
-   SET allowed_mime_types = (SELECT ARRAY(SELECT DISTINCT unnest(allowed_mime_types || ARRAY['application/json'])))
- WHERE id = 'net-lab-clips'
-   AND NOT ('application/json' = ANY (allowed_mime_types));
+-- Net Lab: each ball's body keypoints are written by the pose service's callback (through the website, with the service role) and read only by the
+-- replay page, after the same owner / linked coach / consent / junior DBS checks as the clip. They live in their own private bucket, not next to
+-- the clip: the clips bucket lets a player write files in their own folder, which would let them overwrite their own keypoints.
+-- This bucket has no storage policy at all, so only the service role can read or write it. JSON only, 2 MiB at most per file.
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('net-lab-pose', 'net-lab-pose', false, 2097152, ARRAY['application/json'])
+ON CONFLICT (id) DO NOTHING;

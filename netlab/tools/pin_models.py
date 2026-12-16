@@ -4,6 +4,7 @@ Run this once on a machine that can reach the host, read the hashes, and commit 
 
     python tools/pin_models.py            # every model that has a URL and no hash yet
     python tools/pin_models.py rtmpose-m  # just this one
+    python tools/pin_models.py --verify   # download every model and compare with the pinned hash; changes nothing, exit 1 on any mismatch
 """
 
 from __future__ import annotations
@@ -18,6 +19,17 @@ from netlab import models
 
 def main(argv: list[str]) -> int:
     doc = json.loads(models.LOCK.read_text())
+    if "--verify" in argv:
+        bad = 0
+        for name, e in doc["models"].items():
+            with tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "f.zip"
+                models._download(e["url"], dest)
+                got = models.sha256_file(dest)
+                ok = got == e.get("sha256")
+                bad += not ok
+                print(f"{name}: {'ok' if ok else 'MISMATCH ' + got}")
+        return 1 if bad else 0
     wanted = argv or [n for n, e in doc["models"].items() if e.get("url") and not e.get("sha256")]
     for name in wanted:
         e = doc["models"][name]

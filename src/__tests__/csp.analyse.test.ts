@@ -171,8 +171,10 @@ describe('report-only CSP and the planned ONNX pose models', () => {
     expect(script).not.toContain('*');
   });
 
-  it('is wired in only behind ?far=1, and keeps its external URLs in far-pipeline.ts', () => {
-    expect(analyseSource).toMatch(/farRequested\(\)/);
+  it('is the batting read for every upload, and keeps its external URLs in far-pipeline.ts', () => {
+    expect(analyseSource).toMatch(/readFarClip\(/);
+    expect(analyseSource).not.toMatch(/farRequested/);
+    expect(analyseSource).not.toMatch(/far=1/);
     expect(analyseSource).not.toMatch(/onnxruntime/);
     const far = readFileSync(join(root, 'src/lib/analysis/far-pipeline.ts'), 'utf8');
     for (const { name, url } of externalUrlConstants(far)) {
@@ -187,6 +189,10 @@ describe('report-only CSP and the planned ONNX pose models', () => {
       for (const need of needs) expect({ need, source: allowingSource(directiveSources(csp, need.directive), need.url) }).toEqual({ need, source: expect.any(String) });
     }
     expect(externalUrlConstants(far).map((c) => c.name)).toEqual(
-      ['FAR_WASM_URL', 'FAR_PERSON_MODEL_URL', 'FAR_HEAVY_MODEL_URL', 'FAR_ORT_WASM_URL']);
+      ['FAR_WASM_URL', 'FAR_PERSON_MODEL_URL', 'FAR_ORT_WASM_URL']);
+    // the batter is found and read by the RTM models served from this site, not by a MediaPipe model
+    expect(far).not.toMatch(/pose_landmarker|heavyBackend|mediapipe-heavy/);
+    expect(far).toMatch(/FAR_POSE_MODEL_PATH = '\/api\/models\/rtmpose-m'/);
+    expect(far).toMatch(/FAR_DETECTOR_MODEL_PATH = '\/api\/models\/rtmdet-person'/);
   });
 });

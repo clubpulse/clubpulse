@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "ballId": "0b9d5a3e-1c2f-4f4e-9a55-3a1f6a0c9c11",
+  "storagePath": "u1/s1/b1.mp4",
+  "playbackUrl": "https://abcd.supabase.co/storage/v1/object/sign/net-lab-clips/u1/s1/b1.mp4?token=t",
+  "callbackUrl": "https://www.shiftup.club/api/net-lab/pose-callback"
+}

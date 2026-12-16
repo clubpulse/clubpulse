@@ -1,7 +1,7 @@
 'use client';
 
-// One ball, replayed from its own clip with clean overlays. The video is the clip. The canvas over it draws the ball path, the bat path and
-// the body, each on its own switch, from what was read: the ball from this clip on this device, the body from the keypoints the tracker service stored for this ball. No generic figure, no made-up pose: where something is not clear,
+// One ball, replayed from its own clip with clean overlays. The video is the clip. The canvas over it draws the ball path and the bat path.
+// The body is never drawn on the video: it is a skeleton on its own panel beside it, from the keypoints the pose service read in the background and stored for this ball. No generic figure, no made-up pose: where something is not clear,
 // the overlay is hidden and the screen says so. Controls: play, pause, scrub, 0.25x, 0.5x, 1x, one frame either way, and a jump to impact.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BALL_GATE, BALL_MAX_GAP_S, BAT_NOT_CLEAR, ballMarkers } from '@/lib/net-lab/replay/confidence';
@@ -16,16 +16,19 @@ import { BallPathIcon, BatPathIcon, BodyIcon, ImpactIcon, PauseIcon, PlayIcon, S
 import { PitchPanel, type PitchPanelHandle } from './PitchPanel';
 import type { ClipPose } from '@/lib/net-lab/replay/clip-pose';
 import { useReplayAnalysis, type ReplayPreset } from './useReplayAnalysis';
+import { usePoseState, type PoseState } from './usePoseState';
 
 const ICON: Record<OverlayKey, () => React.JSX.Element> = { ball: BallPathIcon, bat: BatPathIcon, body: BodyIcon };
 const pill = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors duration-150';
 const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 
-export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = null, preset }: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; title?: string; pose?: ClipPose | null; preset?: ReplayPreset }) {
-  const rs = useReplayAnalysis(ballId, clipUrl, pose, preset);
+export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = null, poseState, canReadBody = false, preset }: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; title?: string; pose?: ClipPose | null; poseState?: PoseState; canReadBody?: boolean; preset?: ReplayPreset }) {
+  const body = usePoseState(ballId, { state: poseState ?? (pose ? 'ready' : 'none'), pose }, canReadBody, !!preset);
+  const rs = useReplayAnalysis(ballId, clipUrl, body.pose, preset);
   const a = rs.analysis;
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const bodyCanvas = useRef<HTMLCanvasElement>(null);
   const range = useRef<HTMLInputElement>(null);
   const clock = useRef<HTMLSpanElement>(null);
   const pitchRef = useRef<PitchPanelHandle>(null);
@@ -45,6 +48,22 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
     return { line, markers, bat, measures, path };
   }, [a, hand, cameraEnd]);
 
+  // the skeleton, on its own panel with the clip's own proportions: beside the video, never over it
+  const drawBodyPanel = useCallback((t: number) => {
+    const cv = bodyCanvas.current;
+    if (!cv) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = cv.clientWidth, ch = cv.clientHeight;
+    if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    if (!a || !onRef.current.body) return;
+    const lm = poseAt(a.pose, t);
+    if (lm) drawBody(ctx, lm, containRect(a.width, a.height, cw, ch), Math.max(0.8, containRect(a.width, a.height, cw, ch).h / 540));
+  }, [a]);
+
   const draw = useCallback(() => {
     const v = video.current, cv = canvas.current;
     if (!v || !cv) return;
@@ -59,11 +78,11 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     pitchRef.current?.draw(t);
+    drawBodyPanel(t);
     if (!a || !prep) return;
     const rect = containRect(a.width, a.height, cw, ch);
     const unit = Math.max(0.8, rect.h / 540);
     const o = onRef.current;
-    if (o.body) { const lm = poseAt(a.pose, t); if (lm) drawBody(ctx, lm, rect, unit); }
     if (o.bat && prep.bat.ok) {
       const lines = prep.bat.lines;
       const here = sampleAt(lines, t, (p, q, k) => ({ ...p, hands: { x: p.hands.x + (q.hands.x - p.hands.x) * k, y: p.hands.y + (q.hands.y - p.hands.y) * k }, tip: { x: p.tip.x + (q.tip.x - p.tip.x) * k, y: p.tip.y + (q.tip.y - p.tip.y) * k }, conf: Math.min(p.conf, q.conf), faceEnd: p.faceEnd && q.faceEnd, t }), 0.06);
@@ -75,7 +94,7 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
       const head = sampleAt(a.ball, t, (p, q, k) => ({ t, x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, conf: Math.min(p.conf, q.conf) }), 0.04);
       if (head && head.t >= a.ball[0].t) drawBallHead(ctx, head, head.conf >= BALL_GATE, rect, unit);
     }
-  }, [a, prep]);
+  }, [a, prep, drawBodyPanel]);
 
   // while playing, draw every display frame; while paused, draw when the picture changes
   useEffect(() => {
@@ -117,8 +136,7 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
   if (a && prep) {
     if (on.ball && !prep.line) notes.push('Ball not clear in this clip');
     if (on.bat && !prep.bat.ok) notes.push(BAT_NOT_CLEAR);
-    if (!rs.poseOk) notes.push('Body overlay not available for this ball');
-    else if (on.body && a.pose.length === 0) notes.push('Body not clear in this clip');
+    if (body.state === 'ready' && rs.poseOk && on.body && a.pose.length === 0) notes.push('Body not clear in this clip');
   }
   const onKey = (e: React.KeyboardEvent) => {
     if (e.target instanceof HTMLInputElement && e.target.type === 'range') return;
@@ -164,6 +182,19 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
         </div>
 
         <div className="min-w-0 space-y-3">
+          <section aria-label="Body" className="rounded-2xl bg-[#121A36] p-3">
+            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">Body</h3>
+            <div className="relative overflow-hidden rounded-xl bg-[#0F1730]" style={{ aspectRatio: a ? `${a.width} / ${a.height}` : '16 / 9', maxHeight: '32dvh' }}>
+              <canvas ref={bodyCanvas} role="img" aria-label="Skeleton of the batter, drawn beside the clip" className="absolute inset-0 h-full w-full" />
+              {(body.state !== 'ready' || !rs.poseOk) && (
+                <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center">
+                  <p className="text-sm font-semibold text-[#E7EBF8]">{body.state === 'reading' ? 'Reading body...' : body.state === 'ready' ? 'Body not clear in this clip' : 'Body overlay not available for this ball'}</p>
+                  {body.state === 'reading' && <p className="text-xs text-[#8A93B2]">This can take a few minutes. You can keep watching.</p>}
+                  {(body.state === 'failed' || body.state === 'none') && body.retry && <button type="button" onClick={body.retry} className={`${pill} bg-[#121A36] text-white ring-1 ring-white/25`}>Read body again</button>}
+                </div>
+              )}
+            </div>
+          </section>
           <section aria-label="At impact" className="rounded-2xl bg-[#121A36] p-3">
             <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">At impact</h3>
             {impact == null && a && <p className="mb-2 text-xs text-[#8A93B2]">No impact found in this clip.</p>}

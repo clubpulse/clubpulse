@@ -190,27 +190,40 @@ Until you have trained weights, `netlab analyse` uses the stock COCO "sports bal
 - **Until that licence is in place, Ultralytics is AGPL-3.0.** Do not ship the detector as if the commercial licence were already bought.
 - Do not copy PerceptStudio's virtual-field design (Indian patent application 202541012829). The ball story, the wagon wheel and the simulated ground here are our own design.
 
-### Per-ball batter motion and the body keypoints
+### The body reading is a background job
 
-`/analyse` takes two optional form fields and returns, for that ball's own clip only, never another ball's:
+Reading a whole clip takes minutes on a CPU server (about 240 s for one 8.9 s 60 fps clip with the whole-frame detector), far longer than the website may wait for a request. So the website never asks for it inside a request. It sends a job and the service posts the result back (`netlab/poseservice.py`, tested in `tests/test_poseservice.py` with the request shape the website sends, `tests/fixtures/pose-job.json`):
 
-- `pose` (`want_pose`): the batter's 17 body keypoints for the whole clip, from RTMDet (finds people) and RTMPose (reads the points). One person is followed from frame to frame, so other people in the nets are ignored. Returned as `pose`: `{version, models, fps, sourceFps, stride, width, height, frames: [{i, t, kp: [[x, y, score] x 17] | null}]}`, with x and y as fractions of the frame. The website stores it privately next to the clip and the replay reads it; no pose model runs on a phone or in a browser.
-- `body` (`wantBody`, allowed people only): GVHMR's SMPL motion with `releaseFrame` and `impactFrame`. When GVHMR gave nothing, `keys` (stance, backlift, impact, finish) are cut from the same RTMPose keypoints. Neither: both `null`.
+```
+POST /v1/pose            Authorization: Bearer $NETLAB_SERVICE_KEY
+{ "version": 1, "ballId", "storagePath", "playbackUrl": <signed https clip link>, "callbackUrl": <https website address> }
+-> 202 { "jobId", "state": "queued" }          GET /v1/jobs/<jobId> gives the state
+later:  POST <callbackUrl>  Authorization: Bearer $NETLAB_SERVICE_KEY
+{ "version": 1, "ballId", "storagePath", "state": "ready" | "failed", "pose": {...} | null, "reason": string | null }
+```
 
-Repeatability: the same clip gives byte-identical `pose` every time. Frames are sampled at fixed indices (30 per second, at most 600), ONNX Runtime runs on one CPU thread in sequential, deterministic mode, there is no random augmentation, keypoints are decoded by arg-max, and numbers are rounded to 4 decimals (3 for scores) before they are written with sorted keys. `tests/test_pose.py` runs a clip three times; `tests/test_pose_real.py` does the same with the real weights.
+- The same secret is the website's `NET_LAB_TRACKER_KEY`. The website's `NET_LAB_POSE_URL` is this service's `/v1/pose` address. Neither is set in the repo; the pose reading is simply off when they are unset.
+- The service holds no Supabase credentials. It only fetches `playbackUrl` from hosts in `NETLAB_CLIP_HOSTS` (default `.supabase.co`) and only posts to hosts in `NETLAB_CALLBACK_HOSTS` (default `www.shiftup.club,shiftup.club`), https only, so a caller cannot make it fetch or post anywhere else.
+- One worker by default (`NETLAB_POSE_WORKERS`), the same ball is not queued twice, and a callback that fails is retried four times.
+- `/analyse` (the ball tracker, multipart upload) no longer takes a pose: it only uses the pose for GVHMR's `keys` when `wantBody` is asked for.
+
+How the pose is read (`pose.py`, `smooth.py`): RTMDet finds people on the first frame, every 8th sampled frame, and whenever the joints give no box; between those the batter's box comes from their own joints. One person is followed all the way: the batter is re-found only close to where they were last seen, at about the same size, so a bystander is never taken. A batter under 30% of the frame tall (about 25 yards away) is read with `rtmpose-x` on the crop, otherwise `rtmpose-m`; a tiny figure is searched for in overlapping tiles. A One Euro filter (`smooth.py`, in body-height units) then removes joint jitter without lagging a fast swing. The result is `{version, models: {person, pose, filter}, fps, sourceFps, stride, width, height, frames: [{i, t, kp: [[x, y, score] x 17] | null}]}` with x and y as fractions of the frame. The website stores it in a private bucket and the replay draws it beside the clip, never on it.
+
+`/analyse` still takes `body` (`wantBody`, allowed people only): GVHMR's SMPL motion with `releaseFrame` and `impactFrame`. When GVHMR gave nothing, `keys` (stance, backlift, impact, finish) are cut from the same RTMPose keypoints. Neither: both `null`.
+
+Repeatability: the same clip gives byte-identical `pose` every time. Frames are sampled at fixed indices (30 per second, at most 600), ONNX Runtime runs on one CPU thread in sequential, deterministic mode, there is no random augmentation, keypoints are decoded by arg-max, smoothing is plain arithmetic in a fixed order, and numbers are rounded to 4 decimals (3 for scores) before they are written with sorted keys. `tests/test_pose.py` and `tests/test_pose_quality.py` run a clip three times; `tests/test_pose_real.py` does the same with the real weights.
 
 #### Set up the models (weights are never committed)
 
-`netlab/models.json` lists each model with its official release URL, licence and SHA-256. A model with no pinned hash, a non-permissive licence or a hash mismatch is refused. Weights download once to `NETLAB_MODEL_DIR` (default `~/.cache/shiftup-netlab`).
+`netlab/models.json` lists each model with its official release URL, licence and the SHA-256 of the zip (rtmpose-s, -m, -x and rtmdet-person are pinned). A model with no pinned hash, a non-permissive licence or a hash mismatch is refused, and a model that fails to load is logged with the reason and the job is reported as failed. There is no override that skips the check. Weights download once to `NETLAB_MODEL_DIR` (default `~/.cache/shiftup-netlab`).
 
 ```bash
-python tools/pin_models.py        # run once where openmmlab.com is reachable: writes each model's SHA-256 into models.json. Review the diff and commit it.
-export NETLAB_POSE_SIZE=m         # s, m or x (default m)
-export NETLAB_PERSON_ONNX=/path/to/rtmdet-person.onnx   # until models.json has a verified URL for it
-python tools/bench_pose.py clip.mp4 --budget 20          # times s, m and x on this machine and names the largest within the budget
+python tools/pin_models.py --verify    # where download.openmmlab.com is reachable: downloads every model and checks it against models.json (exit 1 on a mismatch)
+export NETLAB_POSE_SIZE=m              # s, m or x for the normal batter (default m); a far batter is always read with x
+python tools/bench_pose.py clip.mp4 --budget 20   # times s, m and x on this machine and names the largest within the budget
 ```
 
-`rtmpose-m` is the default because the website's score-to-visibility calibration was fitted on it. Choose a larger size only after `bench_pose.py` shows it fits the time budget on the real server and the calibration is refitted for it. The website waits `NET_LAB_TRACKER_TIMEOUT_MS` (default 8000) for the reply; set it above the measured time per clip.
+`rtmpose-m` is the default because the website's score-to-visibility calibration was fitted on it; `rtmpose-x` scores go through the same curve until one is fitted on real clips. The job log prints frames, detector runs, pose runs and the pose model for every clip, which is the real timing per clip.
 
 #### Ball detector: YOLO against RTMDet
 

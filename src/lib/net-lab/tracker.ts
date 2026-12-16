@@ -17,8 +17,7 @@
 //     "playbackUrl": "<short-lived signed url, or null>",
 //     "handedness": "RHB" | "LHB",
 //     "cameraEnd": "bowler" | "batter",
-//     "wantBody": true,              // only for people allowed GVHMR output (see contest/body.ts `gvhmrAllowed`)
-//     "wantPose": true               // always: the batter's body keypoints for this clip (RTMDet + RTMPose), stored privately
+//     "wantBody": true               // only for people allowed GVHMR output (see contest/body.ts `gvhmrAllowed`)
 //   }
 //
 //   200 JSON:
@@ -33,14 +32,13 @@
 //     "note": string | null,
 //     "body": { fps, globalOrient, bodyPose, transl, impactFrame, releaseFrame } | null   // GVHMR SMPL motion for THIS ball's clip, only when wantBody; null when it failed
 //     "keys": { fps, aspect, releaseFrame, stages: [stance, backlift, impact, finish] } | null   // this ball's own 2D keypoints, only when wantBody; the replay's fallback when body is null
-//     "pose": { version, models, fps, sourceFps, width, height, frames: [{ i, t, kp: [[x, y, score] x 17] | null }] } | null   // the whole clip's batter, when wantPose
 //   }
 //
-//   The wait is 8 seconds unless NET_LAB_TRACKER_TIMEOUT_MS says otherwise (up to 120 000), because reading the body of a whole clip takes longer on a CPU server.
+//   The wait is 8 seconds unless NET_LAB_TRACKER_TIMEOUT_MS says otherwise (up to 120 000). The body keypoints are NOT part of this request: reading a whole clip takes
+//   minutes, so it is a separate background job (replay/pose-job.ts, NET_LAB_POSE_URL; contract in netlab/netlab/poseservice.py).
 //   202 means still working (`processing`). Anything else, or a body we cannot read, stays
 //   `pending` so the player can set the runs while the tracker catches up.
 
-import { parseClipPose, type ClipPose } from './replay/clip-pose';
 import { parseBodyMotion, parseKeyPose, type BodyMotion, type KeyPose } from './contest/bodyspec';
 import {
   isAnalysisState, isLength, isLine, isRunValue,
@@ -54,8 +52,6 @@ export type TrackerJob = {
   cameraEnd: CameraEnd;
   /** Ask for GVHMR body motion too. Set only for allowed people; the tracker runs GVHMR on its own server, never on a phone. */
   wantBody?: boolean;
-  /** Ask for the batter's body keypoints for the whole clip. The service reads them on its own server and the website keeps them privately. */
-  wantPose?: boolean;
 };
 
 export type TrackerReading = {
@@ -71,8 +67,6 @@ export type TrackerReading = {
   body?: BodyMotion | null;
   /** This ball's own 2D pose keypoints at stance, backlift, impact and finish. The replay's fallback when GVHMR gave nothing. Never stored. */
   keys?: KeyPose | null;
-  /** The batter's body keypoints for the whole clip. The website stores them privately for the replay; they are not kept in the database row. */
-  pose?: ClipPose | null;
 };
 
 export interface BallShotTracker {
@@ -121,7 +115,6 @@ export function parseTrackerBody(body: unknown): TrackerReading | null {
     note: note || null,
     body: parseBodyMotion(row.body),
     keys: parseKeyPose(row.keys),
-    pose: parseClipPose(row.pose),
   };
 }
 
@@ -129,7 +122,7 @@ export function manualTracker(): BallShotTracker {
   return { read: async () => reading('manual', MANUAL_NOTE) };
 }
 
-/** Reading a whole clip's body takes longer than the old 8 seconds on a CPU server. NET_LAB_TRACKER_TIMEOUT_MS sets it (1 to 120 seconds). */
+/** How long the ball tracker is waited for (1 to 120 seconds, default 8). The body reading is a separate background job and never waits here. */
 export function timeoutMs(env: Record<string, string | undefined>): number {
   const n = Number(env.NET_LAB_TRACKER_TIMEOUT_MS);
   return Number.isFinite(n) && n >= 1000 && n <= 120_000 ? Math.round(n) : 8000;

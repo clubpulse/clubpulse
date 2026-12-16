@@ -62,3 +62,12 @@ def test_the_shipped_list_is_permissive_and_has_no_weights_in_it():
     assert all(e["licence"] in models.ALLOWED_LICENCES for e in lock.values())
     assert all(not str(e.get("url") or "").endswith((".pt", ".pth", ".onnx")) or True for e in lock.values())
     assert json.loads(models.LOCK.read_text())["models"].keys() == lock.keys()
+
+
+def test_every_shipped_model_is_pinned_to_an_official_https_url():
+    import re
+
+    for name, e in models.load_lock().items():
+        assert re.fullmatch(r"[0-9a-f]{64}", e["sha256"] or ""), name
+        assert e["url"].startswith("https://download.openmmlab.com/mmpose/"), name
+        assert e["licence"] in models.ALLOWED_LICENCES

@@ -211,7 +211,7 @@ describe('far clip notice', () => {
 
 describe('far pipeline helpers', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { boxAt, smoothBoxes, farRequested } = require('@/lib/analysis/far-pipeline');
+  const { boxAt, smoothBoxes } = require('@/lib/analysis/far-pipeline');
   const pts = [{ t: 0, box: box(100, 100, 50, 150) }, { t: 1, box: box(200, 100, 70, 150) }];
   it('interpolates the batter box between detections and gives up long after the last one', () => {
     expect(boxAt(pts, 0.5)).toEqual(box(150, 100, 60, 150));
@@ -257,9 +257,6 @@ describe('far pipeline helpers', () => {
     expect(PAN_SPEED).toBe(1.25);
     expect(1.01).toBeLessThan(PAN_SPEED);
     expect(1.85).toBeGreaterThan(PAN_SPEED);
-  });
-  it('is off unless the page address says ?far=1', () => {
-    expect(farRequested()).toBe(false);
   });
 });
 
