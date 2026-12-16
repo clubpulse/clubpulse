@@ -4,7 +4,7 @@
  * it (see bat-line.ts). The wrist keypoints from RTMPose place the search; there is no object detector, so the whole
  * area around the hands is searched and the bat line is chosen by its geometry (straight, anchored at the hands, away from the forearm and body).
  */
-import { combineBatFrames, findBatLine, toGray, type BatRead, type Pt } from '@/lib/analysis/bat-line';
+import { combineBatFrames, findBatLine, minBatShare, toGray, type BatRead, type Pt } from '@/lib/analysis/bat-line';
 import { L, type Landmark } from '@/lib/analysis/pose-metrics';
 
 /** Frames read either side of contact, in seconds */
@@ -95,7 +95,7 @@ export async function readBat(o: BatReadOptions): Promise<BatRead> {
       const body = bodyPx?.map((p) => ({ x: (p.x - x0) * scale, y: (p.y - y0) * scale }));
 
       // the area around the hands, found from the wrist keypoints
-      const result = findBatLine(gray, anchor, { batterPx, avoid, body, source: 'handAnchor' });
+      const result = findBatLine(gray, anchor, { batterPx, avoid, body, source: 'handAnchor', minShare: minBatShare(o.batterPx / h) });
       if (!result.ok) { whys.push(`t=${t.toFixed(3)}: ${result.why}`); continue; }
       const back = (p: Pt): Pt => ({ x: (x0 + p.x / scale) / w, y: (y0 + p.y / scale) / h });
       found.push({

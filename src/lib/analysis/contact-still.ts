@@ -5,13 +5,14 @@
  *
  * When the ball or the bat cannot be seen, nothing is claimed: the swing-based time is kept and labelled as estimated.
  */
-import { findBatLine, toGray, type Pt } from '@/lib/analysis/bat-line';
+import { findBatLine, minBatShare, toGray, type Pt } from '@/lib/analysis/bat-line';
 import { findCandidates, type BallColour } from '@/lib/analysis/ball-track';
 import { handsAt, bodyAt } from '@/lib/analysis/bat-read';
 import type { Landmark } from '@/lib/analysis/pose-metrics';
 
-/** How far either side of the swing's contact time every frame is looked at, in seconds */
-export const SCAN_HALF_WINDOW = 0.15;
+/** How far before and after the swing's contact time every frame is looked at, in seconds. Far clips often put the estimate early, so the window reaches further after it. */
+export const SCAN_BEFORE = 0.3;
+export const SCAN_AFTER = 0.8;
 /** The bat's half width as a share of its length (a bat is about 0.11 m wide and 0.96 m long) */
 export const BAT_HALF_WIDTH = 0.06;
 /** A ball that moved further than this many ball widths between two frames is not the same ball */
@@ -127,19 +128,25 @@ export async function scanContact(o: ScanOptions): Promise<ContactStill> {
     if (!ctx) return { time: o.estimate, kind: 'estimated', why: 'no canvas' };
     const mid = handsAt(o.frames, o.times, o.estimate, w, h);
     if (!mid) return { time: o.estimate, kind: 'estimated', why: 'hands not found' };
-    // One fixed area around where the hands are at the swing's contact time, so the same pixels are compared frame to frame
+    const from = Math.max(0, o.estimate - SCAN_BEFORE), to = Math.min(duration - 0.02, o.estimate + SCAN_AFTER);
+    // One fixed area that holds the hands for the whole window, so the same pixels are compared frame to frame
     const radius = 0.9 * o.batterPx;
-    const x0 = Math.max(0, Math.round(mid.hands.x - radius)), y0 = Math.max(0, Math.round(mid.hands.y - radius));
-    const cw = Math.min(w, Math.round(mid.hands.x + radius)) - x0, ch = Math.min(h, Math.round(mid.hands.y + radius)) - y0;
+    let lo = { x: mid.hands.x, y: mid.hands.y }, hi = { x: mid.hands.x, y: mid.hands.y };
+    for (let t = from; t <= to; t += 0.05) {
+      const hd = handsAt(o.frames, o.times, t, w, h);
+      if (hd) { lo = { x: Math.min(lo.x, hd.hands.x), y: Math.min(lo.y, hd.hands.y) }; hi = { x: Math.max(hi.x, hd.hands.x), y: Math.max(hi.y, hd.hands.y) }; }
+    }
+    const x0 = Math.max(0, Math.round(lo.x - radius)), y0 = Math.max(0, Math.round(lo.y - radius));
+    const cw = Math.min(w, Math.round(hi.x + radius)) - x0, ch = Math.min(h, Math.round(hi.y + radius)) - y0;
     if (cw < 40 || ch < 40) return { time: o.estimate, kind: 'estimated', why: 'hands at the edge of the picture' };
-    const scale = Math.min(1, 480 / Math.max(cw, ch));
+    const scale = Math.min(1, 640 / Math.max(cw, ch));
     canvas.width = Math.round(cw * scale);
     canvas.height = Math.round(ch * scale);
     const minR = Math.max(2, 0.012 * o.batterPx * scale), maxR = Math.max(minR + 2, 0.05 * o.batterPx * scale);
 
     const scan: ScanFrame[] = [];
     const previous: Record<string, Uint8Array | null> = {};
-    for (let t = Math.max(0, o.estimate - SCAN_HALF_WINDOW); t <= Math.min(duration - 0.02, o.estimate + SCAN_HALF_WINDOW); t += step) {
+    for (let t = from; t <= to; t += step) {
       try { await o.seekTo(video, t, true); } catch { continue; }
       ctx.drawImage(video, x0, y0, cw, ch, 0, 0, canvas.width, canvas.height);
       const px = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -152,7 +159,7 @@ export async function scanContact(o: ScanOptions): Promise<ContactStill> {
         const avoid = at.elbows.map((e) => ({ x: (e.x - x0) * scale, y: (e.y - y0) * scale }));
         const bodyPx = bodyAt(o.frames, o.times, t, w, h);
         const body = bodyPx?.map((p) => ({ x: (p.x - x0) * scale, y: (p.y - y0) * scale }));
-        const found = findBatLine({ data: toGray(px.data, canvas.width, canvas.height), width: canvas.width, height: canvas.height }, anchor, { batterPx: o.batterPx * scale, avoid, body, source: 'handAnchor' });
+        const found = findBatLine({ data: toGray(px.data, canvas.width, canvas.height), width: canvas.width, height: canvas.height }, anchor, { batterPx: o.batterPx * scale, avoid, body, source: 'handAnchor', minShare: minBatShare(o.batterPx / h) });
         if (found.ok) bat = { handle: found.handle, toe: found.toe };
       }
 

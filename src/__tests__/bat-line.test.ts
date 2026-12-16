@@ -1,4 +1,4 @@
-import { combineBatFrames, findBatLine, type Gray } from '@/lib/analysis/bat-line';
+import { MIN_BAT_SHARE, MIN_BAT_SHARE_FAR, combineBatFrames, findBatLine, minBatShare, type Gray } from '@/lib/analysis/bat-line';
 
 const W = 360, H = 360;
 
@@ -195,5 +195,31 @@ describe('findBatLine: the bat centre line, not one edge', () => {
     for (let y = 0; y < H; y++) for (let x = 170; x < W; x++) data[y * W + x] = 220;
     const got = findBatLine({ data, width: W, height: H }, { x: 170, y: 100 }, { batterPx: 300 });
     expect(got.ok).toBe(false);
+  });
+});
+
+describe('a far batter\'s short bat', () => {
+  it('lowers the shortest line for a batter who is a small part of the picture, and only for them', () => {
+    expect(minBatShare(0.3)).toBe(MIN_BAT_SHARE);
+    expect(minBatShare(0.2)).toBe(MIN_BAT_SHARE);
+    expect(minBatShare(0.08)).toBe(MIN_BAT_SHARE_FAR);
+    expect(minBatShare(0.05)).toBe(MIN_BAT_SHARE_FAR);
+    const mid = minBatShare(0.14);
+    expect(mid).toBeGreaterThan(MIN_BAT_SHARE_FAR);
+    expect(mid).toBeLessThan(MIN_BAT_SHARE);
+    expect(minBatShare(Number.NaN)).toBe(MIN_BAT_SHARE);
+  });
+  it('accepts a bat about 12% of the batter\'s height once the far threshold is given, and refuses it on the near one', () => {
+    const img = picture([{ from: anchor, deg: 20, length: 36, width: 5, level: 210 }]);
+    const near = findBatLine(img, anchor, { batterPx });
+    expect(near.ok).toBe(false);
+    if (!near.ok) expect(near.why).toContain('too short');
+    const far = findBatLine(img, anchor, { batterPx, minShare: minBatShare(0.08) });
+    expect(far.ok).toBe(true);
+    if (far.ok) expect(Math.abs(far.angle - 20)).toBeLessThan(5);
+  });
+  it('still refuses a line that is shorter than the far threshold', () => {
+    const img = picture([{ from: anchor, deg: 20, length: 18, width: 5, level: 210 }]);
+    expect(findBatLine(img, anchor, { batterPx, minShare: minBatShare(0.08) }).ok).toBe(false);
   });
 });

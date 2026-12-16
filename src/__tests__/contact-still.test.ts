@@ -1,4 +1,4 @@
-import { batLineAt, contactLabel, pickContact, touches, type ScanFrame } from '@/lib/analysis/contact-still';
+import { SCAN_AFTER, SCAN_BEFORE, batLineAt, contactLabel, pickContact, touches, type ScanFrame } from '@/lib/analysis/contact-still';
 import { impactStill } from '@/lib/net-lab/replay/events';
 import type { BatLine } from '@/lib/net-lab/replay/bat';
 import type { BallSample } from '@/lib/net-lab/replay/types';
@@ -65,5 +65,23 @@ describe('Net Lab impact', () => {
   it('is null for a leave, as before', () => {
     const straight = Array.from({ length: 14 }, (_, i) => ball(i * 0.05, 0.5, 0.2 + i * 0.05));
     expect(impactStill(straight, straight.map((s) => line(s.t, true)), 0.2, 16 / 9)).toBeNull();
+  });
+});
+
+describe('the scan window', () => {
+  it('reaches 0.3 s before and 0.8 s after the swing estimate, so a far clip whose estimate is early still finds the real contact', () => {
+    expect(SCAN_BEFORE).toBe(0.3);
+    expect(SCAN_AFTER).toBe(0.8);
+  });
+  it('picks a contact that is 0.6 s after the estimate', () => {
+    const estimate = 1.0;
+    const frames = Array.from({ length: 80 }, (_, i) => {
+      const t = estimate - 0.3 + i / 60;
+      return frame(t, { x: 100 - Math.abs(t - (estimate + 0.6)) * 600 * (t < estimate + 0.6 ? 1 : -1) + (t < estimate + 0.6 ? 0 : 0), y: 50 });
+    });
+    const got = pickContact(frames, estimate);
+    expect(got.kind).toBe('ball');
+    expect(got.time).toBeGreaterThan(estimate + 0.5);
+    expect(got.time).toBeLessThan(estimate + 0.65);
   });
 });
