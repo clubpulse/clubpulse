@@ -295,7 +295,7 @@ export function NetLabClient() {
             </ul>
             {current && (
               <div style={{ display: 'grid', gap: 10 }}>
-                {current.clipUrl && <video src={current.clipUrl} controls playsInline style={preview} />}
+                {current.clipUrl && <a href={`/net-lab-replay/${current.id}`} style={{ ...primary, textDecoration: 'none' }}>Replay</a>}
                 <p style={quiet}>{current.note ?? stateCopy(current.state)}</p>
                 <dl style={facts}>
                   <Fact label="Ball speed" value={speed(current.ballSpeedKph)} />

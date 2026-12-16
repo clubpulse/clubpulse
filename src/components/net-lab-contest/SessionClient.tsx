@@ -21,17 +21,14 @@ import { LiveScreen, ScoreStrip } from './LiveScreen';
 import { NetLabShell, primary, type Tab } from './NetLabShell';
 import { NewContestScreen, type Role } from './NewContestScreen';
 import { ProfileScreen } from './ProfileScreen';
-import type { BallMotion } from '@/lib/net-lab/contest/bodyspec';
 import { ResultCard, ResultEmpty, ResultLoading } from './ResultCard';
 import { FieldReadonly, SetFieldScreen } from './SetFieldScreen';
 
 type Stage = 'setup' | 'field' | 'camera' | 'live' | 'done';
 type Called = BallCall & { outcome: Outcome };
 
-export function SessionClient({ opponentId = null, opponentName = null, showDev = false, profile = null, bodyMotion = false, initial }: {
+export function SessionClient({ opponentId = null, opponentName = null, showDev = false, profile = null, initial }: {
   opponentId?: string | null; opponentName?: string | null; showDev?: boolean; profile?: NetLabProfileData | null;
-  /** Decided on the server (Net Lab switch and the allow-list): this person's replays play each ball's own batter motion. Everyone else keeps the pose-based batter. */
-  bodyMotion?: boolean;
   /** For screenshots and tests: start part way through */
   initial?: { tab?: Tab; stage?: Stage; role?: Role; field?: Field; balls?: PlayedBall[]; total?: number; format?: Partial<Format>; formatKey?: FormatKey; pending?: Called | null; reading?: boolean; fps?: number | null };
 }) {
@@ -50,8 +47,6 @@ export function SessionClient({ opponentId = null, opponentName = null, showDev 
   const [replays, setReplays] = useState(0);
   const [fps, setFps] = useState<number | null>(initial?.fps ?? null);
   const [lastInput, setLastInput] = useState<BallInput | undefined>();
-  // this ball's own motion from its clip (GVHMR, else its key poses). Held for the ball on screen only, never stored, and dropped unless the server allowed it.
-  const [motion, setMotion] = useState<BallMotion | null>(null);
 
   const rules = useMemo(() => ({ ...formatFor(formatKey), ...format }), [formatKey, format]);
   const boundary = rules.boundaryRadius ?? BOUNDARY_RADIUS;
@@ -96,13 +91,13 @@ export function SessionClient({ opponentId = null, opponentName = null, showDev 
       if (!res.ok) { const b = await res.json().catch(() => ({})); setError(b.error ?? 'Could not save the ball.'); return; }
     }
     const next = [...balls, { index, call: made }];
-    setBalls(next); setPending(null); setMotion(null); setReplays(0);
+    setBalls(next); setPending(null); setReplays(0);
     if (sessionStats(next, total).done) {
       if (sessionId) await fetch(`/api/net-lab/contest/sessions/${sessionId}/finish`, { method: 'POST' }).catch(() => null);
       setStage('done');
     }
   };
-  const onBall = (input: BallInput, scenario?: Scenario, own?: BallMotion) => { setLastInput(input); setMotion(bodyMotion && own ? own : null); call(input, scenario); };
+  const onBall = (input: BallInput, scenario?: Scenario) => { setLastInput(input); call(input, scenario); };
   const rematch = () => { setBalls([]); setPending(null); setSessionId(null); setReplays(0); setStage('setup'); };
 
   const goTab = (t: Tab) => { setTab(t); if (t === 'contest' && stage === 'done') rematch(); };
@@ -129,7 +124,7 @@ export function SessionClient({ opponentId = null, opponentName = null, showDev 
             <>
               <div className="rounded-full bg-[#0F1730] ring-1 ring-white/10"><ScoreStrip stats={stats} balls={balls} total={total} /></div>
               {initial?.reading ? <ResultLoading fps={fps} number={balls.length + 1} />
-                : pending && <ResultCard call={pending} motion={bodyMotion ? (motion ?? { body: null, keys: null }) : undefined} field={field} boundary={boundary} format={rules} number={balls.length + 1}
+                : pending && <ResultCard call={pending} field={field} boundary={boundary} format={rules} number={balls.length + 1}
                     onAccept={() => void commit(pending, lastInput)} onReplay={() => { setPending(null); setReplays((n) => n + 1); }} />}
             </>
           ) : (

@@ -48,12 +48,16 @@ export const LEGACY_WELLNESS_PATHS: Record<string, string> = {
   '/injury-intel': '/wellness/recovery',
 };
 
+const BALL_REPLAY = /^\/net-lab-replay\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** The page to land on: an allowed path with its query string, never another site. */
 export function safeAppPath(next: string | null | undefined): string {
   const fallback = APP_PATHS[0];
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return fallback;
   const [rawPath, query] = next.split('#')[0].split('?');
   const path = LEGACY_WELLNESS_PATHS[rawPath] ?? rawPath;
+  // one ball's replay: its id and nothing but ?embed=1
+  if (BALL_REPLAY.test(path)) return query === undefined || query === 'embed=1' ? (query ? `${path}?${query}` : path) : fallback;
   if (!APP_PATHS.includes(path) && !APP_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) return fallback;
   return query ? `${path}?${query}` : path;
 }

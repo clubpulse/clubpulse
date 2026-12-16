@@ -17,6 +17,21 @@ describe('safeAppPath', () => {
   });
 });
 
+describe('safeAppPath: ball replay', () => {
+  const id = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
+  it('opens one ball replay, with or without embed=1', () => {
+    expect(safeAppPath(`/net-lab-replay/${id}?embed=1`)).toBe(`/net-lab-replay/${id}?embed=1`);
+    expect(safeAppPath(`/net-lab-replay/${id}`)).toBe(`/net-lab-replay/${id}`);
+  });
+  it('refuses anything else under it', () => {
+    for (const bad of [
+      '/net-lab-replay', '/net-lab-replay/', '/net-lab-replay/not-a-uuid?embed=1', `/net-lab-replay/${id}/extra`, `/net-lab-replay/${id}?embed=1&x=1`,
+      `/net-lab-replay/${id}?next=https://evil.example`, `/net-lab-replay/${id}?embed=0`, `/net-lab-replay/../admin`, `/net-lab-replayx/${id}`, `//net-lab-replay/${id}`,
+    ]) expect(safeAppPath(bad)).toBe('/analyse');
+    expect(safeAppPath('/admin')).toBe('/analyse');
+  });
+});
+
 describe('isCrossSite', () => {
   const own = 'https://shiftup.club';
 

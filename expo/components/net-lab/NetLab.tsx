@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { ActivityIndicator } from '../LogoLoader';
-import { WebView } from 'react-native-webview';
 import * as ImagePicker from 'expo-image-picker';
 import { Feather } from '@expo/vector-icons';
 import { api, ApiError } from '../../lib/api';
@@ -11,6 +10,7 @@ import {
   type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionSummary,
 } from '../../lib/net-lab';
 import { PitchMap, WagonWheel } from './Diagrams';
+import { ReplayButton, ReplaySheet } from './ReplaySheet';
 import { colors, fonts, pillarDisplay, radius, spacing } from '../../constants/theme';
 
 type Step = 'setup' | 'record' | 'review';
@@ -28,6 +28,7 @@ export function NetLab() {
   const [busy, setBusy] = useState<string | null>(null);
   const [armed, setArmed] = useState<'session' | 'ball' | null>(null);
   const [kept, setKept] = useState(false);
+  const [replayId, setReplayId] = useState<string | null>(null);
   // Nothing is filmed, chosen or uploaded until the safeguarding consent is recorded on the server
   const consent = useUploadConsent('netlab');
 
@@ -142,6 +143,7 @@ export function NetLab() {
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl }}>
       {consent.sheet}
+      <ReplaySheet ballId={replayId} onClose={() => setReplayId(null)} />
       <Text style={{ fontFamily: pillarDisplay.heavy, fontSize: 28, color: colors.white }}>Net Lab</Text>
       <Text style={fonts.small}>One delivery at a time. The scorecard, pitch map and wagon wheel are a simulation.</Text>
       {!!error && <Text style={{ color: colors.danger }}>{error}</Text>}
@@ -207,16 +209,7 @@ export function NetLab() {
             ))}
             {current && (
               <View style={{ gap: 10 }}>
-                {current.clipUrl && (
-                  <View style={{ height: 220, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.navy }}>
-                    <WebView
-                      source={{ html: `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#0A1024"><video src="${escapeAttr(current.clipUrl)}" controls playsinline style="width:100%;height:100%"></video>` }}
-                      allowsInlineMediaPlayback
-                      mediaPlaybackRequiresUserAction={false}
-                      style={{ flex: 1, backgroundColor: colors.navy }}
-                    />
-                  </View>
-                )}
+                {current.clipUrl && <ReplayButton ballId={current.id} onOpen={setReplayId} />}
                 <Text style={fonts.small}>{current.note ?? 'Simulated / projected.'}</Text>
                 <Text style={{ color: colors.white }}>Ball speed {current.ballSpeedKph === null ? 'not yet' : `${current.ballSpeedKph} km/h`}</Text>
                 <Text style={{ color: colors.white }}>Shot speed {current.shotSpeedKph === null ? 'not yet' : `${current.shotSpeedKph} km/h`}</Text>
@@ -258,9 +251,6 @@ function ballName(count: number) {
   return `${Math.floor(count / 6) + 1}.${(count % 6) + 1}`;
 }
 
-function escapeAttr(value: string) {
-  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-}
 
 function Chips<T extends string>({ value, onChange, options }: { value: T; onChange: (value: T) => void; options: Array<[T, string]> }) {
   return (
