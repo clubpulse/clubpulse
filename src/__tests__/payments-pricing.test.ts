@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { feeBreakdown, ledgerTotals, parseCoachPrice, priceCheckout, scoresToPence, groupCanRun, groupIsFull } from '@/lib/payments/pricing';
+import { feeBreakdown, ledgerTotals, paidRevenuePence, parseCoachPrice, priceCheckout, scoresToPence, groupCanRun, groupIsFull } from '@/lib/payments/pricing';
 
 describe('priceCheckout', () => {
   it('applies club, then promo, then Scores, in that order', () => {
@@ -80,6 +80,17 @@ describe('parseCoachPrice', () => {
   });
   it('rejects nonsense', () => {
     expect(parseCoachPrice('abc').ok).toBe(false);
+  });
+});
+
+describe('30-day revenue', () => {
+  it('leaves out a paid row that is still waiting to be refunded', () => {
+    const rows = [
+      { total_pence: 999, breakdown: {} },
+      { total_pence: 1499, breakdown: { refund_pending: true, refund_error: 'square down' } },
+      { total_pence: 500, breakdown: { refund_pending: false } },
+    ];
+    expect(paidRevenuePence(rows)).toBe(1499);
   });
 });
 

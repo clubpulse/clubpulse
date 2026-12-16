@@ -33,7 +33,7 @@ export function urlForView(href: string, view: ClipView): string {
 export function ClipWorkspace({ initialView, poseOnly, initialTab }: { initialView: ClipView; poseOnly: boolean; initialTab: AnalyseTab }) {
   const [view, setView] = useState<ClipView>(initialView);
   const [leaving, setLeaving] = useState<ClipView | null>(null);
-  // The clip the player is looking at, as the analysis reports it. Toggling never fetches: both views use this.
+  // The clip the player is looking at, as the analysis reports it. Both views use this.
   const [clip, setClip] = useState<ClipInfo | null>(null);
   const [opened3d, setOpened3d] = useState(initialView === '3d');
   const reduced = useSyncExternalStore(subscribeMotion, () => window.matchMedia('(prefers-reduced-motion: reduce)').matches, () => false);
@@ -45,19 +45,22 @@ export function ClipWorkspace({ initialView, poseOnly, initialTab }: { initialVi
 
   const onClip = useCallback((next: ClipInfo) => { clipRef.current = next; setClip(next); }, []);
 
-  // A deep link straight to ?view=3d has no clip in memory yet: read the latest good one once, on arrival only.
+  // 3D with nothing in memory yet: the latest saved clip, whether the page opened on 3D or the player switched to it.
+  // A failed response still settles, so the view shows the empty state instead of loading forever.
   useEffect(() => {
-    if (initialView !== '3d') return;
+    if (view !== '3d' || clipRef.current) return;
     let alive = true;
     const t = window.setTimeout(async () => {
       try {
         const res = await fetch('/api/home/replay', { cache: 'no-store' });
+        if (!alive || clipRef.current) return;
+        if (!res.ok) { onClip({ id: 0, replay: null }); return; }
         const json = (await res.json()) as { replay?: ReplayData | null };
-        if (alive && res.ok && !clipRef.current) onClip({ id: 0, replay: json.replay ?? null });
+        if (alive && !clipRef.current) onClip({ id: 0, replay: json.replay ?? null });
       } catch { if (alive && !clipRef.current) onClip({ id: 0, replay: null }); }
     }, 0);
     return () => { alive = false; window.clearTimeout(t); };
-  }, [initialView, onClip]);
+  }, [view, onClip]);
 
   // The moment in the clip, shared by both views.
   const videoOf = () => panel2d.current?.querySelector('video') ?? null;

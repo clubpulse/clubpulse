@@ -37,6 +37,9 @@ function chain(table: string) {
       return { data: row, error: null, count: 1 };
     }
     if (op === 'update') {
+      if (rejectRefundFailedStatus && table === 'square_payments' && payload?.status === 'refund_failed') {
+        return { data: null, error: { message: 'new row violates check constraint "square_payments_status_check"', code: '23514' }, count: 0 };
+      }
       for (const r of hits) Object.assign(r, payload);
       return { data: hits[0] ? { ...hits[0] } : null, error: null, count: hits.length };
     }
@@ -67,6 +70,8 @@ function chain(table: string) {
 
 const rpcs: Record<string, unknown> = {};
 let buyerEmail: string | null = null;
+/** Production has not applied migration 000002, so status refund_failed is rejected. */
+let rejectRefundFailedStatus = false;
 jest.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
     from: (table: string) => chain(table),
@@ -88,6 +93,7 @@ beforeEach(() => {
   buyerEmail = null;
   for (const k of Object.keys(rpcs)) delete rpcs[k];
   for (const k of Object.keys(tables)) delete tables[k];
+  rejectRefundFailedStatus = false;
 });
 
 describe('fulfilPayment', () => {
@@ -173,6 +179,44 @@ describe('fulfilPayment', () => {
 });
 
 describe('revokePaidPurchase', () => {
+  it('does not cancel an existing plan when a refused charge is refunded later', async () => {
+    buyerEmail = 'ada@example.com';
+    tables.player_subscriptions = [{ user_id: 'ada', status: 'active', plan: 'pro' }];
+    tables.promo_codes = [{ id: 'promo-1', redeemed_count: 4 }];
+    tables.square_payments = [{ id: 'pay-dup', user_id: 'ada', kind: 'plan', ref_id: null, plan: 'player:elite', total_pence: 1499, status: 'created', breakdown: { promoId: 'promo-1' } }];
+
+    // Migration 000002 is not applied: refund_failed is rejected and the row stays paid with the flag.
+    rejectRefundFailedStatus = true;
+    mockRefund.mockRejectedValueOnce(new Error('square down'));
+    await expect(fulfilPayment('pay-dup', 'sq-dup')).rejects.toThrow(/still due/i);
+    const stuck = tables.square_payments[0];
+    expect(stuck.status).toBe('paid');
+    expect(stuck.breakdown).toMatchObject({ promoId: 'promo-1', refund_pending: true });
+    expect(tables.player_subscriptions[0]).toMatchObject({ plan: 'pro', status: 'active' });
+    expect(tables.promo_codes[0].redeemed_count).toBe(4);
+
+    expect(await revokePaidPurchase('sq-dup', 100)).toBe(false);
+    expect(tables.player_subscriptions[0].status).toBe('active');
+    expect(stuck.status).toBe('paid');
+
+    expect(await revokePaidPurchase('sq-dup', 1499)).toBe(true);
+    expect(stuck.status).toBe('refunded');
+    expect(stuck.breakdown).toMatchObject({ refund_pending: false });
+    expect(tables.player_subscriptions[0]).toMatchObject({ plan: 'pro', status: 'active' });
+    expect(tables.promo_codes[0].redeemed_count).toBe(4);
+
+    // After migration 000002 the same charge is refund_failed. A later Square refund still must not take the plan.
+    tables.square_payments.push({
+      id: 'pay-dup2', user_id: 'ada', kind: 'plan', ref_id: null, plan: 'player:elite', total_pence: 1499,
+      status: 'refund_failed', square_payment_id: 'sq-dup2', breakdown: { promoId: 'promo-1', refund_pending: true, refund_error: 'square down' },
+    });
+    expect(await revokePaidPurchase('sq-dup2', 1499)).toBe(true);
+    expect(tables.square_payments.find((p) => p.id === 'pay-dup2')).toMatchObject({ status: 'refunded', breakdown: { refund_pending: false } });
+    expect(tables.player_subscriptions[0].status).toBe('active');
+    expect(tables.promo_codes[0].redeemed_count).toBe(4);
+  });
+
+
   it('cancels the plan and drops an unpaid coach payout on a full refund', async () => {
     tables.square_payments = [{ id: 'pay-plan', user_id: 'ada', kind: 'plan', ref_id: null, plan: 'player:pro', total_pence: 999, status: 'paid', square_payment_id: 'sq-plan', breakdown: { promoId: 'promo-1' } }];
     tables.player_subscriptions = [{ user_id: 'ada', status: 'active', plan: 'pro' }];

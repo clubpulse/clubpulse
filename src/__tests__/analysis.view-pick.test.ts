@@ -61,7 +61,7 @@ describe('auto camera view', () => {
     expect(otherView('side')).toBe('front');
     expect(viewLabel('front')).toBe('front-on');
     expect(VIEW_THRESHOLDS).toBe(VIEW_CALIBRATION);
-    expect(VIEW_CALIBRATION).toMatchObject({ noseOffsetFront: 0.45, feetFront: 0.22, feetSide: 0.42, seen: 0.5 });
+    expect(VIEW_CALIBRATION).toMatchObject({ noseOffsetFront: 0.35, feetFront: 0.22, feetSide: 0.42, seen: 0.5 });
   });
 });
 
@@ -73,14 +73,17 @@ describe('view detection on far, front-on clips', () => {
     const noHips = frontOnStance()[0].map((p, i) => (i === L.rHip || i === L.lHip ? { ...p, visibility: 0.1 } : p));
     expect(viewVisible(noHips)).toBe(false);
   });
-  it('a front-on stance with the far hip below 0.5 is still read, front and confident', () => {
+  it('a front-on stance with the far hip below 0.5 is read only on the far path', () => {
     const clip = frontOnStance().map(hideFarHip);
-    expect(detectView(clip, W, H)).toMatchObject({ view: 'front', confident: true, face: 1 });
-    expect(detectView(clip, W, H).frames).toBeGreaterThanOrEqual(3);
+    expect(detectView(clip, W, H).confident).toBe(false);
+    const far = detectView(clip, W, H, undefined, true);
+    expect(far).toMatchObject({ view: 'front', confident: true, face: 1 });
+    expect(far.frames).toBeGreaterThanOrEqual(3);
   });
-  it('a nose offset up to 0.45 of the ear distance still counts as facing the camera', () => {
+  it('a nose offset of 0.4 counts as facing the camera only on the far read', () => {
     const clip = Array.from({ length: 20 }, () => { const lm = pose({ face: 'camera', shoulderWidth: 50, feet: 8 }); lm[L.nose] = { ...lm[L.nose], x: lm[L.nose].x + (0.4 * 26) / W }; return lm; });
-    expect(detectView(clip, W, H)).toMatchObject({ view: 'front', confident: true });
+    expect(detectView(clip, W, H).confident).toBe(false);
+    expect(detectView(clip, W, H, undefined, true)).toMatchObject({ view: 'front', confident: true });
   });
 
   // 30 fps for 8 s. Walk-in and pan first (the body moves and the face turns), quiet stance, swing, contact at 6 s, then follow-through in profile.
@@ -101,7 +104,7 @@ describe('view detection on far, front-on clips', () => {
     expect(times[idx[idx.length - 1]]).toBeLessThan(contact);
   });
   it('reads front-on, confident, from that window even though the walk-in and the follow-through look side-on', () => {
-    const d = detectView(farClip(), W, H, { times, contactTime: contact });
+    const d = detectView(farClip(), W, H, { times, contactTime: contact }, true);
     expect(d).toMatchObject({ view: 'front', confident: true, face: 1, score: 1 });
   });
   it('falls back to the older rule only when contact is unknown', () => {
@@ -109,9 +112,9 @@ describe('view detection on far, front-on clips', () => {
     expect(stanceFrames(farClip(), W, H, { times, contactTime: null })).toEqual(stanceFrames(farClip(), W, H));
   });
   it('chooseView passes the timing through and is repeatable', () => {
-    const first = JSON.stringify(chooseView(farClip(), W, H, null, { times, contactTime: contact }));
+    const first = JSON.stringify(chooseView(farClip(), W, H, null, { times, contactTime: contact }, true));
     expect(first).toContain('"view":"front"');
-    for (let i = 0; i < 10; i++) expect(JSON.stringify(chooseView(farClip(), W, H, null, { times, contactTime: contact }))).toBe(first);
+    for (let i = 0; i < 10; i++) expect(JSON.stringify(chooseView(farClip(), W, H, null, { times, contactTime: contact }, true))).toBe(first);
   });
 });
 

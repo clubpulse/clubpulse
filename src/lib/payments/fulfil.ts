@@ -274,16 +274,32 @@ export async function fulfilPayment(paymentId: string, squarePaymentId: string |
   return true;
 }
 
+/** A refused charge: the purchase was never granted, and the refund has not finished. */
+function chargeWasRefused(row: { status?: string | null; breakdown?: unknown }): boolean {
+  if (row.status === 'refund_failed') return true;
+  // Before refund_failed is allowed, the row stays paid and the flag carries the same meaning.
+  return row.status === 'paid' && asRecord(row.breakdown).refund_pending === true;
+}
+
 /**
  * Takes back what a paid purchase granted, once, when Square has refunded it in full.
  * A partial refund leaves the purchase in place. Scores are not put back here: the only balance
  * function also raises lifetime earnings, which would issue scratch cards.
+ * A refused charge (duplicate plan, full session) is only closed: it never granted a plan or a promo.
  */
 export async function revokePaidPurchase(squarePaymentId: string, refundedPence?: number): Promise<boolean> {
   const admin = createAdminClient();
-  const { data: found } = await admin.from('square_payments').select('id, total_pence, status').eq('square_payment_id', squarePaymentId).maybeSingle();
-  if (!found || found.status !== 'paid') return false;
+  const { data: found } = await admin.from('square_payments').select('id, total_pence, status, breakdown').eq('square_payment_id', squarePaymentId).maybeSingle();
+  if (!found) return false;
   if (refundedPence != null && refundedPence < (found.total_pence as number)) return false;
+  if (chargeWasRefused(found)) {
+    const breakdown = asRecord(found.breakdown);
+    delete breakdown.refund_error;
+    breakdown.refund_pending = false;
+    await admin.from('square_payments').update({ status: 'refunded', breakdown }).eq('id', found.id as string);
+    return true;
+  }
+  if (found.status !== 'paid') return false;
   return undoPurchase(admin, found.id as string);
 }
 
@@ -299,6 +315,14 @@ export async function undoPurchase(admin: Admin, paymentId: string): Promise<boo
   if (!p) return false;
   const row = p as PaymentRow;
   const b = (row.breakdown ?? {}) as Breakdown;
+  // The status flip already happened. A refused charge never granted these, so nothing is taken back.
+  if (asRecord(row.breakdown).refund_pending === true) {
+    const breakdown = asRecord(row.breakdown);
+    delete breakdown.refund_error;
+    breakdown.refund_pending = false;
+    await admin.from('square_payments').update({ breakdown }).eq('id', paymentId);
+    return true;
+  }
 
   if (b.promoId) {
     const { data: pr } = await admin.from('promo_codes').select('redeemed_count').eq('id', b.promoId).maybeSingle();
