@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import tempfile
 from pathlib import Path
 
@@ -11,10 +12,16 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from . import calibrate as cal_mod
 from . import gvhmr as gvhmr_mod
 from . import keypoints as keypoints_mod
+from . import pose as pose_mod
 from .pipeline import analyse_clip, make_detector
+from .poseservice import router as pose_router
 from .tuning import load_tuning
 
+log = logging.getLogger("netlab.api")
 app = FastAPI(title="SHIFTUP Net Lab (local prototype)")
+
+
+app.include_router(pose_router)
 
 
 @app.get("/health")
@@ -67,18 +74,31 @@ async def analyse(
             raise HTTPException(422, f"Bad calibration: {e}") from e
         except (RuntimeError, ValueError) as e:
             raise HTTPException(422, str(e)) from e
-        motion, keys = None, None
+        motion, keys, clip_pose = None, None, None
+        fps_v = float(result.video.capture_fps)
+        # this ball's own release (the ball's first detection) and impact (the detected contact), as frames of this clip
+        seen = result.track.measured if result.track is not None else []
+        release = int(seen[0].frame) if seen else None
+        impact = int(round(result.contact.frame)) if result.contact is not None else None
         if body:
-            fps_v = float(result.video.capture_fps)
-            # this ball's own release (the ball's first detection) and impact (the detected contact), as frames of this clip
-            seen = result.track.measured if result.track is not None else []
-            release = int(seen[0].frame) if seen else None
-            impact = int(round(result.contact.frame)) if result.contact is not None else None
+            clip_pose = _read_pose(path, (seen[0].x, seen[0].y) if seen else None)
+        if body:
             motion = gvhmr_mod.run_gvhmr(path, fps_v, impact, release)
-            if motion is None:
+            if motion is None and clip_pose is not None:
                 # GVHMR gave nothing for THIS ball: use this ball's own 2D keypoints, else nothing (the replay says so; it never plays a stock swing)
-                got = keypoints_mod.extract_pose(path, (seen[-1].x, seen[-1].y) if seen else None)
-                keys = keypoints_mod.select_keys(got[0], fps_v, got[1], release, impact) if got else None
+                keys = keypoints_mod.keys_from_clip_pose(clip_pose, fps_v, release, impact)
     out = result.to_dict() if details else result.story.model_dump()
     # `body` is this ball's SMPL motion, or null when GVHMR is not set up here or failed; then `keys` is this ball's own 2D key poses, or null; with neither the replay holds the stance and says no motion was read
-    return {**out, "body": motion, "keys": keys} if body else out
+    extra: dict = {}
+    if body:
+        extra.update({"body": motion, "keys": keys})
+    return {**out, **extra} if extra else out
+
+
+def _read_pose(path: Path, hint: tuple[float, float] | None) -> dict | None:
+    """The batter's pose, for the GVHMR fallback keypoints only (the website's replay pose is read by the background job in poseservice.py). Never raises into the request."""
+    try:
+        return pose_mod.read_whole_clip(path, hint)
+    except Exception:  # noqa: BLE001
+        log.exception("pose: could not read %s", path)
+        return None

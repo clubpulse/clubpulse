@@ -11,6 +11,8 @@ import {
   type BallRow, type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionRow, type SessionSummary,
 } from './model';
 import { gvhmrAllowed, type BodyMotion, type KeyPose } from './contest/bodyspec';
+import { POSE_BUCKET, posePathFor } from './replay/clip-pose';
+import { startPoseJob } from './replay/pose-job';
 import { trackerFromEnv, type BallShotTracker, type TrackerReading } from './tracker';
 
 type Db = SupabaseClient;
@@ -172,6 +174,8 @@ async function removePaths(db: Db, paths: Array<string | null | undefined>) {
   const names = paths.filter((path): path is string => !!path);
   if (names.length === 0) return;
   await db.storage.from(NET_LAB_BUCKET).remove(names);
+  // the keypoints live in their own private bucket, under the clip's path; they go with the clip
+  await db.storage.from(POSE_BUCKET).remove(names.map(posePathFor)).catch(() => undefined);
 }
 
 export async function deleteSession(db: Db, userId: string, sessionId: string): Promise<ApiResult<{ ok: true }>> {
@@ -284,6 +288,8 @@ export async function analyseBall(db: Db, userId: string, ballId: string, tracke
     cameraEnd: owned.session.camera_end as CameraEnd,
     ...(wantBody ? { wantBody: true } : {}),
   });
+  // the body is read as a background job (minutes, not seconds); this never waits for it and never fails the ball
+  if (owned.ball.storage_path) await startPoseJob(db as never, { id: owned.ball.id, storage_path: owned.ball.storage_path }).catch(() => undefined);
   const { data, error } = await db.from('net_lab_balls').update(readingPatch(reading)).eq('id', ballId).eq('user_id', userId).select('id, session_id, ball_index, analysis_state, ball_speed_kph, shot_speed_kph, line, length, projected_runs, runs, is_wicket, wagon_deg, tracker_note, uploaded_at, storage_path').single();
   const blocked = problem(error);
   if (blocked) return blocked;

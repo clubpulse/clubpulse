@@ -1,5 +1,6 @@
 // The replay loader: who may open a ball's clip. The junior rule is the same one the coach chat uses (club marking or date of birth).
 jest.mock('server-only', () => ({}));
+const stored = { downloads: [] as string[], doc: null as unknown };
 const state = { junior: false, dbs: [] as Array<{ status: string; expiry_date: string | null }>, booked: true, locked: null as unknown };
 jest.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
@@ -14,7 +15,10 @@ jest.mock('@/lib/supabase/admin', () => ({
       q.then = (r: (v: unknown) => unknown) => Promise.resolve({ data: rowsFor() }).then(r);
       return q;
     },
-    storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: 'https://signed.example/clip' }, error: null }) }) },
+    storage: { from: () => ({
+      createSignedUrl: async () => ({ data: { signedUrl: 'https://signed.example/clip' }, error: null }),
+      download: async (path: string) => { stored.downloads.push(path); return stored.doc ? { data: new Blob([JSON.stringify(stored.doc)]), error: null } : { data: null, error: { message: 'not found' } }; },
+    }) },
   }),
 }));
 jest.mock('@/lib/account/lock', () => ({ ...jest.requireActual('@/lib/account/lock'), accountLockFor: async () => ({ locked: false, reason: null, junior: state.junior, message: null }) }));
@@ -28,7 +32,7 @@ const OWNER = 'owner-1';
 const COACH = 'coach-1';
 const future = '2099-01-01';
 
-beforeEach(() => { state.junior = false; state.dbs = []; state.booked = true; state.locked = null; });
+beforeEach(() => { state.junior = false; state.dbs = []; state.booked = true; state.locked = null; stored.downloads = []; stored.doc = null; });
 
 describe('loadReplay', () => {
   it('lets the owner in', async () => { const r = await loadReplay(OWNER, BALL); expect(r.ok && r.data.as).toBe('owner'); });
@@ -50,4 +54,53 @@ describe('loadReplay', () => {
   });
   it('keeps the consent lock for everyone', async () => { state.locked = { error: 'locked' }; const r = await loadReplay(OWNER, BALL); expect(!r.ok && r.status).toBe(403); });
   it('turns away a bad id', async () => { const r = await loadReplay(OWNER, 'nope'); expect(!r.ok && r.status).toBe(404); });
+});
+
+const POSE = { version: 1, models: {}, fps: 30, sourceFps: 30, width: 1920, height: 1080, frames: [{ i: 0, t: 0, kp: Array.from({ length: 17 }, () => [0.5, 0.5, 0.9]) }] };
+
+describe('loadReplay and the stored keypoints', () => {
+  it('gives the owner the keypoints stored for this ball', async () => {
+    stored.doc = POSE;
+    const r = await loadReplay(OWNER, BALL);
+    expect(r.ok && r.data.pose?.frames).toHaveLength(1);
+    expect(stored.downloads).toEqual(['u/c.mp4.json']);  // in the private pose bucket, not the clips bucket
+  });
+  it('gives a linked coach the same, by the same rule as the clip', async () => {
+    stored.doc = POSE;
+    const r = await loadReplay(COACH, BALL);
+    expect(r.ok && r.data.pose).not.toBeNull();
+  });
+  it('has no body, and still replays, when none was stored or it cannot be read', async () => {
+    const none = await loadReplay(OWNER, BALL);
+    expect(none.ok && none.data.pose).toBeNull();
+    expect(none.ok && none.data.poseRecord.state).toBe('none');
+    stored.doc = { nonsense: true };
+    const bad = await loadReplay(OWNER, BALL);
+    expect(bad.ok && bad.data.pose).toBeNull();
+  });
+  it('says the body is being read while a fresh job is waiting, and failed once it is stale', async () => {
+    stored.doc = { status: 'reading', startedAt: new Date().toISOString() };
+    const fresh = await loadReplay(OWNER, BALL);
+    expect(fresh.ok && fresh.data.poseRecord.state).toBe('reading');
+    expect(fresh.ok && fresh.data.pose).toBeNull();
+    stored.doc = { status: 'reading', startedAt: new Date(Date.now() - 31 * 60 * 1000).toISOString() };
+    const stale = await loadReplay(OWNER, BALL);
+    expect(stale.ok && stale.data.poseRecord.state).toBe('failed');
+    stored.doc = { status: 'failed', reason: 'No batter was found in this clip.' };
+    const failed = await loadReplay(OWNER, BALL);
+    expect(failed.ok && failed.data.poseRecord).toEqual({ state: 'failed', reason: 'No batter was found in this clip.' });
+  });
+  it('never touches the keypoints for someone who may not see the clip', async () => {
+    stored.doc = POSE;
+    state.booked = false;
+    const stranger = await loadReplay(COACH, BALL);
+    expect(stranger.ok).toBe(false);
+    state.booked = true; state.junior = true;
+    const noDbs = await loadReplay(COACH, BALL);
+    expect(noDbs.ok).toBe(false);
+    state.locked = { error: 'locked' };
+    const locked = await loadReplay(OWNER, BALL);
+    expect(locked.ok).toBe(false);
+    expect(stored.downloads).toEqual([]);
+  });
 });

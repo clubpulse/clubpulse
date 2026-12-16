@@ -28,7 +28,7 @@ export default async function NetLabReplayPage({ params, searchParams }: { param
     <div className="min-h-dvh bg-[#0A1024] text-white">
       <main className={`mx-auto max-w-6xl ${embed ? 'p-2' : 'p-4 lg:p-8'}`}>
         {!embed && <h1 className="mb-3 text-2xl font-extrabold" style={{ fontFamily: 'var(--font-syne, inherit)' }}>{d.label}</h1>}
-        <ClipReplay ballId={d.ballId} clipUrl={d.clipUrl} hand={d.hand} cameraEnd={d.cameraEnd} title={d.label} />
+        <ClipReplay ballId={d.ballId} clipUrl={d.clipUrl} hand={d.hand} cameraEnd={d.cameraEnd} title={d.label} pose={d.pose} poseState={d.poseRecord.state} canReadBody={d.as === 'owner'} />
       </main>
     </div>
   );

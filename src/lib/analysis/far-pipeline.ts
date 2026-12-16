@@ -2,15 +2,16 @@
  * Far-distance batting read for an uploaded clip: find the people, track them, pick the batter, crop and enlarge
  * the batter, run the pose model on the crop and put the landmarks back in full-frame coordinates.
  *
- * NOT YET MEASURED and OFF BY DEFAULT: it only runs when the page address has ?far=1 and the mode is batting.
- * Any failure returns null so the normal whole-frame read runs instead. The pose model is RTMPose-m (ONNX,
- * onnxruntime-web) with MediaPipe Heavy on the crop as the fallback when the ONNX model cannot load.
+ * This is the batting read for every uploaded clip. People are found with RTMDet (person) and the batter's crop is read with RTMPose-m,
+ * both ONNX in onnxruntime-web, loaded from /api/models/<name> (private storage or a CDN, never git). There is no MediaPipe fallback:
+ * when a model cannot load, or the batter cannot be picked, the read says so (see lastFarFailure) and the caller tells the person.
  *
  * Runs on the player's device. Nothing here uploads a frame or a landmark anywhere.
  */
 
 import type { Box, Detection } from '@/lib/analysis/player-track';
 import { PlayerTracker } from '@/lib/analysis/player-track';
+import { DET_PAD, DET_SIZE, letterbox, parseDetections, toDetTensor } from '@/lib/analysis/rtmdet';
 import { chooseBatter, SURE_MARGIN } from '@/lib/analysis/batter-select';
 import { usablePose, smoothCrops, toFrame, upscaleSize, poseBox, type Frame } from '@/lib/analysis/crop-map';
 import { filterJoints } from '@/lib/analysis/joint-filter';
@@ -20,28 +21,27 @@ import {
   MODEL_INPUT, cropSource, decodeSimcc, keypointsToFrame, mapCoco17, modelBox, toTensor,
 } from '@/lib/analysis/rtmw-decode';
 
-// Hosts: the wasm loader and .wasm come from jsDelivr and the person detector and Heavy models from
-// storage.googleapis.com, all already in the CSP. The RTMPose-m file is served from this site (see below).
+// Hosts: the MediaPipe wasm loader (only the bat finder still uses it) and the ONNX wasm come from jsDelivr, already in the CSP.
+// The two RTM model files come from this site's /api/models route, which redirects to private storage (a *.supabase.co link, in connect-src) or a CDN.
 export const FAR_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.0/wasm';
+/** The bat finder (bat-read.ts) still uses MediaPipe's object detector for the "baseball bat" class. The batter is never found with it. */
 export const FAR_PERSON_MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float32/1/efficientdet_lite0.tflite';
-export const FAR_HEAVY_MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task';
 export const FAR_ORT_WASM_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
 /**
- * The extracted end2end.onnx of RTMPose-m (body7, 256x192, 17 keypoints, about 54 MB, Apache-2.0). The file is NOT
- * in the repo: it has to be placed under public/ (or this path pointed at Hugging Face and the CSP extended)
- * after the file-size question is settled. When it is missing the read falls back to MediaPipe Heavy.
+ * The extracted end2end.onnx files of RTMPose-m (body7, 256x192, 17 keypoints, Apache-2.0) and RTMDet person (Apache-2.0). They are NOT in the repo:
+ * they are uploaded once to private storage (migration 20261216000011) or a CDN (RTM_MODEL_BASE_URL) and reached through these two paths.
  */
-export const FAR_POSE_MODEL_PATH = '/models/rtmpose-m/end2end.onnx';
-const MODEL_CACHE = 'shiftup-pose-models-v1';
+export const FAR_POSE_MODEL_PATH = '/api/models/rtmpose-m';
+export const FAR_DETECTOR_MODEL_PATH = '/api/models/rtmdet-person';
+const MODEL_CACHE = 'shiftup-pose-models-v2';
+/** Thrown when a model file cannot be fetched or started, so the caller can say that plainly. */
+export const MODEL_UNAVAILABLE = 'model-unavailable';
 
 /** Detect every this many sampled frames; the tracker carries the boxes in between */
 const DETECT_EVERY = 3;
-/** Upscale the player to about this many pixels tall before the pose model (MediaPipe path) */
-const TARGET_PLAYER_PX = 640;
 const FIRST_SECOND = 1;
-/** Under this many pixels tall the batter is read with MediaPipe Heavy on a large upscale (RTMPose-m's 192x256 input is too coarse) */
+/** Under this many pixels tall the batter is small in the frame: the read still runs, but a start that could not be read says so */
 export const SMALL_BODY_PX = 200;
 /** A box may be used this far before the track's first detection (half a sampled step) */
 const BOX_LEAD = 0.02;
@@ -50,7 +50,7 @@ export const PAN_HOLD = 0.5;
 /** A box height change between samples above this share is a zoom: the crop follows it raw */
 export const ZOOM_CHANGE = 0.2;
 
-/** ?far=1&farlog=1 prints why frames are rejected and which model read the small ones */
+/** ?farlog=1 prints why frames are rejected */
 function farLog(): boolean {
   try { return new URLSearchParams(window.location.search).get('farlog') === '1'; } catch { return false; }
 }
@@ -69,27 +69,21 @@ function failFar(reason: string): null {
 /** The far read gives up only when more than this share of its samples would not seek */
 export const MAX_SKIPPED_SHARE = 0.1;
 
-export function farRequested(): boolean {
-  try { return new URLSearchParams(window.location.search).get('far') === '1'; } catch { return false; }
-}
-
 export type FarRead = {
   frames: Landmark[][];
   times: number[];
   seen: number;
   extra: number;
-  backend: 'rtmpose-m' | 'mediapipe-heavy';
-  /** Which ONNX execution provider ran (webgpu, webgl, wasm), or null for MediaPipe Heavy */
+  backend: 'rtmpose-m';
+  /** Which ONNX execution provider ran (webgpu, webgl, wasm) */
   engine: string | null;
   /** The batter's median height in source pixels: the far read judges size by this, not by share of frame */
   playerPx: number;
   /** One calm sentence for the player, when the batter is very small */
   notice: string | null;
-  /** Sampled frames read with Heavy because the batter was under SMALL_BODY_PX tall */
-  smallHeavyFrames: number;
   /** Times of the sampled frames flagged as camera pan or zoom: the stroke is never looked for just after them */
   panTimes: number[];
-  /** The pick was close: the normal read is better than guessing, and tap-to-confirm is not built yet */
+  /** The pick was close: the read is not guessed, the caller asks the person to film again (tap-to-confirm is not built yet) */
   unsure: boolean;
   /** Milliseconds per stage, for ?farlog=1 */
   timing?: FarTiming;
@@ -167,25 +161,42 @@ async function cachedModel(url: string): Promise<Uint8Array> {
   return new Uint8Array(await res.arrayBuffer());
 }
 
-async function rtmposeBackend(): Promise<PoseBackend> {
+type Ort = typeof import('onnxruntime-web');
+type OrtSession = Awaited<ReturnType<Ort['InferenceSession']['create']>>;
+
+async function loadOrt(): Promise<Ort> {
   const ort = await import('onnxruntime-web');
   ort.env.wasm.wasmPaths = FAR_ORT_WASM_URL;
   // Several wasm threads need cross-origin isolation (SharedArrayBuffer); without it one thread is all there is
   ort.env.wasm.numThreads = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated
     ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1)) : 1;
-  const bytes = await cachedModel(FAR_POSE_MODEL_PATH);
-  // WebGPU first, then WebGL, then wasm, as the brief asks. A provider that cannot start throws, so try each.
-  let session: Awaited<ReturnType<typeof ort.InferenceSession.create>> | null = null;
-  let engine = '';
+  return ort;
+}
+
+/** The model file through /api/models; any failure to get it is reported as MODEL_UNAVAILABLE, never swallowed into a different model. */
+async function modelBytes(path: string): Promise<Uint8Array> {
+  try { return await cachedModel(path); } catch (err) { throw new Error(`${MODEL_UNAVAILABLE}: ${path} (${err instanceof Error ? err.message : String(err)})`); }
+}
+
+async function openSession(ort: Ort, bytes: Uint8Array, label: string): Promise<{ session: OrtSession; engine: string }> {
+  // WebGPU first, then WebGL, then wasm. A provider that cannot start throws, so try each.
   // ?ep=wasm (or webgpu, webgl) pins one provider so a measurement run can be repeated exactly
   const wanted = (() => { try { return new URLSearchParams(window.location.search).get('ep'); } catch { return null; } })();
   const providers = wanted && ['webgpu', 'webgl', 'wasm'].includes(wanted) ? [wanted] : ['webgpu', 'webgl', 'wasm'];
   for (const provider of providers) {
-    try { session = await ort.InferenceSession.create(bytes, { executionProviders: [provider] }); engine = provider; break; } catch { /* next */ }
+    try {
+      const session = await ort.InferenceSession.create(bytes, { executionProviders: [provider] });
+      console.info(`[far] ${label} engine:`, provider, `(wasm threads ${ort.env.wasm.numThreads})`);
+      return { session, engine: provider };
+    } catch { /* next */ }
   }
-  if (!session) throw new Error('no onnx provider');
-  console.info('[far] RTMPose-m engine:', engine, `(wasm threads ${ort.env.wasm.numThreads})`);
-  const live = session;
+  throw new Error(`${MODEL_UNAVAILABLE}: ${label} could not start on any engine`);
+}
+
+async function rtmposeBackend(): Promise<PoseBackend> {
+  const ort = await loadOrt();
+  const bytes = await modelBytes(FAR_POSE_MODEL_PATH);
+  const { session: live, engine } = await openSession(ort, bytes, 'RTMPose-m');
   const input = MODEL_INPUT['rtmpose-m'];
   const canvas = document.createElement('canvas');
   canvas.width = input.width;
@@ -215,39 +226,41 @@ async function rtmposeBackend(): Promise<PoseBackend> {
   };
 }
 
-async function heavyBackend(): Promise<PoseBackend> {
-  const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
-  const vision = await FilesetResolver.forVisionTasks(FAR_WASM_URL);
-  const landmarker = await PoseLandmarker.createFromOptions(vision, {
-    baseOptions: { modelAssetPath: FAR_HEAVY_MODEL_URL, delegate: 'GPU' },
-    runningMode: 'IMAGE',
-    numPoses: 1,
-  });
+// ---------- person detector (RTMDet, replaces MediaPipe's for the batter) ----------
+
+export type PersonDetector = { engine: string; detect: (video: HTMLVideoElement) => Promise<Detection[]>; close: () => void };
+
+export async function loadPersonDetector(): Promise<PersonDetector> {
+  const ort = await loadOrt();
+  const bytes = await modelBytes(FAR_DETECTOR_MODEL_PATH);
+  const { session, engine } = await openSession(ort, bytes, 'RTMDet person');
   const canvas = document.createElement('canvas');
+  canvas.width = DET_SIZE;
+  canvas.height = DET_SIZE;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('no canvas');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   return {
-    name: 'mediapipe-heavy',
-    engine: null,
-    close: () => landmarker.close(),
-    read: async (video, body, crop) => {
-      if (!crop) return null;
-      const size = upscaleSize(crop, body, TARGET_PLAYER_PX);
-      canvas.width = size.width;
-      canvas.height = size.height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return null;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(video, crop.x, crop.y, crop.w, crop.h, 0, 0, size.width, size.height);
-      const found = landmarker.detect(canvas);
-      const lm = found.landmarks?.[0];
-      if (!lm) return null;
-      return toFrame(lm as Landmark[], crop, { width: video.videoWidth, height: video.videoHeight });
+    engine,
+    close: () => { void session.release(); },
+    detect: async (video) => {
+      const w = video.videoWidth, h = video.videoHeight;
+      const lb = letterbox(w, h);
+      ctx.fillStyle = `rgb(${DET_PAD},${DET_PAD},${DET_PAD})`;
+      ctx.fillRect(0, 0, DET_SIZE, DET_SIZE);
+      ctx.drawImage(video, 0, 0, w, h, 0, 0, lb.width, lb.height);
+      const data = ctx.getImageData(0, 0, DET_SIZE, DET_SIZE).data;
+      const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', toDetTensor(data), [1, 3, DET_SIZE, DET_SIZE]) });
+      const dets = out[session.outputNames[0]].data as Float32Array;
+      const labels = out[session.outputNames[1]].data as ArrayLike<number | bigint>;
+      return parseDetections(dets, labels, lb, w, h);
     },
   };
 }
 
 async function loadBackend(): Promise<PoseBackend> {
-  try { return await rtmposeBackend(); } catch { return heavyBackend(); }
+  return rtmposeBackend();
 }
 
 // ---------- tracks to per-frame boxes ----------
@@ -351,10 +364,11 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
   let decodeMs = 0, detectMs = 0, poseMs = 0;
   const timed = async (work: () => Promise<void>) => { const t0 = performance.now(); await work(); decodeMs += performance.now() - t0; };
   let backend: PoseBackend | null = null;
-  let small: PoseBackend | null = null;
+  let detectorEngine: string | null = null;
   try {
     // Pass 1: who is in the clip. Detect every few frames and let the tracker follow people between them.
-    const detector = await loadDetector();
+    const detector = await loadPersonDetector();
+    detectorEngine = detector.engine;
     const tracker = new PlayerTracker();
     const firstSecond: SeenPerson[] = [];
     let detectTotal = 0, detectSkipped = 0;
@@ -375,12 +389,8 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
         }
         if (o.isCancelled()) return null;
         const d0 = performance.now();
-        const found = detector.detect(video);
+        const dets: Detection[] = await detector.detect(video);
         detectMs += performance.now() - d0;
-        const dets: Detection[] = (found.detections ?? []).flatMap((d) => {
-          const b = d.boundingBox;
-          return b ? [{ box: { x: b.originX, y: b.originY, w: b.width, h: b.height }, score: d.categories[0]?.score ?? 0 }] : [];
-        });
         if (t < FIRST_SECOND) dets.forEach((d) => firstSecond.push({ t, box: d.box }));
         tracker.update(t, dets);
         o.onProgress(Math.round((t / last) * 40));
@@ -388,8 +398,8 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     } finally { detector.close(); }
 
     const choice = chooseBatter(tracker.tracks, frame);
-    if (choice.id === null || choice.margin < SURE_MARGIN) console.info(`[far] batter not picked with confidence: id ${choice.id}, margin ${choice.margin}; the normal read runs`);
-    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'mediapipe-heavy', engine: null, playerPx: 0, notice: null, smallHeavyFrames: 0, panTimes: [], unsure: true };
+    if (choice.id === null || choice.margin < SURE_MARGIN) console.info(`[far] batter not picked with confidence: id ${choice.id}, margin ${choice.margin}`);
+    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'rtmpose-m', engine: null, playerPx: 0, notice: null, panTimes: [], unsure: true };
     const batter = tracker.tracks.find((tr) => tr.id === choice.id);
     if (!batter) return failFar(`the chosen track ${choice.id} is not in the tracker (tracks: ${tracker.tracks.map((tr) => tr.id).join(',')})`);
 
@@ -415,7 +425,6 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     backend = await loadBackend();
     const verbose = farLog();
     const unreadSmall: number[] = [];
-    let smallHeavyFrames = 0;
 
     const frames: Landmark[][] = [];
     const kept: number[] = [];
@@ -436,11 +445,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
       const body = bodies[i];
       if (!body) noBox += 1;
       if (body) {
-        // A batter under SMALL_BODY_PX is read with Heavy on a large upscale; the rest with the main model
-        const useSmall: boolean = body.h < SMALL_BODY_PX && backend.name !== 'mediapipe-heavy';
-        if (useSmall && !small) small = await heavyBackend().catch(() => null);
-        const reader: PoseBackend = useSmall && small ? small : backend;
-        if (reader !== backend) smallHeavyFrames += 1;
+        const reader: PoseBackend = backend;
         const p0 = performance.now();
         const lm = await reader.read(video, body, crops[i], frame);
         poseMs += performance.now() - p0;
@@ -464,7 +469,6 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
 
     const heights = batter.points.filter((p) => p.seen).map((p) => p.box.h).sort((a, b) => a - b);
     const playerPx = heights[Math.floor(heights.length / 2)] ?? 0;
-    if (smallHeavyFrames > 0) console.info(`[far] ${smallHeavyFrames} frames with a batter under ${SMALL_BODY_PX} px read with MediaPipe Heavy; ${unreadSmall.length} of them still unread`);
     const note = farClipNotice({ playerPx, videoHeightPx: frame.height, fps: 1 / o.step });
     // A pan blanks its frames and the PAN_HOLD seconds after the last one: the camera is still settling then
     const blankedAt = (i: number): boolean => {
@@ -475,17 +479,16 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
       // Not read while the camera whips round: every joint is marked unseen so the stroke is never found there
       .map((lm, i) => (blankedAt(i) ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
     const threads = backend.engine === 'wasm' ? (backend.threads ?? null) : null;
-    const timing: FarTiming = { decodeMs: Math.round(decodeMs), detectMs: Math.round(detectMs), poseMs: Math.round(poseMs), farMs: Math.round(performance.now() - started), frames: kept.length, backend: backend.name, engine: backend.engine, threads, detector: lastDetectorDelegate, boxChecksum: boxChecksum(bodies) };
+    const timing: FarTiming = { decodeMs: Math.round(decodeMs), detectMs: Math.round(detectMs), poseMs: Math.round(poseMs), farMs: Math.round(performance.now() - started), frames: kept.length, backend: backend.name, engine: backend.engine, threads, detector: detectorEngine, boxChecksum: boxChecksum(bodies) };
     return {
       timing, checksum: landmarkChecksum(filtered),
       frames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
       notice: note.tooSmall ? SMALL_PLAYER_MESSAGE : unreadSmall.length >= 3 ? SMALL_START_MESSAGE : note.advice,
-      smallHeavyFrames, panTimes: times.filter((_, i) => panning[i]), unsure: false,
+      panTimes: times.filter((_, i) => panning[i]), unsure: false,
     };
   } catch (err) {
     return failFar(`error: ${err instanceof Error ? err.message : String(err)}`);
   } finally {
     backend?.close();
-    small?.close();
   }
 }

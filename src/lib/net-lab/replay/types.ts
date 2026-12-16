@@ -1,4 +1,4 @@
-// Net Lab real-clip replay: the shapes shared by the geometry, the gates, the on-device reader and the screen.
+// Net Lab real-clip replay: the shapes shared by the geometry, the gates, the on-device ball reader and the screen.
 // Everything is in the video's own picture: x and y run 0 to 1 across and down the frame, and t is seconds into the clip.
 // Nothing here is a model of a person. A figure is never drawn; only what was read from this ball's own clip.
 import type { Landmark } from '@/lib/analysis/pose-metrics';
@@ -11,7 +11,7 @@ export type BallSample = { t: number; x: number; y: number; conf: number };
 /** Moments in the clip. A moment the tracker did not find is null, never guessed. */
 export type ReplayEvents = { releaseT: number | null; bounceT: number | null; impactT: number | null };
 
-/** The 33 MediaPipe pose points for one sampled moment of the clip. */
+/** The body for one sampled moment of the clip, in the 33-point layout the bat and measures read. It comes from the keypoints the tracker service stored (RTMPose, 17 points); points it cannot give have visibility 0. */
 export type PoseSample = { t: number; lm: Landmark[] };
 
 export type ReplayView = 'side' | 'front';
@@ -38,7 +38,8 @@ export type ReplayAnalysis = {
 /** Ground frame in metres: x across the pitch (off side positive), z along it from the bowler's stumps, y up. */
 export type PitchSample = { t: number; x: number; y: number; z: number };
 
-export const REPLAY_VERSION = 1;
+// 2: the body is no longer read on the device, so a version 1 entry (which holds an on-device pose) is not trusted.
+export const REPLAY_VERSION = 2;
 export const REPLAY_SPEEDS = [0.25, 0.5, 1] as const;
 export type ReplaySpeed = (typeof REPLAY_SPEEDS)[number];
 

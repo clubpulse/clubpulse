@@ -8,12 +8,14 @@ import { ukToday } from '@/lib/utils/uk-date';
 import { NET_LAB_BUCKET, type CameraEnd, type Hand } from '../model';
 import { netLabGate } from '../service';
 import { replayAccess } from './access';
+import { readPoseRecord, type PoseRecord } from './pose-job';
+import type { ClipPose } from './clip-pose';
 
 /** The link lives only as long as someone watches. The page is opened again for a fresh one. */
 export const REPLAY_LINK_SECONDS = 15 * 60;
 
 export type ReplayLoad =
-  | { ok: true; data: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; label: string; as: 'owner' | 'coach' } }
+  | { ok: true; data: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; label: string; as: 'owner' | 'coach'; storagePath: string; pose: ClipPose | null; poseRecord: PoseRecord } }
   | { ok: false; status: number; error: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -53,8 +55,10 @@ export async function loadReplay(viewerId: string, ballId: string): Promise<Repl
   if (!s) return none(404, 'Ball not found.');
   const signed = await db.storage.from(NET_LAB_BUCKET).createSignedUrl(row.storage_path, REPLAY_LINK_SECONDS);
   if (signed.error || !signed.data?.signedUrl) return none(502, 'The clip could not be loaded.');
+  // the body keypoints the tracker service stored for this ball; read only now, after the checks above
+  const poseRecord = await readPoseRecord(db as never, row.storage_path);
   return {
     ok: true,
-    data: { ballId: row.id, clipUrl: signed.data.signedUrl, hand: s.handedness === 'LHB' ? 'LHB' : 'RHB', cameraEnd: s.camera_end === 'batter' ? 'batter' : 'bowler', label: `Ball ${row.ball_index + 1}`, as: verdict.as },
+    data: { ballId: row.id, clipUrl: signed.data.signedUrl, hand: s.handedness === 'LHB' ? 'LHB' : 'RHB', cameraEnd: s.camera_end === 'batter' ? 'batter' : 'bowler', label: `Ball ${row.ball_index + 1}`, as: verdict.as, storagePath: row.storage_path, pose: poseRecord.state === 'ready' ? poseRecord.pose : null, poseRecord },
   };
 }

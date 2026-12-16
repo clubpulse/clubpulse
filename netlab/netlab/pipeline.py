@@ -21,7 +21,7 @@ from .config import (
     StaticFilterConfig,
     TrackerConfig,
 )
-from .detect import BlobDetector, BrightBlobDetector, Detector, YoloDetector
+from .detect import BlobDetector, BrightBlobDetector, Detector, RtmDetDetector, YoloDetector
 from .metrics import estimate_pace, ground_y_of_pixel, length_band, line_band, line_name
 from .shot import Contact, ExitEstimate, estimate_exit, find_contact, project_runs
 from .static import drop_static
@@ -76,7 +76,14 @@ def make_detector(kind: str, weights: str | None = None, class_ids: tuple[int, .
     if kind == "yolo":
         kwargs = {} if class_ids is None else {"class_ids": class_ids}
         return YoloDetector(weights or "yolov8n.pt", **kwargs)
-    raise ValueError(f"Unknown detector '{kind}'. Use 'yolo' or 'blob'.")
+    if kind == "rtmdet":
+        import os  # noqa: PLC0415
+
+        onnx = weights or os.environ.get("NETLAB_BALL_ONNX")
+        if not onnx:
+            raise ValueError("The rtmdet detector needs a ball model: pass weights or set NETLAB_BALL_ONNX.")
+        return RtmDetDetector(onnx)
+    raise ValueError(f"Unknown detector '{kind}'. Use 'yolo', 'rtmdet' or 'blob'.")
 
 
 def check_setup(cal: Calibration, fps: float, width: int, height: int, cfg: CalibrationConfig = CalibrationConfig()) -> list[str]:  # noqa: B008

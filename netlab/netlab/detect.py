@@ -1,8 +1,9 @@
 """Ball detectors. Everything else talks to the `Detector` protocol, so the detector can be swapped.
 
-LICENCE: the ball detector is Ultralytics YOLO. Ultralytics is AGPL-3.0 until the commercial licence is in place.
-Decision (Ishwar, 11 Dec 2026): keep YOLO. The commercial Ultralytics licence is being secured before SHIFTUP
-sells or ships this feature. Do not replace it with another detector in the meantime.
+LICENCE: `YoloDetector` is Ultralytics YOLO, AGPL-3.0. `RtmDetDetector` is RTMDet (Apache-2.0) on ONNX Runtime and is the replacement.
+Decision (Ishwar, 11 Dec 2026): keep YOLO until the commercial licence is in place. Updated 16 Dec 2026: replace it with RTMDet, but only if
+RTMDet is equal or better on the same test clips (`tools/bench_detectors.py`: ball found %, position error, missed bounces). Until that
+benchmark has been run and passes, YOLO stays and `ultralytics` stays in pyproject.toml, listed as the one exception in licence-exceptions.json.
 """
 
 from __future__ import annotations
@@ -135,3 +136,43 @@ class BrightBlobDetector(BlobDetector):
     def _diff(self, frame: np.ndarray) -> np.ndarray:
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32)
         return np.clip(gray - (self.bright - self.threshold), 0, None)
+
+
+class RtmDetDetector:
+    """RTMDet (Apache-2.0) through ONNX Runtime, for the ball. Same protocol, same crop-around-the-hint retry as the YOLO detector.
+
+    `onnx` is a single-class "ball" RTMDet exported with the NMS baked in (boxes and a score per row). The weights are provided at run time
+    (NETLAB_BALL_ONNX) and never committed. The ball is a few pixels wide, so the input is large (1280 by default).
+    """
+
+    def __init__(self, onnx: str | Path, imgsz: int = 1280, conf: float = 0.15, crop: int = 320):
+        from rtmlib import RTMDet  # noqa: PLC0415
+
+        from .pose import make_session  # noqa: PLC0415
+
+        self.imgsz, self.conf, self.crop = imgsz, conf, crop
+        self._tool = RTMDet(str(onnx), model_input_size=(imgsz, imgsz), det_mode="human", backend="onnxruntime", device="cpu")
+        self._tool.session = make_session(onnx)  # one thread, sequential, deterministic
+
+    def _run(self, img: np.ndarray, ox: float = 0.0, oy: float = 0.0) -> list[Detection]:
+        x, ratio = self._tool.preprocess(img)
+        rows = np.asarray(self._tool.inference(x)[0])
+        rows = rows.reshape(-1, rows.shape[-1])
+        if rows.shape[1] != 5:
+            raise RuntimeError("The ball model must be exported with NMS baked in (boxes and one score per row).")
+        out = []
+        for x1, y1, x2, y2, sc in rows.tolist():
+            if sc >= self.conf:
+                x1, y1, x2, y2 = (v / ratio for v in (x1, y1, x2, y2))
+                out.append(Detection(ox + (x1 + x2) / 2, oy + (y1 + y2) / 2, float(sc), x2 - x1, y2 - y1))
+        return sorted(out, key=lambda d: (-d.conf, d.x, d.y))
+
+    def detect(self, frame: np.ndarray, hint: tuple[float, float] | None = None) -> list[Detection]:
+        found = self._run(frame)
+        if found or hint is None:
+            return found
+        h, w = frame.shape[:2]
+        half = self.crop // 2
+        x0, y0 = int(max(0, min(w - self.crop, hint[0] - half))), int(max(0, min(h - self.crop, hint[1] - half)))
+        crop = frame[y0 : y0 + self.crop, x0 : x0 + self.crop]
+        return self._run(crop, x0, y0) if crop.size else []

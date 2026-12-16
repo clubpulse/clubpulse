@@ -1,0 +1,18 @@
+{
+  "_note": "Licence of every direct dependency in pyproject.toml. scripts/check-licences.mjs fails on a dependency missing from this list, and on AGPL or GPL unless it is in licence-exceptions.json.",
+  "ultralytics": "AGPL-3.0",
+  "rtmlib": "Apache-2.0",
+  "onnxruntime": "MIT",
+  "opencv-python-headless": "Apache-2.0",
+  "opencv-python": "Apache-2.0",
+  "numpy": "BSD-3-Clause",
+  "scipy": "BSD-3-Clause",
+  "filterpy": "MIT",
+  "pydantic": "MIT",
+  "fastapi": "MIT",
+  "uvicorn": "BSD-3-Clause",
+  "python-multipart": "Apache-2.0",
+  "pytest": "MIT",
+  "ruff": "MIT",
+  "httpx": "BSD-3-Clause"
+}

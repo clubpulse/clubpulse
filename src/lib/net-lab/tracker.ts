@@ -34,6 +34,8 @@
 //     "keys": { fps, aspect, releaseFrame, stages: [stance, backlift, impact, finish] } | null   // this ball's own 2D keypoints, only when wantBody; the replay's fallback when body is null
 //   }
 //
+//   The wait is 8 seconds unless NET_LAB_TRACKER_TIMEOUT_MS says otherwise (up to 120 000). The body keypoints are NOT part of this request: reading a whole clip takes
+//   minutes, so it is a separate background job (replay/pose-job.ts, NET_LAB_POSE_URL; contract in netlab/netlab/poseservice.py).
 //   202 means still working (`processing`). Anything else, or a body we cannot read, stays
 //   `pending` so the player can set the runs while the tracker catches up.
 
@@ -120,6 +122,12 @@ export function manualTracker(): BallShotTracker {
   return { read: async () => reading('manual', MANUAL_NOTE) };
 }
 
+/** How long the ball tracker is waited for (1 to 120 seconds, default 8). The body reading is a separate background job and never waits here. */
+export function timeoutMs(env: Record<string, string | undefined>): number {
+  const n = Number(env.NET_LAB_TRACKER_TIMEOUT_MS);
+  return Number.isFinite(n) && n >= 1000 && n <= 120_000 ? Math.round(n) : 8000;
+}
+
 export function trackerFromEnv(
   env: Record<string, string | undefined> = process.env as Record<string, string | undefined>,
   fetchImpl: typeof fetch = fetch,
@@ -137,7 +145,7 @@ export function trackerFromEnv(
             ...(key ? { Authorization: `Bearer ${key}` } : {}),
           },
           body: JSON.stringify({ version: 1, ...job }),
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(timeoutMs(env)),
         });
         if (res.status === 202) return reading('processing', 'Reading this ball.');
         if (!res.ok) return reading('pending', 'The tracker is not ready yet. You can set the runs.');

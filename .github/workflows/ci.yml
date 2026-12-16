@@ -18,6 +18,7 @@ jobs:
       - run: npx tsc --noEmit
       - run: npx eslint . --quiet
       - run: npm run lint:emoji
+      - run: npm run lint:licences
       - name: Start Postgres for the view checks
         run: |
           sudo apt-get update
@@ -30,6 +31,21 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
+
+  # The Net Lab tracker service (Python). The weights are never in CI, so the tests use stub models and synthetic clips.
+  netlab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Ultralytics (AGPL, the YOLO detector kept until the benchmark passes) is imported lazily, so the tests do not need it.
+      - run: pip install numpy opencv-python-headless scipy filterpy pydantic fastapi uvicorn python-multipart pytest ruff httpx onnxruntime==1.32.0 rtmlib==0.0.16
+      - run: ruff check .
+        working-directory: netlab
+      - run: python -m pytest -q
+        working-directory: netlab
 
   # Fails the workflow on high or critical advisories in the web tree. The Expo tree blocks on critical only (see below).
   audit:
