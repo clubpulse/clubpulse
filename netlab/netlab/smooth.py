@@ -13,7 +13,7 @@ import math
 MIN_CUTOFF = 1.2     # Hz: how hard a still joint is held
 BETA = 2.5           # how quickly the cutoff opens as a joint speeds up (body heights per second)
 D_CUTOFF = 1.0       # Hz: smoothing of the speed estimate itself
-MIN_SCORE = 0.2      # below this a joint is passed through untouched and restarts its filter
+MIN_SCORE = 0.3      # below this a joint is passed through untouched and restarts its filter. The same line the drawing uses, so a joint too faint to trust is never drawn as sure
 MAX_GAP_S = 0.25
 MAX_SPEED = 14.0     # body heights per second: no joint of a batter moves faster (a fast wrist in a swing is about 6)
 MIN_JUMP = 0.3       # body heights: the smallest step ever called a jump, so a long gap between samples is not
@@ -23,6 +23,7 @@ HOLD_SCORE = 0.25    # a held joint is no longer drawn as a sure one
 TORSO_MIN, TORSO_MAX = 0.4, 2.2   # the torso of a frame against the clip's median; outside this the body has collapsed (a fast zoom) or blown up
 SPAN_MIN = 0.25      # the width of the body against its height, against the clip's median; a vertical squiggle is far under it
 SURE = 0.3           # a joint counts for these checks only when it is at least this sure
+CORE_ARM = (5, 6, 7, 8, 11, 12)   # shoulders, elbows, hips: when any of these is under SURE the frame is not a body worth drawing
 
 
 def _alpha(cutoff: float, dt: float) -> float:
@@ -65,6 +66,12 @@ def _torso(row: list[list[float]], kx: float, ky: float) -> float | None:
     sx, sy = (row[5][0] + row[6][0]) / 2 * kx, (row[5][1] + row[6][1]) / 2 * ky
     hx, hy = (row[11][0] + row[12][0]) / 2 * kx, (row[11][1] + row[12][1]) / 2 * ky
     return math.hypot(sx - hx, sy - hy)
+
+
+def _weak_core(row: list[list[float]]) -> bool:
+    """True when a shoulder, elbow or hip is under SURE. A fast zoom blurs the body and these scores fall to about 0.2 to 0.3 while the joints
+    pile into a vertical line; that frame must be held, not drawn."""
+    return len(row) >= 13 and min(row[j][2] for j in CORE_ARM) < SURE
 
 
 def _span(row: list[list[float]], kx: float, ky: float) -> float | None:
@@ -110,7 +117,9 @@ def guard_track(ts: list[float], frames: list[list[list[float]] | None], width: 
             out.append(None)
             continue
         tor, sp = _torso(f, kx, ky), _span(f, kx, ky)
-        collapsed = (med_t is not None and tor is not None and not TORSO_MIN * med_t <= tor <= TORSO_MAX * med_t) or \
+        # A body that is sure elsewhere in the clip but whose core and arms drop under SURE here is a blurred frame, even when its shape still looks fine
+        weak = med_t is not None and _weak_core(f)
+        collapsed = weak or (med_t is not None and tor is not None and not TORSO_MIN * med_t <= tor <= TORSO_MAX * med_t) or \
                     (med_s is not None and sp is not None and sp < SPAN_MIN * med_s)
         if collapsed:
             if last_good is not None and held < MAX_HOLD:

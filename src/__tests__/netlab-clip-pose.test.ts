@@ -45,8 +45,11 @@ describe('poseSamples', () => {
     expect(s.lm[31].visibility).toBe(0);                            // foot index: not in COCO 17
   });
   it('gives a low visibility to a low score, so the gates hide it', () => {
-    const [s] = poseSamples(doc(1, person(0.2)));
-    expect(s.lm[15].visibility).toBeLessThan(0.1);
+    const k = person();
+    k[9] = [k[9][0], k[9][1], 0.35];                                // a wrist just over the 0.3 line
+    const [s] = poseSamples(doc(1, k));
+    expect(s.lm[15].visibility).toBeLessThan(0.3);
+    expect(poseSamples(doc(1, person(0.2)))).toHaveLength(0);       // a whole frame under the line is held, not drawn
   });
   it('skips a moment with nobody in it', () => { expect(poseSamples({ ...doc(2), frames: [{ i: 0, t: 0, kp: null }, { i: 1, t: 0.03, kp: person() }] })).toHaveLength(1); });
 });
@@ -122,5 +125,24 @@ describe('analyseBall, deleteBall and the stored pose', () => {
       { bucket: 'net-lab-clips', names: ['u/s1/b1.mp4'] },
       { bucket: POSE_BUCKET, names: [posePathFor('u/s1/b1.mp4')] },
     ]);
+  });
+});
+
+describe('poseSamples at the 0.3 line', () => {
+  const kp = (score: number) => Array.from({ length: 17 }, (_, i) => [0.4 + i * 0.01, 0.2 + i * 0.03, score] as [number, number, number]);
+  const withScores = (frames: Array<[number, [number, number, number][]]>): ClipPose => ({
+    version: CLIP_POSE_VERSION, models: {}, fps: 30, sourceFps: 30, width: 1920, height: 1080,
+    frames: frames.map(([t, k], i) => ({ i, t, kp: k })),
+  });
+  it('leaves out a blurred frame whose shoulders, elbows or hips are under 0.3, so the drawing holds the last clean pose', () => {
+    const doc = withScores([[0.5, kp(0.9)], [0.6, kp(0.25)], [0.63, kp(0.21)], [0.7, kp(0.9)]]);
+    expect(poseSamples(doc).map((s) => s.t)).toEqual([0.5, 0.7]);
+  });
+  it('never draws a joint under 0.3 even in a clean frame', () => {
+    const k = kp(0.9);
+    k[9] = [k[9][0], k[9][1], 0.25];                       // a wrist
+    const [s] = poseSamples(withScores([[0.5, k]]));
+    expect(s.lm[15].visibility ?? 0).toBe(0);
+    expect(s.lm[11].visibility ?? 0).toBeGreaterThan(0.5);
   });
 });
