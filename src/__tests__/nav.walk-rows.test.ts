@@ -131,3 +131,13 @@ describe('retired Wellness pages redirect to their nearest section', () => {
     });
   }
 });
+
+describe('Academy on the phone stays inside its tab', () => {
+  it('has its own stack, a web screen in it, and the hub opens Academy pages there', () => {
+    for (const f of ['_layout.tsx', 'index.tsx', 'web.tsx']) expect(existsSync(join(root, 'expo/app/(tabs)/learn', f))).toBe(true);
+    expect(existsSync(join(root, 'expo/app/(tabs)/learn.tsx'))).toBe(false);
+    const hub = readFileSync(join(root, 'expo/components/v6/HubLanding.tsx'), 'utf8');
+    expect(hub).toContain("'/(tabs)/learn/web'");
+    expect(hub).toContain("web('/academy', 'Academy')");
+  });
+});

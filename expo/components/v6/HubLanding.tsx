@@ -46,6 +46,7 @@ function extrasFor(role: string, tab: string, go: (t: Target) => void): Extra {
       return {
         title: 'Academy',
         lead: { key: 'score', label: 'THIS WEEK' },
+        buttons: [{ text: 'Open the levels', primary: true, to: web('/academy', 'Academy') }],
         tiles: [
           { label: 'PATHWAY', title: 'Your pathway', sub: 'Lessons in order', color: C.teal, icon: 'trail-sign-outline', onPress: () => go({ screen: '/academy-pathways' }) },
           { label: 'DAILY GAME', title: 'Play today', sub: 'Earn Scores', color: C.pink, icon: 'game-controller-outline', onPress: () => go({ screen: '/scores-games' }) },
@@ -85,7 +86,8 @@ export function HubLanding({ tab }: { tab: string }) {
 
   const go = (to: Target) => {
     if ('screen' in to) router.push(to.screen as never);
-    else router.push({ pathname: '/web', params: { path: to.web, title: to.title, camera: to.camera ? '1' : '0' } } as never);
+    // Academy pages open inside the Academy tab, so the footer stays and Back returns to the list
+    else router.push({ pathname: tab === 'academy' && to.web.startsWith('/academy') ? '/(tabs)/learn/web' : '/web', params: { path: to.web, title: to.title, camera: to.camera ? '1' : '0' } } as never);
   };
   const extra = extrasFor(role, tab, go);
   const lead = extra.lead ? cards?.find((c) => c.key === extra.lead!.key) ?? null : null;

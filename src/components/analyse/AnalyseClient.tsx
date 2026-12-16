@@ -472,6 +472,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       try {
         const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as { mode?: Mode; hand?: Hand; view?: View; facing?: 'user' | 'environment' } | null;
         if (saved?.mode === 'bowling' || saved?.mode === 'batting') setMode(saved.mode);
+        // Opened from an Academy lesson: the lesson decides batting or bowling
+        const asked = new URLSearchParams(window.location.search).get('mode');
+        if (asked === 'batting' || asked === 'bowling') setMode(asked);
         if (saved?.hand === 'right' || saved?.hand === 'left') setHand(saved.hand);
         if (saved?.facing === 'user' || saved?.facing === 'environment') setFacing(saved.facing);
         else if (window.matchMedia('(pointer: coarse)').matches) setFacing('environment');
@@ -591,10 +594,15 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             { mode: m, view: vw, shotType: shot ?? null, overall, metrics: resultJson.metrics, createdAt: new Date().toISOString(), token: `${recording}:${cacheKey}` },
             ...(historyRef.current.get(kind) ?? []),
           ]);
+          const lessonParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lesson') : null;
           fetch('/api/analysis/save-result', {
             method:  'POST',
             headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
-            body:    JSON.stringify({ analysis_type: 'pose', result_json: coachData?.oneFix ? { ...resultJson, oneFix: coachData.oneFix } : resultJson, coaching_paragraph: coachData?.paragraph ?? null }),
+            body:    JSON.stringify({
+              analysis_type: 'pose', result_json: coachData?.oneFix ? { ...resultJson, oneFix: coachData.oneFix } : resultJson, coaching_paragraph: coachData?.paragraph ?? null,
+              // Opened from an Academy lesson (?lesson=...): the lesson reads this score back (the server checks the film type matches)
+              ...(lessonParam ? { lesson_id: lessonParam, score: overall, analysis: m } : {}),
+            }),
           }).catch(() => {/* silent */});
         })
         .catch(() => { if (seq === compareSeq.current) setCoaching({ state: 'idle' }); });

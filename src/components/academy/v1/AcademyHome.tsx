@@ -1,0 +1,50 @@
+// A0 (age) or A1 (Academy home): three level cards with progress rings and one Continue button.
+import Link from 'next/link';
+import { Glyph } from '@/components/icons/Glyph';
+import { AgeStep } from '@/components/wellness/v1/AgeStep';
+import { LEVELS, allLessons, trackOf } from '@/lib/academy-v1/content';
+import { BAND_LABELS } from '@/lib/academy-v1/rules';
+import { getAgeInfo } from '@/lib/academy-v1/age';
+import { loadProgress, summarise } from '@/lib/academy-v1/server';
+import { Ring, card, eyebrow, primaryButton } from '@/components/academy/v1/ui';
+
+export async function AcademyHome({ userId }: { userId: string }) {
+  const age = await getAgeInfo(userId);
+  if (age.age == null) return <div data-academy-screen="A0"><AgeStep /></div>;
+  const rows = await loadProgress(userId);
+  const { levels, passedIds } = summarise(rows);
+  const passed = new Set(passedIds);
+  const next = allLessons().find((l) => l.written && !passed.has(l.id));
+  const started = rows.length > 0;
+  const nextAt = next ? trackOf(next.id) : null;
+  const nextLabel = next && nextAt ? `${nextAt.level.title} ${nextAt.track.title} ${nextAt.index + 1}` : null;
+  return (
+    <section data-academy-screen="A1" style={{ display: 'grid', gap: 12 }} aria-label="Academy levels">
+      <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.8)' }}>Your group: <strong>{age.band ? BAND_LABELS[age.band] : ''}</strong>. You can change your age in Profile.</p>
+      {next && (
+        <Link href={`/academy/lesson/${next.id}`} style={primaryButton} data-academy-continue={next.id}>
+          {started ? 'Continue' : 'Start'} {nextLabel}
+        </Link>
+      )}
+      {levels.map((lv, i) => {
+        const level = LEVELS.find((l) => l.key === lv.key)!;
+        // The next level lights up once it opens and nothing in it has been passed yet
+        const highlight = i > 0 && lv.unlocked && lv.passed === 0 && lv.written > 0;
+        return (
+          <Link key={lv.key} href={`/academy/level/${lv.key}`} data-academy-level={lv.key} data-level-unlocked={lv.unlocked ? 'true' : 'false'}
+            style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: '#fff', borderColor: highlight ? '#C6FF1A' : undefined }}>
+            <Ring value={lv.total ? lv.passed / lv.total : 0} label={`${lv.passed} of ${lv.total} lessons passed`} />
+            <div style={{ flex: 1, display: 'grid', gap: 2 }}>
+              <strong style={{ fontSize: 18 }}>{level.title}</strong>
+              <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>
+                {lv.unlocked ? (lv.written ? `${lv.passed} of ${lv.total} lessons passed` : 'Lessons coming soon') : (lv.key === 'club' ? 'Finish Foundation to unlock' : 'Finish Club to unlock')}
+              </span>
+            </div>
+            {!lv.unlocked && <Glyph e="lock" size={22} motion="none" />}
+          </Link>
+        );
+      })}
+      {!started && <p style={{ ...eyebrow, color: 'rgba(255,255,255,0.6)' }}>Foundation is open. Club and Performance open as you go.</p>}
+    </section>
+  );
+}
