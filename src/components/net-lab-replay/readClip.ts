@@ -72,47 +72,49 @@ export async function readClip(blob: Blob, o: { hand: 'RHB' | 'LHB'; onProgress?
     if (!ctx) throw new Error('This browser cannot read video frames.');
 
     const pose = await loadPose();
-    let trackers = BALL_COLOURS.map((c) => ({ colour: c.value as BallColour, t: createTracker({ videoWidth: vw, videoHeight: vh, ball: c.value as BallColour }), seen: 0 }));
-    const poses: PoseSample[] = [];
-    let prev: Landmark[] | null = null;
+    // the model is closed on every way out: done, cancelled or failed
+    try {
+      let trackers = BALL_COLOURS.map((c) => ({ colour: c.value as BallColour, t: createTracker({ videoWidth: vw, videoHeight: vh, ball: c.value as BallColour }), seen: 0 }));
+      const poses: PoseSample[] = [];
+      let prev: Landmark[] | null = null;
 
-    for (let i = 0; i < frames; i++) {
-      if (o.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
-      const time = Math.min(Math.max(0, duration - 0.001), (i + 0.5) / SAMPLE_FPS);
-      if (Math.abs(video.currentTime - time) > 1e-4) { const s = once(video, 'seeked'); video.currentTime = time; await s; }
-      ctx.drawImage(video, 0, 0, cw, ch);
-      const data = ctx.getImageData(0, 0, cw, ch).data;
-      for (const tr of trackers) { tr.t.push(data, cw, ch); }
-      if (i === PROBE_FRAMES && trackers.length > 1) {
-        const scored = trackers.map((tr) => { try { return { tr, n: tr.t.finish().ball_positions.length }; } catch { return { tr, n: 0 }; } });
-        const win = scored.reduce((a, b) => (b.n > a.n ? b : a));
-        trackers = [win.tr];
+      for (let i = 0; i < frames; i++) {
+        if (o.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+        const time = Math.min(Math.max(0, duration - 0.001), (i + 0.5) / SAMPLE_FPS);
+        if (Math.abs(video.currentTime - time) > 1e-4) { const s = once(video, 'seeked'); video.currentTime = time; await s; }
+        ctx.drawImage(video, 0, 0, cw, ch);
+        const data = ctx.getImageData(0, 0, cw, ch).data;
+        for (const tr of trackers) { tr.t.push(data, cw, ch); }
+        if (i === PROBE_FRAMES && trackers.length > 1) {
+          const scored = trackers.map((tr) => { try { return { tr, n: tr.t.finish().ball_positions.length }; } catch { return { tr, n: 0 }; } });
+          const win = scored.reduce((a, b) => (b.n > a.n ? b : a));
+          trackers = [win.tr];
+        }
+        if (pose) {
+          try {
+            const found = pose.detect(canvas).landmarks;
+            const person = pickPerson(found, prev);
+            if (person) { prev = person.map((l) => ({ x: l.x, y: l.y, z: l.z, visibility: l.visibility })); poses.push({ t: (i + 0.5) / SAMPLE_FPS, lm: prev }); }
+          } catch { /* a frame it cannot read is a gap, not an error */ }
+        }
+        if (i % 4 === 0) { o.onProgress?.((i + 1) / frames, 'reading'); await new Promise((r) => setTimeout(r, 0)); }
       }
-      if (pose) {
-        try {
-          const found = pose.detect(canvas).landmarks;
-          const person = pickPerson(found, prev);
-          if (person) { prev = person.map((l) => ({ x: l.x, y: l.y, z: l.z, visibility: l.visibility })); poses.push({ t: (i + 0.5) / SAMPLE_FPS, lm: prev }); }
-        } catch { /* a frame it cannot read is a gap, not an error */ }
-      }
-      if (i % 4 === 0) { o.onProgress?.((i + 1) / frames, 'reading'); await new Promise((r) => setTimeout(r, 0)); }
-    }
-    pose?.close();
 
-    // The tracker with the most sightings is the ball colour. With none, there is no ball path and the screen says so.
-    const best = trackers.map((tr) => { try { return tr.t.finish(); } catch { return null; } }).filter((r) => r !== null).sort((a, b) => b!.ball_positions.length - a!.ball_positions.length)[0] ?? null;
-    const ball = best ? samplesFromTrack(best) : [];
-    const events = best ? eventsFromTrack(best, ball) : { releaseT: null, bounceT: null, impactT: null };
-    const fps = info.fps && info.fps > 0 ? info.fps : SAMPLE_FPS;
-    const view = poses.length >= 6 ? (() => { const v = detectView(poses.map((p) => p.lm), vw, vh); return { view: v.view, confident: v.confident }; })() : null;
-    const bat = readBat(poses, null, vw, vh);
-    if (bat.ok) events.impactT = findImpact(ball, bat.lines, events.bounceT, vw / vh);
-    o.onProgress?.(1, 'reading');
-    return {
-      analysis: { version: REPLAY_VERSION, fps, duration, width: vw, height: vh, ball, events, pose: poses, view, source: 'device', world: null },
-      fpsKnown: !!info.fps,
-      poseOk: !!pose,
-    };
+      // The tracker with the most sightings is the ball colour. With none, there is no ball path and the screen says so.
+      const best = trackers.map((tr) => { try { return tr.t.finish(); } catch { return null; } }).filter((r) => r !== null).sort((a, b) => b!.ball_positions.length - a!.ball_positions.length)[0] ?? null;
+      const ball = best ? samplesFromTrack(best) : [];
+      const events = best ? eventsFromTrack(best, ball) : { releaseT: null, bounceT: null, impactT: null };
+      const fps = info.fps && info.fps > 0 ? info.fps : SAMPLE_FPS;
+      const view = poses.length >= 6 ? (() => { const v = detectView(poses.map((p) => p.lm), vw, vh); return { view: v.view, confident: v.confident }; })() : null;
+      const bat = readBat(poses, null, vw, vh);
+      if (bat.ok) events.impactT = findImpact(ball, bat.lines, events.bounceT, vw / vh);
+      o.onProgress?.(1, 'reading');
+      return {
+        analysis: { version: REPLAY_VERSION, fps, duration, width: vw, height: vh, ball, events, pose: poses, view, source: 'device', world: null },
+        fpsKnown: !!info.fps,
+        poseOk: !!pose,
+      };
+    } finally { pose?.close(); }
   } finally {
     video.removeAttribute('src'); video.load(); URL.revokeObjectURL(url);
   }

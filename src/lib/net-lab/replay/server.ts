@@ -2,6 +2,7 @@
 // Owner or a linked coach only. The under-18 consent lock (netLabGate) and the coach's DBS check are the same ones the rest of the app uses.
 import 'server-only';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { accountLockFor } from '@/lib/account/lock';
 import { coachAccess } from '@/lib/launch/rules';
 import { ukToday } from '@/lib/utils/uk-date';
 import { NET_LAB_BUCKET, type CameraEnd, type Hand } from '../model';
@@ -31,12 +32,14 @@ export async function loadReplay(viewerId: string, ballId: string): Promise<Repl
     const { data: booked } = await db.from('coaching_bookings').select('id').eq('coach_user_id', viewerId).eq('player_user_id', ownerId).neq('status', 'cancelled').limit(1);
     coachLinked = ((booked ?? []) as unknown[]).length > 0;
     if (coachLinked) {
-      const [{ data: dbs }, { data: member }] = await Promise.all([
+      // junior by the club's marking or by date of birth: the same rule the coach chat uses
+      const [{ data: dbs }, state] = await Promise.all([
         db.from('dbs_checks').select('status, expiry_date').eq('user_id', viewerId),
-        db.from('club_members').select('is_junior').eq('user_id', ownerId).eq('is_active', true).eq('is_junior', true).limit(1),
+        accountLockFor(db, ownerId).catch(() => null),
       ]);
       access = coachAccess((dbs ?? []) as Array<{ status: string; expiry_date: string | null }>, ukToday());
-      ownerJunior = ((member ?? []) as unknown[]).length > 0;
+      // if the age cannot be worked out, treat the player as a junior: the coach then needs a full DBS check
+      ownerJunior = state ? state.junior : true;
     }
   }
   // the owner's own lock: the same check the upload and analyse routes make

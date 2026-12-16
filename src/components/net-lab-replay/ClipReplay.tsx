@@ -97,6 +97,15 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, preset }: 
   const seek = (t: number) => { const v = video.current; if (!v) return; v.currentTime = Math.min(Math.max(0, t), Math.max(0, (v.duration || duration) - 1e-3)); };
   const toggle = () => { const v = video.current; if (!v) return; if (v.paused) void v.play().catch(() => undefined); else v.pause(); };
   const step = (dir: 1 | -1) => { const v = video.current; if (!v) return; v.pause(); seek(stepTime(v.currentTime, dir, fps, v.duration || duration)); };
+  // a clip link that has run out: ask for a new one and carry on from the same moment
+  const resume = useRef<{ t: number; play: boolean } | null>(null);
+  const recover = async (play: boolean) => {
+    const v = video.current;
+    if (!v || resume.current) return;
+    resume.current = { t: v.currentTime, play: play || !v.paused };
+    v.pause();
+    if (!(await rs.refresh())) resume.current = null;
+  };
   const impact = a?.events.impactT ?? null;
   const jump = () => { if (impact == null) return; video.current?.pause(); seek(impact); };
   const flip = (k: OverlayKey) => { const next = { ...onRef.current, [k]: !onRef.current[k] }; onRef.current = next; setOn(next); draw(); };
@@ -107,7 +116,8 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, preset }: 
   if (a && prep) {
     if (on.ball && !prep.line) notes.push('Ball not clear in this clip');
     if (on.bat && !prep.bat.ok) notes.push(BAT_NOT_CLEAR);
-    if (on.body && (!rs.poseOk || a.pose.length === 0)) notes.push('Body not clear in this clip');
+    if (!rs.poseOk) notes.push('Body overlay not available on this device');
+    else if (on.body && a.pose.length === 0) notes.push('Body not clear in this clip');
   }
   const onKey = (e: React.KeyboardEvent) => {
     if (e.target instanceof HTMLInputElement && e.target.type === 'range') return;
@@ -119,7 +129,7 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, preset }: 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-3">
           <div className="relative overflow-hidden rounded-3xl bg-black ring-1 ring-white/10" style={{ aspectRatio: a ? `${a.width} / ${a.height}` : '16 / 9', maxHeight: '70dvh' }}>
-            {rs.src && <video ref={video} src={rs.src} playsInline muted preload="auto" className="absolute inset-0 h-full w-full object-contain" onLoadedMetadata={(e) => { e.currentTarget.playbackRate = speed; }} />}
+            {rs.src && <video ref={video} src={rs.src} playsInline muted preload="auto" className="absolute inset-0 h-full w-full object-contain" onLoadedMetadata={(e) => { const v = e.currentTarget; v.playbackRate = speed; const r = resume.current; if (r) { resume.current = null; v.currentTime = Math.min(r.t, Math.max(0, (v.duration || r.t) - 1e-3)); if (r.play) void v.play().catch(() => undefined); } }} onError={() => void recover(false)} onPlay={() => { if (rs.linkStale()) void recover(true); }} />}
             <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
             {rs.phase !== 'ready' && rs.phase !== 'error' && (
               <div role="status" className="absolute inset-x-3 bottom-3 rounded-2xl bg-[#0A1024]/90 p-3 ring-1 ring-white/10">
@@ -145,7 +155,7 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, preset }: 
             <button type="button" onClick={jump} disabled={impact == null} title={impact == null ? 'No impact found in this clip' : 'Jump to impact'} className={`${pill} ring-1 ring-white/25 ${impact == null ? 'opacity-40' : 'bg-[#121A36]'}`}><ImpactIcon />Impact</button>
             <div role="group" aria-label="Overlays" className="flex w-full flex-wrap gap-1 sm:ml-auto sm:w-auto">
               {OVERLAY_KEYS.map((k) => { const Icon = ICON[k]; return (
-                <button key={k} type="button" aria-pressed={on[k]} onClick={() => flip(k)} className={`${pill} ${on[k] ? 'bg-[#C6FF1A] text-[#0A1024]' : 'bg-[#121A36] text-white'}`}><Icon />{OVERLAY_LABEL[k]}</button>
+                <button key={k} type="button" aria-pressed={on[k]} disabled={k === 'body' && !rs.poseOk} onClick={() => flip(k)} className={`${pill} ${k === 'body' && !rs.poseOk ? 'bg-[#121A36] text-[#8A93B2] opacity-60' : on[k] ? 'bg-[#C6FF1A] text-[#0A1024]' : 'bg-[#121A36] text-white'}`}><Icon />{OVERLAY_LABEL[k]}</button>
               ); })}
             </div>
           </div>

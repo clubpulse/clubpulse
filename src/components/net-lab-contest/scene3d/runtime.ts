@@ -16,8 +16,8 @@ import { drsTrack } from '@/lib/net-lab/contest/view';
 import { blobMap } from './textures';
 import { buildWorld, makeBall, makeBoot, makePlayer, type PlayerKind, type World } from './world';
 import { createFigure, loadRig, type Figure, type Template } from './rig';
-import { LEAD_IN, type BodyMotion } from '@/lib/net-lab/contest/body';
-import { applyBatter, applyBodyBatter, planBody, type BodyPlan, batterLbw, batterShot, lbwTime, roleOut } from './players';
+import { type BodyMotion } from '@/lib/net-lab/contest/body';
+import { applyBatter, batterLbw, batterShot, roleOut } from './players';
 import { collidersFor, stanceFor, type Stance } from '@/lib/net-lab/contest/scene/stance';
 
 export type SceneMode = 'ground' | 'drs' | 'setter' | 'crease';
@@ -171,7 +171,7 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
   // ── Directors ────────────────────────────────────────────────────────────────────────────────────────────────────
   let state: SeqState = { t: 0, total: 0, shot: null, pitching: false, impact: false, wicket: false, done: false };
   let seqBall: THREE.Group | null = null;
-  let drsBatter: { g: THREE.Group; fig: Figure | null } | null = null, drsStance: Stance = creaseStance, drsBody: BodyPlan | null = null;
+  let drsStance: Stance = creaseStance;
   let tracked: { pre: THREE.Mesh | null; post: THREE.Mesh | null; proj: THREE.Mesh | null; seq: ReturnType<typeof lbwSequence>; simple: boolean; markers: { pitch: THREE.Object3D; impact: THREE.Object3D; end: THREE.Object3D; zone: THREE.Object3D; padBatter: THREE.Group; ghost: THREE.Mesh; verdict: { p: ReviewVerdict | undefined; i: ReviewVerdict | undefined; w: ReviewVerdict | undefined } }; mode: string } | null = null;
   type ShotBall = { pts: Pt[]; tube: THREE.Mesh | null; ball: THREE.Group; shadow: THREE.Mesh; end: THREE.Object3D };
   let shotAnim: { balls: ShotBall[] } | null = null;
@@ -206,13 +206,14 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
       const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3(a * STUMP_HALF_WIDTH, b * STUMP_HEIGHT, 0))), new THREE.LineBasicMaterial({ color: col }));
       zone.add(plane, edge); zone.position.set(0, 0, toWorld(0, STUMPS_Y_BATTER)[2] - 0.06); content.add(zone);
     }
-    // the batter, standing so that the pad is where the ball met it
-    drsBatter = makePerson('batter', 3, 1);
-    if (!drsBatter.fig && impactPt) { const [X, , Z] = toWorld(impactPt.x, impactPt.y, 0); drsBatter.g.position.set(X, 0, Z - 0.24); }
-    const padBatter = drsBatter.g; content.add(padBatter);
-    // GVHMR's motion when it was sent and is usable; any trouble (a bad frame, a missing bone) and the pose-based batter plays instead
-    drsBody = null;
-    if (!simple && drsBatter.fig && props.body) { try { const [bx, by, bz] = impG ? toWorld(impG.x, impG.y, impG.z) : [0, 0, 0]; drsBody = planBody(drsBatter.fig, props.body, props.hand ?? 'RHB', drsStance, impG && track.mode !== 'lbw' ? { x: bx, y: by, z: bz } : null, track.mode === 'bat'); host.dataset.batGap = drsBody.batGap == null ? '' : drsBody.batGap.toFixed(3); } catch { drsBody = null; } }
+    // no figure: the review shows the ball against the stumps and the pad line only. The batter is seen in the player's own clip.
+    const padBatter = new THREE.Group();
+    if (impactPt) {
+      const [X, , Z] = toWorld(impactPt.x, impactPt.y, 0);
+      padBatter.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.2, 0.05, 0), new THREE.Vector3(0.2, 0.05, 0), new THREE.Vector3(0.2, 0.5, 0), new THREE.Vector3(-0.2, 0.5, 0), new THREE.Vector3(-0.2, 0.05, 0)]), new THREE.LineBasicMaterial({ color: 0xF0E2BE, transparent: true, opacity: 0.55 })));
+      padBatter.position.set(X, 0, Z - 0.24);
+    }
+    content.add(padBatter);
     // wide guides
     if (track.mode === 'wide' && props.wide) {
       for (const [x, col] of [[props.wide.off, LIME], [-props.wide.leg, LIME]] as const) {
@@ -230,7 +231,7 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
   const poseDrs = (tRaw: number) => {
     if (!tracked) return;
     // a clip-driven batter gets a lead-in before the ball is released (stance, trigger movement); the sequence itself starts after it
-    const lead = drsBody ? LEAD_IN : 0, t = Math.max(0, tRaw - lead);
+    const t = Math.max(0, tRaw);
     const { seq, markers: m, simple } = tracked, ev = seq.events;
     const sh = camAt(seq.shots, t, w / h), id = sh.shot.id;
     applyCam(props.camera === 'side-on' ? batterSideCam(w / h, props.hand === 'LHB' ? -1 : 1) : props.camera === 'behind' ? batterStillCam(w / h) : sh.cam);
@@ -255,12 +256,6 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     m.end.visible = showEnd; m.zone.visible = !simple && (id === 'stumps' || id === 'settle');
     m.ghost.visible = !simple && id === 'stumps' && t < ev.stumps; if (m.ghost.visible && projected.length) m.ghost.position.copy(W(along(projected, prog(t, 2.6, ev.stumps))));
     m.padBatter.visible = !simple;
-    if (!simple && drsBatter?.fig) {
-      let done = false;
-      if (drsBody) { try { applyBodyBatter(drsBatter.fig, drsBody, tRaw - lead, ev.impact); done = true; } catch { drsBody = null; } }
-      // for someone on this ball's own motion there is no stock swing: with nothing read the batter simply holds his tracked stance
-      if (!done) applyBatter(drsBatter.fig, batterLbw(drsBatter.fig, drsStance, lbwTime(props.ownMotion ? 0 : t, ev.impact), 1));
-    }
     // the bails go when the ball hits the wickets (bowled, or the review's projection hitting): they leave along the ball's line and fall under gravity
     const st = world.stumpsBatter, wv = m.verdict.w, hit = (tracked.mode === 'bowled' || (tracked.mode === 'lbw' && (wv === 'out' || wv === 'umpires-call'))) && t > ev.stumps;
     const tail = (tracked.mode === 'lbw' ? projected : post).slice(-2), dirG = tail.length === 2 ? { x: tail[1].x - tail[0].x, y: tail[1].y - tail[0].y } : { x: 0, y: -1 }, dl = Math.hypot(dirG.x, dirG.y) || 1;
@@ -334,7 +329,7 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
 
   // ── The loop ─────────────────────────────────────────────────────────────────────────────────────────────────────
   let raf = 0, t0 = 0, playing = false, disposed = false, lastLabels = '', slow = 0, frames = 0, tHold = 0;
-  const total = () => (props.mode === 'drs' ? (tracked?.seq.total ?? SEQ_TOTAL_LBW) + (drsBody ? LEAD_IN : 0) : 2.6);
+  const total = () => (props.mode === 'drs' ? (tracked?.seq.total ?? SEQ_TOTAL_LBW) : 2.6);
   const frame = (tt: number) => {
     if (props.bare && props.mode === 'drs') applyCam(drsStillCam(w / h)); else if (props.mode === 'drs') poseDrs(tt); else if (props.mode === 'ground') { applyCam(shotCam(w / h)); poseShots(tt); }
     else if (props.mode === 'setter') applyCam(props.topDown ? topCam(w / h) : groundCam(46, w / h)); else poseCrease();
@@ -392,7 +387,7 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
   resize(); setupComposer(); rebuild(); inited = true; start();
   loadRig().then((t) => { tpl = t; }).catch(() => { /* the stand-in players stay */ }).finally(() => {
     rigDone = true; if (disposed) return;
-    if (tpl) { releasePeople(); drsBatter = null; rebuild(); start(); }
+    if (tpl) { releasePeople(); rebuild(); start(); }
     ask();
   });
 
