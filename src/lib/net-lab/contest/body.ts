@@ -84,9 +84,81 @@ export function place(f: BodyFrame, a: Align): { rot: THREE.Quaternion[]; pelvis
   return { rot: f.rot.map((q) => qy.clone().multiply(q)), pelvis };
 }
 
-/** Which second of the clip to show at a replay time: real time, with the impact frame lined up with the replay's impact moment */
-export function clipTime(motion: BodyMotion, replayT: number, replayImpact: number): number {
+/** The replay's ball is released at this replay second; the sequence has the ball leave the hand a moment after it starts */
+export const REPLAY_RELEASE = 0.05;
+/** Seconds the replay plays the batter before the ball is released (his stance and trigger movement, from the clip's first frame), when the batter is driven by a clip */
+export const LEAD_IN = 1.4;
+
+/**
+ * Which second of the clip to show at a replay time. Release and impact in the clip are lined up with the replay's release and impact, so at the
+ * "Impact" moment the batter is in the pose he really had when the ball met the bat or pad. The replay is slow motion, so the stretch between the
+ * two is one constant rate, and the same rate carries on before the release (the stance and trigger movement) and after the impact (follow-through).
+ * With only an impact frame the clip plays in real time around it; with neither, the middle of the clip is the impact.
+ * The clip should start at the batter's stance: its first frame is what the lead-in opens on.
+ */
+export function clipTime(motion: BodyMotion, replayT: number, replayImpact: number, replayRelease = REPLAY_RELEASE): number {
   const impactFrame = motion.impactFrame ?? Math.round(motion.transl.length * 0.6);
-  return impactFrame / motion.fps + (replayT - replayImpact);
+  const imp = impactFrame / motion.fps;
+  if (motion.releaseFrame == null || motion.impactFrame == null) return imp + (replayT - replayImpact);
+  const rel = motion.releaseFrame / motion.fps, span = replayImpact - replayRelease;
+  if (span <= 1e-6 || imp <= rel) return imp + (replayT - replayImpact);
+  // before the release the lead-in plays the clip from its first frame (the stance) up to the release, in the lead-in's own time
+  if (replayT < replayRelease) return rel * Math.min(1, Math.max(0, (replayT - (replayRelease - LEAD_IN)) / LEAD_IN));
+  return rel + (replayT - replayRelease) * ((imp - rel) / span);
 }
 
+export type FootSamples = { L: THREE.Vector3[]; R: THREE.Vector3[] };
+export type FootFix = { x: number[]; z: number[]; planted: { L: boolean[]; R: boolean[] } };
+
+/**
+ * Foot plants and the pelvis shift that holds them. `feet` are each ankle's scene position at every sample, as the body is posed from the motion; `dt` is the
+ * time between samples. A foot is planted while it is low and slow for a few samples in a row (the stance, the front foot after the stride). While a
+ * foot is planted the whole body is shifted so that foot stays where it landed: no sliding. With both feet down the shift is the average of the two. Between
+ * plants the shift is blended, so the body never jumps. Heights are not touched here: the rig puts the lower foot on the floor at every frame, so a foot
+ * cannot sink.
+ */
+export function lockFeet(feet: FootSamples, dt: number, opts: { lowM?: number; slowMs?: number; minRun?: number } = {}): FootFix {
+  const low = opts.lowM ?? 0.07, slow = opts.slowMs ?? 0.5, minRun = opts.minRun ?? 3, n = feet.L.length;
+  const floor = Math.min(...feet.L.map((p) => p.y), ...feet.R.map((p) => p.y));
+  const planted = { L: new Array<boolean>(n).fill(false), R: new Array<boolean>(n).fill(false) };
+  for (const side of ['L', 'R'] as const) {
+    const p = feet[side], ok = p.map((v, i) => {
+      const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)];
+      return v.y - floor < low && Math.hypot(b.x - a.x, b.z - a.z) / (dt * (Math.min(n - 1, i + 1) - Math.max(0, i - 1) || 1)) < slow;
+    });
+    let i = 0;
+    while (i < n) {
+      if (!ok[i]) { i++; continue; }
+      let j = i; while (j < n && ok[j]) j++;
+      if (j - i >= minRun) for (let k = i; k < j; k++) planted[side][k] = true;
+      i = j;
+    }
+  }
+  // the spot each planted run is held to: where the foot was when the run began
+  const hold = { L: new Array<{ x: number; z: number } | null>(n).fill(null), R: new Array<{ x: number; z: number } | null>(n).fill(null) };
+  for (const side of ['L', 'R'] as const) {
+    let at: { x: number; z: number } | null = null;
+    for (let i = 0; i < n; i++) {
+      if (!planted[side][i]) { at = null; continue; }
+      if (!at) at = { x: feet[side][i].x, z: feet[side][i].z };
+      hold[side][i] = at;
+    }
+  }
+  const dx = new Array<number | null>(n).fill(null), dz = new Array<number | null>(n).fill(null);
+  for (let i = 0; i < n; i++) {
+    const parts: { x: number; z: number }[] = [];
+    for (const side of ['L', 'R'] as const) { const h = hold[side][i]; if (h) parts.push({ x: h.x - feet[side][i].x, z: h.z - feet[side][i].z }); }
+    if (parts.length) { dx[i] = parts.reduce((a, b) => a + b.x, 0) / parts.length; dz[i] = parts.reduce((a, b) => a + b.z, 0) / parts.length; }
+  }
+  const fill = (v: (number | null)[]): number[] => {
+    const out = new Array<number>(n).fill(0), known = v.map((x, i) => (x == null ? -1 : i)).filter((i) => i >= 0);
+    if (!known.length) return out;
+    for (let i = 0; i < n; i++) {
+      if (v[i] != null) { out[i] = v[i] as number; continue; }
+      const a = [...known].reverse().find((k) => k < i), b = known.find((k) => k > i);
+      out[i] = a == null ? (v[b as number] as number) : b == null ? (v[a] as number) : (v[a] as number) + ((v[b] as number) - (v[a] as number)) * ((i - a) / (b - a));
+    }
+    return out;
+  };
+  return { x: fill(dx), z: fill(dz), planted };
+}

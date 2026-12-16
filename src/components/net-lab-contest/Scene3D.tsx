@@ -55,6 +55,8 @@ type Props = {
   hand?: 'RHB' | 'LHB';
   /** GVHMR body motion for the batter in an LBW review. Only ever passed for people on the allow-list; when absent or unusable the pose-based batter plays. */
   body?: BodyMotion | null;
+  /** The batter plays this ball's own motion. With no body the batter is held in the stance, never put through the stock pose-based swing. */
+  ownMotion?: boolean;
   onFieldMove?: (id: string, x: number, y: number) => void;
   /** Frozen moment in seconds (tests, screenshots). */
   seek?: number;
@@ -67,7 +69,7 @@ const VERDICT = { out: '#D0112B', 'umpires-call': '#F0E2BE', 'not-out': '#C6FF1A
 const zoneWord = (z: string) => z.replace('-', ' ');
 
 export function Scene3D(props: Props) {
-  const { mode, label, field, shots, single, highlightId, labels, call, wide, marginM, topDown, onFieldMove, frameSrc, className, hand, body } = props;
+  const { mode, label, field, shots, single, highlightId, labels, call, wide, marginM, topDown, onFieldMove, frameSrc, className, hand, body, ownMotion } = props;
   const flip = hand === 'LHB';
   const mx = (x: number) => (flip ? 1 - x : x);
   const seek = props.seek ?? forcedSeek();
@@ -88,8 +90,8 @@ export function Scene3D(props: Props) {
   const aspect = SCENE_ASPECT[mode];
 
   const live = tier && tier !== 'still' ? tier : null;
-  const runtimeProps = useMemo(() => ({ mode, tier: (live ?? 'full') as 'full' | 'lite', boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand }),
-    [mode, live, boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand]);
+  const runtimeProps = useMemo(() => ({ mode, tier: (live ?? 'full') as 'full' | 'lite', boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand, ownMotion }),
+    [mode, live, boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand, ownMotion]);
   const latest = useRef(runtimeProps);
   useEffect(() => { latest.current = runtimeProps; moveRef.current = onFieldMove; });
 

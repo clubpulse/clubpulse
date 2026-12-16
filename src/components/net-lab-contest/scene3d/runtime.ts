@@ -16,7 +16,7 @@ import { drsTrack } from '@/lib/net-lab/contest/view';
 import { blobMap } from './textures';
 import { buildWorld, makeBall, makeBoot, makePlayer, type PlayerKind, type World } from './world';
 import { createFigure, loadRig, type Figure, type Template } from './rig';
-import type { BodyMotion } from '@/lib/net-lab/contest/body';
+import { LEAD_IN, type BodyMotion } from '@/lib/net-lab/contest/body';
 import { applyBatter, applyBodyBatter, planBody, type BodyPlan, batterLbw, batterShot, lbwTime, roleOut } from './players';
 import { collidersFor, stanceFor, type Stance } from '@/lib/net-lab/contest/scene/stance';
 
@@ -32,7 +32,7 @@ export type RuntimeProps = {
   /** Draw the empty scene (no ball, path, markers or people): used to pre-render the stills. */
   bare?: boolean;
   /** The batter's hand and, for allowed people, GVHMR's body motion for the LBW batter (else the pose-based batter plays) */
-  hand?: 'RHB' | 'LHB'; body?: BodyMotion | null;
+  hand?: 'RHB' | 'LHB'; body?: BodyMotion | null; ownMotion?: boolean;
 };
 export type SeqState = { t: number; total: number; shot: ShotId | null; pitching: boolean; impact: boolean; wicket: boolean; done: boolean };
 export type Label = { id: string; text: string; x: number; y: number; on: boolean };
@@ -226,8 +226,10 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     world.stumpsBatter.group.visible = true;
   };
 
-  const poseDrs = (t: number) => {
+  const poseDrs = (tRaw: number) => {
     if (!tracked) return;
+    // a clip-driven batter gets a lead-in before the ball is released (stance, trigger movement); the sequence itself starts after it
+    const lead = drsBody ? LEAD_IN : 0, t = Math.max(0, tRaw - lead);
     const { seq, markers: m, simple } = tracked, ev = seq.events;
     const sh = camAt(seq.shots, t, w / h), id = sh.shot.id;
     applyCam(sh.cam);
@@ -254,8 +256,9 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     m.padBatter.visible = !simple;
     if (!simple && drsBatter?.fig) {
       let done = false;
-      if (drsBody) { try { applyBodyBatter(drsBatter.fig, drsBody, t, ev.impact); done = true; } catch { drsBody = null; } }
-      if (!done) applyBatter(drsBatter.fig, batterLbw(drsBatter.fig, drsStance, lbwTime(t, ev.impact), 1));
+      if (drsBody) { try { applyBodyBatter(drsBatter.fig, drsBody, tRaw - lead, ev.impact); done = true; } catch { drsBody = null; } }
+      // for someone on this ball's own motion there is no stock swing: with nothing read the batter simply holds his tracked stance
+      if (!done) applyBatter(drsBatter.fig, batterLbw(drsBatter.fig, drsStance, lbwTime(props.ownMotion ? 0 : t, ev.impact), 1));
     }
     // the bails go when the ball hits the wickets (bowled, or the review's projection hitting): they leave along the ball's line and fall under gravity
     const st = world.stumpsBatter, wv = m.verdict.w, hit = (tracked.mode === 'bowled' || (tracked.mode === 'lbw' && (wv === 'out' || wv === 'umpires-call'))) && t > ev.stumps;
@@ -330,7 +333,7 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
 
   // ── The loop ─────────────────────────────────────────────────────────────────────────────────────────────────────
   let raf = 0, t0 = 0, playing = false, disposed = false, lastLabels = '', slow = 0, frames = 0, tHold = 0;
-  const total = () => (props.mode === 'drs' ? (tracked?.seq.total ?? SEQ_TOTAL_LBW) : 2.6);
+  const total = () => (props.mode === 'drs' ? (tracked?.seq.total ?? SEQ_TOTAL_LBW) + (drsBody ? LEAD_IN : 0) : 2.6);
   const frame = (tt: number) => {
     if (props.bare && props.mode === 'drs') applyCam(drsStillCam(w / h)); else if (props.mode === 'drs') poseDrs(tt); else if (props.mode === 'ground') { applyCam(shotCam(w / h)); poseShots(tt); }
     else if (props.mode === 'setter') applyCam(props.topDown ? topCam(w / h) : groundCam(46, w / h)); else poseCrease();

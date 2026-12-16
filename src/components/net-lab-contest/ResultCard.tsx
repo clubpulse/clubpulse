@@ -11,6 +11,7 @@ import type { BallCall, Field, Format, Outcome, ReviewVerdict } from '@/lib/net-
 import { impactLabel } from '@/lib/net-lab/contest/impact';
 import { callFacts, footLabel, shotPoints } from '@/lib/net-lab/contest/view';
 import { DrsView } from './DrsView';
+import type { BallMotion } from '@/lib/net-lab/contest/bodyspec';
 import { FootFrame } from './FootFrame';
 import { Ground3D } from './Ground3D';
 import { PitchMap } from './PitchMap';
@@ -49,12 +50,12 @@ export function ResultEmpty({ number }: { number: number }) {
 const verdictWord = (v: ReviewVerdict) => (v === 'umpires-call' ? "Umpire's call" : v === 'out' ? 'Hitting' : 'Missing');
 const zoneWord = (z: string) => z.replace('-', ' ');
 
-function Visual({ call, field, boundary, format }: { call: Called; field: Field; boundary?: number; format: Partial<Format> }) {
+function Visual({ call, field, boundary, format, motion }: { call: Called; field: Field; boundary?: number; format: Partial<Format>; motion?: BallMotion }) {
   const hand = format.batterHand;
   if (call.outcome === 'no-ball' && (call.evidence.footMarginM != null || call.evidence.landingFrame != null))
     return <FootFrame marginM={call.evidence.footMarginM} frame={call.evidence.landingFrame} />;
   if (call.outcome === 'bowled' || call.outcome === 'lbw' || call.outcome === 'wide')
-    return <DrsView call={call} wideOffM={format.wideOffM} wideLegM={format.wideLegM} hand={hand} />;
+    return <DrsView call={call} wideOffM={format.wideOffM} wideLegM={format.wideLegM} hand={hand} motion={motion} />;
   const pts = shotPoints(call);
   return (
     <Ground3D label={pts.length ? 'The shot on the ground' : 'The field'} field={field} boundary={boundary} single height={320}
@@ -62,8 +63,8 @@ function Visual({ call, field, boundary, format }: { call: Called; field: Field;
   );
 }
 
-export function ResultCard({ call, field, boundary, format = {}, onAccept, onReplay, number }: {
-  call: Called; field: Field; boundary?: number; format?: Partial<Format>; onAccept?: () => void; onReplay?: () => void; number?: number;
+export function ResultCard({ call, motion, field, boundary, format = {}, onAccept, onReplay, number }: {
+  call: Called; /** This ball's own batter motion; present only for people allowed it (an empty one means no motion was read for this ball) */ motion?: BallMotion; field: Field; boundary?: number; format?: Partial<Format>; onAccept?: () => void; onReplay?: () => void; number?: number;
 }) {
   const wicket = WICKETS.has(call.outcome);
   const accent = wicket ? '#D0112B' : call.outcome === '4' || call.outcome === '6' ? '#F8509A' : call.outcome === 'dot' ? '#F0E2BE' : '#C6FF1A';
@@ -76,7 +77,7 @@ export function ResultCard({ call, field, boundary, format = {}, onAccept, onRep
   const sure = Math.round(call.confidence * 100);
   return (
     <section aria-label="This ball" className={`${panel} lg:grid lg:grid-cols-2 lg:gap-6`}>
-      <div className="mb-4 lg:mb-0"><Visual call={call} field={field} boundary={boundary} format={format} /></div>
+      <div className="mb-4 lg:mb-0"><Visual call={call} field={field} boundary={boundary} format={format} motion={motion} /></div>
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>

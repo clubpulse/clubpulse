@@ -30,13 +30,14 @@
 //     "projectedRuns": 0 | 1 | 2 | 3 | 4 | 6 | null,
 //     "wagonDeg": number | null,         // -180..180, 0 straight, positive toward the off side
 //     "note": string | null,
-//     "body": { fps, globalOrient, bodyPose, transl, impactFrame } | null   // GVHMR SMPL motion, only when wantBody; null when it failed
+//     "body": { fps, globalOrient, bodyPose, transl, impactFrame, releaseFrame } | null   // GVHMR SMPL motion for THIS ball's clip, only when wantBody; null when it failed
+//     "keys": { fps, aspect, releaseFrame, stages: [stance, backlift, impact, finish] } | null   // this ball's own 2D keypoints, only when wantBody; the replay's fallback when body is null
 //   }
 //
 //   202 means still working (`processing`). Anything else, or a body we cannot read, stays
 //   `pending` so the player can set the runs while the tracker catches up.
 
-import { parseBodyMotion, type BodyMotion } from './contest/bodyspec';
+import { parseBodyMotion, parseKeyPose, type BodyMotion, type KeyPose } from './contest/bodyspec';
 import {
   isAnalysisState, isLength, isLine, isRunValue,
   type AnalysisState, type CameraEnd, type Hand, type Length, type Line, type RunValue,
@@ -62,6 +63,8 @@ export type TrackerReading = {
   note: string | null;
   /** GVHMR body motion for the replay, when asked for and read. Never stored; absent or null means the replay uses the pose-based placement. */
   body?: BodyMotion | null;
+  /** This ball's own 2D pose keypoints at stance, backlift, impact and finish. The replay's fallback when GVHMR gave nothing. Never stored. */
+  keys?: KeyPose | null;
 };
 
 export interface BallShotTracker {
@@ -109,6 +112,7 @@ export function parseTrackerBody(body: unknown): TrackerReading | null {
     wagonDeg: degrees(row.wagonDeg),
     note: note || null,
     body: parseBodyMotion(row.body),
+    keys: parseKeyPose(row.keys),
   };
 }
 

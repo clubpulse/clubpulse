@@ -189,3 +189,11 @@ Until you have trained weights, `netlab analyse` uses the stock COCO "sports bal
 - **The ball detector stays Ultralytics YOLO** (Ishwar, 11 Dec 2026). The commercial Ultralytics licence is being secured before SHIFTUP sells or ships this feature.
 - **Until that licence is in place, Ultralytics is AGPL-3.0.** Do not ship the detector as if the commercial licence were already bought.
 - Do not copy PerceptStudio's virtual-field design (Indian patent application 202541012829). The ball story, the wagon wheel and the simulated ground here are our own design.
+
+### Per-ball batter motion and the keypoint fallback
+
+For an allowed person (`wantBody`), `/analyse` returns that ball's own batter motion, never another ball's:
+
+- `body`: GVHMR's SMPL motion for this clip, with `releaseFrame` (the ball's first detection) and `impactFrame` (the detected contact) as frames of the same clip. The replay lines both up with its ball.
+- `keys`: only when GVHMR gave nothing. This ball's own 2D keypoints at stance, backlift, impact and finish (`netlab/keypoints.py`). Needs `ultralytics` and pose weights you provide at `NETLAB_POSE_WEIGHTS` (never commit them; same AGPL note as the ball detector). The website blends them and labels the replay "Approximate motion".
+- Neither: both are `null`, and the replay holds the tracked stance with the note "No motion read for this ball". It does not play a stock swing.

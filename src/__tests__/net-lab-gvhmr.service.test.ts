@@ -10,7 +10,7 @@ jest.mock('@/lib/account/lock', () => ({
 import { analyseBall } from '@/lib/net-lab/service';
 
 const T = 12;
-const body = { fps: 30, globalOrient: Array.from({ length: T }, () => [0, 0, 0]), bodyPose: Array.from({ length: T }, () => new Array(63).fill(0)), transl: Array.from({ length: T }, () => [0, 1, 0]), impactFrame: 5 };
+const body = { fps: 30, globalOrient: Array.from({ length: T }, () => [0, 0, 0]), bodyPose: Array.from({ length: T }, () => new Array(63).fill(0)), transl: Array.from({ length: T }, () => [0, 1, 0]), impactFrame: 5, releaseFrame: 1, source: 'gvhmr' as const };
 const ballRow = { id: 'b1', session_id: 's1', ball_index: 0, analysis_state: 'pending', ball_speed_kph: null, shot_speed_kph: null, line: null, length: null, projected_runs: null, runs: null, is_wicket: false, wagon_deg: null, tracker_note: null, uploaded_at: '2026-12-16T10:00:00.000Z', storage_path: 'u/s1/b1.mp4' };
 const sessionRow = { id: 's1', over_choice: 6, handedness: 'RHB', camera_end: 'bowler', started_at: new Date().toISOString(), ends_at: null };
 

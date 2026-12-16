@@ -25,3 +25,10 @@ def test_no_gvhmr_means_none_not_an_error(monkeypatch, tmp_path):
     assert gvhmr.run_gvhmr(tmp_path / "x.mp4", 30.0) is None
     monkeypatch.setenv("NETLAB_GVHMR_DIR", str(tmp_path))               # set but not a GVHMR checkout
     assert gvhmr.run_gvhmr(tmp_path / "x.mp4", 30.0) is None
+
+
+def test_release_and_impact_frames_ride_with_the_motion():
+    m = gvhmr.motion_from_params(_params(20), 30.0, 12, 4)
+    assert m and m["impactFrame"] == 12 and m["releaseFrame"] == 4 and m["source"] == "gvhmr"
+    # a release at or after the impact is not a release
+    assert gvhmr.motion_from_params(_params(20), 30.0, 5, 9)["releaseFrame"] is None

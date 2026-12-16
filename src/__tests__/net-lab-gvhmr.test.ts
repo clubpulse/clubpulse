@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
-import { alignTo, bodyAt, clipTime, globalRotations, mirrorFrame, pelvisWorld, place, SMPL_HEIGHT_M } from '@/lib/net-lab/contest/body';
+import { alignTo, bodyAt, clipTime, globalRotations, LEAD_IN, mirrorFrame, pelvisWorld, place, SMPL_HEIGHT_M } from '@/lib/net-lab/contest/body';
 import { gvhmrAllowed, parseBodyMotion, SMPL_PARENT, type BodyMotion } from '@/lib/net-lab/contest/bodyspec';
 import { RIG } from '@/components/net-lab-contest/scene3d/rig';
 import { parseTrackerBody, trackerFromEnv } from '@/lib/net-lab/tracker';
@@ -10,7 +10,7 @@ import { parseTrackerBody, trackerFromEnv } from '@/lib/net-lab/tracker';
 const T = 12;
 const motion = (over: Partial<BodyMotion> = {}): BodyMotion => ({
   fps: 30, globalOrient: Array.from({ length: T }, () => [0, 0, 0]), bodyPose: Array.from({ length: T }, () => new Array(63).fill(0)),
-  transl: Array.from({ length: T }, (_, i) => [0, 0.9, i * 0.01]), impactFrame: 6, ...over,
+  transl: Array.from({ length: T }, (_, i) => [0, 0.9, i * 0.01]), impactFrame: 6, releaseFrame: null, source: 'gvhmr', ...over,
 });
 const close = (a: THREE.Vector3, b: THREE.Vector3, d = 1e-6) => expect(a.distanceTo(b)).toBeLessThan(d);
 
@@ -108,6 +108,19 @@ describe('GVHMR body motion: kinematics and placement', () => {
     expect(clipTime(m, 2.15, 2.15)).toBeCloseTo(6 / 30);
     expect(clipTime(m, 2.65, 2.15)).toBeCloseTo(6 / 30 + 0.5);
     expect(clipTime(motion({ impactFrame: null }), 1, 1)).toBeCloseTo(Math.round(T * 0.6) / 30);
+  });
+  it('lines BOTH release and impact up, at one slow-motion rate, with the lead-in playing the stance from the first frame', () => {
+    const m = motion({ releaseFrame: 2, impactFrame: 8 });                  // 0.2 s of clip between release and impact
+    expect(clipTime(m, 0.05, 2.15)).toBeCloseTo(2 / 30);                    // the replay's release is the clip's release
+    expect(clipTime(m, 2.15, 2.15)).toBeCloseTo(8 / 30);                    // and its impact the clip's impact
+    expect(clipTime(m, 1.1, 2.15)).toBeCloseTo(2 / 30 + (1.05 / 2.1) * (6 / 30));   // halfway between them is halfway between the frames
+    expect(clipTime(m, 3.15, 2.15)).toBeGreaterThan(8 / 30);               // the follow-through goes on at the same rate
+    expect(clipTime(m, 0.05 - LEAD_IN, 2.15)).toBeCloseTo(0);              // the lead-in opens on the first frame
+    expect(clipTime(m, 0.05 - LEAD_IN / 2, 2.15)).toBeCloseTo(1 / 30);     // and reaches the release at the release
+  });
+  it('drops a payload whose release is not before its impact', () => {
+    const m = parseBodyMotion({ ...motion(), releaseFrame: 9, impactFrame: 6 });
+    expect(m?.releaseFrame).toBeNull(); expect(m?.impactFrame).toBeNull();
   });
 });
 

@@ -10,7 +10,7 @@ import {
   CLIP_BYTES, NET_LAB_BUCKET, OPEN_BALL_CAP, OPEN_MINUTES, extensionFor, sessionClosed, toBall, toSession,
   type BallRow, type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionRow, type SessionSummary,
 } from './model';
-import { gvhmrAllowed, type BodyMotion } from './contest/bodyspec';
+import { gvhmrAllowed, type BodyMotion, type KeyPose } from './contest/bodyspec';
 import { trackerFromEnv, type BallShotTracker, type TrackerReading } from './tracker';
 
 type Db = SupabaseClient;
@@ -266,7 +266,7 @@ function readingPatch(reading: TrackerReading) {
   };
 }
 
-export async function analyseBall(db: Db, userId: string, ballId: string, tracker: BallShotTracker = trackerFromEnv()): Promise<ApiResult<{ ball: NonNullable<ReturnType<typeof toBall>>; body?: BodyMotion }>> {
+export async function analyseBall(db: Db, userId: string, ballId: string, tracker: BallShotTracker = trackerFromEnv()): Promise<ApiResult<{ ball: NonNullable<ReturnType<typeof toBall>>; body?: BodyMotion; keys?: KeyPose }>> {
   const gate = await netLabGate(userId);
   if (gate) return gate;
   const owned = await ownedBall(db, userId, ballId);
@@ -289,7 +289,10 @@ export async function analyseBall(db: Db, userId: string, ballId: string, tracke
   if (blocked) return blocked;
   const ball = toBall(data as BallRow, owned.session.handedness as Hand, playbackUrl);
   if (!ball) return fail(500, 'Could not save the reading.');
-  return { ok: true, data: wantBody && reading.body ? { ball, body: reading.body } : { ball } };
+  // one ball's own GVHMR motion, else that ball's own key poses; never another ball's, never a stock one
+  if (wantBody && reading.body) return { ok: true, data: { ball, body: reading.body } };
+  if (wantBody && reading.keys) return { ok: true, data: { ball, keys: reading.keys } };
+  return { ok: true, data: { ball } };
 }
 
 export async function updateBall(db: Db, userId: string, ballId: string, patch: { runs?: RunValue | null; wicket?: boolean }): Promise<ApiResult<{ ball: NonNullable<ReturnType<typeof toBall>> }>> {

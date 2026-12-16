@@ -30,7 +30,7 @@ def configured() -> bool:
     return bool(d) and (Path(d) / "tools" / "demo" / "demo.py").is_file()
 
 
-def motion_from_params(params: dict, fps: float, impact_frame: int | None = None) -> dict | None:
+def motion_from_params(params: dict, fps: float, impact_frame: int | None = None, release_frame: int | None = None) -> dict | None:
     """GVHMR's `smpl_params_global` (global_orient T x 3, body_pose T x 63, transl T x 3, axis-angle and metres) as the website's payload,
     or None when it is the wrong shape or too long. Pure, so it is testable without GVHMR."""
     try:
@@ -41,9 +41,12 @@ def motion_from_params(params: dict, fps: float, impact_frame: int | None = None
         if any(len(r) != 3 for r in go) or any(len(r) != 63 for r in bp) or any(len(r) != 3 for r in tr):
             return None
         rows = lambda m: [[round(float(x), 4) for x in r] for r in m]  # noqa: E731
-        out = {"fps": float(fps), "globalOrient": rows(go), "bodyPose": rows(bp), "transl": rows(tr), "impactFrame": None}
+        out = {"fps": float(fps), "globalOrient": rows(go), "bodyPose": rows(bp), "transl": rows(tr), "impactFrame": None, "releaseFrame": None, "source": "gvhmr"}
+        # this ball's own release and impact, as frames of this clip: the replay lines both up with its ball
         if impact_frame is not None and 0 <= impact_frame < t:
             out["impactFrame"] = int(impact_frame)
+        if release_frame is not None and 0 <= release_frame < t and (out["impactFrame"] is None or release_frame < out["impactFrame"]):
+            out["releaseFrame"] = int(release_frame)
         return out
     except (KeyError, TypeError, ValueError):
         return None
@@ -58,7 +61,7 @@ def _load_result(path: Path) -> dict | None:
     return {k: p[k].detach().cpu().numpy().tolist() for k in ("global_orient", "body_pose", "transl")}
 
 
-def run_gvhmr(clip: Path, fps: float, impact_frame: int | None = None) -> dict | None:
+def run_gvhmr(clip: Path, fps: float, impact_frame: int | None = None, release_frame: int | None = None) -> dict | None:
     if not configured():
         return None
     root = Path(os.environ["NETLAB_GVHMR_DIR"])
@@ -73,7 +76,7 @@ def run_gvhmr(clip: Path, fps: float, impact_frame: int | None = None) -> dict |
             if not found:
                 return None
             params = _load_result(found[0])
-        return motion_from_params(params or {}, fps, impact_frame)
+        return motion_from_params(params or {}, fps, impact_frame, release_frame)
     except Exception:  # noqa: BLE001 - the replay has its own fallback, so any failure is just "no body motion"
         return None
 

@@ -4,6 +4,7 @@
 
 import { z } from 'zod';
 import type { BallInput } from './types';
+import { parseBodyMotion, parseKeyPose, type BallMotion } from './bodyspec';
 
 const num = (min: number, max: number) => z.number().finite().min(min).max(max);
 const point2 = z.object({ x: num(-60, 60), y: num(-60, 60) });
@@ -44,9 +45,11 @@ export const ballStorySchema = z.object({
 export type BallStory = z.infer<typeof ballStorySchema>;
 
 /** Returns the input for the engine, or null when the body is not a ball story. */
-export function parseBallStory(body: unknown): { input: BallInput; fps: number | null } | null {
+export function parseBallStory(body: unknown): { input: BallInput; fps: number | null; motion: BallMotion } | null {
   const parsed = ballStorySchema.safeParse(body);
   if (!parsed.success) return null;
   const { delivery, foot, shot, stumpsDisturbed, fps, batter } = parsed.data;
-  return { input: { delivery, foot: foot ?? null, shot: shot ?? null, stumpsDisturbed, batter: batter ?? null }, fps: fps ?? null };
+  // this ball's own motion, when the tracker sent it. It only ever reaches the screen for people on the allow-list (the session page decides), and it is never stored.
+  const raw = body as { body?: unknown; keys?: unknown };
+  return { input: { delivery, foot: foot ?? null, shot: shot ?? null, stumpsDisturbed, batter: batter ?? null }, fps: fps ?? null, motion: { body: parseBodyMotion(raw.body), keys: parseKeyPose(raw.keys) } };
 }
