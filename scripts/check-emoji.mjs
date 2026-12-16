@@ -2,14 +2,22 @@
 // CI lint: fails when an emoji appears in any UI source or content file. SHIFTUP draws animated vector icons
 // (Glyph) instead. Icons are written by name, for example <Glyph e="trophy" />, never as an emoji character.
 //
-// Scope: every tracked source, content, data and template file. Applied database migrations are history and are
-// left alone; the stored icon values they seeded are converted by a later migration.
+// Scope: every tracked source, content, data, template and SQL file (seed and test SQL included). Migrations and
+// rollbacks dated before HISTORY_CUTOFF are applied history and are left alone; the stored icon values they
+// seeded are converted by 20261216000002_icons_by_name.sql. Every newer migration or rollback is scanned, so a
+// stored emoji cannot come back.
 // Allowed typographic marks: © ↗ ↩ ▶ ◀ ℹ (text, with no emoji presentation selector).
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const EXT = /\.(ts|tsx|js|jsx|mjs|cjs|json|md|mdx|css|html|txt|yml|yaml)$/;
-const SKIP = /^(supabase\/migrations\/|supabase\/rollbacks\/|node_modules\/|expo\/node_modules\/|\.next\/|package-lock\.json$|expo\/package-lock\.json$|\.github\/pull_request_template)/;
+const EXT = /\.(ts|tsx|js|jsx|mjs|cjs|json|md|mdx|css|html|txt|yml|yaml|sql)$/;
+const SKIP = /^(node_modules\/|expo\/node_modules\/|\.next\/|package-lock\.json$|expo\/package-lock\.json$|\.github\/pull_request_template)/;
+// Migration and rollback files with a version below this are already applied; they cannot be edited.
+const HISTORY_CUTOFF = '20261216';
+const isHistory = (f) => {
+  const m = /^supabase\/(?:migrations|rollbacks)\/(\d{8})/.exec(f);
+  return !!m && m[1] < HISTORY_CUTOFF;
+};
 const ALLOWED = new Set(['©', '↗', '↩', '▶', '◀', 'ℹ']);
 const VS16 = String.fromCodePoint(0xfe0f);
 const RE = new RegExp('[\\u{E0000}-\\u{E007F}]|\\p{Regional_Indicator}|\\p{Emoji_Presentation}|\\p{Extended_Pictographic}|' + VS16, 'gu');
@@ -34,7 +42,7 @@ if (process.argv[2] === '--stdin') {
   const text = readFileSync(0, 'utf8');
   console.log(JSON.stringify(findEmoji(text)));
 } else if (import.meta.url === `file://${process.argv[1]}`) {
-  const files = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter((f) => f && EXT.test(f) && !SKIP.test(f));
+  const files = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter((f) => f && EXT.test(f) && !SKIP.test(f) && !isHistory(f));
   let bad = 0;
   for (const f of files) {
     let text;

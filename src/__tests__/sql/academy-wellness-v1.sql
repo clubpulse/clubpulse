@@ -150,3 +150,17 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 RESET ROLE;
+
+-- 20261216000002_icons_by_name: no stored emoji in the icon columns, and the award function writes plain text
+DO $$
+DECLARE
+  v_pat TEXT := '[' || U&'\+002190' || '-' || U&'\+10FFFF' || ']';
+BEGIN
+  IF EXISTS (SELECT 1 FROM badges WHERE emoji ~ v_pat) THEN RAISE EXCEPTION 'a badge still stores an emoji'; END IF;
+  IF EXISTS (SELECT 1 FROM sport_configs WHERE icon_emoji ~ v_pat) THEN RAISE EXCEPTION 'a sport still stores an emoji'; END IF;
+  IF EXISTS (SELECT 1 FROM infamy_categories WHERE emoji ~ v_pat) THEN RAISE EXCEPTION 'an infamy category still stores an emoji'; END IF;
+  IF (SELECT emoji FROM badges WHERE slug = 'first-match') <> 'cricket-bat-and-ball' THEN RAISE EXCEPTION 'badge icon was not converted to a name'; END IF;
+  IF pg_get_functiondef('public.award_match_creds(uuid,uuid,integer,text)'::regprocedure) ~ v_pat THEN RAISE EXCEPTION 'award_match_creds still contains an emoji'; END IF;
+  IF pg_get_functiondef('public.seed_infamy_categories(uuid)'::regprocedure) ~ v_pat THEN RAISE EXCEPTION 'seed_infamy_categories still contains an emoji'; END IF;
+  IF has_function_privilege('anon', 'public.award_match_creds(uuid,uuid,integer,text)', 'EXECUTE') THEN RAISE EXCEPTION 'anon can run award_match_creds'; END IF;
+END $$;

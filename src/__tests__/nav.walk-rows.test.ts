@@ -118,3 +118,16 @@ describe('Academy and Home rows land on a real screen', () => {
     expect(safeAppPath('/academy/lesson/foundation.1?x=1')).toBe('/academy/lesson/foundation.1?x=1');
   });
 });
+
+describe('retired Wellness pages redirect to their nearest section', () => {
+  const cfg = readFileSync(join(root, 'next.config.ts'), 'utf8');
+  const cases: [string, string][] = [['/wellbeing', '/wellness'], ['/match-mood', '/wellness'], ['/injury-intel', '/wellness/recovery']];
+  for (const [from, to] of cases) {
+    it(`${from} goes to ${to} on the web and in the phone web view`, () => {
+      expect(cfg).toMatch(new RegExp(`source: "${from}", destination: "${to}"`));
+      expect(safeAppPath(from)).toBe(to);
+      expect(existsSync(join(root, 'src/app/(dashboard)', from.slice(1), 'page.tsx'))).toBe(false);
+      expect(existsSync(join(root, 'src/app/(dashboard)', to.slice(1), 'page.tsx'))).toBe(true);
+    });
+  }
+});
