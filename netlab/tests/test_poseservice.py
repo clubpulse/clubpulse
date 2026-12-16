@@ -130,3 +130,46 @@ def test_a_callback_that_keeps_failing_is_reported_as_undelivered(monkeypatch):
         assert wait(c, jid)["state"] == "undelivered"
     finally:
         poseservice._jobs = None
+
+
+def test_a_clip_download_that_is_redirected_off_the_list_is_refused(monkeypatch):
+    import urllib.error
+    import urllib.request
+
+    handler = poseservice._CheckedRedirects([".supabase.co"])
+    req = urllib.request.Request("https://abc.supabase.co/clip.mp4")
+    ok = handler.redirect_request(req, None, 302, "Found", {}, "https://other.supabase.co/clip.mp4")
+    assert ok is not None
+    for bad in ("https://evil.example.com/x", "http://abc.supabase.co/x", "https://127.0.0.1/x"):
+        with pytest.raises(urllib.error.HTTPError):
+            handler.redirect_request(req, None, 302, "Found", {}, bad)
+
+
+def test_a_callback_is_never_redirected(monkeypatch):
+    import urllib.error
+    import urllib.request
+
+    with pytest.raises(urllib.error.HTTPError):
+        poseservice._NoRedirects().redirect_request(urllib.request.Request("https://www.shiftup.club/x"), None, 302, "Found", {}, "https://www.shiftup.club/y")
+    monkeypatch.delenv("NETLAB_CALLBACK_HOSTS", raising=False)
+    with pytest.raises(RuntimeError):
+        poseservice.post_json("https://evil.example.com/cb", {}, "k")
+
+
+def test_finished_jobs_are_capped_and_expire(monkeypatch):
+    jobs = poseservice.Jobs(1, fetch=lambda u, d: d.write_bytes(b"x"), read=lambda c: DOC, post=lambda u, b, k: 200, retry_wait=0.0)
+    monkeypatch.setattr(poseservice, "KEEP_FINISHED", 5)
+    ids = []
+    for n in range(12):
+        job = poseservice.PoseJob(ballId=f"ball-{n:04d}-xxxx", storagePath=f"u/s/{n}.mp4", playbackUrl="https://a.supabase.co/x", callbackUrl="https://www.shiftup.club/cb")
+        ids.append(jobs.submit(job, "k")["jobId"])
+        deadline = time.time() + 5
+        while (jobs.state(ids[-1]) or {}).get("state") not in ("ready", "failed", "undelivered") and time.time() < deadline:
+            time.sleep(0.01)
+    assert len(jobs._state) <= 6                                 # five finished, plus the one just queued
+    assert jobs.state(ids[0]) is None and jobs.state(ids[-1]) is not None
+    # time passes: everything finished is dropped
+    monkeypatch.setattr(poseservice, "KEEP_SECONDS", -1.0)
+    job = poseservice.PoseJob(ballId="ball-9999-xxxx", storagePath="u/s/z.mp4", playbackUrl="https://a.supabase.co/x", callbackUrl="https://www.shiftup.club/cb")
+    jobs.submit(job, "k")
+    assert jobs.state(ids[-1]) is None

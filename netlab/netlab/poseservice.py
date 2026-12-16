@@ -13,7 +13,8 @@ and later this service posts, with the same bearer key,
     POST <callbackUrl>   { "version": 1, "ballId", "storagePath", "state": "ready" | "failed", "pose": { ... } | null, "reason": string | null }
 
 The service holds no Supabase credentials: it downloads the clip from the signed URL and hands the result back to the website, which stores it
-privately. Downloads and callbacks are only made to hosts on an allow-list, so a caller cannot make this server fetch an arbitrary address.
+privately. Downloads and callbacks are only made to hosts on an allow-list, so a caller cannot make this server fetch an arbitrary address. A download
+that is redirected is checked again at every hop; a callback is never redirected. Finished jobs are kept for a short while only.
 """
 
 from __future__ import annotations
@@ -25,12 +26,13 @@ import os
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -41,6 +43,9 @@ log = logging.getLogger("netlab.poseservice")
 router = APIRouter()
 
 MAX_CLIP_BYTES = 200 * 1024 * 1024
+MAX_REDIRECTS = 3
+KEEP_FINISHED = 200       # finished jobs held in memory for GET /v1/jobs; the oldest beyond this go
+KEEP_SECONDS = 3600.0     # ...and any finished job older than this
 DEFAULT_CLIP_HOSTS = ".supabase.co"
 DEFAULT_CALLBACK_HOSTS = "www.shiftup.club,shiftup.club"
 
@@ -75,10 +80,32 @@ def key_ok(authorization: str | None) -> bool:
 
 # ---------- the doing (injectable, so tests need no network and no models) ----------
 
+class _CheckedRedirects(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only to an https address on the allow-list, and only a few times, so a listed host cannot bounce the download elsewhere."""
+
+    max_redirections = MAX_REDIRECTS
+
+    def __init__(self, allowed: list[str]) -> None:
+        self._allowed = allowed
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+        if not host_allowed(urljoin(req.full_url, newurl), self._allowed):
+            raise urllib.error.HTTPError(req.full_url, code, "Redirect to an address that is not on the allowed list.", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+        raise urllib.error.HTTPError(req.full_url, code, "The callback was redirected; it is never followed.", headers, fp)
+
+
 def download(url: str, dest: Path) -> None:
-    req = urllib.request.Request(url, headers={"User-Agent": "shiftup-netlab"})  # noqa: S310 - https and allow-listed host, checked before
+    if not host_allowed(url, _hosts("NETLAB_CLIP_HOSTS", DEFAULT_CLIP_HOSTS)):
+        raise RuntimeError("The clip address is not on the allowed list.")
+    opener = urllib.request.build_opener(_CheckedRedirects(_hosts("NETLAB_CLIP_HOSTS", DEFAULT_CLIP_HOSTS)))
+    req = urllib.request.Request(url, headers={"User-Agent": "shiftup-netlab"})  # noqa: S310 - https and allow-listed host, checked above
     size = 0
-    with urllib.request.urlopen(req, timeout=60) as r, dest.open("wb") as f:  # noqa: S310
+    with opener.open(req, timeout=60) as r, dest.open("wb") as f:
         while chunk := r.read(1 << 20):
             size += len(chunk)
             if size > MAX_CLIP_BYTES:
@@ -88,8 +115,10 @@ def download(url: str, dest: Path) -> None:
 
 def post_json(url: str, body: dict, key: str) -> int:
     data = json.dumps(body, separators=(",", ":")).encode()
+    if not host_allowed(url, _hosts("NETLAB_CALLBACK_HOSTS", DEFAULT_CALLBACK_HOSTS)):
+        raise RuntimeError("The callback address is not on the allowed list.")
     req = urllib.request.Request(url, data=data, method="POST", headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})  # noqa: S310
-    with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310
+    with urllib.request.build_opener(_NoRedirects()).open(req, timeout=60) as r:
         return r.status
 
 
@@ -119,14 +148,28 @@ class Jobs:
                 jid = self._active[ident]
                 return {"jobId": jid, "state": self._state[jid]["state"]}
             jid = uuid.uuid4().hex
-            self._state[jid] = {"state": "queued", "ballId": job.ballId, "reason": None}
+            self._evict()
+            self._state[jid] = {"state": "queued", "ballId": job.ballId, "reason": None, "finished": None}
             self._active[ident] = jid
         self._pool.submit(self._run, jid, job, key)
         return {"jobId": jid, "state": "queued"}
 
     def state(self, jid: str) -> dict | None:
         with self._lock:
-            return dict(self._state[jid]) if jid in self._state else None
+            if jid not in self._state:
+                return None
+            return {k: v for k, v in self._state[jid].items() if k != "finished"}
+
+    def _evict(self) -> None:
+        """Called with the lock held. Finished jobs go after KEEP_SECONDS, and the oldest go when more than KEEP_FINISHED are held; waiting and
+        running jobs are never dropped."""
+        now = time.monotonic()
+        done = sorted(((v["finished"], k) for k, v in self._state.items() if v.get("finished") is not None))
+        drop = [k for t, k in done if now - t > KEEP_SECONDS]
+        keep = [(t, k) for t, k in done if k not in drop]
+        drop += [k for _, k in keep[: max(0, len(keep) - KEEP_FINISHED)]]
+        for k in drop:
+            del self._state[k]
 
     def _set(self, jid: str, **kw) -> None:
         with self._lock:
@@ -147,9 +190,10 @@ class Jobs:
             reason = "The clip could not be read." if not isinstance(e, pose_mod.ModelUnavailable) else "The pose models are not set up on the service."
         body = {"version": 1, "ballId": job.ballId, "storagePath": job.storagePath, "state": "ready" if pose else "failed", "pose": pose, "reason": reason}
         sent = self._deliver(job.callbackUrl, body, key)
-        self._set(jid, state=body["state"] if sent else "undelivered", reason=reason)
         with self._lock:
+            self._state[jid].update(state=body["state"] if sent else "undelivered", reason=reason, finished=time.monotonic())
             self._active.pop((job.ballId, job.storagePath), None)
+            self._evict()
 
     def _deliver(self, url: str, body: dict, key: str) -> bool:
         for attempt in range(4):
