@@ -6,6 +6,7 @@
 // Anything not read by the tracker is reported as missing; this module never invents a number.
 
 import * as C from './constants';
+import { estimateImpact } from './impact';
 import { flyOverGrass, horizontal, velocityFrom, type Flight, type FlightPoint } from './physics';
 import type { BallCall, BallInput, Field, Fielder, Format, LbwReview, Outcome, ReviewVerdict, ShotExit } from './types';
 
@@ -177,7 +178,10 @@ export function decide(input: BallInput, field: Field, format: Partial<Format> =
   if (shot && shot.contact === 'pad' && !shot.impact) missing.push('where it hit the pad');
   if (missing.length || !delivery || !foot || !shot) return empty(missing);
 
-  const evidence: BallCall['evidence'] = { footMarginM: null, landingFrame: foot.frame ?? null, bounce: delivery.bounce };
+  const evidence: BallCall['evidence'] = {
+    footMarginM: null, landingFrame: foot.frame ?? null, bounce: delivery.bounce,
+    track: { paceMs: delivery.paceMs, atBatter: delivery.atBatter, projected: delivery.projected }, contact: shot.contact,
+  };
   const footMargin = foot.rearEdgeY - C.POPPING_CREASE_Y_BOWLER;
   evidence.footMarginM = round(footMargin, 3);
   const noBall = footMargin < 0;
@@ -247,7 +251,9 @@ export function decide(input: BallInput, field: Field, format: Partial<Format> =
   if (shot.contact === 'pad') {
     if (!delivery.bounce || !delivery.projected || !shot.impact) return empty(['the pitching point or the projected path']);
     const review = reviewLbw(delivery.bounce.x, shot.impact, delivery.projected, shot.offered, fmt.onFieldCall);
-    const confidence = Math.min(delivery.confidence, shot.impact.confidence);
+    const imp = estimateImpact(input.batter, shot.impact.z);
+    evidence.impact = { distanceM: imp.distanceM, heightM: round(imp.heightM, 3), source: imp.source };
+    const confidence = Math.min(delivery.confidence, shot.impact.confidence) * imp.factor;
     if (review.final === 'out') {
       return finish({ ...base, outcome: 'lbw', wicket: 'lbw', review, confidence: review.umpiresCall ? Math.min(confidence, 0.58) : confidence,
         reason: review.umpiresCall ? "Umpire's call on the review, stays out." : 'Pitched in line, hit in line, and going on to hit the stumps.' });

@@ -1,0 +1,30 @@
+Model: "Man Base Character" (rigged version), Grab3D
+Source page: https://grab3d.com/models/characters/man-base-character/
+Downloaded file: https://grab3d.com/dl/man-base-character-rigged/man-base-character-rigged.glb
+Licence page file: https://grab3d.com/dl/man-base-character/LICENSE.txt (saved here as LICENSE_original_from_grab3d.txt)
+Author / publisher: Grab3D (published from Germany)
+Licence: CC0 1.0 Universal (public domain dedication). Personal and commercial use allowed, no attribution required.
+Attribution line (optional, not required): "Man Base Character" by Grab3D, CC0.
+
+AI disclosure (from the source licence file): AI-assisted (contains AI-generated content).
+Base mesh and textures generated with an AI image-to-3D tool (Meshy), then cleaned up, scaled, textured and
+checked in Blender. If a platform requires disclosure of AI-generated content, this asset counts as AI-assisted.
+
+Changes made by SHIFTUP (Casey), 16 Dec 2026: removed the unused "Icosphere" helper mesh, reset the rig to its
+rest pose, dropped the walk/run clips, decimated from 262,348 to 44,999 triangles. Licence unchanged (CC0).
+
+----- Original licence text as downloaded -----
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+
+To the extent possible under law, Grab3D has waived all copyright and related or neighboring rights to the
+3D models, textures and images in this package. This work is published from: Germany.
+
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Origin / AI disclosure
+----------------------
+Method: AI-assisted (contains AI-generated content)
+Base mesh and textures generated with an AI image-to-3D tool (Meshy), then cleaned up, scaled, textured and
+checked in Blender.
+If your platform requires disclosure of AI-generated content (for example Steam), this asset counts as
+AI-assisted.

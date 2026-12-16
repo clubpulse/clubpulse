@@ -61,3 +61,9 @@ netlab/local/
 
 # Private test clips and data derived from them. Never commit.
 /.local-fixtures/
+
+# Net Lab: GVHMR weights, clips and outputs never go in the repo
+/netlab/**/gvhmr_weights/
+/netlab/**/hmr4d_results.pt
+*.ckpt
+*.pth

@@ -9,6 +9,8 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 
 from . import calibrate as cal_mod
+from . import gvhmr as gvhmr_mod
+from . import keypoints as keypoints_mod
 from .pipeline import analyse_clip, make_detector
 from .tuning import load_tuning
 
@@ -35,6 +37,7 @@ async def analyse(
     index: int = Form(0),
     session_id: str | None = Form(None),
     details: bool = Form(False),
+    body: bool = Form(False, description="also run GVHMR for the batter's body motion (needs NETLAB_GVHMR_DIR; the website asks only for allowed people)"),
 ) -> dict:
     if bowler not in ("pace", "spin"):
         raise HTTPException(422, "bowler must be 'pace' or 'spin'")
@@ -64,4 +67,18 @@ async def analyse(
             raise HTTPException(422, f"Bad calibration: {e}") from e
         except (RuntimeError, ValueError) as e:
             raise HTTPException(422, str(e)) from e
-    return result.to_dict() if details else result.story.model_dump()
+        motion, keys = None, None
+        if body:
+            fps_v = float(result.video.capture_fps)
+            # this ball's own release (the ball's first detection) and impact (the detected contact), as frames of this clip
+            seen = result.track.measured if result.track is not None else []
+            release = int(seen[0].frame) if seen else None
+            impact = int(round(result.contact.frame)) if result.contact is not None else None
+            motion = gvhmr_mod.run_gvhmr(path, fps_v, impact, release)
+            if motion is None:
+                # GVHMR gave nothing for THIS ball: use this ball's own 2D keypoints, else nothing (the replay says so; it never plays a stock swing)
+                got = keypoints_mod.extract_pose(path, (seen[-1].x, seen[-1].y) if seen else None)
+                keys = keypoints_mod.select_keys(got[0], fps_v, got[1], release, impact) if got else None
+    out = result.to_dict() if details else result.story.model_dump()
+    # `body` is this ball's SMPL motion, or null when GVHMR is not set up here or failed; then `keys` is this ball's own 2D key poses, or null; with neither the replay holds the stance and says no motion was read
+    return {**out, "body": motion, "keys": keys} if body else out

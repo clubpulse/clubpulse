@@ -22,9 +22,16 @@ export const BALL_RADIUS = 0.0357;
 export const BALL_MASS = 0.1559;
 
 // ── Format settings (defaults; the format can override) ───────────────────────────────────────────────────────────
-/** Wide guideline, from the middle-stump line, off side and leg side */
-export const WIDE_OFF_M = 1.0;
-export const WIDE_LEG_M = 0.6;
+/** Return crease, from the middle-stump line (4 ft 4 in) */
+export const RETURN_CREASE_M = 1.32;
+/** T20 and One-day playing conditions: the off-side wide guideline is 17 in inside the return crease, 0.89 m from middle stump */
+export const WIDE_GUIDELINE_INSIDE_M = 0.432;
+export const WIDE_OFF_M = Math.round((RETURN_CREASE_M - WIDE_GUIDELINE_INSIDE_M) * 100) / 100;
+/** Leg side: any ball that passes outside leg stump without touching the batter is a wide, so the line is the outer edge of leg stump */
+export const WIDE_LEG_M = STUMP_HALF_WIDTH;
+/** Test: the Laws set no guideline, so this is a lenient default, "umpire's judgement": the return crease off side, 0.5 m leg side */
+export const WIDE_OFF_TEST_M = RETURN_CREASE_M;
+export const WIDE_LEG_TEST_M = 0.5;
 export const NO_BALL_PENALTY = 1;
 export const WIDE_PENALTY = 1;
 /** Boundary rope, from the middle of the pitch */
@@ -52,6 +59,29 @@ export const STOP_SPEED = 0.4;
 /** Time step for the flight simulation */
 export const SIM_DT = 0.004;
 export const SIM_MAX_TIME = 12;
+
+// ── Length bands (metres from the batter's stumps to where the ball pitched) ───────────────────────────────────────
+/** Pace: under 2 a yorker, 2 to 6 full, 6 to 8 good, beyond short */
+export const LENGTH_PACE_M = { yorker: 2, full: 6, good: 8 } as const;
+/** Spin: under 3 full, 3 to 5 good, beyond short. There is no yorker band for spin. */
+export const LENGTH_SPIN_M = { full: 3, good: 5 } as const;
+/** A delivery tracked slower than this is read as spin and judged on the spin bands */
+export const SPIN_BELOW_KMH = 90;
+
+// ── LBW impact distance (metres from the batter's stumps to where the ball met the pad) ─────────────────────────────
+/** With no pose to place the front pad, the pad is taken to be at the popping crease */
+export const IMPACT_FALLBACK_M = POPPING_CREASE_OFFSET;
+/** Height of the ankle and knee keypoints above the ground: the ball's measured impact height picks the point between them on the shin */
+export const PAD_ANKLE_HEIGHT_M = 0.09;
+export const PAD_KNEE_HEIGHT_M = 0.5;
+/** The front face of the pad is this far in front of the keypoint line, towards the bowler */
+export const PAD_FRONT_OFFSET_M = 0.06;
+/** The pad cannot be nearer the stumps than this, or further than this */
+export const IMPACT_MIN_M = 0.1;
+export const IMPACT_MAX_M = 8;
+/** The LBW confidence is multiplied by 0.85 to 1 from pose (by the pose's own confidence), and by this when the crease stands in for pose */
+export const IMPACT_POSE_FACTOR_MIN = 0.85;
+export const IMPACT_FALLBACK_FACTOR = 0.75;
 
 // ── Fielders ──────────────────────────────────────────────────────────────────────────────────────────────────────
 /** Time from the ball leaving the bat to a fielder starting to move */

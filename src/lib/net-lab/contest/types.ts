@@ -45,18 +45,29 @@ export type Shot = {
   impact?: { x: number; z: number; confidence: number } | null;
 } | null;
 
+/** The batter's front leg from pose, in the ground frame: ankle and knee keypoints projected straight down onto the pitch through the calibration. */
+export type BatterPose = {
+  frontAnkle: { x: number; y: number } | null;
+  frontKnee: { x: number; y: number } | null;
+  confidence: number;
+} | null;
+
 export type BallInput = {
   delivery: Delivery | null;
   foot: FrontFoot;
   shot: Shot;
   /** Stump or bail movement seen after the ball: true, false, or null when not visible */
   stumpsDisturbed?: boolean | null;
+  /** Where the batter's front pad was, for the LBW impact distance. Null or missing: the popping crease is used and the confidence is lowered. */
+  batter?: BatterPose;
 };
 
 export type Format = {
   wideOffM: number; wideLegM: number; boundaryRadius: number; innerRing: number;
   onFieldCall: 'out' | 'not-out';
   noBallPenalty: number; widePenalty: number;
+  /** The batter's hand, copied from their profile when the session started; the replays are drawn for it (a left-hander is the right-hander mirrored) */
+  batterHand?: 'RHB' | 'LHB';
 };
 
 export type ReviewVerdict = 'out' | 'not-out' | 'umpires-call';
@@ -88,5 +99,13 @@ export type BallCall = {
   flight: Flight | null;
   /** Where the ball ended: caught or picked up by this fielder, or crossed the rope */
   endedAt: { kind: 'caught' | 'fielded' | 'boundary' | 'stopped'; x: number; y: number; t: number; fielderId?: string } | null;
-  evidence: { footMarginM: number | null; landingFrame: number | null; bounce: { x: number; y: number } | null };
+  evidence: {
+    footMarginM: number | null; landingFrame: number | null; bounce: { x: number; y: number } | null;
+    /** What the tracker read of the delivery, for the result card (pace, line, length) and the DRS view. Never stored. */
+    track?: { paceMs: number | null; atBatter: { x: number; z: number } | null; projected: { x: number; z: number } | null };
+    /** What the batter's bat or pad did to the ball, as read: none (left or missed), bat, edge or pad. For the replay of a played shot or a leave. */
+    contact?: 'none' | 'bat' | 'edge' | 'pad';
+    /** LBW only: where the ball met the pad. Distance is from the batter's stumps, height is measured, source says whether pose placed the pad. */
+    impact?: { distanceM: number; heightM: number; source: 'pose' | 'crease' };
+  };
 };
