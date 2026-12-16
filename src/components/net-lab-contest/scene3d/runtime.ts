@@ -9,7 +9,7 @@ import { BALL_RADIUS, POPPING_CREASE_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT, S
 import { groundCamFor, groundHit, lerpCam, project, smooth, topCamFor, type Cam } from '@/lib/net-lab/contest/scene/camera';
 import { toWorld, fromWorld, type V3 } from '@/lib/net-lab/contest/scene/frame';
 import { impactLabel } from '@/lib/net-lab/contest/impact';
-import { SEQ_TOTAL_LBW, SEQ_TOTAL_SIMPLE, along, camAt, creaseStillCam, drsPt, drsStillCam, lbwSequence, prog, simpleSequence, type Pt, type ShotId } from '@/lib/net-lab/contest/scene/sequence';
+import { SEQ_TOTAL_LBW, SEQ_TOTAL_SIMPLE, along, camAt, creaseStillCam, drsPt, batterSideCam, batterStillCam, drsStillCam, lbwSequence, prog, simpleSequence, type Pt, type ShotId } from '@/lib/net-lab/contest/scene/sequence';
 import { pixelRatio, type Tier } from '@/lib/net-lab/contest/scene/tier';
 import type { BallCall, Field, ReviewVerdict } from '@/lib/net-lab/contest/types';
 import { drsTrack } from '@/lib/net-lab/contest/view';
@@ -32,7 +32,7 @@ export type RuntimeProps = {
   /** Draw the empty scene (no ball, path, markers or people): used to pre-render the stills. */
   bare?: boolean;
   /** The batter's hand and, for allowed people, GVHMR's body motion for the LBW batter (else the pose-based batter plays) */
-  hand?: 'RHB' | 'LHB'; body?: BodyMotion | null; ownMotion?: boolean;
+  hand?: 'RHB' | 'LHB'; body?: BodyMotion | null; ownMotion?: boolean; /** a fixed view for a still: behind the bowler */ camera?: 'behind' | 'side-on';
 };
 export type SeqState = { t: number; total: number; shot: ShotId | null; pitching: boolean; impact: boolean; wicket: boolean; done: boolean };
 export type Label = { id: string; text: string; x: number; y: number; on: boolean };
@@ -181,12 +181,13 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
   const buildDrs = () => {
     clear(content); tracked = null; seqBall = null;
     const c = props.call; if (!c) return;
-    const track = drsTrack(c); if (!track) return;
-    const simple = track.mode !== 'lbw';
+    const track = drsTrack(c, !!props.ownMotion); if (!track) return;
+    // a played shot or a leave gets the full review sequence too (side-on at the impact), without a pad to stop the ball
+    const simple = track.mode !== 'lbw' && track.mode !== 'bat' && track.mode !== 'leave';
     // the batter's stance: from the tracked pose when there is one, else the crease; the pad is where the ball met it, and it stops the ball
     const impG = track.impact ? drsPt(track.impact) : null;
     drsStance = simple ? creaseStance : stanceFor(track.impactSource === 'pose' && impG ? { frontAnkle: { x: impG.x, y: impG.y }, frontKnee: null, confidence: 1 } : null, impG);
-    const seq = simple ? simpleSequence(track) : lbwSequence(track, collidersFor(drsStance));
+    const seq = simple ? simpleSequence(track) : lbwSequence(track, track.mode === 'lbw' ? collidersFor(drsStance) : []);
     const pre = tube(seq.path.pre, 0.026, glow(PINK, 0.55), 72), post = tube(seq.path.post, 0.026, glow(PINK, 0.55), 72);
     const proj = seq.path.projected.length ? tube(seq.path.projected, 0.045, glow(LIME, 1.1, 0.62), 48) : null;
     for (const m of [pre, post, proj]) if (m) content.add(m);
@@ -211,7 +212,7 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     const padBatter = drsBatter.g; content.add(padBatter);
     // GVHMR's motion when it was sent and is usable; any trouble (a bad frame, a missing bone) and the pose-based batter plays instead
     drsBody = null;
-    if (!simple && drsBatter.fig && props.body) { try { drsBody = planBody(drsBatter.fig, props.body, props.hand ?? 'RHB', drsStance); } catch { drsBody = null; } }
+    if (!simple && drsBatter.fig && props.body) { try { const [bx, by, bz] = impG ? toWorld(impG.x, impG.y, impG.z) : [0, 0, 0]; drsBody = planBody(drsBatter.fig, props.body, props.hand ?? 'RHB', drsStance, impG && track.mode !== 'lbw' ? { x: bx, y: by, z: bz } : null, track.mode === 'bat'); host.dataset.batGap = drsBody.batGap == null ? '' : drsBody.batGap.toFixed(3); } catch { drsBody = null; } }
     // wide guides
     if (track.mode === 'wide' && props.wide) {
       for (const [x, col] of [[props.wide.off, LIME], [-props.wide.leg, LIME]] as const) {
@@ -232,7 +233,7 @@ export function createRuntime(host: HTMLElement, canvas: HTMLCanvasElement, init
     const lead = drsBody ? LEAD_IN : 0, t = Math.max(0, tRaw - lead);
     const { seq, markers: m, simple } = tracked, ev = seq.events;
     const sh = camAt(seq.shots, t, w / h), id = sh.shot.id;
-    applyCam(sh.cam);
+    applyCam(props.camera === 'side-on' ? batterSideCam(w / h, props.hand === 'LHB' ? -1 : 1) : props.camera === 'behind' ? batterStillCam(w / h) : sh.cam);
     const { pre, post, projected } = seq.path;
     // the tracked part grows with the ball; shot two replays the rise to the pad
     const preU = simple ? prog(t, 0.05, ev.pitching) : id === 'behind' ? prog(t, 0.05, ev.pitching) : 1;

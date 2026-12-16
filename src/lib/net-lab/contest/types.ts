@@ -103,6 +103,8 @@ export type BallCall = {
     footMarginM: number | null; landingFrame: number | null; bounce: { x: number; y: number } | null;
     /** What the tracker read of the delivery, for the result card (pace, line, length) and the DRS view. Never stored. */
     track?: { paceMs: number | null; atBatter: { x: number; z: number } | null; projected: { x: number; z: number } | null };
+    /** What the batter's bat or pad did to the ball, as read: none (left or missed), bat, edge or pad. For the replay of a played shot or a leave. */
+    contact?: 'none' | 'bat' | 'edge' | 'pad';
     /** LBW only: where the ball met the pad. Distance is from the batter's stumps, height is measured, source says whether pose placed the pad. */
     impact?: { distanceM: number; heightM: number; source: 'pose' | 'crease' };
   };

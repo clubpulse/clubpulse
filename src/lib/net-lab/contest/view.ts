@@ -104,7 +104,8 @@ export const drsZ = (y: number) => STUMPS_Y_BOWLER - y;
 export const RELEASE = { z: 1.0, h: 2.15 } as const;
 
 export type DrsTrack = {
-  mode: 'bowled' | 'lbw' | 'wide' | 'other';
+  /** bat: the ball met the bat (a shot or a block); leave: it went past without touching it. Only for people on this ball's own batter motion. */
+  mode: 'bowled' | 'lbw' | 'wide' | 'bat' | 'leave' | 'other';
   release: { x: number; h: number; z: number };
   bounce: { x: number; z: number } | null;
   impact: { x: number; h: number; z: number } | null;
@@ -119,7 +120,7 @@ export type DrsTrack = {
 };
 
 /** Where the ball went, from what was read. Heights in flight are drawn from a simple fall to the bounce, because the tracker only gives the bounce and the arrival. */
-export function drsTrack(call: Pick<BallCall, 'outcome' | 'review' | 'evidence'>): DrsTrack | null {
+export function drsTrack(call: Pick<BallCall, 'outcome' | 'review' | 'evidence'>, own = false): DrsTrack | null {
   const b = call.evidence.bounce, at = call.evidence.track?.atBatter, pr = call.evidence.track?.projected, paceMs = call.evidence.track?.paceMs ?? null;
   const none = { paceMs, impactDistanceM: null, impactSource: null } as const;
   if (!b || !call.outcome) return null;
@@ -134,6 +135,13 @@ export function drsTrack(call: Pick<BallCall, 'outcome' | 'review' | 'evidence'>
   }
   if (call.outcome === 'bowled') return { mode: 'bowled', release, bounce, impact: null, end: { x: pr?.x ?? at?.x ?? b.x, h: Math.min(pr?.z ?? 0.45, STUMP_HEIGHT), z: stumpsZ }, projected: null, ...none };
   if (call.outcome === 'wide') return { mode: 'wide', release: { x: release.x, h: RELEASE.h, z: RELEASE.z }, bounce, impact: null, end: { x: at?.x ?? b.x, h: at?.z ?? 0.9, z: stumpsZ }, projected: null, ...none };
+  // a played shot, a block or a leave, for the replay of this ball's own batter motion
+  if (own && at && call.outcome !== 'no-ball') {
+    const c = call.evidence.contact, played = c === 'bat' || c === 'edge';
+    // the ball meets the bat a little in front of where the pad would be; a leave goes by at the same place without touching anything
+    const dist = (call.evidence.impact?.distanceM ?? IMPACT_FALLBACK_M) + (played ? 0.35 : 0);
+    return { mode: played ? 'bat' : 'leave', release, bounce, impact: { x: at.x, h: at.z, z: stumpsZ - dist }, end: null, projected: null, paceMs, impactDistanceM: dist, impactSource: 'crease' };
+  }
   return null;
 }
 

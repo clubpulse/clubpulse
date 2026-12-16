@@ -57,6 +57,7 @@ type Props = {
   body?: BodyMotion | null;
   /** The batter plays this ball's own motion. With no body the batter is held in the stance, never put through the stock pose-based swing. */
   ownMotion?: boolean;
+  camera?: 'behind' | 'side-on';
   onFieldMove?: (id: string, x: number, y: number) => void;
   /** Frozen moment in seconds (tests, screenshots). */
   seek?: number;
@@ -69,7 +70,7 @@ const VERDICT = { out: '#D0112B', 'umpires-call': '#F0E2BE', 'not-out': '#C6FF1A
 const zoneWord = (z: string) => z.replace('-', ' ');
 
 export function Scene3D(props: Props) {
-  const { mode, label, field, shots, single, highlightId, labels, call, wide, marginM, topDown, onFieldMove, frameSrc, className, hand, body, ownMotion } = props;
+  const { mode, label, field, shots, single, highlightId, labels, call, wide, marginM, topDown, onFieldMove, frameSrc, className, hand, body, ownMotion, camera } = props;
   const flip = hand === 'LHB';
   const mx = (x: number) => (flip ? 1 - x : x);
   const seek = props.seek ?? forcedSeek();
@@ -90,8 +91,8 @@ export function Scene3D(props: Props) {
   const aspect = SCENE_ASPECT[mode];
 
   const live = tier && tier !== 'still' ? tier : null;
-  const runtimeProps = useMemo(() => ({ mode, tier: (live ?? 'full') as 'full' | 'lite', boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand, ownMotion }),
-    [mode, live, boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand, ownMotion]);
+  const runtimeProps = useMemo(() => ({ mode, tier: (live ?? 'full') as 'full' | 'lite', boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand, ownMotion, camera }),
+    [mode, live, boundary, field, shots, single, highlightId, labels, call, wide, marginM, topDown, seek, reduced, body, hand, ownMotion, camera]);
   const latest = useRef(runtimeProps);
   useEffect(() => { latest.current = runtimeProps; moveRef.current = onFieldMove; });
 

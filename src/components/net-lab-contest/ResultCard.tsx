@@ -54,7 +54,9 @@ function Visual({ call, field, boundary, format, motion }: { call: Called; field
   const hand = format.batterHand;
   if (call.outcome === 'no-ball' && (call.evidence.footMarginM != null || call.evidence.landingFrame != null))
     return <FootFrame marginM={call.evidence.footMarginM} frame={call.evidence.landingFrame} />;
-  if (call.outcome === 'bowled' || call.outcome === 'lbw' || call.outcome === 'wide')
+  // for someone on this ball's own batter motion, a shot, a block or a leave is replayed too: the batter re-enacts it and the ball meets the bat or goes by
+  const own = !!motion && !!call.evidence.bounce && !!call.evidence.track?.atBatter && call.outcome !== 'no-ball';
+  if (call.outcome === 'bowled' || call.outcome === 'lbw' || call.outcome === 'wide' || own)
     return <DrsView call={call} wideOffM={format.wideOffM} wideLegM={format.wideLegM} hand={hand} motion={motion} />;
   const pts = shotPoints(call);
   return (

@@ -10,7 +10,7 @@ import { parseTrackerBody, trackerFromEnv } from '@/lib/net-lab/tracker';
 const T = 12;
 const motion = (over: Partial<BodyMotion> = {}): BodyMotion => ({
   fps: 30, globalOrient: Array.from({ length: T }, () => [0, 0, 0]), bodyPose: Array.from({ length: T }, () => new Array(63).fill(0)),
-  transl: Array.from({ length: T }, (_, i) => [0, 0.9, i * 0.01]), impactFrame: 6, releaseFrame: null, source: 'gvhmr', ...over,
+  transl: Array.from({ length: T }, (_, i) => [0, 0.9, i * 0.01]), impactFrame: 6, releaseFrame: null, source: 'gvhmr', bat: null, grip: null, ...over,
 });
 const close = (a: THREE.Vector3, b: THREE.Vector3, d = 1e-6) => expect(a.distanceTo(b)).toBeLessThan(d);
 

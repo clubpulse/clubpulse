@@ -84,6 +84,10 @@ export const STUMPS_PLANE_Y = STUMPS_Y_BATTER;
 export const PITCH_LEN = PITCH_LENGTH;
 
 /** The wide camera behind the bowler used for the pre-rendered still of the review (low-end devices, and the loading picture). */
+/** A long lens behind the bowler's stumps, tight on the batter: what a coach sees over the bowler's shoulder */
+export const batterStillCam = (aspect: number): Cam => ({ pos: toWorld(0.4, STUMPS_Y_BOWLER + 12.5, 2.4), target: toWorld(0, STUMPS_Y_BATTER, 0.95), fov: 6.2, aspect });
+/** Square of the wicket on the off side of a right-hander, tight on the batter: side-on, the view a coach teaches from */
+export const batterSideCam = (aspect: number, sign = 1): Cam => ({ pos: toWorld(sign * 9, STUMPS_Y_BATTER + 0.9, 1.3), target: toWorld(0, STUMPS_Y_BATTER + 0.7, 0.85), fov: 13, aspect });
 export const drsStillCam = (aspect: number): Cam => ({ pos: toWorld(0.4, STUMPS_Y_BOWLER + 12.5, 3.6), target: toWorld(0, STUMPS_Y_BATTER + 3.6, 0.4), fov: 17, aspect });
 /** The tilted-ground and crease cameras for stills: the same ones the live scene uses. */
 export const creaseStillCam = (aspect: number): Cam => ({ pos: toWorld(-0.9, POPPING_CREASE_Y_BOWLER + 1.25, 0.62), target: toWorld(0.12, POPPING_CREASE_Y_BOWLER - 0.12, 0.12), fov: 34, aspect });

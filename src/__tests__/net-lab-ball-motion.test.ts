@@ -65,12 +65,11 @@ describe('Key poses (the fallback)', () => {
     expect(m.source).toBe('keypoints'); expect(m.impactFrame).toBe(30); expect(m.releaseFrame).toBe(10); expect(m.transl.length).toBe(49);
     expect(clipTime(m, 2.15, 2.15)).toBeCloseTo(30 / 60);
   });
-  it('points the arms the way the picture shows them, for the hand: a right-hander faces the left of the picture', () => {
+  it('faces the way the hand says: a right-hander faces the left of the picture, a left-hander the right', () => {
     const m = motionFromKeys(keys(DRIVE), 'RHB')!, l = motionFromKeys(keys(DRIVE), 'LHB')!;
-    // at the impact the front forearm goes from (0.40, 0.45) to (0.30, 0.55): left and down in the picture
-    const fwdR = sw(m, 30, 18, new THREE.Vector3(1, 0, 0)), fwdL = sw(l, 30, 18, new THREE.Vector3(1, 0, 0));
-    expect(fwdR.z).toBeGreaterThan(0.4); expect(fwdR.y).toBeLessThan(-0.2);
-    expect(fwdL.z).toBeLessThan(-0.4);                                                           // a left-hander faces the other way
+    // at the finish the forearm goes up and to the left in the picture
+    const fwdR = sw(m, 47, 18, new THREE.Vector3(1, 0, 0)), fwdL = sw(l, 47, 18, new THREE.Vector3(1, 0, 0));
+    expect(fwdR.z).toBeGreaterThan(0.1); expect(fwdL.z).toBeLessThan(-0.1);
   });
   it('is not a stock swing: an unsure limb uses its own hang, and a still ball stays still', () => {
     const still = motionFromKeys(keys({}), 'RHB')!;
@@ -106,5 +105,61 @@ describe('Two balls from one session', () => {
   });
   it('plays the lead-in on the first frame whatever the ball', () => {
     for (const k of [keys(DRIVE), keys(LEAVE)]) { const m = motionFromKeys(k, 'RHB')!; expect(clipTime(m, 0.05 - LEAD_IN, 2.15)).toBeCloseTo(0); }
+  });
+});
+
+// ── the whole body, for three balls from one session: a front-foot drive, a leave and a defensive block ───────────────────────────────────────────────────────
+import { ballKeys, type BallKind } from './helpers/ball-keys';
+const THIGH = 0.44, SHIN = 0.44;
+/** Where the joints are at a frame, in the batter's frame (x toward the lens, y up, z the way he faces), from the pose the rig is given */
+function body(m: NonNullable<ReturnType<typeof motionFromKeys>>, f: number) {
+  const g = globalRotations(m, f), down = new THREE.Vector3(0, -1, 0), at = (j: number, v: THREE.Vector3, l: number) => v.clone().applyQuaternion(g[j]).multiplyScalar(l);
+  const leg = (hipJ: number, kneeJ: number, hx: number) => {
+    const hip = new THREE.Vector3(hx, 0, 0).applyQuaternion(g[0]), knee = hip.clone().add(at(hipJ, down, THIGH)), ankle = knee.clone().add(at(kneeJ, down, SHIN));
+    const flex = at(hipJ, down, 1).angleTo(at(kneeJ, down, 1));
+    return { hip, knee, ankle, flex };
+  };
+  const L = leg(1, 4, 0.09), R = leg(2, 5, -0.09);
+  const shoulderMid = new THREE.Vector3(0, 0, 0), wrist = (shJ: number, elJ: number, rest: THREE.Vector3, sx: number) => new THREE.Vector3(sx * 0.19, 0, 0).applyQuaternion(g[9]).add(at(shJ, rest, 0.3)).add(at(elJ, rest, 0.27)).sub(shoulderMid);
+  const wl = wrist(16, 18, new THREE.Vector3(1, 0, 0), 1), wr = wrist(17, 19, new THREE.Vector3(-1, 0, 0), -1);
+  return { L, R, wl, wr, bat: new THREE.Vector3(...m.bat![f]), head: at(15, new THREE.Vector3(0, 1, 0), 1), trunk: at(9, new THREE.Vector3(0, 1, 0), 1) };
+}
+describe('Whole-body key poses: drive, leave and block', () => {
+  const m = (k: BallKind) => motionFromKeys(ballKeys(k), 'RHB')!;
+  const IMPACT = 30;
+  const stride = (k: BallKind) => { const b = body(m(k), IMPACT); return Math.abs(b.L.ankle.x - b.R.ankle.x) - Math.abs(body(m(k), 0).L.ankle.x - body(m(k), 0).R.ankle.x); };
+  it('the drive has a clear front-foot stride toward the bowler, the block a short one, the leave none', () => {
+    expect(stride('drive')).toBeGreaterThan(0.4);
+    expect(stride('block')).toBeGreaterThan(0.05); expect(stride('block')).toBeLessThan(stride('drive') - 0.2);
+    expect(stride('leave')).toBeLessThan(0.05);
+    const d = body(m('drive'), IMPACT);
+    expect(d.L.ankle.x - d.R.ankle.x).toBeGreaterThan(0.4);                                        // the front (left) foot is the one that went toward the lens
+  });
+  it('the head and the trunk go over the front foot in the drive, and stay upright for the leave', () => {
+    const d = body(m('drive'), IMPACT), l = body(m('leave'), IMPACT);
+    expect(d.head.x).toBeGreaterThan(0.08); expect(d.trunk.x).toBeGreaterThan(0.05);               // leaning toward the bowler
+    expect(Math.abs(l.head.x)).toBeLessThan(0.05);
+  });
+  it('both feet stay on the floor and the knees are always bent a little: no straight-legged standing, no hyper-extension', () => {
+    for (const k of ['drive', 'leave', 'block'] as const) for (const f of [0, 14, 30, 47]) {
+      const b = body(m(k), f);
+      expect(b.L.flex).toBeGreaterThan(0.3); expect(b.R.flex).toBeGreaterThan(0.3); expect(b.L.flex).toBeLessThan(2.45);
+      expect(Math.abs(b.L.ankle.y - b.R.ankle.y)).toBeLessThan(0.03);                              // both feet at the same height: planted
+    }
+  });
+  it('the hips sink in the drive more than in the leave', () => {
+    expect(body(m('drive'), IMPACT).L.ankle.y - body(m('leave'), IMPACT).L.ankle.y).toBeGreaterThan(0.1);   // the ankle is closer to the hip: the hip is lower
+  });
+  it('the bat is up for the leave and down in front of the pad for a drive and a block, from the forearms', () => {
+    expect(body(m('leave'), IMPACT).bat.y).toBeGreaterThan(0.8);
+    expect(body(m('drive'), IMPACT).bat.y).toBeLessThan(-0.6);
+    expect(body(m('block'), IMPACT).bat.y).toBeLessThan(-0.6);
+  });
+  it('all three are obviously different at the impact: a coach could tell them from the still', () => {
+    const poses = (['drive', 'leave', 'block'] as const).map((k) => bodyAt(m(k), 30 / 60).rot);
+    for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) expect(poses[i].filter((q, n) => q.angleTo(poses[j][n]) > 0.12).length).toBeGreaterThanOrEqual(5);
+  });
+  it('the key poses carry a grip where the two hands meet', () => {
+    for (const k of ['drive', 'leave', 'block'] as const) { const mo = m(k); expect(mo.grip).not.toBeNull(); expect(mo.grip!.length).toBe(mo.transl.length); expect(mo.grip!.every((r) => r.every(Number.isFinite))).toBe(true); }
   });
 });

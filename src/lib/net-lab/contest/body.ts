@@ -32,7 +32,7 @@ export function globalRotations(motion: BodyMotion, frame: number): THREE.Quater
   return out;
 }
 
-export type BodyFrame = { rot: THREE.Quaternion[]; /** the root translation, metres, in the motion's own world */ transl: THREE.Vector3 };
+export type BodyFrame = { rot: THREE.Quaternion[]; /** the root translation, metres, in the motion's own world */ transl: THREE.Vector3; /** the bat's direction, when the motion has one */ bat?: THREE.Vector3; /** where the hands meet, from the middle of the shoulders, when the motion has it */ grip?: THREE.Vector3 };
 
 /** The body at a time in the clip (seconds), between the two nearest frames. Outside the clip it holds the first or last frame. */
 export function bodyAt(motion: BodyMotion, seconds: number): BodyFrame {
@@ -40,13 +40,17 @@ export function bodyAt(motion: BodyMotion, seconds: number): BodyFrame {
   const a = globalRotations(motion, i), b = globalRotations(motion, i + 1);
   const rot = a.map((q, j) => q.clone().slerp(b[j], k));
   const ta = motion.transl[i], tb = motion.transl[i + 1];
-  return { rot, transl: new THREE.Vector3(ta[0] + (tb[0] - ta[0]) * k, ta[1] + (tb[1] - ta[1]) * k, ta[2] + (tb[2] - ta[2]) * k) };
+  const ba = motion.bat?.[i], bb = motion.bat?.[i + 1];
+  const bat = ba && bb ? new THREE.Vector3(ba[0] + (bb[0] - ba[0]) * k, ba[1] + (bb[1] - ba[1]) * k, ba[2] + (bb[2] - ba[2]) * k).normalize() : undefined;
+  const ga = motion.grip?.[i], gb = motion.grip?.[i + 1];
+  const grip = ga && gb ? new THREE.Vector3(ga[0] + (gb[0] - ga[0]) * k, ga[1] + (gb[1] - ga[1]) * k, ga[2] + (gb[2] - ga[2]) * k) : undefined;
+  return { rot, bat, grip, transl: new THREE.Vector3(ta[0] + (tb[0] - ta[0]) * k, ta[1] + (tb[1] - ta[1]) * k, ta[2] + (tb[2] - ta[2]) * k) };
 }
 
 /** A left-hander's motion as the right-hander's: reflect across the plane x = 0 and swap left and right */
 export function mirrorFrame(f: BodyFrame): BodyFrame {
   const rot = f.rot.map((_, j) => { const q = f.rot[SWAP[j] ?? j]; return new THREE.Quaternion(q.x, -q.y, -q.z, q.w); });
-  return { rot, transl: new THREE.Vector3(-f.transl.x, f.transl.y, f.transl.z) };
+  return { rot, bat: f.bat ? new THREE.Vector3(-f.bat.x, f.bat.y, f.bat.z) : undefined, grip: f.grip ? new THREE.Vector3(-f.grip.x, f.grip.y, f.grip.z) : undefined, transl: new THREE.Vector3(-f.transl.x, f.transl.y, f.transl.z) };
 }
 
 /** How tall SMPL's neutral body is, metres. The rig is scaled to it, so strides and the pelvis's height keep their proportion on a taller or shorter model. */
@@ -77,11 +81,11 @@ export function alignTo(first: BodyFrame, target: { pelvis: { x: number; z: numb
  * move from there (the stride, the lean into the shot) scaled to the rig. Height is the rig's own scaled height above the floor; the rig then puts
  * the lower foot on the ground.
  */
-export function place(f: BodyFrame, a: Align): { rot: THREE.Quaternion[]; pelvis: THREE.Vector3 } {
+export function place(f: BodyFrame, a: Align): { rot: THREE.Quaternion[]; pelvis: THREE.Vector3; bat?: THREE.Vector3; grip?: THREE.Vector3 } {
   const qy = new THREE.Quaternion().setFromAxisAngle(UP, a.yaw);
   const pr = pelvisWorld(f).applyAxisAngle(UP, a.yaw);
   const pelvis = new THREE.Vector3(a.target.x + a.scale * (pr.x - a.anchor.x), a.scale * pr.y, a.target.z + a.scale * (pr.z - a.anchor.z));
-  return { rot: f.rot.map((q) => qy.clone().multiply(q)), pelvis };
+  return { rot: f.rot.map((q) => qy.clone().multiply(q)), pelvis, bat: f.bat?.clone().applyQuaternion(qy), grip: f.grip?.clone().applyQuaternion(qy).multiplyScalar(a.scale) };
 }
 
 /** The replay's ball is released at this replay second; the sequence has the ball leave the hand a moment after it starts */

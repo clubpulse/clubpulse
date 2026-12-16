@@ -50,6 +50,8 @@ export type Figure = {
   pose: (s: Spec) => void;
   /** Pose from GVHMR: world rotations of SMPL joints 0..21 (as `place` returns them) and where the pelvis is. The feet are put on the ground. */
   poseBody: (rot: THREE.Quaternion[], pelvis: THREE.Vector3) => void;
+  /** after poseBody: put the top and bottom hand at these points (both on the bat's handle), elbows folding down and out */
+  reachHands: (top: THREE.Vector3, bottom: THREE.Vector3) => void;
   /** Where the joints are now */
   joint: (name: 'shoulderL' | 'shoulderR' | 'head' | 'wristL' | 'wristR' | 'pelvis' | 'ankleL' | 'ankleR') => THREE.Vector3;
   /** A bat held by the figure: place it from the grip and the toe */
@@ -228,6 +230,16 @@ export function createFigure(tpl: Template, look: Look): Figure {
     root.updateMatrixWorld(true);
   };
 
+  const reachHands = (top: THREE.Vector3, bottom: THREE.Vector3) => {
+    const cf = level(new THREE.Vector3().crossVectors(UP, world('shR').sub(world('shL'))).normalize());
+    for (const [sh, el, wr, hand, side] of [['shL', 'elL', 'wrL', top, 1], ['shR', 'elR', 'wrR', bottom, -1]] as const) {
+      const S = world(sh), lat = new THREE.Vector3().crossVectors(UP, cf).multiplyScalar(side), j = mid(S, hand, L.up, L.fore, UP.clone().multiplyScalar(-1).addScaledVector(lat, 0.55).addScaledVector(cf, -0.3));
+      aim(sh, el, j.m.clone().sub(S)); aim(el, wr, j.end.clone().sub(j.m));
+      const dir = j.end.clone().sub(j.m).normalize(); setQ(bones[wr], new THREE.Quaternion().setFromUnitVectors(p0[wr].clone().sub(p0[el]).normalize(), dir).multiply(q0[wr]));
+    }
+    root.updateMatrixWorld(true);
+  };
+
   // the bat: blade, shoulders, handle and grip in one group; set from the top hand's grip and where the toe is
   let bat: THREE.Group | null = null;
   if (look.kind === 'batter') {
@@ -246,7 +258,7 @@ export function createFigure(tpl: Template, look: Look): Figure {
 
   const height = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).y;
   return {
-    root, look, scale, height, hipOffset, legLen: { thigh: L.thigh, shin: L.shin }, ankleH, armLen: { up: L.up, fore: L.fore }, pose, poseBody, bat, setBat,
+    root, look, scale, height, hipOffset, legLen: { thigh: L.thigh, shin: L.shin }, ankleH, armLen: { up: L.up, fore: L.fore }, pose, poseBody, reachHands, bat, setBat,
     joint: (n) => world(({ shoulderL: 'shL', shoulderR: 'shR', head: 'head', wristL: 'wrL', wristR: 'wrR', pelvis: 'pelvis', ankleL: 'anL', ankleR: 'anR' } as const)[n]),
     dispose: () => { owned.forEach((o) => o.dispose()); model.traverse((o) => { const mm = o as THREE.SkinnedMesh; if (mm.isSkinnedMesh) { mm.geometry.dispose(); for (const mat of ([] as THREE.Material[]).concat(mm.material)) mat.dispose(); } }); },
   };

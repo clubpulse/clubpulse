@@ -129,7 +129,17 @@ export function roleOut(fig: Figure, kind: 'fielder' | 'keeper' | 'bowler', at: 
   return { pelvis: pel, pelvisFwd: G(f.x, f.y, 0), chestFwd: G(f.x, f.y, 0), lean: keeper ? 0.5 : 0.22, headDir: G(f.x, f.y, keeper ? 0.05 : -0.03), footL: { p: fp(1), dir: dirOut(1) }, footR: { p: fp(-1), dir: dirOut(-1) }, handL: hand(1), handR: hand(-1), elbow: 1 };
 }
 
-export type BodyPlan = { motion: BodyMotion; hand: 'RHB' | 'LHB'; align: Align; fix: FootFix; /** seconds between the fix's samples: one clip frame */ dt: number };
+export type BodyPlan = {
+  motion: BodyMotion; hand: 'RHB' | 'LHB'; align: Align; fix: FootFix; /** seconds between the fix's samples: one clip frame */ dt: number;
+  /** a constant shift of the whole body (metres, scene x and z) that puts the bat where the ball met it, for a played shot */
+  shift: { x: number; z: number };
+  /** at the impact frame: how far the ball is from the bat (the segment from the grip to the toe), metres. Small for a shot, clear for a leave. */
+  batGap: number | null;
+};
+/** The bat's full length from the top hand's grip to the toe, as the rig's bat is built */
+const BODY_BAT = 0.86;
+/** The sweet spot, from the grip */
+const SWEET = 0.6;
 
 const frameOf = (motion: BodyMotion, hand: 'RHB' | 'LHB', seconds: number) => { const f = bodyAt(motion, seconds); return hand === 'LHB' ? mirrorFrame(f) : f; };
 /** The clip second the batter should be at the impact, and the one the stance is read from */
@@ -141,7 +151,7 @@ const impactSeconds = (m: BodyMotion) => (m.impactFrame ?? Math.round(m.transl.l
  * scene mirrors it back). The feet are then walked through the whole clip once to find where each is planted, so playback can hold them still.
  * Throws when a frame is unusable, so the caller can show the held stance instead of a broken pose.
  */
-export function planBody(fig: Figure, motion: BodyMotion, hand: 'RHB' | 'LHB', st: Stance): BodyPlan {
+export function planBody(fig: Figure, motion: BodyMotion, hand: 'RHB' | 'LHB', st: Stance, ball: { x: number; y: number; z: number } | null = null, meets = false): BodyPlan {
   const first = frameOf(motion, hand, 0), atImpact = frameOf(motion, hand, impactSeconds(motion));
   // the body is placed so that at the impact frame the pelvis is over where the stance ends (where the pad was when the ball met it); the stride before it comes from the clip's own root
   const mid = G(lerp(st.end.back.x, st.end.front.x, 0.68), lerp(st.end.back.y, st.end.front.y, 0.68), 0);
@@ -153,7 +163,49 @@ export function planBody(fig: Figure, motion: BodyMotion, hand: 'RHB' | 'LHB', s
     fig.poseBody(p.rot, p.pelvis);
     feet.L.push(fig.joint('ankleL').clone()); feet.R.push(fig.joint('ankleR').clone());
   }
-  return { motion, hand, align, fix: lockFeet(feet, 1 / motion.fps), dt: 1 / motion.fps };
+  const plan: BodyPlan = { motion, hand, align, fix: lockFeet(feet, 1 / motion.fps), dt: 1 / motion.fps, shift: { x: 0, z: 0 }, batGap: null };
+  if (ball) {
+    // the bat at the impact frame; for a played shot the body is shifted (level, never lifted) so the blade's sweet spot is where the ball arrived
+    const at = impactSeconds(motion), grip = gripAndAlong(fig, plan, at);
+    if (meets) {
+      // the point of the blade (middle to toe) nearest the ball's height; the body is moved level so that point is where the ball is
+      const bp = new THREE.Vector3(ball.x, ball.y, ball.z), tt = Math.min(0.95, Math.max(SWEET - 0.15, bp.clone().sub(grip.g).dot(grip.a) / BODY_BAT)), sweet = grip.g.clone().addScaledVector(grip.a, tt * BODY_BAT), s = { x: ball.x - sweet.x, z: ball.z - sweet.z }, d = Math.hypot(s.x, s.z), k = d > 0.7 ? 0.7 / d : 1;
+      plan.shift = { x: s.x * k, z: s.z * k };
+    }
+    const g2 = gripAndAlong(fig, plan, at);
+    plan.batGap = segDist(new THREE.Vector3(ball.x, ball.y, ball.z), g2.g, g2.g.clone().addScaledVector(g2.a, BODY_BAT));
+  }
+  return plan;
+}
+
+const segDist = (p: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3) => {
+  const ab = b.clone().sub(a), t = Math.min(1, Math.max(0, p.clone().sub(a).dot(ab) / (ab.lengthSq() || 1)));
+  return p.distanceTo(a.clone().addScaledVector(ab, t));
+};
+
+/** Pose the figure at a clip second and read where the bat's grip is and which way it points (the plan's own shift included) */
+function gripAndAlong(fig: Figure, plan: BodyPlan, seconds: number) {
+  const p = place(frameOf(plan.motion, plan.hand, seconds), plan.align), fx = fixAt(plan, seconds);
+  p.pelvis.x += fx.x + plan.shift.x; p.pelvis.z += fx.z + plan.shift.z;
+  fig.poseBody(p.rot, p.pelvis);
+  reach(fig, p);
+  return batAxis(fig, p.bat);
+}
+
+/** With key poses both hands are put on one grip, which is where the two wrists look to be, so they are on the handle and not a shoulder's width apart */
+function reach(fig: Figure, p: { bat?: THREE.Vector3; grip?: THREE.Vector3 }) {
+  if (!p.grip || !p.bat) return;
+  const mid = fig.joint('shoulderL').clone().add(fig.joint('shoulderR')).multiplyScalar(0.5), g = mid.add(p.grip), a = p.bat.clone().normalize();
+  fig.reachHands(g.clone().addScaledVector(a, 0.06), g.clone().addScaledVector(a, -0.06));
+}
+
+/** The bat's grip and direction: along the forearms when the motion has them, else along the line from the top hand to the bottom hand. The handle runs through both hands. */
+function batAxis(fig: Figure, dir?: THREE.Vector3) {
+  const top = fig.joint('wristL').clone(), bottom = fig.joint('wristR').clone(), d = bottom.clone().sub(top);
+  const a = dir ? dir.clone().normalize() : d.length() > 0.08 ? d.clone().normalize() : top.clone().sub(fig.joint('shoulderL')).normalize();
+  // the hands sit on the handle: the grip is a little above the hands' middle, along the handle
+  const mid = top.clone().add(bottom).multiplyScalar(0.5);
+  return { g: mid.addScaledVector(a, -0.11), a };
 }
 
 /** The pelvis shift at a clip second: the foot-lock fix, interpolated between frames */
@@ -169,12 +221,11 @@ const fixAt = (plan: BodyPlan, seconds: number) => {
  */
 export function applyBodyBatter(fig: Figure, plan: BodyPlan, t: number, impactAt: number) {
   const sec = clipTime(plan.motion, t, impactAt), p = place(frameOf(plan.motion, plan.hand, sec), plan.align), fx = fixAt(plan, sec);
-  p.pelvis.x += fx.x; p.pelvis.z += fx.z;
+  p.pelvis.x += fx.x + plan.shift.x; p.pelvis.z += fx.z + plan.shift.z;
   if (p.rot.some((q) => !Number.isFinite(q.x + q.y + q.z + q.w)) || !Number.isFinite(p.pelvis.x + p.pelvis.y + p.pelvis.z)) throw new Error('body: bad frame');
   fig.poseBody(p.rot, p.pelvis);
-  // no bat in the clip's body: the handle runs through both hands (top hand = left, bottom = right for a right-hander, as the rig has them), the blade continues past the bottom hand
-  const top = fig.joint('wristL'), bottom = fig.joint('wristR'), d = bottom.clone().sub(top);
-  const along = d.length() > 0.08 ? d.normalize() : top.clone().sub(fig.joint('shoulderL')).normalize();
-  const grip = top.clone().addScaledVector(along, -0.06);
-  fig.setBat(grip, grip.clone().addScaledVector(along, BAT_LEN), new THREE.Vector3(0, 0, 1));
+  reach(fig, p);
+  // no bat in GVHMR's body: the handle runs through both hands. With key poses the bat's angle comes from the forearms (the wrists and elbows); the blade is full size.
+  const { g, a } = batAxis(fig, p.bat);
+  fig.setBat(g, g.clone().addScaledVector(a, BODY_BAT), new THREE.Vector3(0, 0, 1));
 }

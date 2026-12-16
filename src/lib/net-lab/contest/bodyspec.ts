@@ -16,6 +16,10 @@ export type BodyMotion = {
   releaseFrame: number | null;
   /** Where the motion came from: GVHMR's 3D read of this ball's clip, or poses built from this ball's own 2D keypoints (approximate) */
   source: 'gvhmr' | 'keypoints';
+  /** T x 3: which way the bat points from the top hand toward the blade, in the motion's own world. Only the keypoint fallback has it; GVHMR has no bat and the bat follows the hands. */
+  bat: number[][] | null;
+  /** T x 3: where the two hands meet on the handle, from the middle of the shoulders, in the motion's own world (metres). Only the keypoint fallback has it. */
+  grip: number[][] | null;
 };
 
 /** COCO order. x and y are fractions of the frame (x to the right, y DOWN), the way the pose model reports them. */
@@ -91,6 +95,8 @@ export function parseBodyMotion(raw: unknown): BodyMotion | null {
     fps: r.fps as number, globalOrient, bodyPose, transl,
     impactFrame: ordered ? null : impactFrame, releaseFrame: ordered ? null : releaseFrame,
     source: r.source === 'keypoints' ? 'keypoints' : 'gvhmr',
+    bat: rows(r.bat, 3, 1.5, T),
+    grip: rows(r.grip, 3, 1.5, T),
   };
 }
 

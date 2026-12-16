@@ -180,7 +180,7 @@ export function decide(input: BallInput, field: Field, format: Partial<Format> =
 
   const evidence: BallCall['evidence'] = {
     footMarginM: null, landingFrame: foot.frame ?? null, bounce: delivery.bounce,
-    track: { paceMs: delivery.paceMs, atBatter: delivery.atBatter, projected: delivery.projected },
+    track: { paceMs: delivery.paceMs, atBatter: delivery.atBatter, projected: delivery.projected }, contact: shot.contact,
   };
   const footMargin = foot.rearEdgeY - C.POPPING_CREASE_Y_BOWLER;
   evidence.footMarginM = round(footMargin, 3);
