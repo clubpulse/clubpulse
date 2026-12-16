@@ -34,16 +34,27 @@ const APP_PATHS = [
   '/academy/play',
   '/academy/plan',
   '/academy/coach',
-  '/wellness',
   '/analyse/replay',
 ];
+
+// Whole sections the app may open at any depth. A path under these needs no entry of its own, so a new Wellness or
+// Academy page can never fall through to the first entry (Analyse) because someone forgot to list it.
+const APP_PREFIXES = ['/wellness', '/academy'];
+
+// Retired pages and where their old links go now. Matches the redirects in next.config.ts.
+export const LEGACY_WELLNESS_PATHS: Record<string, string> = {
+  '/wellbeing': '/wellness',
+  '/match-mood': '/wellness',
+  '/injury-intel': '/wellness/recovery',
+};
 
 /** The page to land on: an allowed path with its query string, never another site. */
 export function safeAppPath(next: string | null | undefined): string {
   const fallback = APP_PATHS[0];
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return fallback;
-  const [path, query] = next.split('#')[0].split('?');
-  if (!APP_PATHS.includes(path)) return fallback;
+  const [rawPath, query] = next.split('#')[0].split('?');
+  const path = LEGACY_WELLNESS_PATHS[rawPath] ?? rawPath;
+  if (!APP_PATHS.includes(path) && !APP_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) return fallback;
   return query ? `${path}?${query}` : path;
 }
 

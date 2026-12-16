@@ -17,7 +17,6 @@ export type ReadinessToday = {
   trend: { days: string[]; rows: ReadinessDay[] };
 };
 export type RecoveryRow = { id: string; date: string; soreness: number | null; activity: string | null; notes: string | null };
-export type ShareClub = { clubId: string; name: string; share: boolean; canShare: boolean };
 export type Certificate = { name: string; title: string; completedOn: string; graduate: boolean };
 
 /** For every scale 5 is best, so a higher bar is always a better day. */

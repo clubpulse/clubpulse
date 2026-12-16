@@ -5,6 +5,7 @@ import { BENEFIT_TYPE_CONFIG, AGE_GROUP_LABELS } from '@/lib/types/sponsor';
 import type { SponsorshipPackage, JuniorSlot } from '@/lib/types/sponsor';
 import { createSponsorship } from '@/lib/actions/sponsor';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface PackageCardProps {
   pkg: SponsorshipPackage;
   juniorSlots: JuniorSlot[];
@@ -57,7 +58,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '28px' }} aria-hidden>{config.emoji}</span>
+          <span style={{ fontSize: '28px' }} aria-hidden><Glyph e={config.emoji} /></span>
           <div>
             <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.7px', color: 'rgba(255,255,255,0.72)', margin: '0 0 2px' }}>
               {config.label}

@@ -19,9 +19,9 @@ interface DressingRoomClientProps {
 }
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'announcements', label: 'Announcements', icon: '📢' },
-  { id: 'chat',          label: 'Chat',          icon: '💬' },
-  { id: 'polls',         label: 'Polls',         icon: '📊' },
+  { id: 'announcements', label: 'Announcements', icon: 'public-address-loudspeaker' },
+  { id: 'chat',          label: 'Chat',          icon: 'speech-balloon' },
+  { id: 'polls',         label: 'Polls',         icon: 'bar-chart' },
 ];
 
 export function DressingRoomClient({
@@ -113,7 +113,7 @@ export function DressingRoomClient({
           color: '#fff',
           letterSpacing: '-0.3px',
         }}>
-          <Glyph e="🏏" size={16} /> The Dressing Room
+          <Glyph e="cricket-bat-and-ball" size={16} /> The Dressing Room
         </h2>
 
         {/* Tabs */}
@@ -170,7 +170,7 @@ export function DressingRoomClient({
         {activeTab === 'announcements' && (
           <>
             {announcements.length === 0 ? (
-              <EmptyState icon="📢" message="No announcements yet." />
+              <EmptyState icon="public-address-loudspeaker" message="No announcements yet." />
             ) : (
               announcements.map((p) => <AnnouncementCard key={p.id} post={p} />)
             )}
@@ -181,7 +181,7 @@ export function DressingRoomClient({
         {activeTab === 'chat' && (
           <>
             {chatPosts.length === 0 && (
-              <EmptyState icon="💬" message="No messages yet — say hello!" />
+              <EmptyState icon="speech-balloon" message="No messages yet — say hello!" />
             )}
             {chatPosts.map((p) => (
               <PostBubble key={p.id} post={p} isOwn={p.user_id === currentUserId} />
@@ -194,7 +194,7 @@ export function DressingRoomClient({
         {activeTab === 'polls' && (
           <>
             {polls.length === 0 ? (
-              <EmptyState icon="📊" message="No polls yet." />
+              <EmptyState icon="bar-chart" message="No polls yet." />
             ) : (
               polls.map((p) => (
                 <PollCard
@@ -278,7 +278,7 @@ function EmptyState({ icon, message }: { icon: string; message: string }) {
       fontFamily: "'Inter', sans-serif",
       fontSize: '14px',
     }}>
-      <span style={{ fontSize: '32px' }}>{icon}</span>
+      <span style={{ fontSize: '32px' }}><Glyph e={icon} /></span>
       {message}
     </div>
   );

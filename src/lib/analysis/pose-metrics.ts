@@ -32,12 +32,12 @@ export type Point = { x: number; y: number };
 export type ShotType = 'drive' | 'pull' | 'cut' | 'sweep' | 'defence' | 'leave';
 
 export const SHOT_TYPE_LABELS: Record<ShotType, string> = {
-  drive:   '🏏 Drive',
-  pull:    '💪 Pull / Hook',
-  cut:     '✂️ Cut',
-  sweep:   '🧹 Sweep',
-  defence: '🛡️ Defence',
-  leave:   '🚶 Leave',
+  drive:   'cricket-bat-and-ball Drive',
+  pull:    'flexed-biceps Pull / Hook',
+  cut:     'black-scissors Cut',
+  sweep:   'broom Sweep',
+  defence: 'shield Defence',
+  leave:   'pedestrian Leave',
 };
 
 export type MetricDef = {

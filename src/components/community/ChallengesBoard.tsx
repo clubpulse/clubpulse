@@ -72,7 +72,7 @@ export function ChallengesBoard() {
       <section className="mg-hero mg-in" style={{ padding: '28px 24px' }}>
         <div className="mg-dots" aria-hidden />
         <div className="mg-beam" aria-hidden />
-        <Glyph e="🎯" size={42} />
+        <Glyph e="direct-hit" size={42} />
         <h1 style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 'clamp(32px, 5vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.05, margin: '14px 0 8px', color: '#fff' }}>Net Challenges</h1>
         <p style={{ margin: 0, maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: 'rgba(255,255,255,0.74)' }}>This week&apos;s net challenges. For senior players.</p>
       </section>

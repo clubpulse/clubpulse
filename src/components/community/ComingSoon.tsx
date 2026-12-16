@@ -7,12 +7,12 @@ const DISPLAY = "'Bricolage Grotesque', sans-serif";
 
 const COPY = {
   feed: {
-    icon: '💬',
+    icon: 'speech-balloon',
     title: 'Feed',
     body: 'Before and after posts from training will show here. The network is not open yet, so there is nothing to read or post.',
   },
   challenges: {
-    icon: '🎯',
+    icon: 'direct-hit',
     title: 'Net Challenges',
     body: 'This week\'s net challenges, for senior players, will show here. Nothing to enter until the network opens.',
   },

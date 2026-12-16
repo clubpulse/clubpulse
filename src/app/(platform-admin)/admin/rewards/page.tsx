@@ -42,7 +42,7 @@ export default async function AdminRewardsPage({ searchParams }: { searchParams:
       {error && <ErrorNote message={`Couldn't load wallets: ${error.message}`} />}
 
       {!error && wallets.length === 0 ? (
-        <EmptyState icon="🪙" title="No wallets yet" />
+        <EmptyState icon="coin" title="No wallets yet" />
       ) : (
         <Table headers={['User', 'Balance', 'Earned all-time', 'Last activity']}>
           {wallets.map((wallet) => {

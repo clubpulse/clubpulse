@@ -257,20 +257,20 @@ export function dailyPool(facts: Facts): Goal[] {
   const toBeat = Math.max(stepsYesterday, 1_999) + 1;
   return [
     // The two fixed habits
-    goal('checkin', 'habit', '👋', 'Check in', 'Open the app and tap check in.', facts.checkins.includes(today) ? 1 : 0, 1),
-    goal('question', 'habit', '🧠', "Answer today's cricket question", 'One question a day. Right or wrong, you learn something.', facts.questions.some((q) => q.date === today) ? 1 : 0, 1),
+    goal('checkin', 'habit', 'waving-hand-sign', 'Check in', 'Open the app and tap check in.', facts.checkins.includes(today) ? 1 : 0, 1),
+    goal('question', 'habit', 'brain', "Answer today's cricket question", 'One question a day. Right or wrong, you learn something.', facts.questions.some((q) => q.date === today) ? 1 : 0, 1),
     // Move
-    goal('steps', 'move', '👟', `Walk ${n(target)} steps`, 'Set from how much you usually walk, with a little extra.', stepsToday, target),
-    goal('beat-yesterday', 'move', '📈', "Beat yesterday's steps", stepsYesterday >= 2_000 ? `You walked ${n(stepsYesterday)} yesterday. One more than that does it.` : `Yesterday was a quiet one, so ${n(toBeat)} steps does it.`, stepsToday, toBeat),
+    goal('steps', 'move', 'athletic-shoe', `Walk ${n(target)} steps`, 'Set from how much you usually walk, with a little extra.', stepsToday, target),
+    goal('beat-yesterday', 'move', 'chart-with-upwards-trend', "Beat yesterday's steps", stepsYesterday >= 2_000 ? `You walked ${n(stepsYesterday)} yesterday. One more than that does it.` : `Yesterday was a quiet one, so ${n(toBeat)} steps does it.`, stepsToday, toBeat),
     // Learn
-    goal('lesson', 'learn', '📘', 'Take an Academy lesson check', 'Read a lesson and answer its three questions. Any score counts.', facts.lessonAttempts.includes(today) ? 1 : 0, 1, '/academy'),
-    ...(facts.warmupOn ? [goal('warmup', 'learn', '🧘', 'Do a Warm-Up session', 'Two minutes of breathing, focus or seeing your game in your head.', facts.warmups.includes(today) ? 1 : 0, 1, '/(tabs)/wellness')] : []),
-    goal('replay', 'learn', '🎥', 'Analyse a shot or a delivery', 'Film one in Action Replay and see what changed since last time.', facts.analyses.includes(today) ? 1 : 0, 1, ANALYSE),
-    goal('coach', 'learn', '💬', 'Ask Coach AI one thing', 'A drill, a tactic, or how to fix something in your game.', facts.coachAi.includes(today) ? 1 : 0, 1, '/(tabs)/companion'),
+    goal('lesson', 'learn', 'blue-book', 'Take an Academy lesson check', 'Read a lesson and answer its three questions. Any score counts.', facts.lessonAttempts.includes(today) ? 1 : 0, 1, '/academy'),
+    ...(facts.warmupOn ? [goal('warmup', 'learn', 'person-in-lotus-position', 'Do a Warm-Up session', 'Two minutes of breathing, focus or seeing your game in your head.', facts.warmups.includes(today) ? 1 : 0, 1, '/(tabs)/wellness')] : []),
+    goal('replay', 'learn', 'movie-camera', 'Analyse a shot or a delivery', 'Film one in Action Replay and see what changed since last time.', facts.analyses.includes(today) ? 1 : 0, 1, ANALYSE),
+    goal('coach', 'learn', 'speech-balloon', 'Ask Coach AI one thing', 'A drill, a tactic, or how to fix something in your game.', facts.coachAi.includes(today) ? 1 : 0, 1, '/(tabs)/companion'),
     // Play
-    goal('auction', 'play', '🔨', "Finish today's auction", 'Any finishing place counts.', auctionToday ? 1 : 0, 1, '/auction-room'),
-    goal('auction-top4', 'play', '🎖️', "Finish top four in today's auction", 'Beat at least two of the five rival franchises.', auctionToday && auctionToday.place <= 4 ? 1 : 0, 1, '/auction-room'),
-    goal('auction-strong', 'play', '💪', `Score ${n(STRONG_AUCTION)} team points in today's auction`, 'Fill all 15 places, meet the objectives and spend your purse well.', auctionToday?.score ?? 0, STRONG_AUCTION, '/auction-room'),
+    goal('auction', 'play', 'hammer', "Finish today's auction", 'Any finishing place counts.', auctionToday ? 1 : 0, 1, '/auction-room'),
+    goal('auction-top4', 'play', 'military-medal', "Finish top four in today's auction", 'Beat at least two of the five rival franchises.', auctionToday && auctionToday.place <= 4 ? 1 : 0, 1, '/auction-room'),
+    goal('auction-strong', 'play', 'flexed-biceps', `Score ${n(STRONG_AUCTION)} team points in today's auction`, 'Fill all 15 places, meet the objectives and spend your purse well.', auctionToday?.score ?? 0, STRONG_AUCTION, '/auction-room'),
   ];
 }
 
@@ -288,29 +288,29 @@ export function weeklyPool(facts: Facts): Goal[] {
   const dailyRewardDays = facts.claimed.filter((c) => c.source === SOURCES.daily && inWeek(c.date)).length;
   return [
     // Move
-    goal('bigday', 'move', '🥾', `Have a ${n(bigDay)}-step day`, 'One big day on your feet. A match day usually does it.', Math.max(0, ...weekSteps.map((s) => s.count)), bigDay),
-    goal('steps', 'move', '🚶', `Walk ${n(roundTo(target * 6, 1_000))} steps`, 'Six days at your usual pace, with a day in hand.', weekSteps.reduce((a, s) => a + s.count, 0), roundTo(target * 6, 1_000)),
-    goal('target-days', 'move', '🎯', `Hit ${n(target)} steps on 4 days`, 'Your own daily target, four times this week.', weekSteps.filter((s) => s.count >= target).length, 4),
-    goal('weekend', 'move', '🌤️', 'Get out on both weekend days', `${n(ACTIVE_DAY_STEPS)} steps on Saturday and on Sunday.`, weekendDays, 2),
+    goal('bigday', 'move', 'hiking-boot', `Have a ${n(bigDay)}-step day`, 'One big day on your feet. A match day usually does it.', Math.max(0, ...weekSteps.map((s) => s.count)), bigDay),
+    goal('steps', 'move', 'pedestrian', `Walk ${n(roundTo(target * 6, 1_000))} steps`, 'Six days at your usual pace, with a day in hand.', weekSteps.reduce((a, s) => a + s.count, 0), roundTo(target * 6, 1_000)),
+    goal('target-days', 'move', 'direct-hit', `Hit ${n(target)} steps on 4 days`, 'Your own daily target, four times this week.', weekSteps.filter((s) => s.count >= target).length, 4),
+    goal('weekend', 'move', 'white-sun-with-small-cloud', 'Get out on both weekend days', `${n(ACTIVE_DAY_STEPS)} steps on Saturday and on Sunday.`, weekendDays, 2),
     // Learn
-    goal('quiz', 'learn', '🧩', 'Get 3 cricket questions right', 'From the daily question. Three right answers in the week.', facts.questions.filter((q) => inWeek(q.date) && q.correct).length, 3),
-    goal('lessons', 'learn', '📚', 'Pass 2 Academy lessons', 'Two lessons you have not passed before.', facts.lessonPasses.filter(inWeek).length, 2, '/academy'),
-    goal('coach-days', 'learn', '💬', 'Ask Coach AI on 3 days', 'Three different days. Bring a real question each time.', count(facts.coachAi, inWeek), 3, '/(tabs)/companion'),
-    ...(facts.warmupOn ? [goal('warmups', 'learn', '🧘', 'Warm up your mind on 3 days', 'Any Warm-Up session, on three different days.', count(facts.warmups, inWeek), 3, '/(tabs)/wellness')] : []),
-    goal('replays', 'learn', '🎥', 'Analyse your technique twice', 'Two saved analyses in Action Replay, to see what is changing.', facts.analyses.filter(inWeek).length, 2, ANALYSE),
-    goal('plan', 'learn', '🗒️', 'Make a practice plan', 'Tell Coach AI what you want to improve and get a week of sessions.', facts.plansMade.filter(inWeek).length > 0 ? 1 : 0, 1, '/academy-plan'),
+    goal('quiz', 'learn', 'jigsaw-puzzle-piece', 'Get 3 cricket questions right', 'From the daily question. Three right answers in the week.', facts.questions.filter((q) => inWeek(q.date) && q.correct).length, 3),
+    goal('lessons', 'learn', 'books', 'Pass 2 Academy lessons', 'Two lessons you have not passed before.', facts.lessonPasses.filter(inWeek).length, 2, '/academy'),
+    goal('coach-days', 'learn', 'speech-balloon', 'Ask Coach AI on 3 days', 'Three different days. Bring a real question each time.', count(facts.coachAi, inWeek), 3, '/(tabs)/companion'),
+    ...(facts.warmupOn ? [goal('warmups', 'learn', 'person-in-lotus-position', 'Warm up your mind on 3 days', 'Any Warm-Up session, on three different days.', count(facts.warmups, inWeek), 3, '/(tabs)/wellness')] : []),
+    goal('replays', 'learn', 'movie-camera', 'Analyse your technique twice', 'Two saved analyses in Action Replay, to see what is changing.', facts.analyses.filter(inWeek).length, 2, ANALYSE),
+    goal('plan', 'learn', 'spiral-note-pad', 'Make a practice plan', 'Tell Coach AI what you want to improve and get a week of sessions.', facts.plansMade.filter(inWeek).length > 0 ? 1 : 0, 1, '/academy-plan'),
     // Play
-    goal('podium', 'play', '🏆', 'Finish top three in an auction', 'One podium in the daily Auction Room.', weekAuctions.some((a) => a.place <= 3) ? 1 : 0, 1, '/auction-room'),
-    goal('auctions', 'play', '🔨', 'Finish 4 auctions', 'Four of the week\'s daily auctions, any finishing place.', weekAuctions.length, 4, '/auction-room'),
-    goal('auction-strong', 'play', '💪', `Score ${n(STRONG_AUCTION + 20)} team points in an auction`, 'Your best squad of the week.', Math.max(0, ...weekAuctions.map((a) => a.score)), STRONG_AUCTION + 20, '/auction-room'),
+    goal('podium', 'play', 'trophy', 'Finish top three in an auction', 'One podium in the daily Auction Room.', weekAuctions.some((a) => a.place <= 3) ? 1 : 0, 1, '/auction-room'),
+    goal('auctions', 'play', 'hammer', 'Finish 4 auctions', 'Four of the week\'s daily auctions, any finishing place.', weekAuctions.length, 4, '/auction-room'),
+    goal('auction-strong', 'play', 'flexed-biceps', `Score ${n(STRONG_AUCTION + 20)} team points in an auction`, 'Your best squad of the week.', Math.max(0, ...weekAuctions.map((a) => a.score)), STRONG_AUCTION + 20, '/auction-room'),
     // Club
-    goal('club', 'club', '🤝', 'Turn up for your club', 'Be marked present at a training session this week.', facts.clubActionThisWeek ? 1 : 0, 1, '/(tabs)/club'),
-    goal('checkins', 'club', '📍', 'Check in on 5 days', 'Showing up is half of it. Two days off allowed.', count(facts.checkins, inWeek), 5),
+    goal('club', 'club', 'handshake', 'Turn up for your club', 'Be marked present at a training session this week.', facts.clubActionThisWeek ? 1 : 0, 1, '/(tabs)/club'),
+    goal('checkins', 'club', 'round-pushpin', 'Check in on 5 days', 'Showing up is half of it. Two days off allowed.', count(facts.checkins, inWeek), 5),
     // Grow
-    goal('earn', 'grow', '⭐', 'Earn 100 Scores', 'From anything: steps, games, lessons, rewards, matches, your club.', facts.earnedThisWeek, 100),
-    goal('active', 'grow', '📅', 'Be active on 5 days', 'A check-in, 5,000 steps or a finished auction makes a day active.', activeDays(facts, week), 5),
-    ...(facts.warmupOn ? [goal('mind-week', 'grow', '🎯', 'Finish a week of Mind Nets', 'This week\'s mental skill: the idea, the drill at nets and the daily practice.', facts.mindWeeks.filter(inWeek).length > 0 ? 1 : 0, 1, '/warmup/training')] : []),
-    goal('dailies', 'grow', '✅', 'Claim the daily reward on 4 days', 'Any three daily tasks, four times this week.', dailyRewardDays, 4),
+    goal('earn', 'grow', 'white-medium-star', 'Earn 100 Scores', 'From anything: steps, games, lessons, rewards, matches, your club.', facts.earnedThisWeek, 100),
+    goal('active', 'grow', 'calendar', 'Be active on 5 days', 'A check-in, 5,000 steps or a finished auction makes a day active.', activeDays(facts, week), 5),
+    ...(facts.warmupOn ? [goal('mind-week', 'grow', 'direct-hit', 'Finish a week of Mind Nets', 'This week\'s mental skill: the idea, the drill at nets and the daily practice.', facts.mindWeeks.filter(inWeek).length > 0 ? 1 : 0, 1, '/warmup/training')] : []),
+    goal('dailies', 'grow', 'white-heavy-check-mark', 'Claim the daily reward on 4 days', 'Any three daily tasks, four times this week.', dailyRewardDays, 4),
   ];
 }
 
@@ -326,28 +326,28 @@ export function monthlyPool(facts: Facts): Goal[] {
   const total = roundTo(target * 25, 5_000);
   return [
     // Move
-    goal('streak', 'move', '🔥', 'Reach a 7-day step streak', 'Seven days in a row with steps synced.', Math.max(0, ...monthSteps.map((s) => s.streak)), 7),
-    goal('steps', 'move', '⛰️', `Walk ${n(total)} steps`, 'Twenty-five days at your usual pace across the month.', monthSteps.reduce((a, s) => a + s.count, 0), total),
-    goal('bigdays', 'move', '🥾', 'Have four 10,000-step days', 'About one a week.', monthSteps.filter((s) => s.count >= 10_000).length, 4),
+    goal('streak', 'move', 'fire', 'Reach a 7-day step streak', 'Seven days in a row with steps synced.', Math.max(0, ...monthSteps.map((s) => s.streak)), 7),
+    goal('steps', 'move', 'mountain', `Walk ${n(total)} steps`, 'Twenty-five days at your usual pace across the month.', monthSteps.reduce((a, s) => a + s.count, 0), total),
+    goal('bigdays', 'move', 'hiking-boot', 'Have four 10,000-step days', 'About one a week.', monthSteps.filter((s) => s.count >= 10_000).length, 4),
     // Learn
-    goal('lessons', 'learn', '🎓', 'Pass 4 Academy lessons', 'Four lessons you have not passed before. One a week.', facts.lessonPasses.filter(inMonth).length, 4, '/academy'),
-    goal('quiz', 'learn', '🧩', 'Get 12 cricket questions right', 'From the daily question, across the month.', facts.questions.filter((q) => inMonth(q.date) && q.correct).length, 12),
-    ...(facts.warmupOn ? [goal('warmups', 'learn', '🧘', 'Warm up your mind on 10 days', 'Any Warm-Up session. Little and often is how mental skills are built.', count(facts.warmups, inMonth), 10, '/(tabs)/wellness')] : []),
-    goal('replays', 'learn', '🎥', 'Analyse your technique 6 times', 'Enough saved analyses to see a trend.', facts.analyses.filter(inMonth).length, 6, ANALYSE),
-    goal('coach-days', 'learn', '💬', 'Ask Coach AI on 8 days', 'Twice a week. Bring what you are working on.', count(facts.coachAi, inMonth), 8, '/(tabs)/companion'),
+    goal('lessons', 'learn', 'graduation-cap', 'Pass 4 Academy lessons', 'Four lessons you have not passed before. One a week.', facts.lessonPasses.filter(inMonth).length, 4, '/academy'),
+    goal('quiz', 'learn', 'jigsaw-puzzle-piece', 'Get 12 cricket questions right', 'From the daily question, across the month.', facts.questions.filter((q) => inMonth(q.date) && q.correct).length, 12),
+    ...(facts.warmupOn ? [goal('warmups', 'learn', 'person-in-lotus-position', 'Warm up your mind on 10 days', 'Any Warm-Up session. Little and often is how mental skills are built.', count(facts.warmups, inMonth), 10, '/(tabs)/wellness')] : []),
+    goal('replays', 'learn', 'movie-camera', 'Analyse your technique 6 times', 'Enough saved analyses to see a trend.', facts.analyses.filter(inMonth).length, 6, ANALYSE),
+    goal('coach-days', 'learn', 'speech-balloon', 'Ask Coach AI on 8 days', 'Twice a week. Bring what you are working on.', count(facts.coachAi, inMonth), 8, '/(tabs)/companion'),
     // Play
-    goal('win', 'play', '🥇', 'Win an auction', 'Finish first of the six franchises once this month.', monthAuctions.some((a) => a.place === 1) ? 1 : 0, 1, '/auction-room'),
-    goal('podiums', 'play', '🏆', 'Finish top three in 4 auctions', 'About one podium a week.', monthAuctions.filter((a) => a.place <= 3).length, 4, '/auction-room'),
-    goal('auctions', 'play', '🔨', 'Finish 12 auctions', 'Three a week, any finishing place.', monthAuctions.length, 12, '/auction-room'),
+    goal('win', 'play', 'first-place-medal', 'Win an auction', 'Finish first of the six franchises once this month.', monthAuctions.some((a) => a.place === 1) ? 1 : 0, 1, '/auction-room'),
+    goal('podiums', 'play', 'trophy', 'Finish top three in 4 auctions', 'About one podium a week.', monthAuctions.filter((a) => a.place <= 3).length, 4, '/auction-room'),
+    goal('auctions', 'play', 'hammer', 'Finish 12 auctions', 'Three a week, any finishing place.', monthAuctions.length, 12, '/auction-room'),
     // Club
-    goal('turnup', 'club', '🧤', 'Train with your club', 'Be marked present at 2 training sessions.', turnedUp, 2, '/(tabs)/club'),
-    goal('redeem', 'club', '🎁', 'Spend Scores on a reward', 'Redeem something in the Marketplace. You earned it.', Math.min(facts.redemptionsThisMonth, 1), 1, '/(tabs)/marketplace'),
-    goal('checkins', 'club', '📍', 'Check in on 15 days', 'Every other day gets you there.', count(facts.checkins, inMonth), 15),
+    goal('turnup', 'club', 'gloves', 'Train with your club', 'Be marked present at 2 training sessions.', turnedUp, 2, '/(tabs)/club'),
+    goal('redeem', 'club', 'wrapped-present', 'Spend Scores on a reward', 'Redeem something in the Marketplace. You earned it.', Math.min(facts.redemptionsThisMonth, 1), 1, '/(tabs)/marketplace'),
+    goal('checkins', 'club', 'round-pushpin', 'Check in on 15 days', 'Every other day gets you there.', count(facts.checkins, inMonth), 15),
     // Grow
-    goal('active', 'grow', '🗓️', 'Be active on 18 days', 'Roughly four days a week.', activeDays(facts, month), 18),
-    ...(facts.warmupOn ? [goal('mind-weeks', 'grow', '🎯', 'Finish 2 weeks of Mind Nets', 'Two of the six mental skills, a week each.', facts.mindWeeks.filter(inMonth).length, 2, '/warmup/training')] : []),
-    goal('weeklies', 'grow', '✅', 'Complete 10 weekly tasks', 'Claimed weekly tasks count. Two or three a week gets you there.', weeklyTasks, 10),
-    goal('earn', 'grow', '⭐', 'Earn 500 Scores', 'From anything across the month.', facts.earnedThisMonth, 500),
+    goal('active', 'grow', 'spiral-calendar-pad', 'Be active on 18 days', 'Roughly four days a week.', activeDays(facts, month), 18),
+    ...(facts.warmupOn ? [goal('mind-weeks', 'grow', 'direct-hit', 'Finish 2 weeks of Mind Nets', 'Two of the six mental skills, a week each.', facts.mindWeeks.filter(inMonth).length, 2, '/warmup/training')] : []),
+    goal('weeklies', 'grow', 'white-heavy-check-mark', 'Complete 10 weekly tasks', 'Claimed weekly tasks count. Two or three a week gets you there.', weeklyTasks, 10),
+    goal('earn', 'grow', 'white-medium-star', 'Earn 500 Scores', 'From anything across the month.', facts.earnedThisMonth, 500),
   ];
 }
 

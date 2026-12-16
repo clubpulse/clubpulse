@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ClubHealthMetrics, HealthScore } from '@/lib/types/club-health';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface Props {
   metrics: ClubHealthMetrics;
 }
@@ -103,7 +104,7 @@ function KPITile({ icon, label, rawValue, displayValue, unit, status }: KPITileP
     >
       {/* Status badge */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: '20px', lineHeight: 1 }}>{icon}</span>
+        <span style={{ fontSize: '20px', lineHeight: 1 }}><Glyph e={icon} /></span>
         <span
           style={{
             fontSize: '10px',
@@ -162,20 +163,20 @@ export function HealthKPIGrid({ metrics }: Props) {
 
   const tiles: KPITileProps[] = [
     {
-      icon: '👥',
+      icon: 'busts-in-silhouette',
       label: 'Total Members',
       rawValue: metrics.total_members,
       status: 'info',
     },
     {
-      icon: '💰',
+      icon: 'money-bag',
       label: 'Total Scores in Club',
       rawValue: metrics.total_scores,
       status: 'info',
       unit: 'pts',
     },
     {
-      icon: '✅',
+      icon: 'white-heavy-check-mark',
       label: 'Availability Response Rate',
       rawValue: availRate,
       displayValue: `${availRate.toFixed(1)}`,
@@ -183,19 +184,19 @@ export function HealthKPIGrid({ metrics }: Props) {
       status: getAvailabilityStatus(availRate),
     },
     {
-      icon: '💬',
+      icon: 'speech-balloon',
       label: 'Dressing Room Posts (30d)',
       rawValue: metrics.dressing_room_posts_30d,
       status: 'info',
     },
     {
-      icon: '🏏',
+      icon: 'cricket-bat-and-ball',
       label: 'Fixtures (90d)',
       rawValue: metrics.fixtures_90d,
       status: 'info',
     },
     {
-      icon: '🩹',
+      icon: 'adhesive-bandage',
       label: 'Active Injuries (anonymous)',
       rawValue: metrics.active_injuries,
       status: getInjuryStatus(metrics.active_injuries),

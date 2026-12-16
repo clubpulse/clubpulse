@@ -99,7 +99,7 @@ describe('launch menu', () => {
     expect(pillarSections('community', junior)).toEqual([]);
     expect(pillarCounts(junior).community).toBe(0);
     expect(bottomLinksFor(junior).map((l) => l.href)).not.toContain('/community');
-    expect(menuFor(aud(['player'])).flatMap((g) => g.links.map((l) => l.href))).toEqual(expect.arrayContaining(['/analyse', '/academy/plan', '/wellbeing']));
+    expect(menuFor(aud(['player'])).flatMap((g) => g.links.map((l) => l.href))).toEqual(expect.arrayContaining(['/analyse', '/academy/plan', '/wellness/skills']));
     expect(menuFor(aud(['player'])).flatMap((g) => g.links.map((l) => l.href))).not.toContain('/community/near');
   });
 
@@ -141,7 +141,7 @@ describe('role pages at launch', () => {
       for (const tool of roleTools(role, a)) expect(LAUNCH_HREFS).toContain(tool.href);
     }
     expect(roleTools('parent', aud(['parent'])).map((t) => t.href)).not.toEqual(expect.arrayContaining(['/finance', '/fee-offset', '/match-day']));
-    expect(roleTools('coach', aud(['coach'])).map((t) => t.href)).toContain('/wellness/team');
+    expect(roleTools('coach', aud(['coach'])).map((t) => t.href)).not.toContain('/wellness/team');
   });
 });
 

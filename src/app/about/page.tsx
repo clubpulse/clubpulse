@@ -106,12 +106,12 @@ export default function AboutPage() {
           <h2 className="values-h">What we believe</h2>
           <div className="values-grid">
             {[
-              { icon: '🏏', title: 'Cricket first', desc: 'Before we build anything we ask one thing: does it make playing or running cricket easier? If not, it waits.' },
-              { icon: '🌱', title: 'Small clubs first', desc: 'We build for the club with 40 members and one person running the admin, not for the county academies that already have full-time staff.' },
-              { icon: '🤝', title: 'Listening to clubs', desc: 'We are talking to clubs now, and what they tell us decides what we build next.' },
-              { icon: '⚡', title: 'Actually useful', desc: 'If a feature does not save someone some time, it does not ship.' },
-              { icon: '🔒', title: 'Privacy by default', desc: 'Your club’s data belongs to your club. We do not sell it.' },
-              { icon: '💷', title: 'Plain pricing', desc: 'Club plans from £29.99 a month, set up with you. Players start on Free (£0).' },
+              { icon: 'cricket-bat-and-ball', title: 'Cricket first', desc: 'Before we build anything we ask one thing: does it make playing or running cricket easier? If not, it waits.' },
+              { icon: 'seedling', title: 'Small clubs first', desc: 'We build for the club with 40 members and one person running the admin, not for the county academies that already have full-time staff.' },
+              { icon: 'handshake', title: 'Listening to clubs', desc: 'We are talking to clubs now, and what they tell us decides what we build next.' },
+              { icon: 'high-voltage-sign', title: 'Actually useful', desc: 'If a feature does not save someone some time, it does not ship.' },
+              { icon: 'lock', title: 'Privacy by default', desc: 'Your club’s data belongs to your club. We do not sell it.' },
+              { icon: 'banknote-with-pound-sign', title: 'Plain pricing', desc: 'Club plans from £29.99 a month, set up with you. Players start on Free (£0).' },
             ].map(v => (
               <div key={v.title} className="value-card">
                 <div className="value-icon"><Glyph e={v.icon} /></div>

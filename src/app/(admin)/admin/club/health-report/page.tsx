@@ -41,7 +41,7 @@ export default async function ClubHealthReportPage() {
             margin: '0 0 4px',
             letterSpacing: '-0.4px',
           }}>
-            📊 Club Health Report
+             Club Health Report
           </h1>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
             Last updated: {lastUpdated}

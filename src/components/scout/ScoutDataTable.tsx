@@ -67,7 +67,7 @@ export function ScoutDataTable({ stats, session, allowReveal = false }: Props) {
               transition: 'all 0.15s',
             }}
           >
-            {revealed ? '🙈 Hide names' : '👁 Reveal names (admin only)'}
+            {revealed ? 'Hide names' : 'Reveal names (admin only)'}
           </button>
         </div>
       )}

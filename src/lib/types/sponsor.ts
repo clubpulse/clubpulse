@@ -2,11 +2,11 @@ export type BenefitType = 'membership'|'kit'|'coaching'|'equipment'|'other'
 export type AgeGroup = 'under_9'|'under_11'|'under_13'|'under_15'|'under_17'|'under_19'
 
 export const BENEFIT_TYPE_CONFIG: Record<BenefitType, { emoji: string; label: string }> = {
-  membership: { emoji: '🎫', label: 'Club Membership' },
-  kit:        { emoji: '🏏', label: 'Cricket Kit' },
-  coaching:   { emoji: '🎓', label: 'Coaching Sessions' },
-  equipment:  { emoji: '⚾', label: 'Equipment' },
-  other:      { emoji: '💝', label: 'Other Support' },
+  membership: { emoji: 'ticket', label: 'Club Membership' },
+  kit:        { emoji: 'cricket-bat-and-ball', label: 'Cricket Kit' },
+  coaching:   { emoji: 'graduation-cap', label: 'Coaching Sessions' },
+  equipment:  { emoji: 'baseball', label: 'Equipment' },
+  other:      { emoji: 'heart-with-ribbon', label: 'Other Support' },
 }
 
 export const AGE_GROUP_LABELS: Record<AgeGroup, string> = {

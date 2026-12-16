@@ -41,7 +41,7 @@ export function CheckinForm({ clubId }: Props) {
         textAlign: 'center',
         fontFamily: "'Inter', sans-serif",
       }}>
-        <div style={{ fontSize: '36px', marginBottom: '10px' }}><Glyph e="🧡" /></div>
+        <div style={{ fontSize: '36px', marginBottom: '10px' }}><Glyph e="orange-heart" /></div>
         <h2 style={{ color: '#10b981', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '18px', margin: '0 0 6px' }}>
           Checked in — thank you
         </h2>
@@ -129,7 +129,7 @@ export function CheckinForm({ clubId }: Props) {
         marginTop: '12px',
         lineHeight: 1.5,
       }}>
-        <Glyph e="🔒" size={16} /> Your responses are completely private. Your coach only sees anonymous group averages — never your individual rating.
+        <Glyph e="lock" size={16} /> Your responses are completely private. Your coach only sees anonymous group averages — never your individual rating.
       </p>
     </div>
   );
@@ -177,7 +177,7 @@ function RatingRow({
                 transition: 'all 0.15s',
               }}
             >
-              <span style={{ fontSize: '22px' }}>{info.emoji}</span>
+              <span style={{ fontSize: '22px' }}><Glyph e={info.emoji} /></span>
               <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textAlign: 'center', lineHeight: 1.2 }}>
                 {info.label}
               </span>

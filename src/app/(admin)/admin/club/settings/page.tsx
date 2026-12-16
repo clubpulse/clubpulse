@@ -34,7 +34,7 @@ export default async function ClubSettingsPage() {
     >
       {/* Header */}
       <div>
-        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>⚙️ Club settings</h1>
+        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>Club settings</h1>
         <p style={muted}>
           Manage your subscription, Stripe connection, profile, and Scores pool
         </p>

@@ -33,7 +33,7 @@ describe('Expo routes', () => {
   });
   it('registers the new screens in the stack', () => {
     const layout = read('app/_layout.tsx');
-    for (const name of ['warmup/readiness', 'warmup/recovery', 'warmup/sharing', 'academy-certificate', 'community/sessions', 'community/approvals']) expect(layout).toContain(`name="${name}"`);
+    for (const name of ['warmup/readiness', 'warmup/recovery', 'academy-certificate', 'community/sessions', 'community/approvals']) expect(layout).toContain(`name="${name}"`);
   });
   it('does not switch any Expo flag on in the build profiles', () => {
     expect(read('eas.json')).not.toMatch(/EXPO_PUBLIC_(COMMUNITY|STORE|VOLUNTEERS|DEALS)_ENABLED/);

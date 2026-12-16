@@ -17,7 +17,7 @@ const STATUS_COLOUR: Record<Status, string> = { live: '#4ADE80', app: '#60A5FA',
 // Every bullet carries a status, so the page never promises more than the product does today.
 const PILLARS: Pillar[] = [
   {
-    name: 'Player Analysis', href: '/players/analysis', tag: 'Technique', colour: '#FBBF24', icon: '🎥', col: 4,
+    name: 'Player Analysis', href: '/players/analysis', tag: 'Technique', colour: '#FBBF24', icon: 'movie-camera', col: 4,
     line: 'Film a shot or a delivery and see exactly what to work on.',
     items: [
       { text: 'Video analysis of your batting and bowling', status: 'live' },
@@ -26,7 +26,7 @@ const PILLARS: Pillar[] = [
     ],
   },
   {
-    name: 'Community', href: '/players/community', tag: 'Connection', colour: '#60A5FA', icon: '🤝', col: 2,
+    name: 'Community', href: '/players/community', tag: 'Connection', colour: '#60A5FA', icon: 'handshake', col: 2,
     line: 'Your club’s noticeboard and dressing room today. A wider network for finding players, clubs and games is built but not open yet.',
     items: [
       { text: 'Club noticeboard and dressing room, inside your club', status: 'live' },
@@ -34,7 +34,7 @@ const PILLARS: Pillar[] = [
     ],
   },
   {
-    name: 'Wellness', href: '/players/wellness', tag: 'Preparation', colour: '#F472B6', icon: '🧘', col: 2,
+    name: 'Wellness', href: '/players/wellness', tag: 'Preparation', colour: '#F472B6', icon: 'person-in-lotus-position', col: 2,
     line: 'Look after your body and your head, and arrive ready to play.',
     items: [
       { text: 'Pre-match readiness check-in and trend, checklist and your own routine, weekly check-in, match mood and injury log', status: 'live' },
@@ -43,7 +43,7 @@ const PILLARS: Pillar[] = [
     ],
   },
   {
-    name: 'Academy', href: '/players/academy', tag: 'Learning', colour: '#2DD4BF', icon: '🎓', col: 4,
+    name: 'Academy', href: '/players/academy', tag: 'Learning', colour: '#2DD4BF', icon: 'graduation-cap', col: 4,
     line: 'Two-minute lessons, daily games and a log for your ECB courses.',
     items: [
       { text: 'Two-minute lessons, a practice plan and SHIFTUP certificates for finishing a track', status: 'live' },

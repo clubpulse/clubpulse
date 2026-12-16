@@ -20,9 +20,9 @@ export interface WellbeingAggregate {
 }
 
 export const RATING_LABELS: Record<number, { label: string; emoji: string; color: string }> = {
-  1: { label: 'Really struggling', emoji: '😰', color: 'text-red-600' },
-  2: { label: 'Not great',         emoji: '😕', color: 'text-orange-600' },
-  3: { label: 'OK',                emoji: '😐', color: 'text-yellow-600' },
-  4: { label: 'Good',              emoji: '🙂', color: 'text-green-600' },
-  5: { label: 'Feeling great',     emoji: '😄', color: 'text-emerald-600' },
+  1: { label: 'Really struggling', emoji: 'face-with-open-mouth-and-cold-sweat', color: 'text-red-600' },
+  2: { label: 'Not great',         emoji: 'confused-face', color: 'text-orange-600' },
+  3: { label: 'OK',                emoji: 'neutral-face', color: 'text-yellow-600' },
+  4: { label: 'Good',              emoji: 'slightly-smiling-face', color: 'text-green-600' },
+  5: { label: 'Feeling great',     emoji: 'smiling-face-with-open-mouth-and-smiling-eyes', color: 'text-emerald-600' },
 }

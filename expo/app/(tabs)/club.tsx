@@ -253,7 +253,7 @@ export default function ClubScreen() {
           tab === 'approvals' ? (
             <Card>
               <View style={{ alignItems: 'center', padding: spacing.md, gap: spacing.sm }}>
-                <Glyph e="✅" size={32} />
+                <Glyph e="white-heavy-check-mark" size={32} />
                 <Text style={fonts.regular}>All caught up</Text>
                 <Text style={[fonts.small, { textAlign: 'center' }]}>
                   No pending approval requests right now.
@@ -445,7 +445,7 @@ function JoinClub({ onJoined }: { onJoined: () => Promise<void> | void }) {
   if (state?.state === 'pending') {
     return (
       <View style={[styles.center, { padding: spacing.xl, gap: spacing.md }]}>
-        <Text style={{ fontSize: 40 }}>⏳</Text>
+        <Text style={{ fontSize: 40 }}><Glyph e="hourglass-with-flowing-sand" /></Text>
         <Text style={[fonts.heading, { textAlign: 'center' }]}>Request sent</Text>
         <Text style={[fonts.small, { textAlign: 'center' }]}>
           You have asked to join {state.clubName}. A club admin needs to approve you. This screen will change once they have.

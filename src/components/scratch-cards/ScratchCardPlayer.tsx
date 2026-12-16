@@ -15,10 +15,10 @@ type Props = {
 };
 
 const PRIZE_EMOJI: Record<string, string> = {
-  scores:      '🏅',
-  gift_card:   '🎁',
-  club_reward: '🏆',
-  try_again:   '😅',
+  scores:      'sports-medal',
+  gift_card:   'wrapped-present',
+  club_reward: 'trophy',
+  try_again:   'smiling-face-with-open-mouth-and-cold-sweat',
 };
 
 const PRIZE_COLOR: Record<string, string> = {
@@ -176,7 +176,7 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
           {/* Prize content (shown beneath foil) */}
           {prize ? (
             <div style={{ textAlign: 'center', padding: '20px' }}>
-              <div style={{ fontSize: '48px', marginBottom: '8px' }}>{PRIZE_EMOJI[prize.type] ?? '🎉'}</div>
+              <div style={{ fontSize: '48px', marginBottom: '8px' }}>{PRIZE_EMOJI[prize.type] ?? 'party-popper'}</div>
               <p style={{
                 margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
                 fontSize: '18px', color: PRIZE_COLOR[prize.type] ?? '#fff',
@@ -201,7 +201,7 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
             </div>
           ) : phase === 'idle' ? (
             <div style={{ textAlign: 'center' }}>
-              <p style={{ margin: 0, fontSize: '32px' }}><Glyph e="🎰" /></p>
+              <p style={{ margin: 0, fontSize: '32px' }}><Glyph e="slot-machine" /></p>
               <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                 {hasFreeCard ? 'You have a card to open!' : 'No cards to open yet'}
               </p>
@@ -259,7 +259,7 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
             fontFamily: "'Bricolage Grotesque', sans-serif",
           }}
         >
-          {hasFreeCard ? '🎉 Scratch your card' : 'Earn a card to scratch'}
+          {hasFreeCard ? 'Scratch your card' : 'Earn a card to scratch'}
         </button>
       )}
 

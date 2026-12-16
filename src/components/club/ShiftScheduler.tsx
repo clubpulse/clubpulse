@@ -221,7 +221,7 @@ function ShiftCard({
         onClick={onToggle}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          {shift.is_critical && <span title="Critical"><Glyph e="🔴" /></span>}
+          {shift.is_critical && <span title="Critical"><Glyph e="large-red-circle" /></span>}
           <div>
             <div style={{ fontWeight: 600, color: '#fff' }}>{shift.title}</div>
             <div style={muted}>
@@ -232,7 +232,7 @@ function ShiftCard({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           {shift.scores_bonus > 0 && (
-            <span style={{ color: '#C6FF1A', fontSize: '0.85rem' }}>+{shift.scores_bonus} ⭐</span>
+            <span style={{ color: '#C6FF1A', fontSize: '0.85rem' }}>+{shift.scores_bonus} </span>
           )}
           <div style={{ textAlign: 'right' }}>
             <span style={{ color: fillColor, fontWeight: 600 }}>

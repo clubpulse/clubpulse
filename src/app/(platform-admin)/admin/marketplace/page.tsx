@@ -28,7 +28,7 @@ export default async function AdminMarketplacePage({ searchParams }: { searchPar
       {error && <ErrorNote message={`Couldn't load clicks: ${error.message}`} />}
 
       {!error && clicks.length === 0 ? (
-        <EmptyState icon="🛍️" title="No clicks yet">Clicks on affiliate links in the marketplace will show up here.</EmptyState>
+        <EmptyState icon="shopping-bags" title="No clicks yet">Clicks on affiliate links in the marketplace will show up here.</EmptyState>
       ) : (
         <Table headers={['Product', 'Retailer', 'User', 'Clicked']}>
           {clicks.map((click) => (

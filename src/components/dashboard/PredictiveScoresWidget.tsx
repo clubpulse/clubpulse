@@ -69,7 +69,7 @@ export function PredictiveScoresWidget() {
           <p style={{ margin: '8px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
             {data.nextTier
               ? `Next tier: ${formatScores(data.nextTier)}${data.sessionsNeeded ? ` · ~${data.sessionsNeeded} sessions away` : ''}`
-              : 'Top tier reached 🏆'}
+              : 'Top tier reached '}
           </p>
 
           <p style={{ margin: '12px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.5 }}>

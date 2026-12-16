@@ -1,11 +1,11 @@
 export type CourseCategory = 'coaching'|'safeguarding'|'first_aid'|'officiating'|'other'
 
 export const CATEGORY_CONFIG: Record<CourseCategory, { emoji: string; label: string; color: string }> = {
-  coaching:     { emoji: '🏏', label: 'Coaching',     color: 'text-blue-600' },
-  safeguarding: { emoji: '🛡️', label: 'Safeguarding', color: 'text-purple-600' },
-  first_aid:    { emoji: '⛑️', label: 'First Aid',    color: 'text-red-600' },
-  officiating:  { emoji: '⚖️', label: 'Officiating',  color: 'text-amber-600' },
-  other:        { emoji: '📋', label: 'Other',         color: 'text-gray-600' },
+  coaching:     { emoji: 'cricket-bat-and-ball', label: 'Coaching',     color: 'text-blue-600' },
+  safeguarding: { emoji: 'shield', label: 'Safeguarding', color: 'text-purple-600' },
+  first_aid:    { emoji: 'helmet-with-white-cross', label: 'First Aid',    color: 'text-red-600' },
+  officiating:  { emoji: 'scales', label: 'Officiating',  color: 'text-amber-600' },
+  other:        { emoji: 'clipboard', label: 'Other',         color: 'text-gray-600' },
 }
 
 export interface EcbCourseType {

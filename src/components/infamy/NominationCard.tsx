@@ -79,7 +79,7 @@ export function NominationCard({
                 style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover' }}
               />
             ) : (
-              '👤'
+              'bust-in-silhouette'
             )}
           </div>
           <div>

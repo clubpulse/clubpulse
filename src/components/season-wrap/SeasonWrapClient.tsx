@@ -91,7 +91,7 @@ export function SeasonWrapClient({ stats }: { stats: SeasonStats }) {
   }, [slide, stats.shiftupScore]);
 
   async function handleShare() {
-    const text = `My ${stats.year} cricket season on SHIFTUP: ${stats.runs} runs, ${stats.wickets} wickets in ${stats.matches} matches. SHIFTUP Score: ${stats.shiftupScore}. "${superlative.title}" 🏏`;
+    const text = `My ${stats.year} cricket season on SHIFTUP: ${stats.runs} runs, ${stats.wickets} wickets in ${stats.matches} matches. SHIFTUP Score: ${stats.shiftupScore}. "${superlative.title}"`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -111,7 +111,7 @@ export function SeasonWrapClient({ stats }: { stats: SeasonStats }) {
   const slides = [
     /* 0 — opener */
     <div key="opener" className="sw-slide">
-      <div style={{ fontSize: '80px', marginBottom: '24px' }}><Glyph e="🏏" /></div>
+      <div style={{ fontSize: '80px', marginBottom: '24px' }}><Glyph e="cricket-bat-and-ball" /></div>
       <p style={{ fontSize: '14px', letterSpacing: '5px', color: '#6ee7b7', marginBottom: '12px', textTransform: 'uppercase' }}>
         {stats.displayName}
       </p>
@@ -146,7 +146,7 @@ export function SeasonWrapClient({ stats }: { stats: SeasonStats }) {
     <div key="superlative" className="sw-slide">
       <p style={{ fontSize: '13px', letterSpacing: '4px', color: '#6ee7b7', textTransform: 'uppercase', marginBottom: '32px' }}>This season you were</p>
       <div style={{ border: '2px solid #f59e0b', borderRadius: '16px', padding: '28px 32px', maxWidth: '320px', margin: '0 auto', background: 'rgba(245,158,11,0.08)' }}>
-        <div style={{ fontSize: '48px', marginBottom: '12px' }}><Glyph e="⭐" /></div>
+        <div style={{ fontSize: '48px', marginBottom: '12px' }}><Glyph e="white-medium-star" /></div>
         <h2 style={{ fontFamily: "'Arial Black', Arial, sans-serif", fontSize: '28px', fontWeight: 900, color: '#f59e0b', margin: '0 0 12px' }}>{superlative.title}</h2>
         <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.7)', margin: 0, lineHeight: 1.5 }}>{superlative.subtitle}</p>
       </div>
@@ -161,7 +161,7 @@ export function SeasonWrapClient({ stats }: { stats: SeasonStats }) {
         onClick={(e) => { e.stopPropagation(); handleShare(); }}
         style={{ marginTop: '32px', padding: '14px 32px', background: copied ? '#065f46' : '#f59e0b', color: copied ? '#6ee7b7' : '#0f2318', border: 'none', borderRadius: '10px', fontWeight: 900, fontSize: '15px', cursor: 'pointer', letterSpacing: '0.5px', transition: 'all 0.2s' }}
       >
-        {copied ? '✓ Copied!' : '🔗 Share your season'}
+        {copied ? '✓ Copied!' : 'Share your season'}
       </button>
     </div>,
   ];

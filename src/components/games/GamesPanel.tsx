@@ -12,10 +12,10 @@ import { formatScores } from '@/lib/utils/format';
 import { card, cardTitle, muted, pill, primaryBtn } from '@/components/play/ui';
 
 const META: Record<GameKey, { icon: string; name: string; blurb: string; prize: (g: GameInfo) => string }> = {
-  spin:   { icon: '🎡', name: 'Daily Spin',      blurb: 'One spin a day',  prize: (g) => `Win up to ${g.value}` },
-  quiz:   { icon: '🧠', name: 'Cricket Quiz',    blurb: 'Three questions',      prize: (g) => `+${g.value} each` },
-  timing: { icon: '🏏', name: 'Middle It',       blurb: 'Time three shots',     prize: (g) => `Up to +${g.value * TIMING_BALLS}` },
-  hilo:   { icon: '📊', name: 'Higher or Lower', blurb: 'Club stats showdown',  prize: (g) => `+${g.value} each` },
+  spin:   { icon: 'ferris-wheel', name: 'Daily Spin',      blurb: 'One spin a day',  prize: (g) => `Win up to ${g.value}` },
+  quiz:   { icon: 'brain', name: 'Cricket Quiz',    blurb: 'Three questions',      prize: (g) => `+${g.value} each` },
+  timing: { icon: 'cricket-bat-and-ball', name: 'Middle It',       blurb: 'Time three shots',     prize: (g) => `Up to +${g.value * TIMING_BALLS}` },
+  hilo:   { icon: 'bar-chart', name: 'Higher or Lower', blurb: 'Club stats showdown',  prize: (g) => `+${g.value} each` },
 };
 
 const center = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', textAlign: 'center' } as const;

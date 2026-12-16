@@ -4,11 +4,12 @@ import { useState, useTransition } from 'react';
 import { submitPrediction } from '@/lib/actions/gut-feeling';
 import type { PredictionOutcome } from '@/lib/types/gut-feeling';
 
+import { Glyph } from '@/components/icons/Glyph';
 const OUTCOMES: Array<{ value: PredictionOutcome; label: string; emoji: string; color: string }> = [
-  { value: 'win',  label: 'Win',  emoji: '🏆', color: '#22c55e' },
-  { value: 'loss', label: 'Loss', emoji: '💀', color: '#ef4444' },
-  { value: 'draw', label: 'Draw', emoji: '🤝', color: '#c9a84c' },
-  { value: 'rain', label: 'Rain', emoji: '🌧️', color: '#C6FF1A' },
+  { value: 'win',  label: 'Win',  emoji: 'trophy', color: '#22c55e' },
+  { value: 'loss', label: 'Loss', emoji: 'skull', color: '#ef4444' },
+  { value: 'draw', label: 'Draw', emoji: 'handshake', color: '#c9a84c' },
+  { value: 'rain', label: 'Rain', emoji: 'cloud-with-rain', color: '#C6FF1A' },
 ];
 
 interface PredictionCardProps {
@@ -95,7 +96,7 @@ export function PredictionCard({
             gap: '4px',
           }}>
             <span style={{ fontSize: '24px', lineHeight: 1 }}>
-              {isCorrect ? '✅' : '❌'}
+              {isCorrect ? 'white-heavy-check-mark' : 'cross-mark'}
             </span>
             {isCorrect && credsAwarded > 0 && (
               <span style={{
@@ -161,7 +162,7 @@ export function PredictionCard({
                 transition: 'all 0.15s',
               }}
             >
-              <span style={{ fontSize: '20px', lineHeight: 1 }}>{outcome.emoji}</span>
+              <span style={{ fontSize: '20px', lineHeight: 1 }}><Glyph e={outcome.emoji} /></span>
               <span style={{
                 fontSize: '10px',
                 fontWeight: 700,
@@ -184,7 +185,7 @@ export function PredictionCard({
             fontSize: '13px',
             color: 'rgba(255,255,255,0.72)',
           }}>
-            You called it: {selectedOutcome?.emoji} <strong style={{ color: '#fff' }}>{selectedOutcome?.label}</strong>. Gut locked in. 🔒
+            You called it: <Glyph e={selectedOutcome?.emoji ?? ''} /> <strong style={{ color: '#fff' }}>{selectedOutcome?.label}</strong>. Gut locked in. 
           </div>
         ) : (
           <button
@@ -203,7 +204,7 @@ export function PredictionCard({
               transition: 'background 0.15s',
             }}
           >
-            {isPending ? 'Locking in…' : selected ? `Lock in ${selectedOutcome?.emoji} ${selectedOutcome?.label}` : 'Pick your outcome'}
+            {isPending ? 'Locking in…' : selected ? `Lock in ${selectedOutcome?.label}` : 'Pick your outcome'}
           </button>
         )
       )}
@@ -215,9 +216,9 @@ export function PredictionCard({
           fontSize: '13px',
           color: 'rgba(255,255,255,0.72)',
         }}>
-          Result: {resultOutcome?.emoji} <strong style={{ color: '#fff' }}>{resultOutcome?.label}</strong>
+          Result: <Glyph e={resultOutcome?.emoji ?? ''} /> <strong style={{ color: '#fff' }}>{resultOutcome?.label}</strong>
           {selected && (
-            <> · You called: {selectedOutcome?.emoji} <strong style={{ color: '#fff' }}>{selectedOutcome?.label}</strong></>
+            <> · You called: <Glyph e={selectedOutcome?.emoji ?? ''} /> <strong style={{ color: '#fff' }}>{selectedOutcome?.label}</strong></>
           )}
         </div>
       )}

@@ -34,7 +34,7 @@ export default async function FinanceAdminPage() {
           fontWeight: 800, fontSize: '24px',
           color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px',
         }}>
-          💷 Finance
+           Finance
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
           Club income &amp; expenses · Admin

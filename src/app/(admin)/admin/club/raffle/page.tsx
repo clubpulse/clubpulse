@@ -20,7 +20,7 @@ export default async function AdminRafflePage() {
           fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
           fontSize: '22px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px',
         }}>
-          🎟️ Raffles
+           Raffles
         </h1>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
           Create prize draws and trigger winner selection

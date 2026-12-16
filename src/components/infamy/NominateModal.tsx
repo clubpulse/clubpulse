@@ -100,7 +100,7 @@ export function NominateModal({
               color: '#fff',
             }}
           >
-            ☠️ Nominate a Teammate
+             Nominate a Teammate
           </h2>
           <button
             onClick={onClose}
@@ -129,7 +129,7 @@ export function NominateModal({
               fontSize: '18px',
             }}
           >
-            <Glyph e="🎯" size={16} /> Nomination submitted!
+            <Glyph e="direct-hit" size={16} /> Nomination submitted!
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -165,7 +165,7 @@ export function NominateModal({
                 <option value="" style={{ background: '#1a1a1a' }}>Select a category…</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id} style={{ background: '#1a1a1a' }}>
-                    {c.emoji} {c.name}
+                    <Glyph e={c.emoji} /> {c.name}
                   </option>
                 ))}
               </select>
@@ -285,7 +285,7 @@ export function NominateModal({
                 transition: 'opacity 0.15s',
               }}
             >
-              {isPending ? 'Submitting…' : '☠️ Submit Nomination'}
+              {isPending ? 'Submitting…' : 'Submit Nomination'}
             </button>
           </form>
         )}

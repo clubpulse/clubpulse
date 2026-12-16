@@ -103,7 +103,7 @@ export default function CoachesScreen() {
         ListEmptyComponent={
           <Card>
             <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-              <Glyph e="🏏" size={36} />
+              <Glyph e="cricket-bat-and-ball" size={36} />
               <Text style={fonts.title}>No coaches yet</Text>
               <Text style={[fonts.small, { textAlign: 'center' }]}>
                 Coaches appear here once your club has approved them.

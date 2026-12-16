@@ -5,14 +5,16 @@ import { requireUser } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
 import { ukToday } from '@/lib/utils/uk-date';
 import type { ReadinessInput } from '@/lib/wellness/readiness';
-import { ALL_CHECKLIST_ITEM_IDS } from '@/lib/wellness/content';
+import { ROUTINE_BLOCKS } from '@/lib/wellness/v1';
+
+const ALL_CHECKLIST_ITEM_IDS: ReadonlySet<string> = new Set(ROUTINE_BLOCKS.map((b) => b.id));
 import type { ActionResult } from '@/lib/types/action';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { lockedAction } from '@/lib/account/lock';
 import { cleanRoutine, type ReadinessDay } from '@/lib/wellness/trend';
 import {
-  deleteRecoveryFor, friendly, readinessTrendFor, recoveryLogFor, saveReadinessFor, saveRecoveryFor, setShareFor, shareSettingsFor,
-  type RecoveryRow as Recovery, type ShareClub as Share,
+  deleteRecoveryFor, friendly, readinessTrendFor, recoveryLogFor, saveReadinessFor, saveRecoveryFor,
+  type RecoveryRow as Recovery,
 } from '@/lib/wellness/service';
 
 export type WellnessToday = {
@@ -112,44 +114,4 @@ export async function deleteRecovery(id: string): Promise<ActionResult<null>> {
   const r = await deleteRecoveryFor(user.id, id);
   if (r.success) revalidatePath('/wellness/recovery');
   return r;
-}
-
-export type ShareClub = Share;
-
-/** The player's clubs and whether they share readiness averages with each club's coaches. Under-18s cannot share. */
-export async function getShareSettings(): Promise<ActionResult<ShareClub[]>> {
-  const user = await requireUser();
-  return shareSettingsFor(user.id);
-}
-
-export async function setShareReadiness(clubId: string, share: boolean): Promise<ActionResult<null>> {
-  const user = await requireUser();
-  const denied = await lockedAction(user.id);
-  if (denied) return denied;
-  const r = await setShareFor(user.id, clubId, share);
-  if (r.success) revalidatePath('/wellness/settings');
-  return r;
-}
-
-export type TeamReadinessRow = { name: string; checkIns: number; sleep: number; mood: number; soreness: number; stress: number };
-
-/** What a coach may see: averages for adults who chose to share, via the database function only. */
-export async function getTeamReadiness(clubId: string, days = 7): Promise<ActionResult<TeamReadinessRow[]>> {
-  const user = await requireUser();
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc('get_consented_readiness', { p_club_id: clubId, p_days: days });
-  if (error) return { success: false, error: friendly(error) };
-  const res = data as { ok: boolean; error?: string; data?: Array<{ user_id: string; check_ins: number; avg_sleep: number; avg_mood: number; avg_soreness: number; avg_stress: number }> };
-  if (!res?.ok) return { success: false, error: 'You need to be a coach or club admin of this club.' };
-  const rows = res.data ?? [];
-  const admin = createAdminClient();
-  const { data: profiles } = rows.length ? await admin.from('profiles').select('id, full_name, display_name').in('id', rows.map((r) => r.user_id)) : { data: [] as Array<{ id: string; full_name: string | null; display_name: string | null }> };
-  void user;
-  return {
-    success: true,
-    data: rows.map((r) => {
-      const p = (profiles ?? []).find((x) => x.id === r.user_id);
-      return { name: p?.display_name || p?.full_name || 'Player', checkIns: r.check_ins, sleep: r.avg_sleep, mood: r.avg_mood, soreness: r.avg_soreness, stress: r.avg_stress };
-    }),
-  };
 }

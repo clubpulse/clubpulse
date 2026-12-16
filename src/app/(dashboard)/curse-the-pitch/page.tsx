@@ -11,6 +11,7 @@ import {
 import { PitchVoteCard } from '@/components/pitch/PitchVoteCard';
 import { PITCH_CONFIG, type PitchCondition } from '@/lib/types/pitch';
 
+import { Glyph } from '@/components/icons/Glyph';
 async function getUserClubId(userId: string): Promise<string | null> {
   const supabase = await createClient();
   const { data } = await supabase
@@ -120,9 +121,9 @@ export default async function CurseThePitchPage() {
           padding: '12px 16px',
         }}>
           <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.7)' }}>
-            🏟️ This ground plays{' '}
+             This ground plays{' '}
             <strong style={{ color: '#fff' }}>
-              {PITCH_CONFIG[topGround.condition].emoji} {PITCH_CONFIG[topGround.condition].label}
+              <Glyph e={PITCH_CONFIG[topGround.condition].emoji} /> {PITCH_CONFIG[topGround.condition].label}
             </strong>{' '}
             most often ({topGround.times} game{topGround.times !== 1 ? 's' : ''})
           </p>
@@ -180,7 +181,7 @@ export default async function CurseThePitchPage() {
                   padding: '12px 16px',
                   borderTop: i > 0 ? '1px solid rgba(255,255,255,0.12)' : undefined,
                 }}>
-                  <span style={{ fontSize: '20px' }}>{cfg.emoji}</span>
+                  <span style={{ fontSize: '20px' }}><Glyph e={cfg.emoji} /></span>
                   <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff', flex: 1 }}>{cfg.label}</span>
                   <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
                     {h.times} game{h.times !== 1 ? 's' : ''}
@@ -214,10 +215,10 @@ export default async function CurseThePitchPage() {
                   padding: '12px 16px',
                   borderTop: i > 0 ? '1px solid rgba(255,255,255,0.12)' : undefined,
                 }}>
-                  <span style={{ fontSize: '18px' }}>{vote.is_correct ? '✅' : '❌'}</span>
+                  <span style={{ fontSize: '18px' }}>{vote.is_correct ? 'white-heavy-check-mark' : 'cross-mark'}</span>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>
-                      {cfg.emoji} {cfg.label}
+                      <Glyph e={cfg.emoji} /> {cfg.label}
                     </div>
                     <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '1px' }}>
                       {new Date(vote.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}

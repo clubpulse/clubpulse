@@ -114,8 +114,8 @@ export function StripeConnectCard({ clubId, stripeAccount }: Props) {
           {loading
             ? 'Setting up...'
             : status?.stripe_account_id
-              ? '🔄 Complete Stripe onboarding'
-              : '🔗 Connect Stripe account'}
+              ? 'Complete Stripe onboarding'
+              : 'Connect Stripe account'}
         </button>
       ) : (
         <button

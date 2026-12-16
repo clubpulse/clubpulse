@@ -53,7 +53,7 @@ export function Feed({ posts, scope, canFilter }: { posts: FeedPost[]; scope: st
           {p.held && <p style={{ fontSize: 13, opacity: 0.8 }}>Only you can see this while SHIFTUP checks it.</p>}
           {!p.held && (
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <ActionButton quiet icon={<Glyph e="👏" title="Applause" />} label={`${p.liked ? 'Applauded' : 'Applaud'} (${p.likes})`} run={() => likeAction(p.id)} />
+              <ActionButton quiet icon={<Glyph e="clapping-hands-sign" title="Applause" />} label={`${p.liked ? 'Applauded' : 'Applaud'} (${p.likes})`} run={() => likeAction(p.id)} />
               {!p.mine && <ReportButton run={(reason) => reportContentAction('post', p.id, reason)} />}
               {!p.mine && <ActionButton quiet label="Block" confirm="Block this person?" run={() => blockAction(p.author.id)} />}
             </div>

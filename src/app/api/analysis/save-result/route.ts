@@ -6,7 +6,10 @@
  *
  * Body (JSON):
  *   {
- *     analysis_type:    'ball' | 'pose'
+ *     analysis_type:    'ball' | 'pose' | 'throw' | 'catch' | 'ground_fielding'
+ *     lesson_id?:       Academy lesson id; with score, the lesson reads it
+ *     score?:           0-100
+ *     analysis?:        'batting' | 'bowling' | 'throw' | 'catch' | 'ground_fielding' (the lesson's film type)
  *     result_json:      object   (TrackResult or MetricResult[])
  *     coaching_paragraph?: string
  *   }
@@ -27,6 +30,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient }             from '@/lib/supabase/server';
 import { refuseIfLocked }          from '@/lib/account/lock';
 import { requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
+import { ANALYSIS_TYPES, type AnalysisType } from '@/lib/academy-v1/rules';
+import { lessonById, nextLesson } from '@/lib/academy-v1/content';
+import { refuseIfFilmConsentMissing, recordScore } from '@/lib/academy-v1/server';
+
+const STORED_TYPES = ['ball', 'pose', 'throw', 'catch', 'ground_fielding'];
 
 export async function POST(req: NextRequest) {
   try {
@@ -38,17 +46,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
     }
     { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
+    { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
     { const refused = await requireUploadConsent(req, user.id, ['analyse', 'balltrack']); if (refused) return refused; }
 
     const body = await req.json();
-    const { analysis_type, result_json, coaching_paragraph } = body as {
-      analysis_type:      'ball' | 'pose';
+    const { analysis_type, result_json, coaching_paragraph, lesson_id, score, analysis } = body as {
+      analysis_type:      'ball' | 'pose' | 'throw' | 'catch' | 'ground_fielding';
       result_json:        object;
       coaching_paragraph?: string;
+      lesson_id?:         string;
+      score?:             number;
+      analysis?:          AnalysisType;
     };
 
-    if (!analysis_type || !result_json) {
+    if (!analysis_type || !result_json || !STORED_TYPES.includes(analysis_type)) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+    // A lesson score: whole number 0-100, for a real lesson, with the film type that lesson asks for.
+    let lessonScore: number | null = null;
+    if (lesson_id !== undefined || score !== undefined) {
+      if (typeof lesson_id !== 'string' || !lessonById(lesson_id) || typeof score !== 'number' || !Number.isFinite(score)
+        || !analysis || !ANALYSIS_TYPES.includes(analysis)) {
+        return NextResponse.json({ error: 'A lesson score needs a lesson, a score from 0 to 100 and the film type.' }, { status: 400 });
+      }
+      lessonScore = Math.max(0, Math.min(100, Math.round(score)));
     }
 
     const { data, error } = await supabase
@@ -58,6 +79,7 @@ export async function POST(req: NextRequest) {
         analysis_type,
         result_json,
         coaching_paragraph: coaching_paragraph ?? null,
+        ...(lessonScore != null ? { lesson_id, score: lessonScore } : {}),
       })
       .select('id')
       .single();
@@ -68,6 +90,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
+    if (lessonScore != null && lesson_id && analysis) {
+      const progress = await recordScore(user.id, lesson_id, analysis, lessonScore);
+      if (!progress.ok) return NextResponse.json({ id: data.id, lesson: { saved: false, error: progress.error } });
+      return NextResponse.json({
+        id: data.id,
+        lesson: { saved: true, score: progress.row.score, passed: progress.row.passed, attempts: progress.row.attempts, next: progress.row.passed ? nextLesson(lesson_id)?.id ?? null : null },
+      });
+    }
     return NextResponse.json({ id: data.id });
   } catch (err) {
     console.error('[save-result]', err);

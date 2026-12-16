@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { adminResolvePitchVotes } from '@/lib/actions/pitch';
 import { PITCH_CONFIG, type PitchCondition } from '@/lib/types/pitch';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface AdminResolvePanelProps {
   fixtureId: string;
 }
@@ -41,7 +42,7 @@ export function AdminResolvePanel({ fixtureId }: AdminResolvePanelProps) {
         color: '#4ade80',
         fontWeight: 600,
       }}>
-        ✅ Resolved — {resolved.correctCount} player{resolved.correctCount !== 1 ? 's' : ''} earned {resolved.creds} Scores each
+         Resolved — {resolved.correctCount} player{resolved.correctCount !== 1 ? 's' : ''} earned {resolved.creds} Scores each
       </div>
     );
   }
@@ -76,7 +77,7 @@ export function AdminResolvePanel({ fixtureId }: AdminResolvePanelProps) {
                 transition: 'background 0.15s, border 0.15s',
               }}
             >
-              <span>{cfg.emoji}</span>
+              <span><Glyph e={cfg.emoji} /></span>
               {cfg.label}
             </button>
           );

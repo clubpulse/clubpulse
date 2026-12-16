@@ -5,19 +5,19 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const LINKS = [
-  { href: '/admin', label: 'Dashboard', icon: '📊' },
-  { href: '/admin/clubs', label: 'Clubs', icon: '🏟️' },
-  { href: '/admin/users', label: 'Users', icon: '👥' },
-  { href: '/admin/sessions', label: 'Sessions & Highlights', icon: '🎬' },
-  { href: '/admin/rewards', label: 'Rewards', icon: '🪙' },
-  { href: '/admin/community/reports', label: 'Community reports', icon: '🛡️' },
-  { href: '/admin/marketplace', label: 'Marketplace', icon: '🛍️' },
-  { href: '/admin/challenges', label: 'Challenges', icon: '🏆' },
-  { href: '/admin/small-group', label: 'Small-Group Sessions', icon: '👥' },
-  { href: '/admin/payouts', label: 'Coach Payouts', icon: '💷' },
-  { href: '/admin/promo-codes', label: 'Promo Codes', icon: '🏷️' },
-  { href: '/admin/safeguarding', label: 'Safeguarding & DBS', icon: '🛡️' },
-  { href: '/admin/scores-rules', label: 'Scores Rules', icon: '⭐' },
+  { href: '/admin', label: 'Dashboard', icon: 'bar-chart' },
+  { href: '/admin/clubs', label: 'Clubs', icon: 'stadium' },
+  { href: '/admin/users', label: 'Users', icon: 'busts-in-silhouette' },
+  { href: '/admin/sessions', label: 'Sessions & Highlights', icon: 'clapper-board' },
+  { href: '/admin/rewards', label: 'Rewards', icon: 'coin' },
+  { href: '/admin/community/reports', label: 'Community reports', icon: 'shield' },
+  { href: '/admin/marketplace', label: 'Marketplace', icon: 'shopping-bags' },
+  { href: '/admin/challenges', label: 'Challenges', icon: 'trophy' },
+  { href: '/admin/small-group', label: 'Small-Group Sessions', icon: 'busts-in-silhouette' },
+  { href: '/admin/payouts', label: 'Coach Payouts', icon: 'banknote-with-pound-sign' },
+  { href: '/admin/promo-codes', label: 'Promo Codes', icon: 'label' },
+  { href: '/admin/safeguarding', label: 'Safeguarding & DBS', icon: 'shield' },
+  { href: '/admin/scores-rules', label: 'Scores Rules', icon: 'white-medium-star' },
 ];
 
 // Client only for the active-link highlight

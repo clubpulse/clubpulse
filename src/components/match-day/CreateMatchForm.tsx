@@ -95,7 +95,7 @@ export function CreateMatchForm({ clubId }: Props) {
           transition: 'all 0.15s',
         }}
       >
-        {isPending ? 'Creating…' : '🏏 Start match'}
+        {isPending ? 'Creating…' : 'Start match'}
       </button>
     </form>
   );

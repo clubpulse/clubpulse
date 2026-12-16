@@ -164,7 +164,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
             padding: '10px 14px',
           }}>
             <p style={{ color: '#4ade80', fontWeight: 700, fontSize: '15px', margin: 0 }}>
-              🏆 {scorecard.result}
+               {scorecard.result}
             </p>
           </div>
         )}
@@ -185,7 +185,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
                 transition: 'all 0.15s',
               }}
             >
-              {t === 'batting' ? '🏏 Batting' : '🎯 Bowling'}
+              {t === 'batting' ? 'Batting' : 'Bowling'}
             </button>
           ))}
         </div>
@@ -303,7 +303,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
               fontFamily: "'Inter', sans-serif", transition: 'all 0.15s',
             }}
           >
-            {showScorer ? '▲ Hide scorer' : '🏏 Score ball by ball'}
+            {showScorer ? '▲ Hide scorer' : 'Score ball by ball'}
           </button>
 
           {showScorer && (

@@ -1,10 +1,10 @@
 export type LegacyStatus = 'active' | 'retired' | 'departed' | 'legend'
 
 export const STATUS_CONFIG: Record<LegacyStatus, { label: string; color: string; emoji: string }> = {
-  active:   { label: 'Current Player',  color: 'text-green-600',  emoji: '🟢' },
-  retired:  { label: 'Retired',         color: 'text-amber-600',  emoji: '🏆' },
-  departed: { label: 'Moved On',        color: 'text-gray-600',   emoji: '👋' },
-  legend:   { label: 'Club Legend',     color: 'text-purple-600', emoji: '⭐' },
+  active:   { label: 'Current Player',  color: 'text-green-600',  emoji: 'large-green-circle' },
+  retired:  { label: 'Retired',         color: 'text-amber-600',  emoji: 'trophy' },
+  departed: { label: 'Moved On',        color: 'text-gray-600',   emoji: 'waving-hand-sign' },
+  legend:   { label: 'Club Legend',     color: 'text-purple-600', emoji: 'white-medium-star' },
 }
 
 export interface PlayerLegacy {

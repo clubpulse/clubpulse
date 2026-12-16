@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { getPulseRating, getPulseColor } from '@/lib/types/pulse-score';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface PulseScoreDisplayProps {
   score: number;
 }
@@ -27,11 +28,11 @@ export function PulseScoreDisplay({ score }: PulseScoreDisplayProps) {
     '#dc2626';
 
   const ratingEmoji =
-    score >= 80 ? '🟢' :
-    score >= 60 ? '🔵' :
-    score >= 40 ? '🟡' :
-    score >= 20 ? '🟠' :
-    '🔴';
+    score >= 80 ? 'large-green-circle' :
+    score >= 60 ? 'large-blue-circle' :
+    score >= 40 ? 'large-yellow-circle' :
+    score >= 20 ? 'large-orange-circle' :
+    'large-red-circle';
 
   useEffect(() => {
     const duration = 900;
@@ -94,7 +95,7 @@ export function PulseScoreDisplay({ score }: PulseScoreDisplayProps) {
 
       <div style={{ textAlign: 'center' }}>
         <span style={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: "'Inter', sans-serif" }} className={colorClass}>
-          {ratingEmoji} {rating}
+          <Glyph e={ratingEmoji} /> {rating}
         </span>
       </div>
     </div>

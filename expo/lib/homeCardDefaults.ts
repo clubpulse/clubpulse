@@ -12,12 +12,11 @@ export const DEFAULT_CARDS: Record<PageRole, HomeCard[]> = {
     c('next', 'Next step', 'Film a clip', 'Get one clear thing to fix.', '/analyse', 'Start'),
     c('score', 'My score this week', 'Nothing yet', 'Check in or finish a lesson to start your week. It resets every Monday.', '/play', 'See my Scores', true),
     c('fix', 'Latest fix', 'No clip yet', 'Film a shot or a delivery to get your first fix.', '/analyse', 'Analyse my technique', true),
-    c('checkin', 'Daily check-in', 'How are you today?', 'Sleep, mood and soreness, in one minute.', '/wellbeing', 'Check in'),
+    c('checkin', 'Daily check-in', 'How are you today?', 'Sleep, mood and soreness, in one minute.', '/wellness', 'Check in'),
   ],
   coach: [
     c('session', 'Next session', 'No session booked', 'Offer a session and your players can book it.', '/coaching?tab=coach', 'Offer a session', true),
     c('clips', 'Clips waiting for review', 'None yet', 'When a student shares a clip with you, it will wait here.', '/analyse', 'Open Analysis', true),
-    c('wellness', 'Wellness alerts', 'No alerts', 'Low wellness or soreness from players who share with you shows here.', '/wellness/team', 'See team readiness', true),
     c('messages', 'Student messages', 'None yet', 'Questions from your students will arrive here.', '/coaching?tab=coach', 'Open my students', true),
   ],
   parent: [

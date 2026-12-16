@@ -55,7 +55,7 @@ export function LogSessionForm({ request, onLogged }: Props) {
         display: 'flex', flexDirection: 'column', gap: '12px',
         alignItems: 'center', textAlign: 'center',
       }}>
-        <span style={{ fontSize: '32px' }}><Glyph e="🎉" /></span>
+        <span style={{ fontSize: '32px' }}><Glyph e="party-popper" /></span>
         <p style={{ margin: 0, fontWeight: 700, fontSize: '16px', color: '#4ade80' }}>
           Session logged!
         </p>

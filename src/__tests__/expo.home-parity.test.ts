@@ -22,8 +22,8 @@ describe('Expo launch parity', () => {
     const src = read('lib/homeCards.ts');
     expect(src).toMatch(/player: 'Player', coach: 'Coach', parent: 'Parent', admin: 'Club Admin'/);
   });
-  it('has four card titles per role', () => {
-    for (const role of ['player', 'coach', 'parent', 'admin'] as const) expect(Object.values(HOME_CARD_TITLES[role]).length).toBe(4);
+  it('has the agreed card titles per role', () => {
+    for (const role of ['player', 'coach', 'parent', 'admin'] as const) expect(Object.values(HOME_CARD_TITLES[role]).length).toBe(role === 'coach' ? 3 : 4);
   });
   it('keeps the lock and launch Scores flags out of the app, and the build at 1.0.0 / 13', () => {
     const all = ['constants/features.ts', 'eas.json', 'app.json'].map(read).join('\n');

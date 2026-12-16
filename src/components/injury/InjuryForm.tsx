@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { logInjury } from '@/lib/actions/injury';
 import { BODY_PART_LABELS, SEVERITY_CONFIG, type BodyPart, type InjurySeverity } from '@/lib/types/injury';
 
+import { Glyph } from '@/components/icons/Glyph';
 const BODY_PARTS = Object.entries(BODY_PART_LABELS) as [BodyPart, string][];
 const SEVERITIES = Object.entries(SEVERITY_CONFIG) as [InjurySeverity, (typeof SEVERITY_CONFIG)[InjurySeverity]][];
 
@@ -101,7 +102,7 @@ export function InjuryForm({ clubId, onSuccess, onCancel }: Props) {
                 cursor: 'pointer',
               }}
             >
-              {cfg.emoji} {cfg.label}
+              <Glyph e={cfg.emoji} /> {cfg.label}
             </button>
           ))}
         </div>

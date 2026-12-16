@@ -108,7 +108,7 @@ export default async function CoachingPage({
             <a href="/coaching?tab=browse" style={filterChip(!filterType)}>All</a>
             {(Object.keys(COACHING_TYPE_CONFIG) as CoachingType[]).map((t) => (
               <a key={t} href={`/coaching?tab=browse&type=${t}`} style={filterChip(filterType === t)}>
-                {COACHING_TYPE_CONFIG[t].emoji} {COACHING_TYPE_CONFIG[t].label}
+                <Glyph e={COACHING_TYPE_CONFIG[t].emoji} /> {COACHING_TYPE_CONFIG[t].label}
               </a>
             ))}
           </div>
@@ -203,11 +203,11 @@ export default async function CoachingPage({
                             border: '1px solid rgba(198,255,26,0.3)', textDecoration: 'none',
                           }}
                         >
-                          Rate <Glyph e="⭐" size={16} />
+                          Rate <Glyph e="white-medium-star" size={16} />
                         </a>
                       )}
                       {b.player_rating != null && (
-                        <span style={{ fontSize: '13px', color: '#C6FF1A' }}>⭐ {b.player_rating}/5</span>
+                        <span style={{ fontSize: '13px', color: '#C6FF1A' }}>{b.player_rating}/5</span>
                       )}
                     </div>
                   </div>

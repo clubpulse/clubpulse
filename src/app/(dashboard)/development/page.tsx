@@ -115,7 +115,7 @@ export default async function DevelopmentPage() {
 
       {report.sessionCount === 0 ? (
         <div style={{ textAlign: 'center', padding: '48px 24px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px' }}>
-          <div style={{ marginBottom: '16px' }}><Glyph e="📈" size={40} /></div>
+          <div style={{ marginBottom: '16px' }}><Glyph e="chart-with-upwards-trend" size={40} /></div>
           <p style={{ fontSize: '18px', fontWeight: 700, color: '#fff', margin: '0 0 8px' }}>No sessions yet</p>
           <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 24px' }}>Analyse a shot or a delivery twice, and your trajectory shows up here.</p>
           <Link href="/analyse" style={{ display: 'inline-block', padding: '12px 24px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Start analysing</Link>
@@ -132,7 +132,7 @@ export default async function DevelopmentPage() {
             return (
               <section key={group}>
                 <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '16px', fontWeight: 700, color: 'rgba(255,255,255,0.75)', margin: '0 0 14px' }}>
-                  <Glyph e={group === 'bowling' ? '🎯' : '🏏'} size={18} /> {title}
+                  <Glyph e={group === 'bowling' ? 'direct-hit' : 'cricket-bat-and-ball'} size={18} /> {title}
                 </h2>
                 {list.length > 0 && (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
@@ -154,7 +154,7 @@ export default async function DevelopmentPage() {
               <h2 style={{ fontFamily: SYNE, fontSize: '16px', fontWeight: 800, color: '#fff', margin: '12px 0' }}>Recent sessions</h2>
               {report.timeline.map((s, i) => (
                 <div key={s.id} style={{ display: 'flex', gap: '12px', alignItems: 'center', padding: '12px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.12)' }}>
-                  <Glyph e={s.kind === 'ball' ? '🎯' : '🏏'} size={18} />
+                  <Glyph e={s.kind === 'ball' ? 'direct-hit' : 'cricket-bat-and-ball'} size={18} />
                   <div style={{ flex: 1 }}>
                     <span style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</span>
                     <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginLeft: '8px' }}>{formatDate(s.at)}</span>

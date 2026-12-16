@@ -80,7 +80,7 @@ export function ClubProfileForm({ clubId, club }: ClubProfileFormProps) {
 
   return (
     <div style={card}>
-      <p style={cardTitle}><Glyph e="🏏" size={16} /> Club profile</p>
+      <p style={cardTitle}><Glyph e="cricket-bat-and-ball" size={16} /> Club profile</p>
       <p
         style={{
           fontSize: '12px',

@@ -72,7 +72,7 @@ export default async function PublicCVPage({ params }: Props) {
         }}
       >
         <div style={{ textAlign: 'center', maxWidth: '400px' }}>
-          <div style={{ fontSize: '48px', marginBottom: '16px' }}><Glyph e="🏏" /></div>
+          <div style={{ fontSize: '48px', marginBottom: '16px' }}><Glyph e="cricket-bat-and-ball" /></div>
           <h1 style={{ color: '#f9fafb', fontSize: '20px', fontWeight: 700, margin: '0 0 8px' }}>
             CV not found
           </h1>
@@ -136,7 +136,7 @@ export default async function PublicCVPage({ params }: Props) {
             fontWeight: 600,
           }}
         >
-          <span style={{ fontSize: '20px' }}><Glyph e="🏏" /></span>
+          <span style={{ fontSize: '20px' }}><Glyph e="cricket-bat-and-ball" /></span>
           SHIFTUP
         </a>
         <a

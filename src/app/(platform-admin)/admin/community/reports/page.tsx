@@ -21,7 +21,7 @@ export default async function CommunityReportsPage() {
       <PageHeader title="Community reports" description="Reported content and anything the safety check held, oldest first." />
       {health.contacts === 0 && <p className="mb-3 rounded-xl border border-red-700 p-3 text-sm text-red-300">No safeguarding lead or deputy is set up to be alerted. New reports and held items will not be emailed to anyone until one is added.</p>}
       {health.failed > 0 && <p className="mb-3 rounded-xl border border-amber-700 p-3 text-sm text-amber-300">{health.failed} safeguarding alert{health.failed === 1 ? '' : 's'} could not be sent and {health.failed === 1 ? 'is' : 'are'} being retried.</p>}
-      {items.length === 0 ? <EmptyState icon="✅" title="Nothing to review" /> : (
+      {items.length === 0 ? <EmptyState icon="white-heavy-check-mark" title="Nothing to review" /> : (
         <ul className="space-y-3">
           {items.map((i) => (
             <li key={`${i.kind}-${i.targetId}-${i.reportId ?? 'held'}`} id={`item-${i.kind}-${i.targetId}`} className="rounded-xl border border-neutral-800 p-4">

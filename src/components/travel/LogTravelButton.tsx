@@ -30,7 +30,7 @@ export function LogTravelButton({ clubId }: Props) {
           color: '#4ade80',
           marginBottom: '4px',
         }}>
-          Trip logged! You earned <strong>{successCreds} Scores</strong>. 🎉
+          Trip logged! You earned <strong>{successCreds} Scores</strong>. 
         </div>
       )}
 
@@ -51,7 +51,7 @@ export function LogTravelButton({ clubId }: Props) {
           fontFamily: "'Inter', sans-serif",
         }}
       >
-        <span><Glyph e="✈️" /></span> Log a trip
+        <span><Glyph e="airplane" /></span> Log a trip
       </button>
 
       {open && (
@@ -76,7 +76,7 @@ export function LogTravelButton({ clubId }: Props) {
               fontWeight: 800, fontSize: '18px',
               color: '#fff', margin: '0 0 20px',
             }}>
-              Log a trip ✈️
+              Log a trip 
             </h2>
             <LogTravelForm
               clubId={clubId}

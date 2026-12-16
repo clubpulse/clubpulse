@@ -48,7 +48,7 @@ function ConcernAlert({ week }: { week: WellbeingAggregate }) {
       marginTop: '8px',
     }}>
       <p style={{ margin: 0, fontSize: '12px', color: '#f87171', fontWeight: 600 }}>
-        ⚠ Squad concern — {formatWeek(week.check_week)}
+         Squad concern — {formatWeek(week.check_week)}
       </p>
       {concerns.map((c) => (
         <p key={c} style={{ margin: '3px 0 0', fontSize: '12px', color: 'rgba(248,113,113,0.8)' }}>• {c} (over 20% of respondents)</p>
@@ -91,7 +91,7 @@ export default async function AdminWellbeingPage() {
         gap: '10px',
         alignItems: 'flex-start',
       }}>
-        <span style={{ fontSize: '16px', flexShrink: 0 }}><Glyph e="🔒" /></span>
+        <span style={{ fontSize: '16px', flexShrink: 0 }}><Glyph e="lock" /></span>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.6 }}>
           <strong style={{ color: 'rgba(255,255,255,0.7)' }}>These are anonymous group averages.</strong>{' '}
           No individual data is shown. Player responses are strictly private and cannot be attributed to any individual — only aggregated counts and averages are visible here.
@@ -159,7 +159,7 @@ export default async function AdminWellbeingPage() {
                 {/* Physical */}
                 <div>
                   <p style={{ margin: '0 0 6px', fontSize: '12px', color: 'rgba(255,255,255,0.45)', fontWeight: 500 }}>
-                    💪 Physical avg
+                     Physical avg
                   </p>
                   <RatingBar value={Number(week.avg_physical)} />
                   <div style={{ marginTop: '6px', display: 'flex', gap: '12px' }}>
@@ -175,7 +175,7 @@ export default async function AdminWellbeingPage() {
                 {/* Mental */}
                 <div>
                   <p style={{ margin: '0 0 6px', fontSize: '12px', color: 'rgba(255,255,255,0.45)', fontWeight: 500 }}>
-                    🧠 Mental avg
+                     Mental avg
                   </p>
                   <RatingBar value={Number(week.avg_mental)} />
                   <div style={{ marginTop: '6px', display: 'flex', gap: '12px' }}>

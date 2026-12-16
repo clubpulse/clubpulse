@@ -130,7 +130,7 @@ export default function ShiftsScreen() {
           ) : (
             <Card>
               <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-                <Glyph e="📋" size={36} />
+                <Glyph e="clipboard" size={36} />
                 <Text style={fonts.title}>
                   {tab === 'available' ? 'No Shifts Available' : 'No Upcoming Shifts'}
                 </Text>

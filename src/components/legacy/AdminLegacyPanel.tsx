@@ -8,6 +8,7 @@ import { adminPublishLegacy, adminUnpublishLegacy } from '@/lib/actions/legacy';
 import type { PlayerLegacy } from '@/lib/types/legacy';
 import { STATUS_CONFIG } from '@/lib/types/legacy';
 
+import { Glyph } from '@/components/icons/Glyph';
 type Mode = 'list' | 'form' | 'preview';
 
 export function AdminLegacyPanel({
@@ -110,7 +111,7 @@ export function AdminLegacyPanel({
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: '#fff' }}>{legacy.display_name}</p>
                   <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
-                    {cfg.emoji} {cfg.label} · {legacy.years_at_club}
+                    <Glyph e={cfg.emoji} /> {cfg.label} · {legacy.years_at_club}
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>

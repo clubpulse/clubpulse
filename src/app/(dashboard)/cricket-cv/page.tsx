@@ -60,7 +60,7 @@ export default async function CricketCVPage() {
               flexShrink: 0,
             }}
           >
-            <Glyph e="🔗" size={16} /> View public CV
+            <Glyph e="link-symbol" size={16} /> View public CV
           </a>
         )}
       </div>

@@ -33,7 +33,7 @@ export default async function AvailabilityPage() {
           textAlign: 'center',
         }}
       >
-        <span style={{ fontSize: '40px' }}><Glyph e="🏏" /></span>
+        <span style={{ fontSize: '40px' }}><Glyph e="cricket-bat-and-ball" /></span>
         <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '20px', color: '#fff', margin: 0 }}>
           No club yet
         </h2>

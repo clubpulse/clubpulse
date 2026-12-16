@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { TRAVEL_MODE_CONFIG, calculateTravelCreds, type TravelMode } from '@/lib/types/travel';
 import { logTravel } from '@/lib/actions/travel';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface Props {
   clubId: string;
   onSuccess?: (creds: number) => void;
@@ -127,7 +128,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
                 transition: 'all 0.15s',
               }}
             >
-              <span>{cfg.emoji}</span>
+              <span><Glyph e={cfg.emoji} /></span>
               {cfg.label}
             </button>
           ))}

@@ -137,7 +137,7 @@ export default async function MentorMatchPage() {
       {/* Pending incoming requests */}
       {pendingIncoming.length > 0 && (
         <section>
-          <h2 style={sectionHeadingStyle}>⏳ Pending requests ({pendingIncoming.length})</h2>
+          <h2 style={sectionHeadingStyle}>Pending requests ({pendingIncoming.length})</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {pendingIncoming.map((req) => (
               <div key={req.id} style={{
@@ -191,7 +191,7 @@ export default async function MentorMatchPage() {
       {/* Log session — for active mentee relationships */}
       {activeMentees.length > 0 && (
         <section>
-          <h2 style={sectionHeadingStyle}><Glyph e="📋" size={16} /> Log a session</h2>
+          <h2 style={sectionHeadingStyle}><Glyph e="clipboard" size={16} /> Log a session</h2>
           <div style={{ display: 'grid', gap: '16px' }}>
             {activeMentees.map((req) => (
               <div key={req.id} style={cardStyle}>
@@ -274,7 +274,7 @@ export default async function MentorMatchPage() {
                     )}
                     {s.mentee_rating != null && (
                       <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-                        {'⭐'.repeat(s.mentee_rating)}
+                        {'white-medium-star'.repeat(s.mentee_rating)}
                       </span>
                     )}
                   </div>
@@ -333,7 +333,7 @@ function RateSession({ sessionId }: { sessionId: string }) {
           }}
           title={`Rate ${star} star${star > 1 ? 's' : ''}`}
         >
-          <Glyph e="⭐" />
+          <Glyph e="white-medium-star" />
         </button>
       ))}
     </form>

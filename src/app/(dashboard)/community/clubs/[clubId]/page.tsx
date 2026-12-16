@@ -19,7 +19,7 @@ export default async function ClubPage({ params }: { params: Promise<{ clubId: s
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: 16 }}>
       <div style={cardStyle}>
-        <h1 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 10 }}><Glyph e="🏟️" size={28} />{c.name}</h1>
+        <h1 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: 10 }}><Glyph e="stadium" size={28} />{c.name}</h1>
         <p style={{ opacity: 0.75 }}>{[c.county, c.league, c.distance].filter(Boolean).join(' · ')}</p>
         {c.headline && <p><strong>{c.headline}</strong></p>}
         {c.about && <p>{c.about}</p>}

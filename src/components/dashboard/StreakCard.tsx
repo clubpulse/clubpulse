@@ -46,7 +46,7 @@ export function StreakCard({ info }: { info: StreakInfo }) {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
         <span style={{ fontSize: '40px', lineHeight: 1 }} aria-hidden>
-          {isActive ? '🔥' : '💤'}
+          {isActive ? 'fire' : 'sleeping-symbol'}
         </span>
         <div>
           <p style={{ margin: 0, fontSize: '36px', fontWeight: 700, color: '#fff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
@@ -70,7 +70,7 @@ export function StreakCard({ info }: { info: StreakInfo }) {
       {info.atRisk && (
         <div style={{ marginTop: '14px' }}>
           <Button onClick={useShield} loading={loading} variant="secondary" className="w-full">
-            🛡️ Use streak shield ({STREAK_SHIELD_COST} Scores)
+             Use streak shield ({STREAK_SHIELD_COST} Scores)
           </Button>
         </div>
       )}

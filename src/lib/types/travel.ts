@@ -1,11 +1,11 @@
 export type TravelMode = 'car' | 'train' | 'bus' | 'flight' | 'other'
 
 export const TRAVEL_MODE_CONFIG: Record<TravelMode, { emoji: string; label: string }> = {
-  car:    { emoji: '🚗', label: 'Car' },
-  train:  { emoji: '🚂', label: 'Train' },
-  bus:    { emoji: '🚌', label: 'Bus' },
-  flight: { emoji: '✈️', label: 'Flight' },
-  other:  { emoji: '🚶', label: 'Other' },
+  car:    { emoji: 'automobile', label: 'Car' },
+  train:  { emoji: 'steam-locomotive', label: 'Train' },
+  bus:    { emoji: 'bus', label: 'Bus' },
+  flight: { emoji: 'airplane', label: 'Flight' },
+  other:  { emoji: 'pedestrian', label: 'Other' },
 }
 
 export function calculateTravelCreds(distanceMiles: number): number {

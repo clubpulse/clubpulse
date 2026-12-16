@@ -3,6 +3,7 @@
 import type { PlayerLegacy } from '@/lib/types/legacy';
 import { STATUS_CONFIG } from '@/lib/types/legacy';
 
+import { Glyph } from '@/components/icons/Glyph';
 function Initials({ name }: { name: string }) {
   const parts = name.trim().split(/\s+/);
   const initials = parts.length >= 2
@@ -93,7 +94,7 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
               color: isLegend ? 'rgba(212,175,55,0.9)' : 'rgba(255,255,255,0.5)',
               letterSpacing: '0.04em',
             }}>
-              {cfg.emoji} {cfg.label}
+              <Glyph e={cfg.emoji} /> {cfg.label}
             </span>
             <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>{legacy.years_at_club}</span>
           </div>
@@ -141,7 +142,7 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
               color: isLegend ? 'rgba(212,175,55,0.85)' : 'rgba(252,165,165,0.8)',
               border: isLegend ? '1px solid rgba(212,175,55,0.2)' : '1px solid rgba(198,255,26,0.35)',
             }}>
-              🏅 {h}
+               {h}
             </span>
           ))}
         </div>

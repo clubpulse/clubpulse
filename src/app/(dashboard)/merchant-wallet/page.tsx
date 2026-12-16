@@ -142,11 +142,11 @@ export default function MerchantWalletPage() {
     const data = await r.json();
     setLoading(false);
     if (data.ok) {
-      setCashoutMsg(`✅ Queued ${amount.toLocaleString()} Scores — £${(data.gbp_pence / 100).toFixed(2)} arriving within 3 business days`);
+      setCashoutMsg(`Queued ${amount.toLocaleString()} Scores — £${(data.gbp_pence / 100).toFixed(2)} arriving within 3 business days`);
       setCashout('');
       await fetchWallet();
     } else {
-      setCashoutMsg(`❌ ${data.error ?? 'Cashout failed'}`);
+      setCashoutMsg(`${data.error ?? 'Cashout failed'}`);
     }
   }
 
@@ -197,7 +197,7 @@ export default function MerchantWalletPage() {
               fontSize: 15, border: 'none', cursor: 'pointer',
             }}
           >
-            <Glyph e="📷" size={16} /> Scan Player QR
+            <Glyph e="camera" size={16} /> Scan Player QR
           </button>
         )}
 
@@ -272,7 +272,7 @@ export default function MerchantWalletPage() {
 
         {scanStep === 'done' && (
           <div style={{ textAlign: 'center' }}>
-            <p style={{ fontSize: 32, margin: '0 0 8px' }}><Glyph e="✅" /></p>
+            <p style={{ fontSize: 32, margin: '0 0 8px' }}><Glyph e="white-heavy-check-mark" /></p>
             <p style={{ fontWeight: 700, color: '#16a34a', marginBottom: 12 }}>Payment received!</p>
             <button
               onClick={() => { setScanStep('idle'); setScanned(null); setScanDesc(''); }}

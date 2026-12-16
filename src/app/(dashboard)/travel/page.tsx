@@ -4,6 +4,7 @@ import { getMyTravelLog, getMyTravelStats, getClubTours } from '@/lib/actions/tr
 import { TRAVEL_MODE_CONFIG } from '@/lib/types/travel';
 import { LogTravelButton } from '@/components/travel/LogTravelButton';
 
+import { Glyph } from '@/components/icons/Glyph';
 async function getClubId(userId: string) {
   const supabase = await createClient();
   const { data } = await supabase
@@ -53,7 +54,7 @@ export default async function TravelPage() {
             fontWeight: 800, fontSize: '26px',
             color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px',
           }}>
-            ✈️ Travel &amp; Touring Points
+             Travel &amp; Touring Points
           </h1>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
             Earn Scores for every away trip — the further you travel, the more you earn.
@@ -191,7 +192,7 @@ export default async function TravelPage() {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {log.map((entry) => {
-              const modeConfig = TRAVEL_MODE_CONFIG[entry.travel_mode] ?? { emoji: '🚶', label: entry.travel_mode };
+              const modeConfig = TRAVEL_MODE_CONFIG[entry.travel_mode] ?? { emoji: 'pedestrian', label: entry.travel_mode };
               return (
                 <div
                   key={entry.id}
@@ -205,7 +206,7 @@ export default async function TravelPage() {
                     gap: '14px',
                   }}
                 >
-                  <span style={{ fontSize: '22px' }}>{modeConfig.emoji}</span>
+                  <span style={{ fontSize: '22px' }}><Glyph e={modeConfig.emoji} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontWeight: 500, fontSize: '14px', color: '#fff', margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {entry.destination}

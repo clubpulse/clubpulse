@@ -25,11 +25,11 @@ export type RolePage = {
 };
 
 export const ROLE_PAGES: Record<PageRole, RolePage> = {
-  player: { role: 'player', lead: 'as a', href: '/player', title: 'Player', tagline: 'Your game, your form and your next match.', icon: '🏏', from: '#22C55E', to: '#86EFAC' },
-  coach: { role: 'coach', lead: 'as a', href: '/coach', title: 'Coach', tagline: 'Your sessions, your players and your qualifications.', icon: '🎓', from: '#F97316', to: '#FDBA74' },
-  parent: { role: 'parent', lead: 'as a', href: '/parent', title: 'Parent', tagline: 'Your children, their consents and what the club needs from you.', icon: '👨‍👩‍👧', from: '#A78BFA', to: '#C4B5FD' },
-  admin: { role: 'admin', lead: 'as a', href: '/club-admin', title: 'Club Admin', tagline: 'Your club at a glance, and what is waiting for you.', icon: '🛡️', from: '#F87171', to: '#FCA5A5' },
-  volunteer: { role: 'volunteer', lead: 'your', href: '/volunteer', title: 'Volunteering', tagline: 'Shifts at your club and the difference you make.', icon: '🙌', from: '#38BDF8', to: '#34D399' },
+  player: { role: 'player', lead: 'as a', href: '/player', title: 'Player', tagline: 'Your game, your form and your next match.', icon: 'cricket-bat-and-ball', from: '#22C55E', to: '#86EFAC' },
+  coach: { role: 'coach', lead: 'as a', href: '/coach', title: 'Coach', tagline: 'Your sessions, your players and your qualifications.', icon: 'graduation-cap', from: '#F97316', to: '#FDBA74' },
+  parent: { role: 'parent', lead: 'as a', href: '/parent', title: 'Parent', tagline: 'Your children, their consents and what the club needs from you.', icon: 'man-woman-girl', from: '#A78BFA', to: '#C4B5FD' },
+  admin: { role: 'admin', lead: 'as a', href: '/club-admin', title: 'Club Admin', tagline: 'Your club at a glance, and what is waiting for you.', icon: 'shield', from: '#F87171', to: '#FCA5A5' },
+  volunteer: { role: 'volunteer', lead: 'your', href: '/volunteer', title: 'Volunteering', tagline: 'Shifts at your club and the difference you make.', icon: 'person-raising-both-hands-in-celebration', from: '#38BDF8', to: '#34D399' },
 };
 
 /** The four role pages, in the order they are listed. */
@@ -63,7 +63,7 @@ export function holdsRole(audience: Audience, role: PageRole): boolean {
 const FEATURED: Record<PageRole, string[]> = {
   // Launch tools first. The rest are parked (src/lib/flags.ts) and come back one at a time.
   player: ['/analyse', '/development', '/player-report', '/coaching-history', '/companion', '/academy/plan', '/wellbeing', '/coaching', '/match-day', '/availability', '/team-selection', '/games', '/leaderboard'],
-  coach: ['/coaching', '/form-guide', '/analyse', '/player-report', '/wellness/team', '/qualifications', '/match-day', '/team-selection', '/injury-intel', '/companion'],
+  coach: ['/coaching', '/form-guide', '/analyse', '/player-report', '/qualifications', '/match-day', '/team-selection', '/injury-intel', '/companion'],
   parent: ['/coaching', '/noticeboard', '/documents', '/club-bible', '/companion', '/match-day', '/fee-offset', '/finance'],
   admin: [],
   volunteer: ['/match-day', '/noticeboard', '/qualifications', '/play', '/documents', '/club-bible', '/marketplace'],

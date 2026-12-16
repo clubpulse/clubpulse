@@ -184,9 +184,9 @@ export default function AICoachPage() {
               </svg>
             </div>
             <div className="ai-fb-cards">
-              <div className="ai-fb-card"><div className="ai-fb-icon"><Glyph e="🧠" /></div><div className="ai-fb-label">Head</div><div className="ai-fb-val ok">Level ✓</div></div>
-              <div className="ai-fb-card"><div className="ai-fb-icon"><Glyph e="💪" /></div><div className="ai-fb-label">Elbow</div><div className="ai-fb-val warn">Drop 8°</div></div>
-              <div className="ai-fb-card"><div className="ai-fb-icon">👣</div><div className="ai-fb-label">Front foot</div><div className="ai-fb-val ok">Straight ✓</div></div>
+              <div className="ai-fb-card"><div className="ai-fb-icon"><Glyph e="brain" /></div><div className="ai-fb-label">Head</div><div className="ai-fb-val ok">Level ✓</div></div>
+              <div className="ai-fb-card"><div className="ai-fb-icon"><Glyph e="flexed-biceps" /></div><div className="ai-fb-label">Elbow</div><div className="ai-fb-val warn">Drop 8°</div></div>
+              <div className="ai-fb-card"><div className="ai-fb-icon"><Glyph e="footprints" /></div><div className="ai-fb-label">Front foot</div><div className="ai-fb-val ok">Straight ✓</div></div>
             </div>
             <div className="ai-lm-row">
               <div style={{marginBottom:'6px'}}>33 landmarks tracked</div>
@@ -208,25 +208,25 @@ export default function AICoachPage() {
             <div className="ai-steps">
               <div className="ai-step">
                 <p className="ai-step-n">01</p>
-                <div className="ai-step-icon"><Glyph e="📱" /></div>
+                <div className="ai-step-icon"><Glyph e="mobile-phone" /></div>
                 <h3 className="ai-step-h">Open AI Coach</h3>
                 <p className="ai-step-body">Open the AI Coach screen in the SHIFTUP app. Point your phone camera at the batter or bowler, or prop it against a kit bag at the nets.</p>
               </div>
               <div className="ai-step">
                 <p className="ai-step-n">02</p>
-                <div className="ai-step-icon"><Glyph e="🤖" /></div>
+                <div className="ai-step-icon"><Glyph e="robot-face" /></div>
                 <h3 className="ai-step-h">MediaPipe tracks pose</h3>
                 <p className="ai-step-body">MediaPipe Pose runs on your device to map 33 body landmarks from your camera. Ball tracking and session reports are processed on our servers.</p>
               </div>
               <div className="ai-step">
                 <p className="ai-step-n">03</p>
-                <div className="ai-step-icon"><Glyph e="📊" /></div>
+                <div className="ai-step-icon"><Glyph e="bar-chart" /></div>
                 <h3 className="ai-step-h">Coaching feedback</h3>
                 <p className="ai-step-body">The app checks your pose against its coaching rules: head position, elbow height, front foot alignment and follow-through. It flags what to look at.</p>
               </div>
               <div className="ai-step">
                 <p className="ai-step-n">04</p>
-                <div className="ai-step-icon"><Glyph e="📈" /></div>
+                <div className="ai-step-icon"><Glyph e="chart-with-upwards-trend" /></div>
                 <h3 className="ai-step-h">Progress tracked</h3>
                 <p className="ai-step-body">Every session is logged. You can see improvement over time, whether your head is staying stiller, your elbow dropping less, your follow-through extending further.</p>
               </div>
@@ -242,7 +242,7 @@ export default function AICoachPage() {
               <h2 className="ai-section-h2">33 body landmarks, tracked from your camera.</h2>
               <p className="ai-section-sub">MediaPipe Pose detects 33 key points across your body, from nose to heels, so the app can spot a technical fault mid-shot.</p>
               <div className="ai-privacy">
-                <span className="ai-privacy-icon"><Glyph e="🔒" /></span>
+                <span className="ai-privacy-icon"><Glyph e="lock" /></span>
                 <div>
                   <div className="ai-privacy-h">Pose analysis runs on your phone.</div>
                   <p className="ai-privacy-body">Body-pose tracking happens on your device. Ball tracking and session reports are processed on our servers, so some session data is sent to SHIFTUP. See our privacy policy for how it is stored and used.</p>

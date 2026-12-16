@@ -1,0 +1,82 @@
+// Small shared pieces of the Academy v1 screens. V6: Ink page, Lime accent, Cream for notes. No emoji; icons are Glyph.
+import Link from 'next/link';
+import type { CSSProperties, ReactNode } from 'react';
+import { Glyph } from '@/components/icons/Glyph';
+
+export const card: CSSProperties = { background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 };
+export const eyebrow: CSSProperties = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#C6FF1A' };
+export const primaryButton: CSSProperties = { minHeight: 52, display: 'grid', placeItems: 'center', borderRadius: 12, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 17, textDecoration: 'none', cursor: 'pointer', padding: '0 16px' };
+export const quietButton: CSSProperties = { minHeight: 48, display: 'grid', placeItems: 'center', borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#fff', fontWeight: 700, fontSize: 16, textDecoration: 'none', cursor: 'pointer', padding: '0 16px' };
+
+export function AcademyFrame({ title, back, children, screen }: { title: string; back?: { href: string; label: string }; children: ReactNode; screen: string }) {
+  return (
+    <div data-academy-screen={screen} style={{ maxWidth: 720, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {back && <Link href={back.href} className="app-arrow-link" style={{ color: '#fff' }}>{back.label}</Link>}
+      <h1 style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 28 }}>{title}</h1>
+      {children}
+    </div>
+  );
+}
+
+/** A progress ring that draws itself in. value 0-1. */
+export function Ring({ value, size = 64, label }: { value: number; size?: number; label?: string }) {
+  const r = (size - 10) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label ?? `${Math.round(v * 100)} percent`}>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={6} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#C6FF1A" strokeWidth={6} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ animation: 'academy-ring 900ms ease-out both', ['--ring-from' as string]: c }} />
+      <style>{`@keyframes academy-ring { from { stroke-dashoffset: var(--ring-from); } } @media (prefers-reduced-motion: reduce) { circle { animation: none !important; } }`}</style>
+    </svg>
+  );
+}
+
+/** A quiet animated tick: the circle draws, then the tick. */
+export function AnimatedTick({ size = 72 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 72 72" role="img" aria-label="Done">
+      <circle cx="36" cy="36" r="31" fill="none" stroke="#C6FF1A" strokeWidth="4" strokeDasharray="195" strokeDashoffset="0" style={{ animation: 'academy-draw 700ms ease-out both' }} />
+      <path d="M22 37 L32 47 L51 26" fill="none" stroke="#C6FF1A" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="50" style={{ animation: 'academy-draw 500ms 500ms ease-out both' }} />
+      <style>{`@keyframes academy-draw { from { stroke-dashoffset: 195; opacity: .4; } to { stroke-dashoffset: 0; opacity: 1; } } @media (prefers-reduced-motion: reduce) { circle, path { animation: none !important; } }`}</style>
+    </svg>
+  );
+}
+
+export function Mark({ done, label }: { done: boolean; label: string }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: done ? '#C6FF1A' : 'rgba(255,255,255,0.6)' }}>
+      <Glyph e={done ? 'white-heavy-check-mark' : 'medium-white-circle'} size={14} motion="none" />{label}
+    </span>
+  );
+}
+
+export function LockNote({ children }: { children: ReactNode }) {
+  return (
+    <aside className="app-card app-cream" role="note" style={{ borderRadius: 16, padding: 16, background: '#F0E2BE', color: '#0A1024', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+      <Glyph e="lock" size={24} motion="none" />
+      <div style={{ fontSize: 15, lineHeight: 1.5 }}>{children}</div>
+    </aside>
+  );
+}
+
+export function Illustration({ brief }: { brief: string }) {
+  // Real player photography is not ready yet: a clean placeholder that carries the lesson's illustration brief.
+  return (
+    <figure data-illustration-placeholder style={{ margin: 0, ...card, display: 'grid', gap: 6, borderStyle: 'dashed' }}>
+      <span style={eyebrow}>Illustration to come</span>
+      <figcaption style={{ fontSize: 14, lineHeight: 1.45, color: 'rgba(255,255,255,0.8)' }}>{brief}</figcaption>
+    </figure>
+  );
+}
+
+/** The state for a level with no written lessons: calm, no lesson titles, no placeholder content. */
+export function ComingSoon({ level }: { level: string }) {
+  return (
+    <section data-academy-state="coming-soon" aria-label={`${level} is coming soon`}
+      style={{ borderRadius: 16, padding: 20, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)', display: 'grid', gap: 10, justifyItems: 'start' }}>
+      <Glyph e="lock" size={28} motion="none" />
+      <strong style={{ fontSize: 20 }}>Coming soon</strong>
+      <span style={{ fontSize: 15, lineHeight: 1.5, color: 'rgba(255,255,255,0.8)' }}>{level} lessons are being written. They will appear here when they are ready.</span>
+    </section>
+  );
+}

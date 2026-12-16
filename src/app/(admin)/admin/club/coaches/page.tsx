@@ -31,7 +31,7 @@ export default async function CoachManagementPage() {
       }}
     >
       <div>
-        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>🎓 Coach management</h1>
+        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>Coach management</h1>
         <p style={muted}>Approve coaches, verify certifications, and track performance</p>
       </div>
 
@@ -48,7 +48,7 @@ export default async function CoachManagementPage() {
             { label: 'Active coaches', value: analytics.approvedCoaches },
             { label: 'Pending approval', value: analytics.pendingApproval, warn: analytics.pendingApproval > 0 },
             { label: 'Sessions completed', value: analytics.completedSessions },
-            { label: 'Avg rating', value: analytics.avgRating ? `⭐ ${analytics.avgRating}` : '—' },
+            { label: 'Avg rating', value: analytics.avgRating ? `${analytics.avgRating}` : '—' },
           ].map((stat) => (
             <div
               key={stat.label}

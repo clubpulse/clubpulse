@@ -70,6 +70,10 @@ const nextConfig: NextConfig = {
       { source: "/for-clubs", destination: "/pricing?tab=clubs", permanent: true },
       { source: "/features/scores", destination: "/scores", permanent: true },
       { source: "/features/ai-coach", destination: "/pillars/analysis", permanent: true },
+      // Wellness is six sections now. The old standalone pages land on the nearest one.
+      { source: "/wellbeing", destination: "/wellness", permanent: false },
+      { source: "/match-mood", destination: "/wellness", permanent: false },
+      { source: "/injury-intel", destination: "/wellness/recovery", permanent: false },
     ];
   },
 };

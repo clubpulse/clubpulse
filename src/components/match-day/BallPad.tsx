@@ -94,8 +94,8 @@ export function BallPad({ scorecard, roster, deliveries, onChange }: Props) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <p style={{ margin: 0, color: 'rgba(255,255,255,0.7)', fontSize: 14 }}>Who is batting first?</p>
         <div style={{ display: 'flex', gap: 10 }}>
-          <button type="button" onClick={() => setSide('our_batting')} disabled={pending} style={bigBtn('#C6FF1A')}>🏏 We are batting</button>
-          <button type="button" onClick={() => setSide('our_bowling')} disabled={pending} style={bigBtn('#7f1d1d')}>🎯 We are bowling</button>
+          <button type="button" onClick={() => setSide('our_batting')} disabled={pending} style={bigBtn('#C6FF1A')}>We are batting</button>
+          <button type="button" onClick={() => setSide('our_bowling')} disabled={pending} style={bigBtn('#7f1d1d')}>We are bowling</button>
         </div>
         {error && <p role="alert" style={{ margin: 0, color: '#f87171', fontSize: 13 }}>{error}</p>}
       </div>
@@ -160,7 +160,7 @@ export function BallPad({ scorecard, roster, deliveries, onChange }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <strong style={{ color: '#fff', fontSize: 14 }}>{weBat ? '🏏 We are batting' : '🎯 We are bowling'}</strong>
+        <strong style={{ color: '#fff', fontSize: 14 }}>{weBat ? 'We are batting' : 'We are bowling'}</strong>
         <div style={{ display: 'flex', gap: 6 }}>
           {strip.length === 0 ? <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>No balls yet</span> : strip.map((d, i) => (
             <span key={d.id ?? i} style={{ minWidth: 28, textAlign: 'center', padding: '4px 6px', borderRadius: 99, fontSize: 12, fontWeight: 700, background: d.wicket ? 'rgba(248,113,113,0.3)' : 'rgba(255,255,255,0.08)', color: d.wicket ? '#fca5a5' : '#fff' }}>

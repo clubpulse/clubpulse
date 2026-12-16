@@ -5,6 +5,7 @@ import { COACHING_TYPE_CONFIG, BOOKING_STATUS_LABEL, type CoachingBooking } from
 import { completeSession, updateBookingStatus } from '@/lib/actions/coaching';
 import { formatScores } from '@/lib/utils/format';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface Props {
   bookings: CoachingBooking[];
   totalScoresEarned: number;
@@ -53,7 +54,7 @@ export function CoachDashboard({ bookings, totalScoresEarned }: Props) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '12px' }}>
         {[
           { label: 'Sessions delivered', value: completed.length },
-          { label: 'Avg rating', value: avgRating ? `⭐ ${avgRating}` : '—' },
+          { label: 'Avg rating', value: avgRating ? `${avgRating}` : '—' },
           { label: 'Scores earned', value: formatScores(totalScoresEarned) },
         ].map(({ label, value }) => (
           <div key={label} style={{
@@ -127,7 +128,7 @@ export function CoachDashboard({ bookings, totalScoresEarned }: Props) {
             <BookingRow key={b.id} booking={b} message={messages[b.id]}>
               {b.player_rating != null && (
                 <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#C6FF1A' }}>
-                  ⭐ {b.player_rating}/5{b.player_feedback ? ` — "${b.player_feedback}"` : ''}
+                   {b.player_rating}/5{b.player_feedback ? ` — "${b.player_feedback}"` : ''}
                 </p>
               )}
             </BookingRow>
@@ -162,7 +163,7 @@ function BookingRow({ booking, message, children }: { booking: CoachingBooking; 
     }}>
       <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
         {typeConfig && (
-          <span style={{ fontSize: '18px', marginTop: '2px' }}>{typeConfig.emoji}</span>
+          <span style={{ fontSize: '18px', marginTop: '2px' }}><Glyph e={typeConfig.emoji} /></span>
         )}
         <div style={{ flex: 1 }}>
           <p style={{ margin: '0 0 2px', fontWeight: 600, fontSize: '13px', color: '#fff' }}>

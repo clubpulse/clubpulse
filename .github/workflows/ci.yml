@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx eslint . --quiet
+      - run: npm run lint:emoji
       - name: Start Postgres for the view checks
         run: |
           sudo apt-get update

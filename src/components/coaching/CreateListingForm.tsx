@@ -5,6 +5,7 @@ import { useDialog } from '@/components/ui/useDialog';
 import { COACHING_TYPE_CONFIG, type CoachingType, type SessionFormat } from '@/lib/types/coaching';
 import { createListing } from '@/lib/actions/coaching';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface Props {
   clubId: string;
   onCreated?: () => void;
@@ -133,7 +134,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
                       fontSize: '12px', cursor: 'pointer',
                     }}
                   >
-                    {COACHING_TYPE_CONFIG[t].emoji} {COACHING_TYPE_CONFIG[t].label}
+                    <Glyph e={COACHING_TYPE_CONFIG[t].emoji} /> {COACHING_TYPE_CONFIG[t].label}
                   </button>
                 ))}
               </div>

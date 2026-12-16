@@ -80,7 +80,7 @@ export default async function FeeOffsetPage() {
       {!statusRes.success ? (
         card(
           <div style={{ textAlign: 'center', padding: '24px 0' }}>
-            <p style={{ fontSize: '32px', margin: '0 0 12px' }}><Glyph e="🔒" /></p>
+            <p style={{ fontSize: '32px', margin: '0 0 12px' }}><Glyph e="lock" /></p>
             <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
               Fee offset hasn&apos;t been set up for your club yet. Ask your admin to configure it.
             </p>
@@ -98,9 +98,9 @@ export default async function FeeOffsetPage() {
               <>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
                   {[
-                    { label: 'Annual fee', value: annualFee, icon: '🏏' },
-                    { label: 'Your balance', value: `${myBalance.toLocaleString()} Scores`, icon: '💎' },
-                    { label: 'Max offset', value: `${maxPoundsOffset.toFixed(2) === '0.00' ? formatPounds(0) : `£${maxPoundsOffset.toFixed(2)}`} (${settings.max_offset_percent}%)`, icon: '📉' },
+                    { label: 'Annual fee', value: annualFee, icon: 'cricket-bat-and-ball' },
+                    { label: 'Your balance', value: `${myBalance.toLocaleString()} Scores`, icon: 'gem-stone' },
+                    { label: 'Max offset', value: `${maxPoundsOffset.toFixed(2) === '0.00' ? formatPounds(0) : `£${maxPoundsOffset.toFixed(2)}`} (${settings.max_offset_percent}%)`, icon: 'chart-with-downwards-trend' },
                   ].map((tile) => (
                     <div key={tile.label} style={{
                       background: '#121A36',

@@ -3,13 +3,13 @@ export type SessionFormat = 'individual'|'group'|'online'
 export type BookingStatus = 'pending'|'confirmed'|'completed'|'cancelled'|'no_show'
 
 export const COACHING_TYPE_CONFIG: Record<CoachingType, { emoji: string; label: string }> = {
-  batting:        { emoji: '🏏', label: 'Batting' },
-  bowling:        { emoji: '⚾', label: 'Bowling' },
-  fielding:       { emoji: '🤸', label: 'Fielding' },
-  wicketkeeping:  { emoji: '🧤', label: 'Wicketkeeping' },
-  fitness:        { emoji: '💪', label: 'Fitness' },
-  allround:       { emoji: '🌟', label: 'All-Round' },
-  mental:         { emoji: '🧠', label: 'Mental Skills' },
+  batting:        { emoji: 'cricket-bat-and-ball', label: 'Batting' },
+  bowling:        { emoji: 'baseball', label: 'Bowling' },
+  fielding:       { emoji: 'person-doing-cartwheel', label: 'Fielding' },
+  wicketkeeping:  { emoji: 'gloves', label: 'Wicketkeeping' },
+  fitness:        { emoji: 'flexed-biceps', label: 'Fitness' },
+  allround:       { emoji: 'glowing-star', label: 'All-Round' },
+  mental:         { emoji: 'brain', label: 'Mental Skills' },
 }
 
 export const SESSION_FORMAT_LABEL: Record<SessionFormat, string> = {

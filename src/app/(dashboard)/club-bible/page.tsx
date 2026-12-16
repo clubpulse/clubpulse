@@ -57,7 +57,7 @@ export default async function ClubBiblePage() {
           alignItems: 'center',
           gap: '10px',
         }}>
-          <span aria-hidden><Glyph e="📖" /></span> The Club Bible
+          <span aria-hidden><Glyph e="open-book" /></span> The Club Bible
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           {club.clubName} · The official club history
@@ -129,7 +129,7 @@ export default async function ClubBiblePage() {
           padding: '32px',
           textAlign: 'center',
         }}>
-          <p style={{ fontSize: '28px', margin: '0 0 8px' }}><Glyph e="📖" /></p>
+          <p style={{ fontSize: '28px', margin: '0 0 8px' }}><Glyph e="open-book" /></p>
           <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 4px' }}>
             Your Club Bible hasn&apos;t been written yet.
           </p>

@@ -6,6 +6,7 @@ import type { PlayerLegacy, LegacyStatus } from '@/lib/types/legacy';
 import { STATUS_CONFIG } from '@/lib/types/legacy';
 import { adminUpsertLegacy } from '@/lib/actions/legacy';
 
+import { Glyph } from '@/components/icons/Glyph';
 type FormData = {
   user_id: string;
   club_id: string;
@@ -148,7 +149,7 @@ export function LegacyForm({
           <select style={{ ...inputStyle, cursor: 'pointer' }} value={form.status} onChange={(e) => set('status', e.target.value as LegacyStatus)}>
             {(Object.keys(STATUS_CONFIG) as LegacyStatus[]).map((s) => (
               <option key={s} value={s} style={{ background: '#1a1a1a' }}>
-                {STATUS_CONFIG[s].emoji} {STATUS_CONFIG[s].label}
+                <Glyph e={STATUS_CONFIG[s].emoji} /> {STATUS_CONFIG[s].label}
               </option>
             ))}
           </select>

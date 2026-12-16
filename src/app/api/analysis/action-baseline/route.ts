@@ -1,3 +1,4 @@
+import { refuseIfFilmConsentMissing } from '@/lib/academy-v1/server';
 import { NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { actionChangeEnabled } from '@/lib/action-change/flag';
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
   { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
+  { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'That clip could not be read.' }, { status: 400 }); }
   const parsed = parsePoseClip(body);

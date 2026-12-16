@@ -13,6 +13,7 @@ import {
 import { BENEFIT_TYPE_CONFIG, AGE_GROUP_LABELS } from '@/lib/types/sponsor';
 import type { SponsorshipPackage, JuniorSlot, Sponsorship, BenefitType, AgeGroup } from '@/lib/types/sponsor';
 
+import { Glyph } from '@/components/icons/Glyph';
 function fetchAll(clubId: string) {
   return Promise.all([adminGetAllPackages(clubId), adminGetAllJuniorSlots(clubId), adminGetSponsorships(clubId)]);
 }
@@ -132,7 +133,7 @@ function PackagesTab({ clubId, packages, onReload }: { clubId: string; packages:
             <textarea placeholder="Description (optional)" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} style={{ ...inputStyle, resize: 'vertical' as const }} />
             <select value={form.benefit_type} onChange={e => setForm(f => ({ ...f, benefit_type: e.target.value as BenefitType }))} style={inputStyle}>
               {(Object.keys(BENEFIT_TYPE_CONFIG) as BenefitType[]).map(k => (
-                <option key={k} value={k}>{BENEFIT_TYPE_CONFIG[k].emoji} {BENEFIT_TYPE_CONFIG[k].label}</option>
+                <option key={k} value={k}>{BENEFIT_TYPE_CONFIG[k].label}</option>
               ))}
             </select>
             <input type="number" placeholder="Scores cost" value={form.scores_cost} onChange={e => setForm(f => ({ ...f, scores_cost: e.target.value }))} style={inputStyle} />
@@ -152,7 +153,7 @@ function PackagesTab({ clubId, packages, onReload }: { clubId: string; packages:
         return (
           <div key={pkg.id} style={rowCardStyle}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
-              <span style={{ fontSize: '22px' }}>{cfg.emoji}</span>
+              <span style={{ fontSize: '22px' }}><Glyph e={cfg.emoji} /></span>
               <div>
                 <p style={{ fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>{pkg.title}</p>
                 <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '2px 0 0' }}>
@@ -272,7 +273,7 @@ function SponsorshipsTab({ sponsorships, onReload }: { sponsorships: Sponsorship
           <div key={s.id} style={rowCardStyle}>
             <div style={{ flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                {pkgCfg && <span style={{ fontSize: '16px' }}>{pkgCfg.emoji}</span>}
+                {pkgCfg && <span style={{ fontSize: '16px' }}><Glyph e={pkgCfg.emoji} /></span>}
                 <p style={{ fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>
                   {s.package?.title ?? 'Sponsorship'} — {s.scores_paid.toLocaleString()} Scores
                 </p>

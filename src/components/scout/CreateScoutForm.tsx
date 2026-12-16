@@ -116,7 +116,7 @@ export function CreateScoutForm({ clubId }: Props) {
           transition: 'background 0.15s',
         }}
       >
-        {isPending ? 'Creating…' : '🔍 Create Scout Session'}
+        {isPending ? 'Creating…' : 'Create Scout Session'}
       </button>
     </form>
   );

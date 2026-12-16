@@ -3,7 +3,7 @@ import PillarPage from '@/components/marketing/PillarPage';
 
 export const metadata: Metadata = {
   title: 'Wellness',
-  description: 'Private check-ins, match mood, an injury log and preparation for cricketers.',
+  description: 'Private check-ins, mental skills, a routine, recovery and workload guidance, fitness and support for cricketers.',
 };
 
 export default function WellnessPage() {
@@ -12,7 +12,7 @@ export default function WellnessPage() {
       eyebrow="Wellness"
       colour="#F472B6"
       title="Arrive ready to play."
-      lead="Look after your body and your head. Check in before a match, follow your trend, learn mental skills and keep a private recovery log, all on the website."
+      lead="Look after your body and your head. Check in, follow your trend, learn mental skills, build a routine and keep your bowling workload in check."
       cta={{ href: '/auth/sign-up', label: 'Join as a player' }}
       groups={[
         {
@@ -21,9 +21,8 @@ export default function WellnessPage() {
             { h: 'Pre-match readiness and trend', body: 'A quick private check on sleep, mood, soreness and stress, and a four-week trend of how you have been.' },
             { h: 'Checklists and your routine', body: 'The night before, the morning, at the ground and between balls, with ticks saved for the day and a routine you build yourself.' },
             { h: 'Mental skills', body: 'Written guides on breathing, focus, self-talk, imagery and pressure, including a six-week programme.' },
-            { h: 'Recovery log', body: 'A private note of how your body feels and what you did about it. It does not diagnose or suggest treatment.' },
-            { h: 'Weekly check-in, match mood and injury log', body: 'A private weekly check-in (coaches see only anonymous club averages), how you feel going into a fixture, and a record of knocks and niggles.' },
-            { h: 'Your choice on sharing', body: 'Private by default. Adult players can choose to share readiness averages with their club’s coaches, never notes, and can stop at any time.' },
+            { h: 'Recovery and workload', body: 'Sleep, hydration, cool-down and bowling workload guidance by age, with red flags to watch for.' },
+            
             { h: 'Where to get support', body: 'Samaritans, Mind and NHS 111, with advice for under-18s.' },
           ],
         },

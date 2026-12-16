@@ -16,7 +16,7 @@ const STATUS_CONFIG = {
     border: 'rgba(251,191,36,0.2)',
   },
   fulfilled: {
-    label: 'Fulfilled ✅ — This junior has received their benefit',
+    label: 'Fulfilled  — This junior has received their benefit',
     color: '#4ade80',
     bg: 'rgba(74,222,128,0.08)',
     border: 'rgba(74,222,128,0.2)',
@@ -39,7 +39,7 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
         padding: '32px 20px',
         textAlign: 'center',
       }}>
-        <p style={{ fontSize: '28px', margin: '0 0 8px' }}><Glyph e="💝" /></p>
+        <p style={{ fontSize: '28px', margin: '0 0 8px' }}><Glyph e="heart-with-ribbon" /></p>
         <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           You haven&apos;t sponsored anyone yet — be the first to give a junior a start!
         </p>
@@ -70,7 +70,7 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
             {/* Top row */}
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {pkgConfig && <span style={{ fontSize: '20px' }} aria-hidden>{pkgConfig.emoji}</span>}
+                {pkgConfig && <span style={{ fontSize: '20px' }} aria-hidden><Glyph e={pkgConfig.emoji} /></span>}
                 <div>
                   <p style={{ fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>
                     {s.package?.title ?? 'Sponsorship'}

@@ -45,7 +45,7 @@ export function NoticeCard({ notice }: NoticeCardProps) {
           letterSpacing: '0.4px',
           textTransform: 'uppercase',
         }}>
-          {cfg.emoji} {cfg.label}
+          <Glyph e={cfg.emoji} /> {cfg.label}
         </span>
 
         {notice.is_pinned && (
@@ -57,7 +57,7 @@ export function NoticeCard({ notice }: NoticeCardProps) {
             alignItems: 'center',
             gap: '3px',
           }}>
-            <Glyph e="📌" size={16} /> Pinned
+            <Glyph e="pushpin" size={16} /> Pinned
           </span>
         )}
       </div>

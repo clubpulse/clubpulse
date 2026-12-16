@@ -45,7 +45,7 @@ export function PotContributeForm({ clubId }: { clubId: string }) {
       />
       {success && (
         <p className="rounded-lg bg-emerald-900/30 border border-emerald-800 px-3 py-2 text-sm text-emerald-300">
-          🎉 {success}
+           {success}
         </p>
       )}
       <Button type="submit" loading={isPending} className="w-full">

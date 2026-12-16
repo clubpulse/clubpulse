@@ -29,7 +29,7 @@ export type HomeRole = Exclude<PageRole, 'volunteer'>;
 /** The card titles, in order, per role. Tests hold these to the agreed wording. */
 export const HOME_CARD_TITLES: Record<HomeRole, string[]> = {
   player: ['Next step', 'My score this week', 'Latest fix', 'Daily check-in'],
-  coach: ['Next session', 'Clips waiting for review', 'Wellness alerts', 'Student messages'],
+  coach: ['Next session', 'Clips waiting for review', 'Student messages'],
   parent: ['My children', 'Child\'s week', 'Alerts', 'Report a concern'],
   admin: ['Club progress', 'Players needing attention', 'Pending invites and consents', 'Safeguarding queue'],
 };
@@ -64,7 +64,7 @@ export function playerCards(i: PlayerInput): HomeCard[] {
       i.latestFix ? sentence(i.latestFix) : i.latestMark !== null ? 'Your last clip was marked.' : 'Film a shot or a delivery to get your first fix.',
       i.latestMark !== null ? '/coaching-history' : '/analyse', i.latestMark !== null ? 'See my progress' : 'Analyse my technique', i.latestMark === null),
     card('checkin', 'Daily check-in', i.checkedInToday ? 'Done today' : 'How are you today?',
-      i.checkedInToday ? 'Nice. Come back tomorrow to keep going.' : 'Sleep, mood and soreness, in one minute.', '/wellbeing', i.checkedInToday ? 'See my check-ins' : 'Check in'),
+      i.checkedInToday ? 'Nice. Come back tomorrow to keep going.' : 'Sleep, mood and soreness, in one minute.', '/wellness', i.checkedInToday ? 'See my check-ins' : 'Check in'),
   ];
 }
 
@@ -79,7 +79,6 @@ export function coachCards(i: CoachInput): HomeCard[] {
       ? card('session', 'Next session', i.nextSession.title, `${i.nextSession.when} · ${i.nextSession.status}`, '/coaching?tab=coach', 'Open my sessions')
       : card('session', 'Next session', 'No session booked', 'Offer a session and your players can book it.', '/coaching?tab=coach', 'Offer a session', true),
     card('clips', 'Clips waiting for review', 'None yet', 'When a student shares a clip with you, it will wait here.', '/analyse', 'Open Analysis', true),
-    card('wellness', 'Wellness alerts', 'No alerts', 'Low wellness or soreness from players who share with you shows here.', '/wellness/team', 'See team readiness', true),
     card('messages', 'Student messages', 'None yet', 'Questions from your students will arrive here.', '/coaching?tab=coach', 'Open my students', true),
   ];
 }

@@ -28,10 +28,10 @@ export function QualificationBadge({ qual }: { qual: MemberQualification }) {
       gap: 6,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {cat && <span style={{ fontSize: 16 }}>{cat.emoji}</span>}
+        {cat && <span style={{ fontSize: 16 }}><Glyph e={cat.emoji} /></span>}
         <span style={{ fontWeight: 600, fontSize: 14, color: '#fff', flex: 1 }}>{course?.name ?? 'Unknown course'}</span>
         {qual.is_verified && (
-          <span title="Verified by club admin" style={{ fontSize: 16 }}><Glyph e="✅" /></span>
+          <span title="Verified by club admin" style={{ fontSize: 16 }}><Glyph e="white-heavy-check-mark" /></span>
         )}
       </div>
 

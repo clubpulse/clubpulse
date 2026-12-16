@@ -155,7 +155,7 @@ export default function OppositionIntelPage() {
                   transition: 'all 0.15s',
                 }}
               >
-                {mode === 'fixture' ? '📅 From upcoming fixture' : '✏️ Enter manually'}
+                {mode === 'fixture' ? 'From upcoming fixture' : 'Enter manually'}
               </button>
             ))}
           </div>
@@ -269,7 +269,7 @@ export default function OppositionIntelPage() {
                 <span style={{ width: '16px', height: '16px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.8s linear infinite' }} />
                 Analysing opposition…
               </span>
-            ) : '🔍 Generate briefing →'}
+            ) : 'Generate briefing →'}
           </button>
         </div>
       )}
@@ -285,12 +285,12 @@ export default function OppositionIntelPage() {
             </div>
             {result.matchDate && (
               <div style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-                📅 {new Date(result.matchDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' })}
+                 {new Date(result.matchDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' })}
               </div>
             )}
             {result.venue && (
               <div style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-                📍 {result.venue}
+                 {result.venue}
               </div>
             )}
             <div style={{ padding: '8px 14px', background: confCfg.bg, border: `1px solid ${confCfg.color}33`, borderRadius: '10px', fontSize: '12px', color: confCfg.color, fontWeight: 600 }}>
@@ -313,7 +313,7 @@ export default function OppositionIntelPage() {
           {/* Two column: threats + opportunities */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
             <div style={{ background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.12)', borderRadius: '14px', padding: '20px' }}>
-              <p style={{ fontSize: '12px', fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}>⚠ Key Threats</p>
+              <p style={{ fontSize: '12px', fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}>Key Threats</p>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {result.briefing.keyThreats.map((t, i) => (
                   <li key={i} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
@@ -338,7 +338,7 @@ export default function OppositionIntelPage() {
 
           {/* Tactical tips */}
           <div style={{ background: 'rgba(198,255,26,0.05)', border: '1px solid rgba(198,255,26,0.12)', borderRadius: '14px', padding: '20px' }}>
-            <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}><Glyph e="🧠" size={16} /> Tactical Tips</p>
+            <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 12px' }}><Glyph e="brain" size={16} /> Tactical Tips</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {result.briefing.tacticalTips.map((tip, i) => (
                 <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
@@ -354,7 +354,7 @@ export default function OppositionIntelPage() {
           {/* Target score */}
           {result.briefing.targetScore && (
             <div style={{ background: 'rgba(198,255,26,0.08)', border: '1px solid rgba(198,255,26,0.2)', borderRadius: '14px', padding: '20px', display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
-              <div style={{ fontSize: '28px', flexShrink: 0 }}><Glyph e="🎯" /></div>
+              <div style={{ fontSize: '28px', flexShrink: 0 }}><Glyph e="direct-hit" /></div>
               <div>
                 <p style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 6px' }}>Target Score</p>
                 <p style={{ fontSize: '15px', color: '#fff', fontWeight: 600, lineHeight: 1.5, margin: 0 }}>{result.briefing.targetScore}</p>

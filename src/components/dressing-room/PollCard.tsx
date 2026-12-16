@@ -38,7 +38,7 @@ export function PollCard({ post, currentUserId, onUpdate }: PollCardProps) {
       padding: '16px 18px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-        <span style={{ fontSize: '16px' }}><Glyph e="📊" /></span>
+        <span style={{ fontSize: '16px' }}><Glyph e="bar-chart" /></span>
         <span style={{
           fontFamily: "'Bricolage Grotesque', sans-serif",
           fontWeight: 700,

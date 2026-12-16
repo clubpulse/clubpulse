@@ -71,7 +71,7 @@ export function MyWellbeingChart({ checkins, weeks = 8 }: Props) {
             {(['physical_rating', 'mental_rating'] as const).map((field) => (
               <tr key={field}>
                 <td style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', paddingRight: '8px', whiteSpace: 'nowrap' }}>
-                  {field === 'physical_rating' ? '💪 Physical' : '🧠 Mental'}
+                  {field === 'physical_rating' ? 'Physical' : 'Mental'}
                 </td>
                 {allWeeks.map((w) => {
                   const checkin = byWeek.get(w);

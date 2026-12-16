@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { PAGE_SIZE } from '@/lib/platform-admin';
 
+import { Glyph } from '@/components/icons/Glyph';
 export function PageHeader({ title, description }: { title: string; description?: string }) {
   return (
     <div className="mb-6">
@@ -45,7 +46,7 @@ export function Cell({ children, className = '' }: { children: ReactNode; classN
 export function EmptyState({ icon, title, children }: { icon: string; title: string; children?: ReactNode }) {
   return (
     <div className="rounded-2xl border border-dashed border-neutral-800 bg-neutral-950 px-6 py-12 text-center">
-      <p className="text-4xl" aria-hidden>{icon}</p>
+      {icon && <p className="text-4xl" aria-hidden><Glyph e={icon} /></p>}
       <p className="mt-3 font-medium text-white">{title}</p>
       {children && <div className="mx-auto mt-1 max-w-md text-sm text-neutral-400">{children}</div>}
     </div>

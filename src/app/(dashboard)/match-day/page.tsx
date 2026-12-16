@@ -77,8 +77,8 @@ export default async function MatchDayPage() {
             borderRadius: '99px', padding: '4px 14px', fontSize: '13px', fontWeight: 600,
           }}>
             {todaysMatch.status === 'completed' ? 'Completed' :
-             todaysMatch.status === 'our_batting' ? '🏏 We are Batting' :
-             todaysMatch.status === 'our_bowling' ? '🎯 We are Bowling' : 'Setting up'}
+             todaysMatch.status === 'our_batting' ? 'We are Batting' :
+             todaysMatch.status === 'our_bowling' ? 'We are Bowling' : 'Setting up'}
           </span>
         )}
       </div>
@@ -111,7 +111,7 @@ export default async function MatchDayPage() {
               background: '#121A36', borderRadius: '16px',
               padding: '40px 24px', textAlign: 'center',
             }}>
-              <div style={{ fontSize: '48px', marginBottom: '12px' }}><Glyph e="🏏" /></div>
+              <div style={{ fontSize: '48px', marginBottom: '12px' }}><Glyph e="cricket-bat-and-ball" /></div>
               <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '15px', margin: 0 }}>
                 No match scheduled for today. Check back on match day!
               </p>

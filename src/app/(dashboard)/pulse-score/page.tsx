@@ -187,7 +187,7 @@ export default async function PulseScorePage() {
             }}>
               {(['Dormant','Quiet','Steady','Active','Thriving'] as const).map((r) => {
                 const thresholds: Record<string, string> = { Dormant: '<20', Quiet: '20–39', Steady: '40–59', Active: '60–79', Thriving: '80+' };
-                const emojis: Record<string, string> = { Dormant: '🔴', Quiet: '🟠', Steady: '🟡', Active: '🔵', Thriving: '🟢' };
+                const emojis: Record<string, string> = { Dormant: 'large-red-circle', Quiet: 'large-orange-circle', Steady: 'large-yellow-circle', Active: 'large-blue-circle', Thriving: 'large-green-circle' };
                 const isActive = getPulseRating(latest.score) === r;
                 return (
                   <span key={r} style={{
@@ -196,7 +196,7 @@ export default async function PulseScorePage() {
                     color: isActive ? '#fff' : 'rgba(255,255,255,0.25)',
                     fontWeight: isActive ? 700 : 400,
                   }}>
-                    {emojis[r]} {r} ({thresholds[r]})
+                    <Glyph e={emojis[r]} size={16} /> {r} ({thresholds[r]})
                   </span>
                 );
               })}
@@ -226,7 +226,7 @@ export default async function PulseScorePage() {
       ) : (
         /* No score yet — prompt to calculate */
         <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px', textAlign: 'center', padding: '48px 24px' }}>
-          <span style={{ fontSize: '3rem' }}><Glyph e="💓" /></span>
+          <span style={{ fontSize: '3rem' }}><Glyph e="beating-heart" /></span>
           <div>
             <p style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff', margin: '0 0 6px', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
               No Pulse Score yet

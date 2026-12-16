@@ -33,12 +33,12 @@ export function AnnouncementCard({ post }: AnnouncementCardProps) {
           alignItems: 'center',
           gap: '4px',
         }}>
-          <Glyph e="📌" size={16} /> Pinned
+          <Glyph e="pushpin" size={16} /> Pinned
         </div>
       )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-        <span style={{ fontSize: '16px' }}><Glyph e="📢" /></span>
+        <span style={{ fontSize: '16px' }}><Glyph e="public-address-loudspeaker" /></span>
         <span style={{
           fontFamily: "'Bricolage Grotesque', sans-serif",
           fontWeight: 700,

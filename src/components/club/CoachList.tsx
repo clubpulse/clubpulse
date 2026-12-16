@@ -50,7 +50,7 @@ export function CoachList({ clubId, coaches: initial }: Props) {
       {/* Pending approval */}
       {pending.length > 0 && (
         <div style={card}>
-          <p style={cardTitle}>⏳ Pending approval ({pending.length})</p>
+          <p style={cardTitle}>Pending approval ({pending.length})</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '12px' }}>
             {pending.map((coach) => (
               <div
@@ -104,7 +104,7 @@ export function CoachList({ clubId, coaches: initial }: Props) {
 
       {/* Approved coaches */}
       <div style={card}>
-        <p style={cardTitle}>✅ Active coaches ({approved.length})</p>
+        <p style={cardTitle}>Active coaches ({approved.length})</p>
         {approved.length === 0 ? (
           <p style={{ ...muted, marginTop: '12px' }}>No approved coaches yet.</p>
         ) : (
@@ -130,14 +130,14 @@ export function CoachList({ clubId, coaches: initial }: Props) {
                     {coach.specialisations.join(', ') || 'General'}
                     {' · '}
                     {coach.total_sessions} session{coach.total_sessions !== 1 ? 's' : ''}
-                    {coach.avg_rating != null && ` · ⭐ ${coach.avg_rating}`}
+                    {coach.avg_rating != null && ` ·  ${coach.avg_rating}`}
                     {!coach.is_visible && ' · Hidden'}
                   </p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   {coach.certifications_count > 0 && (
                     <span style={{ fontSize: '11px', color: '#4ade80' }}>
-                      🎓 {coach.certifications_count} cert{coach.certifications_count !== 1 ? 's' : ''}
+                       {coach.certifications_count} cert{coach.certifications_count !== 1 ? 's' : ''}
                     </span>
                   )}
                   <button

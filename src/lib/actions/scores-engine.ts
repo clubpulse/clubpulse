@@ -20,11 +20,11 @@ import {
 type Admin = ReturnType<typeof createAdminClient>;
 
 const CHALLENGES: Array<Omit<Challenge, 'done' | 'claimed'>> = [
-  { key: 'availability', icon: '📅', title: 'Set your availability', detail: 'Reply to a fixture this week', href: '/availability' },
-  { key: 'coaching',     icon: '🎥', title: 'Record an AI coaching session', detail: 'Analyse a batting clip this week', href: '/analyse' },
-  { key: 'gut_feeling',  icon: '🔮', title: 'Call a result on Gut Feeling', detail: 'Make a prediction this week', href: '/gut-feeling' },
-  { key: 'pitch',        icon: '🌀', title: 'Predict the pitch', detail: 'Vote on Curse the Pitch this week', href: '/curse-the-pitch' },
-  { key: 'wellbeing',    icon: '💚', title: 'Do your wellbeing check-in', detail: 'A private check-in, once a week', href: '/wellbeing' },
+  { key: 'availability', icon: 'calendar', title: 'Set your availability', detail: 'Reply to a fixture this week', href: '/availability' },
+  { key: 'coaching',     icon: 'movie-camera', title: 'Record an AI coaching session', detail: 'Analyse a batting clip this week', href: '/analyse' },
+  { key: 'gut_feeling',  icon: 'crystal-ball', title: 'Call a result on Gut Feeling', detail: 'Make a prediction this week', href: '/gut-feeling' },
+  { key: 'pitch',        icon: 'cyclone', title: 'Predict the pitch', detail: 'Vote on Curse the Pitch this week', href: '/curse-the-pitch' },
+  { key: 'wellbeing',    icon: 'green-heart', title: 'Do your wellbeing check-in', detail: 'A private check-in, once a week', href: '/wellbeing' },
 ];
 
 const OTHER_LABEL = 'Match, steps and club earnings';

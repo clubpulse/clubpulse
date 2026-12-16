@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed:highlights": "tsx scripts/seed-highlights.ts",
+    "content:build": "tsx scripts/build-content.ts",
     "test": "jest --testPathPatterns=__tests__",
     "test:py": "python -m pytest scripts/cv/tests/ -v",
     "test:all": "npm run test && npm run test:py",
@@ -15,7 +16,8 @@
     "check:public-env": "tsx scripts/check-public-env.ts",
     "check:build-output": "tsx scripts/check-build-output.ts",
     "audit:client": "tsx scripts/client-graph.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint:emoji": "node scripts/check-emoji.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",

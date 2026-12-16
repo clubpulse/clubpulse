@@ -35,7 +35,7 @@ export default async function WaitlistJoinPage({ params }: PageProps) {
         padding: '24px',
       }}>
         <div style={{ textAlign: 'center' }}>
-          <p style={{ fontSize: '48px', margin: '0 0 16px' }}><Glyph e="🏏" /></p>
+          <p style={{ fontSize: '48px', margin: '0 0 16px' }}><Glyph e="cricket-bat-and-ball" /></p>
           <h1 style={{ color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', margin: '0 0 8px' }}>
             Club not found
           </h1>
@@ -93,7 +93,7 @@ export default async function WaitlistJoinPage({ params }: PageProps) {
             textTransform: 'uppercase',
             marginBottom: '20px',
           }}>
-            <span><Glyph e="🏏" /></span>
+            <span><Glyph e="cricket-bat-and-ball" /></span>
             <BrandLogo variant="horizontal" height={20} />
           </div>
 
@@ -130,7 +130,7 @@ export default async function WaitlistJoinPage({ params }: PageProps) {
               fontSize: '14px',
               color: 'rgba(255,255,255,0.6)',
             }}>
-              <span style={{ fontSize: '18px' }}>⏳</span>
+              <span style={{ fontSize: '18px' }}><Glyph e="hourglass-with-flowing-sand" /></span>
               <span>
                 <strong style={{ color: '#fff', fontVariantNumeric: 'tabular-nums' }}>{waitingCount}</strong>
                 {' '}player{waitingCount === 1 ? '' : 's'} currently waiting
@@ -146,8 +146,8 @@ export default async function WaitlistJoinPage({ params }: PageProps) {
           marginBottom: '28px',
         }}>
           {[
-            { icon: '⚡', label: 'Earn Scores while you wait' },
-            { icon: '🎁', label: '500 Scores joining bonus' },
+            { icon: 'high-voltage-sign', label: 'Earn Scores while you wait' },
+            { icon: 'wrapped-present', label: '500 Scores joining bonus' },
           ].map((item) => (
             <div key={item.label} style={{
               flex: 1,

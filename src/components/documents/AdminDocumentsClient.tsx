@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { adminAddDocument, adminDeactivateDocument, adminUpdateDocument } from '@/lib/actions/documents';
 import { CATEGORY_CONFIG, type ClubDocument, type DocumentCategory } from '@/lib/types/documents';
 
+import { Glyph } from '@/components/icons/Glyph';
 const CATEGORIES = Object.keys(CATEGORY_CONFIG) as DocumentCategory[];
 
 interface AckInfo {
@@ -190,7 +191,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c} style={{ background: '#1a1a1a' }}>
-                    {CATEGORY_CONFIG[c].emoji} {CATEGORY_CONFIG[c].label}
+                    <Glyph e={CATEGORY_CONFIG[c].emoji} /> {CATEGORY_CONFIG[c].label}
                   </option>
                 ))}
               </select>
@@ -301,7 +302,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                 gap: '10px',
               }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <span style={{ fontSize: '20px', lineHeight: 1, flexShrink: 0 }}>{cat.emoji}</span>
+                  <span style={{ fontSize: '20px', lineHeight: 1, flexShrink: 0 }}><Glyph e={cat.emoji} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                       <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff', fontFamily: "'Inter', sans-serif" }}>

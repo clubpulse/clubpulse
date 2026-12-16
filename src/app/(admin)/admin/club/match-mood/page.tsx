@@ -59,7 +59,7 @@ export default async function AdminMatchMoodPage() {
         margin: 0,
         letterSpacing: '-0.3px',
       }}>
-        Team Mood 😤
+        Team Mood 
       </h1>
 
       {!nextFixture ? (
@@ -89,7 +89,7 @@ export default async function AdminMatchMoodPage() {
               gap: '12px',
               fontFamily: "'Inter', sans-serif",
             }}>
-              <span style={{ fontSize: '22px' }}><Glyph e="🚨" /></span>
+              <span style={{ fontSize: '22px' }}><Glyph e="police-cars-revolving-light" /></span>
               <div>
                 <div style={{ fontSize: '14px', fontWeight: 700, color: '#fca5a5' }}>
                   Injury alert — {injuredCount} player{injuredCount > 1 ? 's' : ''} marked injured
@@ -136,7 +136,7 @@ export default async function AdminMatchMoodPage() {
                       return (
                         <div key={mood}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-                            <span style={{ fontSize: '20px' }}>{config.emoji}</span>
+                            <span style={{ fontSize: '20px' }}><Glyph e={config.emoji} /></span>
                             <span style={{ fontSize: '13px', fontWeight: 600, color: '#fff', flex: 1 }}>
                               {config.label}
                             </span>
@@ -176,7 +176,7 @@ export default async function AdminMatchMoodPage() {
                 }}>
                   {moodOrder
                     .filter(mood => (summary.moods[mood] ?? 0) > 0)
-                    .map(mood => `${summary.moods[mood]} ${MOOD_CONFIG[mood].emoji} ${MOOD_CONFIG[mood].label}`)
+                    .map(mood => `${summary.moods[mood]} ${MOOD_CONFIG[mood].label}`)
                     .join(' · ')}
                 </div>
               </>

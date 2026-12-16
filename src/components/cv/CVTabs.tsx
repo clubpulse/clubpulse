@@ -37,10 +37,10 @@ export function CVTabs({ cv }: { cv: FullCricketCV }) {
         }}
       >
         <button style={TAB_STYLE(tab === 'edit')} onClick={() => setTab('edit')}>
-          ✏️ Edit
+           Edit
         </button>
         <button style={TAB_STYLE(tab === 'preview')} onClick={() => setTab('preview')}>
-          👁 Preview
+           Preview
         </button>
       </div>
 

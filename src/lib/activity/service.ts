@@ -42,7 +42,7 @@ export async function getRecentActivity(
     items.push({
       id:          `perf-${p.id}`,
       kind:        'performance',
-      title:       `${sport?.icon_emoji ?? '🏅'} ${sport?.display_name ?? 'Sport'} · ${p.category}`,
+      title:       `${sport?.icon_emoji ?? 'sports-medal'} ${sport?.display_name ?? 'Sport'} · ${p.category}`,
       amount:      p.creds_earned,
       occurred_at: p.performed_at,
     });
@@ -52,7 +52,7 @@ export async function getRecentActivity(
     items.push({
       id:          `steps-${s.id}`,
       kind:        'steps',
-      title:       s.step_count > 0 ? `🚶 ${Number(s.step_count).toLocaleString('en-GB')} steps` : '🛡️ Streak shield used',
+      title:       s.step_count > 0 ? `${Number(s.step_count).toLocaleString('en-GB')} steps` : 'Streak shield used',
       amount:      s.creds_earned,
       occurred_at: s.synced_at ?? `${s.log_date}T00:00:00Z`,
     });

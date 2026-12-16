@@ -1,0 +1,644 @@
+{
+  "content_version": "v1",
+  "home": [
+    {
+      "title": "Overview",
+      "note": "Today's check-in and your trend"
+    },
+    {
+      "title": "Mental Skills",
+      "note": "Six one-minute skills"
+    },
+    {
+      "title": "My Routine",
+      "note": "Your pre-match and pre-net checklist"
+    },
+    {
+      "title": "Recovery",
+      "note": "Rest, workload and red flags"
+    },
+    {
+      "title": "Fitness",
+      "note": "Four cricket sessions"
+    },
+    {
+      "title": "Support",
+      "note": "People you can talk to"
+    }
+  ],
+  "overview": {
+    "id": "wellness.overview",
+    "intro": "How are you today? Four taps. 5 is always the good end of the scale.",
+    "checkins": [
+      {
+        "key": "sleep",
+        "label": "Sleep",
+        "low": "Poor night",
+        "high": "Slept well"
+      },
+      {
+        "key": "mood",
+        "label": "Mood",
+        "low": "Low",
+        "high": "Great"
+      },
+      {
+        "key": "soreness",
+        "label": "Soreness",
+        "low": "Very sore",
+        "high": "Fresh"
+      },
+      {
+        "key": "stress",
+        "label": "Stress",
+        "low": "Very stressed",
+        "high": "Calm"
+      }
+    ],
+    "tieRule": "Sleep, then Soreness, then Stress, then Mood",
+    "trendEmpty": "Your trend starts after 3 check-ins.",
+    "tips": {
+      "sleep": "A short night happens. Tonight, put the phone down a little earlier and keep the same bedtime. Today, drink water and eat a proper breakfast.",
+      "soreness": "Your body is telling you something. Warm up well and keep today's work easy. If a sore spot is not getting better, tell your coach or physio.",
+      "stress": "Busy head? Try the breathing reset: in for 4, out for 6, five times. Then pick one small thing to do next.",
+      "mood": "Low days are normal. Do one thing you enjoy and say hello to a team-mate. If it keeps going, talking to someone helps. Support is one tap away.",
+      "good": "Good day. Keep your routine going and enjoy your cricket."
+    },
+    "under13Rule": "shorter words, and tell a grown-up you trust in place of tell your coach or physio.",
+    "cream": {
+      "title": "Need to talk to someone?",
+      "body": "You do not have to wait until things are bad. Pick a person or a service and talk.",
+      "button": "See Support"
+    }
+  },
+  "mental": [
+    {
+      "id": "wellness.mental.1",
+      "title": "Pre-ball routine",
+      "what": "The same short steps before every ball, so your head is clear.",
+      "how": [
+        "Step away from the crease, or turn at the top of your mark.",
+        "One slow breath out.",
+        "Say your cue word in your head: watch.",
+        "Pick your spot: the bowler's hand, or the target.",
+        "Be still, then go."
+      ],
+      "when": "Every ball, in matches and in the nets. Practise until it takes about 10 seconds.",
+      "under13": "Three steps: breathe, say watch, go."
+    },
+    {
+      "id": "wellness.mental.2",
+      "title": "Breathing reset",
+      "what": "Slow breathing tells your body to settle after a rush.",
+      "how": [
+        "Stand or sit tall.",
+        "Breathe in through your nose for a count of 4.",
+        "Breathe out through your mouth for a count of 6.",
+        "Do 5 breaths. That is about a minute.",
+        "Notice your shoulders drop."
+      ],
+      "when": "Before you bat or bowl, at drinks, after a wicket or a dropped catch.",
+      "under13": "Smell the flower, blow out the candle."
+    },
+    {
+      "id": "wellness.mental.3",
+      "title": "Self-talk",
+      "what": "The words you say to yourself change how you play. Choose helpful ones.",
+      "how": [
+        "Notice an unhelpful line, like: Don't get out.",
+        "Turn it into an instruction: Watch the ball.",
+        "Pick one short cue word per job: smooth, full, watch.",
+        "Say it quietly before the ball.",
+        "Use a kind voice, like a good coach."
+      ],
+      "when": "When you feel nervous, after a mistake, or walking out to bat.",
+      "under13": "Talk to yourself like you would to a friend having a go."
+    },
+    {
+      "id": "wellness.mental.4",
+      "title": "Focus between balls",
+      "what": "You cannot concentrate for hours. Switch on for the ball and off between balls.",
+      "how": [
+        "After the ball, let it go: look at the ground or your gloves.",
+        "Take one breath.",
+        "Look around, relax your face and hands.",
+        "When the bowler turns at the top of the mark, switch on.",
+        "Repeat every ball."
+      ],
+      "when": "Long innings, long spells, and long spells in the field.",
+      "under13": "On when the bowler runs. Off when the ball is dead."
+    },
+    {
+      "id": "wellness.mental.5",
+      "title": "Pressure moments",
+      "what": "Last over, tight match, big crowd. Pressure is normal. It means the game matters to you.",
+      "how": [
+        "Name it: This is a big moment.",
+        "Make it small: just this ball.",
+        "Choose what you control: your routine and your plan.",
+        "Breathe out slowly once.",
+        "Play the ball, not the scoreboard."
+      ],
+      "when": "Close finishes, your first ball, new batters, big games.",
+      "under13": "One ball at a time. That is all you ever have to do."
+    },
+    {
+      "id": "wellness.mental.6",
+      "title": "Bouncing back after getting out",
+      "what": "Everyone gets out. What you do next shapes the next game.",
+      "how": [
+        "Walk off and give yourself 10 seconds to be annoyed.",
+        "Breathe out once.",
+        "Ask: what is one thing I learned?",
+        "Pick your next job: cheer the team, put kit away, drink water.",
+        "Let it go for this game."
+      ],
+      "when": "After a dismissal, a dropped catch or an expensive over.",
+      "under13": "Be cross for ten seconds, then find one thing to do for the team."
+    }
+  ],
+  "routine": {
+    "id": "wellness.routine",
+    "intro": "Build the same simple routine for every match and net. Fewer than 8 blocks.",
+    "blocks": [
+      {
+        "title": "Kit check",
+        "note": "Bat, pads, gloves, helmet, box or guard, shoes, whites, water."
+      },
+      {
+        "title": "Eat and drink",
+        "note": "Eat something light. Take a bottle."
+      },
+      {
+        "title": "Warm-up",
+        "note": "5 to 10 minutes: jog, arm swings, high knees, side steps."
+      },
+      {
+        "title": "Mobility",
+        "note": "Hips, shoulders and back, from the Fitness mobility session."
+      },
+      {
+        "title": "Visualise",
+        "note": "Two minutes: see yourself take guard and play your first ball well."
+      },
+      {
+        "title": "Breathing reset",
+        "note": "Five slow breaths: in 4, out 6."
+      },
+      {
+        "title": "Set one goal",
+        "note": "One thing to work on this session."
+      },
+      {
+        "title": "Arrive on time",
+        "note": "Be there early and calm."
+      }
+    ],
+    "starters": [
+      {
+        "title": "Pre-match starter",
+        "blocks": [
+          "Arrive on time",
+          "Kit check",
+          "Eat and drink",
+          "Warm-up",
+          "Mobility",
+          "Visualise",
+          "Breathing reset"
+        ]
+      },
+      {
+        "title": "Pre-net starter",
+        "blocks": [
+          "Kit check",
+          "Warm-up",
+          "Set one goal",
+          "Breathing reset"
+        ]
+      }
+    ],
+    "how": [
+      "Choose Pre-match or Pre-net.",
+      "Tap blocks to add. Drag to reorder. Swipe to remove.",
+      "Optional: set how many minutes before the start each block happens.",
+      "Save. It shows as a checklist on match days (a match on your Schedule) or net days.",
+      "Ticks save for the day and reset the next day."
+    ],
+    "empty": "Nothing saved yet. Start from a ready-made routine or build your own.",
+    "under13": "plain words, and a parent or coach can help set it up."
+  },
+  "recovery": {
+    "id": "wellness.recovery",
+    "sleep": "Aim for the same bedtime and wake-up time most days. Put screens away a little before bed. After a late night, keep the next day's training light. If you are often very tired, tell someone you trust.",
+    "hydration": "Sip water through the day, not just at the match. Take a bottle to every game and net. Drink at every break and at the end of a spell.",
+    "coolDown": "After bowling or batting, walk or jog gently for 5 to 10 minutes. Then do light stretches for legs, hips, back and shoulders. Drink and eat something soon after.",
+    "workload": {
+      "who": "Only for bowlers who bowl at pace. The ECB counts a fast bowler as anyone who bowls at high intensity: seam, swing or medium pace. Once you bowl one ball at high intensity you count.",
+      "why": "Fast bowling puts a big load on the lower back. The ECB says too many overs in a week, too few over a month and too little rest all raise the risk. That is why these limits exist.",
+      "matchLimits": [
+        {
+          "age": "11 and below",
+          "perSpell": 4,
+          "perDay": 8
+        },
+        {
+          "age": "12 and 13",
+          "perSpell": 5,
+          "perDay": 10
+        },
+        {
+          "age": "14 and 15",
+          "perSpell": 5,
+          "perDay": 12
+        },
+        {
+          "age": "16 and 17",
+          "perSpell": 6,
+          "perDay": 15
+        },
+        {
+          "age": "18 and 19",
+          "perSpell": 7,
+          "perDay": 18
+        }
+      ],
+      "matchRules": [
+        "Age means your age on the day of the match.",
+        "After a spell you cannot bowl again until the same number of overs as your spell has been bowled from the same end. In matches of 20 overs or fewer a side, a bowler who stays within the spell limit does not need this rest.",
+        "If play stops for more than 40 minutes, you can start a new spell.",
+        "You cannot go over your overs per day, even if you then bowl spin.",
+        "Count training balls bowled at match or near-match intensity too."
+      ],
+      "weekly": [
+        {
+          "age": "11 and below",
+          "target": "12-16"
+        },
+        {
+          "age": "12 and 13",
+          "target": "16-20"
+        },
+        {
+          "age": "14 and 15",
+          "target": "20-24"
+        },
+        {
+          "age": "16 and 17",
+          "target": "22-26"
+        },
+        {
+          "age": "18 and 19",
+          "target": "24-28"
+        }
+      ],
+      "rest": [
+        {
+          "age": "11 and below",
+          "rest0": "under 2 overs",
+          "rest1": "2-7 overs",
+          "rest2": "over 7 overs"
+        },
+        {
+          "age": "12 and 13",
+          "rest0": "under 2 overs",
+          "rest1": "2-8 overs",
+          "rest2": "over 8 overs"
+        },
+        {
+          "age": "14 and 15",
+          "rest0": "under 2 overs",
+          "rest1": "2-10 overs",
+          "rest2": "over 10 overs"
+        },
+        {
+          "age": "16 and 17",
+          "rest0": "under 3 overs",
+          "rest1": "3-12 overs",
+          "rest2": "over 12 overs"
+        },
+        {
+          "age": "18 and 19",
+          "rest0": "under 3 overs",
+          "rest1": "3-14 overs",
+          "rest2": "over 14 overs"
+        }
+      ],
+      "restRules": [
+        "In any 7 days: at most 4 bowling days, and only one run of back-to-back days.",
+        "Take a 7 to 10 day bowling break mid-season, or when you have gone over your weekly overs.",
+        "Have a lighter week every 4 to 5 weeks, bowling about half your target overs.",
+        "Take a 4-week bowling break after the season."
+      ],
+      "buildUp": [
+        {
+          "weeksOff": "7 or more",
+          "u11": "4-6",
+          "u13": "6-8",
+          "u15": "8-10",
+          "u17": "8-10",
+          "u19": "8-10"
+        },
+        {
+          "weeksOff": "6",
+          "u11": "6-8",
+          "u13": "8-10",
+          "u15": "8-12",
+          "u17": "10-12",
+          "u19": "10-12"
+        },
+        {
+          "weeksOff": "5",
+          "u11": "6-8",
+          "u13": "10-12",
+          "u15": "10-14",
+          "u17": "12-16",
+          "u19": "12-16"
+        },
+        {
+          "weeksOff": "4",
+          "u11": "8-10",
+          "u13": "10-12",
+          "u15": "12-16",
+          "u17": "16-20",
+          "u19": "16-20"
+        },
+        {
+          "weeksOff": "3",
+          "u11": "10-12",
+          "u13": "12-16",
+          "u15": "14-18",
+          "u17": "16-20",
+          "u19": "16-20"
+        },
+        {
+          "weeksOff": "2",
+          "u11": "12-14",
+          "u13": "14-18",
+          "u15": "16-20",
+          "u17": "18-22",
+          "u19": "20-24"
+        }
+      ],
+      "buildUpNote": "After a break of 2 weeks or more, build up slowly: overs to bowl in the first week back, spread over 2-3 days.",
+      "growth": "Growing fast? If you have grown more than about 7 cm in a year, use the age group below yours.",
+      "adult": {
+        "label": "Guidance only. Based on the ECB figures for 18 and 19 year olds. Not an ECB rule for adults.",
+        "spell": 7,
+        "day": 18,
+        "week": "24-28",
+        "band": "18 and 19"
+      },
+      "logNote": "tap + for each over bowled in a match or match-intensity net. The week bar shows overs against the target range. Calm colours only, no red alarms."
+    },
+    "redFlags": {
+      "items": [
+        "Back pain that comes back whenever you bowl, or is still there after a rest.",
+        "Pain that is sharp, gets worse, or wakes you at night.",
+        "A joint that is swollen, gives way or will not move normally.",
+        "A knock to the head: stop playing and tell an adult or your coach straight away.",
+        "Feeling dizzy, faint or unwell during or after exercise."
+      ],
+      "footer": "If any of these happen, tell your coach or physio. If it is an emergency, call 999. For advice that is not an emergency, NHS 111 can help.",
+      "under13": "Tell a grown-up and your coach, at the top of the list."
+    }
+  },
+  "fitness": {
+    "id": "wellness.fitness",
+    "intro": "Under 18: bodyweight only, no maximum-effort lifts or tests. Stop if anything feels sharp.",
+    "sessions": [
+      {
+        "id": "wellness.fitness.1",
+        "title": "Speed and agility",
+        "minutes": 20,
+        "warmup": "5 minutes: jog 2 minutes, leg swings, high knees, side shuffles.",
+        "rows": [
+          {
+            "exercise": "A-skips",
+            "sets": "2 x 15 m",
+            "note": "Tall, quick knees, quiet feet."
+          },
+          {
+            "exercise": "Line shuffles",
+            "sets": "3 x 10 seconds",
+            "note": "Stay low, do not cross your feet."
+          },
+          {
+            "exercise": "Standing sprint starts",
+            "sets": "6 x 10 m",
+            "note": "Lean forward, drive the first three steps."
+          },
+          {
+            "exercise": "5-10-5 shuttle, cones 5 m apart",
+            "sets": "4 rounds, 60 s rest",
+            "note": "Touch the line, turn off the outside foot."
+          },
+          {
+            "exercise": "Two-run sprints, 20 m out and back",
+            "sets": "4 rounds, 45 s rest",
+            "note": "Stay low in the turn."
+          }
+        ],
+        "note": "Quality over speed. Stop when your form slips.",
+        "cooldown": "Walk 3 minutes, then easy calf and hamstring stretches."
+      },
+      {
+        "id": "wellness.fitness.2",
+        "title": "Strength for bowlers",
+        "minutes": 25,
+        "warmup": "5 minutes: jog, bodyweight squats, arm circles.",
+        "rows": [
+          {
+            "exercise": "Squats",
+            "sets": "3 x 10",
+            "note": "Heels down, chest tall."
+          },
+          {
+            "exercise": "Reverse lunges",
+            "sets": "3 x 8 each leg",
+            "note": "Front knee over the middle toes."
+          },
+          {
+            "exercise": "Single-leg glute bridge",
+            "sets": "3 x 10 each side",
+            "note": "Squeeze at the top, keep hips level."
+          },
+          {
+            "exercise": "Push-ups, knees down if needed",
+            "sets": "3 x 8",
+            "note": "One straight line from head to knees or toes."
+          },
+          {
+            "exercise": "Plank",
+            "sets": "3 x 20-30 seconds",
+            "note": "Do not let your lower back sag."
+          },
+          {
+            "exercise": "Calf raises",
+            "sets": "3 x 12",
+            "note": "Slow down, fast up."
+          }
+        ],
+        "note": "Bowlers: do this on a day with no bowling, and not the day before a match. Adults may add light weights once the moves feel easy.",
+        "cooldown": "Easy stretches for hips and legs."
+      },
+      {
+        "id": "wellness.fitness.3",
+        "title": "Core and rotation",
+        "minutes": 20,
+        "warmup": "5 minutes: jog, hip circles, gentle trunk turns.",
+        "rows": [
+          {
+            "exercise": "Dead bug",
+            "sets": "3 x 8 each side",
+            "note": "Lower back stays flat to the floor."
+          },
+          {
+            "exercise": "Side plank",
+            "sets": "3 x 15-25 seconds each side",
+            "note": "Hips high, body in one line."
+          },
+          {
+            "exercise": "Bird dog",
+            "sets": "3 x 8 each side",
+            "note": "Reach long, hips stay still."
+          },
+          {
+            "exercise": "Bear crawl",
+            "sets": "3 x 10 m",
+            "note": "Knees just off the floor."
+          },
+          {
+            "exercise": "Slow standing trunk turns holding a bat",
+            "sets": "2 x 10 each side",
+            "note": "Turn from the middle, no jerking."
+          }
+        ],
+        "note": "Slow and controlled. Stop if your lower back pinches.",
+        "cooldown": "Child's pose for 30 seconds, then slow breathing."
+      },
+      {
+        "id": "wellness.fitness.4",
+        "title": "Mobility",
+        "minutes": 15,
+        "warmup": "3 minutes: gentle marching and arm swings.",
+        "rows": [
+          {
+            "exercise": "Hip flexor stretch",
+            "sets": "2 x 30 seconds each side",
+            "note": "Tuck your tail bone, tall chest."
+          },
+          {
+            "exercise": "Open book (lying trunk turn)",
+            "sets": "2 x 8 each side",
+            "note": "Follow your hand with your eyes."
+          },
+          {
+            "exercise": "Wall slides",
+            "sets": "2 x 10",
+            "note": "Back and arms stay on the wall."
+          },
+          {
+            "exercise": "Hamstring sweeps",
+            "sets": "2 x 10 each leg",
+            "note": "Gentle. No pain."
+          },
+          {
+            "exercise": "Ankle rocks",
+            "sets": "2 x 10 each side",
+            "note": "Heel stays down."
+          },
+          {
+            "exercise": "Cat-cow",
+            "sets": "2 x 8",
+            "note": "Move one bone at a time."
+          },
+          {
+            "exercise": "Deep squat hold",
+            "sets": "2 x 30 seconds",
+            "note": "Hold a post or door frame if needed."
+          }
+        ],
+        "note": "Good on rest days and after matches.",
+        "cooldown": "Slow breathing for one minute."
+      }
+    ],
+    "doneNote": "After a session, tap Done. A quiet tick. No streaks and no points, so it stays calm."
+  },
+  "support": {
+    "id": "wellness.support",
+    "intro": "You do not need to be in a crisis to talk to someone. Pick whoever feels right.",
+    "rows": [
+      {
+        "who": "Samaritans",
+        "how": "Call 116 123",
+        "note": "Free. Any time, day or night, from any phone. A volunteer listens.",
+        "source": "S3"
+      },
+      {
+        "who": "Shout",
+        "how": "Text SHOUT to 85258",
+        "note": "Free text support, 24/7, for anyone of any age in the UK.",
+        "source": "S4"
+      },
+      {
+        "who": "Childline",
+        "how": "Call 0800 1111",
+        "note": "For anyone under 19. Open 24 hours a day, 7 days a week.",
+        "source": "S5"
+      },
+      {
+        "who": "Your club welfare officer",
+        "how": "Name and contact from your club",
+        "note": "A person at your club who looks after players' welfare. If your club has not added one, ask your coach.",
+        "source": "S9"
+      },
+      {
+        "who": "NHS 111",
+        "how": "Call 111, or use 111 online or the NHS App",
+        "note": "For urgent medical help that is not an emergency.",
+        "source": "S6"
+      }
+    ],
+    "danger": "If you or someone else is in danger now, call 999.",
+    "under13": "show Childline and the welfare officer first, with: You can also tell a grown-up you trust.",
+    "footer": "Calm wording. No diagnosis. No health questions. The app does not store anything you say to these services."
+  },
+  "sources": {
+    "S1": {
+      "title": "ECB Fast Bowling Regulations for players aged 19 and below",
+      "url": "https://images.secure-club.com/clubs/4852/docs/Rules%20and%20Regulations/2026/ECB-Regulations/ECB-Fast-Bowling-Regulations-for-players-aged-19-and-below.pdf"
+    },
+    "S2": {
+      "title": "ECB Recreational Junior Fast Bowling Guidance 2024",
+      "url": "https://resources.ecb.co.uk/ecb/document/2024/06/14/292038a2-ac47-4655-bdf7-454c79d285eb/Recreational-Fast-Bowling-Guidance-2024.pdf"
+    },
+    "S3": {
+      "title": "Samaritans: talk to us on the phone",
+      "url": "https://www.samaritans.org/how-we-can-help/contact-samaritan/talk-us-phone/"
+    },
+    "S4": {
+      "title": "Shout 85258: get help",
+      "url": "https://giveusashout.org/get-help-desktop/"
+    },
+    "S5": {
+      "title": "Childline: contacting Childline",
+      "url": "https://www.childline.org.uk/get-support/contacting-childline/"
+    },
+    "S6": {
+      "title": "NHS: when to use NHS 111 online or call 111",
+      "url": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/"
+    },
+    "S7": {
+      "title": "MCC Laws of Cricket",
+      "url": "https://www.lords.org/mcc/the-laws"
+    },
+    "S8": {
+      "title": "ECB recommended junior formats, Dec 2018",
+      "url": "https://schoolscricketonline.co.uk/docs/ECB%20recommended%20formats.pdf"
+    },
+    "S9": {
+      "title": "ECB safeguarding kit bag",
+      "url": "https://www.ecb.co.uk/news/2102851/safeguarding-kit-bag"
+    }
+  }
+}

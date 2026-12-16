@@ -20,11 +20,11 @@ const BOWLING_OPTIONS: { value: BowlingStyle; label: string }[] = [
 ];
 
 const SPECIALITY_OPTIONS: { value: Speciality; label: string }[] = [
-  { value: 'batting', label: '🏏 Batting' },
-  { value: 'bowling', label: '🎯 Bowling' },
-  { value: 'fielding', label: '🧤 Fielding' },
-  { value: 'wicketkeeping', label: '🧤 Wicket-keeping' },
-  { value: 'allround', label: '⚡ All-round' },
+  { value: 'batting', label: 'Batting' },
+  { value: 'bowling', label: 'Bowling' },
+  { value: 'fielding', label: 'Fielding' },
+  { value: 'wicketkeeping', label: 'Wicket-keeping' },
+  { value: 'allround', label: 'All-round' },
 ];
 
 const selectStyle: React.CSSProperties = {

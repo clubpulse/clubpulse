@@ -55,7 +55,7 @@ export default async function LiveScorecardPage({ params }: { params: Promise<{ 
             <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: 14 }}>({m.their.overs} ov) {m.opposition}</span>
           </div>
           {m.result && (
-            <p style={{ margin: '16px 0 0', padding: '10px 14px', borderRadius: 10, background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.25)', color: '#4ade80', fontWeight: 700 }}>🏆 {m.result}</p>
+            <p style={{ margin: '16px 0 0', padding: '10px 14px', borderRadius: 10, background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.25)', color: '#4ade80', fontWeight: 700 }}>{m.result}</p>
           )}
         </section>
 

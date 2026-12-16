@@ -56,7 +56,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
         alignItems: 'flex-start',
         gap: '10px',
       }}>
-        <span style={{ fontSize: '18px', lineHeight: 1 }}><Glyph e="🔒" /></span>
+        <span style={{ fontSize: '18px', lineHeight: 1 }}><Glyph e="lock" /></span>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>
           <strong style={{ color: '#E4FF8F' }}>Your privacy is protected.</strong> Your injury details are never shared with your captain or club admins. Admins only see anonymised statistics (e.g. &quot;3 players — Knee — Moderate&quot;), with no names attached.
         </p>
@@ -91,7 +91,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
 
         {active.length === 0 && !showForm ? (
           <div style={{ ...cardStyle, textAlign: 'center', padding: '32px' }}>
-            <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>No active injuries — stay fit! <Glyph e="💪" size={16} /></p>
+            <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>No active injuries — stay fit! <Glyph e="flexed-biceps" size={16} /></p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -102,7 +102,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '16px' }}>{cfg.emoji}</span>
+                        <span style={{ fontSize: '16px' }}><Glyph e={cfg.emoji} /></span>
                         <span style={{ fontSize: '15px', fontWeight: 700, color: '#fff' }}>{BODY_PART_LABELS[log.body_part]}</span>
                         <span style={{ fontSize: '12px', fontWeight: 600, color: cfg.color === 'text-yellow-500' ? '#eab308' : cfg.color === 'text-orange-500' ? '#f97316' : '#ef4444' }}>
                           {cfg.label}
@@ -153,7 +153,7 @@ export function InjuryPanel({ clubId, active: initialActive, past: initialPast }
                 return (
                   <div key={log.id} style={{ ...cardStyle, opacity: 0.6 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>{cfg.emoji}</span>
+                      <span><Glyph e={cfg.emoji} /></span>
                       <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff' }}>{BODY_PART_LABELS[log.body_part]}</span>
                       <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                         {formatDate(log.injured_at)} → {formatDate(log.actual_return)}

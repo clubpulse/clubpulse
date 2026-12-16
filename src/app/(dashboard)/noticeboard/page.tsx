@@ -65,7 +65,7 @@ export default async function NotiboardPage() {
             color: 'rgba(255,255,255,0.72)',
             margin: 0,
           }}>
-            <Glyph e="📌" size={16} /> Pinned
+            <Glyph e="pushpin" size={16} /> Pinned
           </h2>
           {pinned.map((notice) => (
             <NoticeCard key={notice.id} notice={notice} />

@@ -1,4 +1,4 @@
-// Launch Home: exactly four cards per role, in the agreed order and words, with honest empty states.
+// Launch Home: one to four cards per role, in the agreed order and words, with honest empty states.
 import { memdb, client } from './helpers/memdb';
 
 jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => client() }));
@@ -7,13 +7,13 @@ import { isParkedPath } from '@/lib/nav/menu';
 
 const player = { checkedInToday: false, clipToday: false, weekly: 0, personalBest: 0, isPersonalBest: false, season: 0, latestMark: null, latestFix: null, latestAt: null };
 
-describe('four cards per role', () => {
+describe('cards per role', () => {
   it('has the agreed titles in order', () => {
     expect(playerCards(player).map((c) => c.title)).toEqual(HOME_CARD_TITLES.player);
     expect(coachCards({ nextSession: null }).map((c) => c.title)).toEqual(HOME_CARD_TITLES.coach);
     expect(parentCards({ children: [], selected: null }).map((c) => c.title)).toEqual(HOME_CARD_TITLES.parent);
     expect(adminCards({ players: 0, activeThisWeek: 0, inactive7d: 0, pendingApprovals: 0, openIncidents: 0 }).map((c) => c.title)).toEqual(HOME_CARD_TITLES.admin);
-    for (const t of Object.values(HOME_CARD_TITLES)) expect(t).toHaveLength(4);
+    for (const t of Object.values(HOME_CARD_TITLES)) expect(t).toHaveLength(t === HOME_CARD_TITLES.coach ? 3 : 4);
   });
   it('never uses a dash, a real club name or "free for players"', () => {
     const all = [...playerCards(player), ...coachCards({ nextSession: null }), ...parentCards({ children: [], selected: null }), ...adminCards({ players: 0, activeThisWeek: 0, inactive7d: 0, pendingApprovals: 0, openIncidents: 0 })];

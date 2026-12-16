@@ -5,14 +5,15 @@ import { LegacyCard } from './LegacyCard';
 import type { PlayerLegacy, LegacyStatus } from '@/lib/types/legacy';
 import { STATUS_CONFIG } from '@/lib/types/legacy';
 
+import { Glyph } from '@/components/icons/Glyph';
 type FilterTab = 'all' | LegacyStatus;
 
 const TABS: { key: FilterTab; label: string; emoji: string }[] = [
-  { key: 'all',      label: 'All',      emoji: '🏆' },
-  { key: 'legend',   label: 'Legends',  emoji: '⭐' },
-  { key: 'retired',  label: 'Retired',  emoji: '🏆' },
-  { key: 'departed', label: 'Departed', emoji: '👋' },
-  { key: 'active',   label: 'Active',   emoji: '🟢' },
+  { key: 'all',      label: 'All',      emoji: 'trophy' },
+  { key: 'legend',   label: 'Legends',  emoji: 'white-medium-star' },
+  { key: 'retired',  label: 'Retired',  emoji: 'trophy' },
+  { key: 'departed', label: 'Departed', emoji: 'waving-hand-sign' },
+  { key: 'active',   label: 'Active',   emoji: 'large-green-circle' },
 ];
 
 export function AlumniWall({ legacies }: { legacies: PlayerLegacy[] }) {
@@ -44,7 +45,7 @@ export function AlumniWall({ legacies }: { legacies: PlayerLegacy[] }) {
                 transition: 'all 0.15s', fontFamily: "'Inter', sans-serif",
               }}
             >
-              <span aria-hidden>{tab.emoji}</span>
+              <span aria-hidden><Glyph e={tab.emoji} /></span>
               {tab.label}
               <span style={{
                 fontSize: 11, padding: '1px 6px', borderRadius: 12,

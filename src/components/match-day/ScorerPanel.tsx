@@ -18,10 +18,10 @@ interface Props {
 }
 
 const QUICK_COMMENTS: Array<{ label: string; message: string; event_type: EventType }> = [
-  { label: '4️⃣ Four!', message: '4️⃣ FOUR! Ball races to the boundary.', event_type: 'boundary' },
-  { label: '6️⃣ Six!', message: '6️⃣ SIX! That\'s gone all the way!', event_type: 'six' },
-  { label: '🎯 Wicket!', message: '🎯 WICKET! That\'s a huge moment.', event_type: 'wicket' },
-  { label: '🔀 Maiden', message: '🔀 Maiden over — tight bowling.', event_type: 'update' },
+  { label: 'Four!', message: 'FOUR! Ball races to the boundary.', event_type: 'boundary' },
+  { label: 'Six!', message: 'SIX! That\'s gone all the way!', event_type: 'six' },
+  { label: 'Wicket!', message: 'WICKET! That\'s a huge moment.', event_type: 'wicket' },
+  { label: 'Maiden', message: 'Maiden over — tight bowling.', event_type: 'update' },
 ];
 
 export function ScorerPanel({ scorecard, players, onUpdate }: Props) {
@@ -200,7 +200,7 @@ export function ScorerPanel({ scorecard, players, onUpdate }: Props) {
                 ...(scorecard.status === s ? { background: 'rgba(220,38,38,0.2)', color: '#fca5a5', borderColor: 'rgba(220,38,38,0.4)' } : {}),
               }}
             >
-              {s === 'setup' ? '⚙️ Setup' : s === 'our_batting' ? '🏏 We bat' : '🎯 We bowl'}
+              {s === 'setup' ? 'Setup' : s === 'our_batting' ? 'We bat' : 'We bowl'}
             </button>
           ))}
         </div>
@@ -307,7 +307,7 @@ export function ScorerPanel({ scorecard, players, onUpdate }: Props) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <p style={{ ...labelStyle, marginBottom: 0 }}>Award Scores</p>
           <button style={btnPrimary} onClick={() => setShowCredsModal(v => !v)}>
-            🏅 Award Scores
+             Award Scores
           </button>
         </div>
 

@@ -472,6 +472,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       try {
         const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as { mode?: Mode; hand?: Hand; view?: View; facing?: 'user' | 'environment' } | null;
         if (saved?.mode === 'bowling' || saved?.mode === 'batting') setMode(saved.mode);
+        // Opened from an Academy lesson: the lesson decides batting or bowling
+        const asked = new URLSearchParams(window.location.search).get('mode');
+        if (asked === 'batting' || asked === 'bowling') setMode(asked);
         if (saved?.hand === 'right' || saved?.hand === 'left') setHand(saved.hand);
         if (saved?.facing === 'user' || saved?.facing === 'environment') setFacing(saved.facing);
         else if (window.matchMedia('(pointer: coarse)').matches) setFacing('environment');
@@ -591,10 +594,15 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             { mode: m, view: vw, shotType: shot ?? null, overall, metrics: resultJson.metrics, createdAt: new Date().toISOString(), token: `${recording}:${cacheKey}` },
             ...(historyRef.current.get(kind) ?? []),
           ]);
+          const lessonParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lesson') : null;
           fetch('/api/analysis/save-result', {
             method:  'POST',
             headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
-            body:    JSON.stringify({ analysis_type: 'pose', result_json: coachData?.oneFix ? { ...resultJson, oneFix: coachData.oneFix } : resultJson, coaching_paragraph: coachData?.paragraph ?? null }),
+            body:    JSON.stringify({
+              analysis_type: 'pose', result_json: coachData?.oneFix ? { ...resultJson, oneFix: coachData.oneFix } : resultJson, coaching_paragraph: coachData?.paragraph ?? null,
+              // Opened from an Academy lesson (?lesson=...): the lesson reads this score back (the server checks the film type matches)
+              ...(lessonParam ? { lesson_id: lessonParam, score: overall, analysis: m } : {}),
+            }),
           }).catch(() => {/* silent */});
         })
         .catch(() => { if (seq === compareSeq.current) setCoaching({ state: 'idle' }); });
@@ -1484,6 +1492,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Sign in to save highlights');
+      // Under 13: a parent or guardian says yes first. The server and the storage policy enforce this too.
+      const gate = await fetch('/api/academy/v1/consent').then((r) => (r.ok ? r.json() : null)).catch(() => null) as { needed?: boolean } | null;
+      if (gate?.needed) throw new Error('A parent or guardian needs to say yes before this clip is saved. Open Academy to give consent.');
 
       const contentType = session.mimeType.split(';')[0];
       const extension = contentType === 'video/mp4' ? 'mp4' : 'webm';
@@ -1546,7 +1557,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       {highlights === 'ready' && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
           style={{ borderColor: 'rgba(198,255,26,0.3)', background: 'rgba(198,255,26,0.08)' }}>
-          <span className="font-medium text-white">✨ Highlights ready</span>
+          <span className="font-medium text-white">Highlights ready</span>
           <Link href="/highlights" className="font-semibold hover:underline" style={{ color: GOLD }}>View your reel →</Link>
         </div>
       )}
@@ -1575,7 +1586,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         <div>
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">Shot type</p>
           <div className="flex flex-wrap gap-2">
-            {([['auto', '✨ Auto'], ...Object.entries(SHOT_TYPE_LABELS)] as [ShotChoice, string][]).map(([key, label]) => {
+            {([['auto', 'sparkles Auto'], ...Object.entries(SHOT_TYPE_LABELS)] as [ShotChoice, string][]).map(([key, label]) => {
               const active = shotType === key;
               const [emoji, ...words] = label.split(' ');
               return (
@@ -1622,7 +1633,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
           {!cameraOn && !fileShown && !(source === 'file' && phase === 'loading') && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-              <span className="text-4xl" aria-hidden><Glyph e="🎯" /></span>
+              <span className="text-4xl" aria-hidden><Glyph e="direct-hit" /></span>
               {notice && <p className="max-w-sm text-sm font-medium text-white">{notice}</p>}
               <p className="max-w-sm text-sm text-neutral-400">
                 Set your phone or laptop level and steady, step back so your whole body is in frame, then start the camera.

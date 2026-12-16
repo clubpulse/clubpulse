@@ -5,11 +5,15 @@ import { AnalyseLanding } from '@/components/analyse/AnalyseLanding';
 import { ClipWorkspace } from '@/components/replay/ClipWorkspace';
 import { PageTitle } from '@/components/app/blocks';
 import { DashboardShell } from '@/components/layout/DashboardShell';
+import { FieldingAnalyseClient } from '@/components/analyse/FieldingAnalyseClient';
+import { FIELDING_LABELS, FIELDING_TYPES, isFieldingType } from '@/lib/analysis/fielding';
+import { lessonById } from '@/lib/academy-v1/content';
+import Link from 'next/link';
 
 export const metadata: Metadata = { title: 'Analyse', description: 'AI-powered cricket motion analysis' };
 
 // Lives outside (dashboard) because that layout redirects signed-out visitors, who get a public landing page here.
-export default async function AnalysePage({ searchParams }: { searchParams: Promise<{ part?: string; tab?: string; view?: string }> }) {
+export default async function AnalysePage({ searchParams }: { searchParams: Promise<{ part?: string; tab?: string; view?: string; type?: string; lesson?: string }> }) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -17,13 +21,29 @@ export default async function AnalysePage({ searchParams }: { searchParams: Prom
 
   if (!user) return <AnalyseLanding />;
 
-  const { part, tab, view } = await searchParams;
+  const { part, tab, view, type, lesson } = await searchParams;
+  // Throw, Catch and Ground fielding. Opened from a lesson, the score goes back to that lesson.
+  if (isFieldingType(type)) {
+    const lessonId = lesson && lessonById(lesson) ? lesson : null;
+    return (
+      <DashboardShell user={user}>
+        <FieldingAnalyseClient type={type} lessonId={lessonId} backHref={lessonId ? `/academy/lesson/${lessonId}` : '/analyse'} />
+      </DashboardShell>
+    );
+  }
   const initialTab = tab === 'netlab' ? 'net' : 'pose';
   // Technique analysis runs on the phone. A Free account is not sent to the paid-plan screen.
   // part=pose is the phone's Technique tab, so Net Lab is not shown twice.
   return (
     <DashboardShell user={user}>
       <div style={{ marginBottom: 14 }}><PageTitle tag={initialTab === 'net' ? 'NET LAB · EARLY ACCESS' : undefined}>{initialTab === 'net' ? 'Net Lab' : 'Analysis'}</PageTitle></div>
+      {initialTab === 'pose' && part !== 'pose' && (
+        <nav aria-label="Fielding" data-analysis-types style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+          {FIELDING_TYPES.map((t) => (
+            <Link key={t} href={`/analyse?type=${t}`} style={{ padding: '8px 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.2)', color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }}>{FIELDING_LABELS[t]}</Link>
+          ))}
+        </nav>
+      )}
       {initialTab === 'pose' ? (
         <ClipWorkspace initialView={view === '3d' ? '3d' : '2d'} poseOnly={part === 'pose'} initialTab={initialTab} />
       ) : <AnalyseClient key={initialTab} poseOnly={part === 'pose'} initialTab={initialTab} />}

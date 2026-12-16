@@ -5,6 +5,7 @@ import type { EcbCourseType, CourseCategory } from '@/lib/types/ecb-courses';
 import { CATEGORY_CONFIG } from '@/lib/types/ecb-courses';
 import { logQualification } from '@/lib/actions/ecb-courses';
 
+import { Glyph } from '@/components/icons/Glyph';
 interface Props {
   clubId: string;
   coursesByCategory: Record<CourseCategory, EcbCourseType[]>;
@@ -121,7 +122,7 @@ export function LogQualificationForm({ clubId, coursesByCategory, onSuccess }: P
                   gap: 6,
                 }}
               >
-                <span>{cfg.emoji}</span>
+                <span><Glyph e={cfg.emoji} /></span>
                 {cfg.label}
               </button>
             );
@@ -141,7 +142,7 @@ export function LogQualificationForm({ clubId, coursesByCategory, onSuccess }: P
         >
           <option value="">Select a course…</option>
           {filteredCourses.map(c => (
-            <option key={c.id} value={c.id}>{CATEGORY_CONFIG[c.category].emoji} {c.name}</option>
+            <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
       </div>

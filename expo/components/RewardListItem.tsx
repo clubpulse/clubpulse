@@ -9,7 +9,7 @@ export function RewardListItem({ reward, balance, onPress }: { reward: Reward; b
 
   return (
     <Pressable onPress={onPress} disabled={outOfStock} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
-      <View style={styles.icon}><Glyph e="🎁" size={22} /></View>
+      <View style={styles.icon}><Glyph e="wrapped-present" size={22} /></View>
       <View style={{ flex: 1 }}>
         <Text style={fonts.title} numberOfLines={1}>{reward.title}</Text>
         {!!reward.description && <Text style={fonts.small} numberOfLines={2}>{reward.description}</Text>}
