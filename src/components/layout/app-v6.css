@@ -142,3 +142,10 @@
 @keyframes ball-pop { from { transform: scale(1.18); } to { transform: scale(1); } }
 .ball-pop { display: inline-block; animation: ball-pop 200ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .ball-pop { animation: none; } }
+
+/* Net Lab contest: icons draw in over 180 ms, a new ball on the scoreboard pops in over 200 ms. Both off for reduced motion. */
+.nlc-icon path, .nlc-icon circle { stroke-dasharray: 1; stroke-dashoffset: 0; animation: nlc-draw 180ms ease-out both; }
+@keyframes nlc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.nlc-pop { animation: nlc-pop 200ms ease-out both; }
+@keyframes nlc-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nlc-icon path, .nlc-icon circle, .nlc-pop { animation: none; } }
