@@ -171,7 +171,7 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
             <div role="group" aria-label="Speed" className="flex gap-1 rounded-full bg-[#0F1730] p-1 ring-1 ring-white/10">
               {REPLAY_SPEEDS.map((s) => <button key={s} type="button" aria-pressed={speed === s} onClick={() => pick(s)} className={`${pill} min-w-[56px] px-3 ${speed === s ? 'bg-[#C6FF1A] text-[#0A1024]' : 'text-white'}`}>{s}x</button>)}
             </div>
-            <button type="button" onClick={jump} disabled={impact == null} title={impact == null ? 'No impact found in this clip' : 'Jump to impact'} className={`${pill} ring-1 ring-white/25 ${impact == null ? 'opacity-40' : 'bg-[#121A36]'}`}><ImpactIcon />Impact</button>
+            <button type="button" onClick={jump} disabled={impact == null} title={impact == null ? 'No impact found in this clip' : a?.events.impactKind === 'ball' ? 'Jump to ball on bat' : 'Jump to impact (estimated)'} className={`${pill} ring-1 ring-white/25 ${impact == null ? 'opacity-40' : 'bg-[#121A36]'}`}><ImpactIcon />Impact</button>
             <div role="group" aria-label="Overlays" className="flex w-full flex-wrap gap-1 sm:ml-auto sm:w-auto">
               {OVERLAY_KEYS.map((k) => { const Icon = ICON[k]; return (
                 <button key={k} type="button" aria-pressed={on[k]} disabled={k === 'body' && !rs.poseOk} onClick={() => flip(k)} className={`${pill} ${k === 'body' && !rs.poseOk ? 'bg-[#121A36] text-[#8A93B2] opacity-60' : on[k] ? 'bg-[#C6FF1A] text-[#0A1024]' : 'bg-[#121A36] text-white'}`}><Icon />{OVERLAY_LABEL[k]}</button>
@@ -198,6 +198,7 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
           <section aria-label="At impact" className="rounded-2xl bg-[#121A36] p-3">
             <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">At impact</h3>
             {impact == null && a && <p className="mb-2 text-xs text-[#8A93B2]">No impact found in this clip.</p>}
+            {impact != null && a?.events.impactKind !== 'ball' && <p className="mb-2 text-xs text-[#8A93B2]">Impact is estimated from the swing and the ball&apos;s turn. The ball touching the bat was not seen.</p>}
             <dl className="grid gap-2">
               {(prep?.measures ?? []).map((m) => (
                 <div key={m.key} className="rounded-xl bg-[#0F1730] p-3">

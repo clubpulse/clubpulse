@@ -69,6 +69,58 @@ export function findImpact(ball: BallSample[], bat: BatLine[], bounceT: number |
   return turn.t;
 }
 
+/** How finely the scan around impact is stepped, in seconds (a hundred and twentieth: finer than any phone clip) */
+const SCAN_STEP = 1 / 120;
+/** How far either side of the body-and-hand estimate the scan looks, in seconds */
+const SCAN_HALF = 0.15;
+/** Two ball sightings further apart than this are not joined by a straight line */
+const BALL_GAP = 0.09;
+
+export type ImpactStill = { t: number; kind: 'ball' | 'estimated' };
+
+const ballAt = (sure: BallSample[], t: number): { x: number; y: number } | null => {
+  const after = sure.find((s) => s.t >= t);
+  const before = [...sure].reverse().find((s) => s.t <= t);
+  if (!before || !after) return null;
+  if (after.t - before.t > BALL_GAP) return null;
+  const u = after.t > before.t ? (t - before.t) / (after.t - before.t) : 0;
+  return { x: before.x + (after.x - before.x) * u, y: before.y + (after.y - before.y) * u };
+};
+
+const batAtTime = (bat: BatLine[], t: number): BatLine | null => {
+  const near = bat.reduce<BatLine | null>((b, l) => (!b || Math.abs(l.t - t) < Math.abs(b.t - t) ? l : b), null);
+  return near && Math.abs(near.t - t) <= 0.06 ? near : null;
+};
+
+/**
+ * The impact moment, and whether it is the ball touching the bat or only an estimate. The turn of the ball's path (findImpact) only
+ * narrows the search to a short window. Inside it the ball and the bat are stepped finely and impact is the first time the ball is on the
+ * bat line. That is claimed ('ball') only when the bat lines were measured from the picture; a bat worked out from the forearm is a guess,
+ * so a time found against it stays 'estimated'. No impact at all (a leave, no bat, no turn) is null, as before.
+ */
+export function impactStill(ball: BallSample[], bat: BatLine[], bounceT: number | null, aspect: number): ImpactStill | null {
+  const approx = findImpact(ball, bat, bounceT, aspect);
+  if (approx == null) return null;
+  const sure = ball.filter((s) => s.conf >= BALL_GATE);
+  const lines = bat.filter((l) => l.measured);
+  if (lines.length === 0) return { t: approx, kind: 'estimated' };
+  const reach = (b: { x: number; y: number }, l: BatLine) => {
+    // Distance from the ball to the bat, hands to tip, in a picture where x and y are the same length
+    const ax = l.hands.x * aspect, ay = l.hands.y, bx = l.tip.x * aspect, by = l.tip.y, px = b.x * aspect, py = b.y;
+    const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    const u = len2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+    return { d: Math.hypot(px - (ax + u * dx), py - (ay + u * dy)), u, len: Math.sqrt(len2) };
+  };
+  for (let t = Math.max(0, approx - SCAN_HALF); t <= approx + SCAN_HALF; t += SCAN_STEP) {
+    const b = ballAt(sure, t), l = batAtTime(lines, t);
+    if (!b || !l) continue;
+    const r = reach(b, l);
+    // On the blade (past the hands), within the bat's half width and a ball's radius of it
+    if (r.u >= 0.3 && r.d <= 0.07 * r.len + 0.006) return { t, kind: 'ball' };
+  }
+  return { t: approx, kind: 'estimated' };
+}
+
 export function eventsFromTrack(r: TrackResult, samples: BallSample[], fps = SAMPLE_FPS): ReplayEvents {
   return {
     releaseT: samples.length ? samples[0].t : null,

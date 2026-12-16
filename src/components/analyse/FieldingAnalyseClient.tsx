@@ -44,6 +44,18 @@ export function FieldingAnalyseClient({ type, lessonId, backHref }: { type: Fiel
   const [stage, setStage] = useState<Stage>({ s: 'ready' });
   const videoRef = useRef<HTMLVideoElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // The clip kept for the result, and whether the page is still open: leaving stops the read and frees the clip
+  const shownUrl = useRef<string | null>(null);
+  const alive = useRef(true);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      if (shownUrl.current) URL.revokeObjectURL(shownUrl.current);
+      shownUrl.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     fetch('/api/academy/v1/consent').then((r) => (r.ok ? r.json() : null)).then((j: { needed?: boolean } | null) => setConsentNeeded(j?.needed ?? false)).catch(() => setConsentNeeded(false));
@@ -63,6 +75,7 @@ export function FieldingAnalyseClient({ type, lessonId, backHref }: { type: Fiel
       const duration = Math.min(video.duration || 0, MAX_SECONDS);
       const frames: Landmark[][] = []; const times: number[] = [];
       for (let t = 0; t < duration; t += 1 / SAMPLE_FPS) {
+        if (!alive.current) return;                      // left the page: stop, and the clip is freed below
         await new Promise<void>((res) => { video.onseeked = () => res(); video.currentTime = t; });
         const r = await landmarker.detect(video);
         const pose = r.landmarks[0];
@@ -88,7 +101,8 @@ export function FieldingAnalyseClient({ type, lessonId, backHref }: { type: Fiel
         lesson = json?.lesson ?? null;
       }
       // The clip stays so the result can show it clean, with the skeleton on its own panel beside it
-      keep = outcome.ok && frames.length > 0;
+      keep = outcome.ok && frames.length > 0 && alive.current;
+      shownUrl.current = keep ? url : null;
       setStage({ s: 'done', outcome, lesson, shown: keep ? { url, frames, times, width: w, height: h } : null });
     } catch (err) {
       const unavailable = err instanceof Error && err.message.includes(MODEL_UNAVAILABLE);
@@ -130,7 +144,7 @@ export function FieldingAnalyseClient({ type, lessonId, backHref }: { type: Fiel
         </section>
       )}
       {stage.s === 'error' && <section style={card} role="alert"><p style={{ margin: 0 }}>{stage.message}</p><button type="button" onClick={() => setStage({ s: 'ready' })} style={{ marginTop: 10, minHeight: 44, borderRadius: 12, border: 0, background: '#C6FF1A', fontWeight: 800 }}>Try again</button></section>}
-      {stage.s === 'done' && <Result stage={stage} lessonId={lessonId} onRetry={() => { if (stage.shown) URL.revokeObjectURL(stage.shown.url); setStage({ s: 'ready' }); }} />}
+      {stage.s === 'done' && <Result stage={stage} lessonId={lessonId} onRetry={() => { if (stage.shown) URL.revokeObjectURL(stage.shown.url); shownUrl.current = null; setStage({ s: 'ready' }); }} />}
       {stage.s === 'done' && stage.shown && <SkeletonBeside src={stage.shown.url} frames={stage.shown.frames} times={stage.shown.times} width={stage.shown.width} height={stage.shown.height} />}
     </div>
   );

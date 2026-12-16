@@ -2343,7 +2343,7 @@ export function analyseDetailed(
   return {
     ok: true,
     analysis: {
-      metrics, keyFrame, keyLabel: 'At contact', framesSeen,
+      metrics, keyFrame, keyLabel: 'At contact (estimated)', framesSeen,
       playerSize: playerSize(frames[keyFrame] ?? frames[0]), warnings, unique: [], confidence,
     },
   };

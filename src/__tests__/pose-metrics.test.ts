@@ -200,7 +200,7 @@ describe('analyseDetailed', () => {
     const outcome = analyseDetailed(frames, 'batting', 'right', W, H, 'drive');
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
-    expect(outcome.analysis.keyLabel).toBe('At contact');
+    expect(outcome.analysis.keyLabel).toBe('At contact (estimated)');
     expect(outcome.analysis.metrics).toHaveLength(8);
   });
 });

@@ -13,7 +13,11 @@ export const FACE_GATE = 0.8;
 /** A forearm shorter than this share of the frame height is too small or too foreshortened to give a direction. */
 export const MIN_FOREARM = 0.025;
 
-export type BatLine = { hands: Pt; tip: Pt; conf: number; faceEnd: boolean; t: number };
+export type BatLine = {
+  hands: Pt; tip: Pt; conf: number; faceEnd: boolean; t: number;
+  /** True only for a line measured from the picture (bat-line.ts). The forearm estimate here is a guess and leaves it unset. */
+  measured?: boolean;
+};
 
 /**
  * `w` and `h` are the frame's pixel size: the direction must be worked out in pixels, not in the 0 to 1 picture,

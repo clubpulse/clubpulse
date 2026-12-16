@@ -2,7 +2,10 @@
  * The one in-browser body reader for live camera, Fielding and clip reads: RTMDet (person) finds people, RTMPose-m reads the one being followed.
  * The detector runs on the first frame, every DETECT_EVERY frames after that, and whenever the last read gave no usable body; in between the
  * person's box comes from their own joints. One person is followed: the box is re-found only near where it was, at about the same size, so a
- * bystander walking past is never taken. Nothing leaves the device. There is no other pose model here to fall back to.
+ * bystander walking past is never taken. Who that person is is not decided by the first frame: people are followed from detector run to
+ * detector run, and the one taken is a whole standing person (shoulders, hips and legs read) who moves. A face on a poster, a head-sized box
+ * against the top edge, or something that never moves is not a batter. Lost, or read as less than a whole person, for over half a second: the
+ * lock is dropped and the whole picture is searched again. Nothing leaves the device. There is no other pose model here to fall back to.
  */
 import type { Box, Detection } from '@/lib/analysis/player-track';
 import { poseBox, usablePose, type Frame } from '@/lib/analysis/crop-map';
@@ -23,6 +26,73 @@ const GROW = 0.15;
 
 const centre = (b: Box) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
+/** Seconds lost, or read as less than a whole person, before the lock is dropped and the whole picture is searched */
+export const REACQUIRE_S = 0.5;
+/** A person's box is at least this much taller than wide; a head-only box is about square */
+export const MIN_ASPECT = 1.1;
+/** A box this short (share of the picture) touching the top this close (share) is a poster or a sign, not a batter */
+const TOP_EDGE = 0.06;
+const TOP_EDGE_MAX_H = 0.25;
+/** How far, in body heights, a person must have moved over the detector runs to count as moving */
+const MOVE_FULL = 0.6;
+
+/** False for a box that cannot be a standing person: about square or wider, or small and against the top edge. */
+export function plausiblePerson(b: Box, frame: Frame): boolean {
+  if (b.w <= 0 || b.h <= 0 || b.h / b.w < MIN_ASPECT) return false;
+  return !(b.y <= TOP_EDGE * frame.height && b.h < TOP_EDGE_MAX_H * frame.height);
+}
+
+type Track = { box: Box; hits: number; travel: number; missed: number };
+
+const overlap = (a: Box, b: Box) => {
+  const w = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), h = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  return (w * h) / (a.w * a.h + b.w * b.h - w * h || 1);
+};
+
+/**
+ * Follows everybody the detector finds from run to run, so who is the batter can be judged on how they behave, not on one frame:
+ * seen often, a plausible person's shape, a fair size, near the middle, and moving. Pure and deterministic.
+ */
+export class PersonTracker {
+  private tracks: Track[] = [];
+
+  reset(): void { this.tracks = []; }
+
+  update(dets: Detection[]): void {
+    const taken = new Set<Track>();
+    for (const t of this.tracks) t.missed += 1;
+    for (const d of [...dets].sort((a, b) => a.box.x - b.box.x || a.box.y - b.box.y)) {
+      const c = centre(d.box);
+      let best: Track | null = null, bestD = Infinity;
+      for (const t of this.tracks) {
+        if (taken.has(t)) continue;
+        const tc = centre(t.box);
+        const gap = Math.hypot(c.x - tc.x, c.y - tc.y) / Math.max(1, t.box.h);
+        if (gap <= 1 && gap < bestD) { best = t; bestD = gap; }
+      }
+      if (best) {
+        best.travel += bestD * best.box.h + Math.abs(d.box.h - best.box.h);
+        best.box = d.box; best.hits += 1; best.missed = 0; taken.add(best);
+      } else this.tracks.push({ box: d.box, hits: 1, travel: 0, missed: 0 });
+    }
+    this.tracks = this.tracks.filter((t) => t.missed <= 4);
+  }
+
+  /** Best first. Skips boxes that cannot be a person and any that overlap one in `blocked` (already read as not a whole person). */
+  rank(frame: Frame, blocked: Box[] = []): Box[] {
+    return this.tracks
+      .filter((t) => t.missed === 0 && plausiblePerson(t.box, frame) && !blocked.some((b) => overlap(b, t.box) > 0.5))
+      .map((t) => {
+        const moved = t.hits < 3 ? 0.5 : Math.min(1, t.travel / Math.max(1, t.box.h) / MOVE_FULL);
+        const mid = 1 - Math.min(1, Math.abs(centre(t.box).x / frame.width - 0.5));
+        const score = (0.3 + 0.7 * Math.min(1, t.hits / 4)) * (0.25 + 0.75 * moved) * (0.3 + 0.7 * Math.sqrt(Math.min(1, t.box.h / (0.5 * frame.height)))) * (0.5 + 0.5 * mid);
+        return { t, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.t.box);
+  }
+}
+
 /**
  * Which detected person to follow. With a last box: the nearest one that is also about the same size, or none (the person left or was lost).
  * Without one: the biggest person near the middle of the frame, which is the one being filmed.
@@ -38,6 +108,8 @@ export function pickPerson(dets: Detection[], last: Box | null, frame: Frame): B
       .sort((a, b) => a.gap - b.gap || b.d.score - a.d.score);
     return near[0]?.d.box ?? null;
   }
+  dets = dets.filter((d) => plausiblePerson(d.box, frame));
+  if (dets.length === 0) return null;
   const middle = (b: Box) => {
     const c = centre(b);
     return 1 - Math.min(1, Math.hypot(c.x / frame.width - 0.5, c.y / frame.height - 0.5) * 1.4);
@@ -67,6 +139,9 @@ export class RtmLandmarker {
   private box: Box | null = null;
   private since = Number.POSITIVE_INFINITY;
   private closed = false;
+  private readonly tracker = new PersonTracker();
+  private blocked: Box[] = [];
+  private weakSince: number | null = null;
 
   constructor(private readonly parts: RtmParts) {}
 
@@ -78,7 +153,7 @@ export class RtmLandmarker {
   get engine(): string { return this.parts.pose.engine ?? ''; }
 
   /** Forget who was being followed: a new clip, or the camera was pointed somewhere else. */
-  reset(): void { this.box = null; this.since = Number.POSITIVE_INFINITY; this.people = 0; }
+  reset(): void { this.box = null; this.since = Number.POSITIVE_INFINITY; this.people = 0; this.tracker.reset(); this.blocked = []; this.weakSince = null; }
 
   /** The body in this picture, as at most one pose in the same shape the old reader gave (so the callers are unchanged). */
   async detect(source: Source): Promise<RtmResult> {
@@ -86,22 +161,43 @@ export class RtmLandmarker {
     const frame = sizeOf(source);
     if (this.closed || frame.width <= 0 || frame.height <= 0) return { landmarks: [], people: 0 };
     const video = source as HTMLVideoElement;
+    const now = 'currentTime' in source ? source.currentTime : performance.now() / 1000;
     if (!this.box || this.since >= DETECT_EVERY) {
       const dets = await this.parts.detector.detect(video);
       this.people = dets.length;
-      this.box = pickPerson(dets, this.box, frame);
+      this.tracker.update(dets);
+      if (this.box) this.box = pickPerson(dets, this.box, frame);
       this.since = 0;
+      // No lock (the start, or it was dropped): the whole picture is searched, best candidate first, and only a whole person is taken
+      if (!this.box) this.box = await this.acquire(video, frame);
     }
     let out: NormalizedLandmark[][] = [];
     if (this.box) {
       const lm = await this.parts.pose.read(video, this.box, null, frame);
       this.since += 1;
-      const next = lm ? boxFromJoints(lm, frame) : null;
-      if (lm && next) { out = [lm.map((p) => ({ x: p.x, y: p.y, z: p.z ?? 0, visibility: p.visibility }))]; this.box = next; }
-      else { this.box = null; this.since = Number.POSITIVE_INFINITY; }
+      const whole = lm !== null && usablePose(lm);
+      const next = lm && whole ? boxFromJoints(lm, frame) : null;
+      if (lm && next) { out = [lm.map((p) => ({ x: p.x, y: p.y, z: p.z ?? 0, visibility: p.visibility }))]; this.box = next; this.weakSince = null; }
+      else {
+        // Less than a whole person in the box: look again next frame. Over half a second of that and this box is no longer trusted at all.
+        if (lm && !whole) this.blocked = [...this.blocked.slice(-5), this.box];
+        this.weakSince ??= now;
+        this.box = null; this.since = Number.POSITIVE_INFINITY;
+        if (now - this.weakSince > REACQUIRE_S) { this.weakSince = null; this.tracker.reset(); }
+      }
     }
     this.lastMs = performance.now() - t0;
     return { landmarks: out, people: this.people };
+  }
+
+  /** The best candidate that reads as a whole person. At most three are read, so a crowd does not cost a frame each. */
+  private async acquire(video: HTMLVideoElement, frame: Frame): Promise<Box | null> {
+    for (const box of this.tracker.rank(frame, this.blocked).slice(0, 3)) {
+      const lm = await this.parts.pose.read(video, box, null, frame);
+      if (lm && usablePose(lm)) return box;
+      this.blocked = [...this.blocked.slice(-5), box];
+    }
+    return null;
   }
 
   close(): void {

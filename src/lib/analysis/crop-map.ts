@@ -121,7 +121,15 @@ export function coreVisible(lm: Landmark[], min = 3, minVisibility = 0.5): boole
   return CORE.filter((j) => (lm[j]?.visibility ?? 0) >= minVisibility).length >= min;
 }
 
-/** Faint core joints still count (0.3 is where the joint filter's held joints sit), or any 3 joints that are clear */
+const TORSO = [11, 12, 23, 24];
+const LOWER = [25, 26, 27, 28];
+const count = (lm: Landmark[], joints: number[], min: number) => joints.filter((j) => (lm[j]?.visibility ?? 0) >= min).length;
+
+/**
+ * A whole person was read, not a face or a head and shoulders: three of the shoulders and hips, and either two of the knees and ankles or six core
+ * joints in all. Faint joints still count (0.3 is where the joint filter's held joints sit). A poster face has a few clear joints and none of
+ * these, so it can never hold the lock on a batter.
+ */
 export function usablePose(lm: Landmark[]): boolean {
-  return coreVisible(lm, 3, 0.3) || lm.filter((p) => (p.visibility ?? 0) >= 0.5).length >= 3;
+  return count(lm, TORSO, 0.3) >= 3 && (count(lm, LOWER, 0.3) >= 2 || coreVisible(lm, 6, 0.3));
 }

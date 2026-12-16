@@ -38,6 +38,7 @@ import { CLEAR_IMAGE, retakeLine, retakePlan } from '@/lib/analysis/metric-confi
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
 import type { BatRead } from '@/lib/analysis/bat-line';
 import { readBat } from '@/lib/analysis/bat-read';
+import { contactLabel, scanContact, type ContactStill } from '@/lib/analysis/contact-still';
 import { lastFarFailure, MODEL_UNAVAILABLE, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
@@ -367,6 +368,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const landmarkerRef = useRef<RtmLandmarker | null>(null);
   // Live camera speed: how long each read takes, and (when the phone cannot keep up) the clip being captured to be read right after
   const msRef = useRef<number[]>([]);
+  // False once the page is left: slow-phone reads and the capture hand-over stop touching the screen
+  const aliveRef = useRef(true);
   const slowRef = useRef(false);
   const busyRef = useRef(false);
   const analyseFileRef = useRef<(file: File, bulk?: boolean) => Promise<void>>(async () => undefined);
@@ -390,7 +393,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   // Frame rate of the file and the view the detector read, kept for the [far] timing line (logging only)
   const clipFpsRef = useRef<{ fps: number | null; preSlowed: boolean }>({ fps: null, preSlowed: false });
   const viewLogRef = useRef<Record<string, unknown> | null>(null);
-  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string; bat?: BatRead | null; contactAt?: number } | null>(null);
+  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string; bat?: BatRead | null; contactAt?: number; still?: ContactStill } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
   const [hand, setHand] = useState<Hand>('right');
@@ -549,7 +552,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   }, []);
 
   useEffect(() => {
+    aliveRef.current = true;
     return () => {
+      aliveRef.current = false;
+      recordingRef.current?.capture?.recorder.state === 'recording' && recordingRef.current.capture.recorder.stop();
       stopCamera();
       landmarkerRef.current?.close();
       landmarkerRef.current = null;
@@ -689,14 +695,23 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       const { recorder, chunks, mime } = recording.capture;
       setPhase('loading');
       void (async () => {
-        await new Promise<void>((resolve) => {
-          if (recorder.state === 'inactive') { resolve(); return; }
-          recorder.onstop = () => resolve();
-          recorder.stop();
-        });
-        const type = mime.split(';')[0] || 'video/webm';
-        const file = new File(chunks, type === 'video/mp4' ? 'session.mp4' : 'session.webm', { type });
-        await analyseFileRef.current(file);
+        try {
+          await new Promise<void>((resolve) => {
+            if (recorder.state === 'inactive') { resolve(); return; }
+            recorder.onstop = () => resolve();
+            recorder.stop();
+          });
+          // The person left the page while the clip was being closed: nothing to read, nothing to show
+          if (!aliveRef.current) return;
+          const type = mime.split(';')[0] || 'video/webm';
+          const file = new File(chunks, type === 'video/mp4' ? 'session.mp4' : 'session.webm', { type });
+          await analyseFileRef.current(file);
+        } catch {
+          // Never stay on "loading": go back to the start with a plain message
+          if (!aliveRef.current) return;
+          setPhase('idle');
+          setNotice('We could not read that session. Please try again.');
+        }
       })();
       return;
     }
@@ -807,6 +822,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       return;
     }
     const { analysis } = outcome;
+    // The still says whether the ball was seen on the bat; without that it is the swing's estimate, and is called so
+    const still = far && settingsRef.current.mode === 'batting' ? farRef.current?.still ?? null : null;
+    if (settingsRef.current.mode === 'batting') analysis.keyLabel = contactLabel(still);
     if (recording.seen > 0 && recording.extra / recording.seen >= 0.3 && !analysis.warnings.includes('more than one person')) {
       analysis.warnings.push('more than one person');
       analysis.confidence = capConfidence(analysis.confidence, 'medium');
@@ -838,7 +856,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         });
       };
       video.addEventListener('seeked', show, { once: true });
-      video.currentTime = recording.times[analysis.keyFrame];
+      video.currentTime = still?.kind === 'ball' ? still.time : recording.times[analysis.keyFrame];
     }
 
     // Written feedback, saved to history with the result
@@ -854,7 +872,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const result = await landmarker.detect(video);
     if (landmarkerRef.current !== landmarker) return;
     // How fast this phone reads: decided once, from the first few seconds, and kept for the session
-    if (sourceRef.current === 'camera' && !slowRef.current && msRef.current.length < 40) {
+    // Frames with nobody in them are fast and would make a slow phone look quick, so only reads that found a person count
+    if (sourceRef.current === 'camera' && !slowRef.current && result.landmarks.length > 0 && msRef.current.length < 40) {
       msRef.current.push(landmarker.lastMs);
       if (keepsUp(msRef.current) === false) {
         slowRef.current = true;
@@ -1175,6 +1194,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               farRef.current.bat = await readBat({
                 video, contactTime: at, seekTo: (v, t, wait) => seekGuarded(v, t, wait),
                 frames: recording.frames, times: recording.times, batterPx: far.playerPx, hand: bh,
+                log: new URLSearchParams(window.location.search).get('farlog') === '1',
+              });
+              // The swing only narrows the search: every frame around it is looked at for the ball touching the measured bat
+              farRef.current.still = await scanContact({
+                video, estimate: at, seekTo: (v, t, wait) => seekGuarded(v, t, wait),
+                frames: recording.frames, times: recording.times, batterPx: far.playerPx, fps: clipFpsRef.current.fps,
                 log: new URLSearchParams(window.location.search).get('farlog') === '1',
               });
             }
@@ -1533,6 +1558,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
   const cameraOn = source === 'camera' && (phase === 'ready' || phase === 'recording' || phase === 'done');
   const fileShown = source === 'file' && (phase === 'recording' || phase === 'done');
+  // The panel is on screen from the moment there is something to draw; the canvas always exists so reads can draw into it
+  const showSkeleton = cameraOn || fileShown || phase === 'loading';
   // The selfie camera is shown as a mirror; the back camera and uploaded clips are shown as filmed
   const mirrored = source === 'camera' && facing === 'user';
   const overall = results ? overallScore(results) : null;
@@ -1627,9 +1654,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       )}
 
       <Card>
-        <div className="relative mx-auto overflow-hidden rounded-xl bg-black"
-          style={{ aspectRatio: String(aspect), maxHeight: '70vh', maxWidth: `calc(70vh * ${aspect})` }}>
-          {/* Mirrored so it behaves like a mirror; landmarks are computed on the unmirrored frame */}
+        <div className={`mx-auto grid w-full gap-3 ${showSkeleton ? 'sm:grid-cols-2' : ''}`}
+          style={{ maxWidth: showSkeleton ? `calc(2 * 70vh * ${aspect} + 0.75rem)` : `calc(70vh * ${aspect})` }}>
+        <div className="relative w-full overflow-hidden rounded-xl bg-black"
+          style={{ aspectRatio: String(aspect), maxHeight: '70vh' }}>
+          {/* Mirrored so it behaves like a mirror; landmarks are computed on the unmirrored frame. The picture is never drawn on: the skeleton has its own panel. */}
           <video ref={videoRef} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-contain"
             // iOS Safari and the Expo web view only autoplay a silent clip that stays inside the page.
             {...{ 'webkit-playsinline': 'true' }}
@@ -1637,8 +1666,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               const { videoWidth, videoHeight } = event.currentTarget;
               if (videoWidth && videoHeight) setAspect(videoWidth / videoHeight);
             }}
-            style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
-          <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full object-contain"
             style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
 
           {!cameraOn && !fileShown && !(source === 'file' && phase === 'loading') && (
@@ -1680,6 +1707,13 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               {source === 'file' ? `Analysing your video…${progress !== null ? ` ${progress}%` : ''}` : liveNext ? <span key={ballCount} className="ball-pop">{ballCount === 0 ? `Ready · ${MAX_BALLS} balls` : `Ball ${ballCount} of ${MAX_BALLS}`}</span> : `Recording · ${secondsLeft}s`}
             </div>
           )}
+        </div>
+        {/* The skeleton on its own dark panel beside the clean picture, never on top of it */}
+        <div className={`relative w-full overflow-hidden rounded-xl ${showSkeleton ? '' : 'hidden'}`}
+          style={{ aspectRatio: String(aspect), maxHeight: '70vh', background: '#0A1024' }} data-skeleton-panel>
+          <canvas ref={canvasRef} role="img" aria-label="Your body as a skeleton, beside the clip" className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+            style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
+        </div>
         </div>
 
         {fileShown && phase === 'done' && frameAt && frameAt.total > 1 && (

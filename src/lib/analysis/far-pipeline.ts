@@ -13,7 +13,7 @@ import type { Box, Detection } from '@/lib/analysis/player-track';
 import { PlayerTracker } from '@/lib/analysis/player-track';
 import { DET_PAD, DET_SIZE, letterbox, parseDetections, toDetTensor } from '@/lib/analysis/rtmdet';
 import { chooseBatter, SURE_MARGIN } from '@/lib/analysis/batter-select';
-import { usablePose, smoothCrops, toFrame, upscaleSize, poseBox, type Frame } from '@/lib/analysis/crop-map';
+import { usablePose, smoothCrops, toFrame, upscaleSize, type Frame } from '@/lib/analysis/crop-map';
 import { filterJoints } from '@/lib/analysis/joint-filter';
 import { farClipNotice, SMALL_PLAYER_MESSAGE, SMALL_START_MESSAGE } from '@/lib/analysis/framing';
 import type { Landmark } from '@/lib/analysis/pose-metrics';
@@ -418,7 +418,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
         const p0 = performance.now();
         const lm = await reader.read(video, body, crops[i], frame);
         poseMs += performance.now() - p0;
-        if (lm && (poseBox(lm, frame) || usablePose(lm))) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
+        if (lm && usablePose(lm)) { frames.push(lm); kept.push(times[i]); keptBody.push(body.h); keptPan.push(panning[i]); seen += 1; }
         else {
           if (body.h < SMALL_BODY_PX && !panning[i]) unreadSmall.push(times[i]);
           if (verbose) {
