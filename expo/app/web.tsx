@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   web: { flex: 1, backgroundColor: '#0B0B0B' },
   cover: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.background,
