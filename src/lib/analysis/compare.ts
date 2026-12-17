@@ -150,7 +150,7 @@ export function rebuild(saved: SavedAnalysis): { overall: number; metrics: Metri
 
 /** "Batting · drive · side-on" */
 export function describeKind(a: { mode: string; view?: string; shotType?: string | null }): string {
-  const shot = a.mode === 'batting' && a.shotType ? (SHOT_TYPE_LABELS[a.shotType as ShotType] ?? a.shotType).replace(/^\S+\s/, '') : null;
+  const shot = a.mode === 'batting' && a.shotType ? (SHOT_TYPE_LABELS[a.shotType as ShotType] ?? a.shotType) : null;
   return [a.mode === 'bowling' ? 'Bowling' : 'Batting', shot, a.view === 'front' ? 'front-on' : 'side-on'].filter(Boolean).join(' · ');
 }
 
