@@ -1599,7 +1599,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const name = (i: number) => {
     const e = shots?.[i];
     if (!e) return '';
-    return e.shot ? `shot ${i + 1}, a ${SHOT_TYPE_LABELS[e.shot].replace(/^\S+\s/, '').toLowerCase()}` : `ball ${i + 1}`;
+    return e.shot ? `shot ${i + 1}, a ${SHOT_TYPE_LABELS[e.shot].toLowerCase()}` : `ball ${i + 1}`;
   };
 
   return (
@@ -1654,24 +1654,22 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         <div>
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">Shot type</p>
           <div className="flex flex-wrap gap-2">
-            {([['auto', 'sparkles Auto'], ...Object.entries(SHOT_TYPE_LABELS)] as [ShotChoice, string][]).map(([key, label]) => {
+            {([['auto', 'Auto'], ...Object.entries(SHOT_TYPE_LABELS)] as [ShotChoice, string][]).map(([key, label]) => {
               const active = shotType === key;
-              const [emoji, ...words] = label.split(' ');
               return (
                 <button
                   key={key}
                   type="button"
                   disabled={phase === 'recording'}
                   onClick={() => changeShot(key)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
                   style={{
                     borderColor: active ? GOLD : 'rgba(255,255,255,0.12)',
                     background:  active ? 'rgba(198,255,26,0.12)' : 'rgba(255,255,255,0.03)',
                     color:       active ? GOLD : 'rgba(255,255,255,0.65)',
                   }}
                 >
-                  <Glyph e={emoji} size="1.1em" />
-                  {words.join(' ')}
+                  {label}
                 </button>
               );
             })}
@@ -1879,7 +1877,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             balls={shots.map((e, i) => ({
               number: i + 1, score: e.overall, shot: e.shot, startSec: e.win.start, endSec: e.win.end, contactSec: e.time,
               contact: e.analysis.metrics.find((m) => m.key === 'batSwingPlane')?.score ?? null,
-              label: e.shot ? SHOT_TYPE_LABELS[e.shot].replace(/^\S+\s/, '') : '',
+              label: e.shot ? SHOT_TYPE_LABELS[e.shot] : '',
             }))}
           />
         </Card>
@@ -1906,7 +1904,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                       <span className="w-14 shrink-0 text-xs text-neutral-500">{clipTime(entry.time)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium text-white">
-                          {mode === 'bowling' ? `Ball ${i + 1}` : `Shot ${i + 1}`}{entry.shot ? ` · ${SHOT_TYPE_LABELS[entry.shot].replace(/^\S+\s/, '')}` : ''}
+                          {mode === 'bowling' ? `Ball ${i + 1}` : `Shot ${i + 1}`}{entry.shot ? ` · ${SHOT_TYPE_LABELS[entry.shot]}` : ''}
                         </span>
                         {pick && i === pick.best && <span className="text-xs font-medium" style={{ color: GOLD }}>Best of the session</span>}
                         {pick && i === pick.toWorkOn && <span className="text-xs font-medium text-amber-400">One to work on</span>}
@@ -2098,7 +2096,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
           {mode === 'batting' && reading && (
             <p className="mb-4 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-neutral-300">
-              We read this as a <strong className="text-white">{SHOT_TYPE_LABELS[reading.shot].replace(/^\S+\s/, '')}</strong>
+              We read this as a <strong className="text-white">{SHOT_TYPE_LABELS[reading.shot]}</strong>
               {reading.confident ? '.' : ', though it was a close call.'} If that is not the shot you played, pick the right one above and it will be marked again.
             </p>
           )}
