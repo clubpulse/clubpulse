@@ -4,7 +4,7 @@
 // each screen and the server still check for themselves what the person may do.
 
 import type { UserRole } from './roles';
-import { VOLUNTEERS_ENABLED } from '../constants/features';
+import { COACH_CHAT_ENABLED, VOLUNTEERS_ENABLED } from '../constants/features';
 
 export type MenuLink = {
   key: string;
@@ -42,6 +42,7 @@ export const MENU: MenuGroup[] = [
       { key: 'report', label: 'Player Report', detail: 'From your last 10 matches', icon: 'bar-chart', route: '/player-report', for: PLAYING },
       { key: 'form', label: 'Form Guide', detail: "Your players' technique progress", icon: 'chart-with-upwards-trend', route: '/player-progress', for: ['coach'], strict: true },
       { key: 'progress', label: 'My Progress', detail: 'Your technique over time', icon: 'bar-chart', route: '/my-progress', for: ['player'], strict: true },
+      { key: 'clear-fix', label: 'Latest fix', detail: 'Before and after, one fix at a time', icon: 'flag', route: '/clear-fix', for: ['player'], strict: true },
     ],
   },
   {
@@ -75,6 +76,7 @@ export const MENU: MenuGroup[] = [
       { key: 'academy', label: 'Coaching Manual', detail: 'Two-minute lessons and a practice plan', icon: 'graduation-cap', route: '/academy', for: PLAYING },
       { key: 'games', label: 'Match Play', detail: "Games: Umpire's Call, Who Am I?, Season Manager and more", icon: 'joystick', route: '/games' },
       { key: 'coach-ai', label: 'Coach AI', detail: 'Ask anything about your game', icon: 'brain', route: '/companion' },
+      { key: 'ask-coach', label: 'Ask my coach', detail: 'Message your own coach', icon: 'speech-balloon', route: '/ask-coach', for: ['player'], strict: true, adult: true },
     ],
   },
   {
@@ -102,6 +104,8 @@ export type Viewer = { roles: UserRole[]; junior: boolean; switches: { store: bo
 export function canSee(link: MenuLink, viewer: Viewer): boolean {
   if (!VOLUNTEERS_ENABLED && PARKED.includes(link.key)) return false;
   if (link.needs && !viewer.switches[link.needs]) return false;
+  // Chatting with your own coach stays behind its switch
+  if (link.key === 'ask-coach' && !COACH_CHAT_ENABLED) return false;
   if (link.adult && viewer.junior) return false;
   // The player side is for people who hold a player-side role. A club admin who is not also a
   // player has the Club tab and nothing of the player side.

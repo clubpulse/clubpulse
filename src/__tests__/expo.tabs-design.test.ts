@@ -88,7 +88,8 @@ describe('The player Home is four calm blocks', () => {
   it('has no Community or Find a coach row, no link list for a player, and no steps card', () => {
     expect(d).not.toMatch(/COMMUNITY'|DBS-verified coaches/);
     expect(d).not.toMatch(/role === 'player' \? \[\{ label/);
-    expect(read('app/(tabs)/index.tsx')).not.toMatch(/<StepsCard/);
+    // A player's steps are in Wellness; the other roles have no Wellness tab, so theirs stay on Home
+    expect(read('app/(tabs)/index.tsx')).toMatch(/role && role !== 'player' && \(\s*<StepsCard/);
   });
   it('keeps the steps card in the Wellness tab, and never truncates a tile eyebrow', () => {
     expect(read('app/(tabs)/wellness/index.tsx')).toMatch(/<StepsCard/);
@@ -100,6 +101,26 @@ describe('The player Home is four calm blocks', () => {
     expect(d).toMatch(/role === 'admin' \? \[\{ label: 'Safeguarding queue'/);
     expect(d).toMatch(/role === 'parent' \? \[\{ label: 'Consent and safety'/);
     expect(d).toMatch(/role === 'parent' && kids\.length > 0/);
+  });
+});
+
+describe('Where the removed Home shortcuts live now', () => {
+  it('puts Latest fix in Analysis and Ask my coach in Academy, behind its switch and hidden for juniors', async () => {
+    const { pillarTiles } = await import('../../expo/lib/pillars');
+    const viewer = { roles: ['player'] as never[], junior: false, switches: { store: false, deals: false, cards: false } };
+    const keys = (k: 'technique' | 'academy', v = viewer) => { const t = pillarTiles(k, v as never); return [...t.top, ...(t.big ? [t.big] : []), ...t.rest].map((l) => l.key); };
+    expect(keys('technique')).toContain('clear-fix');
+    expect(keys('technique', { ...viewer, roles: ['coach'] as never[] })).not.toContain('clear-fix');
+    // The switch is off in tests, so Ask my coach is hidden; the link itself is defined for players and adults only
+    expect(keys('academy')).not.toContain('ask-coach');
+    const menu = read('lib/menu.ts');
+    expect(menu).toMatch(/key: 'ask-coach'[^\n]*route: '\/ask-coach', for: \['player'\], strict: true, adult: true/);
+    expect(menu).toMatch(/link\.key === 'ask-coach' && !COACH_CHAT_ENABLED/);
+    expect(read('lib/pillars.ts')).toMatch(/'coach-ai', 'ask-coach'\]/);
+  });
+  it('leaves replay, quiz and check-in without new links: Analysis, Academy and Wellness already cover them', () => {
+    const menu = read('lib/menu.ts');
+    for (const route of ['/replay', '/quiz', '/checkin']) expect(menu).not.toContain(`route: '${route}'`);
   });
 });
 
