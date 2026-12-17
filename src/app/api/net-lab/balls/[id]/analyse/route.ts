@@ -16,7 +16,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return unauthorized();
   { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
-  { const refused = await requireUploadConsent(req, user.id, ['netlab']); if (refused) return refused; }
+  { const refused = await requireUploadConsent(req, user.id); if (refused) return refused; }
   const { id } = await params;
   if (!UUID.test(id)) return fail('Ball not found.', 404);
   return apiReply(await analyseBall(supabase, user.id, id));

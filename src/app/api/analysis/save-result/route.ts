@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     }
     { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
     { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
-    { const refused = await requireUploadConsent(req, user.id, ['analyse', 'balltrack']); if (refused) return refused; }
+    { const refused = await requireUploadConsent(req, user.id); if (refused) return refused; }
 
     const body = await req.json();
     const { analysis_type, result_json, coaching_paragraph, lesson_id, score, analysis } = body as {

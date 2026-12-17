@@ -7,9 +7,8 @@ export type UploaderRole = (typeof UPLOADER_ROLES)[number];
 export const UPLOAD_SURFACES = ['analyse', 'netlab', 'balltrack', 'community', 'highlights'] as const;
 export type UploadSurface = (typeof UPLOAD_SURFACES)[number];
 
+/** One recorded consent for this version covers the account on every upload surface. Bump this to ask everyone again. */
 export const CONSENT_VERSION = 'v1';
-/** A consent is good for one hour. After that the gate asks again. */
-export const CONSENT_TTL_MS = 60 * 60 * 1000;
 /** Header carrying the recorded consent on every upload and analysis request. */
 export const CONSENT_HEADER = 'x-upload-consent';
 
@@ -60,11 +59,6 @@ export function missingBoxes(role: UploaderRole, accepted: unknown): string[] {
 
 /** The exact map stored: every key of the role, each true. */
 export const acceptedMap = (role: UploaderRole): Record<string, true> => Object.fromEntries(CONSENT_BOXES[role].map((b) => [b.key, true as const]));
-
-export const isFresh = (createdAtIso: string, now = Date.now()): boolean => {
-  const t = Date.parse(createdAtIso);
-  return Number.isFinite(t) && now - t >= 0 && now - t <= CONSENT_TTL_MS;
-};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isConsentId = (v: unknown): v is string => typeof v === 'string' && UUID.test(v);

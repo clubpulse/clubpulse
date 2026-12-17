@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { sampleKeypoints, sampleWorld } from '@/lib/analysis/keypoints';
 import { replayClip, replayData, type ReplayData } from '@/lib/replay/clip';
+import { autoDetectClip, handLabel, modeLabel, otherHand, otherMode } from '@/lib/analysis/clip-auto';
 import { chooseView, otherView as flipView, viewLabel, type ViewSource } from '@/lib/analysis/view-pick';
 import { RtmLandmarker, keepsUp, type NormalizedLandmark } from '@/lib/analysis/rtm-engine';
 import { Button } from '@/components/ui/Button';
@@ -458,6 +459,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const settingsRef = useRef({ mode, hand, shotType, view });
   // Where the view came from: detected from the clip, answered by the player, or corrected by them.
   const forcedViewRef = useRef<{ view: View; source: ViewSource } | null>(null);
+  // One automatic read of Bowling or Batting and the hand per upload; a correction by the player stops it running again
+  const clipAutoDone = useRef(false);
+  const [showFix, setShowFix] = useState(false);
   const viewSourceRef = useRef<ViewSource | null>(null);
   const [viewShown, setViewShown] = useState<{ view: View; source: ViewSource } | null>(null);
   // Film: the first seconds of stance decide the view, which is then locked for the session
@@ -741,6 +745,15 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       viewSourceRef.current = picked.source;
       setView(picked.view);
       setViewShown({ view: picked.view, source: picked.source });
+    }
+    // An uploaded clip sets Bowling or Batting and the hand from its own frames, so none of it is set before uploading.
+    // Unclear frames keep what the player had saved. A correction on the result card is never overwritten.
+    if (fromFile && !recording.live && farRef.current == null && !clipAutoDone.current) {
+      clipAutoDone.current = true;
+      const auto = autoDetectClip(recording.frames, video.videoWidth, video.videoHeight, { mode: settingsRef.current.mode, hand: settingsRef.current.hand });
+      settingsRef.current = { ...settingsRef.current, mode: auto.mode, hand: auto.hand };
+      setMode(auto.mode);
+      setHand(auto.hand);
     }
     const { mode: m, hand: hd, shotType: choice, view: vw } = settingsRef.current;
 
@@ -1124,7 +1137,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const canvas = canvasRef.current;
     if ((!landmarker && settingsRef.current.mode !== 'batting') || !canvas || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('unreadable');
     const limitSec = readWindowMs(bulk) / 1000;
-    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null);
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); clipAutoDone.current = false; setShowFix(false);
     const recording: ClipFrames = { until: Infinity, frames: [], world: [], times: [], seen: 0, extra: 0, limitSec, bulk };
     recordingRef.current = recording;
     // Seeking onto the last frame fires 'ended', which would finish the recording half way through the read
@@ -1278,6 +1291,13 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     else setResults(null);
   }
 
+  // "Not right?" on Bowling or Batting: score the clip on screen again as the other discipline, without uploading it again
+  function correctMode() {
+    const next = otherMode(mode);
+    setMode(next);
+    if (clipLoaded()) reanalyse({ mode: next, hand, view, shotType });
+  }
+
   // "Not right?": score again with the other view, and keep a note that the detector was corrected
   function correctView() {
     const next = flipView(view);
@@ -1425,7 +1445,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setCoaching({ state: 'idle' });
     setCompare({ state: 'idle' });
     setCountdown(null);
-    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null);
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); clipAutoDone.current = false; setShowFix(false);
     const live = liveNext;
     setLiveResult(false);
     setBallCount(0);
@@ -1594,12 +1614,21 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       </div>
 
       {viewShown && (
-        <p className="-mt-3 flex items-center gap-2 text-sm text-neutral-300" aria-live="polite">
-          <span>Filmed {viewLabel(viewShown.view)}</span>
-          {clipLoaded() && (
-            <button type="button" onClick={correctView} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">Not right?</button>
+        <div className="-mt-3 text-sm text-neutral-300" aria-live="polite">
+          <p className="flex flex-wrap items-center gap-x-2">
+            <span>{modeLabel(mode)} · {handLabel(hand)} · {viewLabel(viewShown.view).replace(/^./, (c) => c.toUpperCase())}</span>
+            {clipLoaded() && (
+              <button type="button" onClick={() => setShowFix((v) => !v)} aria-expanded={showFix} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">Not right?</button>
+            )}
+          </p>
+          {clipLoaded() && showFix && (
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Correct what was detected">
+              <button type="button" onClick={correctMode} className="rounded-full border border-white/15 px-3 py-1.5 text-neutral-100 hover:border-[#C6FF1A]/60" style={{ minHeight: 36 }}>Switch to {modeLabel(otherMode(mode))}</button>
+              <button type="button" onClick={() => changeHand(otherHand(hand))} className="rounded-full border border-white/15 px-3 py-1.5 text-neutral-100 hover:border-[#C6FF1A]/60" style={{ minHeight: 36 }}>Switch to {handLabel(otherHand(hand))}</button>
+              <button type="button" onClick={correctView} className="rounded-full border border-white/15 px-3 py-1.5 text-neutral-100 hover:border-[#C6FF1A]/60" style={{ minHeight: 36 }}>Switch to {viewLabel(flipView(view)).replace(/^./, (c) => c.toUpperCase())}</button>
+            </div>
           )}
-        </p>
+        </div>
       )}
 
       {/* Shot type selector — batting only */}

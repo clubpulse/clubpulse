@@ -1,15 +1,15 @@
 // Server-only. Records an upload consent and checks one on every upload and analysis request.
 // The browser's tick boxes are never trusted: a request is allowed only when it carries the id of a
-// recent consent row that belongs to the signed-in user, was made for this kind of upload, and has
-// every box of its role ticked.
+// consent row that belongs to the signed-in user, is for the current consent version, and has every box
+// of its role ticked. One such consent covers the whole account on every upload surface.
 
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getAudience } from '@/lib/nav/audience';
 import { holdsRole } from '@/lib/nav/role-pages';
 import {
-  CONSENT_HEADER, CONSENT_VERSION, acceptedMap, isConsentId, isFresh, isUploadSurface, isUploaderRole, missingBoxes,
-  CONSENT_TTL_MS, type UploadSurface, type UploaderRole,
+  CONSENT_HEADER, CONSENT_VERSION, acceptedMap, isConsentId, isUploadSurface, isUploaderRole, missingBoxes,
+  type UploaderRole,
 } from '@/lib/safeguarding/upload-consent';
 
 export const CONSENT_REQUIRED = { error: 'Please complete the upload consent first.', code: 'upload_consent_required' } as const;
@@ -26,7 +26,7 @@ export async function eligibleRoles(userId: string): Promise<{ roles: UploaderRo
   return { roles, junior: false };
 }
 
-export type RecordResult = { ok: true; consentId: string; expiresAt: string } | { ok: false; status: number; error: string; missing?: string[] };
+export type RecordResult = { ok: true; consentId: string; expiresAt: null } | { ok: false; status: number; error: string; missing?: string[] };
 
 export async function recordUploadConsent(userId: string, input: { role?: unknown; surface?: unknown; checkboxes?: unknown }): Promise<RecordResult> {
   if (!isUploaderRole(input.role)) return { ok: false, status: 400, error: 'Choose who is uploading.' };
@@ -42,36 +42,34 @@ export async function recordUploadConsent(userId: string, input: { role?: unknow
   const { data, error } = await admin
     .from('upload_consents')
     .insert({ user_id: userId, uploader_role: input.role, upload_surface: input.surface, consent_version: CONSENT_VERSION, checkboxes_accepted: acceptedMap(input.role) })
-    .select('id, created_at')
+    .select('id')
     .single();
   if (error || !data) return { ok: false, status: 500, error: 'Could not record your consent. Please try again.' };
-  return { ok: true, consentId: data.id as string, expiresAt: new Date(Date.parse(data.created_at as string) + CONSENT_TTL_MS).toISOString() };
+  return { ok: true, consentId: data.id as string, expiresAt: null };
 }
 
-/** The newest still-valid consent for this person and surface, so the gate need not ask twice within the hour. */
-export async function currentConsent(userId: string, surface: UploadSurface): Promise<{ consentId: string; expiresAt: string } | null> {
+/** The newest valid consent for this person at the current version, from any surface. A consent does not expire. */
+export async function currentConsent(userId: string): Promise<{ consentId: string; expiresAt: null } | null> {
   const admin = createAdminClient();
-  const since = new Date(Date.now() - CONSENT_TTL_MS).toISOString();
   const { data } = await admin
     .from('upload_consents').select('id, created_at, uploader_role, checkboxes_accepted, consent_version')
-    .eq('user_id', userId).eq('upload_surface', surface).eq('consent_version', CONSENT_VERSION).gte('created_at', since)
-    .order('created_at', { ascending: false }).limit(5);
+    .eq('user_id', userId).eq('consent_version', CONSENT_VERSION)
+    .order('created_at', { ascending: false }).limit(10);
   const row = (data ?? []).find((r) => isUploaderRole(r.uploader_role) && missingBoxes(r.uploader_role, r.checkboxes_accepted).length === 0);
-  return row ? { consentId: row.id as string, expiresAt: new Date(Date.parse(row.created_at as string) + CONSENT_TTL_MS).toISOString() } : null;
+  return row ? { consentId: row.id as string, expiresAt: null } : null;
 }
 
 /** Null when the request may go ahead, otherwise the 403 to send back. */
-export async function requireUploadConsent(req: Request, userId: string, surfaces: UploadSurface[]): Promise<NextResponse | null> {
+export async function requireUploadConsent(req: Request, userId: string): Promise<NextResponse | null> {
   const refuse = () => NextResponse.json(CONSENT_REQUIRED, { status: 403 });
   const id = req.headers.get(CONSENT_HEADER);
   if (!isConsentId(id)) return refuse();
   const admin = createAdminClient();
   const { data } = await admin
-    .from('upload_consents').select('user_id, uploader_role, upload_surface, consent_version, checkboxes_accepted, created_at')
+    .from('upload_consents').select('user_id, uploader_role, consent_version, checkboxes_accepted')
     .eq('id', id).maybeSingle();
   if (!data || data.user_id !== userId) return refuse();
-  if (data.consent_version !== CONSENT_VERSION || !surfaces.includes(data.upload_surface as UploadSurface)) return refuse();
-  if (!isFresh(data.created_at as string) || !isUploaderRole(data.uploader_role)) return refuse();
+  if (data.consent_version !== CONSENT_VERSION || !isUploaderRole(data.uploader_role)) return refuse();
   if (missingBoxes(data.uploader_role, data.checkboxes_accepted).length) return refuse();
   // The row is not enough on its own: a junior, or someone without that role, cannot use a consent
   // even if a row exists. Recording one still happens only on the server.

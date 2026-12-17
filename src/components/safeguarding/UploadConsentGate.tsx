@@ -48,11 +48,13 @@ export function ConsentForm({ role, busy = false, error, onSubmit }: {
 
 type Info = { roles: UploaderRole[]; junior: boolean; consentId: string | null; expiresAt: string | null };
 type Granted = (consentId: string, expiresAt: string | null) => void;
+/** A consent does not expire; it holds until CONSENT_VERSION changes. */
+const NO_EXPIRY = Number.MAX_SAFE_INTEGER;
 
 /**
  * The pre-upload safeguarding gate. Opens on top of the page; nothing can be uploaded until the person has
- * ticked every box for their role and the server has recorded it. A consent made within the last hour is
- * reused, so someone adding several clips is asked once.
+ * ticked every box for their role and the server has recorded it. One consent covers the account on every
+ * upload surface, so a person is asked once, not once an hour and not once per screen.
  */
 export function UploadConsentGate({ surface, open, onClose, onConsented }: {
   surface: UploadSurface; open: boolean; onClose: () => void; onConsented: Granted;
@@ -141,8 +143,23 @@ export function useUploadConsent(surface: UploadSurface): {
   // Read through a ref so an action that was waiting for the gate sees the consent made a moment ago
   const grantRef = useRef<{ id: string; until: number } | null>(null);
   const current = () => (grantRef.current && grantRef.current.until > Date.now() ? grantRef.current : null);
+  // Ask the server quietly on mount, so a returning person who has already consented never sees the modal
+  // and Upload goes straight to the picker.
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/upload-consent?surface=${surface}`)
+      .then(async (res) => (res.ok ? ((await res.json()) as Info) : null))
+      .then((data) => {
+        if (!alive || !data?.consentId || grantRef.current) return;
+        const next = { id: data.consentId, until: NO_EXPIRY };
+        grantRef.current = next;
+        setGrant(next);
+      })
+      .catch(() => { /* not signed in yet, or offline: the gate asks when Upload is tapped */ });
+    return () => { alive = false; };
+  }, [surface]);
   const done = useCallback<Granted>((id, expiresAt) => {
-    const next = { id, until: expiresAt ? Date.parse(expiresAt) : Date.now() + 55 * 60 * 1000 };
+    const next = { id, until: expiresAt ? Date.parse(expiresAt) : NO_EXPIRY };
     grantRef.current = next;
     setGrant(next);
     setOpen(false);
