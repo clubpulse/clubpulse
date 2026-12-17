@@ -478,7 +478,8 @@ describe('retake line uses the measures own reason', () => {
   const { retakeLine } = require('@/lib/analysis/metric-confidence'); // eslint-disable-line @typescript-eslint/no-require-imports
   it('names hidden joints, not blur, when that is the reason', () => {
     expect(retakeLine('head', 'hidden', 'front')).toContain('hidden');
-    expect(retakeLine('head', 'blur', 'front')).toContain('blurred');
+    expect(retakeLine('head', 'track', 'front')).toContain('hard to track');
+    expect(retakeLine('head', 'track', 'front')).not.toContain('blur');
   });
 });
 

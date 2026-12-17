@@ -1770,7 +1770,7 @@ export function clearMetricCount(metrics: MetricResult[]): number {
  */
 export function hasEnoughClear(metrics: MetricResult[]): boolean {
   // A far measure, or a head stability set aside as hidden, is a filming limit and does not count as applicable
-  const applicable = metrics.filter((m) => m.clearReason !== 'far' && m.clearReason !== 'bat' && !(m.key === 'headStability' && m.clearReason === 'hidden')).length;
+  const applicable = metrics.filter((m) => m.clearReason !== 'far' && m.clearReason !== 'bat' && !(m.key === 'headStability' && (m.clearReason === 'hidden' || m.clearReason === 'track'))).length;
   return clearMetricCount(metrics) >= Math.max(2, Math.min(MIN_CLEAR_METRICS, applicable));
 }
 
@@ -1993,7 +1993,7 @@ export function bowlingAnalysis(
     }));
   const checked = annotateConfidence(metrics, around.length > 0 ? around : [atRelease], w, h, hand)
     .map((metric) => metric.key === 'armStraightness' && armReading.unreliable
-      ? { ...metric, confidence: 'low' as const, excused: true, tip: CLEAR_IMAGE, clearReason: 'blur' as const }
+      ? { ...metric, confidence: 'low' as const, excused: true, tip: CLEAR_IMAGE, clearReason: 'track' as const }
       : metric);
   return checked.length >= 2 ? { metrics: checked, keyFrame: release, elbow: elbowCheck(frames, release, side, p), unique } : null;
 }

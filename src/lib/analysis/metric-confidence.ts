@@ -9,7 +9,8 @@ export const CLEAR_IMAGE = 'Clear image not obtained';
 
 export const UNMEASURED_MESSAGE = CLEAR_IMAGE;
 
-export type ClearReason = 'blur' | 'small' | 'angle' | 'hidden' | 'far' | 'bat';
+/** 'track' means joints were hard to follow (they jumped about). 'blur' is kept for older callers and is worded the same: nothing measures image blur. */
+export type ClearReason = 'track' | 'blur' | 'small' | 'angle' | 'hidden' | 'far' | 'bat';
 
 /** The readings a skill stands on. A miss here is worth a retake, not a quiet dash. */
 const KEY_METRICS: Record<'bowling' | 'batting', Record<'side' | 'front', readonly string[]>> = {
@@ -38,10 +39,8 @@ export function clearReasonFrom(input: {
   if (input.viewMismatch) return 'angle';
   const seen = input.visibility.filter((value) => Number.isFinite(value));
   const meanVis = seen.length ? seen.reduce((sum, value) => sum + value, 0) / seen.length : 0;
-  const jump = input.jumps.length ? Math.max(...input.jumps) : 0;
   if (meanVis < 0.55) return 'hidden';
-  if (jump > 0.45) return 'blur';
-  return 'blur';
+  return 'track';
 }
 
 export function retakeLine(key: string, reason: ClearReason, view: 'side' | 'front'): string {
@@ -54,8 +53,10 @@ export function retakeLine(key: string, reason: ClearReason, view: 'side' | 'fro
   if (reason === 'bat') return 'The bat was not clear enough to measure: film in brighter light, or stand closer';
   if (reason === 'far') return 'Too far to read the eyes: step closer, or zoom in so the head is bigger';
   if (reason === 'hidden') return 'Joint hidden: make sure the whole body stays in view';
-  const part = key.startsWith('arm') ? 'Arm' : key.toLowerCase().includes('knee') ? 'Knee' : key.toLowerCase().includes('head') ? 'Head' : 'It';
-  return `${part} was blurred: film in brighter light, use slow-mo/60fps if available`;
+  // No blur is measured, so it is never called blur. The part named is the one that failed; an unknown key stays neutral.
+  const lower = key.toLowerCase();
+  const part = lower.startsWith('arm') ? 'Arm' : lower.includes('knee') ? 'Knee' : lower.includes('head') ? 'Head' : 'Some joints';
+  return `${part} ${part === 'Some joints' ? 'were' : 'was'} hard to track on this clip: film in brighter light, or hold the phone steady`;
 }
 
 export type RetakeMetric = { key: string; confidence?: string; clearReason?: ClearReason };
@@ -74,17 +75,22 @@ export function retakePlan(
   // A head stability that could not be read from a faint far joint is a distance limit, not a failed key reading.
   // It stops counting once two other measures are clear, so it alone never withholds a score.
   const clearOthers = metrics.filter((metric) => metric.confidence !== 'low' && metric.key !== 'headStability').length;
-  const setAsideHead = (metric: RetakeMetric) => metric.key === 'headStability' && metric.confidence === 'low' && metric.clearReason === 'hidden' && clearOthers >= 2;
-  const present = metrics.filter((metric) => keys.includes(metric.key) && !setAsideHead(metric));
-  const low = metrics.filter((metric) => metric.confidence === 'low' && !setAsideHead(metric));
+  // A check skipped for distance (far, or bat not clear) is a filming limit, not a failed reading: it is not a retake reason
+  const skippedForDistance = (metric: RetakeMetric) => metric.clearReason === 'far' || metric.clearReason === 'bat';
+  // Hidden, or only jittery (a helmeted nose that will not hold still), is set aside the same way once two other measures are clear
+  const setAsideHead = (metric: RetakeMetric) => metric.key === 'headStability' && metric.confidence === 'low'
+    && (metric.clearReason === 'hidden' || metric.clearReason === 'track' || metric.clearReason === 'blur') && clearOthers >= 2;
+  const counts = (metric: RetakeMetric) => !setAsideHead(metric) && !skippedForDistance(metric);
+  const present = metrics.filter((metric) => keys.includes(metric.key) && counts(metric));
+  const low = metrics.filter((metric) => metric.confidence === 'low' && counts(metric));
   const keyFails = low.filter((metric) => keys.includes(metric.key));
   const others = low.filter((metric) => !keys.includes(metric.key)).map((metric) => metric.key);
   const reasonFor = (metric: RetakeMetric): ClearReason => {
     if ((opts?.playerSize ?? 1) < 0.36) return 'small';
     if (opts?.viewMismatch) return 'angle';
-    return metric.clearReason ?? 'blur';
+    return metric.clearReason ?? 'track';
   };
-  const rank: Record<ClearReason, number> = { small: 0, angle: 1, hidden: 2, blur: 3, far: 4, bat: 4 };
+  const rank: Record<ClearReason, number> = { small: 0, angle: 1, hidden: 2, track: 3, blur: 3, far: 4, bat: 4 };
   const ordered = [...keyFails].sort((a, b) => rank[reasonFor(a)] - rank[reasonFor(b)] || keys.indexOf(a.key) - keys.indexOf(b.key));
   const first = ordered[0];
   const failed = keyFails.length;

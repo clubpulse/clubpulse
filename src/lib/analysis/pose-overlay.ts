@@ -303,16 +303,17 @@ const GAUSS_WEIGHTS = [-2, -1, 0, 1, 2].map((k) => Math.exp(-(k * k) / (2 * GAUS
  * Smooth one stored frame with a short look both ways, so the skeleton does not twitch and the
  * key frame does not lag behind the action. A point under the visibility line is left alone.
  */
-export function smoothOverlayFrame<T extends OverlayPoint>(frames: T[][], index: number): T[] {
+export function smoothOverlayFrame<T extends OverlayPoint>(frames: T[][], index: number, times?: number[]): T[] {
   const current = frames[index];
   if (!current) return [];
-  return current.map((point, joint) => {
+  const filled = fillShortGaps(frames, index, times);
+  return filled.map((point, joint) => {
     if (!SMOOTH_JOINTS.has(joint) || (point.visibility ?? 0) < MIN_VISIBILITY) return point;
     let sx = 0;
     let sy = 0;
     let sw = 0;
     for (let k = -2; k <= 2; k++) {
-      const sample = frames[index + k]?.[joint];
+      const sample = k === 0 ? point : frames[index + k]?.[joint];
       if (!sample || (sample.visibility ?? 0) < MIN_VISIBILITY) continue;
       const weight = GAUSS_WEIGHTS[k + 2];
       sx += sample.x * weight;
@@ -321,6 +322,37 @@ export function smoothOverlayFrame<T extends OverlayPoint>(frames: T[][], index:
     }
     if (sw <= 0) return point;
     return { ...point, x: sx / sw, y: sy / sw };
+  });
+}
+
+/** The longest a joint may be missing and still be bridged for display, in seconds. */
+export const OVERLAY_MAX_GAP_S = 0.15;
+
+/**
+ * Display only. A body joint under the visibility line for a short gap (up to OVERLAY_MAX_GAP_S) that is visible on both
+ * sides of it is placed on the straight line between those two sightings, so the limb stays drawn. Held joints (set to
+ * 0.3 by the joint filter) are gaps like any other. The stored frames, metrics and scores are never changed.
+ */
+export function fillShortGaps<T extends OverlayPoint>(frames: T[][], index: number, times?: number[]): T[] {
+  const current = frames[index];
+  const dts: number[] = [];
+  if (times && times.length === frames.length) for (let i = 1; i < times.length; i++) if (times[i] > times[i - 1]) dts.push(times[i] - times[i - 1]);
+  dts.sort((a, b) => a - b);
+  const step = dts.length ? dts[Math.floor(dts.length / 2)] : 1 / 30;
+  const maxMissing = Math.max(1, Math.round(OVERLAY_MAX_GAP_S / step));
+  const good = (i: number, joint: number) => (frames[i]?.[joint]?.visibility ?? 0) >= MIN_VISIBILITY;
+  const timeAt = (i: number) => (times && times.length === frames.length ? times[i] : i * step);
+  return current.map((point, joint) => {
+    if (!SMOOTH_JOINTS.has(joint) || (point.visibility ?? 0) >= MIN_VISIBILITY) return point;
+    let before = -1, after = -1;
+    for (let k = 1; k <= maxMissing + 1; k++) if (good(index - k, joint)) { before = index - k; break; }
+    for (let k = 1; k <= maxMissing + 1; k++) if (good(index + k, joint)) { after = index + k; break; }
+    if (before < 0 || after < 0) return point;
+    // The gap is what lies between the two sightings; it must be short in frames and in time
+    if (after - before - 1 > maxMissing || timeAt(after) - timeAt(before) - step > OVERLAY_MAX_GAP_S + 1e-6) return point;
+    const f = (timeAt(index) - timeAt(before)) / (timeAt(after) - timeAt(before));
+    const a = frames[before][joint], b = frames[after][joint];
+    return { ...point, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, visibility: Math.max(MIN_VISIBILITY, Math.min(a.visibility ?? 1, b.visibility ?? 1) * 0.9) };
   });
 }
 
@@ -531,16 +563,88 @@ export type PaintOverlayOptions = {
   panel?: boolean;
 };
 
-/** Centres the body in a w by h panel, scaled to fill about 80% of it, so a small or off-centre player leaves no empty void. Pixel points in, pixel points out. */
-export function fitToPanel(points: OverlayPoint[], w: number, h: number): OverlayPoint[] {
+const PANEL_FILL = 0.8;
+const GROUND_ROOM = 1.06;
+
+type Box = { x0: number; x1: number; y0: number; y1: number };
+
+function bodyBox(points: OverlayPoint[]): Box | null {
   const body = OVERLAY_JOINTS.map((i) => points[i]).filter(seen);
-  if (body.length < 4) return points;
+  if (body.length < 4) return null;
   const xs = body.map((p) => p.x), ys = body.map((p) => p.y);
-  const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
-  if (!(bw > 0 && bh > 0)) return points;
-  const k = Math.min(0.8 * h / bh, 0.8 * w / bw, 3.5);
-  const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
-  return points.map((p) => ({ x: w / 2 + (p.x - cx) * k, y: h / 2 + (p.y - cy) * k, visibility: p.visibility }));
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+}
+
+function torsoCentre(points: OverlayPoint[]): OverlayPoint | null {
+  const ids = [L.lShoulder, L.rShoulder, L.lHip, L.rHip].map((i) => points[i]).filter(seen);
+  if (ids.length < 3) return null;
+  return { x: ids.reduce((s, p) => s + p.x, 0) / ids.length, y: ids.reduce((s, p) => s + p.y, 0) / ids.length };
+}
+
+const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+const quantile = (v: number[], q: number) => { const s = [...v].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+
+/** One scale and one anchor for a whole clip, so the figure does not jump in size when a joint drops out on one frame. */
+export type PanelFit = { k: number; torso: OverlayPoint };
+
+/**
+ * Worked out once per clip from the frames where the whole body was seen (at least 8 of the 12 body joints): the scale
+ * from the large end of the body boxes so feet and ground line fit, the anchor from the torso. Frames are normalised 0..1.
+ */
+export function clipFit(frames: OverlayPoint[][], w: number, h: number): PanelFit | null {
+  const heights: number[] = [], widths: number[] = [], offX: number[] = [], offY: number[] = [];
+  for (const lm of frames) {
+    const px = lm.map((p) => ({ x: p.x * w, y: p.y * h, visibility: p.visibility }));
+    const seenCount = OVERLAY_JOINTS.filter((i) => i !== L.nose && seen(px[i])).length;
+    const box = bodyBox(px), torso = torsoCentre(px);
+    if (seenCount < 8 || !box || !torso) continue;
+    heights.push(box.y1 - box.y0); widths.push(box.x1 - box.x0);
+    offX.push((box.x0 + box.x1) / 2 - torso.x); offY.push((box.y0 + box.y1) / 2 - torso.y);
+  }
+  if (heights.length === 0) return null;
+  const bh = quantile(heights, 0.9) * GROUND_ROOM, bw = quantile(widths, 0.9);
+  if (!(bh > 0 && bw > 0)) return null;
+  const k = Math.min(PANEL_FILL * h / bh, PANEL_FILL * w / bw, 3.5);
+  return { k, torso: { x: w / 2 - median(offX) * k, y: h / 2 - median(offY) * k } };
+}
+
+const fitCache = new WeakMap<object, { w: number; h: number; fit: PanelFit | null }>();
+/** clipFit, worked out once per clip and panel size. */
+export function stableFit(frames: OverlayPoint[][], w: number, h: number): PanelFit | null {
+  const hit = fitCache.get(frames);
+  if (hit && hit.w === w && hit.h === h) return hit.fit;
+  const fit = clipFit(frames, w, h);
+  fitCache.set(frames, { w, h, fit });
+  return fit;
+}
+
+/**
+ * Places the body in a w by h panel. With a clip fit the scale is the clip's one stable scale and the figure is anchored by
+ * the torso, then nudged so the whole body and the ground line stay inside the panel. Without one, this frame alone is
+ * centred and scaled to fill about 80% of the panel. Pixel points in, pixel points out.
+ */
+export function fitToPanel(points: OverlayPoint[], w: number, h: number, fit?: PanelFit | null): OverlayPoint[] {
+  const box = bodyBox(points);
+  if (!box) return points;
+  const torso = torsoCentre(points);
+  let place: (p: OverlayPoint) => OverlayPoint;
+  if (fit && torso) {
+    place = (p) => ({ x: fit.torso.x + (p.x - torso.x) * fit.k, y: fit.torso.y + (p.y - torso.y) * fit.k, visibility: p.visibility });
+  } else {
+    const bw = box.x1 - box.x0, bh = (box.y1 - box.y0) * GROUND_ROOM;
+    if (!(bw > 0 && bh > 0)) return points;
+    const k = Math.min(PANEL_FILL * h / bh, PANEL_FILL * w / bw, 3.5);
+    const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+    place = (p) => ({ x: w / 2 + (p.x - cx) * k, y: h / 2 + (p.y - cy) * k, visibility: p.visibility });
+  }
+  const placed = points.map(place);
+  const out = bodyBox(placed);
+  if (!out) return placed;
+  // Keep every body joint, the feet and the ground line inside a small margin
+  const mx = 0.06 * w, my = 0.06 * h;
+  const dy = out.y1 + (out.y1 - out.y0) * (GROUND_ROOM - 1) > h - my ? h - my - (out.y1 + (out.y1 - out.y0) * (GROUND_ROOM - 1)) : out.y0 < my ? my - out.y0 : 0;
+  const dx = out.x1 > w - mx ? w - mx - out.x1 : out.x0 < mx ? mx - out.x0 : 0;
+  return dx === 0 && dy === 0 ? placed : placed.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy }));
 }
 
 /** Width of a limb at each end, as a share of the body width: thick at the root, thin at the end. */
@@ -627,6 +731,12 @@ export function paintOverlay(ctx: CanvasRenderingContext2D, points: OverlayPoint
 
   if (options.panel) {
     drawGround(ctx, points, box.height, scale);
+    // A knee that is missing, with hip and ankle usable, is bridged as one piece; otherwise the leg is left out cleanly
+    for (const [hip, knee, ankle] of [[L.lHip, L.lKnee, L.lAnkle], [L.rHip, L.rKnee, L.rAnkle]]) {
+      if (!seen(points[knee]) && seen(points[hip]) && seen(points[ankle]) && !covered(hip, ankle)) {
+        bones.push({ points: [points[hip], points[ankle]], quiet: boneIsQuiet(hip, knee, options.mode, options.hand), ids: [hip, ankle] });
+      }
+    }
     const panelWidth = Math.max(6 * scale, 0.03 * box.height);
     const edge = 2 * scale;
     const quietJoints = new Set<number>(), loudJoints = new Set<number>();
@@ -638,8 +748,12 @@ export function paintOverlay(ctx: CanvasRenderingContext2D, points: OverlayPoint
     for (const bone of bones.filter((bone) => !bone.quiet)) {
       drawLimb(ctx, bone.points[0], bone.points[1], bone.ids ? taper(bone.ids[0], bone.ids[1]) : [0.8, 0.8], panelWidth, bone.ids ? FIGURE_FRONT : 'rgba(240,226,190,0.78)', edge);
     }
+    // A node belongs to a drawn bone. A lone joint with no limb is never drawn as a floating dot.
+    const drawn = new Set<number>();
+    for (const bone of bones) for (const id of bone.ids ?? []) drawn.add(id);
+    for (const highlight of options.highlights ?? []) for (const limb of highlight.limbs) for (const id of limb) drawn.add(id);
     for (const index of OVERLAY_JOINTS) {
-      if (index === L.nose || !seen(points[index])) continue;
+      if (index === L.nose || !seen(points[index]) || !drawn.has(index)) continue;
       drawNode(ctx, points[index], panelWidth * 0.42, quietJoints.has(index) && !loudJoints.has(index) ? FIGURE_BACK : FIGURE_FRONT);
     }
   } else {
