@@ -2,8 +2,7 @@
 // The clean clip and, beside it, the skeleton on its own panel. The skeleton is never drawn on top of the video.
 // The panel follows the video's own clock, so scrubbing or playing keeps the two together.
 import { useEffect, useRef } from 'react';
-import { poseAt } from '@/lib/net-lab/replay/geometry';
-import { fitToPanel, paintOverlay, paintTimeBadge } from '@/lib/analysis/pose-overlay';
+import { fitToPanel, paintOverlay, paintTimeBadge, stableFit, smoothOverlayFrame } from '@/lib/analysis/pose-overlay';
 import type { Landmark } from '@/lib/analysis/pose-metrics';
 
 export function SkeletonBeside({ src, frames, times, width, height }: { src: string; frames: Landmark[][]; times: number[]; width: number; height: number }) {
@@ -15,7 +14,6 @@ export function SkeletonBeside({ src, frames, times, width, height }: { src: str
   useEffect(() => {
     const video = videoRef.current, canvas = canvasRef.current;
     if (!video || !canvas) return;
-    const poses = frames.map((lm, i) => ({ t: times[i], lm }));
     let raf = 0;
     let lastT = -1;
     const paint = () => {
@@ -27,10 +25,13 @@ export function SkeletonBeside({ src, frames, times, width, height }: { src: str
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.clearRect(0, 0, cw, ch);
-          const lm = poseAt(poses, video.currentTime, 0.15);
+          // The nearest stored frame, bridged over short dropouts and placed with the clip's one stable scale
+          let near = 0;
+          while (near < times.length - 1 && times[near + 1] <= video.currentTime) near++;
+          const lm = Math.abs((times[near] ?? Infinity) - video.currentTime) < 0.15 ? smoothOverlayFrame(frames, near, times) : null;
           if (lm && cw > 0 && ch > 0) {
             const pixels = lm.map((p) => ({ x: p.x * cw, y: p.y * ch, visibility: p.visibility }));
-            paintOverlay(ctx, fitToPanel(pixels, cw, ch), { mode: 'batting', hand: 'right', scale: dpr, headCap: 22 * dpr, panel: true });
+            paintOverlay(ctx, fitToPanel(pixels, cw, ch, stableFit(frames, cw, ch)), { mode: 'batting', hand: 'right', scale: dpr, headCap: 22 * dpr, panel: true });
           }
           paintTimeBadge(ctx, video.currentTime, dpr);
         }

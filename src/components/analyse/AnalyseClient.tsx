@@ -30,7 +30,7 @@ import { FilmTipList } from '@/components/analyse/FilmTips';
 import { batBlurNote, PRE_SLOWED_NOTE, readFileClipInfo } from '@/lib/analysis/frame-rate';
 import { GUIDE_SEEN_KEY, guideCardFor, guideIndex, type GuideCardId } from '@/lib/analysis/film-guide';
 import {
-  fitToPanel, highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
+  fitToPanel, stableFit, highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
 } from '@/lib/analysis/pose-overlay';
 import { SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/analysis/framing';
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
@@ -47,6 +47,7 @@ import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-d
 import { MAX_BALLS, pickBestWorst, settledBalls } from '@/lib/analysis/film-session';
 import { FilmBalls } from '@/components/analyse/FilmBalls';
 import { Disclosure } from '@/components/ui/Disclosure';
+import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { BULK_BALL_LIMIT, BULK_READ_MS, SINGLE_CLIP_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
 import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type ShotWindow } from '@/lib/analysis/shot-split';
 
@@ -310,13 +311,15 @@ function screenScale(canvas: HTMLCanvasElement) {
 
 function drawPose(ctx: CanvasRenderingContext2D, lm: NormalizedLandmark[], options?: {
   mode: Mode; hand: Hand; view: View; shot?: ShotType; metrics?: MetricResult[]; highlights?: boolean; badge?: number;
+  /** All the clip's frames: the panel then keeps one stable scale for the whole clip */
+  clip?: NormalizedLandmark[][];
 }) {
   const { width: w, height: h } = ctx.canvas;
   const k = screenScale(ctx.canvas);
   const withBat = options?.metrics ? withBatLandmarks(lm, options.metrics) : lm;
   const raw = withBat.map((point) => ({ x: point.x * w, y: point.y * h, visibility: point.visibility }));
   // Fit the batter to the panel: centred, with padding, so a small or off-centre player never leaves a big empty void
-  const points = fitToPanel(raw, w, h);
+  const points = fitToPanel(raw, w, h, options?.clip ? stableFit(options.clip, w, h) : null);
   paintOverlay(ctx, points, {
     mode: options?.mode ?? 'batting',
     hand: options?.hand ?? 'right',
@@ -676,7 +679,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       if (!canvas || !ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const settings = settingsRef.current;
-      drawPose(ctx, smoothOverlayFrame(data.frames, entry.key), {
+      drawPose(ctx, smoothOverlayFrame(data.frames, entry.key, data.times), {
+        clip: data.frames,
         mode: settings.mode, hand: settings.hand, view: settings.view, shot: entry.shot,
         metrics: entry.analysis.metrics, highlights: true,
       });
@@ -854,6 +858,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const settings = settingsRef.current;
         drawPose(ctx, smoothOverlayFrame(recording.frames, analysis.keyFrame), {
+          clip: recording.frames,
           mode: settings.mode, hand: settings.hand, view: settings.view,
           shot: settings.mode === 'batting' ? st : undefined,
           metrics: analysis.metrics, highlights: true,
@@ -1385,7 +1390,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const key = frameAt?.key;
       const near = key != null && highlightsVisible(data.times[at] ?? 0, data.times[key] ?? 0);
-      drawPose(ctx, smoothOverlayFrame(data.frames, at), {
+      drawPose(ctx, smoothOverlayFrame(data.frames, at, data.times), {
+        clip: data.frames,
         mode, hand, view, shot: mode === 'batting' ? (shots?.[shotPick]?.shot ?? (shotType === 'auto' ? reading?.shot : shotType)) : undefined,
         metrics: results ?? undefined, highlights: near || at === key, badge: data.times[at],
       });
@@ -1415,7 +1421,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         if (Math.abs(data.times[cursor] - time) < 0.12) {
           const key = frameAt?.key;
           const near = key != null && highlightsVisible(time, data.times[key] ?? time);
-          drawPose(ctx, smoothOverlayFrame(data.frames, cursor), {
+          drawPose(ctx, smoothOverlayFrame(data.frames, cursor, data.times), {
+            clip: data.frames,
             mode, hand, view, shot: mode === 'batting' ? (shots?.[shotPick]?.shot ?? (shotType === 'auto' ? reading?.shot : shotType)) : undefined,
             metrics: results ?? undefined, highlights: near, badge: time,
           });
@@ -1599,7 +1606,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
           style={{ borderColor: 'rgba(198,255,26,0.3)', background: 'rgba(198,255,26,0.08)' }}>
           <span className="font-medium text-white">Highlights ready</span>
-          <Link href="/highlights" className="font-semibold hover:underline" style={{ color: GOLD }}>View your reel →</Link>
+          <Link href="/highlights" className="font-semibold hover:underline" style={{ color: GOLD }}>View your reel <ArrowRight aria-hidden size={16} className="inline" /></Link>
         </div>
       )}
 
@@ -1724,12 +1731,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           <div className="mt-4">
             <div className="flex items-center gap-2">
               <Button variant="secondary" onClick={() => showFrame((frameAt.index ?? frameAt.key) - 1)}
-                disabled={frameAt.index === 0} aria-label="Previous frame">◀ Frame</Button>
+                disabled={frameAt.index === 0} aria-label="Previous frame"><ChevronLeft aria-hidden size={18} className="mr-1 inline" />Frame</Button>
               <input type="range" min={0} max={frameAt.total - 1} step={1} value={frameAt.index ?? frameAt.key}
                 onChange={(event) => showFrame(Number(event.target.value))}
                 className="h-2 min-w-0 flex-1 accent-[#C6FF1A]" aria-label="Move through the clip frame by frame" />
               <Button variant="secondary" onClick={() => showFrame((frameAt.index ?? frameAt.key) + 1)}
-                disabled={frameAt.index === frameAt.total - 1} aria-label="Next frame">Frame ▶</Button>
+                disabled={frameAt.index === frameAt.total - 1} aria-label="Next frame">Frame<ChevronRight aria-hidden size={18} className="ml-1 inline" /></Button>
             </div>
             <div className="mt-2 flex items-center justify-between gap-3 text-xs text-neutral-400">
               <span>{frameAt.index === null ? 'Playing' : `Frame ${frameAt.index + 1} of ${frameAt.total}${frameAt.index === frameAt.key ? ' · key position' : ''}`}</span>
@@ -1873,7 +1880,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                     </button>
                     {shots.length > 1 && (
                       <button type="button" onClick={() => removeShot(i)} aria-label={`Remove ${mode === 'bowling' ? 'ball' : 'shot'} ${i + 1}`}
-                        className="rounded-lg border border-white/10 px-3 text-sm text-neutral-400 hover:bg-white/[0.05] hover:text-white"><Glyph e="✕" /></button>
+                        className="rounded-lg border border-white/10 px-3 text-sm text-neutral-400 hover:bg-white/[0.05] hover:text-white"><X aria-hidden size={18} /></button>
                     )}
                     </div>
                   </li>
@@ -1882,8 +1889,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             </ul>
             <p className="mt-3 text-xs leading-relaxed text-neutral-500">
               {mode === 'bowling'
-                ? 'Deliveries are found from the bowling arm coming over. If one is missing, move the clip to its release with the frame buttons and tap "Mark a ball here". Use ✕ to take out anything that was not a delivery.'
-                : 'Shots are found from the movement of the hands, so a leave can be missed. If one is missing, move the clip to it with the frame buttons and tap "Mark a shot here". Use ✕ to take out anything that was not a shot. To correct a shot\'s name, open it and pick the right shot type above.'}
+                ? 'Deliveries are found from the bowling arm coming over. If one is missing, move the clip to its release with the frame buttons and tap "Mark a ball here". Use the cross to take out anything that was not a delivery.'
+                : 'Shots are found from the movement of the hands, so a leave can be missed. If one is missing, move the clip to it with the frame buttons and tap "Mark a shot here". Use the cross to take out anything that was not a shot. To correct a shot\'s name, open it and pick the right shot type above.'}
             </p>
           </Card>
       )}
@@ -1901,11 +1908,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             const eyesFar = onFarClip && results.some((m) => m.key === 'headLevel' && m.clearReason === 'far');
             const batNotClear = onFarClip && results.some((m) => m.clearReason === 'bat');
             const shoulderHidden = onFarClip && results.some((m) => m.key === 'shoulderLevel' && m.clearReason === 'far');
-            // The reason named is always one a measure actually reported; never "blur" without a blurred measure
+            // The reason named is always one a measure actually reported, and so is the part named with it
+            const failedMetric = results.find((m) => m.confidence === 'low' && m.clearReason && m.clearReason !== 'far' && m.clearReason !== 'bat');
             const clipReason = tooSmall ? 'small' as const : viewMismatch ? 'angle' as const
-              : results.find((m) => m.confidence === 'low' && m.clearReason && m.clearReason !== 'far' && m.clearReason !== 'bat')?.clearReason
+              : failedMetric?.clearReason
               ?? (detail.warnings.some((warning) => /feet|whole body/i.test(warning)) ? 'hidden' as const : null);
-            const clipLine = (detail.confidence === 'low' || fewClear) && clipReason ? retakeLine('head', clipReason, view) : null;
+            const clipLine = (detail.confidence === 'low' || fewClear) && clipReason ? retakeLine(failedMetric?.key ?? 'clip', clipReason, view) : null;
             const retakeText = clipLine ?? plan.line;
             const hidden = hideOverallScore(detail.confidence, plan.withhold, onFarClip, results);
             const farNote = detail.farNotice ?? (detail.farPx !== undefined && detail.farPx < SMALL_PLAYER_PX ? SMALL_PLAYER_MESSAGE : null);

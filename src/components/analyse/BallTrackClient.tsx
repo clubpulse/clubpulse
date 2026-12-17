@@ -252,8 +252,8 @@ function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame }: VideoOverla
         lineHeight: 1.6,
         backdropFilter: 'blur(4px)',
       }}>
-        <span style={{ color: GOLD }}>●</span> Ball detected<br />
-        <span style={{ color: '#ef4444' }}>●</span> Bounce point
+        <span aria-hidden style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 5, background: GOLD, marginRight: 6 }} /> Ball detected<br />
+        <span aria-hidden style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 5, background: '#ef4444', marginRight: 6 }} /> Bounce point
       </div>
     </div>
   );
@@ -317,7 +317,7 @@ type ResultTab = 'video' | 'pitchmap';
 
 function ResultTabs({ active, onChange }: { active: ResultTab; onChange: (t: ResultTab) => void }) {
   const tabs: [ResultTab, string][] = [
-    ['video',    '▶ Video Overlay'],
+    ['video',    'Video Overlay'],
     ['pitchmap', 'Pitch Map'],
   ];
   return (

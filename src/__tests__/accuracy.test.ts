@@ -76,7 +76,7 @@ describe('retake when a key reading is unclear', () => {
   const metric = (key: string, confidence: 'high' | 'low' = 'high') => ({ key, confidence, clearReason: 'blur' as const });
 
   it('names the failure and hides the score only when too many key readings fail', () => {
-    expect(retakeLine('armStraightness', 'blur', 'side')).toBe('Arm was blurred: film in brighter light, use slow-mo/60fps if available');
+    expect(retakeLine('armStraightness', 'blur', 'side')).toBe('Arm was hard to track on this clip: film in brighter light, or hold the phone steady');
     expect(retakeLine('frontKnee', 'small', 'side')).toBe('You were too small: step closer so you fill most of the screen');
     expect(retakeLine('headStability', 'angle', 'front')).toBe('Body was side-on: film from front-on for this check');
     expect(retakeLine('headOverKnee', 'hidden', 'side')).toBe('Joint hidden: make sure the whole body stays in view');
@@ -97,7 +97,7 @@ describe('retake when a key reading is unclear', () => {
       metric('headStability'),
     ], 'bowling', 'side');
     expect(many.withhold).toBe(true);
-    expect(many.line).toBe('Arm was blurred: film in brighter light, use slow-mo/60fps if available');
+    expect(many.line).toBe('Arm was hard to track on this clip: film in brighter light, or hold the phone steady');
     expect(many.line).not.toMatch(/°/);
   });
 });

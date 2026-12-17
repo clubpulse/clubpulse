@@ -98,8 +98,9 @@ describe('simplified pose overlay', () => {
     const smoothed = smoothOverlayFrame(frames, 2);
     expect(smoothed[L.rWrist].x).toBeGreaterThan(0);
     expect(smoothed[L.rWrist].x).toBeLessThan(10);
-    const hidden = frames.map((points, index) => index === 2 ? frame(10, 0.1) : points);
-    expect(smoothOverlayFrame(hidden, 2)[L.rWrist].x).toBe(10);
-    expect(smoothOverlayFrame(hidden, 2)[L.rWrist].visibility).toBe(0.1);
+    // Hidden for longer than a short gap (0.15 s at 30 fps is 5 frames): left as it was, not drawn
+    const long = Array.from({ length: 12 }, (_, index) => index >= 3 && index <= 9 ? frame(10, 0.1) : frame(0));
+    expect(smoothOverlayFrame(long, 6)[L.rWrist].x).toBe(10);
+    expect(smoothOverlayFrame(long, 6)[L.rWrist].visibility).toBe(0.1);
   });
 });
