@@ -16,7 +16,7 @@ export type GuideCard = {
 
 export type FilmTipId = 'speed' | 'light' | 'view';
 export type Platform = 'ios' | 'android' | 'other';
-export type FilmTip = { id: FilmTipId; text: string; hints: string[] };
+export type FilmTip = { id: FilmTipId; text: string; hints: string[]; /** Small Lime label above the text */ label?: string };
 
 /** The phone the person is on, from the browser's user agent (the app's analyse tab is the same page in a web view). */
 export function platformFromUserAgent(ua: string): Platform {
@@ -25,22 +25,16 @@ export function platformFromUserAgent(ua: string): Platform {
   return 'other';
 }
 
-const IPHONE_HINT = 'iPhone: Slo-Mo, or Settings > Camera > Record Video > 60 fps.';
-const ANDROID_HINTS = [
-  'Samsung: tap the 30/60 badge in Video mode.',
-  'Pixel: Video settings > Frame rate > 60 FPS.',
-  'Others: Video settings > resolution/frame rate.',
+export const RECOMMENDED_LEAD = '4K at 60 fps, keep the whole player in frame.';
+const DEVICE_HINTS = [
+  'iPhone: Settings > Camera > Record Video > 4K at 60 fps.',
+  'Android: Camera > Video > 4K at 60 fps.',
 ];
 
-/** The three pre-record points, per phone. Android gets 60 fps normal video, not slow-mo (some Android slow-mo files are saved already slowed). */
-export function filmTips(platform: Platform): FilmTip[] {
-  const speed: FilmTip = platform === 'android'
-    ? { id: 'speed', text: 'Set Video to 60 fps. Normal speed, not slow-mo.', hints: ANDROID_HINTS }
-    : platform === 'ios'
-      ? { id: 'speed', text: 'Film in slow-mo (120 fps) or at least 60 fps.', hints: [IPHONE_HINT] }
-      : { id: 'speed', text: 'Film in slow-mo (120 fps) or at least 60 fps.', hints: [IPHONE_HINT, 'Android: set Video to 60 fps, normal speed.'] };
+/** The pre-record points. One recommendation for every phone: 4K at 60 fps, normal speed, with the same two device hints. */
+export function filmTips(_platform: Platform = 'other'): FilmTip[] {
   return [
-    speed,
+    { id: 'speed', label: 'Recommended settings', text: RECOMMENDED_LEAD, hints: DEVICE_HINTS },
     { id: 'light', text: 'Film in good light.', hints: [] },
     { id: 'view', text: 'Pulls, hooks and cuts: film side-on. Drives: front-on.', hints: [] },
   ];
@@ -92,7 +86,7 @@ export const GUIDE_CARDS: GuideCard[] = [
     id: 'settings',
     title: 'Phone settings',
     alt: 'Three icons: a speed gauge for frame rate, a sun for good light, and a phone for the camera view.',
-    lines: FILM_TIPS.map((tip) => tip.text),
+    lines: FILM_TIPS.map((tip) => (tip.label ? `${tip.label}: ${tip.text}` : tip.text)),
   },
 ];
 

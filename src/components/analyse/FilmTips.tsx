@@ -25,7 +25,8 @@ export function FilmTipList({ compact = false }: { compact?: boolean }) {
               <Icon size={20} color="#C6FF1A" strokeWidth={2} />
             </span>
             <span className="text-sm leading-relaxed text-neutral-200">
-              {tip.text}
+              {tip.label && <span className="mb-0.5 block text-xs font-semibold uppercase tracking-wide text-[#C6FF1A]">{tip.label}</span>}
+              {tip.label ? <span className="font-medium text-white">{tip.text}</span> : tip.text}
               {tip.hints.map((hint) => <span key={hint} className="mt-0.5 block text-xs text-neutral-400">{hint}</span>)}
             </span>
           </li>
