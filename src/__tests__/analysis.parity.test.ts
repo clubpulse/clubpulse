@@ -26,8 +26,7 @@ describe('Analysis parity', () => {
     expect(hrefs(['player'])).toEqual([...PLAYER, ...MORE]);
     expect(pillarSections('technique', aud(['player'])).map((s) => s.title)).toEqual([null, 'More']);
     expect(phone('player')).toEqual({
-      // Latest fix is an app screen with no website page: it sits last in the phone's Analysis grid
-      main: ['analyse', 'coaching', 'development', 'report', 'progress', 'clear-fix'],
+      main: ['analyse', 'coaching', 'development', 'report', 'progress'],
       more: ['highlights', 'log-game', 'mentor', 'opposition', 'cv'],
       rest: [],
     });

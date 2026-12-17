@@ -105,22 +105,28 @@ describe('The player Home is four calm blocks', () => {
 });
 
 describe('Where the removed Home shortcuts live now', () => {
-  it('puts Latest fix in Analysis and Ask my coach in Academy, behind its switch and hidden for juniors', async () => {
-    const { pillarTiles } = await import('../../expo/lib/pillars');
-    const viewer = { roles: ['player'] as never[], junior: false, switches: { store: false, deals: false, cards: false } };
-    const keys = (k: 'technique' | 'academy', v = viewer) => { const t = pillarTiles(k, v as never); return [...t.top, ...(t.big ? [t.big] : []), ...t.rest].map((l) => l.key); };
-    expect(keys('technique')).toContain('clear-fix');
-    expect(keys('technique', { ...viewer, roles: ['coach'] as never[] })).not.toContain('clear-fix');
-    // The switch is off in tests, so Ask my coach is hidden; the link itself is defined for players and adults only
-    expect(keys('academy')).not.toContain('ask-coach');
-    const menu = read('lib/menu.ts');
-    expect(menu).toMatch(/key: 'ask-coach'[^\n]*route: '\/ask-coach', for: \['player'\], strict: true, adult: true/);
-    expect(menu).toMatch(/link\.key === 'ask-coach' && !COACH_CHAT_ENABLED/);
-    expect(read('lib/pillars.ts')).toMatch(/'coach-ai', 'ask-coach'\]/);
+  // Analysis and Academy render HubLanding, so that is where the tiles are
+  const hub = read('components/v6/HubLanding.tsx');
+  it('puts Latest fix in the player Analysis tab', () => {
+    const analysis = hub.slice(hub.indexOf("case 'player:analysis'"), hub.indexOf("case 'player:academy'"));
+    expect(analysis).toMatch(/LATEST FIX/);
+    expect(analysis).toMatch(/Before and after/);
+    expect(analysis).toMatch(/One fix at a time/);
+    expect(analysis).toMatch(/screen: '\/clear-fix'/);
   });
-  it('leaves replay, quiz and check-in without new links: Analysis, Academy and Wellness already cover them', () => {
-    const menu = read('lib/menu.ts');
-    for (const route of ['/replay', '/quiz', '/checkin']) expect(menu).not.toContain(`route: '${route}'`);
+  it('puts Ask my coach in the player Academy tab, behind its switch and never for a junior', () => {
+    const academy = hub.slice(hub.indexOf("case 'player:academy'"), hub.indexOf("case 'player:wellness'"));
+    expect(academy).toMatch(/COACH_CHAT_ENABLED && !junior/);
+    expect(academy).toMatch(/ASK MY COACH/);
+    expect(academy).toMatch(/screen: '\/ask-coach'/);
+    expect(hub).toMatch(/extrasFor\(role, tab, go, isJunior\)/);
+    expect(hub).toMatch(/import \{ COACH_CHAT_ENABLED \} from '..\/..\/constants\/features'/);
+  });
+  it('leaves replay, quiz and check-in without new links', () => {
+    for (const route of ['/replay', '/quiz', '/checkin']) expect(hub).not.toContain(`'${route}'`);
+  });
+  it('does not add them to the old menu or pillar lists', () => {
+    for (const f of ['lib/menu.ts', 'lib/pillars.ts']) expect(read(f)).not.toMatch(/clear-fix|ask-coach/);
   });
 });
 

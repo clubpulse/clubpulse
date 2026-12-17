@@ -49,7 +49,7 @@ export const PILLARS: Pillar[] = [
     key: 'technique', tab: 'technique', title: 'Analysis', emoji: 'direct-hit', icon: 'analytics', from: '#FBBF24', to: '#FDE68A',
     tagline: 'Film your batting or bowling and see exactly what to work on.',
     big: 'analyse',
-    top: ['coaching', 'development', 'report', 'progress', 'form', 'clear-fix'],
+    top: ['coaching', 'development', 'report', 'progress', 'form'],
     extra: [
       { key: 'highlights', label: 'Highlights', detail: 'The best clips from a session', icon: 'clapper-board', route: '/web?path=%2Fhighlights&title=Highlights', for: PLAYING, shelf: 'more' },
       { key: 'log-game', label: 'Log Game', detail: 'Record how a game went', icon: 'clipboard', route: '/web?path=%2Flog-performance&title=Log%20Game', for: ['player'], strict: true, shelf: 'more' },
@@ -94,7 +94,7 @@ export const PILLARS: Pillar[] = [
     key: 'academy', tab: 'learn', title: 'Academy', emoji: 'books', icon: 'school', from: '#2DD4BF', to: '#5EEAD4',
     tagline: 'Learn the game: its Laws, its tactics and its skills.',
     big: 'academy',
-    top: ['games', 'plan', 'coach-ai', 'ask-coach'],
+    top: ['games', 'plan', 'coach-ai'],
     extra: [
       { key: 'plan', label: 'Net Plan', detail: 'Your practice plan for this week', icon: 'spiral-calendar-pad', route: '/academy-plan', for: PLAYING },
       { key: 'umpire', label: "Umpire's Call", detail: 'Five decisions a day', icon: 'white-up-pointing-index', route: '/knowledge/umpire' },
