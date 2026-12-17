@@ -34,7 +34,7 @@ function Tile({ href, label, title, sub, color, icon }: { href: string; label: s
 export function Catalogue({ academy }: { academy: AcademyResponse }) {
   const next = academy.next;
   return (
-    <section aria-label="Academy" style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 980 }}>
+    <section aria-label="Academy" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {academy.unavailable && <p role="alert" style={{ ...panel, margin: 0 }}>{academy.unavailable}</p>}
 
       <div style={{ ...panel, background: 'rgba(45,212,191,0.1)', border: '1px solid rgba(45,212,191,0.45)' }}>

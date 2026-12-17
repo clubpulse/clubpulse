@@ -33,7 +33,7 @@
 @media (max-width: 767px) { .app-v6 .app-mark { display: block; } }
 
 /* Content column */
-.app-v6 .app-content { width: 100%; max-width: 1400px; padding: 32px; display: flex; flex-direction: column; gap: 18px; }
+.app-v6 .app-content { width: 100%; max-width: none; padding: 32px; display: flex; flex-direction: column; gap: 18px; }
 
 /* Home: one grid, two columns on desktop. Blocks are the design's cards. */
 .app-v6 .app-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: stretch; max-width: none; }

@@ -15,7 +15,7 @@ export default async function FormGuidePage() {
   const coach = audience.roles.includes('coach');
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 980 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div>
         <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>Active roster</div>
         <PageTitle>My Students</PageTitle>
