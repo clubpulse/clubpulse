@@ -36,9 +36,9 @@ const seg = (key: string, label: string, web: string, owns?: string[]): Segment 
 const PLAYER: HubTab[] = [
   { key: 'home', label: 'Home', icon: 'house-building', color: '#60A5FA', web: '/dashboard', segments: [seg('today', 'Today', '/dashboard'), seg('progress', 'Progress', '/development', ['/player-report']), seg('schedule', 'Schedule', '/small-group', ['/availability', '/match-day'])] },
   { key: 'analysis', label: 'Analysis', icon: 'direct-hit', color: '#FBBF24', web: '/technique', owns: ['/small-group'],
-    segments: [seg('clip', 'Clip', '/analyse', ['/analyse/replay']), seg('coach-ai', 'Coach AI', '/companion'), seg('net-lab', 'Net Lab', '/analyse?tab=netlab'), seg('history', 'History', '/coaching-history', ['/highlights'])] },
+    segments: [seg('clip', 'Clip', '/analyse', ['/analyse/replay']), seg('net-lab', 'Net Lab', '/analyse?tab=netlab'), seg('history', 'History', '/coaching-history', ['/highlights'])] },
   { key: 'academy', label: 'Academy', icon: 'books', color: '#2DD4BF', web: '/academy', owns: ['/games'],
-    segments: [seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('manual', 'Coaching Manual', '/academy/coach')] },
+    segments: [seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('coach-ai', 'Coach AI', '/companion'), seg('manual', 'Coaching Manual', '/academy/coach')] },
   { key: 'wellness', label: 'Wellness', icon: 'orange-heart', color: '#F472B6', web: '/wellness', hideForJunior: true,
     segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery and workload', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('support', 'Support', '/wellness/support')] },
   { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/community', hideForJunior: true,

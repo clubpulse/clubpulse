@@ -72,6 +72,13 @@ describe('menu by role', () => {
     }
   });
 
+  it('keeps Coach AI in the Academy group, not Analysis', () => {
+    const groups = menuFor(aud(['player']));
+    const inGroup = (key: string) => (groups.find((g) => g.key === key)?.links ?? []).map((l) => l.href);
+    expect(inGroup('academy')).toContain('/companion');
+    expect(inGroup('technique')).not.toContain('/companion');
+  });
+
   it('gives a player the playing pages', () => {
     const h = hrefs(aud(['player']));
     for (const p of ['/availability', '/analyse', '/development', '/log-performance', '/wellness', '/scratch-cards', '/finance']) expect(h).toContain(p);
