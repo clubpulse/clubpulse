@@ -1,4 +1,5 @@
-// Home at launch: a greeting and the role, that role's four cards, then Today's Steps. Nothing else.
+// Home at launch: a greeting and the role, then that role's dashboard. A player sees four calm blocks (quote, Lime fix card,
+// Coach AI prompt, Next step and This week). Today's Steps lives in the Wellness tab.
 // The streak, Bonus Points, the Scorebook list, Rewards and the next-fixture card are parked behind flags
 // (HOME_EXTRAS_ENABLED, FIXTURES_ENABLED). The role under the greeting switches what Home and the footer show.
 
@@ -8,7 +9,6 @@ import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { StepsCard } from '../../components/StepsCard';
 import { StreakCard } from '../../components/StreakCard';
 import { useScoresWallet } from '../../hooks/useScoresWallet';
 import { useSteps } from '../../hooks/useSteps';
@@ -217,6 +217,7 @@ export default function HomeScreen() {
             child={child}
             onChild={setChild}
             firstName={firstName}
+            hideHeader
             nextSlot={FIXTURES_ENABLED && matchInDashboard ? matchCard : undefined}
           />
         ) : null}
@@ -258,16 +259,6 @@ export default function HomeScreen() {
           </Pressable>
         )}
 
-        {/* ── Steps: only on the phone ── */}
-        <StepsCard
-          steps={steps.steps}
-          source={steps.source}
-          status={steps.status}
-          syncing={steps.syncing}
-          result={steps.result}
-          error={steps.error}
-          onSync={refreshAll}
-        />
         {HOME_EXTRAS_ENABLED && <StreakCard streakDay={steps.result?.streakDay ?? 0} onUsed={refreshWallet} />}
 
         {/* ── Parked at launch: Rewards, the Scorebook list and the upsell ── */}

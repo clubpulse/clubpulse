@@ -8,7 +8,9 @@ describe('Home frame', () => {
   it('opens with the V6 header and the day\'s quote, and has no film button', () => {
     const s = read('components/RoleDashboard.tsx');
     expect(s).toMatch(/DailyQuote/);
-    expect(s).toMatch(/<Header sub=\{dayPart\(\)\}/);
+    // Home has its own greeting bar, so it hides this title; the role screen keeps it
+    expect(s).toMatch(/\{!hideHeader && <Header sub=\{dayPart\(\)\}/);
+    expect(read('app/(tabs)/index.tsx')).toMatch(/hideHeader/);
     expect(s).not.toMatch(/page\.action/);
     expect(s).not.toMatch(/Film & report/);
   });
@@ -52,11 +54,10 @@ describe('Coach, parent and community screens', () => {
     const l = read('app/_layout.tsx');
     for (const n of ['my-students', 'coach-chat', 'net-challenges', 'parent-controls']) expect(l).toContain(`name="${n}"`);
   });
-  it('links them from Home, keeps chat behind its flag, and keeps Net Challenges off a junior home', () => {
+  it('links the coach, admin and parent shortcuts from their Home, and keeps Net Challenges in the Community tab', () => {
     const d = read('components/RoleDashboard.tsx');
     expect(d).toMatch(/\/my-students/); expect(d).toMatch(/\/parent-controls/);
-    expect(d).toMatch(/role === 'player' && !isJunior \? \[\{ label: 'Net Challenges'/);
-    expect(d).not.toMatch(/COMMUNITY_ENABLED && !isJunior/);
+    expect(read('lib/pillars.ts')).toMatch(/key: 'challenges', label: 'Net Challenges'/);
     expect(read('app/my-students.tsx')).toMatch(/COACH_CHAT_ENABLED/);
     expect(read('constants/features.ts')).toMatch(/COACH_CHAT_ENABLED = process\.env\.EXPO_PUBLIC_COACH_CHAT_ENABLED === 'true'/);
   });
@@ -65,11 +66,11 @@ describe('Coach, parent and community screens', () => {
   });
 });
 
-describe('Analysis fix, check-in and Ask my coach entry', () => {
-  it('registers the screens and links them from the player Home', () => {
+describe('Analysis fix, check-in, replay and quiz screens', () => {
+  it('stay registered, but are no longer shortcuts on the player Home', () => {
     const l = read('app/_layout.tsx'); const d = read('components/RoleDashboard.tsx');
-    for (const n of ['clear-fix', 'checkin', 'ask-coach']) expect(l).toContain(`name="${n}"`);
-    expect(d).toMatch(/\/clear-fix/); expect(d).toMatch(/\/checkin/); expect(d).toMatch(/COACH_CHAT_ENABLED \? \[\{ label: 'Ask my coach'/);
+    for (const n of ['clear-fix', 'checkin', 'ask-coach', 'replay', 'quiz']) expect(l).toContain(`name="${n}"`);
+    for (const gone of ['/clear-fix', '/checkin', '/replay', '/quiz', '/ask-coach', '/net-challenges', 'My progress', '3D replay', 'Quick quiz', 'Daily check-in', 'FIND A COACH']) expect(d).not.toContain(gone);
   });
   it('takes three taps for the check-in and saves neutral stress', () => {
     const c = read('app/checkin.tsx');
@@ -77,12 +78,32 @@ describe('Analysis fix, check-in and Ask my coach entry', () => {
   });
 });
 
-describe('3D replay and quiz', () => {
-  it('registers both screens and links them from the player Home', () => {
-    const l = read('app/_layout.tsx'); const d = read('components/RoleDashboard.tsx');
-    expect(l).toContain('name="replay"'); expect(l).toContain('name="quiz"');
-    expect(d).toMatch(/\/replay/); expect(d).toMatch(/\/quiz/);
+describe('The player Home is four calm blocks', () => {
+  const d = read('components/RoleDashboard.tsx');
+  it('is the quote, the Lime fix card, the Coach AI prompt and one row of Next step and This week', () => {
+    expect(d).toMatch(/const HOME_ROW = \['next', 'score'\]/);
+    expect(d).toMatch(/role === 'player' && card\.key === 'score' \? 'This week'/);
+    expect(d).toMatch(/<LimeCard/); expect(d).toMatch(/<Prompt text="Ask Coach AI about your last clip"/);
   });
+  it('has no Community or Find a coach row, no link list for a player, and no steps card', () => {
+    expect(d).not.toMatch(/COMMUNITY'|DBS-verified coaches/);
+    expect(d).not.toMatch(/role === 'player' \? \[\{ label/);
+    expect(read('app/(tabs)/index.tsx')).not.toMatch(/<StepsCard/);
+  });
+  it('keeps the steps card in the Wellness tab, and never truncates a tile eyebrow', () => {
+    expect(read('app/(tabs)/wellness/index.tsx')).toMatch(/<StepsCard/);
+    expect(read('components/v6/Blocks.tsx')).not.toMatch(/s\.tileLabel[^\n]*numberOfLines/);
+  });
+  it('keeps the coach, parent and admin shortcuts and the parent child switcher', () => {
+    expect(d).toMatch(/role === 'coach' \? \[\{ label: 'My students'/);
+    expect(d).toMatch(/'Report a concern', screen: '\/report-concern'/);
+    expect(d).toMatch(/role === 'admin' \? \[\{ label: 'Safeguarding queue'/);
+    expect(d).toMatch(/role === 'parent' \? \[\{ label: 'Consent and safety'/);
+    expect(d).toMatch(/role === 'parent' && kids\.length > 0/);
+  });
+});
+
+describe('Saving body points', () => {
   it('saves body points when a clip is analysed', () => {
     const a = fs.readFileSync(path.join(__dirname, '../components/analyse/AnalyseClient.tsx'), 'utf8');
     // both saves (one shot, a whole session) and the 3D hand-off go through replayExtra, which keeps the image points and the world points

@@ -81,7 +81,7 @@ export function Tiles({ items }: { items: TileItem[] }) {
     <View style={s.tiles}>
       {items.map((t) => (
         <Pressable key={t.label} onPress={t.onPress} disabled={!t.onPress} accessibilityRole={t.onPress ? 'button' : undefined} style={({ pressed }) => [s.tile, { borderColor: `${t.color}59` }, pressed && { opacity: 0.8 }]}>
-          <View style={s.tileHead}><Ionicons name={t.icon} size={16} color={t.color} /><Text style={[s.tileLabel, { color: t.color }]} numberOfLines={1}>{t.label}</Text></View>
+          <View style={s.tileHead}><Ionicons name={t.icon} size={16} color={t.color} /><Text style={[s.tileLabel, { color: t.color }]}>{t.label}</Text></View>
           <Text style={s.tileTitle}>{t.title}</Text>
           {!!t.sub && <Text style={s.tileSub}>{t.sub}</Text>}
         </Pressable>
