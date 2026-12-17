@@ -6,6 +6,7 @@ export const APP_VIEW_COOKIE = 'cp_app';
 // Pages the phone app is allowed to open in its web view. Anything else falls back to the first.
 const APP_PATHS = [
   '/analyse',
+  '/onboarding',
   '/highlights',
   '/highlights/sessions',
   '/coaching-history',

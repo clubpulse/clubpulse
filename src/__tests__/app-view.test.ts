@@ -3,6 +3,8 @@ import { isCrossSite, safeAppPath } from '@/lib/auth/app-view';
 describe('safeAppPath', () => {
   it('keeps allowed pages and their query', () => {
     expect(safeAppPath('/analyse')).toBe('/analyse');
+    expect(safeAppPath('/onboarding')).toBe('/onboarding');
+    expect(safeAppPath('/onboarding?edit=1')).toBe('/onboarding?edit=1');
     expect(safeAppPath('/highlights?id=abc')).toBe('/highlights?id=abc');
     expect(safeAppPath('/coaching?tab=bookings#top')).toBe('/coaching?tab=bookings');
     expect(safeAppPath('/mentor-match')).toBe('/mentor-match');

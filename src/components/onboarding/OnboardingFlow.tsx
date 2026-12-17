@@ -223,7 +223,7 @@ function ConsentStep({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
-    fetch('/api/upload-consent').then(async (res) => (res.ok ? await res.json() : null)).then((data) => {
+    fetch('/api/upload-consent?surface=analyse').then(async (res) => (res.ok ? await res.json() : null)).then((data) => {
       if (!alive) return;
       if (!data) { setError('Please sign in again.'); return; }
       setInfo(data);
