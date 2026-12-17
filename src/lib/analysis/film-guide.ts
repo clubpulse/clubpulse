@@ -71,7 +71,7 @@ export const GUIDE_CARDS: GuideCard[] = [
       'Bowling: stand about 8–12 m back.',
       'Batting: stand about 4–6 m back.',
       'One batter is expected. Other people in the picture are ignored.',
-      'Filming from far away? Use 4K at 60 fps and keep the whole player in frame.',
+      'Recommended settings: 4K at 60 fps, keep the whole player in frame.',
     ],
   },
   {
