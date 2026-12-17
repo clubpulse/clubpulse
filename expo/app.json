@@ -5,6 +5,9 @@
     "slug": "clubpulse",
     "scheme": "clubpulse",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0A1024",
@@ -97,6 +100,9 @@
         "projectId": "d45db8c3-4bfa-4e3e-a487-c5dd8dc6f75c"
       }
     },
-    "owner": "clubpulseadmin"
+    "owner": "clubpulseadmin",
+    "updates": {
+      "url": "https://u.expo.dev/d45db8c3-4bfa-4e3e-a487-c5dd8dc6f75c"
+    }
   }
 }

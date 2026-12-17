@@ -35,8 +35,11 @@ describe('Expo routes', () => {
     const layout = read('app/_layout.tsx');
     for (const name of ['warmup/readiness', 'warmup/recovery', 'academy-certificate', 'community/sessions', 'community/approvals']) expect(layout).toContain(`name="${name}"`);
   });
-  it('does not switch any Expo flag on in the build profiles', () => {
-    expect(read('eas.json')).not.toMatch(/EXPO_PUBLIC_(COMMUNITY|STORE|VOLUNTEERS|DEALS)_ENABLED/);
+  it('switches only the Community flag on in the build profiles, and on in every one', () => {
+    const eas = read('eas.json');
+    expect(eas).not.toMatch(/EXPO_PUBLIC_(STORE|VOLUNTEERS|DEALS)_ENABLED/);
+    const builds = JSON.parse(eas).build as Record<string, { env: Record<string, string> }>;
+    for (const profile of ['development', 'preview', 'production']) expect(builds[profile].env.EXPO_PUBLIC_COMMUNITY_ENABLED).toBe('true');
   });
 });
 
@@ -63,11 +66,11 @@ describe('Expo parent approvals', () => {
     expect(approvalMessage('waiting')).toMatch(/Waiting for the other/);
     expect(approvalMessage('declined')).toMatch(/closed/);
   });
-  it('is at build 13 in the app config, without switching any flag on', () => {
+  it('is at build 13 in the app config, without switching any flag on other than Community', () => {
     const cfg = JSON.parse(read('app.json')).expo;
     expect(cfg.ios.buildNumber).toBe('13');
     expect(cfg.android.versionCode).toBe(13);
     expect(cfg.version).toBe('1.0.0');
-    expect(read('eas.json')).not.toMatch(/EXPO_PUBLIC_(COMMUNITY|STORE|VOLUNTEERS|DEALS)_ENABLED/);
+    expect(read('eas.json')).not.toMatch(/EXPO_PUBLIC_(STORE|VOLUNTEERS|DEALS)_ENABLED/);
   });
 });

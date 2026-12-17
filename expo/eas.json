@@ -13,29 +13,34 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://www.shiftup.club",
         "EXPO_PUBLIC_SUPABASE_URL": "https://nzdejcuvqpebmcqahups.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_5pRsYWL9hjOJATlh42s2fA_vKfghhUc"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_5pRsYWL9hjOJATlh42s2fA_vKfghhUc",
+        "EXPO_PUBLIC_COMMUNITY_ENABLED": "true"
       }
     },
     "preview": {
       "distribution": "internal",
+      "channel": "preview",
       "ios": {
         "buildConfiguration": "Release"
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://www.shiftup.club",
         "EXPO_PUBLIC_SUPABASE_URL": "https://nzdejcuvqpebmcqahups.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_5pRsYWL9hjOJATlh42s2fA_vKfghhUc"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_5pRsYWL9hjOJATlh42s2fA_vKfghhUc",
+        "EXPO_PUBLIC_COMMUNITY_ENABLED": "true"
       }
     },
     "production": {
       "autoIncrement": true,
+      "channel": "production",
       "ios": {
         "buildConfiguration": "Release"
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://www.shiftup.club",
         "EXPO_PUBLIC_SUPABASE_URL": "https://nzdejcuvqpebmcqahups.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_5pRsYWL9hjOJATlh42s2fA_vKfghhUc"
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_5pRsYWL9hjOJATlh42s2fA_vKfghhUc",
+        "EXPO_PUBLIC_COMMUNITY_ENABLED": "true"
       }
     }
   },
