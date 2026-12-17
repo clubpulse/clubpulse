@@ -1,6 +1,7 @@
 'use client';
 
 import { useUploadConsent } from '@/components/safeguarding/UploadConsentGate';
+import { displayFramesOf } from '@/lib/analysis/display-frames';
 import { Glyph } from '@/components/icons/Glyph';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -131,6 +132,8 @@ function clipReady(video: HTMLVideoElement): Promise<void> {
 
 type ClipFrames = {
   until: number;
+  /** Far read only: the real measured landmarks before pan blanking, for drawing. Same length as `frames`. */
+  display?: NormalizedLandmark[][];
   /** Film session: runs until 18 balls are counted or the player taps Done */
   live?: boolean;
   frames: NormalizedLandmark[][];
@@ -397,7 +400,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const clip = replayClip({ ...replayExtra(recording, video), hand: settingsRef.current.hand });
     onClipRef.current?.({ id, replay: clip ? { ...replayData(clip), at: String(id) } : null });
   }, []);
-  const replayRef = useRef<{ frames: NormalizedLandmark[][]; world?: Array<NormalizedLandmark[] | null>; times: number[]; seen: number; extra: number } | null>(null);
+  const replayRef = useRef<{ frames: NormalizedLandmark[][]; display?: NormalizedLandmark[][]; world?: Array<NormalizedLandmark[] | null>; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
   // Set when the far-distance read produced the poses: size is then judged in source pixels, not share of frame
@@ -679,7 +682,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setReading(entry.read);
     setFrameCount(entry.analysis.framesSeen);
     setResults(entry.analysis.metrics);
-    setDetail({ ...entry.analysis, pose: data.frames[entry.key], width: video.videoWidth, height: video.videoHeight });
+    setDetail({ ...entry.analysis, pose: displayFramesOf(data)[entry.key], width: video.videoWidth, height: video.videoHeight });
     setFrameAt({ index: entry.key, total: data.frames.length, key: entry.key });
     // Far uploaded clips with several shots: the zoom follows the active shot (about a second and a half either side). Live and close clips stay null.
     {
@@ -691,8 +694,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       if (!canvas || !ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const settings = settingsRef.current;
-      drawPose(ctx, smoothOverlayFrame(data.frames, entry.key, data.times), {
-        clip: data.frames,
+      drawPose(ctx, smoothOverlayFrame(displayFramesOf(data), entry.key, data.times), {
+        clip: displayFramesOf(data),
         mode: settings.mode, hand: settings.hand, view: settings.view, shot: entry.shot,
         metrics: entry.analysis.metrics, highlights: true,
       });
@@ -795,7 +798,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         }
         const first = bestAndWorst(entries.map((e) => e.overall))?.best ?? 0;
         coachCache.current.clear();
-        replayRef.current = { frames: recording.frames, world: recording.world, times: recording.times, seen: recording.seen, extra: recording.extra };
+        replayRef.current = { frames: recording.frames, display: recording.display, world: recording.world, times: recording.times, seen: recording.seen, extra: recording.extra };
         setShots(entries);
         setLiveResult(!!recording.live);
         setPhase('done');
@@ -856,7 +859,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const metrics = analysis.metrics;
     setFrameCount(analysis.framesSeen);
     setResults(metrics);
-    setDetail({ ...analysis, pose: recording.frames[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight, farPx: far?.playerPx, farNotice: far?.notice ?? null });
+    setDetail({ ...analysis, pose: displayFramesOf(recording)[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight, farPx: far?.playerPx, farNotice: far?.notice ?? null });
     replayRef.current = fromFile ? { frames: recording.frames, world: recording.world, times: recording.times, seen: recording.seen, extra: recording.extra } : null;
     setZoomBox(fromFile ? clipZoomBox(recording.frames, farRef.current != null) : null);
     setZoomOn(true);
@@ -871,8 +874,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         if (!canvas || !ctx) return;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const settings = settingsRef.current;
-        drawPose(ctx, smoothOverlayFrame(recording.frames, analysis.keyFrame), {
-          clip: recording.frames,
+        drawPose(ctx, smoothOverlayFrame(displayFramesOf(recording), analysis.keyFrame), {
+          clip: displayFramesOf(recording),
           mode: settings.mode, hand: settings.hand, view: settings.view,
           shot: settings.mode === 'batting' ? st : undefined,
           metrics: analysis.metrics, highlights: true,
@@ -1194,6 +1197,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       if (!far || far.unsure || far.frames.length === 0) console.info(`[far] no read: ${far ? (far.unsure ? 'batter not picked with confidence' : 'no frames') : (lastFarFailure ?? 'unknown')}`);
       if (far && !far.unsure && far.frames.length > 0) {
         recording.frames.push(...(far.frames as NormalizedLandmark[][]));
+        recording.display = far.displayFrames as NormalizedLandmark[][];
         recording.times.push(...far.times);
         recording.seen = far.seen;
         recording.extra = far.extra;
@@ -1281,7 +1285,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const data = replayRef.current;
     if (!data) return;
     settingsRef.current = settings;
-    recordingRef.current = { until: 0, frames: data.frames, world: data.world, times: data.times, seen: data.seen, extra: data.extra };
+    recordingRef.current = { until: 0, frames: data.frames, display: data.display, world: data.world, times: data.times, seen: data.seen, extra: data.extra };
     finishRecording();
   }
 
@@ -1405,8 +1409,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const key = frameAt?.key;
       const near = key != null && highlightsVisible(data.times[at] ?? 0, data.times[key] ?? 0);
-      drawPose(ctx, smoothOverlayFrame(data.frames, at, data.times), {
-        clip: data.frames,
+      drawPose(ctx, smoothOverlayFrame(displayFramesOf(data), at, data.times), {
+        clip: displayFramesOf(data),
         mode, hand, view, shot: mode === 'batting' ? (shots?.[shotPick]?.shot ?? (shotType === 'auto' ? reading?.shot : shotType)) : undefined,
         metrics: results ?? undefined, highlights: near || at === key, badge: data.times[at],
       });
@@ -1436,8 +1440,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         if (Math.abs(data.times[cursor] - time) < 0.12) {
           const key = frameAt?.key;
           const near = key != null && highlightsVisible(time, data.times[key] ?? time);
-          drawPose(ctx, smoothOverlayFrame(data.frames, cursor, data.times), {
-            clip: data.frames,
+          drawPose(ctx, smoothOverlayFrame(displayFramesOf(data), cursor, data.times), {
+            clip: displayFramesOf(data),
             mode, hand, view, shot: mode === 'batting' ? (shots?.[shotPick]?.shot ?? (shotType === 'auto' ? reading?.shot : shotType)) : undefined,
             metrics: results ?? undefined, highlights: near, badge: time,
           });
