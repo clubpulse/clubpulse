@@ -1,6 +1,8 @@
 import { PAN_HOLD, blankPanned, panFrames } from '@/lib/analysis/far-pipeline';
 import { displayFramesOf } from '@/lib/analysis/display-frames';
 import { paintOverlay, smoothOverlayFrame } from '@/lib/analysis/pose-overlay';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Landmark } from '@/lib/analysis/pose-metrics';
 
 const pose = (shift: number): Landmark[] => Array.from({ length: 33 }, (_, i) => ({ x: 0.4 + (i % 5) * 0.03 + shift, y: 0.2 + Math.floor(i / 5) * 0.08, z: 0, visibility: 0.95 }));
@@ -59,5 +61,21 @@ describe('far zoom-in display frames', () => {
     };
     expect(count(frames)).toBeGreaterThan(0);
     expect(count(scoring)).toBe(0);
+  });
+});
+
+describe('single-shot replay object', () => {
+  it('carries display into displayFramesOf, as the replay of a single uploaded clip is built', () => {
+    const scoring = frames.map((f) => f.map((p) => ({ ...p, visibility: 0 })));
+    const recording = { frames: scoring, display: frames, times };
+    const replay = { frames: recording.frames, display: recording.display, times: recording.times };
+    expect(displayFramesOf(replay)).toBe(frames);
+  });
+
+  it('every replayRef assignment in AnalyseClient passes display along', () => {
+    const src = readFileSync(join(process.cwd(), 'src/components/analyse/AnalyseClient.tsx'), 'utf8');
+    const built = src.split('\n').filter((line) => /replayRef\.current = (fromFile \? )?\{/.test(line));
+    expect(built.length).toBe(3);
+    for (const line of built) expect(line).toContain('display: recording.display');
   });
 });

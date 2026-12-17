@@ -762,7 +762,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       if (new URLSearchParams(window.location.search).get('farlog') === '1') console.info('[far] view', JSON.stringify(viewLogRef.current));
     }
     if (picked.kind === 'ask') {
-      replayRef.current = { frames: recording.frames, times: recording.times, seen: recording.seen, extra: recording.extra };
+      replayRef.current = { frames: recording.frames, display: recording.display, times: recording.times, seen: recording.seen, extra: recording.extra };
       setViewShown(null);
       askPending.current = true;
       setViewAsk(true);
@@ -860,7 +860,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setFrameCount(analysis.framesSeen);
     setResults(metrics);
     setDetail({ ...analysis, pose: displayFramesOf(recording)[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight, farPx: far?.playerPx, farNotice: far?.notice ?? null });
-    replayRef.current = fromFile ? { frames: recording.frames, world: recording.world, times: recording.times, seen: recording.seen, extra: recording.extra } : null;
+    replayRef.current = fromFile ? { frames: recording.frames, display: recording.display, world: recording.world, times: recording.times, seen: recording.seen, extra: recording.extra } : null;
     setZoomBox(fromFile ? clipZoomBox(recording.frames, farRef.current != null) : null);
     setZoomOn(true);
     setFrameAt(fromFile ? { index: analysis.keyFrame, total: recording.frames.length, key: analysis.keyFrame } : null);
