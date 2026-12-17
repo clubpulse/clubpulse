@@ -34,8 +34,7 @@
       "autoIncrement": true,
       "channel": "production",
       "ios": {
-        "buildConfiguration": "Release",
-        "image": "latest"
+        "buildConfiguration": "Release"
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://www.shiftup.club",
