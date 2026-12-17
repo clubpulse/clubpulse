@@ -43,6 +43,19 @@ export const SMALL_BODY_PX = 200;
 const BOX_LEAD = 0.02;
 /** Blanking carries on this long after the last pan-flagged frame */
 export const PAN_HOLD = 0.5;
+
+/**
+ * The scoring copy of the far read: every joint of a pan-flagged frame, and of the PAN_HOLD seconds after the last one,
+ * is marked unseen, so a whip pan is never taken for the stroke. Pure and never mutates its input: the display copy
+ * keeps the real measured landmarks.
+ */
+export function blankPanned(frames: Landmark[][], kept: number[], keptPan: boolean[]): Landmark[][] {
+  const blanked = (i: number): boolean => {
+    for (let k = i; k >= 0 && kept[i] - kept[k] <= PAN_HOLD; k--) if (keptPan[k]) return true;
+    return false;
+  };
+  return frames.map((lm, i) => (blanked(i) ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
+}
 /** A box height change between samples above this share is a zoom: the crop follows it raw */
 export const ZOOM_CHANGE = 0.2;
 
@@ -67,6 +80,8 @@ export const MAX_SKIPPED_SHARE = 0.1;
 
 export type FarRead = {
   frames: Landmark[][];
+  /** The same frames with the real measured landmarks, before pan blanking. Only for drawing: scoring, contact, shot, view and bat reads use `frames`. */
+  displayFrames: Landmark[][];
   times: number[];
   seen: number;
   extra: number;
@@ -368,7 +383,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
 
     const choice = chooseBatter(tracker.tracks, frame);
     if (choice.id === null || choice.margin < SURE_MARGIN) console.info(`[far] batter not picked with confidence: id ${choice.id}, margin ${choice.margin}`);
-    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], times: [], seen: 0, extra: 0, backend: 'rtmpose-m', engine: null, playerPx: 0, notice: null, panTimes: [], unsure: true };
+    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], displayFrames: [], times: [], seen: 0, extra: 0, backend: 'rtmpose-m', engine: null, playerPx: 0, notice: null, panTimes: [], unsure: true };
     const batter = tracker.tracks.find((tr) => tr.id === choice.id);
     if (!batter) return failFar(`the chosen track ${choice.id} is not in the tracker (tracks: ${tracker.tracks.map((tr) => tr.id).join(',')})`);
 
@@ -439,19 +454,14 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
     const heights = batter.points.filter((p) => p.seen).map((p) => p.box.h).sort((a, b) => a - b);
     const playerPx = heights[Math.floor(heights.length / 2)] ?? 0;
     const note = farClipNotice({ playerPx, videoHeightPx: frame.height, fps: 1 / o.step });
-    // A pan blanks its frames and the PAN_HOLD seconds after the last one: the camera is still settling then
-    const blankedAt = (i: number): boolean => {
-      for (let k = i; k >= 0 && kept[i] - kept[k] <= PAN_HOLD; k--) if (keptPan[k]) return true;
-      return false;
-    };
-    const filtered = filterJoints(frames, { fps: 1 / o.step, width: frame.width, height: frame.height, bodyHeights: keptBody, times: kept })
-      // Not read while the camera whips round: every joint is marked unseen so the stroke is never found there
-      .map((lm, i) => (blankedAt(i) ? lm.map((p) => ({ ...p, visibility: 0 })) : lm));
+    const filtered = filterJoints(frames, { fps: 1 / o.step, width: frame.width, height: frame.height, bodyHeights: keptBody, times: kept });
+    // Not read while the camera whips round: every joint is marked unseen so the stroke is never found there. A zoom-in looks like a pan to this check, so what is drawn comes from the unblanked copy.
+    const scoring = blankPanned(filtered, kept, keptPan);
     const threads = backend.engine === 'wasm' ? (backend.threads ?? null) : null;
     const timing: FarTiming = { decodeMs: Math.round(decodeMs), detectMs: Math.round(detectMs), poseMs: Math.round(poseMs), farMs: Math.round(performance.now() - started), frames: kept.length, backend: backend.name, engine: backend.engine, threads, detector: detectorEngine, boxChecksum: boxChecksum(bodies) };
     return {
-      timing, checksum: landmarkChecksum(filtered),
-      frames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
+      timing, checksum: landmarkChecksum(scoring),
+      frames: scoring, displayFrames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
       notice: note.tooSmall ? SMALL_PLAYER_MESSAGE : unreadSmall.length >= 3 ? SMALL_START_MESSAGE : note.advice,
       panTimes: times.filter((_, i) => panning[i]), unsure: false,
     };
