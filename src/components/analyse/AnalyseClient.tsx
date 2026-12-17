@@ -166,29 +166,6 @@ function replayExtra(recording: ClipFrames, video: HTMLVideoElement) {
   };
 }
 
-/** "How was this filmed?": asked once, before scoring, when the clip is too diagonal to tell. */
-function ViewQuestion({ onAnswer }: { onAnswer: (view: View) => void }) {
-  // The same pictures as the How to film guide, not line figures.
-  const option = (view: View, label: string, src: string, alt: string, hint: string) => (
-    <button type="button" onClick={() => onAnswer(view)} className="flex flex-1 flex-col gap-2 overflow-hidden rounded-2xl border border-white/10 bg-[#0A1024] text-left transition hover:border-[#C6FF1A]/60" style={{ minHeight: 44 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="h-28 w-full object-cover" />
-      <span className="px-4 text-sm font-semibold text-[#F0E2BE]">{label}</span>
-      <span className="px-4 pb-3 text-xs text-neutral-400">{hint}</span>
-    </button>
-  );
-  return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4" role="group" aria-label="How was this filmed?">
-      <p className="mb-3 text-base font-semibold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>How was this filmed?</p>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        {option('front', 'Front-on', '/site/media/3d-front-on.jpg', 'A bowler seen from the camera at the bowler\'s end, facing the lens.', 'Camera looks straight down the pitch.')}
-        {option('side', 'Side-on', '/site/media/how-to-film.png', 'A bowler seen from the side, with a phone on a tripod square of the wicket.', 'Camera is square of the wicket.')}
-      </div>
-    </div>
-  );
-}
-
-
 function seekTo(video: HTMLVideoElement, time: number, wait = true, limitMs = 8000): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => { video.removeEventListener('seeked', done); reject(new Error('unreadable')); }, limitMs);
@@ -483,9 +460,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const forcedViewRef = useRef<{ view: View; source: ViewSource } | null>(null);
   const viewSourceRef = useRef<ViewSource | null>(null);
   const [viewShown, setViewShown] = useState<{ view: View; source: ViewSource } | null>(null);
-  const [viewAsk, setViewAsk] = useState(false);
   // Film: the first seconds of stance decide the view, which is then locked for the session
-  const askPending = useRef(false);
   const liveProbe = useRef<{ t0: number; frames: NormalizedLandmark[][]; locked: boolean }>({ t0: 0, frames: [], locked: false });
   const lengthsRef = useRef<BoneLengths | undefined>(undefined);
   const sizingRef = useRef(false);
@@ -747,7 +722,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       rafRef.current = null;
     }
 
-    // The view comes from the clip's own frames. Not sure: ask once, before scoring, and never guess.
+    // The view comes from the clip's own frames and is always used; the result card has a one-tap "Not right?".
     // A far read knows when contact was, so the view is read from the quiet stance before it (1.1 s to 0.4 s earlier)
     const onFar = farRef.current != null;
     const viewTiming = farRef.current?.contactAt != null ? { times: recording.times, contactTime: farRef.current.contactAt } : undefined;
@@ -761,21 +736,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       };
       if (new URLSearchParams(window.location.search).get('farlog') === '1') console.info('[far] view', JSON.stringify(viewLogRef.current));
     }
-    if (picked.kind === 'ask') {
-      replayRef.current = { frames: recording.frames, display: recording.display, times: recording.times, seen: recording.seen, extra: recording.extra };
-      setViewShown(null);
-      askPending.current = true;
-      setViewAsk(true);
-      setPhase('done');
-      return;
-    }
     if (picked.kind === 'use') {
       settingsRef.current = { ...settingsRef.current, view: picked.view };
       viewSourceRef.current = picked.source;
       setView(picked.view);
       setViewShown({ view: picked.view, source: picked.source });
     }
-    setViewAsk(false);
     const { mode: m, hand: hd, shotType: choice, view: vw } = settingsRef.current;
 
     // A clip with several shots or deliveries in it is marked one at a time
@@ -923,7 +889,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           viewSourceRef.current = c.source;
           setView(c.view);
           setViewShown({ view: c.view, source: c.source });
-        } else if (c.kind === 'ask') setViewAsk(true);
+        }
       }
     }
     if (sourceRef.current === 'camera') {
@@ -1158,7 +1124,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const canvas = canvasRef.current;
     if ((!landmarker && settingsRef.current.mode !== 'batting') || !canvas || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('unreadable');
     const limitSec = readWindowMs(bulk) / 1000;
-    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null);
     const recording: ClipFrames = { until: Infinity, frames: [], world: [], times: [], seen: 0, extra: 0, limitSec, bulk };
     recordingRef.current = recording;
     // Seeking onto the last frame fires 'ended', which would finish the recording half way through the read
@@ -1204,7 +1170,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice, timing: far.timing, checksum: far.checksum };
         if (far.notice) setNotice(far.notice);
         // No camera view toggle exists, so the far read takes the view from its own frames, as the normal read does.
-        // Not sure: the view stays as it is for finding contact, and the question card is asked before scoring.
         {
           const early = chooseView(recording.frames, video.videoWidth, video.videoHeight, forcedViewRef.current, undefined, true);
           if (early.kind === 'use') settingsRef.current = { ...settingsRef.current, view: early.view };
@@ -1311,21 +1276,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setHand(next);
     if (clipLoaded()) reanalyse({ mode, hand: next, view, shotType });
     else setResults(null);
-  }
-
-  // The player's answer to "How was this filmed?". A clip waiting to be scored is scored now; a Film session just locks the view.
-  function answerView(next: View) {
-    forcedViewRef.current = { view: next, source: 'asked' };
-    setViewAsk(false);
-    setView(next);
-    settingsRef.current = { ...settingsRef.current, view: next };
-    if (askPending.current && replayRef.current) {
-      askPending.current = false;
-      reanalyse({ mode, hand, view: next, shotType });
-    } else {
-      viewSourceRef.current = 'asked';
-      setViewShown({ view: next, source: 'asked' });
-    }
   }
 
   // "Not right?": score again with the other view, and keep a note that the detector was corrected
@@ -1475,7 +1425,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setCoaching({ state: 'idle' });
     setCompare({ state: 'idle' });
     setCountdown(null);
-    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null); setViewAsk(false); askPending.current = false;
+    forcedViewRef.current = null; viewSourceRef.current = null; setViewShown(null);
     const live = liveNext;
     setLiveResult(false);
     setBallCount(0);
@@ -1643,8 +1593,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           options={[{ value: 'right', label: 'Right-handed' }, { value: 'left', label: 'Left-handed' }]} />
       </div>
 
-      {viewAsk && <ViewQuestion onAnswer={answerView} />}
-      {viewShown && !viewAsk && (
+      {viewShown && (
         <p className="-mt-3 flex items-center gap-2 text-sm text-neutral-300" aria-live="polite">
           <span>Filmed {viewLabel(viewShown.view)}</span>
           {clipLoaded() && (

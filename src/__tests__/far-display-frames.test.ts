@@ -75,7 +75,7 @@ describe('single-shot replay object', () => {
   it('every replayRef assignment in AnalyseClient passes display along', () => {
     const src = readFileSync(join(process.cwd(), 'src/components/analyse/AnalyseClient.tsx'), 'utf8');
     const built = src.split('\n').filter((line) => /replayRef\.current = (fromFile \? )?\{/.test(line));
-    expect(built.length).toBe(3);
+    expect(built.length).toBe(2);
     for (const line of built) expect(line).toContain('display: recording.display');
   });
 });
