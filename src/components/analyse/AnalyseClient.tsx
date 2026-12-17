@@ -51,7 +51,9 @@ import { FilmBalls } from '@/components/analyse/FilmBalls';
 import { clipZoomBox, zoomStyle, type ZoomBox } from '@/lib/analysis/far-zoom';
 import { scoreBreakdown } from '@/lib/analysis/score-breakdown';
 import { Disclosure } from '@/components/ui/Disclosure';
-import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
+import { fallbackSimpleRead, parseSimpleRead, twoLines, type SimpleRead } from '@/lib/coach/simple-read';
+import { SessionBar } from '@/components/analyse/SessionBar';
 import { BULK_BALL_LIMIT, BULK_READ_MS, SINGLE_CLIP_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
 import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type ShotWindow } from '@/lib/analysis/shot-split';
 
@@ -429,7 +431,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const fileUrlRef = useRef<string | null>(null);
   // The position shown in the figure under the video
   const [detail, setDetail] = useState<(Analysis & { pose: NormalizedLandmark[]; width: number; height: number; farPx?: number; farNotice?: string | null }) | null>(null);
-  const [coaching, setCoaching] = useState<{ state: 'idle' | 'loading' | 'ready'; text?: string }>({ state: 'idle' });
+  const [coaching, setCoaching] = useState<{ state: 'idle' | 'loading' | 'ready'; text?: string; summary?: SimpleRead | null }>({ state: 'idle' });
   // Shape of the picture, so an upright phone video gets an upright box
   const [aspect, setAspect] = useState<number>(16 / 9);
   const [replaying, setReplaying] = useState(false);
@@ -444,7 +446,16 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const [shots, setShots] = useState<ShotEntry[] | null>(null);
   const [shotPick, setShotPick] = useState(0);
   // Written feedback already fetched for a shot, so going back to it does not ask again
-  const coachCache = useRef(new Map<number, string>());
+  const coachCache = useRef(new Map<number, { text: string; summary: SimpleRead | null }>());
+  // The technique session this visit is working in: started with the first clip, ended with End session
+  const [techSession, setTechSession] = useState<{ id: string; balls: number } | null>(null);
+  const techSessionRef = useRef<string | null>(null);
+  const sessionStarting = useRef<Promise<string | null> | null>(null);
+  // Sessions are not switched on (the server said so): carry on without them for the rest of the visit
+  const sessionsOff = useRef(false);
+  // Saves still on their way, so End session waits for them
+  const pendingSaves = useRef(0);
+  const [ending, setEnding] = useState(false);
   // Earlier analyses by kind (discipline, view, shot), for "what changed since last time"
   const historyRef = useRef(new Map<string, PastAnalysis[]>());
   const groupRef = useRef(0);
@@ -558,6 +569,58 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     };
   }, [stopCamera]);
 
+  // Starts the session on the first clip. Never blocks analysis: when sessions are not available the clip is saved as before.
+  const ensureTechSession = useCallback(async (): Promise<string | null> => {
+    if (techSessionRef.current) return techSessionRef.current;
+    if (sessionsOff.current) return null;
+    if (sessionStarting.current) return sessionStarting.current;
+    const { mode: m, hand: hd } = settingsRef.current;
+    const started = fetch('/api/analysis/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: m, hand: hd }) })
+      .then(async (r) => {
+        if (!r.ok) { if (r.status === 503) sessionsOff.current = true; return null; }
+        const d = (await r.json()) as { session?: { id?: string } };
+        const id = d.session?.id ?? null;
+        if (id && aliveRef.current) { techSessionRef.current = id; setTechSession({ id, balls: 0 }); }
+        return id;
+      })
+      .catch(() => null)
+      .finally(() => { sessionStarting.current = null; });
+    sessionStarting.current = started;
+    return started;
+  }, []);
+
+  // Saves one analysed ball into history, in the active session when there is one. Never throws.
+  const saveBall = useCallback(async (resultJson: object, paragraph: string | null, extra: Record<string, unknown> = {}): Promise<void> => {
+    try {
+      const sid = await ensureTechSession();
+      const res = await fetch('/api/analysis/save-result', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
+        body: JSON.stringify({ analysis_type: 'pose', result_json: resultJson, coaching_paragraph: paragraph, ...(sid ? { session_id: sid } : {}), ...extra }),
+      });
+      if (res.ok && aliveRef.current) setTechSession((cur) => (cur ? { ...cur, balls: cur.balls + 1 } : cur));
+    } catch { /* history is a nice-to-have */ }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ensureTechSession]);
+
+  // Every other shot or delivery found in a Live or Bulk clip is its own saved ball, with a short note built from its own marks
+  const saveOtherBalls = useCallback((entries: ShotEntry[], bestIndex: number) => {
+    const { mode: m, hand: hd, view: vw } = settingsRef.current;
+    entries.forEach((e, i) => {
+      if (i === bestIndex) return;
+      const live = e.analysis.metrics.filter((mk) => !mk.excused);
+      const sorted = [...live].sort((a, b) => a.score - b.score);
+      const summary = fallbackSimpleRead(sorted[0]?.label, sorted[sorted.length - 1]?.label);
+      pendingSaves.current += 1;
+      void saveBall({
+        mode: m, hand: hd, view: vw, viewSource: viewSourceRef.current ?? undefined, shotType: e.shot, frameCount: e.analysis.framesSeen, overall: e.overall,
+        elbowCheck: e.analysis.elbow ?? null, unique: e.analysis.unique, clipBall: i + 1,
+        metrics: e.analysis.metrics.map((mk) => ({ key: mk.key, label: mk.label, value: mk.value, score: mk.score, excused: mk.excused ?? false })),
+        summary,
+      }, twoLines(summary)).finally(() => { pendingSaves.current = Math.max(0, pendingSaves.current - 1); });
+    });
+  }, [saveBall]);
+
   // Asks for the written feedback on one analysis. `save` also stores the result in history.
   const requestCoaching = useCallback((
     analysis: Analysis, shot: ShotType | undefined, frames: number, cacheKey: number | null, save: boolean, extra: Record<string, unknown> = {},
@@ -583,11 +646,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const write = (earlier: PastAnalysis[]) => {
       const cached = cacheKey !== null ? coachCache.current.get(cacheKey) : undefined;
       if (cached) {
-        setCoaching({ state: 'ready', text: cached });
+        setCoaching({ state: 'ready', text: cached.text, summary: cached.summary });
         return;
       }
       const previous = earlier[0];
       setCoaching({ state: 'loading' });
+      if (save) pendingSaves.current += 1;
       fetch('/api/analysis/coaching-read', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
@@ -598,9 +662,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         }),
       })
         .then((r) => r.ok ? r.json() : null)
-        .then((coachData: { paragraph?: string; oneFix?: unknown } | null) => {
-          if (coachData?.paragraph && cacheKey !== null) coachCache.current.set(cacheKey, coachData.paragraph);
-          if (seq === compareSeq.current) setCoaching(coachData?.paragraph ? { state: 'ready', text: coachData.paragraph } : { state: 'idle' });
+        .then((coachData: { paragraph?: string; summary?: unknown; oneFix?: unknown } | null) => {
+          const summary = parseSimpleRead(coachData?.summary);
+          const paragraph = coachData?.paragraph ?? (summary ? twoLines(summary) : undefined);
+          if (paragraph && cacheKey !== null) coachCache.current.set(cacheKey, { text: paragraph, summary });
+          if (seq === compareSeq.current) setCoaching(paragraph ? { state: 'ready', text: paragraph, summary } : { state: 'idle' });
           if (!save) return;
           // Remembered for the rest of this visit, so the next recording is compared with this one
           historyRef.current.set(kind, [
@@ -608,17 +674,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             ...(historyRef.current.get(kind) ?? []),
           ]);
           const lessonParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lesson') : null;
-          fetch('/api/analysis/save-result', {
-            method:  'POST',
-            headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
-            body:    JSON.stringify({
-              analysis_type: 'pose', result_json: coachData?.oneFix ? { ...resultJson, oneFix: coachData.oneFix } : resultJson, coaching_paragraph: coachData?.paragraph ?? null,
-              // Opened from an Academy lesson (?lesson=...): the lesson reads this score back (the server checks the film type matches)
-              ...(lessonParam ? { lesson_id: lessonParam, score: overall, analysis: m } : {}),
-            }),
-          }).catch(() => {/* silent */});
+          const withRead = { ...resultJson, ...(summary ? { summary } : {}), ...(coachData?.oneFix ? { oneFix: coachData.oneFix } : {}) };
+          return saveBall(withRead, paragraph ?? null, lessonParam ? { lesson_id: lessonParam, score: overall, analysis: m } : {}).finally(() => { pendingSaves.current -= 1; });
         })
-        .catch(() => { if (seq === compareSeq.current) setCoaching({ state: 'idle' }); });
+        .catch(() => { if (seq === compareSeq.current) setCoaching({ state: 'idle' }); if (save) pendingSaves.current = Math.max(0, pendingSaves.current - 1); });
     };
 
     const show = (list: PastAnalysis[]) => {
@@ -645,7 +704,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           show(merged);
         });
     }
-  }, []);
+  }, [saveBall]);
 
   // Puts one shot of a session on screen: its marks, its figure, and the clip held on its key position
   const presentShot = useCallback((entry: ShotEntry, index: number) => {
@@ -784,6 +843,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         presentShot(entries[first], first);
         // History keeps the best one in full and a line for each of the others
         announceClip(recording, video);
+        void ensureTechSession();
+        saveOtherBalls(entries, first);
         requestCoaching(entries[first].analysis, entries[first].shot, recording.frames.length, first, true, {
           shots: entries.map((e, i) => ({ number: i + 1, at: Math.round(e.time * 10) / 10, shotType: e.shot, overall: e.overall })),
           ...replayExtra(recording, video),
@@ -866,9 +927,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
     // Written feedback, saved to history with the result
     announceClip(recording, video);
+    void ensureTechSession();
     requestCoaching(analysis, m === 'batting' ? st : undefined, recording.frames.length, null, true, replayExtra(recording, video));
     // The refine step re-reads key frames on the whole frame, which would overwrite a far read's landmarks
-  }, [stopCamera, presentShot, requestCoaching, announceClip]);
+  }, [stopCamera, presentShot, requestCoaching, announceClip, ensureTechSession, saveOtherBalls]);
 
   // One frame: read the body, draw it, and feed the recording. Awaited, so the loop below never starts a second read before this one ends.
   const readFrame = useCallback(async (video: HTMLVideoElement, canvas: HTMLCanvasElement, landmarker: RtmLandmarker) => {
@@ -1255,6 +1317,27 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     finishRecording();
   }
 
+  // Ends the session: waits for the balls still being saved, writes the report, and opens it
+  async function endSession() {
+    const id = techSessionRef.current;
+    if (!id || ending) return;
+    setEnding(true);
+    const until = Date.now() + 20000;
+    while (pendingSaves.current > 0 && Date.now() < until) await new Promise((r) => setTimeout(r, 200));
+    try {
+      const res = await fetch(`/api/analysis/sessions/${id}/finish`, { method: 'POST' });
+      if (res.ok) {
+        techSessionRef.current = null;
+        window.location.assign(`/sessions/${id}`);
+        return;
+      }
+      toast.error(res.status === 409 ? 'Nothing was saved in this session yet.' : 'Could not end the session. Try again.');
+    } catch {
+      toast.error('Could not end the session. Try again.');
+    }
+    setEnding(false);
+  }
+
   // A clip is on screen and has been analysed
   const clipLoaded = () => sourceRef.current === 'file' && replayRef.current !== null && phase === 'done';
 
@@ -1604,6 +1687,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           <span className="font-medium text-white">Highlights ready</span>
           <Link href="/highlights" className="font-semibold hover:underline" style={{ color: GOLD }}>View your reel <ArrowRight aria-hidden size={16} className="inline" /></Link>
         </div>
+      )}
+
+      {techSession && (
+        <SessionBar balls={techSession.balls} ending={ending} busy={busy}
+          onAdd={() => consent.run(() => fileInputRef.current?.click())} onEnd={endSession} />
       )}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -2073,9 +2161,18 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           {coaching.state !== 'idle' && (
             <div className="mb-4 rounded-lg border px-4 py-3" style={{ borderColor: 'rgba(198,255,26,0.3)', background: 'rgba(198,255,26,0.06)' }}>
               <p className="text-xs font-medium uppercase tracking-wide" style={{ color: GOLD }}>Coach AI</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-neutral-200">
-                {coaching.state === 'loading' ? 'Writing a longer read…' : coaching.text}
-              </p>
+              {coaching.state === 'loading' ? (
+                <p className="mt-1.5 text-sm leading-relaxed text-neutral-200">Writing your read…</p>
+              ) : coaching.summary ? (
+                <dl className="mt-2 space-y-2 text-sm leading-snug text-neutral-100">
+                  <div><dt className="text-xs uppercase tracking-wide text-neutral-400">Went well</dt><dd>{coaching.summary.wentWell}</dd></div>
+                  <div><dt className="text-xs uppercase tracking-wide text-neutral-400">One fix</dt><dd className="font-medium text-white">{coaching.summary.oneFix}</dd></div>
+                  <div><dt className="text-xs uppercase tracking-wide text-neutral-400">Next drill</dt><dd>{coaching.summary.nextDrill}</dd></div>
+                  {coaching.summary.progress && <div><dt className="text-xs uppercase tracking-wide text-neutral-400">Progress</dt><dd>{coaching.summary.progress}</dd></div>}
+                </dl>
+              ) : (
+                <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-neutral-200">{coaching.text}</p>
+              )}
             </div>
           )}
 

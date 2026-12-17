@@ -5,6 +5,8 @@ describe('safeAppPath', () => {
     expect(safeAppPath('/analyse')).toBe('/analyse');
     expect(safeAppPath('/onboarding')).toBe('/onboarding');
     expect(safeAppPath('/onboarding?edit=1')).toBe('/onboarding?edit=1');
+    expect(safeAppPath('/sessions')).toBe('/sessions');
+    expect(safeAppPath('/sessions/5a1f3c1e-0000-4000-8000-000000000001')).toBe('/sessions/5a1f3c1e-0000-4000-8000-000000000001');
     expect(safeAppPath('/highlights?id=abc')).toBe('/highlights?id=abc');
     expect(safeAppPath('/coaching?tab=bookings#top')).toBe('/coaching?tab=bookings');
     expect(safeAppPath('/mentor-match')).toBe('/mentor-match');

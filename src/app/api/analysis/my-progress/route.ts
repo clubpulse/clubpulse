@@ -5,19 +5,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { refuseIfLocked } from '@/lib/account/lock';
-import { asAnalysisRows, summariseProgress } from '@/lib/analysis/reports';
+import { loadProgress } from '@/lib/analysis/session-server';
 
 export async function GET(req: NextRequest) {
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 });
   { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
 
-  const { data, error } = await supabase
-    .from('analysis_results')
-    .select('id, created_at, analysis_type, result_json, coaching_paragraph')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(50);
-  if (error) return NextResponse.json({ error: 'Could not load your sessions.' }, { status: 500 });
-  return NextResponse.json(summariseProgress(asAnalysisRows(data)));
+  const report = await loadProgress(supabase, user.id);
+  if (!report) return NextResponse.json({ error: 'Could not load your sessions.' }, { status: 500 });
+  return NextResponse.json(report);
 }

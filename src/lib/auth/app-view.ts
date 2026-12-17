@@ -7,6 +7,7 @@ export const APP_VIEW_COOKIE = 'cp_app';
 const APP_PATHS = [
   '/analyse',
   '/onboarding',
+  '/sessions',
   '/highlights',
   '/highlights/sessions',
   '/coaching-history',
@@ -40,7 +41,7 @@ const APP_PATHS = [
 
 // Whole sections the app may open at any depth. A path under these needs no entry of its own, so a new Wellness or
 // Academy page can never fall through to the first entry (Analyse) because someone forgot to list it.
-const APP_PREFIXES = ['/wellness', '/academy'];
+const APP_PREFIXES = ['/wellness', '/academy', '/sessions'];
 
 // Retired pages and where their old links go now. Matches the redirects in next.config.ts.
 export const LEGACY_WELLNESS_PATHS: Record<string, string> = {

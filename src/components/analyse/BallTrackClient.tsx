@@ -379,7 +379,7 @@ function CoachingCard({ paragraph, loading }: { paragraph: string | null; loadin
           <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
       ) : (
-        <p style={{ fontSize: '14px', color: 'rgba(240,236,228,0.85)', lineHeight: 1.7, margin: 0 }}>
+        <p style={{ fontSize: '14px', color: 'rgba(240,236,228,0.85)', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-line' }}>
           {paragraph}
         </p>
       )}
@@ -444,9 +444,11 @@ export function BallTrackClient() {
       }).catch(() => null);
 
       let paragraph: string | undefined;
+      let summary: unknown;
       if (coachRes?.ok) {
-        const coachData = await coachRes.json() as { paragraph?: string };
+        const coachData = await coachRes.json() as { paragraph?: string; summary?: unknown };
         paragraph = coachData.paragraph;
+        summary = coachData.summary;
         if (paragraph) setCoaching(paragraph);
       }
 
@@ -458,7 +460,7 @@ export function BallTrackClient() {
         headers: { 'Content-Type': 'application/json', ...consent.getHeaders() },
         body:    JSON.stringify({
           analysis_type:      'ball',
-          result_json:        data,
+          result_json:        summary ? { ...data, summary } : data,
           coaching_paragraph: paragraph ?? null,
         }),
       }).catch(() => {/* silent — history is a nice-to-have */});
