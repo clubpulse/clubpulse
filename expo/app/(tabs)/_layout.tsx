@@ -8,6 +8,7 @@ import { useViewRole } from '../../hooks/useViewRole';
 import { Wide, WideWithSwipeBack } from '../../components/Wide';
 import { ROLE_TAB_NAMES, tabsFor, type TabIcon } from '../../lib/roleTabs';
 import { colors } from '../../constants/theme';
+import { api } from '../../lib/api';
 
 // Screens that stay in the navigator so Home and the pillars can open them, but never sit on the footer.
 // The active tab always reads in brand Lime on the dark footer, whichever role is being viewed.
@@ -78,6 +79,13 @@ export default function TabsLayout() {
   const screen = segments[0] === '(tabs)' ? ((segments as string[])[1] ?? 'index') : null;
   const visible = new Set(tabsFor(role).map((t) => t.name));
   const roleRef = useRef(role);
+
+  // New accounts answer the setup questions once. Any error leaves the app usable.
+  useEffect(() => {
+    let alive = true;
+    api<{ completed?: boolean }>('/api/onboarding').then((s) => { if (alive && s?.completed === false) router.replace('/onboarding' as never); }).catch(() => {});
+    return () => { alive = false; };
+  }, [router]);
 
   // When the role changes, leave a footer screen that role does not have. A screen opened on
   // purpose (Coaches, say) stays put while the role stays the same.

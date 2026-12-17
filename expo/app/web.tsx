@@ -21,7 +21,7 @@ const bare = (url: string) => url.replace(/^(https?:\/\/)www\./, '$1');
 
 // Website pages this screen may show. Keep in step with APP_PATHS in src/lib/auth/app-view.ts.
 const IN_APP_PATHS = [
-  '/auth', '/analyse', '/highlights', '/coaching-history', '/development', '/player-report', '/log-performance',
+  '/auth', '/onboarding', '/analyse', '/highlights', '/coaching-history', '/development', '/player-report', '/log-performance',
   '/coaching', '/qualifications', '/privacy', '/terms', '/safeguarding', '/api',
   '/mentor-match', '/opposition-intel', '/cricket-cv', '/form-guide',
   '/coach', '/small-group', '/parent', '/community', '/academy', '/wellness', '/availability', '/match-day', '/join',
@@ -95,6 +95,8 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
     const pagePath = url.slice(base.length).split(/[?#]/)[0] || '/';
     if (IN_APP_PATHS.some((allowed) => pagePath === allowed || pagePath.startsWith(`${allowed}/`))) return true;
     // Coach AI has its own screen in the app
+    if (pagePath === '/profile') { router.replace('/(tabs)/profile' as never); return false; }
+    if (pagePath === '/dashboard') { router.replace('/(tabs)'); return false; }
     if (pagePath === '/companion') router.replace('/(tabs)/companion');
     return false;
   }, [router]);

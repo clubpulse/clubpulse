@@ -1590,6 +1590,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const fileShown = source === 'file' && (phase === 'recording' || phase === 'done');
   // The panel is on screen from the moment there is something to draw; the canvas always exists so reads can draw into it
   const showSkeleton = cameraOn || fileShown || phase === 'loading';
+  // No camera and no clip yet: the empty state with its instructions
+  const idleView = !cameraOn && !fileShown && !(source === 'file' && phase === 'loading');
   // The clean clip and the skeleton panel share the clip's real shape, so neither is letterboxed. Portrait clips sit side by side at every
   // width; landscape clips stack compactly on a phone (side by side from sm) so a 16:9 clip is not squashed.
   const portrait = aspect < 1;
@@ -1690,20 +1692,21 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         {/* With the skeleton showing, the clean clip is always on the left and the skeleton on the right, at every width, with one shared shape so the two heights match */}
         <div className={`mx-auto grid w-full items-stretch ${showSkeleton ? (portrait ? 'grid-cols-2 gap-2 sm:gap-3' : 'grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3') : 'gap-3'}`}
           style={{ maxWidth: showSkeleton ? `calc(2 * 70vh * ${panelAspect} + 0.75rem)` : `calc(70vh * ${aspect})` }}>
-        <div className={`relative w-full overflow-hidden rounded-xl bg-black ${showSkeleton ? panelCap : 'max-h-[70vh]'}`}
-          style={{ aspectRatio: String(showSkeleton ? panelAspect : aspect) }}>
+        <div className={`relative w-full rounded-xl bg-black ${idleView ? 'min-h-[20rem] overflow-visible' : `overflow-hidden ${showSkeleton ? panelCap : 'max-h-[70vh]'}`}`}
+          style={idleView ? undefined : { aspectRatio: String(showSkeleton ? panelAspect : aspect) }}>
           {/* Mirrored so it behaves like a mirror; landmarks are computed on the unmirrored frame. The picture is never drawn on: the skeleton has its own panel. */}
-          <video ref={videoRef} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-contain"
+          {/* Nothing to show yet: the video stays out of sight so iOS Safari and the Expo web view cannot draw their native play button over the instructions. The ref is kept so a camera or an upload can attach to it. */}
+          <video ref={videoRef} playsInline muted autoPlay aria-hidden={idleView || undefined} tabIndex={-1} className="absolute inset-0 h-full w-full object-contain"
             // iOS Safari and the Expo web view only autoplay a silent clip that stays inside the page.
             {...{ 'webkit-playsinline': 'true' }}
             onLoadedMetadata={(event) => {
               const { videoWidth, videoHeight } = event.currentTarget;
               if (videoWidth && videoHeight) setAspect(videoWidth / videoHeight);
             }}
-            style={zoomBox && zoomOn && fileShown && phase === 'done' ? zoomStyle(zoomBox, mirrored) : { transform: mirrored ? 'scaleX(-1)' : undefined }} />
+            style={idleView ? { visibility: 'hidden', pointerEvents: 'none' } : zoomBox && zoomOn && fileShown && phase === 'done' ? zoomStyle(zoomBox, mirrored) : { transform: mirrored ? 'scaleX(-1)' : undefined }} />
 
-          {!cameraOn && !fileShown && !(source === 'file' && phase === 'loading') && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+          {idleView && (
+            <div className="relative flex min-h-[20rem] flex-col items-center justify-center gap-3 px-6 py-8 text-center">
               <span className="text-4xl" aria-hidden><Glyph e="direct-hit" /></span>
               {notice && <p className="max-w-sm text-sm font-medium text-white">{notice}</p>}
               <p className="max-w-sm text-sm text-neutral-400">
