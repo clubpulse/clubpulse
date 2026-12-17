@@ -680,6 +680,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setResults(entry.analysis.metrics);
     setDetail({ ...entry.analysis, pose: data.frames[entry.key], width: video.videoWidth, height: video.videoHeight });
     setFrameAt({ index: entry.key, total: data.frames.length, key: entry.key });
+    // Far uploaded clips with several shots: the zoom follows the active shot (about a second and a half either side). Live and close clips stay null.
+    {
+      const near = data.frames.filter((_, i) => Math.abs((data.times[i] ?? 0) - entry.time) <= 1.5);
+      setZoomBox(sourceRef.current === 'file' ? clipZoomBox(near, farRef.current != null) : null);
+    }
     const draw = () => {
       const ctx = canvas?.getContext('2d');
       if (!canvas || !ctx) return;
@@ -1772,7 +1777,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   const active = (value === 'zoom') === zoomOn;
                   return (
                     <button key={value} type="button" role="radio" aria-checked={active} onClick={() => setZoomOn(value === 'zoom')}
-                      className="min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors"
+                      className="min-h-[44px] rounded-full px-3 text-xs font-semibold transition-colors"
                       style={{ background: active ? '#C6FF1A' : 'transparent', color: active ? '#0A1024' : 'rgba(255,255,255,0.7)' }}>
                       {label}
                     </button>

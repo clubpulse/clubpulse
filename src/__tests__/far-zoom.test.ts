@@ -2,7 +2,7 @@
 import { clipZoomBox, zoomStyle, MAX_ZOOM } from '@/lib/analysis/far-zoom';
 import { L } from '@/lib/analysis/pose-metrics';
 import { BAT_HANDLE, BAT_TOE } from '@/lib/analysis/pose-metrics';
-import { paintOverlay, type OverlayPoint } from '@/lib/analysis/pose-overlay';
+import { orderAroundCentre, paintOverlay, type OverlayHighlight, type OverlayPoint } from '@/lib/analysis/pose-overlay';
 
 type Pt = { x: number; y: number; visibility: number };
 function batter(cx: number, cy: number, h: number): Pt[] {
@@ -89,5 +89,34 @@ describe('panel figure', () => {
     expect(a.log.moves).toBeGreaterThan(b.log.moves);
     expect(c.log.moves).toBe(b.log.moves);
     expect(a.log.nan).toBe(false);
+  });
+});
+
+describe('highlighted limbs keep their cues', () => {
+  const px = (p: Pt[]): OverlayPoint[] => p.map((q) => ({ x: q.x * 400, y: q.y * 500, visibility: q.visibility }));
+  // Each drawn limb, the torso and the neck close one path; a hand or foot cue closes one more
+  const closed = (highlights: OverlayHighlight[]) => {
+    let n = 0;
+    const base: Record<string, unknown> = { canvas: { width: 400, height: 500 }, getTransform: () => ({ a: 1, d: 1 }), createLinearGradient: () => ({ addColorStop() {} }), measureText: () => ({ width: 10 }) };
+    const ctx = new Proxy(base, { get: (t, k: string) => (k in t ? t[k] : () => { if (k === 'closePath') n += 1; }), set: () => true }) as unknown as CanvasRenderingContext2D;
+    paintOverlay(ctx, px(batter(0.5, 0.5, 0.6)), { mode: 'batting', hand: 'right', panel: true, highlights });
+    return n;
+  };
+  const highlight = (limbs: number[][]): OverlayHighlight => ({ key: 'x', colour: '#C6FF1A', label: 'x', onTarget: true, limbs, joint: null, arc: null, verticalArc: null, guides: [] });
+
+  it('a highlighted forearm and shin still get a hand and a foot', () => {
+    const plain = closed([]);
+    const lit = closed([highlight([[L.rElbow, L.rWrist]]), highlight([[L.rKnee, L.rAnkle]])]);
+    // Two limbs are now drawn by the highlight instead of as bones (minus 2); the hand and foot cues are kept, so nothing else is lost
+    expect(lit).toBe(plain - 2);
+  });
+});
+
+describe('torso order', () => {
+  it('orders a twisted stance so the quad does not cross itself', () => {
+    const twisted = [{ x: 10, y: 0 }, { x: 0, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }];
+    const area = (q: { x: number; y: number }[]) => q.reduce((s, p, i) => { const n = q[(i + 1) % q.length]; return s + (p.x * n.y - n.x * p.y); }, 0) / 2;
+    expect(Math.abs(area(twisted))).toBeLessThan(1e-9);
+    expect(Math.abs(area(orderAroundCentre(twisted)))).toBeCloseTo(100, 6);
   });
 });

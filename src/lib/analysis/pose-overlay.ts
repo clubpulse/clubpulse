@@ -431,10 +431,18 @@ function drawHead(ctx: CanvasRenderingContext2D, points: OverlayPoint[], playerH
 
 const finite = (p: OverlayPoint) => Number.isFinite(p.x) && Number.isFinite(p.y);
 
+/** Points sorted by angle around their centroid, so joining them in order never crosses itself */
+export function orderAroundCentre<T extends { x: number; y: number }>(pts: T[]): T[] {
+  const cx = pts.reduce((sum, p) => sum + p.x, 0) / pts.length, cy = pts.reduce((sum, p) => sum + p.y, 0) / pts.length;
+  return [...pts].sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+}
+
 /** Soft filled torso behind the limbs, only when both shoulders and both hips are seen */
 function drawTorso(ctx: CanvasRenderingContext2D, points: OverlayPoint[], edge: number) {
-  const quad = [L.lShoulder, L.rShoulder, L.rHip, L.lHip].map((i) => points[i]);
-  if (!quad.every((p) => seen(p) && finite(p))) return;
+  const corners = [L.lShoulder, L.rShoulder, L.rHip, L.lHip].map((i) => points[i]);
+  if (!corners.every((p) => seen(p) && finite(p))) return;
+  // Ordered by angle around the centre, so a side-on or twisted stance never makes a self-crossing bowtie
+  const quad = orderAroundCentre(corners);
   ctx.beginPath();
   quad.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
   ctx.closePath();
@@ -807,7 +815,11 @@ export function paintOverlay(ctx: CanvasRenderingContext2D, points: OverlayPoint
       drawNode(ctx, points[index], panelWidth * 0.42, quietJoints.has(index) && !loudJoints.has(index) ? FIGURE_BACK : FIGURE_FRONT);
     }
     // Hands and feet only where the forearm or shin is drawn, so no cue ever floats
+    // A scored highlight draws its own limb, so a forearm or shin counts as drawn when it is a bone OR part of an active highlight
     const boneIds = new Set(bones.filter((b) => b.ids).map((b) => `${b.ids![0]}:${b.ids![1]}`));
+    for (const highlight of options.highlights ?? []) {
+      for (const limb of highlight.limbs) for (let i = 0; i < limb.length - 1; i++) if (seen(points[limb[i]]) && seen(points[limb[i + 1]])) boneIds.add(`${limb[i]}:${limb[i + 1]}`);
+    }
     const hasBone = (a: number, b: number) => boneIds.has(`${a}:${b}`) || boneIds.has(`${b}:${a}`);
     const colourOf = (id: number) => (quietJoints.has(id) && !loudJoints.has(id) ? FIGURE_BACK : FIGURE_FRONT);
     for (const [elbow, wrist] of [[L.lElbow, L.lWrist], [L.rElbow, L.rWrist]]) {
