@@ -64,7 +64,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/coaching-history', label: 'My Progress', icon: 'bar-chart', hint: 'Your technique over time', for: ['player'] },
       { href: '/coach/payouts', label: 'Payouts & Pricing', icon: 'banknote-with-pound-sign', hint: 'Price sheets, bank details, earnings', for: ['coach'] },
       { href: '/form-guide', label: 'Form Guide', icon: 'chart-with-upwards-trend', hint: "Your players' technique progress", for: ['coach'] },
-      { href: '/companion', label: 'Coach AI', icon: 'brain', hint: 'Ask anything about your game' },
       { href: '/highlights', label: 'Highlights', icon: 'clapper-board', hint: 'The best clips from a session', for: PLAYING, section: 'More' },
       { href: '/log-performance', label: 'Log Game', icon: 'clipboard', hint: 'Record how a game went', for: ['player'], section: 'More' },
       { href: '/mentor-match', label: 'Mentor Match', icon: 'handshake', hint: 'Find a mentor', for: PLAYING, section: 'More' },
@@ -113,6 +112,7 @@ export const NAV_GROUPS: NavGroup[] = [
     tint: '#2DD4BF',
     links: [
       { href: '/academy/plan', label: 'Practice Plan', icon: 'spiral-calendar-pad' },
+      { href: '/companion', label: 'Coach AI', icon: 'brain', hint: 'Ask anything about your game' },
       { href: '/games', label: 'Games', icon: 'game-die' },
       { href: '/qualifications', label: 'Qualifications', icon: 'military-medal', for: ['player', 'coach', 'volunteer'] },
     ],

@@ -42,7 +42,6 @@ export const MENU: MenuGroup[] = [
       { key: 'report', label: 'Player Report', detail: 'From your last 10 matches', icon: 'bar-chart', route: '/player-report', for: PLAYING },
       { key: 'form', label: 'Form Guide', detail: "Your players' technique progress", icon: 'chart-with-upwards-trend', route: '/player-progress', for: ['coach'], strict: true },
       { key: 'progress', label: 'My Progress', detail: 'Your technique over time', icon: 'bar-chart', route: '/my-progress', for: ['player'], strict: true },
-      { key: 'coach-ai', label: 'Coach AI', detail: 'Ask anything about your game', icon: 'brain', route: '/companion' },
     ],
   },
   {
@@ -75,6 +74,7 @@ export const MENU: MenuGroup[] = [
     links: [
       { key: 'academy', label: 'Coaching Manual', detail: 'Two-minute lessons and a practice plan', icon: 'graduation-cap', route: '/academy', for: PLAYING },
       { key: 'games', label: 'Match Play', detail: "Games: Umpire's Call, Who Am I?, Season Manager and more", icon: 'joystick', route: '/games' },
+      { key: 'coach-ai', label: 'Coach AI', detail: 'Ask anything about your game', icon: 'brain', route: '/companion' },
     ],
   },
   {

@@ -18,7 +18,7 @@ const phone = (role: 'player' | 'coach' | 'parent') => {
   };
 };
 
-const PLAYER = ['/analyse', '/coaching', '/development', '/player-report', '/coaching-history', '/companion'];
+const PLAYER = ['/analyse', '/coaching', '/development', '/player-report', '/coaching-history'];
 const MORE = ['/highlights', '/log-performance', '/mentor-match', '/opposition-intel', '/cricket-cv'];
 
 describe('Analysis parity', () => {
@@ -26,30 +26,31 @@ describe('Analysis parity', () => {
     expect(hrefs(['player'])).toEqual([...PLAYER, ...MORE]);
     expect(pillarSections('technique', aud(['player'])).map((s) => s.title)).toEqual([null, 'More']);
     expect(phone('player')).toEqual({
-      main: ['analyse', 'coaching', 'development', 'report', 'progress', 'coach-ai'],
+      main: ['analyse', 'coaching', 'development', 'report', 'progress'],
       more: ['highlights', 'log-game', 'mentor', 'opposition', 'cv'],
       rest: [],
     });
   });
 
   it('gives a coach Form Guide and not the player-only tools', () => {
-    expect(hrefs(['coach'])).toEqual(['/analyse', '/coaching', '/player-report', '/form-guide', '/companion', '/highlights', '/mentor-match', '/opposition-intel', '/cricket-cv']);
+    expect(hrefs(['coach'])).toEqual(['/analyse', '/coaching', '/player-report', '/form-guide', '/highlights', '/mentor-match', '/opposition-intel', '/cricket-cv']);
     expect(hrefs(['coach'])).not.toContain('/coaching-history');
     expect(hrefs(['coach'])).not.toContain('/development');
-    expect(phone('coach').main).toEqual(['analyse', 'coaching', 'report', 'form', 'coach-ai']);
+    expect(phone('coach').main).toEqual(['analyse', 'coaching', 'report', 'form']);
     expect(phone('coach').more).not.toContain('log-game');
     expect(phone('coach').main).not.toContain('progress');
   });
 
-  it('gives a parent Coaching and Coach AI, and nothing of the playing tools', () => {
-    expect(hrefs(['parent'])).toEqual(['/coaching', '/companion']);
-    expect(phone('parent').main).toEqual(['coaching', 'coach-ai']);
+  it('gives a parent Coaching, and nothing of the playing tools', () => {
+    expect(hrefs(['parent'])).toEqual(['/coaching']);
+    expect(hrefs(['parent'])).not.toContain('/companion');
+    expect(phone('parent').main).toEqual(['coaching']);
     expect(phone('parent').more).toEqual([]);
   });
 
   it('keeps More out of the main menu count only as its own section, and still lists the links', () => {
     const links = menuFor(aud(['player'])).find((g) => g.key === 'technique')!.links;
     expect(links.filter((l) => l.section === 'More').map((l) => l.href)).toEqual(MORE);
-    expect(links.filter((l) => !l.section).map((l) => l.label)).toEqual(['Analyse', 'Coaching', 'Development', 'Player Report', 'My Progress', 'Coach AI']);
+    expect(links.filter((l) => !l.section).map((l) => l.label)).toEqual(['Analyse', 'Coaching', 'Development', 'Player Report', 'My Progress']);
   });
 });

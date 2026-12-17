@@ -15,8 +15,8 @@ describe('v6 tabs', () => {
   it('has the sub-tabs the brief asks for', () => {
     const t = (r: 'player' | 'coach' | 'parent', k: string) => tabsFor(r).find((x) => x.key === k)!.segments.map((s) => s.label);
     expect(t('player', 'home')).toEqual(['Today', 'Progress', 'Schedule']);
-    expect(t('player', 'analysis')).toEqual(['Clip', 'Coach AI', 'Net Lab', 'History']);
-    expect(t('player', 'academy')).toEqual(['Match Play', 'Net Plan', 'Coaching Manual']);
+    expect(t('player', 'analysis')).toEqual(['Clip', 'Net Lab', 'History']);
+    expect(t('player', 'academy')).toEqual(['Match Play', 'Net Plan', 'Coach AI', 'Coaching Manual']);
     expect(t('player', 'community')).toEqual(['Feed', 'Play Near You', 'Coaches', 'Inbox']);
     expect(t('coach', 'community')).toEqual(['Feed', 'Discover', 'Play Near You']);
     expect(t('coach', 'sessions')).toContain('Small-Group Sessions');
@@ -30,6 +30,11 @@ describe('v6 tabs', () => {
     expect(locate('player', '/analyse', '')?.segment?.key).toBe('clip');
     expect(locate('player', '/analyse', 'tab=netlab')?.segment?.key).toBe('net-lab');
     expect(locate('player', '/academy/lessons/abc', '')?.tab.key).toBe('academy');
+    // Coach AI lives in Academy: its route is unchanged, but it lights Academy and shows Academy's section tabs
+    const coach = locate('player', '/companion', '');
+    expect(coach?.tab.key).toBe('academy');
+    expect(coach?.segment?.key).toBe('coach-ai');
+    expect(locate('player', '/companion/anything', '')?.tab.key).toBe('academy');
     expect(locate('player', '/wellness/skills', '')?.segment?.key).toBe('skills');
     expect(locate('coach', '/small-group', '')?.tab.key).toBe('sessions');
     expect(locate('parent', '/parent/concern', '')?.tab.key).toBe('safety');

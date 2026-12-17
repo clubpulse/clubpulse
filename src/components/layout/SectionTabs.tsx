@@ -1,6 +1,6 @@
 'use client';
 
-// The row of sub-tabs under the page header: Today | Progress | Schedule, Clip | Coach AI | Net Lab | History, and so on.
+// The row of sub-tabs under the page header: Today | Progress | Schedule, Clip | Net Lab | History, Match Play | Net Plan | Coach AI | Coaching Manual, and so on.
 // It shows on any page that belongs to a tab with segments, so the existing pages did not each need editing.
 // For a coach it also carries the Coach menu (Payouts & Pricing).
 
