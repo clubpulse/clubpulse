@@ -36,6 +36,8 @@ describe('recommended settings', () => {
   it('far advice sits under the Recommended settings label in the code and the guide', () => {
     expect(FAR_ADVICE).toBe('Recommended settings: 4K at 60 fps, keep the whole player in frame.');
     expect(FAR_ADVICE.startsWith(RECOMMENDED_LABEL)).toBe(true);
-    expect(readFileSync(join(process.cwd(), 'src/lib/analysis/film-guide.ts'), 'utf8')).toContain('Recommended settings: 4K at 60 fps, keep the whole player in frame.');
+    const guide = readFileSync(join(process.cwd(), 'src/lib/analysis/film-guide.ts'), 'utf8');
+    expect(guide).toContain("label: 'Recommended settings'");
+    expect(guide).toContain("RECOMMENDED_LEAD = '4K at 60 fps, keep the whole player in frame.'");
   });
 });

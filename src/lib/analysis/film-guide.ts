@@ -1,18 +1,9 @@
 import { LOW_FPS_MESSAGE } from './pose-metrics';
 
-/** Which card of the filming guide to open. */
-export type GuideCardId = 'angle' | 'distance' | 'steady' | 'settings';
+/** What the sheet can point at when a result needs it: a camera view card or one of the four rows. */
+export type GuideCardId = 'angle' | 'distance' | 'steady' | 'settings' | 'clip';
 
 export const GUIDE_SEEN_KEY = 'shiftup.analyse.guide';
-
-export type GuideCard = {
-  id: GuideCardId;
-  title: string;
-  /** Short lines, in order. UK English. */
-  lines: string[];
-  /** Alt text for the drawing on this card. */
-  alt: string;
-};
 
 export type FilmTipId = 'speed' | 'light' | 'view';
 export type Platform = 'ios' | 'android' | 'other';
@@ -43,61 +34,21 @@ export function filmTips(_platform: Platform = 'other'): FilmTip[] {
 /** The generic set, used for the guide card's text */
 export const FILM_TIPS: FilmTip[] = filmTips('other');
 
-export const GUIDE_CARDS: GuideCard[] = [
-  {
-    id: 'angle',
-    title: 'Angle',
-    alt: 'A phone at chest height, level, filming a player from the side.',
-    lines: [
-      'Film side-on.',
-      'Hold the phone at chest height.',
-      'Keep the phone level.',
-      'Use front-on only if that is the view you picked.',
-    ],
-  },
-  {
-    id: 'distance',
-    title: 'Distance and framing',
-    alt: 'A full body, head to feet, inside the camera frame.',
-    lines: [
-      'Keep the whole body in frame.',
-      'Head to feet, for the whole action.',
-      'Bowling: stand about 8–12 m back.',
-      'Batting: stand about 4–6 m back.',
-      'One batter is expected. Other people in the picture are ignored.',
-      'Recommended settings: 4K at 60 fps, keep the whole player in frame.',
-    ],
-  },
-  {
-    id: 'steady',
-    title: 'Steady phone',
-    alt: 'A phone propped on a stand, still, with the light behind the camera.',
-    lines: [
-      'Use a tripod, or prop the phone up.',
-      'Do not pan or zoom.',
-      'Put the light behind the camera.',
-      'One delivery or one shot in each clip.',
-      'Bowling: the last few strides, the delivery, and the follow-through.',
-      'Batting: the stance, the shot, and the finish.',
-      'Use your own footage. Not TV or a broadcast.',
-    ],
-  },
-  {
-    id: 'settings',
-    title: 'Phone settings',
-    alt: 'Three icons: a speed gauge for frame rate, a sun for good light, and a phone for the camera view.',
-    lines: FILM_TIPS.map((tip) => (tip.label ? `${tip.label}: ${tip.text}` : tip.text)),
-  },
+/** The two camera positions, shown as real photos. Plain text under each; no drawings. */
+export type GuideView = { id: 'side' | 'front'; title: string; line: string; src: string; alt: string };
+export const GUIDE_VIEWS: GuideView[] = [
+  { id: 'side', title: 'Side-on', line: 'Square of the wicket, chest height, phone level', src: '/site/media/how-to-film.png', alt: 'A bowler seen from the side, with a phone on a tripod square of the wicket.' },
+  { id: 'front', title: 'Front-on', line: 'Straight down the pitch, full body in frame', src: '/site/media/3d-front-on.jpg', alt: 'A bowler seen from the camera at the bowler\'s end, facing the lens.' },
 ];
 
-export function guideCard(id: GuideCardId): GuideCard {
-  return GUIDE_CARDS.find((card) => card.id === id) ?? GUIDE_CARDS[0];
-}
-
-export function guideIndex(id: GuideCardId): number {
-  const index = GUIDE_CARDS.findIndex((card) => card.id === id);
-  return index < 0 ? 0 : index;
-}
+/** The four things to get right, one scannable row each. The icon names are Lucide icons. */
+export type GuideRow = { id: Exclude<GuideCardId, 'angle'>; icon: 'person' | 'phone' | 'gauge' | 'video'; title: string; line: string };
+export const GUIDE_ROWS: GuideRow[] = [
+  { id: 'distance', icon: 'person', title: 'Whole body in frame', line: 'Head to feet · 4–6 m batting, 8–12 m bowling' },
+  { id: 'steady', icon: 'phone', title: 'Keep the phone steady', line: 'Use a tripod or prop it up · no pan or zoom · light behind camera' },
+  { id: 'settings', icon: 'gauge', title: '60 fps or Slo-Mo', line: '120 fps Slo-Mo or 60 fps (4K 60 fps if filming from far away)' },
+  { id: 'clip', icon: 'video', title: 'One ball per clip', line: 'Full action from stance or run-up to finish · own footage only (no TV clips)' },
+];
 
 /**
  * Which card explains this result. Null when nothing in the warnings points at the guide.

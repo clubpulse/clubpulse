@@ -1,72 +1,33 @@
 'use client';
 
 import { useEffect, useId, useRef } from 'react';
-import { GUIDE_CARDS, guideKey } from '@/lib/analysis/film-guide';
-import { FilmTipList } from '@/components/analyse/FilmTips';
+import { Gauge, PersonStanding, Smartphone, Video, X, type LucideIcon } from 'lucide-react';
+import { GUIDE_ROWS, GUIDE_VIEWS, guideKey, type GuideCardId } from '@/lib/analysis/film-guide';
 
 type Props = {
   open: boolean;
-  step: number;
-  onStep: (step: number) => void;
+  /** The part a result pointed at, shown with a Lime outline. Null for the plain sheet. */
+  focus?: GuideCardId | null;
   onClose: () => void;
 };
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+const ICONS: Record<(typeof GUIDE_ROWS)[number]['icon'], LucideIcon> = { person: PersonStanding, phone: Smartphone, gauge: Gauge, video: Video };
+const HEADING = { fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800 } as const;
 
-function AngleDrawing() {
-  return (
-    <svg viewBox="0 0 220 120" className="h-28 w-full" role="img" aria-label="A phone at chest height, level, filming a player from the side.">
-      <title>Side-on at chest height</title>
-      <rect x="8" y="36" width="28" height="48" rx="4" fill="none" stroke="#C6FF1A" strokeWidth="2" />
-      <rect x="18" y="54" width="8" height="8" fill="#C6FF1A" />
-      <line x1="36" y1="60" x2="78" y2="60" stroke="#94a3b8" strokeWidth="2" />
-      <circle cx="110" cy="42" r="10" fill="none" stroke="white" strokeWidth="2" />
-      <path d="M110 52 V78 M110 62 H92 M110 62 H128 M110 78 L98 104 M110 78 L124 104" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" />
-      <line x1="70" y1="108" x2="170" y2="108" stroke="#64748b" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function FrameDrawing() {
-  return (
-    <svg viewBox="0 0 220 120" className="h-28 w-full" role="img" aria-label="A full body, head to feet, inside the camera frame. One person.">
-      <title>Whole body in frame</title>
-      <rect x="70" y="8" width="80" height="104" rx="6" fill="none" stroke="#C6FF1A" strokeWidth="2" />
-      <circle cx="110" cy="28" r="8" fill="none" stroke="white" strokeWidth="2" />
-      <path d="M110 36 V62 M110 48 H96 M110 48 H124 M110 62 L100 96 M110 62 L122 96" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function SteadyDrawing() {
-  return (
-    <svg viewBox="0 0 220 120" className="h-28 w-full" role="img" aria-label="A phone propped on a stand, still, with the light behind the camera.">
-      <title>Phone held still</title>
-      <circle cx="36" cy="28" r="10" fill="none" stroke="#C6FF1A" strokeWidth="2" />
-      <path d="M36 38 V52" stroke="#C6FF1A" strokeWidth="2" />
-      <rect x="96" y="24" width="28" height="48" rx="4" fill="none" stroke="white" strokeWidth="2" />
-      <path d="M100 78 L110 100 L120 78" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" />
-      <line x1="86" y1="104" x2="134" y2="104" stroke="#64748b" strokeWidth="2" />
-    </svg>
-  );
-}
-
-const DRAWINGS = [AngleDrawing, FrameDrawing, SteadyDrawing];
-
-export function FilmGuide({ open, step, onStep, onClose }: Props) {
+/** How to film, on one sheet: two real photos, four short rows, one button. */
+export function FilmGuide({ open, focus = null, onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const titleId = useId();
-  const card = GUIDE_CARDS[Math.min(GUIDE_CARDS.length - 1, Math.max(0, step))];
-  const Drawing = DRAWINGS[Math.min(DRAWINGS.length - 1, Math.max(0, step))];
-  const last = step >= GUIDE_CARDS.length - 1;
 
   useEffect(() => {
     if (!open) return;
     previouslyFocused.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = dialogRef.current;
     const items = () => [...(root?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
-    items()[0]?.focus();
+    // The Start filming button is the first thing a keyboard reaches
+    root?.querySelector<HTMLElement>('[data-primary]')?.focus();
     const onKey = (event: KeyboardEvent) => {
       const list = items();
       const atFirst = document.activeElement === list[0];
@@ -92,52 +53,64 @@ export function FilmGuide({ open, step, onStep, onClose }: Props) {
 
   if (!open) return null;
 
+  const outline = (on: boolean) => (on ? 'border-[#C6FF1A]' : 'border-white/10');
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4" onClick={onClose} role="presentation">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 px-3 py-3 sm:items-center" onClick={onClose} role="presentation">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-md rounded-2xl border border-neutral-800 bg-neutral-950 p-6 shadow-2xl"
+        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#0A1024] p-5 shadow-2xl sm:p-6"
         onClick={(event) => event.stopPropagation()}
       >
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">How to film · {step + 1} of {GUIDE_CARDS.length}</p>
-        <h2 id={titleId} className="mt-1 text-lg font-semibold text-white">{card.title}</h2>
-        {card.id === 'settings' ? (
-          <div className="mt-4"><FilmTipList /></div>
-        ) : (
-          <>
-            <div className="mt-4 rounded-xl bg-black/40 px-3 py-2">
-              <Drawing />
-            </div>
-            <ul className="mt-4 space-y-2">
-              {card.lines.map((line) => (
-                <li key={line} className="text-sm leading-relaxed text-neutral-200">{line}</li>
-              ))}
-            </ul>
-          </>
-        )}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={onClose} className="text-sm font-medium text-neutral-400 underline-offset-2 hover:underline">
-            Skip
+        <div className="flex items-start justify-between gap-3">
+          <h2 id={titleId} className="text-2xl text-[#F0E2BE]" style={HEADING}>How to film</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="flex items-center justify-center rounded-full text-neutral-400 hover:text-white" style={{ minWidth: 44, minHeight: 44 }}>
+            <X size={20} aria-hidden="true" />
           </button>
-          <div className="flex gap-2">
-            {step > 0 && (
-              <button type="button" onClick={() => onStep(step - 1)} className="rounded-lg border border-white/15 px-3 py-1.5 text-sm font-medium text-white">
-                Back
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => (last ? onClose() : onStep(step + 1))}
-              className="rounded-lg px-3 py-1.5 text-sm font-semibold text-neutral-950"
-              style={{ background: '#C6FF1A' }}
-            >
-              {last ? 'Start filming' : 'Next'}
-            </button>
-          </div>
         </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {GUIDE_VIEWS.map((view) => (
+            <figure key={view.id} className={`overflow-hidden rounded-2xl border bg-[#121A36] ${outline(focus === 'angle')}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={view.src} alt={view.alt} className="h-36 w-full object-cover sm:h-40" loading="lazy" />
+              <figcaption className="px-4 py-3">
+                <span className="block text-base font-semibold text-[#F0E2BE]">{view.title}</span>
+                <span className="mt-0.5 block text-sm leading-snug text-neutral-300">{view.line}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <ul className="mt-4 space-y-2">
+          {GUIDE_ROWS.map((row) => {
+            const Icon = ICONS[row.icon];
+            return (
+              <li key={row.id} className={`flex items-start gap-3 rounded-2xl border bg-[#121A36] px-4 py-3 ${outline(focus === row.id)}`}>
+                <span className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#0A1024] text-[#C6FF1A]">
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-base font-semibold text-white">{row.title}</span>
+                  <span className="mt-0.5 block text-sm leading-snug text-neutral-300">{row.line}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+
+        <button
+          type="button"
+          data-primary
+          onClick={onClose}
+          className="mt-5 w-full rounded-full px-5 py-3 text-base font-extrabold text-[#0A1024]"
+          style={{ background: '#C6FF1A', minHeight: 48 }}
+        >
+          Start filming
+        </button>
       </div>
     </div>
   );
