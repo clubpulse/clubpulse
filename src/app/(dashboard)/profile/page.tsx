@@ -5,6 +5,7 @@ import { fetchProfile, fetchWallet } from '@/lib/profile/service';
 import { getWalletHistory } from '@/lib/activity/service';
 import { getMyFormRating } from '@/lib/actions/form';
 import { getMyNemesis } from '@/lib/actions/rivalry';
+import Link from 'next/link';
 import { ProfileCard } from '@/components/profile/ProfileCard';
 import { ScoresHistoryTable } from '@/components/profile/ScoresHistoryTable';
 import { FormTicker } from '@/components/form/FormTicker';
@@ -52,6 +53,7 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-6">
       <ProfileCard profile={profile.data} wallet={wallet.success ? wallet.data : null} roles={roles} />
+      <Link href="/onboarding?edit=1" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:border-[#C6FF1A]">Edit cricket setup</Link>
       <FormTicker form={formRating?.success ? formRating.data ?? null : null} />
       <NemesisWidget nemesis={nemesisResult.success ? nemesisResult.data : null} />
       <DebutCard userId={user.id} displayName={profile.data.display_name || profile.data.full_name} />
