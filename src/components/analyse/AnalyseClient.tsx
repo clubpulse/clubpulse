@@ -29,7 +29,7 @@ import { ComparisonPanel } from '@/components/analyse/ComparisonPanel';
 import { FilmGuide } from '@/components/analyse/FilmGuide';
 import { FilmTipList } from '@/components/analyse/FilmTips';
 import { batBlurNote, PRE_SLOWED_NOTE, readFileClipInfo } from '@/lib/analysis/frame-rate';
-import { GUIDE_SEEN_KEY, guideCardFor, guideIndex, type GuideCardId } from '@/lib/analysis/film-guide';
+import { GUIDE_SEEN_KEY, guideCardFor, type GuideCardId } from '@/lib/analysis/film-guide';
 import {
   fitToPanel, stableFit, highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
 } from '@/lib/analysis/pose-overlay';
@@ -437,7 +437,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const [framingHint, setFramingHint] = useState<string | null>(null);
   const [sizing, setSizing] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const [guideStep, setGuideStep] = useState(0);
+  const [guideFocus, setGuideFocus] = useState<GuideCardId | null>(null);
   // Upload picks from the library or files; bulk film opens the camera for one long clip
   const fileInputRef = useRef<HTMLInputElement>(null);
   // The uploaded clip's real frame rate, read from the file's own index; null for the camera or an unknown format
@@ -522,14 +522,14 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     try { unseen = localStorage.getItem(GUIDE_SEEN_KEY) !== 'seen'; } catch { unseen = false; }
     if (!unseen) return;
     const timer = window.setTimeout(() => {
-      setGuideStep(0);
+      setGuideFocus(null);
       setGuideOpen(true);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [prefsLoaded]);
   // The 3D view's empty state asks for the film guide.
   useEffect(() => {
-    const open = () => { setGuideStep(0); setGuideOpen(true); };
+    const open = () => { setGuideFocus(null); setGuideOpen(true); };
     window.addEventListener('open-film-guide', open);
     return () => window.removeEventListener('open-film-guide', open);
   }, []);
@@ -537,8 +537,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     try { localStorage.setItem(GUIDE_SEEN_KEY, 'seen'); } catch { /* ignore */ }
     setGuideOpen(false);
   }, []);
-  const openGuide = useCallback((card: GuideCardId) => {
-    setGuideStep(guideIndex(card));
+  const openGuide = useCallback((card: GuideCardId | null) => {
+    setGuideFocus(card);
     setGuideOpen(true);
   }, []);
 
@@ -1617,7 +1617,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
       {/* Pose tab — existing content */}
       {tab === 'pose' && <>
-      <FilmGuide open={guideOpen} step={guideStep} onStep={setGuideStep} onClose={closeGuide} />
+      <FilmGuide open={guideOpen} focus={guideFocus} onClose={closeGuide} />
       {process.env.NODE_ENV === 'development' && (
         <form action={seedDemoHighlights}
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-neutral-700 px-4 py-3 text-sm">
@@ -1861,7 +1861,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               <Button variant="secondary" onClick={turnOff} disabled={phase === 'recording'}>Stop camera</Button>
             </>
           )}
-          <button type="button" onClick={() => openGuide('angle')} className="self-center text-sm font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
+          <button type="button" onClick={() => openGuide(null)} className="self-center text-sm font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
             How to film
           </button>
         </div>

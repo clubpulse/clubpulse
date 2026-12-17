@@ -1,32 +1,45 @@
-import { FILM_TIPS, GUIDE_CARDS, GUIDE_SEEN_KEY, guideCardFor, guideIndex, guideKey } from '@/lib/analysis/film-guide';
+import { existsSync, readFileSync } from 'fs';
+import { FILM_TIPS, GUIDE_ROWS, GUIDE_SEEN_KEY, GUIDE_VIEWS, guideCardFor, guideKey } from '@/lib/analysis/film-guide';
 import { LOW_FPS_MESSAGE } from '@/lib/analysis/pose-metrics';
 
+import { join } from 'path';
+
 describe('filming guide', () => {
-  it('has four short cards and no photos', () => {
-    expect(GUIDE_CARDS.map((card) => card.id)).toEqual(['angle', 'distance', 'steady', 'settings']);
-    const text = GUIDE_CARDS.flatMap((card) => [card.title, card.alt, ...card.lines]).join('\n');
-    expect(text).toMatch(/side-on/i);
-    expect(text).toMatch(/chest height/i);
-    expect(text).toMatch(/level/i);
-    expect(text).toMatch(/front-on only if/i);
-    expect(text).toMatch(/8–12 m/);
-    expect(text).toMatch(/4–6 m/);
-    expect(text).toMatch(/one batter is expected/i);
-    expect(text).toMatch(/recommended settings: 4K at 60 fps/i);
-    expect(text).toMatch(/tripod/i);
-    expect(text).toMatch(/do not pan or zoom/i);
-    expect(text).not.toMatch(/120 fps|slow-mo/i);
-    expect(FILM_TIPS.flatMap((tip) => tip.hints).join(' ')).toMatch(/iPhone: Settings > Camera > Record Video > 4K at 60 fps\./);
-    expect(FILM_TIPS.flatMap((tip) => tip.hints).join(' ')).toMatch(/Android: Camera > Video > 4K at 60 fps\./);
-    expect(text).toMatch(/Film in good light/);
-    expect(text).toMatch(/Pulls, hooks and cuts: film side-on\. Drives: front-on\./);
-    expect(text).toMatch(/light behind the camera/i);
-    expect(text).toMatch(/last few strides/i);
-    expect(text).toMatch(/stance, the shot, and the finish/i);
-    expect(text).toMatch(/not TV or a broadcast/i);
+  const text = [...GUIDE_VIEWS.flatMap((v) => [v.title, v.line, v.alt]), ...GUIDE_ROWS.flatMap((r) => [r.title, r.line])].join('\n');
+  it('is one sheet: two real photo cards and four rows, no wizard', () => {
+    expect(GUIDE_VIEWS.map((v) => [v.id, v.src])).toEqual([['side', '/site/media/how-to-film.png'], ['front', '/site/media/3d-front-on.jpg']]);
+    expect(GUIDE_ROWS.map((r) => r.title)).toEqual(['Whole body in frame', 'Keep the phone steady', '60 fps or Slo-Mo', 'One ball per clip']);
+    for (const v of GUIDE_VIEWS) expect(existsSync(join(process.cwd(), 'public', v.src))).toBe(true);
+    for (const v of GUIDE_VIEWS) expect(v.alt.length).toBeGreaterThan(10);
+  });
+  it('says the short things a player needs', () => {
+    expect(text).toMatch(/square of the wicket, chest height, phone level/i);
+    expect(text).toMatch(/straight down the pitch, full body in frame/i);
+    expect(text).toMatch(/head to feet/i);
+    expect(text).toMatch(/4–6 m batting, 8–12 m bowling/);
+    expect(text).toMatch(/tripod or prop it up/i);
+    expect(text).toMatch(/no pan or zoom/i);
+    expect(text).toMatch(/light behind camera/i);
+    expect(text).toMatch(/120 fps Slo-Mo or 60 fps \(4K 60 fps if filming from far away\)/);
+    expect(text).toMatch(/own footage only \(no TV clips\)/);
     expect(text).not.toMatch(/https?:\/\//);
+    expect(FILM_TIPS.flatMap((tip) => tip.hints).join(' ')).toMatch(/iPhone: Settings > Camera > Record Video > 4K at 60 fps\./);
     expect(GUIDE_SEEN_KEY).toBe('shiftup.analyse.guide');
-    for (const card of GUIDE_CARDS) expect(card.alt.length).toBeGreaterThan(10);
+  });
+  it('the component has no line drawings, no Next or Back, one Start filming button and a close button', () => {
+    const src = readFileSync(join(process.cwd(), 'src/components/analyse/FilmGuide.tsx'), 'utf8');
+    expect(src).not.toMatch(/AngleDrawing|FrameDrawing|SteadyDrawing|<svg|<line|<path/);
+    expect(src).not.toMatch(/Next|Back|onStep/);
+    expect(src).toContain('Start filming');
+    expect(src).toContain('aria-label="Close"');
+    expect(src).toContain('#C6FF1A');
+    expect(src).toContain('guideKey(');
+  });
+  it('only opens by itself on a very first visit, and is always reachable from How to film', () => {
+    const src = readFileSync(join(process.cwd(), 'src/components/analyse/AnalyseClient.tsx'), 'utf8');
+    expect(src).toContain("localStorage.getItem(GUIDE_SEEN_KEY) !== 'seen'");
+    expect(src).toContain("localStorage.setItem(GUIDE_SEEN_KEY, 'seen')");
+    expect(src).toContain('openGuide(null)');
   });
 
   it('opens the card that matches the problem', () => {
@@ -38,7 +51,7 @@ describe('filming guide', () => {
     expect(guideCardFor(['This looks front-on. Switch?'])).toBe('angle');
     expect(guideCardFor(['feet out of frame', LOW_FPS_MESSAGE])).toBe('distance');
     expect(guideCardFor([])).toBeNull();
-    expect(guideIndex('steady')).toBe(2);
+    expect(GUIDE_ROWS.some((r) => r.id === 'steady')).toBe(true);
   });
 
   it('closes on Esc and traps Tab at the ends', () => {
