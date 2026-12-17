@@ -751,11 +751,40 @@ function drawGround(ctx: CanvasRenderingContext2D, points: OverlayPoint[], heigh
   ctx.beginPath(); ctx.moveTo(w * 0.1, y); ctx.lineTo(w * 0.9, y); ctx.stroke();
 }
 
+/**
+ * Display only. When both real bat ends are present, moves them together so the handle sits at the batter's grip: the
+ * midpoint of the two hand cues, or the one hand cue that is visible. The vector from handle to toe is unchanged, so the
+ * measured angle and length are exact. With no bat reading, or no visible wrist, nothing moves; with no reading, nothing is made up.
+ */
+export function anchorBatToHands(points: OverlayPoint[], handWidth: number): OverlayPoint[] {
+  const bh = points[BAT_HANDLE], bt = points[BAT_TOE];
+  if (!bh || !bt || !seen(bh) || !seen(bt) || !finite(bh) || !finite(bt)) return points;
+  const cue = (elbow: number, wrist: number): OverlayPoint | null => {
+    const w = points[wrist], e = points[elbow];
+    if (!seen(w) || !finite(w)) return null;
+    if (seen(e) && finite(e)) {
+      const dx = w.x - e.x, dy = w.y - e.y, len = Math.hypot(dx, dy);
+      if (len > 1e-6) return { x: w.x + (dx / len) * handWidth * 1.4, y: w.y + (dy / len) * handWidth * 1.4, visibility: 1 };
+    }
+    return { x: w.x, y: w.y, visibility: 1 };
+  };
+  const hands = [cue(L.lElbow, L.lWrist), cue(L.rElbow, L.rWrist)].filter((c): c is OverlayPoint => c !== null);
+  if (hands.length === 0) return points;
+  const grip = { x: hands.reduce((s, c) => s + c.x, 0) / hands.length, y: hands.reduce((s, c) => s + c.y, 0) / hands.length };
+  const mx = grip.x - bh.x, my = grip.y - bh.y;
+  const out = points.slice();
+  out[BAT_HANDLE] = { ...bh, x: bh.x + mx, y: bh.y + my };
+  out[BAT_TOE] = { ...bt, x: bt.x + mx, y: bt.y + my };
+  return out;
+}
+
 /** Draws the simplified body, then the scored highlights, in the coordinate space of `points`. */
-export function paintOverlay(ctx: CanvasRenderingContext2D, points: OverlayPoint[], options: PaintOverlayOptions) {
+export function paintOverlay(ctx: CanvasRenderingContext2D, rawPoints: OverlayPoint[], options: PaintOverlayOptions) {
   const scale = options.scale ?? 1;
-  const box = playerBox(points);
+  const box = playerBox(rawPoints);
   if (box.height < 8) return;
+  // On the panel the bat is moved into the batter's hands (same angle and length), so the panel bat and the highlight guide share one line
+  const points = options.panel ? anchorBatToHands(rawPoints, Math.max(6 * scale, 0.03 * box.height)) : rawPoints;
   const bodyWidth = Math.max(5 * scale, 0.022 * box.height);
   const outline = 2.5 * scale;
   const highlighted = new Set<string>();
