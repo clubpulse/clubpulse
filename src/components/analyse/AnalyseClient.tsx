@@ -1571,6 +1571,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const fileShown = source === 'file' && (phase === 'recording' || phase === 'done');
   // The panel is on screen from the moment there is something to draw; the canvas always exists so reads can draw into it
   const showSkeleton = cameraOn || fileShown || phase === 'loading';
+  // The clean clip and the skeleton panel share the clip's real shape, so neither is letterboxed. Portrait clips sit side by side at every
+  // width; landscape clips stack compactly on a phone (side by side from sm) so a 16:9 clip is not squashed.
+  const portrait = aspect < 1;
+  const panelAspect = aspect;
+  const panelCap = portrait ? 'max-h-[55vh] sm:max-h-[70vh]' : 'max-h-[30vh] sm:max-h-[70vh]';
   // The selfie camera is shown as a mirror; the back camera and uploaded clips are shown as filmed
   const mirrored = source === 'camera' && facing === 'user';
   const overall = results ? overallScore(results) : null;
@@ -1665,10 +1670,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       )}
 
       <Card>
-        <div className={`mx-auto grid w-full gap-3 ${showSkeleton ? 'sm:grid-cols-2' : ''}`}
-          style={{ maxWidth: showSkeleton ? `calc(2 * 70vh * ${aspect} + 0.75rem)` : `calc(70vh * ${aspect})` }}>
-        <div className="relative w-full overflow-hidden rounded-xl bg-black"
-          style={{ aspectRatio: String(aspect), maxHeight: '70vh' }}>
+        {/* With the skeleton showing, the clean clip is always on the left and the skeleton on the right, at every width, with one shared shape so the two heights match */}
+        <div className={`mx-auto grid w-full items-stretch ${showSkeleton ? (portrait ? 'grid-cols-2 gap-2 sm:gap-3' : 'grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3') : 'gap-3'}`}
+          style={{ maxWidth: showSkeleton ? `calc(2 * 70vh * ${panelAspect} + 0.75rem)` : `calc(70vh * ${aspect})` }}>
+        <div className={`relative w-full overflow-hidden rounded-xl bg-black ${showSkeleton ? panelCap : 'max-h-[70vh]'}`}
+          style={{ aspectRatio: String(showSkeleton ? panelAspect : aspect) }}>
           {/* Mirrored so it behaves like a mirror; landmarks are computed on the unmirrored frame. The picture is never drawn on: the skeleton has its own panel. */}
           <video ref={videoRef} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-contain"
             // iOS Safari and the Expo web view only autoplay a silent clip that stays inside the page.
@@ -1720,23 +1726,23 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           )}
         </div>
         {/* The skeleton on its own dark panel beside the clean picture, never on top of it */}
-        <div className={`relative w-full overflow-hidden rounded-xl ${showSkeleton ? '' : 'hidden'}`}
-          style={{ aspectRatio: aspect < 1 ? '4 / 5' : String(aspect), maxHeight: '70vh', background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)' }} data-skeleton-panel>
+        <div className={`relative w-full overflow-hidden rounded-xl ${panelCap} ${showSkeleton ? '' : 'hidden'}`}
+          style={{ aspectRatio: String(panelAspect), background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)' }} data-skeleton-panel>
           <canvas ref={canvasRef} role="img" aria-label="Your body as a skeleton, beside the clip" className="pointer-events-none absolute inset-0 h-full w-full object-contain"
             style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
         </div>
         </div>
 
         {fileShown && phase === 'done' && frameAt && frameAt.total > 1 && (
-          <div className="mt-4">
+          <div className="mt-2 sm:mt-4">
             <div className="flex items-center gap-2">
-              <Button variant="secondary" onClick={() => showFrame((frameAt.index ?? frameAt.key) - 1)}
-                disabled={frameAt.index === 0} aria-label="Previous frame"><ChevronLeft aria-hidden size={18} className="mr-1 inline" />Frame</Button>
+              <Button variant="secondary" className="min-h-[44px] min-w-[44px] shrink-0 !px-2 sm:!px-4" onClick={() => showFrame((frameAt.index ?? frameAt.key) - 1)}
+                disabled={frameAt.index === 0} aria-label="Previous frame"><ChevronLeft aria-hidden size={20} className="inline sm:mr-1" /><span className="hidden sm:inline">Frame</span></Button>
               <input type="range" min={0} max={frameAt.total - 1} step={1} value={frameAt.index ?? frameAt.key}
                 onChange={(event) => showFrame(Number(event.target.value))}
                 className="h-2 min-w-0 flex-1 accent-[#C6FF1A]" aria-label="Move through the clip frame by frame" />
-              <Button variant="secondary" onClick={() => showFrame((frameAt.index ?? frameAt.key) + 1)}
-                disabled={frameAt.index === frameAt.total - 1} aria-label="Next frame">Frame<ChevronRight aria-hidden size={18} className="ml-1 inline" /></Button>
+              <Button variant="secondary" className="min-h-[44px] min-w-[44px] shrink-0 !px-2 sm:!px-4" onClick={() => showFrame((frameAt.index ?? frameAt.key) + 1)}
+                disabled={frameAt.index === frameAt.total - 1} aria-label="Next frame"><span className="hidden sm:inline">Frame</span><ChevronRight aria-hidden size={20} className="inline sm:ml-1" /></Button>
             </div>
             <div className="mt-2 flex items-center justify-between gap-3 text-xs text-neutral-400">
               <span>{frameAt.index === null ? 'Playing' : `Frame ${frameAt.index + 1} of ${frameAt.total}${frameAt.index === frameAt.key ? ' · key position' : ''}`}</span>
