@@ -30,7 +30,7 @@ import { FilmTipList } from '@/components/analyse/FilmTips';
 import { batBlurNote, PRE_SLOWED_NOTE, readFileClipInfo } from '@/lib/analysis/frame-rate';
 import { GUIDE_SEEN_KEY, guideCardFor, guideIndex, type GuideCardId } from '@/lib/analysis/film-guide';
 import {
-  highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
+  fitToPanel, highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
 } from '@/lib/analysis/pose-overlay';
 import { SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/analysis/framing';
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
@@ -46,6 +46,7 @@ type PastAnalysis = SavedAnalysis & { token: string };
 import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-detect';
 import { MAX_BALLS, pickBestWorst, settledBalls } from '@/lib/analysis/film-session';
 import { FilmBalls } from '@/components/analyse/FilmBalls';
+import { Disclosure } from '@/components/ui/Disclosure';
 import { BULK_BALL_LIMIT, BULK_READ_MS, SINGLE_CLIP_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
 import { bestAndWorst, clipTime, splitDeliveries, splitShots, windowAround, type ShotWindow } from '@/lib/analysis/shot-split';
 
@@ -313,7 +314,9 @@ function drawPose(ctx: CanvasRenderingContext2D, lm: NormalizedLandmark[], optio
   const { width: w, height: h } = ctx.canvas;
   const k = screenScale(ctx.canvas);
   const withBat = options?.metrics ? withBatLandmarks(lm, options.metrics) : lm;
-  const points = withBat.map((point) => ({ x: point.x * w, y: point.y * h, visibility: point.visibility }));
+  const raw = withBat.map((point) => ({ x: point.x * w, y: point.y * h, visibility: point.visibility }));
+  // Fit the batter to the panel: centred, with padding, so a small or off-centre player never leaves a big empty void
+  const points = fitToPanel(raw, w, h);
   paintOverlay(ctx, points, {
     mode: options?.mode ?? 'batting',
     hand: options?.hand ?? 'right',
@@ -322,6 +325,7 @@ function drawPose(ctx: CanvasRenderingContext2D, lm: NormalizedLandmark[], optio
       : [],
     scale: k,
     headCap: 22 * k,
+    panel: true,
   });
   if (options?.badge != null) paintTimeBadge(ctx, options.badge, k);
 }
@@ -1710,7 +1714,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         </div>
         {/* The skeleton on its own dark panel beside the clean picture, never on top of it */}
         <div className={`relative w-full overflow-hidden rounded-xl ${showSkeleton ? '' : 'hidden'}`}
-          style={{ aspectRatio: String(aspect), maxHeight: '70vh', background: '#0A1024' }} data-skeleton-panel>
+          style={{ aspectRatio: aspect < 1 ? '4 / 5' : String(aspect), maxHeight: '70vh', background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)' }} data-skeleton-panel>
           <canvas ref={canvasRef} role="img" aria-label="Your body as a skeleton, beside the clip" className="pointer-events-none absolute inset-0 h-full w-full object-contain"
             style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
         </div>
@@ -1928,18 +1932,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 {hidden && !retakeText && (
                   <p className="mt-3 text-sm leading-relaxed text-amber-200">{LOW_CONFIDENCE_MESSAGE}</p>
                 )}
-                {eyesFar && (
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-300">Eyes level was too far to read at this distance, so it is left out of the score.</p>
-                )}
-                {batNotClear && (
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-300">Bat not clear: the bat could not be seen well enough to measure its angle, so it is left out of the score.</p>
-                )}
-                {shoulderHidden && (
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-300">Shoulder alignment is not shown on far clips yet, so it is left out of the score.</p>
-                )}
-                {farNote && (
-                  <p className="mt-3 rounded-lg border border-amber-900 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">{farNote}</p>
-                )}
                 {!hidden && strong && (
                   <p className="mt-4 text-sm leading-relaxed text-white">
                     <span className="text-[#BEBEC4]">Strength. </span>{strengthPhrase(strong)}
@@ -1962,13 +1954,28 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                     <span className="text-[#BEBEC4]">{weak.score >= ON_TARGET ? 'Keep an eye on' : 'Work on'}. </span>{workOnPhrase(weak)}
                   </p>
                 )}
+                {(() => {
+                  const skipped = [eyesFar && 'eyes level', batNotClear && 'bat angle', shoulderHidden && 'shoulder alignment'].filter(Boolean) as string[];
+                  if (skipped.length === 0 && !farNote) return null;
+                  const title = onFarClip ? 'Far clip' : 'About this clip';
+                  const badge = skipped.length > 0 ? `${skipped.length} ${skipped.length === 1 ? 'check' : 'checks'} skipped` : undefined;
+                  return (
+                    <div className="mt-4" data-testid="clip-notes">
+                      <Disclosure variant="pill" title={title} badge={badge}>
+                        {eyesFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes level was too far to read at this distance, so it is left out of the score.</p>}
+                        {batNotClear && <p className="text-sm leading-relaxed text-neutral-300">Bat not clear: the bat could not be seen well enough to measure its angle, so it is left out of the score.</p>}
+                        {shoulderHidden && <p className="text-sm leading-relaxed text-neutral-300">Shoulder alignment is not shown on far clips yet, so it is left out of the score.</p>}
+                        {farNote && <p className="text-sm leading-relaxed text-neutral-300">{farNote}</p>}
+                      </Disclosure>
+                    </div>
+                  );
+                })()}
               </div>
             );
           })()}
 
-          <details className="mt-4 rounded-lg border border-neutral-800 bg-neutral-950/40 px-4 py-3">
-            <summary className="cursor-pointer text-sm font-medium text-white">More detail</summary>
-            <div className="mt-4">
+          <div className="mt-4"><Disclosure title="More detail" hint="Confidence, causes and the longer read">
+            <div>
           <p className="mb-3 text-sm text-neutral-400">{detail.confidence} confidence · player seen in {frameCount} frames</p>
           {detail.warnings.length > 0 && <p className="mb-3 text-sm text-amber-200">{detail.warnings.join(' · ')}</p>}
           {guideCardFor(detail.warnings) && (
@@ -2198,7 +2205,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
           {compare.state === 'ready' && <ComparisonPanel comparison={compare.data ?? null} trend={compare.trend ?? null} />}
             </div>
-          </details>
+          </Disclosure></div>
 
           <p className="mt-5 text-xs text-neutral-600">
             Scores are estimates from a single camera angle. 100 is only given for the textbook position itself; anything inside the
