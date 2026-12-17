@@ -8,6 +8,7 @@ import { refuseIfLocked } from '@/lib/account/lock';
 import { sameKind, type SavedAnalysis } from '@/lib/analysis/compare';
 import { pickFix } from '@/lib/launch/fix';
 import { unauthorized } from '@/lib/utils/http';
+import { oneFixOf } from '@/lib/coach/simple-read';
 
 export async function GET(req: NextRequest) {
   const { user } = await getRequestAuth(req);
@@ -22,5 +23,5 @@ export async function GET(req: NextRequest) {
 
   const latest = rows[0].result_json as SavedAnalysis;
   const before = rows.slice(1).map((r) => r.result_json as SavedAnalysis).find((r) => sameKind(latest, r)) ?? null;
-  return NextResponse.json({ empty: false, at: rows[0].created_at, ...pickFix(latest, before), advice: rows[0].coaching_paragraph });
+  return NextResponse.json({ empty: false, at: rows[0].created_at, ...pickFix(latest, before), advice: oneFixOf(rows[0]) });
 }

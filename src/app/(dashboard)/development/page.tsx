@@ -80,7 +80,7 @@ function Note({ title, body, color }: { title: string; body: string; color: stri
   return (
     <div style={{ marginTop: '16px', background: `${color}10`, border: `1px solid ${color}26`, borderRadius: '10px', padding: '14px 18px' }}>
       <p style={{ fontSize: '12px', fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 6px' }}>{title}</p>
-      <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.6, margin: 0 }}>{body}</p>
+      <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-line' }}>{body}</p>
     </div>
   );
 }

@@ -4,7 +4,7 @@ jest.mock('@/lib/academy-v1/server', () => ({ refuseIfFilmConsentMissing: async 
  * Tests for POST /api/analysis/coaching-read
  *
  * The route: accepts ball-track data → calls Anthropic API server-side
- * → returns a plain-English coaching paragraph.
+ * → returns a short plain-English read: structured fields plus a two-line paragraph.
  *
  * We mock the Anthropic SDK so no real API calls are made.
  */
@@ -67,9 +67,14 @@ const SAMPLE_BODY: CoachingBody = {
   white_ball:   false,
 };
 
-const MOCK_PARAGRAPH = 'A disciplined away-swinging delivery at good pace. Work on hitting a full length consistently to maximise the movement. Try the "corridor of uncertainty" drill — aim at off-stump with a full-length target marker.';
+const MOCK_READ = {
+  wentWell: 'Good pace and a clear away shape.',
+  oneFix: 'Pitch the ball fuller more often.',
+  nextDrill: 'Bowl twelve balls at a cone on a good length.',
+};
+const MOCK_PARAGRAPH = 'Good pace and a clear away shape.\nPitch the ball fuller more often.';
 
-function mockAnthropicSuccess(text = MOCK_PARAGRAPH) {
+function mockAnthropicSuccess(text: string = JSON.stringify(MOCK_READ)) {
   mockCreate.mockResolvedValue({
     content: [{ type: 'text', text }],
   });
@@ -86,6 +91,32 @@ describe('POST /api/analysis/coaching-read', () => {
 
     const body = await res.json();
     expect(body.paragraph).toBe(MOCK_PARAGRAPH);
+    expect(body.summary).toEqual(MOCK_READ);
+  });
+
+  it('falls back to a calm short read when Coach AI sends something that does not fit', async () => {
+    mockAnthropicSuccess('This delivery measured 0.51 at the release point, which is a really long and rambling answer that nobody should read.');
+    const body = await (await POST(makeRequest(SAMPLE_BODY))).json();
+    expect(body.summary.wentWell.split(' ').length).toBeLessThanOrEqual(12);
+    expect(body.summary.oneFix.split(' ').length).toBeLessThanOrEqual(14);
+    expect(body.paragraph.split('\n')).toHaveLength(2);
+    expect(body.paragraph).not.toMatch(/\d\.\d/);
+  });
+
+  it('rejects a read with raw decimals or too many words', async () => {
+    mockAnthropicSuccess(JSON.stringify({ ...MOCK_READ, oneFix: 'Your release was 0.51 off where it should be.' }));
+    const body = await (await POST(makeRequest(SAMPLE_BODY))).json();
+    expect(body.summary.oneFix).not.toMatch(/\d\.\d/);
+  });
+
+  it('asks for a short plain read with no raw decimals in the prompt', async () => {
+    mockAnthropicSuccess();
+    await POST(makeRequest(SAMPLE_BODY));
+    const prompt: string = mockCreate.mock.calls[0][0].messages[0].content;
+    expect(prompt).toContain('"wentWell"');
+    expect(prompt).toContain('"nextDrill"');
+    expect(prompt).toContain('about 40 words');
+    expect(prompt).not.toMatch(/\d+\.\d+/);
   });
 
   it('calls the Anthropic messages.create with claude-haiku model', async () => {
@@ -104,9 +135,9 @@ describe('POST /api/analysis/coaching-read', () => {
     const call = mockCreate.mock.calls[0][0];
     const prompt: string = call.messages[0].content;
 
-    expect(prompt).toContain('128.4 kph');
-    expect(prompt).toContain('away swing');
-    expect(prompt).toContain('frame 55');
+    expect(prompt).toContain('128 km/h');
+    expect(prompt).toContain('away from the batter');
+    expect(prompt).toContain('Bounce: seen');
   });
 
   it('handles null speed_kph gracefully in the prompt', async () => {
@@ -114,7 +145,7 @@ describe('POST /api/analysis/coaching-read', () => {
     await POST(makeRequest({ ...SAMPLE_BODY, speed_kph: null }));
 
     const prompt: string = mockCreate.mock.calls[0][0].messages[0].content;
-    expect(prompt).toContain('unknown');
+    expect(prompt).toContain('not clear');
   });
 
   it('reports straight when |swing_px| < 5', async () => {
@@ -130,7 +161,7 @@ describe('POST /api/analysis/coaching-read', () => {
     await POST(makeRequest({ ...SAMPLE_BODY, swing_px: -22 }));
 
     const prompt: string = mockCreate.mock.calls[0][0].messages[0].content;
-    expect(prompt).toContain('in-swing');
+    expect(prompt).toContain('in towards the batter');
   });
 
   it('notes white ball in the prompt when white_ball=true', async () => {
@@ -147,7 +178,7 @@ describe('POST /api/analysis/coaching-read', () => {
     await POST(makeRequest({ ...SAMPLE_BODY, detections: 90, frames: 120 }));
 
     const prompt: string = mockCreate.mock.calls[0][0].messages[0].content;
-    expect(prompt).toContain('75%');
+    expect(prompt).toContain('75 percent');
   });
 
   it('returns 500 when the Anthropic SDK throws', async () => {
@@ -160,12 +191,12 @@ describe('POST /api/analysis/coaching-read', () => {
     expect(body.error).toMatch(/failed to generate/i);
   });
 
-  it('limits the response to max_tokens: 300', async () => {
+  it('limits the response to max_tokens: 250', async () => {
     mockAnthropicSuccess();
     await POST(makeRequest(SAMPLE_BODY));
 
     expect(mockCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ max_tokens: 300 })
+      expect.objectContaining({ max_tokens: 250 })
     );
   });
 });

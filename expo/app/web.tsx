@@ -21,7 +21,7 @@ const bare = (url: string) => url.replace(/^(https?:\/\/)www\./, '$1');
 
 // Website pages this screen may show. Keep in step with APP_PATHS in src/lib/auth/app-view.ts.
 const IN_APP_PATHS = [
-  '/auth', '/analyse', '/highlights', '/coaching-history', '/development', '/player-report', '/log-performance',
+  '/auth', '/sessions', '/analyse', '/highlights', '/coaching-history', '/development', '/player-report', '/log-performance',
   '/coaching', '/qualifications', '/privacy', '/terms', '/safeguarding', '/api',
   '/mentor-match', '/opposition-intel', '/cricket-cv', '/form-guide',
   '/coach', '/small-group', '/parent', '/community', '/academy', '/wellness', '/availability', '/match-day', '/join',
