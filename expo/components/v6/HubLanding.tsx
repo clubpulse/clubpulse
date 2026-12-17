@@ -13,6 +13,7 @@ import { tabsFor } from '../../lib/hubs';
 import type { Target } from '../../lib/rolePages';
 import { C, Button, CreamCard, LimeCard, List, Note, Page, Section, Tiles, Title, type Row, type TileItem } from './Blocks';
 import { View } from 'react-native';
+import { COACH_CHAT_ENABLED } from '../../constants/features';
 
 type Extra = {
   title?: string;
@@ -29,7 +30,7 @@ type Extra = {
 const web = (path: string, title: string, camera?: boolean): Target => ({ web: path, title, camera });
 
 /** What each tab adds to its list of pages, by role and tab. */
-function extrasFor(role: string, tab: string, go: (t: Target) => void): Extra {
+function extrasFor(role: string, tab: string, go: (t: Target) => void, junior = false): Extra {
   const key = `${role}:${tab}`;
   switch (key) {
     case 'player:analysis':
@@ -39,6 +40,9 @@ function extrasFor(role: string, tab: string, go: (t: Target) => void): Extra {
         buttons: [
           { text: 'Film or upload a clip', primary: true, to: web('/analyse', 'Analyse', true) },
           { text: 'Request a paid Coach Clip Review', to: web('/coaching', 'Coaches') },
+        ],
+        tiles: [
+          { label: 'LATEST FIX', title: 'Before and after', sub: 'One fix at a time', color: C.amber, icon: 'flag-outline', onPress: () => go({ screen: '/clear-fix' }) },
         ],
         section: 'Analysis tools',
       };
@@ -50,6 +54,8 @@ function extrasFor(role: string, tab: string, go: (t: Target) => void): Extra {
         tiles: [
           { label: 'PATHWAY', title: 'Your pathway', sub: 'Lessons in order', color: C.teal, icon: 'trail-sign-outline', onPress: () => go({ screen: '/academy-pathways' }) },
           { label: 'DAILY GAME', title: 'Play today', sub: 'Earn Scores', color: C.pink, icon: 'game-controller-outline', onPress: () => go({ screen: '/scores-games' }) },
+          // Chatting with your own coach: behind its switch, and never shown to a junior
+          ...(COACH_CHAT_ENABLED && !junior ? [{ label: 'ASK MY COACH', title: 'Ask my coach', sub: 'Message your own coach', color: C.blue, icon: 'chatbubble-outline' as TileItem['icon'], onPress: () => go({ screen: '/ask-coach' }) }] : []),
         ],
         section: 'Lessons and pathways',
       };
@@ -89,7 +95,7 @@ export function HubLanding({ tab }: { tab: string }) {
     // Academy pages open inside the Academy tab, so the footer stays and Back returns to the list
     else router.push({ pathname: tab === 'academy' && to.web.startsWith('/academy') ? '/(tabs)/learn/web' : '/web', params: { path: to.web, title: to.title, camera: to.camera ? '1' : '0' } } as never);
   };
-  const extra = extrasFor(role, tab, go);
+  const extra = extrasFor(role, tab, go, isJunior);
   const lead = extra.lead ? cards?.find((c) => c.key === extra.lead!.key) ?? null : null;
   const leadTarget = lead ? cardTarget(lead.href) : null;
   const pages = hub.segments.length > 0 ? hub.segments.map((s) => ({ label: s.label, path: s.web })) : [{ label: hub.label, path: hub.web }];
