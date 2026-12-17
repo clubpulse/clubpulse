@@ -8,8 +8,9 @@ import type { Landmark } from '@/lib/analysis/pose-metrics';
 export function SkeletonBeside({ src, frames, times, width, height }: { src: string; frames: Landmark[][]; times: number[]; width: number; height: number }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // A compact panel: portrait clips get 4:5 so there is no tall empty void under the batter
-  const aspect = width / height < 1 ? '4 / 5' : `${width} / ${height}`;
+  // The clip's real shape for both panels, so neither is letterboxed or stretched
+  const aspect = `${width} / ${height}`;
+  const portrait = width < height;
 
   useEffect(() => {
     const video = videoRef.current, canvas = canvasRef.current;
@@ -43,9 +44,22 @@ export function SkeletonBeside({ src, frames, times, width, height }: { src: str
   }, [frames, times]);
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, alignItems: 'stretch' }} data-skeleton-beside>
-      <video ref={videoRef} src={src} controls playsInline muted loop style={{ width: '100%', height: '100%', aspectRatio: aspect, maxHeight: '55vh', objectFit: 'contain', borderRadius: 12, background: '#000' }} aria-label="Your clip" />
-      <canvas ref={canvasRef} role="img" aria-label="Your body as a skeleton, beside the clip" style={{ width: '100%', aspectRatio: aspect, height: '100%', maxHeight: '55vh', borderRadius: 12, background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)' }} />
+    <div className={`beside ${portrait ? 'beside-portrait' : 'beside-landscape'}`} data-skeleton-beside>
+      <style>{`
+        .beside { display: grid; gap: 8px; align-items: stretch; }
+        .beside-portrait { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .beside-landscape { grid-template-columns: minmax(0, 1fr); }
+        .beside > * { width: 100%; height: 100%; border-radius: 12px; }
+        .beside-portrait > * { max-height: 55vh; }
+        .beside-landscape > * { max-height: 30vh; }
+        @media (min-width: 640px) {
+          .beside { gap: 12px; }
+          .beside-landscape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .beside > * { max-height: 70vh; }
+        }
+      `}</style>
+      <video ref={videoRef} src={src} controls playsInline muted loop style={{ aspectRatio: aspect, objectFit: 'contain', background: '#000' }} aria-label="Your clip" />
+      <canvas ref={canvasRef} role="img" aria-label="Your body as a skeleton, beside the clip" style={{ aspectRatio: aspect, background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)' }} />
     </div>
   );
 }
