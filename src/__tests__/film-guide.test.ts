@@ -15,8 +15,9 @@ describe('filming guide', () => {
     expect(text).toMatch(/recommended settings: 4K at 60 fps/i);
     expect(text).toMatch(/tripod/i);
     expect(text).toMatch(/do not pan or zoom/i);
-    expect(text).toMatch(/slow-mo \(120 fps\) or at least 60 fps/i);
-    expect(FILM_TIPS.flatMap((tip) => tip.hints).join(' ')).toMatch(/Settings > Camera > Record Video > 60 fps/);
+    expect(text).not.toMatch(/120 fps|slow-mo/i);
+    expect(FILM_TIPS.flatMap((tip) => tip.hints).join(' ')).toMatch(/iPhone: Settings > Camera > Record Video > 4K at 60 fps\./);
+    expect(FILM_TIPS.flatMap((tip) => tip.hints).join(' ')).toMatch(/Android: Camera > Video > 4K at 60 fps\./);
     expect(text).toMatch(/Film in good light/);
     expect(text).toMatch(/Pulls, hooks and cuts: film side-on\. Drives: front-on\./);
     expect(text).toMatch(/light behind the camera/i);

@@ -124,16 +124,21 @@ describe('already-slowed clips and the phone', () => {
     const marked = new Uint8Array(box('moov', [...moov({ timescale: 600, entries: [[300, 20]] })].slice(8), box('udta', ascii('slomo'))));
     expect(preSlowedFromMoov(marked, 30)).toBe(true);
   });
-  it('gives each phone its own frame-rate tip and keeps light and view the same', () => {
+  it('gives every phone the same Recommended settings block and keeps light and view the same', () => {
     expect(platformFromUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 8)')).toBe('android');
     expect(platformFromUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)')).toBe('ios');
     expect(platformFromUserAgent('Mozilla/5.0 (Macintosh)')).toBe('other');
-    const android = filmTips('android');
-    expect(android[0].text).toBe('Set Video to 60 fps. Normal speed, not slow-mo.');
-    expect(android[0].hints.join(' ')).toMatch(/Samsung: tap the 30\/60 badge in Video mode/);
-    expect(android[0].hints.join(' ')).toMatch(/Pixel: Video settings > Frame rate > 60 FPS/);
-    expect(android[0].hints.join(' ')).toMatch(/Others: Video settings > resolution\/frame rate/);
-    expect(filmTips('ios')[0].hints.join(' ')).toMatch(/Slo-Mo/);
-    expect(filmTips('android').slice(1)).toEqual(filmTips('ios').slice(1));
+    for (const platform of ['android', 'ios', 'other'] as const) {
+      const [speed] = filmTips(platform);
+      expect(speed.label).toBe('Recommended settings');
+      expect(speed.text).toBe('4K at 60 fps, keep the whole player in frame.');
+      expect(speed.hints).toEqual([
+        'iPhone: Settings > Camera > Record Video > 4K at 60 fps.',
+        'Android: Camera > Video > 4K at 60 fps.',
+      ]);
+      expect(JSON.stringify(filmTips(platform))).not.toMatch(/120 fps|slow-mo/i);
+    }
+    expect(filmTips('android')).toEqual(filmTips('ios'));
+    expect(filmTips('ios').slice(1).map((tip: { text: string }) => tip.text)).toEqual(['Film in good light.', 'Pulls, hooks and cuts: film side-on. Drives: front-on.']);
   });
 });
