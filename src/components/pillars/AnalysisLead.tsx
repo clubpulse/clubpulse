@@ -17,7 +17,7 @@ export async function AnalysisLead({ userId }: { userId: string }) {
   const measures = latest ? latest.metrics.filter((m) => !m.excused).slice(0, 3) : [];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '980px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <div className="app-card" style={{ border: '1px solid rgba(251,191,36,0.35)', borderRadius: '16px', padding: '16px', gap: '6px' }}>
         <span className="app-eyebrow" style={{ color: '#FBBF24' }}>PRIORITY FIX</span>
         {fix?.fixLabel ? (

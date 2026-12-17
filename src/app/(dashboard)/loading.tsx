@@ -4,7 +4,7 @@
 export default function Loading() {
   const block = (h: number, extra?: string) => <div className={`app-skel ${extra ?? ''}`} style={{ height: h, borderRadius: 16 }} />;
   return (
-    <div aria-busy="true" aria-label="Loading" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 980 }}>
+    <div aria-busy="true" aria-label="Loading" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div className="app-skel" style={{ height: 28, width: 180, borderRadius: 10 }} />
       {block(52)}
       <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
