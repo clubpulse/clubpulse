@@ -12,7 +12,7 @@ describe('filming guide', () => {
     expect(text).toMatch(/8–12 m/);
     expect(text).toMatch(/4–6 m/);
     expect(text).toMatch(/one batter is expected/i);
-    expect(text).toMatch(/filming from far away/i);
+    expect(text).toMatch(/recommended settings: 4K at 60 fps/i);
     expect(text).toMatch(/tripod/i);
     expect(text).toMatch(/do not pan or zoom/i);
     expect(text).toMatch(/slow-mo \(120 fps\) or at least 60 fps/i);
