@@ -66,10 +66,13 @@ describe('Expo parent approvals', () => {
     expect(approvalMessage('waiting')).toMatch(/Waiting for the other/);
     expect(approvalMessage('declined')).toMatch(/closed/);
   });
-  it('is at build 13 in the app config, without switching any flag on other than Community', () => {
+  it('has EAS-owned build numbers and iOS scene support in the app config, without switching any flag on other than Community', () => {
     const cfg = JSON.parse(read('app.json')).expo;
-    expect(cfg.ios.buildNumber).toBe('13');
-    expect(cfg.android.versionCode).toBe(13);
+    expect(cfg.ios.buildNumber).toBeUndefined();
+    expect(cfg.android.versionCode).toBeUndefined();
+    expect(JSON.parse(read('eas.json')).cli.appVersionSource).toBe('remote');
+    const bp = cfg.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-build-properties');
+    expect(bp[1].ios.enableSceneSupport).toBe(true);
     expect(cfg.version).toBe('1.0.0');
     expect(read('eas.json')).not.toMatch(/EXPO_PUBLIC_(STORE|VOLUNTEERS|DEALS)_ENABLED/);
   });

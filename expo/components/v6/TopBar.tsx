@@ -127,7 +127,7 @@ const s = StyleSheet.create({
   pillText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF', flexShrink: 1 },
   scores: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.lime },
   scoresText: { fontSize: 14, fontWeight: '800', color: C.ink, fontVariant: ['tabular-nums'] },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(6,10,24,0.66)' },
+  scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(6,10,24,0.66)' },
   sheetWrap: { flex: 1, justifyContent: 'flex-end' },
   sheet: { maxHeight: '86%', backgroundColor: C.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: C.line, padding: 20 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
