@@ -25,11 +25,11 @@ describe('Expo launch parity', () => {
   it('has the agreed card titles per role', () => {
     for (const role of ['player', 'coach', 'parent', 'admin'] as const) expect(Object.values(HOME_CARD_TITLES[role]).length).toBe(role === 'coach' ? 3 : 4);
   });
-  it('keeps the lock and launch Scores flags out of the app, and the version at 1.0.0 with EAS owning build numbers', () => {
+  it('keeps the lock and launch Scores flags out of the app, and the version at 1.1.0 with EAS owning build numbers', () => {
     const all = ['constants/features.ts', 'eas.json', 'app.json'].map(read).join('\n');
     expect(all).not.toMatch(/EXPO_PUBLIC_(LAUNCH_SCORES|UNDER_18_LOCK)_ENABLED/);
     const app = JSON.parse(read('app.json')).expo;
-    expect(app.version).toBe('1.0.0');
+    expect(app.version).toBe('1.1.0');
     // Build numbers are owned by EAS (appVersionSource: remote), so app.json carries none.
     expect([app.ios.buildNumber, app.android.versionCode]).toEqual([undefined, undefined]);
   });

@@ -73,7 +73,7 @@ describe('Expo parent approvals', () => {
     expect(JSON.parse(read('eas.json')).cli.appVersionSource).toBe('remote');
     const bp = cfg.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-build-properties');
     expect(bp[1].ios.enableSceneSupport).toBe(true);
-    expect(cfg.version).toBe('1.0.0');
+    expect(cfg.version).toBe('1.1.0');
     expect(read('eas.json')).not.toMatch(/EXPO_PUBLIC_(STORE|VOLUNTEERS|DEALS)_ENABLED/);
   });
 });
