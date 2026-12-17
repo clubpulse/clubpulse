@@ -1,5 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { barFor } from '@/lib/nav/hubs';
 import { tabsFor as webTabs, COACH_MENU as webMenu, type HubRole } from '@/lib/nav/hubs';
 // The app mirror has no path alias and no emoji icons; load it by relative path.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -26,6 +27,22 @@ describe('app hubs mirror the website hubs', () => {
 });
 
 describe('app footer', () => {
+  it('a junior sees the same footer tabs on the phone as on the website', () => {
+    for (const role of ['player', 'coach', 'parent', 'admin'] as HubRole[]) {
+      for (const junior of [false, true]) {
+        expect(footer(role, { junior }).map((t) => t.title)).toEqual(barFor(role, { junior }).map((t) => t.label));
+      }
+    }
+    expect(footer('player', { junior: true }).map((t) => t.title)).toEqual(['Home', 'Analysis', 'Academy']);
+  });
+  it('the player has no Coaching Manual segment on the web or the phone: Coach Desk is for coaches', () => {
+    for (const tabs of [webTabs('player'), appTabs('player')]) {
+      const academy = tabs.find((t) => t.key === 'academy');
+      expect(JSON.stringify(academy)).not.toContain('/academy/coach');
+    }
+    expect(readFileSync(join(process.cwd(), 'src/components/academy/Catalogue.tsx'), 'utf8')).toContain('href="/academy/coach"');
+    expect(readFileSync(join(process.cwd(), 'expo/app/academy.tsx'), 'utf8')).toContain("'/academy-coach'");
+  });
   it('has five tabs per role, with the v6 names', () => {
     expect(footer('player').map((t) => t.title)).toEqual(['Home', 'Analysis', 'Academy', 'Wellness', 'Community']);
     expect(footer('coach').map((t) => t.title)).toEqual(['Students', 'Reviews', 'Sessions', 'Messages', 'Community']);

@@ -16,7 +16,7 @@ export type TabIcon =
   | 'shield'
   | 'shield-checkmark';
 
-export type RoleTab = { name: string; title: string; icon: TabIcon; color: string };
+export type RoleTab = { name: string; title: string; icon: TabIcon; color: string; /** Never shown to an under-18 account, as on the website (src/lib/nav/hubs.ts) */ hideForJunior?: boolean };
 
 const HOME: RoleTab = { name: 'index', title: 'Home', icon: 'home', color: '#60A5FA' };
 // A coach's first tab is Students (their home), so Home is reached from there.
@@ -26,8 +26,8 @@ const PLAYER: RoleTab[] = [
   HOME,
   { name: 'technique', title: 'Analysis', icon: 'analytics', color: '#FBBF24' },
   { name: 'learn', title: 'Academy', icon: 'school', color: '#2DD4BF' },
-  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6' },
-  { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA' },
+  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6', hideForJunior: true },
+  { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA', hideForJunior: true },
 ];
 
 const COACH: RoleTab[] = [
@@ -55,13 +55,9 @@ const ADMIN: RoleTab[] = [
 ];
 
 /** Tab screens that belong to one role's footer. Profile and the rest stay off the bar. Coaches start on Students, parents on My Juniors. */
-export function tabsFor(role: PageRole | null): RoleTab[] {
-  switch (role) {
-    case 'coach': return COACH;
-    case 'parent': return PARENT;
-    case 'admin': return ADMIN;
-    default: return PLAYER;
-  }
+export function tabsFor(role: PageRole | null, opts: { junior?: boolean } = {}): RoleTab[] {
+  const all = role === 'coach' ? COACH : role === 'parent' ? PARENT : role === 'admin' ? ADMIN : PLAYER;
+  return all.filter((t) => !(opts.junior && t.hideForJunior));
 }
 
 /** Every tab file that can appear on a footer, so the layout can hide the rest. */
