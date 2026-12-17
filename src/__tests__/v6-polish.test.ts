@@ -34,3 +34,14 @@ describe('V6 polish', () => {
     expect(read('src/components/analyse/SkeletonBeside.tsx')).not.toMatch(/position:\s*'absolute'/);
   });
 });
+
+describe('side by side panels', () => {
+  it('keeps the clean clip and skeleton in two columns at every width, never stacked', () => {
+    const analyse = read('src/components/analyse/AnalyseClient.tsx');
+    expect(analyse).toMatch(/grid-cols-2 gap-2 sm:gap-3/);
+    expect(analyse).not.toMatch(/showSkeleton ? 'sm:grid-cols-2'/);
+    const beside = read('src/components/analyse/SkeletonBeside.tsx');
+    expect(beside).toMatch(/repeat\(2, minmax\(0, 1fr\)\)/);
+    expect(beside).not.toMatch(/auto-fit/);
+  });
+});

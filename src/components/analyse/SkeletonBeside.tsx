@@ -43,9 +43,9 @@ export function SkeletonBeside({ src, frames, times, width, height }: { src: str
   }, [frames, times]);
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10, alignItems: 'start' }} data-skeleton-beside>
-      <video ref={videoRef} src={src} controls playsInline muted loop style={{ width: '100%', borderRadius: 12, background: '#0A1024' }} aria-label="Your clip" />
-      <canvas ref={canvasRef} role="img" aria-label="Your body as a skeleton, beside the clip" style={{ width: '100%', aspectRatio: aspect, maxHeight: '70vh', borderRadius: 12, background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)' }} />
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, alignItems: 'stretch' }} data-skeleton-beside>
+      <video ref={videoRef} src={src} controls playsInline muted loop style={{ width: '100%', height: '100%', aspectRatio: aspect, maxHeight: '55vh', objectFit: 'contain', borderRadius: 12, background: '#000' }} aria-label="Your clip" />
+      <canvas ref={canvasRef} role="img" aria-label="Your body as a skeleton, beside the clip" style={{ width: '100%', aspectRatio: aspect, height: '100%', maxHeight: '55vh', borderRadius: 12, background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)' }} />
     </div>
   );
 }
