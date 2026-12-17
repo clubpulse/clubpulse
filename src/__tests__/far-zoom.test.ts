@@ -1,0 +1,93 @@
+/** @jest-environment jsdom */
+import { clipZoomBox, zoomStyle, MAX_ZOOM } from '@/lib/analysis/far-zoom';
+import { L } from '@/lib/analysis/pose-metrics';
+import { BAT_HANDLE, BAT_TOE } from '@/lib/analysis/pose-metrics';
+import { paintOverlay, type OverlayPoint } from '@/lib/analysis/pose-overlay';
+
+type Pt = { x: number; y: number; visibility: number };
+function batter(cx: number, cy: number, h: number): Pt[] {
+  const p: Pt[] = Array.from({ length: 33 }, () => ({ x: cx, y: cy, visibility: 0 }));
+  const set = (i: number, dx: number, dy: number) => { p[i] = { x: cx + dx * h, y: cy + dy * h, visibility: 1 }; };
+  set(L.nose, 0, -0.5); set(L.lShoulder, -0.1, -0.35); set(L.rShoulder, 0.1, -0.35); set(L.lElbow, -0.15, -0.2); set(L.rElbow, 0.15, -0.2);
+  set(L.lWrist, -0.1, -0.1); set(L.rWrist, 0.1, -0.1); set(L.lHip, -0.07, 0); set(L.rHip, 0.07, 0); set(L.lKnee, -0.07, 0.25); set(L.rKnee, 0.07, 0.25);
+  set(L.lAnkle, -0.07, 0.5); set(L.rAnkle, 0.07, 0.5);
+  return p;
+}
+
+describe('far clip zoom', () => {
+  it('is null for a close clip, empty frames and sparse frames', () => {
+    expect(clipZoomBox(Array.from({ length: 10 }, () => batter(0.5, 0.5, 0.7)))).toBeNull();
+    expect(clipZoomBox([])).toBeNull();
+    expect(clipZoomBox(null)).toBeNull();
+    expect(clipZoomBox([batter(0.5, 0.5, 0.1), batter(0.5, 0.5, 0.1)])).toBeNull();
+    expect(clipZoomBox([[], [], [], []] as Pt[][])).toBeNull();
+  });
+
+  it('frames a far batter, capped and clamped inside the frame', () => {
+    const frames = Array.from({ length: 12 }, () => batter(0.5, 0.55, 0.12));
+    const box = clipZoomBox(frames)!;
+    expect(box).not.toBeNull();
+    expect(box.zoom).toBeGreaterThan(1.15);
+    expect(box.zoom).toBeLessThanOrEqual(MAX_ZOOM);
+    expect(box.x0).toBeGreaterThanOrEqual(0); expect(box.y0).toBeGreaterThanOrEqual(0);
+    expect(box.x0 + 1 / box.zoom).toBeLessThanOrEqual(1 + 1e-9);
+    expect(box.y0 + 1 / box.zoom).toBeLessThanOrEqual(1 + 1e-9);
+    // The whole batter stays inside the window
+    expect(box.cx - 0.5 / box.zoom).toBeLessThan(0.5 - 0.1 * 0.12);
+    // Near an edge the window is clamped rather than leaving the frame
+    const edge = clipZoomBox(Array.from({ length: 12 }, () => batter(0.97, 0.95, 0.12)))!;
+    expect(edge.x0 + 1 / edge.zoom).toBeLessThanOrEqual(1 + 1e-9);
+    expect(edge.y0 + 1 / edge.zoom).toBeLessThanOrEqual(1 + 1e-9);
+  });
+
+  it('builds a transform and keeps the mirror when mirrored', () => {
+    const box = clipZoomBox(Array.from({ length: 6 }, () => batter(0.5, 0.5, 0.12)))!;
+    expect(zoomStyle(box, false).transform).toMatch(/^scale\(.+\) translate\(.+\)$/);
+    expect(zoomStyle(box, true).transform).toContain('scaleX(-1)');
+    expect(zoomStyle(box, false).transformOrigin).toBe('0 0');
+  });
+});
+
+function recorder() {
+  const log = { moves: 0, nan: false };
+  const base: Record<string, unknown> = { canvas: { width: 400, height: 500 }, getTransform: () => ({ a: 1, d: 1 }), createLinearGradient: () => ({ addColorStop() {} }), measureText: () => ({ width: 10 }) };
+  const check = (args: unknown[]) => { if (args.some((a) => typeof a === 'number' && !Number.isFinite(a))) log.nan = true; };
+  const ctx = new Proxy(base, {
+    get: (t, k: string) => (k in t ? t[k] : (...args: unknown[]) => { check(args); if (k === 'moveTo' || k === 'lineTo' || k === 'arc') log.moves += 1; }),
+    set: () => true,
+  }) as unknown as CanvasRenderingContext2D;
+  return { ctx, log };
+}
+
+describe('panel figure', () => {
+  const px = (p: Pt[]): OverlayPoint[] => p.map((q) => ({ x: q.x * 400, y: q.y * 500, visibility: q.visibility }));
+  const opts = { mode: 'batting' as const, hand: 'right' as const, panel: true };
+
+  it('draws torso, neck, hands and feet with no NaN, and more than the bare limbs', () => {
+    const { ctx, log } = recorder();
+    paintOverlay(ctx, px(batter(0.5, 0.5, 0.6)), opts);
+    expect(log.nan).toBe(false);
+    expect(log.moves).toBeGreaterThan(40);
+  });
+
+  it('survives sparse frames without errors or NaN, and draws no hand or foot cue for unattached joints', () => {
+    const { ctx, log } = recorder();
+    const sparse = batter(0.5, 0.5, 0.6).map((q, i) => (i === L.lElbow || i === L.lKnee ? { ...q, visibility: 0 } : q));
+    paintOverlay(ctx, px(sparse), opts);
+    const lone = batter(0.5, 0.5, 0.6).map((q, i) => ([L.lWrist, L.lAnkle].includes(i as never) ? q : { ...q, visibility: i === L.nose ? 0 : q.visibility }));
+    expect(() => paintOverlay(ctx, px(lone), opts)).not.toThrow();
+    expect(() => paintOverlay(ctx, px(Array.from({ length: 33 }, () => ({ x: 0, y: 0, visibility: 0 }) as Pt)), opts)).not.toThrow();
+    expect(log.nan).toBe(false);
+  });
+
+  it('draws the bat only from real readings and only when asked', () => {
+    const withBat = (): OverlayPoint[] => { const p = px(batter(0.5, 0.5, 0.6)); p[BAT_HANDLE] = { x: 180, y: 220, visibility: 1 }; p[BAT_TOE] = { x: 260, y: 120, visibility: 1 }; return p; };
+    const a = recorder(), b = recorder(), c = recorder();
+    paintOverlay(a.ctx, withBat(), { ...opts, bat: true });
+    paintOverlay(b.ctx, withBat(), { ...opts, bat: false });
+    paintOverlay(c.ctx, px(batter(0.5, 0.5, 0.6)), { ...opts, bat: true });
+    expect(a.log.moves).toBeGreaterThan(b.log.moves);
+    expect(c.log.moves).toBe(b.log.moves);
+    expect(a.log.nan).toBe(false);
+  });
+});

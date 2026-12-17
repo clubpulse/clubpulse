@@ -46,6 +46,7 @@ type PastAnalysis = SavedAnalysis & { token: string };
 import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-detect';
 import { MAX_BALLS, pickBestWorst, settledBalls } from '@/lib/analysis/film-session';
 import { FilmBalls } from '@/components/analyse/FilmBalls';
+import { clipZoomBox, zoomStyle, type ZoomBox } from '@/lib/analysis/far-zoom';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { BULK_BALL_LIMIT, BULK_READ_MS, SINGLE_CLIP_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
@@ -329,6 +330,8 @@ function drawPose(ctx: CanvasRenderingContext2D, lm: NormalizedLandmark[], optio
     scale: k,
     headCap: 22 * k,
     panel: true,
+    // The bat read is for the frame nearest contact, so it is drawn only around that moment
+    bat: !!options?.highlights,
   });
   if (options?.badge != null) paintTimeBadge(ctx, options.badge, k);
 }
@@ -448,6 +451,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   // Shape of the picture, so an upright phone video gets an upright box
   const [aspect, setAspect] = useState<number>(16 / 9);
   const [replaying, setReplaying] = useState(false);
+  // Far clips: one stable zoom window on the batter, for the clean video only, on by default; null on close clips and the live camera
+  const [zoomBox, setZoomBox] = useState<ZoomBox | null>(null);
+  const [zoomOn, setZoomOn] = useState(true);
   // Shown in the empty video box when a clip was cleared and a new one is needed
   const [notice, setNotice] = useState<string | null>(null);
   // This phone cannot read the body fast enough to follow the camera live, so it records the clip and reads it right after
@@ -846,6 +852,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setResults(metrics);
     setDetail({ ...analysis, pose: recording.frames[analysis.keyFrame], width: video.videoWidth, height: video.videoHeight, farPx: far?.playerPx, farNotice: far?.notice ?? null });
     replayRef.current = fromFile ? { frames: recording.frames, world: recording.world, times: recording.times, seen: recording.seen, extra: recording.extra } : null;
+    setZoomBox(fromFile ? clipZoomBox(recording.frames, farRef.current != null) : null);
+    setZoomOn(true);
     setFrameAt(fromFile ? { index: analysis.keyFrame, total: recording.frames.length, key: analysis.keyFrame } : null);
     setPhase('done');
 
@@ -1072,6 +1080,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setCompare({ state: 'idle' });
     replayRef.current = null;
     farRef.current = null;
+    setZoomBox(null);
     // Some phones hand over a clip with no type at all, so the file name is checked too
     const isVideo = file.type.startsWith('video/') || (!file.type && /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(file.name));
     if (!isVideo) {
@@ -1683,7 +1692,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               const { videoWidth, videoHeight } = event.currentTarget;
               if (videoWidth && videoHeight) setAspect(videoWidth / videoHeight);
             }}
-            style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
+            style={zoomBox && zoomOn && fileShown && phase === 'done' ? zoomStyle(zoomBox, mirrored) : { transform: mirrored ? 'scaleX(-1)' : undefined }} />
 
           {!cameraOn && !fileShown && !(source === 'file' && phase === 'loading') && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
@@ -1757,6 +1766,20 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 </button>
               </span>
             </div>
+            {zoomBox && (
+              <div role="radiogroup" aria-label="Clean clip framing" className="mt-3 inline-flex rounded-full border border-white/15 bg-[#121A36] p-1">
+                {([['full', 'Full frame'], ['zoom', 'Zoom on batter']] as const).map(([value, label]) => {
+                  const active = (value === 'zoom') === zoomOn;
+                  return (
+                    <button key={value} type="button" role="radio" aria-checked={active} onClick={() => setZoomOn(value === 'zoom')}
+                      className="min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors"
+                      style={{ background: active ? '#C6FF1A' : 'transparent', color: active ? '#0A1024' : 'rgba(255,255,255,0.7)' }}>
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 

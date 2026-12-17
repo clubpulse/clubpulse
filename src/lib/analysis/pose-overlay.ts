@@ -402,7 +402,7 @@ function headCentre(points: OverlayPoint[], radius: number): OverlayPoint | null
   return null;
 }
 
-function drawHead(ctx: CanvasRenderingContext2D, points: OverlayPoint[], playerHeight: number, cap: number) {
+function headGeometry(points: OverlayPoint[], playerHeight: number, cap: number): { centre: OverlayPoint; radius: number } | null {
   const left = points[L.lShoulder];
   const right = points[L.rShoulder];
   const shoulderWidth = seen(left) && seen(right) ? Math.hypot(left.x - right.x, left.y - right.y) : playerHeight * 0.18;
@@ -410,7 +410,13 @@ function drawHead(ctx: CanvasRenderingContext2D, points: OverlayPoint[], playerH
   const torso = seen(left) && seen(hip) ? Math.hypot(left.x - hip.x, left.y - hip.y) : shoulderWidth;
   const radius = Math.min(0.16 * Math.max(shoulderWidth, torso), 0.06 * playerHeight, cap);
   const centre = headCentre(points, radius);
-  if (!centre || radius < 2) return;
+  return !centre || !(radius >= 2) ? null : { centre, radius };
+}
+
+function drawHead(ctx: CanvasRenderingContext2D, points: OverlayPoint[], playerHeight: number, cap: number) {
+  const head = headGeometry(points, playerHeight, cap);
+  if (!head) return;
+  const { centre, radius } = head;
   ctx.beginPath();
   ctx.arc(centre.x, centre.y, radius, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(244,242,236,0.16)';
@@ -421,6 +427,46 @@ function drawHead(ctx: CanvasRenderingContext2D, points: OverlayPoint[], playerH
   ctx.strokeStyle = OVERLAY_BODY;
   ctx.lineWidth = Math.max(1.5, radius * 0.12);
   ctx.stroke();
+}
+
+const finite = (p: OverlayPoint) => Number.isFinite(p.x) && Number.isFinite(p.y);
+
+/** Soft filled torso behind the limbs, only when both shoulders and both hips are seen */
+function drawTorso(ctx: CanvasRenderingContext2D, points: OverlayPoint[], edge: number) {
+  const quad = [L.lShoulder, L.rShoulder, L.rHip, L.lHip].map((i) => points[i]);
+  if (!quad.every((p) => seen(p) && finite(p))) return;
+  ctx.beginPath();
+  quad.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(240,226,190,0.14)'; ctx.fill();
+  ctx.lineWidth = Math.max(1, edge * 0.5); ctx.strokeStyle = 'rgba(240,226,190,0.3)'; ctx.stroke();
+}
+
+/** A tapered neck from the shoulder midpoint to the head, so the head never floats */
+function drawNeck(ctx: CanvasRenderingContext2D, points: OverlayPoint[], height: number, cap: number, width: number, edge: number) {
+  const l = points[L.lShoulder], r = points[L.rShoulder];
+  const head = headGeometry(points, height, cap);
+  if (!head || !seen(l) || !seen(r)) return;
+  const mid = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2, visibility: 1 };
+  const dx = head.centre.x - mid.x, dy = head.centre.y - mid.y, len = Math.hypot(dx, dy);
+  if (!(len > head.radius * 1.05)) return;
+  // End at the head's edge, so the neck sits under the head
+  const end = { x: head.centre.x - (dx / len) * head.radius * 0.8, y: head.centre.y - (dy / len) * head.radius * 0.8, visibility: 1 };
+  drawLimb(ctx, mid, end, [0.8, 0.5], width, FIGURE_FRONT, edge);
+}
+
+/** A small hand cue past a wrist that ends a drawn forearm */
+function drawHand(ctx: CanvasRenderingContext2D, elbow: OverlayPoint, wrist: OverlayPoint, width: number, colour: string, edge: number) {
+  const dx = wrist.x - elbow.x, dy = wrist.y - elbow.y, len = Math.hypot(dx, dy);
+  if (!(len > 1e-6)) return;
+  const tip = { x: wrist.x + (dx / len) * width * 1.4, y: wrist.y + (dy / len) * width * 1.4, visibility: 1 };
+  drawLimb(ctx, wrist, tip, [0.55, 0.4], width, colour, edge);
+}
+
+/** A short foot resting on the ground line, from an ankle that ends a drawn shin; toes point the way the body faces */
+function drawFoot(ctx: CanvasRenderingContext2D, ankle: OverlayPoint, facing: number, width: number, colour: string, edge: number) {
+  const tip = { x: ankle.x + facing * width * 2, y: ankle.y + width * 0.35, visibility: 1 };
+  drawLimb(ctx, { x: ankle.x, y: ankle.y + width * 0.2, visibility: 1 }, tip, [0.5, 0.4], width, colour, edge);
 }
 
 function drawArc(ctx: CanvasRenderingContext2D, a: OverlayPoint, joint: OverlayPoint, c: OverlayPoint, radius: number, width: number, colour: string) {
@@ -559,6 +605,8 @@ export type PaintOverlayOptions = {
   scale?: number;
   /** Hard cap on the head circle, in the same pixels as the points. */
   headCap?: number;
+  /** Draw the bat line, only when the bat ends (BAT_HANDLE, BAT_TOE) are real readings for this frame. Never a guessed angle. */
+  bat?: boolean;
   /** The figure on its own dark panel: tapered limbs, joint nodes, lead side and back side told apart, and a ground line. */
   panel?: boolean;
 };
@@ -741,6 +789,8 @@ export function paintOverlay(ctx: CanvasRenderingContext2D, points: OverlayPoint
     const edge = 2 * scale;
     const quietJoints = new Set<number>(), loudJoints = new Set<number>();
     for (const bone of bones) for (const id of bone.ids ?? []) (bone.quiet ? quietJoints : loudJoints).add(id);
+    drawTorso(ctx, points, edge);
+    drawNeck(ctx, points, box.height, options.headCap ?? 22 * scale, panelWidth, edge);
     // Back side first so the lead side sits on top
     for (const bone of bones.filter((bone) => bone.quiet)) {
       drawLimb(ctx, bone.points[0], bone.points[1], bone.ids ? taper(bone.ids[0], bone.ids[1]) : [0.8, 0.8], panelWidth, FIGURE_BACK, edge);
@@ -755,6 +805,23 @@ export function paintOverlay(ctx: CanvasRenderingContext2D, points: OverlayPoint
     for (const index of OVERLAY_JOINTS) {
       if (index === L.nose || !seen(points[index]) || !drawn.has(index)) continue;
       drawNode(ctx, points[index], panelWidth * 0.42, quietJoints.has(index) && !loudJoints.has(index) ? FIGURE_BACK : FIGURE_FRONT);
+    }
+    // Hands and feet only where the forearm or shin is drawn, so no cue ever floats
+    const boneIds = new Set(bones.filter((b) => b.ids).map((b) => `${b.ids![0]}:${b.ids![1]}`));
+    const hasBone = (a: number, b: number) => boneIds.has(`${a}:${b}`) || boneIds.has(`${b}:${a}`);
+    const colourOf = (id: number) => (quietJoints.has(id) && !loudJoints.has(id) ? FIGURE_BACK : FIGURE_FRONT);
+    for (const [elbow, wrist] of [[L.lElbow, L.lWrist], [L.rElbow, L.rWrist]]) {
+      if (hasBone(elbow, wrist) && finite(points[wrist])) drawHand(ctx, points[elbow], points[wrist], panelWidth, colourOf(wrist), edge);
+    }
+    const nose = points[L.nose], hipMid = seen(points[L.lHip]) && seen(points[L.rHip]) ? (points[L.lHip].x + points[L.rHip].x) / 2 : null;
+    const facing = seen(nose) && hipMid !== null && Math.abs(nose.x - hipMid) > 1e-6 ? Math.sign(nose.x - hipMid) : 1;
+    for (const [knee, ankle, hip] of [[L.lKnee, L.lAnkle, L.lHip], [L.rKnee, L.rAnkle, L.rHip]]) {
+      if ((hasBone(knee, ankle) || hasBone(hip, ankle)) && finite(points[ankle])) drawFoot(ctx, points[ankle], facing, panelWidth, colourOf(ankle), edge);
+    }
+    // The bat, from real readings only: both ends must be present for this frame. Nothing is guessed.
+    const bh = points[BAT_HANDLE], bt = points[BAT_TOE];
+    if (options.bat && options.mode === 'batting' && bh && bt && seen(bh) && seen(bt) && finite(bh) && finite(bt)) {
+      drawLimb(ctx, bh, bt, [0.45, 0.6], panelWidth, 'rgba(240,226,190,0.55)', edge);
     }
   } else {
     for (const bone of bones.filter((bone) => bone.quiet)) outlined(ctx, bone.points, OVERLAY_QUIET, bodyWidth, outline);
