@@ -14,6 +14,10 @@ export const OVERLAY_RED = '#ef4444';
 export const OVERLAY_BODY = 'rgba(244,242,236,0.92)';
 export const OVERLAY_QUIET = 'rgba(244,242,236,0.38)';
 export const OVERLAY_OUTLINE = '#0B0B0B';
+/** Ink panel colours for the skeleton on its own panel: lead side in Cream, back side in a cool blue-grey. */
+export const FIGURE_FRONT = '#F0E2BE';
+export const FIGURE_BACK = '#7F8DB8';
+export const FIGURE_INK = '#0A1024';
 
 /** Joints the simplified figure is allowed to use. Face, fingers and feet stay off it. */
 export const OVERLAY_JOINTS: readonly number[] = [
@@ -523,7 +527,69 @@ export type PaintOverlayOptions = {
   scale?: number;
   /** Hard cap on the head circle, in the same pixels as the points. */
   headCap?: number;
+  /** The figure on its own dark panel: tapered limbs, joint nodes, lead side and back side told apart, and a ground line. */
+  panel?: boolean;
 };
+
+/** Centres the body in a w by h panel, scaled to fill about 80% of it, so a small or off-centre player leaves no empty void. Pixel points in, pixel points out. */
+export function fitToPanel(points: OverlayPoint[], w: number, h: number): OverlayPoint[] {
+  const body = OVERLAY_JOINTS.map((i) => points[i]).filter(seen);
+  if (body.length < 4) return points;
+  const xs = body.map((p) => p.x), ys = body.map((p) => p.y);
+  const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+  if (!(bw > 0 && bh > 0)) return points;
+  const k = Math.min(0.8 * h / bh, 0.8 * w / bw, 3.5);
+  const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+  return points.map((p) => ({ x: w / 2 + (p.x - cx) * k, y: h / 2 + (p.y - cy) * k, visibility: p.visibility }));
+}
+
+/** Width of a limb at each end, as a share of the body width: thick at the root, thin at the end. */
+function taper(a: number, b: number): [number, number] {
+  const ends = [L.lWrist, L.rWrist, L.lAnkle, L.rAnkle];
+  const root = [L.lShoulder, L.rShoulder, L.lHip, L.rHip];
+  if (root.includes(a) && root.includes(b)) return [0.8, 0.8];
+  const [from, to] = root.includes(a) || (!ends.includes(a) && ends.includes(b)) ? [a, b] : [b, a];
+  const hipSide = from === L.lHip || from === L.rHip || to === L.lKnee || to === L.rKnee || to === L.lAnkle || to === L.rAnkle;
+  if (ends.includes(to)) return hipSide ? [0.95, 0.55] : [0.8, 0.5];
+  return hipSide ? [1.25, 0.95] : [1.0, 0.8];
+}
+
+function limbShape(ctx: CanvasRenderingContext2D, a: OverlayPoint, b: OverlayPoint, wa: number, wb: number) {
+  const angle = Math.atan2(b.y - a.y, b.x - a.x);
+  const nx = Math.sin(angle), ny = -Math.cos(angle);
+  ctx.beginPath();
+  ctx.moveTo(a.x + nx * wa, a.y + ny * wa);
+  ctx.lineTo(b.x + nx * wb, b.y + ny * wb);
+  ctx.arc(b.x, b.y, wb, angle - Math.PI / 2, angle + Math.PI / 2);
+  ctx.lineTo(a.x - nx * wa, a.y - ny * wa);
+  ctx.arc(a.x, a.y, wa, angle + Math.PI / 2, angle + Math.PI * 1.5);
+  ctx.closePath();
+}
+
+/** A tapered limb: a thin ink edge, then the fill. Never a flat bar. */
+function drawLimb(ctx: CanvasRenderingContext2D, a: OverlayPoint, b: OverlayPoint, ends: [number, number], width: number, colour: string, edge: number) {
+  const wa = (width * ends[0]) / 2, wb = (width * ends[1]) / 2;
+  limbShape(ctx, a, b, wa, wb);
+  ctx.lineWidth = edge; ctx.strokeStyle = FIGURE_INK; ctx.stroke();
+  ctx.fillStyle = colour; ctx.fill();
+}
+
+function drawNode(ctx: CanvasRenderingContext2D, p: OverlayPoint, radius: number, colour: string) {
+  ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = FIGURE_INK; ctx.fill();
+  ctx.lineWidth = Math.max(1.2, radius * 0.45); ctx.strokeStyle = colour; ctx.stroke();
+}
+
+function drawGround(ctx: CanvasRenderingContext2D, points: OverlayPoint[], height: number, scale: number) {
+  const feet = [L.lAnkle, L.rAnkle].map((i) => points[i]).filter(seen);
+  if (feet.length === 0) return;
+  const y = Math.max(...feet.map((f) => f.y)) + height * 0.025;
+  const w = ctx.canvas.width;
+  const g = ctx.createLinearGradient(w * 0.1, 0, w * 0.9, 0);
+  g.addColorStop(0, 'rgba(240,226,190,0)'); g.addColorStop(0.5, 'rgba(240,226,190,0.4)'); g.addColorStop(1, 'rgba(240,226,190,0)');
+  ctx.strokeStyle = g; ctx.lineWidth = Math.max(1, scale); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(w * 0.1, y); ctx.lineTo(w * 0.9, y); ctx.stroke();
+}
 
 /** Draws the simplified body, then the scored highlights, in the coordinate space of `points`. */
 export function paintOverlay(ctx: CanvasRenderingContext2D, points: OverlayPoint[], options: PaintOverlayOptions) {
@@ -544,10 +610,10 @@ export function paintOverlay(ctx: CanvasRenderingContext2D, points: OverlayPoint
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  const bones: { points: OverlayPoint[]; quiet: boolean }[] = [];
+  const bones: { points: OverlayPoint[]; quiet: boolean; ids?: [number, number] }[] = [];
   for (const [a, b] of OVERLAY_BONES) {
     if (covered(a, b) || !seen(points[a]) || !seen(points[b])) continue;
-    bones.push({ points: [points[a], points[b]], quiet: boneIsQuiet(a, b, options.mode, options.hand) });
+    bones.push({ points: [points[a], points[b]], quiet: boneIsQuiet(a, b, options.mode, options.hand), ids: [a, b] });
   }
   const left = points[L.lShoulder];
   const right = points[L.rShoulder];
@@ -559,8 +625,27 @@ export function paintOverlay(ctx: CanvasRenderingContext2D, points: OverlayPoint
     : null;
   if (hips) bones.unshift({ points: hips, quiet: false });
 
-  for (const bone of bones.filter((bone) => bone.quiet)) outlined(ctx, bone.points, OVERLAY_QUIET, bodyWidth, outline);
-  for (const bone of bones.filter((bone) => !bone.quiet)) outlined(ctx, bone.points, OVERLAY_BODY, bodyWidth, outline);
+  if (options.panel) {
+    drawGround(ctx, points, box.height, scale);
+    const panelWidth = Math.max(6 * scale, 0.03 * box.height);
+    const edge = 2 * scale;
+    const quietJoints = new Set<number>(), loudJoints = new Set<number>();
+    for (const bone of bones) for (const id of bone.ids ?? []) (bone.quiet ? quietJoints : loudJoints).add(id);
+    // Back side first so the lead side sits on top
+    for (const bone of bones.filter((bone) => bone.quiet)) {
+      drawLimb(ctx, bone.points[0], bone.points[1], bone.ids ? taper(bone.ids[0], bone.ids[1]) : [0.8, 0.8], panelWidth, FIGURE_BACK, edge);
+    }
+    for (const bone of bones.filter((bone) => !bone.quiet)) {
+      drawLimb(ctx, bone.points[0], bone.points[1], bone.ids ? taper(bone.ids[0], bone.ids[1]) : [0.8, 0.8], panelWidth, bone.ids ? FIGURE_FRONT : 'rgba(240,226,190,0.78)', edge);
+    }
+    for (const index of OVERLAY_JOINTS) {
+      if (index === L.nose || !seen(points[index])) continue;
+      drawNode(ctx, points[index], panelWidth * 0.42, quietJoints.has(index) && !loudJoints.has(index) ? FIGURE_BACK : FIGURE_FRONT);
+    }
+  } else {
+    for (const bone of bones.filter((bone) => bone.quiet)) outlined(ctx, bone.points, OVERLAY_QUIET, bodyWidth, outline);
+    for (const bone of bones.filter((bone) => !bone.quiet)) outlined(ctx, bone.points, OVERLAY_BODY, bodyWidth, outline);
+  }
   drawHead(ctx, points, box.height, options.headCap ?? 22 * scale);
 
   const highlightWidth = bodyWidth * 1.45;
