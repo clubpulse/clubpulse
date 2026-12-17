@@ -2,7 +2,7 @@
 import { clipZoomBox, zoomStyle, MAX_ZOOM } from '@/lib/analysis/far-zoom';
 import { L } from '@/lib/analysis/pose-metrics';
 import { BAT_HANDLE, BAT_TOE } from '@/lib/analysis/pose-metrics';
-import { orderAroundCentre, paintOverlay, type OverlayHighlight, type OverlayPoint } from '@/lib/analysis/pose-overlay';
+import { anchorBatToHands, orderAroundCentre, paintOverlay, type OverlayHighlight, type OverlayPoint } from '@/lib/analysis/pose-overlay';
 
 type Pt = { x: number; y: number; visibility: number };
 function batter(cx: number, cy: number, h: number): Pt[] {
@@ -118,5 +118,35 @@ describe('torso order', () => {
     const area = (q: { x: number; y: number }[]) => q.reduce((s, p, i) => { const n = q[(i + 1) % q.length]; return s + (p.x * n.y - n.x * p.y); }, 0) / 2;
     expect(Math.abs(area(twisted))).toBeLessThan(1e-9);
     expect(Math.abs(area(orderAroundCentre(twisted)))).toBeCloseTo(100, 6);
+  });
+});
+
+describe('bat anchored to the hands', () => {
+  const base = (): OverlayPoint[] => batter(0.5, 0.5, 0.6).map((q) => ({ x: q.x * 400, y: q.y * 500, visibility: q.visibility }));
+  const withBat = (h: { x: number; y: number }, t: { x: number; y: number }): OverlayPoint[] => { const p = base(); p[BAT_HANDLE] = { ...h, visibility: 1 }; p[BAT_TOE] = { ...t, visibility: 1 }; return p; };
+
+  it('moves the handle to the grip and keeps the measured vector exactly', () => {
+    const p = withBat({ x: 30, y: 40 }, { x: 90, y: 10 });
+    const out = anchorBatToHands(p, 6);
+    const dx = out[BAT_TOE].x - out[BAT_HANDLE].x, dy = out[BAT_TOE].y - out[BAT_HANDLE].y;
+    expect(dx).toBeCloseTo(60, 9); expect(dy).toBeCloseTo(-30, 9);
+    // The grip is the midpoint of the two hand cues, so it is by the wrists, not where the reading floated
+    const wrists = [p[L.lWrist], p[L.rWrist]];
+    const mid = { x: (wrists[0].x + wrists[1].x) / 2, y: (wrists[0].y + wrists[1].y) / 2 };
+    expect(Math.hypot(out[BAT_HANDLE].x - mid.x, out[BAT_HANDLE].y - mid.y)).toBeLessThan(15);
+    expect(Math.hypot(p[BAT_HANDLE].x - mid.x, p[BAT_HANDLE].y - mid.y)).toBeGreaterThan(100);
+    expect(p[BAT_HANDLE]).toEqual({ x: 30, y: 40, visibility: 1 });
+  });
+
+  it('uses the one visible wrist, and leaves the bat alone with no wrist or no reading', () => {
+    const one = withBat({ x: 30, y: 40 }, { x: 90, y: 10 });
+    one[L.lWrist] = { ...one[L.lWrist], visibility: 0 };
+    const out = anchorBatToHands(one, 6);
+    expect(out[BAT_TOE].x - out[BAT_HANDLE].x).toBeCloseTo(60, 9);
+    expect(Math.hypot(out[BAT_HANDLE].x - one[L.rWrist].x, out[BAT_HANDLE].y - one[L.rWrist].y)).toBeLessThan(15);
+    const none = withBat({ x: 30, y: 40 }, { x: 90, y: 10 });
+    none[L.lWrist] = { ...none[L.lWrist], visibility: 0 }; none[L.rWrist] = { ...none[L.rWrist], visibility: 0 };
+    expect(anchorBatToHands(none, 6)[BAT_HANDLE]).toEqual({ x: 30, y: 40, visibility: 1 });
+    expect(anchorBatToHands(base(), 6)).toHaveLength(33);
   });
 });
