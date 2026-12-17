@@ -23,7 +23,9 @@ export function framingPrompt(lm: Landmark[] | null | undefined, chosen: View): 
 /** Under this many pixels tall in the source, the batter is too small for every number to be trusted */
 export const SMALL_PLAYER_PX = FAR_SMALL_PLAYER_PX;
 
-export const FAR_ADVICE = 'Filming from far away? Use 4K at 60 fps and keep the whole player in frame.';
+/** The far-clip filming tip, always under this label */
+export const RECOMMENDED_LABEL = 'Recommended settings';
+export const FAR_ADVICE = `${RECOMMENDED_LABEL}: 4K at 60 fps, keep the whole player in frame.`;
 export const SMALL_START_MESSAGE = 'The batter is very small at the start of this clip, so that part is not scored.';
 export const SMALL_PLAYER_MESSAGE = 'The batter is very small in this clip, so some numbers are shown as ranges or left out.';
 

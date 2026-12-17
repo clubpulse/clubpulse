@@ -32,7 +32,7 @@ import { GUIDE_SEEN_KEY, guideCardFor, guideIndex, type GuideCardId } from '@/li
 import {
   fitToPanel, stableFit, highlightsVisible, paintOverlay, paintTimeBadge, pickHighlights, smoothOverlayFrame, strengthPhrase, strongestMeasure, workOnPhrase,
 } from '@/lib/analysis/pose-overlay';
-import { SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/analysis/framing';
+import { RECOMMENDED_LABEL, SMALL_PLAYER_MESSAGE, SMALL_PLAYER_PX, framingPrompt } from '@/lib/analysis/framing';
 import { estimateBoneLengths, type BoneLengths } from '@/lib/analysis/bone-length';
 import { CLEAR_IMAGE, retakeLine, retakePlan } from '@/lib/analysis/metric-confidence';
 import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-causes';
@@ -47,6 +47,7 @@ import { detectShot, shotToScore, type ShotReading } from '@/lib/analysis/shot-d
 import { MAX_BALLS, pickBestWorst, settledBalls } from '@/lib/analysis/film-session';
 import { FilmBalls } from '@/components/analyse/FilmBalls';
 import { clipZoomBox, zoomStyle, type ZoomBox } from '@/lib/analysis/far-zoom';
+import { scoreBreakdown } from '@/lib/analysis/score-breakdown';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { BULK_BALL_LIMIT, BULK_READ_MS, SINGLE_CLIP_READ_MS, clipReadNotice, readWindowMs, seekStepSeconds, videoWasCut } from '@/lib/analysis/clip-read';
@@ -1964,6 +1965,28 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                     <span className="text-[#BEBEC4]">What does this score mean? </span>{scoreMeaning(overall)}
                   </p>
                 )}
+                {!hidden && (() => {
+                  const breakdown = scoreBreakdown(results);
+                  if (breakdown.counted.length === 0) return null;
+                  return (
+                    <div className="mt-3" data-testid="score-breakdown">
+                      <p className="text-sm font-medium text-white">{breakdown.line}</p>
+                      <ul className="mt-2 grid gap-1">
+                        {breakdown.counted.map((row) => {
+                          const isFix = !!fix && weak?.key === row.key;
+                          return (
+                            <li key={row.key} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm"
+                              style={{ background: 'rgba(240,226,190,0.06)', border: isFix ? '1px solid rgba(198,255,26,0.5)' : '1px solid transparent' }}>
+                              <span className="min-w-0 flex-1 truncate text-neutral-200">{row.label}</span>
+                              {isFix && <span className="text-xs font-semibold text-[#C6FF1A]">One fix</span>}
+                              <span className="w-8 text-right font-semibold tabular-nums" style={{ color: scoreColour(row.score) }}>{row.score}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  );
+                })()}
                 {retakeText && (
                   <div className="mt-4 rounded-lg border border-amber-900/80 bg-amber-950/40 px-3 py-3">
                     <p className="text-sm font-medium text-white">Retake recommended</p>
@@ -1998,16 +2021,33 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 )}
                 {(() => {
                   const skipped = [eyesFar && 'eyes level', batNotClear && 'bat angle', shoulderHidden && 'shoulder alignment'].filter(Boolean) as string[];
-                  if (skipped.length === 0 && !farNote) return null;
+                  const excludedChecks = scoreBreakdown(results).skipped;
+                  if (skipped.length === 0 && excludedChecks.length === 0 && !farNote) return null;
                   const title = onFarClip ? 'Far clip' : 'About this clip';
-                  const badge = skipped.length > 0 ? `${skipped.length} ${skipped.length === 1 ? 'check' : 'checks'} skipped` : undefined;
+                  const badge = excludedChecks.length > 0 ? `${excludedChecks.length} ${excludedChecks.length === 1 ? 'check' : 'checks'} skipped` : undefined;
                   return (
                     <div className="mt-4" data-testid="clip-notes">
                       <Disclosure variant="pill" title={title} badge={badge}>
                         {eyesFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes level was too far to read at this distance, so it is left out of the score.</p>}
                         {batNotClear && <p className="text-sm leading-relaxed text-neutral-300">Bat not clear: the bat could not be seen well enough to measure its angle, so it is left out of the score.</p>}
                         {shoulderHidden && <p className="text-sm leading-relaxed text-neutral-300">Shoulder alignment is not shown on far clips yet, so it is left out of the score.</p>}
-                        {farNote && <p className="text-sm leading-relaxed text-neutral-300">{farNote}</p>}
+                        {excludedChecks.length > 0 && (
+                          <ul className="grid gap-1" data-testid="skipped-checks">
+                            {excludedChecks.map((c) => (
+                              <li key={c.key} className="flex items-center justify-between gap-3 text-sm text-neutral-300">
+                                <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                                <span className="text-xs font-semibold text-[#F0E2BE]">Skipped · not counted</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {farNote && (
+                          <p className="text-sm leading-relaxed text-neutral-300">
+                            {farNote.startsWith(`${RECOMMENDED_LABEL}:`)
+                              ? <><span className="font-semibold text-[#C6FF1A]">{RECOMMENDED_LABEL}</span>{farNote.slice(RECOMMENDED_LABEL.length)}</>
+                              : farNote}
+                          </p>
+                        )}
                       </Disclosure>
                     </div>
                   );
