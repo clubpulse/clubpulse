@@ -30,9 +30,9 @@ const ICONS: Record<TabIcon, keyof typeof Ionicons.glyphMap> = {
 
 function RoleTabBar({ state, navigation }: { state: { index: number; routes: Array<{ key: string; name: string }> }; navigation: { navigate: (name: string) => void } }) {
   const insets = useSafeAreaInsets();
-  const { active, juniors, approvalQueue } = useRoles();
+  const { active, juniors, approvalQueue, isJunior } = useRoles();
   const { role } = useViewRole(active);
-  const tabs = tabsFor(role);
+  const tabs = tabsFor(role, { junior: isJunior });
   const waiting = juniors.filter((j) => j.link_status === 'pending' || !j.consent_given).length;
   const focused = state.routes[state.index]?.name;
 
@@ -71,12 +71,12 @@ function RoleTabBar({ state, navigation }: { state: { index: number; routes: Arr
 }
 
 export default function TabsLayout() {
-  const { active } = useRoles();
+  const { active, isJunior } = useRoles();
   const { role } = useViewRole(active);
   const router = useRouter();
   const segments = useSegments();
   const screen = segments[0] === '(tabs)' ? ((segments as string[])[1] ?? 'index') : null;
-  const visible = new Set(tabsFor(role).map((t) => t.name));
+  const visible = new Set(tabsFor(role, { junior: isJunior }).map((t) => t.name));
   const roleRef = useRef(role);
 
   // When the role changes, leave a footer screen that role does not have. A screen opened on
@@ -84,11 +84,11 @@ export default function TabsLayout() {
   useEffect(() => {
     if (roleRef.current === role) return;
     roleRef.current = role;
-    if (screen && ROLE_TAB_NAMES.includes(screen) && !tabsFor(role).some((t) => t.name === screen)) router.navigate('/(tabs)');
-  }, [screen, role, router]);
+    if (screen && ROLE_TAB_NAMES.includes(screen) && !tabsFor(role, { junior: isJunior }).some((t) => t.name === screen)) router.navigate('/(tabs)');
+  }, [screen, role, router, isJunior]);
 
   // Coaches land on Students and parents on My Juniors, because Home is not on their footer.
-  const first = tabsFor(role)[0]?.name;
+  const first = tabsFor(role, { junior: isJunior })[0]?.name;
   useEffect(() => {
     if (role && first && first !== 'index' && (screen === 'index' || screen === null)) router.navigate(`/(tabs)/${first}` as never);
   }, [role, first, screen, router]);

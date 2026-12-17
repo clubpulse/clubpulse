@@ -163,7 +163,7 @@ describe('the app tab bar', () => {
   it('is Home plus the role\'s own tabs, and the app footer follows the role being viewed', () => {
     expect(layout).toMatch(/title: 'Home'/);
     expect(layout).not.toMatch(/Home Ground/);
-    expect(layout).toMatch(/tabsFor\(role\)/);
+    expect(layout).toMatch(/tabsFor\(role, \{ junior: isJunior \}\)/);
     expect(layout).not.toMatch(/isJunior && pillar\.key === 'community'/);
     expect(fs.readFileSync(path.join(__dirname, '../../expo/lib/roleTabs.ts'), 'utf8')).toMatch(/name: 'clips'/);
     expect(fs.readFileSync(path.join(__dirname, '../../expo/lib/roleTabs.ts'), 'utf8')).toMatch(/name: 'children'/);
