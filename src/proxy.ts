@@ -10,6 +10,7 @@ const PROTECTED_PATHS = [
   "/dashboard",
   "/admin",
   "/profile",
+  "/onboarding",
   "/marketplace",
   "/companion",
   "/wallet",

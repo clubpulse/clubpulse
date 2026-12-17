@@ -167,6 +167,7 @@ export default function ProfileScreen() {
 
         {/* Quick links */}
         <View style={{ gap: spacing.sm }}>
+          <ProfileLink label="Edit cricket setup" onPress={() => router.push('/onboarding-edit' as any)} />
           <ProfileLink label="Safeguarding" onPress={() => router.push('/safeguarding')} />
           <ProfileLink label="Wallet" onPress={() => router.push('/wallet' as any)} />
           <ProfileLink label="Marketplace" onPress={() => router.push('/marketplace' as any)} />
