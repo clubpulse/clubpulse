@@ -1,13 +1,16 @@
 import 'server-only';
 // Server side of the contest: create a session with its field, record a ball (the server makes the call itself, from the
 // inputs, against the stored field, so a client cannot post an outcome the engine would not give), and finish a session.
-// Everything goes through the caller's own Supabase client, so RLS decides what they may touch. Only the profile totals use
-// the admin client, because no player may write those.
+// The routes pass the service-role client. Contest tables are not writable by a signed-in user. This module still checks
+// who the caller is, that the opponent is a real profile in the same age group, and that a finished session is claimed
+// once. Profile totals use the same admin client.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { netLabGate } from '@/lib/net-lab/service';
 import { BOUNDARY_RADIUS } from './constants';
+import { loadContestPlayer, mayPlayContest } from './opponents';
 import { parseBallStory } from './ballstory';
 import { decide } from './engine';
 import { FIELD_PRESETS } from './presets';
@@ -46,13 +49,23 @@ const fail = (error: string, status = 400): { ok: false; error: string; status: 
 
 export async function createContestSession(db: SupabaseClient, userId: string, body: z.infer<typeof createSchema>): Promise<Reply<{ id: string; batterHand: 'RHB' | 'LHB' }>> {
   if (body.opponentId === userId) return fail('Choose someone else to play against.');
+  const [caller, opponent] = await Promise.all([loadContestPlayer(db, userId), loadContestPlayer(db, body.opponentId)]);
+  const allowed = mayPlayContest(caller, opponent);
+  if (!allowed.ok) return fail(allowed.error, allowed.status);
+  const locked = await netLabGate(userId);
+  if (locked) return fail(locked.error, locked.status);
   const bowlerId = body.role === 'bowler' ? userId : body.opponentId;
   const batterId = body.role === 'batter' ? userId : body.opponentId;
   const { data: session, error } = await db.from('netlab_sessions').insert({
     bowler_id: bowlerId, batter_id: batterId, created_by: userId, total_balls: body.totalBalls, status: 'live', started_at: new Date().toISOString(),
     format: { boundaryM: body.field.boundaryM },
   }).select('id, format').single();
-  if (error || !session) return fail(error?.message === 'netlab_consent' ? 'This player needs the guardian check first.' : 'Could not start the session.', error?.message === 'netlab_consent' ? 403 : 400);
+  if (error || !session) {
+    const message = error?.message ?? '';
+    if (message.includes('netlab_consent')) return fail('This player needs the guardian check first.', 403);
+    if (message.includes('netlab_opponent')) return fail('You can only play someone in your own age group.', 403);
+    return fail('Could not start the session.');
+  }
   const { error: fieldError } = await db.from('netlab_fields').insert({
     session_id: session.id, created_by: userId, preset: body.field.preset, fielders: body.field.fielders, boundary_m: body.field.boundaryM,
   });
@@ -109,8 +122,12 @@ export async function finishContestSession(db: SupabaseClient, userId: string, s
   const verdict = winner(stats, session.total_balls);
   const pts = points(stats, verdict);
   const result = { ...stats, winner: verdict.winner, net: verdict.net, par: verdict.par, points: pts };
-  // Claim the finish first so a second call cannot add the points twice
-  const { data: claimed } = await db.from('netlab_sessions').update({ status: 'done', result, ended_at: new Date().toISOString() }).eq('id', sessionId).neq('status', 'done').select('id');
+  // Claim the finish first. points_awarded can only flip false to true, and a done session cannot go live again,
+  // so a second call finds no row and does not add the points.
+  const { data: claimed, error: claimError } = await db.from('netlab_sessions').update({
+    status: 'done', result, ended_at: new Date().toISOString(), points_awarded: true,
+  }).eq('id', sessionId).neq('status', 'done').select('id');
+  if (claimError) return fail('Could not finish the session.');
   if (!claimed?.length) return { ok: true as const, data: result };
   const admin = createAdminClient();
   for (const [uid, add, bowled] of [[session.bowler_id, pts.bowler, true], [session.batter_id, pts.batter, false]] as const) {

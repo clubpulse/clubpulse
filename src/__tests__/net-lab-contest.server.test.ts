@@ -16,7 +16,7 @@ import { presetField } from '@/lib/net-lab/contest/presets';
 
 type Rows = Record<string, Array<Record<string, unknown>>>;
 /** A tiny stand-in for the Supabase client: enough to see what the server reads and writes. */
-function fakeDb(tables: Rows) {
+function fakeDb(tables: Rows, opts: { claim?: boolean } = {}) {
   const writes: Array<{ table: string; op: string; row: unknown }> = [];
   const from = (table: string) => {
     let filtered = tables[table] ?? [];
@@ -30,7 +30,7 @@ function fakeDb(tables: Rows) {
       then: (res: (v: unknown) => unknown) => res({ data: filtered, error: null }),
       insert: (row: unknown) => { writes.push({ table, op: 'insert', row }); return { select: () => ({ single: async () => ({ data: { id: 's1' }, error: null }) }), then: (res: (v: unknown) => unknown) => res({ error: null }) }; },
       upsert: async (row: unknown) => { writes.push({ table, op: 'upsert', row }); return { error: null }; },
-      update: (row: unknown) => { writes.push({ table, op: 'update', row }); return { eq: () => ({ neq: () => ({ select: async () => ({ data: [{ id: 's1' }] }) }) }) }; },
+      update: (row: unknown) => { writes.push({ table, op: 'update', row }); return { eq: () => ({ neq: () => ({ select: async () => ({ data: opts.claim === false ? [] : [{ id: 's1' }], error: null }) }) }) }; },
       delete: () => ({ eq: async () => ({}) }),
     };
     return q;
@@ -99,7 +99,8 @@ describe('contest server', () => {
     const { db, writes } = fakeDb(rows);
     const res = await finishContestSession(db, ME, 's1');
     expect(res.ok && (res.data as { winner: string }).winner).toBe('bowler');
-    expect(writes.some((w) => w.table === 'netlab_sessions' && w.op === 'update')).toBe(true);
+    const claim = writes.find((w) => w.table === 'netlab_sessions' && w.op === 'update')!.row as Record<string, unknown>;
+    expect(claim).toMatchObject({ status: 'done', points_awarded: true });
     expect(upserts.map((u) => u.row.user_id).sort()).toEqual([ME, THEM].sort());
     const bowler = upserts.find((u) => u.row.user_id === ME)!.row;
     expect(bowler).toMatchObject({ sessions_bowled: 1, sessions_batted: 0 });
@@ -115,13 +116,47 @@ describe('contest server', () => {
   });
 
   it('cannot start a session against yourself, and the creator is a player', async () => {
-    const { db, writes } = fakeDb({});
+    const adults = {
+      profiles: [
+        { id: ME, date_of_birth: '1990-01-01', age_years: null },
+        { id: THEM, date_of_birth: '1991-02-02', age_years: null },
+      ],
+      club_members: [],
+    };
+    const { db, writes } = fakeDb(adults);
     const good = createSchema.parse({ opponentId: ME, role: 'bowler', totalBalls: 6, field: { preset: 'balanced', fielders: presetField('balanced').fielders } });
     expect(await createContestSession(db, ME, good)).toMatchObject({ ok: false });
     const other = createSchema.parse({ opponentId: THEM, role: 'batter', totalBalls: 12, field: { preset: 'balanced', fielders: presetField('balanced').fielders } });
     await createContestSession(db, ME, other);
     const s = writes.find((w) => w.table === 'netlab_sessions')!.row as Record<string, unknown>;
     expect(s).toMatchObject({ bowler_id: THEM, batter_id: ME, created_by: ME, total_balls: 12 });
+  });
+
+  it('refuses a missing profile and a junior named by an adult, and still starts two adults', async () => {
+    const field = { preset: 'balanced' as const, fielders: presetField('balanced').fielders, boundaryM: 65 };
+    const missing = fakeDb({ profiles: [{ id: ME, date_of_birth: '1990-01-01', age_years: null }], club_members: [] });
+    expect(await createContestSession(missing.db, ME, createSchema.parse({ opponentId: THEM, role: 'bowler', totalBalls: 6, field }))).toMatchObject({ ok: false, status: 404 });
+    expect(missing.writes.some((w) => w.table === 'netlab_sessions')).toBe(false);
+
+    const junior = fakeDb({
+      profiles: [
+        { id: ME, date_of_birth: '1990-01-01', age_years: null },
+        { id: THEM, date_of_birth: '2014-03-03', age_years: null },
+      ],
+      club_members: [{ user_id: THEM, is_junior: false, is_active: true }],
+    });
+    expect(await createContestSession(junior.db, ME, createSchema.parse({ opponentId: THEM, role: 'bowler', totalBalls: 6, field }))).toMatchObject({ ok: false, status: 403 });
+    expect(junior.writes.some((w) => w.table === 'netlab_sessions')).toBe(false);
+  });
+
+  it('a second finish does not award points again', async () => {
+    upserts.length = 0;
+    const rows = base();
+    rows.netlab_balls = Array.from({ length: 6 }, (_, i) => ({ session_id: 's1', ball_index: i, outcome: 'dot', extras_no_ball: false, extras_wide: false, runs_off_bat: 0, total_runs: 0, wicket: null }));
+    const { db } = fakeDb(rows, { claim: false });
+    const res = await finishContestSession(db, ME, 's1');
+    expect(res.ok).toBe(true);
+    expect(upserts).toEqual([]);
   });
 
   it('rowsToScored drops rows with an outcome the engine does not know', () => {

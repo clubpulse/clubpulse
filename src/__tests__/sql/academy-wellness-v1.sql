@@ -101,6 +101,10 @@ BEGIN
   EXCEPTION WHEN check_violation THEN NULL; END;
 END $$;
 
+-- 6666 owns the squad above. Linked-coach reads require a real coach, which this fixture's membership was not.
+UPDATE public.club_members SET role = 'coach'
+WHERE user_id = '66666666-6666-6666-6666-666666666666' AND is_active IS TRUE;
+
 -- Clips and analysis results: other player no, linked coach yes, unrelated coach no
 INSERT INTO storage.objects (bucket_id, name) VALUES
   ('session-videos', '11111111-1111-1111-1111-111111111111/1700000000009/clip-acad.webm'),
