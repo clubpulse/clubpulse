@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return unauthorized();
   { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
-  { const refused = await requireUploadConsent(req, user.id, ['netlab']); if (refused) return refused; }
+  { const refused = await requireUploadConsent(req, user.id); if (refused) return refused; }
   const parsed = await parseBody(req, setup, 'Choose the overs, the batter and the camera end.');
   if ('response' in parsed) return parsed.response;
   return apiReply(await createSession(supabase, user.id, parsed.data));

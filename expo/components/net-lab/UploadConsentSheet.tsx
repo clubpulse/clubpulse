@@ -7,6 +7,9 @@ import { api, ApiError } from '../../lib/api';
 import { CONSENT_BOXES, CONSENT_HEADER, ROLE_LABELS, type UploaderRole, type UploadSurface } from '../../lib/uploadConsent';
 import { colors, fonts, pillarDisplay, radius, spacing } from '../../constants/theme';
 
+/** A consent does not expire; it holds until CONSENT_VERSION changes. */
+const NO_EXPIRY = Number.MAX_SAFE_INTEGER;
+
 type Info = { roles: UploaderRole[]; junior: boolean; consentId: string | null; expiresAt: string | null };
 
 /** Every box of the role is ticked. Nothing starts ticked and there is no select-all. */
@@ -21,6 +24,15 @@ export function useUploadConsent(surface: UploadSurface) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<(() => void) | null>(null);
 
+  // Ask the server quietly on mount, so a returning person who has already consented never sees the sheet.
+  useEffect(() => {
+    let alive = true;
+    api<Info>(`/api/upload-consent?surface=${surface}`)
+      .then((data) => { if (alive && data.consentId) setGrant((g) => g ?? { id: data.consentId as string, until: NO_EXPIRY }); })
+      .catch(() => { /* not signed in yet, or offline: the sheet opens when Upload is tapped */ });
+    return () => { alive = false; };
+  }, [surface]);
+
   const headers = useCallback((): Record<string, string> => (grant && grant.until > Date.now() ? { [CONSENT_HEADER]: grant.id } : {}), [grant]);
   const run = (action: () => void) => {
     if (grant && grant.until > Date.now()) { action(); return; }
@@ -28,7 +40,7 @@ export function useUploadConsent(surface: UploadSurface) {
     setOpen(true);
   };
   const granted = (id: string, expiresAt: string | null) => {
-    setGrant({ id, until: expiresAt ? Date.parse(expiresAt) : Date.now() + 55 * 60 * 1000 });
+    setGrant({ id, until: expiresAt ? Date.parse(expiresAt) : NO_EXPIRY });
     setOpen(false);
     const action = pending; setPending(null);
     action?.();

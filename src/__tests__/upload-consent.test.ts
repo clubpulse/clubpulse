@@ -50,10 +50,11 @@ jest.mock('@/lib/nav/audience', () => ({ getAudience: async () => audience }));
 jest.mock('@/lib/nav/role-pages', () => ({ holdsRole: (a: { roles: string[] }, r: string) => a.roles.includes(r) }));
 
 import {
-  CONSENT_BOXES, CONSENT_HEADER, CONSENT_TTL_MS, UPLOADER_ROLES, acceptedMap, isConsentId, isFresh, missingBoxes,
+  CONSENT_BOXES, CONSENT_HEADER, UPLOADER_ROLES, acceptedMap, isConsentId, missingBoxes,
 } from '@/lib/safeguarding/upload-consent';
 import * as expoLib from '../../expo/lib/uploadConsent';
-import { requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
+import * as webLib from '@/lib/safeguarding/upload-consent';
+import { currentConsent, requireUploadConsent } from '@/lib/safeguarding/upload-consent-server';
 import { ConsentForm, canContinue } from '@/components/safeguarding/UploadConsentGate';
 import { POST as consentPost } from '@/app/api/upload-consent/route';
 import { POST as highlightsPost } from '@/app/api/highlights/route';
@@ -99,12 +100,11 @@ describe('role boxes', () => {
     expect(expoLib.CONSENT_HEADER).toBe(CONSENT_HEADER);
     expect(expoLib.ROLE_LABELS).toEqual({ parent: 'Parent or guardian', coach: 'Coach', club_admin: 'Club official', player: 'Adult player' });
   });
-  it('treats a consent as fresh for one hour only', () => {
-    const now = Date.now();
-    expect(isFresh(new Date(now - 1000).toISOString(), now)).toBe(true);
-    expect(isFresh(new Date(now - CONSENT_TTL_MS - 1).toISOString(), now)).toBe(false);
-    expect(isFresh(new Date(now + 60_000).toISOString(), now)).toBe(false);
-    expect(isFresh('nonsense', now)).toBe(false);
+  it('has no expiry in the web or the app: a consent lasts until CONSENT_VERSION changes', () => {
+    expect('CONSENT_TTL_MS' in webLib).toBe(false);
+    expect('isFresh' in webLib).toBe(false);
+    expect('CONSENT_TTL_MS' in expoLib).toBe(false);
+    expect('isFresh' in expoLib).toBe(false);
     expect(isConsentId('not-a-uuid')).toBe(false);
   });
 });
@@ -182,36 +182,63 @@ describe('requireUploadConsent', () => {
   };
   const withId = (id: string | null) => new Request('http://localhost/x', { method: 'POST', headers: id ? { [CONSENT_HEADER]: id } : {} });
 
-  it('lets a valid, recent consent for this user and surface through', async () => {
-    expect(await requireUploadConsent(withId(put()), USER, ['analyse'])).toBeNull();
+  it('lets a valid consent for this user through', async () => {
+    expect(await requireUploadConsent(withId(put()), USER)).toBeNull();
   });
-  it('refuses no header, a bad id, an unknown id, another user, the wrong surface, a stale or incomplete consent', async () => {
+  it('one consent covers every upload surface, however it was recorded', async () => {
+    for (const surface of ['analyse', 'netlab', 'balltrack', 'community', 'highlights']) {
+      expect(await requireUploadConsent(withId(put({ upload_surface: surface })), USER)).toBeNull();
+    }
+  });
+  it('never expires: a consent recorded long ago is still good for the current version', async () => {
+    const old = put({ created_at: new Date(Date.now() - 400 * 24 * 60 * 60 * 1000).toISOString() });
+    expect(await requireUploadConsent(withId(old), USER)).toBeNull();
+  });
+  it('refuses no header, a bad id, an unknown id, another user, or an incomplete consent', async () => {
     const id = put();
-    const refusals: Array<[Request, string, Array<'analyse' | 'netlab'>]> = [
-      [withId(null), USER, ['analyse']],
-      [withId('nope'), USER, ['analyse']],
-      [withId('33333333-3333-4333-8333-333333333333'), USER, ['analyse']],
-      [withId(id), '99999999-9999-4999-8999-999999999999', ['analyse']],
-      [withId(id), USER, ['netlab']],
+    const refusals: Array<[Request, string]> = [
+      [withId(null), USER],
+      [withId('nope'), USER],
+      [withId('33333333-3333-4333-8333-333333333333'), USER],
+      [withId(id), '99999999-9999-4999-8999-999999999999'],
     ];
-    for (const [r, u, s] of refusals) {
-      const res = await requireUploadConsent(r, u, s);
+    for (const [r, u] of refusals) {
+      const res = await requireUploadConsent(r, u);
       expect(res?.status).toBe(403);
       expect((await res!.json()).code).toBe('upload_consent_required');
     }
-    const stale = put({ created_at: new Date(Date.now() - CONSENT_TTL_MS - 5000).toISOString() });
-    expect((await requireUploadConsent(withId(stale), USER, ['analyse']))?.status).toBe(403);
     const partial = put({ checkboxes_accepted: { ...acceptedMap('parent'), policies: false } });
-    expect((await requireUploadConsent(withId(partial), USER, ['analyse']))?.status).toBe(403);
+    expect((await requireUploadConsent(withId(partial), USER))?.status).toBe(403);
+  });
+  it('bumping CONSENT_VERSION asks again: a consent for another version is refused', async () => {
     const oldVersion = put({ consent_version: 'v0' });
-    expect((await requireUploadConsent(withId(oldVersion), USER, ['analyse']))?.status).toBe(403);
+    expect((await requireUploadConsent(withId(oldVersion), USER))?.status).toBe(403);
   });
   it('refuses a junior, or a role they do not hold, even when a consent row exists', async () => {
     const id = put();
     audience = { roles: [], junior: true, admin: false };
-    expect((await requireUploadConsent(withId(id), USER, ['analyse']))?.status).toBe(403);
+    expect((await requireUploadConsent(withId(id), USER))?.status).toBe(403);
     audience = { roles: ['player'], junior: false, admin: false };
-    expect((await requireUploadConsent(withId(id), USER, ['analyse']))?.status).toBe(403);
+    expect((await requireUploadConsent(withId(id), USER))?.status).toBe(403);
+  });
+});
+
+describe('currentConsent: once per account', () => {
+  it('finds the account consent from any surface, and nothing for a different version or incomplete boxes', async () => {
+    tables.upload_consents = [{ id: '55555555-5555-4555-8555-555555555555', user_id: USER, uploader_role: 'parent', upload_surface: 'netlab', consent_version: 'v1', checkboxes_accepted: acceptedMap('parent'), created_at: '2026-01-01T00:00:00Z' }];
+    expect((await currentConsent(USER))?.consentId).toBe('55555555-5555-4555-8555-555555555555');
+    tables.upload_consents = [{ id: '55555555-5555-4555-8555-555555555555', user_id: USER, uploader_role: 'parent', upload_surface: 'netlab', consent_version: 'v0', checkboxes_accepted: acceptedMap('parent'), created_at: '2026-01-01T00:00:00Z' }];
+    expect(await currentConsent(USER)).toBeNull();
+    tables.upload_consents = [{ id: '55555555-5555-4555-8555-555555555555', user_id: USER, uploader_role: 'parent', upload_surface: 'netlab', consent_version: 'v1', checkboxes_accepted: { ...acceptedMap('parent'), policies: false }, created_at: '2026-01-01T00:00:00Z' }];
+    expect(await currentConsent(USER)).toBeNull();
+  });
+  it('the gate and the phone sheet both check the server quietly on mount', () => {
+    const web = readFileSync(join(__dirname, '../components/safeguarding/UploadConsentGate.tsx'), 'utf8');
+    const app = readFileSync(join(__dirname, '../../expo/components/net-lab/UploadConsentSheet.tsx'), 'utf8');
+    for (const src of [web, app]) {
+      expect(src).toMatch(/useEffect\(\(\) => \{\s*let alive = true;\s*(fetch|api)/);
+      expect(src).toContain('NO_EXPIRY');
+    }
   });
 });
 

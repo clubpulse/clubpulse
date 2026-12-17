@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   const { supabase, user } = await getRequestAuth(req);
   if (!user) return unauthorized();
   { const noConsent = await refuseIfFilmConsentMissing(user.id); if (noConsent) return noConsent; }
-  { const refused = await requireUploadConsent(req, user.id, ['highlights', 'analyse']); if (refused) return refused; }
+  { const refused = await requireUploadConsent(req, user.id); if (refused) return refused; }
 
   const parsed = parseHighlightRequest(await readJson(req), user.id);
   if ('error' in parsed) return fail(parsed.error);
