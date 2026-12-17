@@ -11,18 +11,17 @@ export const VIEW_THRESHOLDS = VIEW_CALIBRATION;
 
 export type ViewChoice =
   | { kind: 'use'; view: View; source: ViewSource; ratio: number }
-  | { kind: 'ask'; ratio: number }
   | { kind: 'unread' };
 
 /**
- * `forced` is what the player answered or corrected. Without it: confident gives the detected view, not confident asks
- * (never a silent guess), and a clip with too few readable frames is left to the analysis to report.
+ * `forced` is what the player corrected. Without it the detected view is always used, so an upload never stops to ask.
+ * The result card keeps a one-tap "Not right?" to flip it. A clip with too few readable frames is left to the analysis to report.
  */
 export function chooseView(frames: Landmark[][], w: number, h: number, forced?: { view: View; source: ViewSource } | null, timing?: ViewTiming, far = false): ViewChoice {
   const d = detectView(frames, w, h, timing, far);
   if (forced) return { kind: 'use', view: forced.view, source: forced.source, ratio: d.ratio };
   if (d.ratio === 0) return { kind: 'unread' };
-  return d.confident ? { kind: 'use', view: d.view, source: 'auto', ratio: d.ratio } : { kind: 'ask', ratio: d.ratio };
+  return { kind: 'use', view: d.view, source: 'auto', ratio: d.ratio };
 }
 
 export const otherView = (v: View): View => (v === 'side' ? 'front' : 'side');

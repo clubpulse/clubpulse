@@ -31,14 +31,14 @@ describe('auto camera view', () => {
     const clip = Array.from({ length: 20 }, () => pose({ face: 'camera', shoulderWidth: 100, feet: 8 }));
     expect(detectView(clip, W, H)).toMatchObject({ view: 'front', confident: true });
   });
-  it('asks when face and feet disagree', () => {
+  it('uses the detected view when face and feet disagree, never asking', () => {
     const clip = Array.from({ length: 20 }, () => pose({ face: 'camera', shoulderWidth: 60, feet: 80 }));
     expect(detectView(clip, W, H).confident).toBe(false);
-    expect(chooseView(clip, W, H).kind).toBe('ask');
+    expect(chooseView(clip, W, H)).toMatchObject({ kind: 'use', source: 'auto' });
   });
-  it('asks on a diagonal clip', () => {
+  it('uses the detected view on a diagonal clip, never asking', () => {
     expect(detectView(diagonal(), W, H).confident).toBe(false);
-    expect(chooseView(diagonal(), W, H).kind).toBe('ask');
+    expect(chooseView(diagonal(), W, H)).toMatchObject({ kind: 'use', source: 'auto' });
   });
   it('uses the detected view when confident and marks it auto', () => {
     expect(chooseView(frontOnStance(), W, H)).toMatchObject({ kind: 'use', view: 'front', source: 'auto' });
@@ -128,9 +128,10 @@ describe('AnalyseClient camera view wiring', () => {
     expect(src).toContain('chooseView(');
     expect(src).toContain('viewSource: viewSourceRef.current');
   });
-  it('shows the question card when not confident', () => {
-    expect(src).toContain('How was this filmed?');
-    expect(src).toContain("kind === 'ask'");
+  it('never interrupts an upload with a question card', () => {
+    expect(src).not.toContain('How was this filmed?');
+    expect(src).not.toContain('ViewQuestion');
+    expect(src).not.toContain("kind === 'ask'");
   });
   it('"Not right?" re-scores with the other view and records corrected', () => {
     expect(src).toContain('Not right?');
