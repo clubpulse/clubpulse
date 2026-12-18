@@ -5,6 +5,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { asAnalysisRows, summariseProgress, type AnalysisRow, type ProgressReport, type SessionInfo } from '@/lib/analysis/reports';
 import { ballLines, ballOf, deltaVsPrevious, fallbackReport, parseSessionParam, sessionStats, type Ball, type SessionReport } from '@/lib/analysis/session';
+import { ballDetailOf, type BallDetail } from '@/lib/analysis/session-detail';
+import { NET_LAB_BUCKET } from '@/lib/net-lab/model';
 import { savedRead } from '@/lib/coach/simple-read';
 
 export type SessionRow = {
@@ -72,6 +74,19 @@ export async function previousAverage(supabase: SupabaseClient, userId: string, 
 }
 
 export { deltaVsPrevious };
+
+/** Full per-ball detail for the report, with any saved clip turned into a short signed link as the signed-in person (RLS). Fails open: no clip, no player. */
+export async function ballDetails(supabase: SupabaseClient, loaded: LoadedSession): Promise<BallDetail[]> {
+  const details = loaded.rows.map((row, i) => ballDetailOf(row, i + 1));
+  await Promise.all(details.map(async (d) => {
+    if (d.clipUrl || !d.clipPath) return;
+    try {
+      const { data } = await supabase.storage.from(NET_LAB_BUCKET).createSignedUrl(d.clipPath, 60 * 30);
+      d.clipUrl = data?.signedUrl ?? null;
+    } catch { d.clipUrl = null; }
+  }));
+  return details.map((d) => ({ ...d, clipPath: null }));
+}
 
 /** My Progress for one person: balls grouped into sessions, falling back to one-ball sessions until the migration exists. */
 export async function loadProgress(supabase: SupabaseClient, userId: string): Promise<ProgressReport | null> {
