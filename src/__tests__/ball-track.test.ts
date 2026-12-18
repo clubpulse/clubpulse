@@ -100,6 +100,55 @@ describe('measurements', () => {
     expect(estimateSpeed(positions.slice(0, 2), 30, 20, 1000)).toBeNull();
   });
 
+  describe('release speed', () => {
+    // 1000 px across a 20 m pitch, so 50 px a metre; a ball leaving the hand at 40 m/s (144 km/h) and slowing in the air
+    const k = 0.0076;
+    const v0 = 40;
+    const fps = 60;
+    const along = (t: number) => Math.log1p(k * v0 * t) / k;
+    const at = (frame: number, extra = 0) => ({ frame, x: along(frame / fps) * 50 + extra, y: 100, radius: 6, confidence: 1 });
+
+    it('reads the speed at release, above the average over the track', () => {
+      const positions = Array.from({ length: 12 }, (_, i) => at(i));
+      const release = estimateSpeed(positions, fps, 20, 1000)!;
+      const averageKph = ((along(11 / fps) - 0) / (11 / fps)) * 3.6;
+      expect(release).toBeGreaterThan(averageKph + 1);
+      expect(Math.abs(release - v0 * 3.6)).toBeLessThan(3);
+    });
+
+    it('ignores everything after the bounce', () => {
+      const before = Array.from({ length: 9 }, (_, i) => at(i));
+      // After the bounce the picture slows a lot and turns around; none of it may count
+      const after = Array.from({ length: 6 }, (_, i) => ({ frame: 9 + i, x: before[8].x - i * 4, y: 140, radius: 6, confidence: 1 }));
+      const clean = estimateSpeed(before, fps, 20, 1000, 8);
+      expect(estimateSpeed([...before, ...after], fps, 20, 1000, 8)).toBe(clean);
+      expect(clean).not.toBeNull();
+    });
+
+    it('still gives a release estimate from three sightings', () => {
+      const positions = [0, 1, 2].map((i) => at(i));
+      const speed = estimateSpeed(positions, fps, 20, 1000)!;
+      expect(Math.abs(speed - v0 * 3.6)).toBeLessThan(2);
+    });
+
+    it('falls back to the first stretch when the curve is not physical', () => {
+      // A ball that appears to speed up hard is noise, not physics
+      const positions = [0, 1, 2, 3, 4, 5].map((i) => ({ frame: i, x: i * i * 3 + i * 20, y: 100, radius: 6, confidence: 1 }));
+      const speed = estimateSpeed(positions, fps, 20, 1000);
+      expect(speed).not.toBeNull();
+      // The first two intervals cover 23 + 29 px = 1.04 m in 2/60 s, about 112 km/h before the small drag correction
+      expect(speed!).toBeGreaterThan(110);
+      expect(speed!).toBeLessThan(116);
+    });
+
+    it('gives nothing outside a plausible range or without time passing', () => {
+      const slow = Array.from({ length: 6 }, (_, i) => ({ frame: i, x: i, y: 100, radius: 6, confidence: 1 }));
+      expect(estimateSpeed(slow, fps, 20, 1000)).toBeNull();
+      const stuck = [0, 0, 0].map((frame) => ({ frame, x: 0, y: 0, radius: 6, confidence: 1 }));
+      expect(estimateSpeed(stuck, fps, 20, 1000)).toBeNull();
+    });
+  });
+
   it('smooths a straight path', () => {
     const kalman = createKalman(0, 0);
     let last = { x: 0, y: 0 };

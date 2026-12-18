@@ -61,7 +61,10 @@ class PaceAssumptions:
 
     release_y_m: float = 18.6  # where the ball leaves the hand, along the pitch
     release_y_uncertainty_m: float = 0.6
-    release_height_m: float = 2.1  # only used for the (small) vertical part of the path
+    release_height_m: float = 2.1  # used for the vertical part of the release speed
+    # Air drag on a standard 156 g, 72 mm cricket ball: v' = -k v^2, with k = 0.5 * rho * C_d * A / m per metre.
+    drag_k_per_m: float = 0.0076
+    drag_k_uncertainty: float = 0.0010
     release_frame_uncertainty: float = 1.0  # frames: first confident detection may be a frame late
     bounce_frame_uncertainty: float = 0.5
     min_fps_ok: float = 120.0

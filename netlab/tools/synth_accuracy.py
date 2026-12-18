@@ -45,7 +45,7 @@ def main() -> int:
                 rows.append(None)
                 continue
             err = float(np.hypot(d.pitch_point_m.x - xy[0], d.pitch_point_m.y - xy[1]))
-            inside = d.pace_kmh.low <= fl.mean_speed_kmh <= d.pace_kmh.high
+            inside = d.pace_kmh.low <= fl.release_speed_kmh <= d.pace_kmh.high
             rows.append((err, abs(d.pitch_point_m.y - xy[1]), abs(d.pitch_point_m.x - xy[0]), inside, d.pace_kmh.high - d.pace_kmh.low,
                          d.pace_kmh.confidence))
     ok = [r for r in rows if r]

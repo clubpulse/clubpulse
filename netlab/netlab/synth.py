@@ -85,12 +85,29 @@ def camera_from_mapping(data: dict) -> Camera:
 @dataclass(frozen=True)
 class Delivery:
     bounce_xy: tuple[float, float]  # where it pitches, pitch metres
-    horizontal_speed_ms: float  # until the bounce
+    horizontal_speed_ms: float  # at release; the ball then slows in the air
+    drag_k_per_m: float = 0.0076  # quadratic drag, v' = -k v^2 (156 g, 72 mm cricket ball); 0 for no drag
     release_y: float = 18.6
     release_x: float = 0.1
     release_height: float = 2.1
     restitution: float = 0.62
     ground_speed_kept: float = 0.82
+
+
+def _flat_distance_travelled(d: Delivery, t: float) -> float:
+    """Metres along the ground line after t seconds of flight, with quadratic drag."""
+    v0, k = d.horizontal_speed_ms, d.drag_k_per_m
+    return v0 * t if k <= 0 else math.log1p(k * v0 * t) / k
+
+
+def _flat_speed_at(d: Delivery, t: float) -> float:
+    v0, k = d.horizontal_speed_ms, d.drag_k_per_m
+    return v0 if k <= 0 else v0 / (1.0 + k * v0 * t)
+
+
+def _time_to_cover(d: Delivery, dist: float) -> float:
+    v0, k = d.horizontal_speed_ms, d.drag_k_per_m
+    return dist / v0 if k <= 0 else math.expm1(k * dist) / (k * v0)
 
 
 @dataclass(frozen=True)
@@ -99,32 +116,23 @@ class Flight:
     xyz: np.ndarray
     bounce_time: float
     release_speed_kmh: float  # 3D speed at release
-    mean_speed_kmh: float  # path length over time, release to bounce
+    mean_speed_kmh: float  # path length over time, release to bounce (below the release speed once drag is on)
 
 
 def simulate(d: Delivery, fps: float, offset_frames: float = 0.0, after_bounce_s: float = 0.12) -> Flight:
     """Positions at each frame time from the first frame after release (`offset_frames` of a frame into it)."""
     bx, by = d.bounce_xy
     dist = float(np.hypot(bx - d.release_x, by - d.release_y))
-    tb = dist / d.horizontal_speed_ms
+    tb = _time_to_cover(d, dist)
     ux, uy = (bx - d.release_x) / dist, (by - d.release_y) / dist
     vz0 = (0.5 * G * tb**2 - d.release_height) / tb
-    vzb = vz0 - G * tb  # downwards (negative) at the bounce
     times = (np.arange(0, int((tb + after_bounce_s) * fps) + 1) + offset_frames) / fps
-    out = []
-    for t in times:
-        if t <= tb:
-            out.append([d.release_x + ux * d.horizontal_speed_ms * t, d.release_y + uy * d.horizontal_speed_ms * t,
-                        d.release_height + vz0 * t - 0.5 * G * t * t])
-        else:
-            s, vh = t - tb, d.horizontal_speed_ms * d.ground_speed_kept
-            vz = -vzb * d.restitution
-            out.append([bx + ux * vh * s, by + uy * vh * s, max(0.0, vz * s - 0.5 * G * s * s)])
+    out = [_bowling_at(d, float(t), tb, ux, uy, vz0) for t in times]
     ts = np.linspace(0, tb, 400)
-    path = np.stack([d.release_x + ux * d.horizontal_speed_ms * ts, d.release_y + uy * d.horizontal_speed_ms * ts,
-                     d.release_height + vz0 * ts - 0.5 * G * ts**2], axis=1)
+    path = np.stack([_bowling_at(d, float(t), tb, ux, uy, vz0) for t in ts], axis=0)
     length = float(np.sum(np.linalg.norm(np.diff(path, axis=0), axis=1)))
-    return Flight(times, np.asarray(out), float(tb), float(np.hypot(d.horizontal_speed_ms, vz0) * 3.6), length / tb * 3.6)
+    release = float(np.hypot(d.horizontal_speed_ms, vz0) * 3.6)
+    return Flight(times, np.asarray(out), float(tb), release, length / tb * 3.6)
 
 
 def calibration_points(cam: Camera, names: list[str], noise_px: float = 0.0, rng: np.random.Generator | None = None):
@@ -206,16 +214,17 @@ class ShotFlight:
     handedness: str
 
 
-def _bowling_at(d: Delivery, t: float, tb: float, ux: float, uy: float, vz0: float, vh: float) -> np.ndarray:
+def _bowling_at(d: Delivery, t: float, tb: float, ux: float, uy: float, vz0: float) -> np.ndarray:
     if t <= tb:
+        along = _flat_distance_travelled(d, t)
         return np.array([
-            d.release_x + ux * vh * t,
-            d.release_y + uy * vh * t,
+            d.release_x + ux * along,
+            d.release_y + uy * along,
             d.release_height + vz0 * t - 0.5 * G * t * t,
         ])
     s = t - tb
     vz = -(vz0 - G * tb) * d.restitution
-    vh2 = vh * d.ground_speed_kept
+    vh2 = _flat_speed_at(d, tb) * d.ground_speed_kept
     return np.array([
         d.bounce_xy[0] + ux * vh2 * s,
         d.bounce_xy[1] + uy * vh2 * s,
@@ -227,14 +236,13 @@ def simulate_shot(d: Delivery, shot: ShotSpec, fps: float, offset_frames: float 
     """A delivery that is struck. The path up to contact matches `simulate`; after contact the exit velocity takes over."""
     bx, by = d.bounce_xy
     dist = float(np.hypot(bx - d.release_x, by - d.release_y))
-    tb = dist / d.horizontal_speed_ms
+    tb = _time_to_cover(d, dist)
     ux, uy = (bx - d.release_x) / dist, (by - d.release_y) / dist
     vz0 = (0.5 * G * tb**2 - d.release_height) / tb
-    vh = d.horizontal_speed_ms
     tc = tb + shot.delay_after_bounce_s
     if tc <= 0.02:
         raise ValueError("Contact has to be after the release.")
-    contact = _bowling_at(d, tc, tb, ux, uy, vz0, vh)
+    contact = _bowling_at(d, tc, tb, ux, uy, vz0)
     horizontal = shot.exit_speed_ms * math.cos(math.radians(shot.launch_deg))
     vz = shot.exit_speed_ms * math.sin(math.radians(shot.launch_deg))
     off = horizontal * math.sin(math.radians(shot.wagon_deg))
@@ -246,7 +254,7 @@ def simulate_shot(d: Delivery, shot: ShotSpec, fps: float, offset_frames: float 
     out = []
     for t in times:
         if t <= tc:
-            out.append(_bowling_at(d, float(t), tb, ux, uy, vz0, vh))
+            out.append(_bowling_at(d, float(t), tb, ux, uy, vz0))
         else:
             dt = float(t - tc)
             z0 = float(contact[2])
@@ -260,7 +268,7 @@ def simulate_shot(d: Delivery, shot: ShotSpec, fps: float, offset_frames: float 
                 land[2] = 0.0
                 out.append(land + np.array([vel[0], vel[1], 0.0]) * (dt - t_land))
     ts = np.linspace(0, min(tb, tc), 400)
-    path = np.stack([_bowling_at(d, float(t), tb, ux, uy, vz0, vh) for t in ts], axis=0)
+    path = np.stack([_bowling_at(d, float(t), tb, ux, uy, vz0) for t in ts], axis=0)
     length = float(np.sum(np.linalg.norm(np.diff(path, axis=0), axis=1))) if len(path) > 1 else 0.0
-    flight = Flight(times, np.asarray(out), float(tb), float(np.hypot(vh, vz0) * 3.6), length / max(min(tb, tc), 1e-6) * 3.6)
+    flight = Flight(times, np.asarray(out), float(tb), float(np.hypot(d.horizontal_speed_ms, vz0) * 3.6), length / max(min(tb, tc), 1e-6) * 3.6)
     return ShotFlight(flight, float(tc), contact, vel, shot.wagon_deg, shot.launch_deg, shot.exit_speed_ms, shot.handedness)

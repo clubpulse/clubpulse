@@ -105,7 +105,7 @@ def cmd_synth(a: argparse.Namespace) -> int:
     calib_path = Path(a.out).with_suffix(".calib.json")
     cal_mod.save(cal, calib_path)
     print(f"Wrote {a.out} and {calib_path}. True bounce ({a.x}, {a.y}) m, release speed {flight.release_speed_kmh:.0f} km/h, "
-          f"mean speed to bounce {flight.mean_speed_kmh:.0f} km/h.")
+          f"average speed to bounce {flight.mean_speed_kmh:.0f} km/h.")
     return 0
 
 

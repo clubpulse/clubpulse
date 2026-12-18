@@ -256,17 +256,89 @@ export function measureSwing(trajectory: Point[], bounceFrame: number | null): n
   return Math.round((trajectory[end].x - trajectory[0].x) * 10) / 10;
 }
 
-/** Speed from the first ten sightings, taking the frame to be one pitch length wide. */
-export function estimateSpeed(positions: BallPosition[], fps: number, pitchLengthM: number, frameWidth: number): number | null {
-  if (positions.length < 3) return null;
-  const early = positions.slice(0, 10);
-  let pixels = 0;
-  for (let i = 1; i < early.length; i++) pixels += Math.hypot(early[i].x - early[i - 1].x, early[i].y - early[i - 1].y);
-  // Sightings can skip frames, so time comes from the frame numbers
-  const seconds = (early[early.length - 1].frame - early[0].frame) / fps;
-  if (seconds <= 0) return null;
-  const metres = pixels / (frameWidth / pitchLengthM);
-  return Math.round((metres / seconds) * 3.6 * 10) / 10;
+/** Drag on a standard cricket ball, v' = -k v^2, with k in 1/m (156 g, 72 mm). Same value as Net Lab. */
+export const DRAG_K_PER_M = 0.0076;
+const SPEED_RANGE_KPH: [number, number] = [40, 175];
+const EARLY_WINDOW = 8;
+const MS_TO_KPH = 3.6;
+
+/** Least squares for y = c0 + c1 t + c2 t^2 through the points. Null if the times do not pin it down. */
+function fitQuadratic(ts: number[], ys: number[]): [number, number, number] | null {
+  const m = [
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+  ];
+  for (let i = 0; i < ts.length; i++) {
+    const row = [1, ts[i], ts[i] * ts[i]];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) m[r][c] += row[r] * row[c];
+      m[r][3] += row[r] * ys[i];
+    }
+  }
+  for (let col = 0; col < 3; col++) {
+    let pivot = col;
+    for (let r = col + 1; r < 3; r++) if (Math.abs(m[r][col]) > Math.abs(m[pivot][col])) pivot = r;
+    if (Math.abs(m[pivot][col]) < 1e-12) return null;
+    [m[col], m[pivot]] = [m[pivot], m[col]];
+    for (let r = 0; r < 3; r++) {
+      if (r === col) continue;
+      const factor = m[r][col] / m[col][col];
+      for (let c = col; c < 4; c++) m[r][c] -= factor * m[col][c];
+    }
+  }
+  return [m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]];
+}
+
+/**
+ * Speed at the moment of release, which is what a broadcast speed gun shows, in km/h.
+ *
+ * Uses only the sightings up to the bounce (the first eight at most, three at least). With four or more it fits a
+ * gentle curve through them in metres and reads the velocity at the first sighting. With three, or if the curve is
+ * not physical (the ball speeding up, or slowing far faster than air can), it takes the first stretch and adds back
+ * what air drag took off it. Frames may be missing, so time comes from the frame numbers. The frame is taken to be
+ * one pitch length wide.
+ */
+export function estimateSpeed(
+  positions: BallPosition[],
+  fps: number,
+  pitchLengthM: number,
+  frameWidth: number,
+  bounceFrame: number | null = null,
+): number | null {
+  const pre = bounceFrame === null ? positions : positions.filter((p) => p.frame <= bounceFrame);
+  if (pre.length < 3 || fps <= 0) return null;
+  const early = pre.slice(0, EARLY_WINDOW);
+  const metresPerPixel = pitchLengthM / frameWidth;
+  const t0 = early[0].frame;
+  const ts = early.map((p) => (p.frame - t0) / fps);
+  if (ts[ts.length - 1] <= 0) return null;
+  const xs = early.map((p) => (p.x - early[0].x) * metresPerPixel);
+  const ys = early.map((p) => (p.y - early[0].y) * metresPerPixel);
+
+  let release: number | null = null;
+  if (early.length >= 4) {
+    const fx = fitQuadratic(ts, xs);
+    const fy = fitQuadratic(ts, ys);
+    if (fx && fy) {
+      const v0 = Math.hypot(fx[1], fy[1]);
+      // Acceleration along the direction of travel: air only slows the ball, and not by much
+      const along = v0 > 0 ? (2 * (fx[2] * fx[1] + fy[2] * fy[1])) / v0 : 0;
+      if (v0 > 0 && along <= 1 && along >= -4 * DRAG_K_PER_M * v0 * v0) release = v0;
+    }
+  }
+  if (release === null) {
+    // First stretch (up to three sightings), average speed, then work back to the start of it
+    const stretch = Math.min(3, early.length) - 1;
+    const seconds = ts[stretch];
+    if (seconds <= 0) return null;
+    let metres = 0;
+    for (let i = 1; i <= stretch; i++) metres += Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
+    release = Math.expm1(DRAG_K_PER_M * metres) / (DRAG_K_PER_M * seconds);
+  }
+  const kph = release * MS_TO_KPH;
+  if (!Number.isFinite(kph) || kph < SPEED_RANGE_KPH[0] || kph > SPEED_RANGE_KPH[1]) return null;
+  return Math.round(kph * 10) / 10;
 }
 
 /* ── The tracker ───────────────────────────────────────────────────────────── */
@@ -362,7 +434,7 @@ export function createTracker(options: TrackerOptions) {
         trajectory: trajectory.map((p) => ({ x: round1(p.x), y: round1(p.y) })),
         bounce_frame: bounceFrame,
         bounce_point: bounce ? { x: round1(bounce.x), y: round1(bounce.y) } : null,
-        speed_kph: estimateSpeed(positions, fps, pitchLengthM, options.videoWidth),
+        speed_kph: estimateSpeed(positions, fps, pitchLengthM, options.videoWidth, bounceFrame),
         swing_px: measureSwing(trajectory, bounceIndex),
         pitch_map: bounce
           ? {

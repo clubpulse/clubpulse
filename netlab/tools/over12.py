@@ -44,12 +44,12 @@ def run_over(fps: float, hard: bool = False, click_noise_px: float = 1.0, seed: 
             synth.render_clip(clip, cam, fl, fps, seed=k, hide=hide, resting_px=rest)
             r = analyse_clip(clip, cal, fps, BrightBlobDetector() if hard else BlobDetector())
             d = r.story.delivery
-            row = {"ball": k + 1, "true": {"x": x, "y": y, "kmh": round(fl.mean_speed_kmh, 1)}, "found": d.pitch_point_m is not None}
+            row = {"ball": k + 1, "true": {"x": x, "y": y, "kmh": round(fl.release_speed_kmh, 1)}, "found": d.pitch_point_m is not None}
             if d.pitch_point_m is not None:
                 dx, dy = d.pitch_point_m.x - x, d.pitch_point_m.y - y
                 row.update(err_m=float(np.hypot(dx, dy)), line_err_m=abs(dx), line_bias_m=dx,
                            line_ok=d.line_band == line_band(x), length_ok=d.length_band == length_band(y),
-                           pace_ok=d.pace_kmh.low <= fl.mean_speed_kmh <= d.pace_kmh.high, pace_width=d.pace_kmh.high - d.pace_kmh.low,
+                           pace_ok=d.pace_kmh.low <= fl.release_speed_kmh <= d.pace_kmh.high, pace_width=d.pace_kmh.high - d.pace_kmh.low,
                            confidence=d.pace_kmh.confidence)
             else:
                 row["warnings"] = r.warnings
