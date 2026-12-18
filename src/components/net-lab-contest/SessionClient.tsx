@@ -7,6 +7,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { BOUNDARY_RADIUS } from '@/lib/net-lab/contest/constants';
 import { decide } from '@/lib/net-lab/contest/engine';
+import { outcomeWord } from '@/lib/net-lab/contest/resim';
 import { presetField, type FieldPreset } from '@/lib/net-lab/contest/presets';
 import type { NetLabProfileData } from '@/lib/net-lab/contest/profile-types';
 import { SCENARIOS, type Scenario } from '@/lib/net-lab/contest/scenarios';
@@ -23,6 +24,20 @@ import { NewContestScreen, type Role } from './NewContestScreen';
 import { ProfileScreen } from './ProfileScreen';
 import { ResultCard, ResultEmpty, ResultLoading } from './ResultCard';
 import { FieldReadonly, SetFieldScreen } from './SetFieldScreen';
+import { WhatIfPanel } from './WhatIfPanel';
+
+const CUSTOM_KEY = 'shiftup-net-lab-custom-field';
+/** The custom field for this browser tab's session. Missing, broken or unavailable storage means no custom field. */
+function readCustomField(): Field | null {
+  try {
+    const raw = typeof window === 'undefined' ? null : window.sessionStorage.getItem(CUSTOM_KEY);
+    const f = raw ? (JSON.parse(raw) as Field) : null;
+    return f && Array.isArray(f.fielders) && f.fielders.every((x) => typeof x.x === 'number' && typeof x.y === 'number' && typeof x.id === 'string') ? f : null;
+  } catch { return null; }
+}
+function keepCustomField(f: Field): void {
+  try { window.sessionStorage.setItem(CUSTOM_KEY, JSON.stringify(f)); } catch { /* storage is a convenience */ }
+}
 
 type Stage = 'setup' | 'field' | 'camera' | 'live' | 'done';
 type Called = BallCall & { outcome: Outcome };
@@ -47,6 +62,10 @@ export function SessionClient({ opponentId = null, opponentName = null, showDev 
   const [replays, setReplays] = useState(0);
   const [fps, setFps] = useState<number | null>(initial?.fps ?? null);
   const [lastInput, setLastInput] = useState<BallInput | undefined>();
+  // What-if: every tracked ball's input by index, and the custom field, kept for the rest of this session (this device only, never saved to the account)
+  const [inputs, setInputs] = useState<Record<number, BallInput>>({});
+  const [custom, setCustom] = useState<Field | null>(() => readCustomField());
+  const [hand, setHand] = useState<'RHB' | 'LHB'>('RHB');
 
   const rules = useMemo(() => ({ ...formatFor(formatKey), ...format }), [formatKey, format]);
   const boundary = rules.boundaryRadius ?? BOUNDARY_RADIUS;
@@ -55,6 +74,11 @@ export function SessionClient({ opponentId = null, opponentName = null, showDev 
   const earned = useMemo(() => points(stats, verdict), [stats, verdict]);
   const you = 'You', them = opponentName ?? 'Opponent';
   const names = role === 'bowler' ? { bowler: you, batter: them } : { bowler: them, batter: you };
+  // Tracked balls that can be played again: the ones already counted, and the one on screen now
+  const whatIf = useMemo(() => {
+    const was = (i: number) => { const b = balls.find((x) => x.index === i); return b ? outcomeWord(b.call.outcome) : pending && i === balls.length ? outcomeWord(pending.outcome) : null; };
+    return Object.entries(inputs).map(([k, input]) => ({ index: Number(k), input, was: was(Number(k)) })).filter((b) => b.index < balls.length || (pending && b.index === balls.length));
+  }, [inputs, balls, pending]);
   const onFps = useCallback((f: number | null) => setFps(f), []);
 
   const start = async () => {
@@ -97,8 +121,9 @@ export function SessionClient({ opponentId = null, opponentName = null, showDev 
       setStage('done');
     }
   };
-  const onBall = (input: BallInput, scenario?: Scenario) => { setLastInput(input); call(input, scenario); };
-  const rematch = () => { setBalls([]); setPending(null); setSessionId(null); setReplays(0); setStage('setup'); };
+  const onBall = (input: BallInput, scenario?: Scenario) => { setLastInput(input); setInputs((m) => ({ ...m, [balls.length]: input })); call(input, scenario); };
+  const changeCustom = (f: Field) => { setCustom(f); keepCustomField(f); };
+  const rematch = () => { setInputs({}); setBalls([]); setPending(null); setSessionId(null); setReplays(0); setStage('setup'); };
 
   const goTab = (t: Tab) => { setTab(t); if (t === 'contest' && stage === 'done') rematch(); };
   const inContest = tab === 'contest';
@@ -135,6 +160,9 @@ export function SessionClient({ opponentId = null, opponentName = null, showDev 
           )}
           {pending && !pending.needsConfirmation && <button type="button" onClick={() => void commit(pending, lastInput)} className={primary}>Next ball</button>}
           {error && <p role="alert" className="text-sm text-[#F8509A]">{error}</p>}
+          {whatIf.length > 0 && (
+            <WhatIfPanel balls={whatIf} sessionField={field} custom={custom} onCustom={changeCustom} format={rules} boundary={boundary} hand={rules.batterHand ?? hand} onHand={setHand} />
+          )}
           {showDev && !pending && <DevPanel onBall={onBall} onField={(s) => setField(s.field)} />}
         </div>
       )}
