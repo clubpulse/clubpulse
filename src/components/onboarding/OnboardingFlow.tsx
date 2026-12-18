@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, Check, Gauge, Goal, GraduationCap, Shield, Target, User, Users, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, Check, Goal, GraduationCap, Shield, Target, User, Users, type LucideIcon } from 'lucide-react';
 import { saveDateOfBirth } from '@/lib/actions/date-of-birth';
 import { ageOn } from '@/lib/community/age';
 import { ConsentForm } from '@/components/safeguarding/UploadConsentGate';
@@ -84,7 +85,8 @@ export function OnboardingFlow({ initial, edit }: { initial: OnboardingState; ed
         if (!r.success) throw new Error(r.error);
         setHasDob(true);
         const age = ageOn(dob);
-        setJunior(age !== null && age < 18);
+        // A club junior mark wins over the date just saved, same as the server. An unreadable age stays junior.
+        setJunior(initial.clubJunior || age === null || age < 18);
       }
       next();
     } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); }
@@ -122,6 +124,7 @@ export function OnboardingFlow({ initial, edit }: { initial: OnboardingState; ed
     body = (
       <>
         {radios(SETUP_ROLES.map((r) => ({ value: r, label: SETUP_ROLE_LABELS[r] })) as Choice<SetupRole>[], answers.role, (v) => set({ role: v }))}
+        <RoleNotice role={answers.role} junior={junior} />
         <label style={{ display: 'grid', gap: 6, color: CREAM, fontSize: 14 }}>Your name
           <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={100} style={inputStyle} />
         </label>
@@ -189,6 +192,7 @@ export function OnboardingFlow({ initial, edit }: { initial: OnboardingState; ed
     body = (
       <>
         <p style={{ margin: 0, color: 'rgba(255,255,255,0.8)', fontSize: 16, lineHeight: 1.5 }}>Your setup is saved. You can change it any time from Profile.</p>
+        <RoleNotice role={answers.role} junior={junior} />
         {primary(edit ? 'Back to profile' : 'Go to home', finish)}
       </>
     );
@@ -213,6 +217,23 @@ export function OnboardingFlow({ initial, edit }: { initial: OnboardingState; ed
       </div>
     </main>
   );
+}
+
+const noteStyle = { margin: 0, color: 'rgba(255,255,255,0.8)', fontSize: 16, lineHeight: 1.5 } as const;
+
+/** Where a coach or club official actually gets that role: join the club, then a club admin grants it. */
+function RoleNotice({ role, junior }: { role: SetupRole | undefined; junior: boolean }) {
+  if (role === 'coach') {
+    return (
+      <>
+        <p style={noteStyle}>A club admin gives the coach role. Join your club with the code they gave you. They then set your club role to coach and approve you. Working with under-18s also needs a DBS check.</p>
+        <Link href="/join" style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: LIME, fontWeight: 700 }}>Join your club</Link>
+      </>
+    );
+  }
+  if (role === 'club_admin') return <p style={noteStyle}>A club admin gives the club official role. Ask your club to add you.</p>;
+  if (role === 'parent' && junior) return <p style={noteStyle}>The parent or guardian role is added on an adult account, once a date of birth shows you are 18 or over.</p>;
+  return null;
 }
 
 /** One-time safeguarding consent. An account that has already consented moves straight on. */
