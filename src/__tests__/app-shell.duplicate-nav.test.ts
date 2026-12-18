@@ -1,4 +1,5 @@
 import { readFileSync } from 'fs';
+import { safeAppPath } from '@/lib/auth/app-view';
 import { join } from 'path';
 
 const root = join(__dirname, '..', '..');
@@ -27,5 +28,19 @@ describe('pages inside the phone app do not repeat the native navigation', () =>
     const src = read('expo/components/StepsCard.tsx');
     expect(src).toContain("earned: { color: '#C6FF1A'");
     expect(src).not.toContain('colors.success');
+  });
+  it('phone Home is the website dashboard, with its Today | Progress | Schedule views and no repeated greeting bar', () => {
+    const home = read('expo/app/(tabs)/index.tsx');
+    expect(home).not.toContain('RoleDashboard');
+    expect(home).toContain('<WebScreen');
+    expect(home).toContain('app=home');
+    expect(read('src/components/home/HomeGreeting.tsx')).toContain('app-hide-in-app');
+    const dash = read('src/app/(dashboard)/dashboard/page.tsx');
+    for (const c of ['HomeTabs', 'TodayPlayer', 'PlayerProgress', 'PlayerSchedule']) expect(dash).toContain(c);
+    // /dashboard stays in the web view only when it is the Home tab asking
+    expect(read('expo/app/web.tsx')).toContain('app=home');
+  });
+  it('the app view may open /dashboard', () => {
+    expect(safeAppPath('/dashboard?as=player&app=home')).toBe('/dashboard?as=player&app=home');
   });
 });

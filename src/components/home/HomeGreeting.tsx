@@ -42,7 +42,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
   };
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+    <div className="app-hide-in-app" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
     <span className="app-mark"><BrandLogo variant="symbol" height={40} /></span>
     <div ref={box} style={{ position: 'relative', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <h1 style={{ order: 2, fontFamily: SYNE, fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0, letterSpacing: '-0.02em' }}>{greeting}</h1>

@@ -96,7 +96,12 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
     if (IN_APP_PATHS.some((allowed) => pagePath === allowed || pagePath.startsWith(`${allowed}/`))) return true;
     // Coach AI has its own screen in the app
     if (pagePath === '/profile') { router.replace('/(tabs)/profile' as never); return false; }
-    if (pagePath === '/dashboard') { router.replace('/(tabs)'); return false; }
+    // The Home tab is this page; a link to it from any other page goes back to the tab
+    if (pagePath === '/dashboard') {
+      if (/[?&]app=home(&|$)/.test(url)) return true;
+      router.replace('/(tabs)');
+      return false;
+    }
     if (pagePath === '/companion') router.replace('/(tabs)/companion');
     return false;
   }, [router]);

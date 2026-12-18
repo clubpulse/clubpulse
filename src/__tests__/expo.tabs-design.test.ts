@@ -10,7 +10,6 @@ describe('Home frame', () => {
     expect(s).toMatch(/DailyQuote/);
     // Home has its own greeting bar, so it hides this title; the role screen keeps it
     expect(s).toMatch(/\{!hideHeader && <Header sub=\{dayPart\(\)\}/);
-    expect(read('app/(tabs)/index.tsx')).toMatch(/hideHeader/);
     expect(s).not.toMatch(/page\.action/);
     expect(s).not.toMatch(/Film & report/);
   });
@@ -88,8 +87,6 @@ describe('The player Home is four calm blocks', () => {
   it('has no Community or Find a coach row, no link list for a player, and no steps card', () => {
     expect(d).not.toMatch(/COMMUNITY'|DBS-verified coaches/);
     expect(d).not.toMatch(/role === 'player' \? \[\{ label/);
-    // A player's steps are in Wellness; the other roles have no Wellness tab, so theirs stay on Home
-    expect(read('app/(tabs)/index.tsx')).toMatch(/role && role !== 'player' && \(\s*<StepsCard/);
   });
   it('keeps the steps card in the Wellness tab, and never truncates a tile eyebrow', () => {
     expect(read('app/(tabs)/wellness/index.tsx')).toMatch(/<StepsCard/);
