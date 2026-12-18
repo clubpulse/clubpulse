@@ -34,8 +34,9 @@ describe('One top bar on all five tabs', () => {
     const home = read('app/(tabs)/index.tsx');
     expect(home).toMatch(/<TopBar \/>/);
     expect(home).not.toMatch(/RoleSwitch|scoreBadge|profileBtn|PLAYER/);
-    expect(home).toMatch(/Good \{getGreeting\(\)\}/);
-    expect(home.indexOf('<TopBar />')).toBeLessThan(home.indexOf('Good {getGreeting()}'));
+    // Home is the website's own /dashboard, under that one bar
+    expect(home).toMatch(/\/dashboard\?/);
+    expect(home.indexOf('<TopBar />')).toBeLessThan(home.indexOf('<WebScreen'));
   });
   it('the hubs carry the same TopBar', () => {
     expect(read('components/HubScreen.tsx')).toMatch(/<TopBar /);
