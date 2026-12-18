@@ -20,4 +20,5 @@ export default function WellnessHub() {
   );
 }
 
-const styles = StyleSheet.create({ strip: { paddingHorizontal: 12, paddingBottom: 8 } });
+// The web page below sits 32 pt in from each edge (the app shell's 16 pt plus the Wellness frame's 16 pt), so the strip matches it.
+const styles = StyleSheet.create({ strip: { paddingHorizontal: 32, paddingBottom: 8 } });

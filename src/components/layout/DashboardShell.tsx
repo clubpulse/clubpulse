@@ -47,7 +47,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
   // so the website's navigation is left out.
   if (jar.get(APP_VIEW_COOKIE)?.value === '1') {
     return (
-      <div className="app-v6 min-h-screen bg-[#0A1024] text-white">
+      <div className="app-v6 min-h-screen bg-[#0A1024] text-white" data-app-view="1">
         <main className="mx-auto max-w-3xl px-4 py-5 pb-10">{body}</main>
       </div>
     );

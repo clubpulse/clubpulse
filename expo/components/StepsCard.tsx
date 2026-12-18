@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.navyBorder, overflow: 'hidden', marginTop: spacing.md },
   fill: { height: '100%', backgroundColor: colors.gold, borderRadius: radius.pill },
   hint: { ...fonts.small, marginTop: spacing.sm },
-  earned: { color: colors.success, fontWeight: '600', marginTop: spacing.sm },
+  earned: { color: '#C6FF1A', fontWeight: '600', marginTop: spacing.sm },
   error: { color: colors.danger, marginTop: spacing.sm },
   button: {
     marginTop: spacing.lg, borderWidth: 1, borderColor: colors.gold, borderRadius: radius.md,
