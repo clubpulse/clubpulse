@@ -21,7 +21,7 @@ import { useViewRole } from '../../hooks/useViewRole';
 import { StepsCard } from '../../components/StepsCard';
 import { RoleDashboard, useRolePage } from '../../components/RoleDashboard';
 import { useHomeCards } from '../../components/HomeCards';
-import { RoleSwitch } from '../../components/RoleSwitch';
+import { TopBar } from '../../components/v6/TopBar';
 import { firstNameOf } from '../../lib/names';
 import { UpsellBanner } from '../../components/UpsellBanner';
 import { DEALS_ENABLED, FIXTURES_ENABLED, HOME_EXTRAS_ENABLED, PAID_SCRATCH_CARDS_ENABLED, STORE_ENABLED, VOLUNTEERS_ENABLED } from '../../constants/features';
@@ -64,7 +64,7 @@ export default function HomeScreen() {
   const [open, setOpen] = useState<string | null>('scores');
 
   // The role being viewed: the one chosen on Profile (remembered on this phone), or the first one held
-  const { role: viewRole, pages, setRole } = useViewRole(active);
+  const { role: viewRole } = useViewRole(active);
   const role = rolesLoading && active.length === 0 ? null : viewRole;
   const rolePage = useRolePage(role);
   const loadRolePage = rolePage.load;
@@ -107,7 +107,6 @@ export default function HomeScreen() {
 
   const firstName = firstNameOf(user?.user_metadata?.full_name as string | undefined);
   const pending = pendingRoles(roles);
-  const balance = (wallet?.flexi_balance ?? 0) + (wallet?.reward_balance ?? 0);
   // Players and coaches get the playing parts, and so does anyone with no role yet. A club admin
   // gets them only as a player too.
   const plays = isPlayer || isCoach || active.length === 0;
@@ -186,23 +185,13 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      <TopBar />
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshAll} tintColor={colors.gold} />}
       >
-        {/* ── Club and Scores ── */}
-        <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.greeting}>Good {getGreeting()}{firstName ? `, ${firstName}` : ''}</Text>
-            {role && <RoleSwitch role={role} pages={pages} onPick={setRole} />}
-          </View>
-          <Pressable onPress={() => router.push('/launch-scores')} style={styles.scoreBadge} accessibilityRole="button" accessibilityLabel={`${num(balance)} Scores. Open your Scores`}>
-            <Text style={styles.scoreBadgeText}>★ {num(balance)}</Text>
-          </Pressable>
-          <Pressable onPress={() => router.push('/(tabs)/profile')} style={styles.profileBtn} accessibilityRole="button" accessibilityLabel="Your profile">
-            <Ionicons name="person" size={17} color={colors.white} />
-          </Pressable>
-        </View>
+        {/* ── Greeting. The account pill and Scores sit in the shared top bar above, as on every other tab ── */}
+        <Text style={styles.greeting}>Good {getGreeting()}{firstName ? `, ${firstName}` : ''}</Text>
 
         {/* ── The dashboard for the role this person is using ── */}
         {rolesLoading && !role ? (
@@ -352,14 +341,7 @@ function getGreeting(): string {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
   greeting: { fontFamily: display.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.3 },
-  profileBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
-  scoreBadge: {
-    backgroundColor: colors.goldDim as string, borderWidth: 1, borderColor: colors.goldBorder as string,
-    borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 2,
-  },
-  scoreBadgeText: { color: colors.gold, fontWeight: '700', fontSize: 13 },
   roleBadgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   roleBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
   roleBadgeText: { fontSize: 11, fontWeight: '600' },

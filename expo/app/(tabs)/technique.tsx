@@ -1,5 +1,5 @@
-import { HubLanding } from '../../components/v6/HubLanding';
+import { HubScreen } from '../../components/HubScreen';
 
 export default function Tab() {
-  return <HubLanding tab="analysis" />;
+  return <HubScreen tab="analysis" camera />;
 }

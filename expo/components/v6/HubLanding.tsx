@@ -10,6 +10,7 @@ import { useRoles } from '../../hooks/useRoles';
 import { useViewRole } from '../../hooks/useViewRole';
 import { cardTarget } from '../../lib/homeCards';
 import { tabsFor } from '../../lib/hubs';
+import { iconForPage } from '../../lib/pageIcons';
 import type { Target } from '../../lib/rolePages';
 import { C, Button, CreamCard, LimeCard, List, Note, Page, Section, Tiles, Title, type Row, type TileItem } from './Blocks';
 import { View } from 'react-native';
@@ -28,6 +29,7 @@ type Extra = {
 };
 
 const web = (path: string, title: string, camera?: boolean): Target => ({ web: path, title, camera });
+
 
 /** What each tab adds to its list of pages, by role and tab. */
 function extrasFor(role: string, tab: string, go: (t: Target) => void, junior = false): Extra {
@@ -100,7 +102,7 @@ export function HubLanding({ tab }: { tab: string }) {
   const leadTarget = lead ? cardTarget(lead.href) : null;
   const pages = hub.segments.length > 0 ? hub.segments.map((s) => ({ label: s.label, path: s.web })) : [{ label: hub.label, path: hub.web }];
   const rows: Row[] = pages.map((p) => ({
-    key: p.path, title: p.label, sub: hub.segments.length > 0 ? undefined : 'Open the full page', color: hub.color, icon: 'chevron-forward-circle-outline',
+    key: p.path, title: p.label, sub: hub.segments.length > 0 ? undefined : 'Open the full page', color: hub.color, icon: iconForPage(p.path) as Row['icon'],
     onPress: () => go(web(p.path, p.label, tab === 'analysis' && p.path.startsWith('/analyse'))),
   }));
 
