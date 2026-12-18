@@ -108,7 +108,7 @@ def test_occlusion_and_bounce_dropout_gives_one_track_right_bounce_and_pace(cam,
     assert bf >= 0
     d = res.story.delivery
     assert np.hypot(d.pitch_point_m.x - 0.12, d.pitch_point_m.y - 6.4) < 0.15
-    assert d.pace_kmh.low <= fl.mean_speed_kmh <= d.pace_kmh.high
+    assert d.pace_kmh.low <= fl.release_speed_kmh <= d.pace_kmh.high
 
 
 def test_long_occlusion_is_stitched_into_one_track(cam, cal):

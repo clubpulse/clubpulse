@@ -37,7 +37,7 @@ def test_pace_range_holds_true_speed(cam, cal):
         res = interpret(track_from(px), cal, 240)
         p = res.story.delivery.pace_kmh
         assert p is not None
-        inside += p.low <= fl.mean_speed_kmh <= p.high
+        inside += p.low <= fl.release_speed_kmh <= p.high
         widths.append(p.high - p.low)
     assert inside / n >= 0.85  # the range should usually hold the truth
     assert np.mean(widths) < 30  # and be narrow enough to be useful
@@ -67,3 +67,23 @@ def test_no_bounce_means_no_pitch_point(cam, cal):
     assert res.story.delivery.pitch_point_m is None
     assert "pitch_point" in res.story.not_measured
     assert find_bounce(track_from(px)) is None
+
+
+def test_pace_is_release_speed_not_the_average():
+    d = synth.Delivery(bounce_xy=(0.0, 6.4), horizontal_speed_ms=130 / 3.6)
+    fl = synth.simulate(d, 240)
+    assert fl.release_speed_kmh > fl.mean_speed_kmh + 2  # drag is on, so the ball slows before the bounce
+    n = round(fl.bounce_time * 240)
+    est = estimate_pace(0, n, 240, (0.0, 6.4), n)
+    assert est.mid_kmh > fl.mean_speed_kmh + 2
+    assert abs(est.mid_kmh - fl.release_speed_kmh) < 3
+    assert est.low_kmh <= fl.release_speed_kmh <= est.high_kmh
+
+
+def test_pace_without_drag_matches_the_old_average_shape():
+    a = PaceAssumptions(drag_k_per_m=0.0, drag_k_uncertainty=0.0)
+    d = synth.Delivery(bounce_xy=(0.0, 6.4), horizontal_speed_ms=130 / 3.6, drag_k_per_m=0.0)
+    fl = synth.simulate(d, 240)
+    n = round(fl.bounce_time * 240)
+    est = estimate_pace(0, n, 240, (0.0, 6.4), n, a=a)
+    assert abs(est.mid_kmh - fl.release_speed_kmh) < 3

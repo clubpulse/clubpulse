@@ -43,7 +43,7 @@ describe('Net Lab on the phone', () => {
     expect(lab).toContain('PitchMap');
     expect(lab).toContain('WagonWheel');
     expect(diagrams).toContain('Simulated / projected');
-    expect(lab).toContain('Ball speed');
+    expect(lab).toContain('Release speed');
     expect(lab).toContain('Shot speed');
     expect(lab).toContain('Projected runs');
     expect(lab).toContain('Mark wicket');

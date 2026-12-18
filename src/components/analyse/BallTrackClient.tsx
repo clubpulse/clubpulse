@@ -271,10 +271,10 @@ function DeliverySummary({ result }: { result: TrackResult }) {
     ? 'Straight'
     : result.swing_px > 0 ? 'Away swing' : 'In-swing';
 
-  const calNote = 'Speed is a rough estimate. It is closest when filmed side-on with the whole pitch in the picture.';
+  const calNote = 'Release speed is a rough estimate. It is closest when filmed side-on with the whole pitch in the picture.';
 
   const rows: [string, string][] = [
-    ['Speed',      result.speed_kph != null ? `${result.speed_kph} kph` : '—'],
+    ['Release speed', result.speed_kph != null ? `${result.speed_kph} kph` : '—'],
     ['Shape',      swingDir],
     ['Swing',      Math.abs(result.swing_px) < 5 ? '—' : `${Math.abs(result.swing_px).toFixed(0)} px lateral`],
     ['Bounce',     result.bounce_frame != null ? `Frame ${result.bounce_frame}` : 'Not detected'],
@@ -502,7 +502,7 @@ export function BallTrackClient() {
         </h2>
         <p style={{ fontSize: '13px', color: 'rgba(240,236,228,0.5)', lineHeight: 1.6 }}>
           Pick a bowling clip. SHIFTUP finds the ball frame by frame, tracks its path, finds the
-          bounce point and estimates speed and swing. It reads the first 10 seconds, on this device:
+          bounce point and estimates release speed and swing. It reads the first 10 seconds, on this device:
           the video is not uploaded. Keep the phone still and film from side-on for the best result.
         </p>
       </div>

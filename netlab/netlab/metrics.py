@@ -1,7 +1,7 @@
 """Pitch point, line and length bands, and a pace range, from one tracked delivery.
 
 What one camera measures well: where the ball pitched (it is on the ground, so the homography is exact).
-What it estimates: pace, from the time between release and bounce and an ASSUMED release point. That is why pace is
+What it estimates: pace at the release point (drag-compensated), from the time between release and bounce and an ASSUMED release point. That is why pace is
 a range with a confidence flag and not a single number.
 """
 
@@ -20,6 +20,8 @@ from .config import (
     STUMP_LINE_HALF_GAP_M,
     PaceAssumptions,
 )
+
+G = 9.81  # m/s^2
 
 LENGTH_LABELS = ("yorker", "full", "good", "short", "bouncer")
 LINE_LABELS = ("outside_off", "off_stump", "middle", "leg", "down_leg")
@@ -94,6 +96,19 @@ def _speed_kmh(path_m: float, seconds: float) -> float:
     return path_m / seconds * 3.6
 
 
+def _release_speed_kmh(horizontal_m: float, release_height_m: float, seconds: float, drag_k: float) -> float:
+    """3D speed at the moment of release, from the flat distance to the bounce and the flight time.
+
+    Horizontal: quadratic drag, v' = -k v^2, so distance = ln(1 + k v0 t) / k and v0 = (exp(k d) - 1) / (k t).
+    Vertical: gravity only, so vz0 = (-h + g t^2 / 2) / t (h is the release height, the ball ends at the ground).
+    """
+    if seconds <= 0:
+        return 0.0
+    v_h = horizontal_m / seconds if drag_k <= 0 else math.expm1(drag_k * horizontal_m) / (drag_k * seconds)
+    v_z = (-release_height_m + 0.5 * G * seconds**2) / seconds
+    return math.hypot(v_h, v_z) * 3.6
+
+
 def estimate_pace(
     release_frame: float,
     bounce_frame: float,
@@ -103,11 +118,13 @@ def estimate_pace(
     first_detection_y_m: float | None = None,
     a: PaceAssumptions = PaceAssumptions(),  # noqa: B008
 ) -> PaceEstimate:
-    """Average speed from release to bounce, as a range.
+    """Speed at the release point (what a broadcast speed gun shows), as a range.
 
-    distance = straight line from the assumed release point (on the centre line, at the assumed release y and
-    height) to the bounce point. time = frames between the first confident detection and the bounce, over fps.
-    The range comes from the release point (+/- release_y_uncertainty_m) and from the frame timing.
+    The flat distance from the assumed release point (on the centre line, at the assumed release y) to the bounce,
+    over the frames between the first confident detection and the bounce, gives the average. The ball slows in the
+    air, so that average is below the speed it left the hand at. The drag-compensated release speed is solved
+    exactly, then combined with the vertical part at release. The range comes from the release point
+    (+/- release_y_uncertainty_m), the frame timing and the drag constant.
     """
     notes: list[str] = []
     seconds = (bounce_frame - release_frame) / fps
@@ -115,13 +132,16 @@ def estimate_pace(
         return PaceEstimate(0, 0, 0.0, "low", ["bounce is not after release"])
     bx, by = bounce_xy_m
 
-    def path(release_y: float) -> float:
-        return math.sqrt(bx**2 + (release_y - by) ** 2 + a.release_height_m**2)
+    def flat(release_y: float) -> float:
+        return math.hypot(bx, release_y - by)
 
     t_unc = (a.release_frame_uncertainty + a.bounce_frame_uncertainty) / fps
-    lo = _speed_kmh(path(a.release_y_m - a.release_y_uncertainty_m), seconds + t_unc)
-    hi = _speed_kmh(path(a.release_y_m + a.release_y_uncertainty_m), max(seconds - t_unc, 1e-6))
-    mid = _speed_kmh(path(a.release_y_m), seconds)
+    k = a.drag_k_per_m
+    k_lo, k_hi = max(k - a.drag_k_uncertainty, 0.0), k + a.drag_k_uncertainty
+    h = a.release_height_m
+    lo = _release_speed_kmh(flat(a.release_y_m - a.release_y_uncertainty_m), h, seconds + t_unc, k_lo)
+    hi = _release_speed_kmh(flat(a.release_y_m + a.release_y_uncertainty_m), h, max(seconds - t_unc, 1e-6), k_hi)
+    mid = _release_speed_kmh(flat(a.release_y_m), h, seconds, k)
 
     if fps < a.min_fps_ok:
         notes.append(f"frame rate {fps:g} is under {a.min_fps_ok:g}")

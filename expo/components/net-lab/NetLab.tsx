@@ -211,7 +211,7 @@ export function NetLab() {
               <View style={{ gap: 10 }}>
                 {current.clipUrl && <ReplayButton ballId={current.id} onOpen={setReplayId} />}
                 <Text style={fonts.small}>{current.note ?? 'Simulated / projected.'}</Text>
-                <Text style={{ color: colors.white }}>Ball speed {current.ballSpeedKph === null ? 'not yet' : `${current.ballSpeedKph} km/h`}</Text>
+                <Text style={{ color: colors.white }}>Release speed {current.ballSpeedKph === null ? 'not yet' : `${current.ballSpeedKph} km/h`}</Text>
                 <Text style={{ color: colors.white }}>Shot speed {current.shotSpeedKph === null ? 'not yet' : `${current.shotSpeedKph} km/h`}</Text>
                 <Text style={{ color: colors.white }}>Line {current.lineLabel ?? 'not yet'}</Text>
                 <Text style={{ color: colors.white }}>Length {current.lengthLabel ?? 'not yet'}</Text>

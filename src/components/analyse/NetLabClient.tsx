@@ -298,7 +298,7 @@ export function NetLabClient() {
                 {current.clipUrl && <a href={`/net-lab-replay/${current.id}`} style={{ ...primary, textDecoration: 'none' }}>Replay</a>}
                 <p style={quiet}>{current.note ?? stateCopy(current.state)}</p>
                 <dl style={facts}>
-                  <Fact label="Ball speed" value={speed(current.ballSpeedKph)} />
+                  <Fact label="Release speed" value={speed(current.ballSpeedKph)} />
                   <Fact label="Shot speed" value={speed(current.shotSpeedKph)} />
                   <Fact label="Line" value={current.lineLabel ?? 'Not yet'} />
                   <Fact label="Length" value={current.lengthLabel ?? 'Not yet'} />

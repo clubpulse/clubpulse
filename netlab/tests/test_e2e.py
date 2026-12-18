@@ -15,7 +15,7 @@ def test_synthetic_clip_end_to_end(cam, cal, tmp_path):
     assert dl.pitch_point_m is not None
     assert abs(dl.pitch_point_m.x - 0.12) < 0.35 and abs(dl.pitch_point_m.y - 6.4) < 0.5
     assert dl.length_band == "good"
-    assert dl.pace_kmh.low - 3 <= fl.mean_speed_kmh <= dl.pace_kmh.high + 3
+    assert dl.pace_kmh.low - 3 <= fl.release_speed_kmh <= dl.pace_kmh.high + 3
     assert "swing" in res.story.not_measured
 
 

@@ -123,12 +123,17 @@ When no strike is seen, `shot.source` stays `batter_tag` and `not_measured` stil
 
 ## How pace works, and where it can be wrong
 
-Pace is the straight-line distance from an ASSUMED release point (on the centre line, 18.6 m from the striker, 2.1 m high) to the bounce, divided by the time from the first confident detection to the bounce. The range comes from the release point (plus or minus 0.6 m) and from one frame of timing slack.
+Pace is the speed at the release point, which is what a broadcast speed gun shows. The ball slows in the air, so the average speed from release to bounce is lower than the speed it left the hand at. Net Lab works back to release in two parts:
+
+- Flat part: the distance from an ASSUMED release point (on the centre line, 18.6 m from the striker) to the bounce, over the time from the first confident detection to the bounce. Drag is quadratic, `v' = -k v^2`, with `k = 0.0076` per metre for a 156 g, 72 mm cricket ball (`drag_k_per_m` in `config.py`). The exact solution is `v0 = (exp(k d) - 1) / (k t)`.
+- Vertical part: gravity only, from an assumed release height of 2.1 m, `vz0 = (g t^2 / 2 - h) / t`.
+
+The pace is the 3D release speed, `hypot(v0, vz0)`. The range comes from the release point (plus or minus 0.6 m), one frame of timing slack, and the drag constant (plus or minus 0.0010).
 
 Known weaknesses:
 
 - If the first detection is later than the real release, pace comes out too high. The tool flags this as low confidence when the ball is first seen well down the pitch.
-- It is an average to the bounce, not the release speed.
+- The drag constant is for a standard ball and is not measured per delivery. A scuffed or wet ball differs, which the plus or minus 0.0010 only partly covers.
 - "High" confidence is switched off (`allow_high_confidence` in `config.py`) until pace is checked against real clips with a radar or timing gates.
 
 ## Camera pose and the tuning hook

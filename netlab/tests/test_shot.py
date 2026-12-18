@@ -88,7 +88,7 @@ def test_cover_pull_and_point_from_either_end(cam, cal, batter_cam, batter_cal):
         # The bowling numbers are still there.
         assert res.story.delivery.pitch_point_m is not None
         assert abs(res.story.delivery.pitch_point_m.y - 6.4) < 0.6
-        assert res.story.delivery.pace_kmh.low <= sf.flight.mean_speed_kmh <= res.story.delivery.pace_kmh.high
+        assert res.story.delivery.pace_kmh.low <= sf.flight.release_speed_kmh <= res.story.delivery.pace_kmh.high
 
 
 def test_same_shot_agrees_from_both_ends(cam, cal, batter_cam, batter_cal):
