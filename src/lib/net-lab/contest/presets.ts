@@ -17,6 +17,9 @@ export const FIELD_PRESETS = ['attacking', 'balanced', 'defensive', 't20-death']
 export type FieldPreset = (typeof FIELD_PRESETS)[number];
 export const PRESET_LABEL: Record<FieldPreset, string> = { attacking: 'Attacking', balanced: 'Balanced', defensive: 'Defensive', 't20-death': 'T20 death' };
 
+/** Names on the custom-field editor: the same four fields, called what players call them */
+export const EDITOR_PRESET_LABEL: Record<FieldPreset, string> = { attacking: 'Attacking', balanced: 'Powerplay', defensive: 'Defensive', 't20-death': 'Death' };
+
 // Angles are measured from the straight-down-the-ground line; the keeper's end is behind the bat, so "slip" is about 180 - 20.
 export const presetField = (preset: FieldPreset): Field => {
   const f: Record<FieldPreset, Fielder[]> = {
