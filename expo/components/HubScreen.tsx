@@ -1,7 +1,7 @@
 // A footer tab whose sub-tabs (segments) switch the page shown inside it. The pages are the website's own,
 // so web and app stay the same. The V6 top bar above them holds the role switcher, Profile and the coach menu (Payouts & Pricing and friends).
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WebScreen from '../app/web';
@@ -11,7 +11,8 @@ import { tabsFor } from '../lib/hubs';
 import { TopBar } from './v6/TopBar';
 import { colors, radius } from '../constants/theme';
 
-export function HubScreen({ tab, camera }: { tab: string; camera?: boolean }) {
+/** `below` adds a native strip under the segmented bar for the open segment (Wellness shows today's steps on Overview). */
+export function HubScreen({ tab, camera, below }: { tab: string; camera?: boolean; below?: (segmentKey: string) => ReactNode }) {
   const { active, isJunior } = useRoles();
   const { role } = useViewRole(active);
   const hub = tabsFor(role ?? 'player', { junior: isJunior }).find((t) => t.key === tab);
@@ -40,8 +41,9 @@ export function HubScreen({ tab, camera }: { tab: string; camera?: boolean }) {
           </ScrollView>
         )}
       </View>
+      {!menuPath && below?.(segs[Math.min(open, Math.max(segs.length - 1, 0))]?.key ?? '')}
       <View style={{ flex: 1 }}>
-        <WebScreen key={current.web} path={current.web} title={current.label} camera={camera} />
+        <WebScreen key={current.web} path={current.web} title={current.label} camera={camera && current.web.startsWith('/analyse')} />
       </View>
     </SafeAreaView>
   );

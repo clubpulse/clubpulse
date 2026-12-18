@@ -3,7 +3,7 @@
 // real data when there is some and an honest empty state when there is not: nothing here invents a number.
 //
 // The builders are pure so they can be tested. The loaders (below) read for the signed-in person only.
-import { parseOneFix } from '@/lib/coach/one-fix';
+import { oneFixOf } from '@/lib/coach/simple-read';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ukToday } from '@/lib/utils/uk-date';
 import { launchSummaryFor, weekStartOf } from '@/lib/scores/launch';
@@ -146,7 +146,8 @@ async function loadPlayer(admin: Admin, userId: string): Promise<PlayerInput> {
     clipToday: ((clips.data ?? []) as unknown[]).length > 0,
     ...summary,
     latestMark: typeof row?.result_json?.overall === 'number' ? Math.round(row.result_json.overall) : null,
-    latestFix: parseOneFix((row?.result_json as { oneFix?: unknown } | null)?.oneFix)?.why ?? null,
+    // The plain one-sentence fix saved with the clip (new read, older fix card, or the first sentence of an old paragraph)
+    latestFix: row ? oneFixOf(row) : null,
     latestAt: row?.created_at ?? null,
   };
 }
