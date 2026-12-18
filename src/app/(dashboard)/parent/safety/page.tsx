@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Safety' };
 // One Safety tab: Consent, Coach Outreach Approvals and Report a Concern, which is always free to use.
 export default async function ParentSafety() {
   const user = await requireUser();
-  const juniors = await listJuniorsForParent(user.id);
+  const juniors = (await listJuniorsForParent(user.id)).filter((j) => j.link_verified);
   return (
     <div style={{ maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <PageTitle>Safety</PageTitle>
@@ -30,7 +30,7 @@ export default async function ParentSafety() {
 
       <section aria-labelledby="concern" className="app-card" style={{ border: '1px solid rgba(240,226,190,0.35)', borderRadius: 16, padding: 16, gap: 8 }}>
         <h2 id="concern" className="app-eyebrow" style={{ margin: 0, color: '#F0E2BE' }}>Report a concern</h2>
-        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'rgba(255,255,255,0.8)' }}>Always free. {SHIFTUP_SAFEGUARDING.organisation} is the safeguarding organisation for SHIFTUP. The safeguarding lead is {SHIFTUP_SAFEGUARDING.lead} and the deputy is {SHIFTUP_SAFEGUARDING.deputy}. You can also tell your club safeguarding officer, or call the NSPCC helpline on 0808 800 5000.</p>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'rgba(255,255,255,0.8)' }}>Always free. {SHIFTUP_SAFEGUARDING.organisation} looks after safeguarding. The safeguarding lead is {SHIFTUP_SAFEGUARDING.lead} and the deputy is {SHIFTUP_SAFEGUARDING.deputy}. You can also tell your club safeguarding officer, or call the NSPCC helpline on 0808 800 5000.</p>
         <PillLink href="/parent/concern" color="#F0E2BE">Report a concern</PillLink>
       </section>
     </div>

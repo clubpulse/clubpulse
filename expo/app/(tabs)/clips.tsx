@@ -1,4 +1,4 @@
-// Coach: Reviews, laid out as in the SHIFTUP V6 app dashboard (Reviews tab): a title, a Pending / Completed switch and one row per
+// Coach: Student Clips (the Reviews tab), laid out as in the SHIFTUP V6 app dashboard (Reviews tab): a title, a Pending / Completed switch and one row per
 // student clip. A student appears under Pending until their first clip is analysed. Presentation only: the data is the same
 // roster as My Students (/api/coach/students) and a coach waiting for a DBS check still cannot work with under-18s.
 
@@ -24,7 +24,7 @@ export default function Reviews() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const web = (path: string, title: string, camera = false) => router.push({ pathname: '/web', params: { path, title, ...(camera ? { camera: '1' } : {}) } } as never);
+  const web = (path: string, title: string) => router.push({ pathname: '/web', params: { path, title } } as never);
   const students = (data?.students ?? []).filter((s) => !s.blocked);
   const pending = students.filter((s) => s.mark === null);
   const done = students.filter((s) => s.mark !== null);
@@ -35,18 +35,17 @@ export default function Reviews() {
     sub: view === 'pending' ? `${s.sessions} session${s.sessions === 1 ? '' : 's'} · waiting for their first clip` : `Mark ${s.mark} · Fix: ${s.fix || 'none written'}`,
     color: view === 'pending' ? C.amber : C.lime, icon: view === 'pending' ? 'film-outline' : 'checkmark-circle-outline',
     tag: s.junior ? 'Via parent' : view === 'pending' ? 'Pending' : 'Done', tagColor: s.junior ? C.cream : view === 'pending' ? C.amber : C.lime,
-    onPress: () => router.push('/player-progress' as never),
+    onPress: () => router.push({ pathname: '/player-progress', params: { player: s.id } } as never),
   }));
 
   return (
     <Page bar top onRefresh={load}>
-      <Title title="Clip Reviews" tag={data ? `${pending.length} PENDING` : undefined} />
+      <Title title="Student Clips" tag={data ? `${pending.length} PENDING` : undefined} />
       {!data && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
       {error === NOT_A_COACH && (
         <>
           <InfoCard label="ONE STEP LEFT" text="Finish your coach profile" sub="Your reviews appear here once your profile is set up and a student books a session." color={C.lime} />
           <Button primary text="Set up my coach profile" onPress={() => web('/coach', 'Coach profile')} />
-          <Button text="Film or upload a clip" onPress={() => web('/analyse', 'Analyse', true)} />
         </>
       )}
       {!!error && error !== NOT_A_COACH && (
@@ -62,8 +61,7 @@ export default function Reviews() {
           {rows.length > 0 ? <List items={rows} /> : (
             <InfoCard label={view === 'pending' ? 'ALL CAUGHT UP' : 'NOTHING YET'} text={view === 'pending' ? 'No students are waiting on a clip.' : 'Reviewed clips appear here.'} color={C.lime} bg={C.card} border={C.line} />
           )}
-          <Button primary text="Film or upload a clip" onPress={() => web('/analyse', 'Analyse', true)} />
-          <Note text="Tap a row for the student's full technique history." />
+          <Note text="Tap a row to open that student's technique progress." />
         </>
       )}
     </Page>

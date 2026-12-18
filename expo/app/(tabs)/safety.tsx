@@ -10,21 +10,28 @@ import { colors } from '../../constants/theme';
 export default function SafetyTab() {
   const router = useRouter();
   const { juniors, refresh } = useRoles();
-  const waiting = juniors.filter((j) => j.link_status === 'pending' || !j.consent_given).length;
+  const linked = juniors.filter((j) => j.link_status !== 'pending');
   const go = (p: string) => () => router.push(p as never);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <Page bar onRefresh={refresh}>
-        <Title title="Safety and Approvals" tag="ALWAYS FREE" />
-        <Section title="Approvals and consent" action={waiting ? `${waiting} waiting` : undefined} onAction={go('/(tabs)/children')} />
+        <Title title="Safety" tag="ALWAYS FREE" />
+        <Note text="If a child is in immediate danger, call 999." />
+        <Section title="Consent" />
+        {linked.length === 0 ? <Note text="No linked juniors yet." /> : (
+          <List items={linked.map((j) => ({
+            key: j.id, title: j.full_name, sub: j.consent_given ? 'Consent is given' : 'Consent is needed before they can take part',
+            color: j.consent_given ? C.lime : C.amber, icon: 'shield-checkmark-outline', tag: j.consent_given ? 'Given' : 'Needed', tagColor: j.consent_given ? C.lime : C.amber,
+            onPress: () => router.push({ pathname: '/junior/[id]', params: { id: j.junior_id } } as never),
+          }))} />
+        )}
+        <Section title="Coach outreach approvals" />
         <List items={[
-          { title: 'Coach outreach requests', sub: 'Messages come to you, never your child. You decide who can contact them.', color: C.lime, icon: 'shield-checkmark-outline', tag: 'Review', onPress: go('/community/approvals') },
-          { title: 'Consent and privacy', sub: 'Community off by default, clips private, wellness sharing off.', color: C.cream, icon: 'lock-closed-outline', onPress: go('/parent-controls') },
-          { title: 'How safeguarding works', sub: 'Age rules, DBS-verified coaches and how reports are handled.', color: C.teal, icon: 'document-text-outline', onPress: go('/safeguarding') },
+          { title: 'Coach outreach requests', sub: 'Messages come to you, never your child. You decide who can contact them.', color: C.lime, icon: 'shield-checkmark-outline', tag: 'Review',
+            onPress: () => router.push({ pathname: '/web', params: { path: '/parent/community', title: 'Coach outreach' } } as never) },
         ]} />
-        <CreamCard label="SAFEGUARDING" title="Something not right?" body="Report a concern straight to the club safeguarding lead. Every report is logged." cta="Report a Concern" onPress={go('/report-concern')} />
-        <Note text="Under-18 spaces are age-banded and separate from adult spaces. There is no private adult-to-child chat." />
+        <CreamCard label="SAFEGUARDING" title="Report a concern" body="Always free. Tell the club safeguarding lead. Every report is logged. You can also call the NSPCC helpline on 0808 800 5000." cta="Report a Concern" onPress={go('/report-concern')} />
       </Page>
     </SafeAreaView>
   );

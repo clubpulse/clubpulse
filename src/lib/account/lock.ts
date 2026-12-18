@@ -18,7 +18,7 @@ export const underEighteenLockEnabled = (): boolean => process.env.UNDER_18_LOCK
 
 /** Who looks after an independent junior's safeguarding. Shown on the locked screen and the parent pages. */
 export const SHIFTUP_SAFEGUARDING = {
-  organisation: 'ShiftUp',
+  organisation: 'SHIFTUP',
   lead: 'Ishwar Suresh',
   deputy: 'Harinarayanan J ("Hari")',
 } as const;

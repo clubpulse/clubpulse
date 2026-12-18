@@ -322,7 +322,7 @@ export async function listJuniorsForParent(userId: string): Promise<JuniorSummar
   return out.sort((a, b) => a.full_name.localeCompare(b.full_name));
 }
 
-/** A child's record, for a linked parent only. */
+/** A child's record, for a parent whose link the club has verified. A pending link sees nothing of the child. */
 export async function getJuniorForParent(userId: string, childId: string): Promise<MobileJunior | null> {
   const sb = createAdminClient();
   const { data: link } = await sb
@@ -330,6 +330,7 @@ export async function getJuniorForParent(userId: string, childId: string): Promi
     .select('relationship, verified_at, child_profiles ( id, first_name, last_name, date_of_birth, gender, medical_notes, emergency_contact_name, emergency_contact_phone )')
     .eq('parent_id', userId)
     .eq('child_id', childId)
+    .not('verified_at', 'is', null)
     .maybeSingle();
   const child = one(link?.child_profiles);
   if (!link || !child) return null;

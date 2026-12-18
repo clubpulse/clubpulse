@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../components/LogoLoader';
@@ -165,15 +166,21 @@ export default function SafeguardingScreen() {
                             <View style={{ alignItems: 'flex-end', gap: 4 }}>
                               {/* Link status badge */}
                               <View style={[styles.statusBadge, linkStatusStyle(j.link_status)]}>
-                                <Text style={[styles.statusText, { color: linkStatusColor(j.link_status) }]}>
-                                  {j.link_status === 'approved' ? '✓ Linked' : j.link_status === 'pending' ? 'Pending' : '✗ Rejected'}
-                                </Text>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                                  {j.link_status !== 'pending' && <Ionicons name={j.link_status === 'approved' ? 'checkmark-circle-outline' : 'close-circle-outline'} size={13} color={linkStatusColor(j.link_status)} />}
+                                  <Text style={[styles.statusText, { color: linkStatusColor(j.link_status) }]}>
+                                    {j.link_status === 'approved' ? 'Linked' : j.link_status === 'pending' ? 'Pending' : 'Rejected'}
+                                  </Text>
+                                </View>
                               </View>
                               {/* Consent badge */}
                               <View style={[styles.statusBadge, j.consent_given ? styles.statusGreen : styles.statusOrange]}>
-                                <Text style={[styles.statusText, { color: j.consent_given ? colors.success : colors.orange }]}>
-                                  {j.consent_given ? '✓ Consent' : 'No Consent'}
-                                </Text>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                                  {j.consent_given && <Ionicons name="checkmark-circle-outline" size={13} color={colors.success} />}
+                                  <Text style={[styles.statusText, { color: j.consent_given ? colors.success : colors.orange }]}>
+                                    {j.consent_given ? 'Consent given' : 'Consent needed'}
+                                  </Text>
+                                </View>
                               </View>
                             </View>
                           </View>
@@ -231,9 +238,12 @@ export default function SafeguardingScreen() {
                             <Text style={fonts.small}>{d.role}</Text>
                           </View>
                           <View style={[styles.statusBadge, dbsStyle(d.dbs_status)]}>
-                            <Text style={[styles.statusText, { color: dbsColor(d.dbs_status) }]}>
-                              {d.dbs_status === 'verified' ? '✓ Verified' : d.dbs_status === 'pending' ? 'Pending' : 'Expired'}
-                            </Text>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                              {d.dbs_status === 'verified' && <Ionicons name="checkmark-circle-outline" size={13} color={dbsColor(d.dbs_status)} />}
+                              <Text style={[styles.statusText, { color: dbsColor(d.dbs_status) }]}>
+                                {d.dbs_status === 'verified' ? 'Verified' : d.dbs_status === 'pending' ? 'Pending' : 'Expired'}
+                              </Text>
+                            </View>
                           </View>
                         </View>
                         {d.expiry_date && (

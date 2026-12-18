@@ -1,5 +1,6 @@
-import { HubLanding } from '../../components/v6/HubLanding';
+import { HubScreen } from '../../components/HubScreen';
 
+// Parent: Progress. The website's own Progress page inside the tab, under the shared top bar. No link menu in between.
 export default function Tab() {
-  return <HubLanding tab="progress" />;
+  return <HubScreen tab="progress" />;
 }

@@ -16,19 +16,19 @@ export const DEFAULT_CARDS: Record<PageRole, HomeCard[]> = {
   ],
   coach: [
     c('session', 'Next session', 'No session booked', 'Offer a session and your players can book it.', '/coaching?tab=coach', 'Offer a session', true),
-    c('clips', 'Clips waiting for review', 'None yet', 'When a student shares a clip with you, it will wait here.', '/analyse', 'Open Analysis', true),
-    c('messages', 'Student messages', 'None yet', 'Questions from your students will arrive here.', '/coaching?tab=coach', 'Open my students', true),
+    c('clips', 'Clips waiting for review', 'None waiting', 'Students who still need to share a first clip show here.', '/analyse?reviews=1', 'Open Student Clips', true),
+    c('messages', 'Student messages', 'Open Messages', 'Replies and requests from your students arrive in Messages.', '/community/notifications', 'Open Messages', true),
   ],
   parent: [
-    c('children', 'My children', 'No child linked', 'Add your child (name and date of birth, up to 3) and they get an invite to set up.', '/profile', 'Add a child', true),
-    c('week', "Child's week", 'Nothing yet', 'Score, drills and check-ins appear once a child is linked.', '/parent', 'See progress', true),
-    c('alerts', 'Alerts', 'No alerts', 'Wellness, workload and consent alerts show here.', '/parent', 'Open consent settings', true),
+    c('children', 'My children', 'No child linked', 'Add your child (name and date of birth, up to 3) and they get an invite to set up.', '/parent/juniors/new', 'Add a child', true),
+    c('week', "Child's week", 'Nothing yet', 'Score and drills appear once a child is linked.', '/parent/progress', 'See progress', true),
+    c('alerts', 'Alerts', 'No alerts', 'Consent and account alerts show here.', '/parent/safety', 'Open consent settings', true),
     c('concern', 'Report a concern', 'Worried about something?', 'Tell the safeguarding lead. If a child is in immediate danger, call 999.', '/parent/concern', 'Report a concern'),
   ],
   admin: [
     c('progress', 'Club progress', 'No players yet', 'Invite your coaches and players to get started.', '/admin/club/members', 'Invite people', true),
     c('attention', 'Players needing attention', 'No one right now', 'No activity for 7 days. Low readiness and heavy workload join this list when that data exists.', '/admin/club/members', 'Open members', true),
     c('pending', 'Pending invites and consents', 'Nothing waiting', 'Parent links and coach approvals to look at. Under-18s are not active until a parent consents.', '/admin/club/members', 'Review', true),
-    c('safeguarding', 'Safeguarding queue', 'Nothing open', 'The safeguarding lead reviews each one. Serious cases go to ShiftUp and the county welfare officer.', '/admin/club/safeguarding', 'Open the queue', true),
+    c('safeguarding', 'Safeguarding queue', 'Nothing open', 'The safeguarding lead reviews each one. Serious cases go to SHIFTUP and the county welfare officer.', '/admin/club/safeguarding', 'Open the queue', true),
   ],
 };

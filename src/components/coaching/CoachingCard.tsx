@@ -128,7 +128,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
             )}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: listing.scores_cost === 0 ? '#4ade80' : '#C6FF1A' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: listing.scores_cost === 0 ? '#C6FF1A' : '#C6FF1A' }}>
               {listing.scores_cost === 0 ? 'Free' : `${formatScores(listing.scores_cost)} Scores`}
             </span>
             <button
@@ -177,9 +177,9 @@ export function CoachingCard({ listing, userBalance }: Props) {
             {result ? (
               <div style={{
                 padding: '14px', borderRadius: '10px',
-                background: result.ok ? 'rgba(74,222,128,0.1)' : 'rgba(248,113,113,0.1)',
-                border: `1px solid ${result.ok ? 'rgba(74,222,128,0.3)' : 'rgba(248,113,113,0.3)'}`,
-                color: result.ok ? '#4ade80' : '#f87171',
+                background: result.ok ? 'rgba(198,255,26,0.1)' : 'rgba(248,113,113,0.1)',
+                border: `1px solid ${result.ok ? 'rgba(198,255,26,0.3)' : 'rgba(248,113,113,0.3)'}`,
+                color: result.ok ? '#C6FF1A' : '#f87171',
                 fontSize: '14px', marginBottom: '16px', textAlign: 'center',
               }}>
                 {result.msg}

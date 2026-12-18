@@ -13,7 +13,7 @@ const PAGE_ICONS: Array<[string, Icon]> = [
   ['/parent/community', 'people-circle-outline'], ['/parent/safety', 'shield-checkmark-outline'],
   ['/admin/club/members', 'people-outline'], ['/admin/club/join', 'person-add-outline'], ['/admin/club/coaches', 'ribbon-outline'], ['/admin/club/safeguarding', 'shield-checkmark-outline'],
   ['/form-guide', 'analytics-outline'], ['/coaching', 'calendar-outline'], ['/small-group', 'people-outline'],
-  ['/community/feed', 'newspaper-outline'], ['/community/near', 'location-outline'], ['/community/notifications', 'notifications-outline'], ['/community/people', 'person-outline'], ['/community', 'people-circle-outline'],
+  ['/community/feed', 'newspaper-outline'], ['/community/near', 'location-outline'], ['/community/notifications', 'notifications-outline'], ['/community/clubs', 'business-outline'], ['/community/partnerships', 'ribbon-outline'], ['/community', 'people-circle-outline'],
   ['/dashboard', 'home-outline'], ['/development', 'trending-up-outline'],
 ];
 export function iconForPage(path: string): Icon {

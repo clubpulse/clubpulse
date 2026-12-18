@@ -47,8 +47,8 @@ describe('lockStatus', () => {
     expect(lockStatus({ ...base, dob: null, clubJunior: true })).toMatchObject({ locked: true, reason: 'needs_dob', junior: true });
     expect(lockStatus({ ...base, dob: null, clubAdult: true })).toMatchObject({ locked: false, reason: 'needs_dob', junior: false });
   });
-  it('names ShiftUp as the safeguarding organisation, with both founders', () => {
-    expect(SHIFTUP_SAFEGUARDING).toEqual({ organisation: 'ShiftUp', lead: 'Ishwar Suresh', deputy: 'Harinarayanan J ("Hari")' });
+  it('names SHIFTUP as the safeguarding organisation, with both founders', () => {
+    expect(SHIFTUP_SAFEGUARDING).toEqual({ organisation: 'SHIFTUP', lead: 'Ishwar Suresh', deputy: 'Harinarayanan J ("Hari")' });
   });
 });
 

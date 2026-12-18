@@ -50,7 +50,7 @@ export function TopBar({ onOpenWeb }: { onOpenWeb?: (path: string, title: string
   const links: Link[] = [
     ...(role === 'coach' ? [
       { label: 'Payouts and Pricing', sub: 'Price sheets, marketplace fee and UK bank', icon: 'card-outline' as Icon, color: C.lime, go: () => web('/coach/payouts', 'Payouts & Pricing') },
-      { label: 'Form Guide', sub: 'Every student, one view', icon: 'analytics-outline' as Icon, color: '#FFFFFF', go: () => web('/form-guide', 'Form Guide') },
+      { label: 'Form Guide', sub: 'Every student, one view', icon: 'analytics-outline' as Icon, color: '#FFFFFF', go: () => go('/(tabs)/students') },
       { label: 'Qualifications and Enhanced DBS', sub: 'Your checks and certificates', icon: 'shield-checkmark-outline' as Icon, color: C.lime, go: () => web('/qualifications', 'Qualifications') },
     ] : []),
     { label: 'Profile', sub: 'Name, roles, privacy and account', icon: 'person-outline', color: '#FFFFFF', go: () => go('/(tabs)/profile') },

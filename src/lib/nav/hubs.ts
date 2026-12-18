@@ -51,7 +51,7 @@ const COACH: HubTab[] = [
   { key: 'sessions', label: 'Sessions', icon: 'spiral-calendar-pad', color: '#F97316', web: '/coaching?tab=coach', owns: ['/coaching'],
     segments: [seg('mine', 'My sessions', '/coaching?tab=coach'), seg('small-group', 'Small-Group Sessions', '/small-group')] },
   { key: 'messages', label: 'Messages', icon: 'speech-balloon', color: '#F97316', web: '/community/notifications', owns: ['/community/messages'], segments: [] },
-  { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/community', segments: [seg('feed', 'Feed', '/community/feed'), seg('discover', 'Discover', '/community/people', ['/community/clubs']), seg('play', 'Play Near You', '/community/near')] },
+  { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/community', segments: [seg('feed', 'Feed', '/community/feed'), seg('discover', 'Discover', '/community/clubs', ['/community/partnerships']), seg('play', 'Play Near You', '/community/near')] },
 ];
 
 const PARENT: HubTab[] = [
@@ -81,6 +81,11 @@ export const COACH_MENU: { key: string; label: string; web: string }[] = [
 export function tabsFor(role: HubRole, opts: { junior?: boolean } = {}): HubTab[] {
   const all = role === 'coach' ? COACH : role === 'parent' ? PARENT : role === 'admin' ? ADMIN : PLAYER;
   return all.filter((t) => !(opts.junior && t.hideForJunior));
+}
+
+/** Where a role lands after signing in: their first tab, as on the phone. Players and club admins keep the Home page. */
+export function landingPath(role: HubRole): string {
+  return role === 'coach' || role === 'parent' ? tabsFor(role)[0].web : '/dashboard';
 }
 
 const pathOf = (web: string) => web.split('?')[0];

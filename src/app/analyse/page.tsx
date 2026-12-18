@@ -9,6 +9,10 @@ import { FieldingAnalyseClient } from '@/components/analyse/FieldingAnalyseClien
 import { FIELDING_LABELS, FIELDING_TYPES, isFieldingType } from '@/lib/analysis/fielding';
 import { lessonById } from '@/lib/academy-v1/content';
 import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { getAudience } from '@/lib/nav/audience';
+import { ROLE_COOKIE, homeRole } from '@/lib/nav/role-pages';
+import { CoachRoster } from '@/components/coach/CoachRoster';
 
 export const metadata: Metadata = { title: 'Analyse', description: 'AI-powered cricket motion analysis' };
 
@@ -22,6 +26,14 @@ export default async function AnalysePage({ searchParams }: { searchParams: Prom
   if (!user) return <AnalyseLanding />;
 
   const { part, tab, view, type, lesson } = await searchParams;
+  // A coach's Reviews tab opens here: the same Student Clips list as the phone (Pending / Completed). Someone who is also a
+  // player gets the analysis tools when they are viewing as a player, or when a tool address is asked for.
+  if (!part && !tab && !view && !type && !lesson) {
+    const [audience, jar] = await Promise.all([getAudience(user.id), cookies()]);
+    if (homeRole(audience, undefined, jar.get(ROLE_COOKIE)?.value)?.role === 'coach') {
+      return <DashboardShell user={user}><CoachRoster mode="reviews" /></DashboardShell>;
+    }
+  }
   // Throw, Catch and Ground fielding. Opened from a lesson, the score goes back to that lesson.
   if (isFieldingType(type)) {
     const lessonId = lesson && lessonById(lesson) ? lesson : null;

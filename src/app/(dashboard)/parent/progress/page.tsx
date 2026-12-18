@@ -31,7 +31,7 @@ export default async function ParentProgress() {
   return (
     <div style={{ maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <PageTitle>Progress</PageTitle>
-      <Note>Technique clips and marks. Wellbeing check-ins and recovery stay private to your child.</Note>
+      <Note>Technique clips and marks. Wellness check-ins and recovery stay private to your child.</Note>
       {kids.length === 0 && <Note>No linked juniors yet. <Link href="/parent/juniors/new" style={{ color: '#C6FF1A', fontWeight: 700 }}>Add a junior</Link>.</Note>}
       {kids.map((k) => {
         const list = (k.linked_user_id && marks.get(k.linked_user_id)) || [];

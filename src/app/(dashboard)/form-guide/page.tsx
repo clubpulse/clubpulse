@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { getAudience } from '@/lib/nav/audience';
 import { Note, PageTitle } from '@/components/app/blocks';
+import { CoachRoster } from '@/components/coach/CoachRoster';
 import { PlayersProgress } from '@/components/coaching/PlayersProgress';
 
 export const metadata: Metadata = {
@@ -9,23 +11,32 @@ export const metadata: Metadata = {
   description: "Your players' technique progress.",
 };
 
-export default async function FormGuidePage() {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// The same My Students screen as the phone. ?student=<id> opens that one student's own technique progress; the server
+// (/api/analysis/player-progress) still decides whether this coach may see them.
+export default async function FormGuidePage({ searchParams }: { searchParams: Promise<{ student?: string }> }) {
   const user = await requireUser();
-  const audience = await getAudience(user.id);
+  const [audience, { student }] = await Promise.all([getAudience(user.id), searchParams]);
   const coach = audience.roles.includes('coach');
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div>
-        <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>Active roster</div>
+  if (!coach) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <PageTitle>My Students</PageTitle>
-      </div>
-      <Note>Your players&apos; technique progress, from sessions you have confirmed. Wellness is never shown for under-18s.</Note>
-      {coach ? (
-        <PlayersProgress embedded />
-      ) : (
         <Note>Form Guide is for coaches. Players follow their own marks in My Progress.</Note>
-      )}
-    </div>
-  );
+      </div>
+    );
+  }
+  if (student && UUID.test(student)) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <Link href="/form-guide" style={{ color: '#C6FF1A', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>My Students</Link>
+        <PageTitle>Technique progress</PageTitle>
+        <Note>Latest against the one before, and the run across recent sessions. Wellness is never shown for under-18s.</Note>
+        <PlayersProgress embedded only={student} />
+      </div>
+    );
+  }
+  return <CoachRoster mode="students" />;
 }

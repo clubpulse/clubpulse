@@ -95,6 +95,7 @@ export async function rateSession(
   feedback?: string
 ): Promise<ActionResult<void>> {
   const user = await requireUser();
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { success: false, error: 'Pick a rating from 1 to 5.' };
   const supabase = await createClient();
 
   const { error: bookingError } = await supabase

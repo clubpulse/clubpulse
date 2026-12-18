@@ -14,17 +14,18 @@ type Loaded = { state: 'loading' } | { state: 'ready'; progress: Progress[] } | 
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-export function PlayersProgress({ embedded = false }: { embedded?: boolean } = {}) {
+export function PlayersProgress({ embedded = false, only }: { embedded?: boolean; only?: string } = {}) {
   const [players, setPlayers] = useState<Player[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
 
   useEffect(() => {
+    if (only) return; // one student's own progress: opened below, no roster needed
     fetch('/api/analysis/player-progress')
       .then((r) => (r.ok ? r.json() : { players: [] }))
       .then((d: { players?: Player[] }) => setPlayers(d.players ?? []))
       .catch(() => setPlayers([]));
-  }, []);
+  }, [only]);
 
   const toggle = (id: string) => {
     if (open === id) return setOpen(null);
@@ -39,6 +40,38 @@ export function PlayersProgress({ embedded = false }: { embedded?: boolean } = {
       })
       .catch((e: Error) => setLoaded((l) => ({ ...l, [id]: { state: 'error', message: e.message } })));
   };
+
+  // A single student, opened straight from a Reviews or Students row
+  useEffect(() => {
+    if (!only) return;
+    fetch(`/api/analysis/player-progress?player=${encodeURIComponent(only)}`)
+      .then(async (r) => {
+        const d = await r.json().catch(() => null);
+        if (!r.ok) throw new Error(d?.error ?? 'Could not load this student.');
+        setLoaded((l) => ({ ...l, [only]: { state: 'ready', progress: d.progress as Progress[] } }));
+      })
+      .catch((e: Error) => setLoaded((l) => ({ ...l, [only]: { state: 'error', message: e.message } })));
+  }, [only]);
+
+  if (only) {
+    const state = loaded[only];
+    return (
+      <section style={{ fontFamily: "'Inter', sans-serif" }}>
+        {(!state || state.state === 'loading') && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>Loading…</p>}
+        {state?.state === 'error' && <p style={{ fontSize: '13px', color: '#F87171' }}>{state.message}</p>}
+        {state?.state === 'ready' && state.progress.length === 0 && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>This student has not saved a technique analysis yet.</p>}
+        {state?.state === 'ready' && state.progress.map((g) => (
+          <div key={g.kind} style={{ marginTop: '6px' }}>
+            <p style={{ margin: '10px 0 -12px', fontSize: '14px', fontWeight: 600, color: '#fff' }}>
+              {g.kind}
+              <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}>{' '}· latest {g.overall}/100{g.when ? ` on ${day(g.when)}` : ''} · {g.sessions} saved</span>
+            </p>
+            <ComparisonPanel comparison={g.comparison} trend={g.trend} title={g.comparison ? `Latest against the one before${g.comparison.when ? ` · ${day(g.comparison.when)}` : ''}` : 'Only one saved so far'} />
+          </div>
+        ))}
+      </section>
+    );
+  }
 
   return (
     <section style={{ marginTop: embedded ? 0 : '28px', fontFamily: "'Inter', sans-serif" }}>

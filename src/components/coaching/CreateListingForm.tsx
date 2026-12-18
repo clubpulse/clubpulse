@@ -213,8 +213,8 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
             )}
 
             {success && (
-              <p style={{ margin: 0, fontSize: '13px', color: '#4ade80', background: 'rgba(74,222,128,0.1)', padding: '10px', borderRadius: '8px', textAlign: 'center' }}>
-                ✓ Listing created!
+              <p style={{ margin: 0, fontSize: '13px', color: '#C6FF1A', background: 'rgba(198,255,26,0.1)', padding: '10px', borderRadius: '8px', textAlign: 'center' }}>
+                Listing created.
               </p>
             )}
 

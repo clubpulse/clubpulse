@@ -62,7 +62,7 @@ export default function MyStudents({ tab }: { tab?: boolean } = {}) {
                     <Ionicons name="chatbubble-outline" size={15} color={C.ink} /><Text style={[st.pillText, { color: C.ink }]}>Message</Text>
                   </Pressable>
                 )}
-                <Pressable onPress={() => router.push('/player-progress' as never)} accessibilityRole="button" style={st.pill}><Text style={st.pillText}>Full history</Text></Pressable>
+                <Pressable onPress={() => router.push({ pathname: '/player-progress', params: { player: s.id } } as never)} accessibilityRole="button" style={st.pill}><Text style={st.pillText}>Full history</Text></Pressable>
               </View>
             </>
           )}
@@ -110,8 +110,7 @@ export default function MyStudents({ tab }: { tab?: boolean } = {}) {
         <>
           <Section title="Coach tools" />
           <Tiles items={[
-            { label: 'FORM GUIDE', title: 'Technique progress', sub: 'Every student, one view', color: C.lime, icon: 'analytics-outline', onPress: () => router.push('/player-progress' as never) },
-            { label: 'REVIEWS', title: 'Clip reviews', sub: 'Waiting for your feedback', color: C.amber, icon: 'film-outline', onPress: () => router.navigate('/(tabs)/clips' as never) },
+            { label: 'REVIEWS', title: 'Student clips', sub: 'Pending and completed', color: C.amber, icon: 'film-outline', onPress: () => router.navigate('/(tabs)/clips' as never) },
             { label: 'SESSIONS', title: '1-to-1 and groups', sub: 'Upcoming and past', color: C.teal, icon: 'calendar-outline', onPress: () => router.navigate('/(tabs)/sessions' as never) },
             { label: 'PAYOUTS', title: 'Prices and earnings', sub: 'Your two price sheets', color: C.cream, icon: 'wallet-outline', onPress: () => openWeb('/coach/payouts', 'Payouts & Pricing') },
           ]} />

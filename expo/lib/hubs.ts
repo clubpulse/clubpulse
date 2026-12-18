@@ -27,7 +27,7 @@ const COACH: HubTab[] = [
   { key: 'sessions', label: 'Sessions', icon: '', color: '#F97316', web: '/coaching?tab=coach', owns: ['/coaching'],
     segments: [seg('mine', 'My sessions', '/coaching?tab=coach'), seg('small-group', 'Small-Group Sessions', '/small-group')] },
   { key: 'messages', label: 'Messages', icon: '', color: '#F97316', web: '/community/notifications', owns: ['/community/messages'], segments: [] },
-  { key: 'community', label: 'Community', icon: '', color: '#60A5FA', web: '/community', segments: [seg('feed', 'Feed', '/community/feed'), seg('discover', 'Discover', '/community/people', ['/community/clubs']), seg('play', 'Play Near You', '/community/near')] },
+  { key: 'community', label: 'Community', icon: '', color: '#60A5FA', web: '/community', segments: [seg('feed', 'Feed', '/community/feed'), seg('discover', 'Discover', '/community/clubs', ['/community/partnerships']), seg('play', 'Play Near You', '/community/near')] },
 ];
 
 const PARENT: HubTab[] = [
