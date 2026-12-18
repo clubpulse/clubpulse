@@ -7,8 +7,24 @@ export const SETUP_ROLES = ['player', 'coach', 'parent', 'club_admin'] as const;
 export type SetupRole = (typeof SETUP_ROLES)[number];
 
 export const SETUP_ROLE_LABELS: Record<SetupRole, string> = { player: 'Player', coach: 'Coach', parent: 'Parent or guardian', club_admin: 'Club official' };
-/** Roles a person may add to their own account here. Club official is never self-assigned. */
-export const SELF_SERVE_SETUP_ROLES: SetupRole[] = ['player', 'coach', 'parent'];
+
+/**
+ * Roles finishing setup may write onto user_roles.
+ * Player matches POST /api/profile/roles: it is the only role anyone may add with no further check.
+ * Parent is written only for a confirmed adult (see roleGrantedBySetup). A parent row does not satisfy
+ * is_real_coach and does not open another person's analysis or clips. Child records still require a
+ * parent_child_links row, and registering a child checks adult eligibility on its own.
+ * Coach and club official are never written here. A club admin sets club_members.role to coach, which
+ * creates the coach profile, and then approves that profile. A DBS check is still required for under-18s.
+ */
+export const SELF_SERVE_SETUP_ROLES: SetupRole[] = ['player', 'parent'];
+
+/** Whether finishing setup may add this role. Coach and club official are always refused. */
+export function roleGrantedBySetup(role: SetupRole, under18: boolean): boolean {
+  if (role === 'player') return true;
+  if (role === 'parent') return !under18;
+  return false;
+}
 
 export type BattingHand = 'right' | 'left';
 export type BattingOrder = 'top' | 'middle' | 'lower';

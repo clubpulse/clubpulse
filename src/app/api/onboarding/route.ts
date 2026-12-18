@@ -1,6 +1,7 @@
-// GET  /api/onboarding → { completed, answers, fullName, hasDateOfBirth, junior, roles, hand }  (what the setup flow and the phone need)
+// GET  /api/onboarding → { completed, answers, fullName, hasDateOfBirth, junior, clubJunior, roles, hand }
 // POST /api/onboarding { answers } → { ok: true } once saved and setup is marked finished, or 400
 // Auth: Bearer access token (Expo) or cookie session (web). The date of birth is saved by its own action, never here.
+// Finishing without one is refused. Coach and club official are not written onto user_roles.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';

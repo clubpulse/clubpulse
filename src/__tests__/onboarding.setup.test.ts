@@ -1,8 +1,12 @@
 import fs from 'fs';
 import path from 'path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow';
+import type { OnboardingState } from '@/lib/onboarding/server';
 import {
   stepsFor, progressOf, cleanAnswers, netlabHandFor, communityBattingStyle, communityBowlingStyle, communityPrimaryRole,
-  profileColumns, MAX_GOALS, OPTIONAL_STEPS,
+  profileColumns, MAX_GOALS, OPTIONAL_STEPS, SELF_SERVE_SETUP_ROLES, roleGrantedBySetup,
 } from '@/lib/onboarding/setup';
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), 'utf8');
@@ -76,6 +80,22 @@ describe('mappings', () => {
   });
 });
 
+describe('who setup may grant', () => {
+  it('grants player to anyone and parent only to an adult', () => {
+    expect(SELF_SERVE_SETUP_ROLES).toEqual(['player', 'parent']);
+    expect(roleGrantedBySetup('player', true)).toBe(true);
+    expect(roleGrantedBySetup('player', false)).toBe(true);
+    expect(roleGrantedBySetup('parent', false)).toBe(true);
+    expect(roleGrantedBySetup('parent', true)).toBe(false);
+  });
+  it('never grants coach or club official', () => {
+    for (const under18 of [true, false]) {
+      expect(roleGrantedBySetup('coach', under18)).toBe(false);
+      expect(roleGrantedBySetup('club_admin', under18)).toBe(false);
+    }
+  });
+});
+
 describe('wiring', () => {
   it('migration is additive, idempotent and backfills existing accounts', () => {
     const sql = read('supabase/migrations/20261217000003_onboarding_setup.sql');
@@ -103,6 +123,22 @@ describe('wiring', () => {
     expect(flow).toContain('Skip for now');
     expect(flow).toContain('Go to home');
     expect(flow).toContain('role="progressbar"');
+    expect(flow).toContain('href="/join"');
+    expect(flow).toContain('initial.clubJunior');
+  });
+  it('tells a coach to join their club, and a junior that parent is for an adult account', () => {
+    const base: OnboardingState = { completed: false, answers: {}, fullName: 'Ada', hasDateOfBirth: true, junior: false, clubJunior: false, roles: [], hand: null };
+    const coach = renderToStaticMarkup(createElement(OnboardingFlow, { initial: { ...base, answers: { role: 'coach' } }, edit: false }));
+    expect(coach).toContain('Join your club');
+    expect(coach).toContain('href="/join"');
+    expect(coach).toContain('DBS check');
+    const juniorParent = renderToStaticMarkup(createElement(OnboardingFlow, { initial: { ...base, answers: { role: 'parent' }, junior: true, clubJunior: true }, edit: false }));
+    expect(juniorParent).toContain('adult account');
+    expect(juniorParent).not.toContain('href="/join"');
+    const player = renderToStaticMarkup(createElement(OnboardingFlow, { initial: { ...base, answers: { role: 'player' }, junior: false, clubJunior: false }, edit: false }));
+    expect(player).toContain('Who is setting up?');
+    expect(player).not.toContain('href="/join"');
+    expect(player).not.toContain('adult account');
   });
   it('the idle video box no longer reserves a hidden video frame', () => {
     const c = read('src/components/analyse/AnalyseClient.tsx');
