@@ -22,7 +22,7 @@ export async function POST(req: NextRequest, { params }: Context) {
 
   const { id } = await params;
   const loaded = await loadSession(supabase, user.id, decodeURIComponent(id));
-  if (!loaded || loaded.single) return NextResponse.json({ error: 'Session not found.' }, { status: 404 });
+  if (!loaded || loaded.viewer !== 'player' || loaded.single) return NextResponse.json({ error: 'Session not found.' }, { status: 404 });
   if (loaded.balls.length === 0) return NextResponse.json({ error: 'Nothing was saved in this session yet.' }, { status: 409 });
 
   const stats = sessionStats(loaded.balls);

@@ -4,6 +4,8 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Activity, ArrowLeft, ChevronRight, Dumbbell, Target, ThumbsUp, TrendingDown, TrendingUp, VideoOff } from 'lucide-react';
 import type { SessionReport } from '@/lib/analysis/session';
+import type { BallNote } from '@/lib/analysis/ball-notes';
+import { CoachNotes, NoteComposer } from '@/components/sessions/BallNotes';
 import { defaultBall, pickHighlights, type BallDetail } from '@/lib/analysis/session-detail';
 
 const INK = '#0A1024';
@@ -35,10 +37,14 @@ function Block({ icon: Icon, title, text }: { icon: typeof Activity; title: stri
 }
 
 /** The same V6 report on web and in the phone's web view: session mark, ball strip, what worked, main focus, next drill. */
-export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMark, report, details = [] }: {
+export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMark, report, details = [], notes = {}, viewer = 'player' }: {
   startedAt: string; mode: string | null; ballCount: number; avgMark: number | null; bestMark: number | null; report: SessionReport;
   /** Per-ball replay and biomechanics. Optional so the report still renders from the saved report alone. */
   details?: BallDetail[];
+  /** Coach notes by ball (analysis result) id */
+  notes?: Record<string, BallNote[]>;
+  /** A linked coach can add notes; the player reads and hears them */
+  viewer?: 'player' | 'coach';
 }) {
   const [picked, setPicked] = useState<number | null>(() => (details.length ? defaultBall(details) : null));
   const panel = useRef<HTMLElement | null>(null);
@@ -84,8 +90,9 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
               const on = picked === i;
               return (
                 <button key={b.id} type="button" onClick={() => choose(i)} aria-pressed={on} aria-label={`Ball ${b.n}${b.mark !== null ? `, mark ${b.mark}` : ''}`}
-                  style={{ flex: '1 0 28px', maxWidth: 56, minHeight: 44, height: `${Math.max(18, b.mark ?? 18)}%`, borderRadius: 8, border: `2px solid ${on ? LIME : 'transparent'}`, background: on ? LIME : `${LIME}66`, cursor: 'pointer', padding: 0, color: INK, fontWeight: 800, fontSize: 12 }}>
+                  style={{ position: 'relative', flex: '1 0 28px', maxWidth: 56, minHeight: 44, height: `${Math.max(18, b.mark ?? 18)}%`, borderRadius: 8, border: `2px solid ${on ? LIME : 'transparent'}`, background: on ? LIME : `${LIME}66`, cursor: 'pointer', padding: 0, color: INK, fontWeight: 800, fontSize: 12 }}>
                   {b.n}
+                  {(notes[b.id]?.length ?? 0) > 0 && <span data-note-dot aria-label="Has a coach note" style={{ position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 999, background: '#2DD4BF', border: `1px solid ${INK}` }} />}
                 </button>
               );
             })}
@@ -123,6 +130,9 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
           )}
 
           <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}><span style={{ fontWeight: 700, color: CREAM }}>One fix: </span>{detail.fix ?? 'No fix saved for this ball.'}</p>
+
+          <CoachNotes notes={notes[detail.id] ?? []} ballId={detail.id} viewer={viewer} />
+          {viewer === 'coach' && <NoteComposer key={detail.id} ballId={detail.id} ballNumber={detail.n} />}
 
           {detail.metrics.length > 0 && (
             <ul aria-label="Biomechanics" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
@@ -178,9 +188,9 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
       <Block icon={Target} title="Main focus" text={report.mainFix} />
       <Block icon={Dumbbell} title="Next session drill" text={report.nextSessionDrill} />
 
-      <Link href="/analyse" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, borderRadius: 999, background: LIME, color: INK, fontWeight: 800, fontSize: 16, textDecoration: 'none' }}>
+      {viewer === 'player' && <Link href="/analyse" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, borderRadius: 999, background: LIME, color: INK, fontWeight: 800, fontSize: 16, textDecoration: 'none' }}>
         Start another session
-      </Link>
+      </Link>}
     </div>
   );
 }
