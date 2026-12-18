@@ -87,6 +87,7 @@ const GATED = ['analysis/save-result/route.ts', 'analysis/coaching-read/route.ts
 const EXEMPT: Record<string, string> = {
   'net-lab/balls/[id]/route.ts': 'rename or delete the player\'s own ball',
   'net-lab/sessions/[id]/route.ts': 'read or delete the player\'s own session',
+  'balls/[ballId]/notes/route.ts': 'a coach uploads a short voice note (audio only, no film); the player sends nothing, and the storage policy needs a linked coach (DBS for under-18s)',
 };
 
 describe('every clip route carries the film consent check', () => {
@@ -117,7 +118,8 @@ describe('direct storage uploads from clients', () => {
   it('lists every client that uploads a file', () => {
     // src/lib/net-lab/replay/pose-job.ts is not a client: the server (service role) writes a ball's body keypoints (a small JSON file, not film) into the private
     // net-lab-pose bucket, which has no storage policy at all, so a player or a phone can never write there. It is reached only from routes that passed netLabGate.
-    expect(found).toEqual(['expo/lib/net-lab.ts', 'src/components/analyse/AnalyseClient.tsx', 'src/components/analyse/NetLabClient.tsx', 'src/lib/net-lab/replay/pose-job.ts']);
+    // src/app/api/balls/[ballId]/notes/route.ts: a linked coach's voice note in the private coach-ball-notes bucket (audio, not a player's film), gated by coach_may_note_ball.
+    expect(found).toEqual(['expo/lib/net-lab.ts', 'src/app/api/balls/[ballId]/notes/route.ts', 'src/components/analyse/AnalyseClient.tsx', 'src/components/analyse/NetLabClient.tsx', 'src/lib/net-lab/replay/pose-job.ts']);
   });
   it('the highlights upload checks consent first, and the storage policy backs it', () => {
     expect(fs.readFileSync(path.join(root, 'src/components/analyse/AnalyseClient.tsx'), 'utf8')).toContain('/api/academy/v1/consent');

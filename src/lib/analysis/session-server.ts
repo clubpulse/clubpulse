@@ -7,6 +7,7 @@ import { asAnalysisRows, summariseProgress, type AnalysisRow, type ProgressRepor
 import { ballLines, ballOf, deltaVsPrevious, fallbackReport, parseSessionParam, sessionStats, type Ball, type SessionReport } from '@/lib/analysis/session';
 import { ballDetailOf, type BallDetail } from '@/lib/analysis/session-detail';
 import { NET_LAB_BUCKET } from '@/lib/net-lab/model';
+import { NOTE_BUCKET, asNoteRows, groupNotes, type BallNote } from '@/lib/analysis/ball-notes';
 import { savedRead } from '@/lib/coach/simple-read';
 
 export type SessionRow = {
@@ -38,6 +39,9 @@ export type LoadedSession = {
   balls: Ball[];
   /** True for an older single ball that never had a session */
   single: boolean;
+  /** Whose session it is. The viewer is a linked coach when this is not the signed-in person (row security decides who may see it). */
+  ownerId: string;
+  viewer: 'player' | 'coach';
 };
 
 /** One session with all its balls. "r-<uuid>" gives an older single ball as a one-ball session. Null when not found. */
@@ -46,22 +50,31 @@ export async function loadSession(supabase: SupabaseClient, userId: string, para
   if (!parsed) return null;
 
   if (parsed.kind === 'ball') {
-    const { data } = await supabase.from('analysis_results').select(ROW_COLUMNS).eq('user_id', userId).eq('id', parsed.id).maybeSingle();
+    // Own ball first; otherwise whatever row security lets a linked coach read (the owner is then the row's user_id).
+    let { data } = await supabase.from('analysis_results').select(ROW_COLUMNS).eq('user_id', userId).eq('id', parsed.id).maybeSingle();
+    let ownerId = userId;
+    if (!data) {
+      const other = await supabase.from('analysis_results').select(`${ROW_COLUMNS}, user_id`).eq('id', parsed.id).maybeSingle();
+      const found = other.data as { user_id?: string } | null;
+      if (found?.user_id && found.user_id !== userId) { data = found as unknown as typeof data; ownerId = found.user_id; }
+    }
     const rows = asAnalysisRows(data ? [data] : []);
     if (!rows.length) return null;
     const balls = rows.map(ballOf);
     const stats = sessionStats(balls);
     return {
       session: { id: param, title: null, mode: rows[0].result_json?.mode ?? null, hand: null, started_at: rows[0].created_at, ended_at: rows[0].created_at, ball_count: 1, avg_mark: stats.avgMark, best_mark: stats.bestMark, report_json: null },
-      rows, balls, single: true,
+      rows, balls, single: true, ownerId, viewer: ownerId === userId ? 'player' : 'coach',
     };
   }
 
-  const { data: session, error } = await supabase.from('technique_sessions').select(SESSION_COLUMNS).eq('user_id', userId).eq('id', parsed.id).maybeSingle();
+  // Row security lets the owner, or a coach linked to the owner, read the session. Everyone else gets nothing.
+  const { data: session, error } = await supabase.from('technique_sessions').select(`${SESSION_COLUMNS}, user_id`).eq('id', parsed.id).maybeSingle();
   if (error || !session) return null;
-  const { data } = await supabase.from('analysis_results').select(ROW_COLUMNS).eq('user_id', userId).eq('session_id', parsed.id).order('created_at', { ascending: true }).limit(200);
+  const ownerId = (session as { user_id: string }).user_id;
+  const { data } = await supabase.from('analysis_results').select(ROW_COLUMNS).eq('user_id', ownerId).eq('session_id', parsed.id).order('created_at', { ascending: true }).limit(200);
   const rows = asAnalysisRows(data);
-  return { session: session as SessionRow, rows, balls: rows.map(ballOf), single: false };
+  return { session: session as SessionRow, rows, balls: rows.map(ballOf), single: false, ownerId, viewer: ownerId === userId ? 'player' : 'coach' };
 }
 
 /** Average mark of the user's most recent finished session before `before`, for the delta. */
@@ -125,6 +138,29 @@ export async function reportFor(supabase: SupabaseClient, userId: string, loaded
     };
   }
   if (loaded.session.report_json) return loaded.session.report_json;
-  const prev = await previousAverage(supabase, userId, loaded.session.started_at, loaded.session.id, loaded.session.mode);
+  const prev = await previousAverage(supabase, loaded.ownerId, loaded.session.started_at, loaded.session.id, loaded.session.mode);
   return fallbackReport(stats, loaded.balls, deltaVsPrevious(stats.avgMark, prev));
+}
+
+
+type NameLookup = (ids: string[]) => Promise<Map<string, string>>;
+
+/** Coach notes for the balls of a session, grouped by ball, with short-lived signed audio links. Fails open: no table yet, no notes. */
+export async function loadBallNotes(supabase: SupabaseClient, loaded: LoadedSession, names: NameLookup): Promise<Record<string, BallNote[]>> {
+  if (!loaded.rows.length) return {};
+  const { data, error } = await supabase.from('ball_coach_notes')
+    .select('id, analysis_result_id, coach_id, note_text, audio_path, audio_duration_sec, read_at, created_at')
+    .in('analysis_result_id', loaded.rows.map((r) => r.id)).order('created_at', { ascending: true }).limit(500);
+  if (error) return {};
+  const rows = asNoteRows(data);
+  if (!rows.length) return {};
+  const who = await names([...new Set(rows.map((r) => r.coach_id))]).catch(() => new Map<string, string>());
+  const notes = await Promise.all(rows.map(async (r) => {
+    let audioUrl: string | null = null;
+    if (r.audio_path) {
+      try { audioUrl = (await supabase.storage.from(NOTE_BUCKET).createSignedUrl(r.audio_path, 60 * 30)).data?.signedUrl ?? null; } catch { audioUrl = null; }
+    }
+    return { resultId: r.analysis_result_id, id: r.id, coachId: r.coach_id, coachName: who.get(r.coach_id) ?? 'Your coach', text: r.note_text, audioUrl, durationSec: r.audio_duration_sec, readAt: r.read_at, at: r.created_at };
+  }));
+  return groupNotes(notes);
 }

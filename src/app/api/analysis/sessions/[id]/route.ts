@@ -15,6 +15,6 @@ export async function GET(req: NextRequest, { params }: Context) {
   { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   const { id } = await params;
   const loaded = await loadSession(supabase, user.id, decodeURIComponent(id));
-  if (!loaded) return NextResponse.json({ error: 'Session not found.' }, { status: 404 });
+  if (!loaded || loaded.viewer !== 'player') return NextResponse.json({ error: 'Session not found.' }, { status: 404 });
   return NextResponse.json({ session: loaded.session, balls: loaded.rows, report: loaded.session.report_json });
 }
