@@ -8,8 +8,9 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoles } from '../../hooks/useRoles';
 import WebScreen from '../web';
-import { C, Button, Header, InfoCard, List, Note, Page, Section, Seg, Tiles, type Row } from '../../components/v6/Blocks';
+import { C, Button, Header, InfoCard, List, Note, Page, Seg, type Row } from '../../components/v6/Blocks';
 import { LogoLoader } from '../../components/LogoLoader';
+import { TopBar } from '../../components/v6/TopBar';
 import { colors } from '../../constants/theme';
 
 type View_ = 'juniors' | 'calendar';
@@ -25,16 +26,17 @@ export default function MyJuniorsTab() {
     return {
       key: j.id,
       title: `${j.full_name}${j.age_group ? ` · ${j.age_group}` : ''}`,
-      sub: waiting ? 'Waiting for your club to approve the link' : noConsent ? 'Consent needed before they can take part' : 'Consent active · Community off',
+      sub: waiting ? 'Waiting for your club to approve the link' : noConsent ? 'Consent needed before they can take part' : 'Consent is given',
       color: waiting || noConsent ? C.amber : C.lime, icon: 'person-outline',
-      tag: waiting ? 'Pending' : noConsent ? 'Consent' : 'Consent', tagColor: waiting || noConsent ? C.amber : C.lime,
-      onPress: () => router.push({ pathname: '/junior/[id]', params: { id: j.junior_id } } as never),
+      tag: waiting ? 'Pending' : noConsent ? 'Needed' : 'Given', tagColor: waiting || noConsent ? C.amber : C.lime,
+      onPress: waiting ? undefined : () => router.push({ pathname: '/junior/[id]', params: { id: j.junior_id } } as never),
     };
   });
 
   if (view === 'calendar') {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+        <TopBar />
         <View style={{ padding: 16, paddingBottom: 0 }}><Seg<View_> value={view} onChange={setView} items={[['juniors', 'Juniors'], ['calendar', 'Calendar']]} /></View>
         <View style={{ flex: 1 }}><WebScreen path="/parent/calendar" title="Calendar" /></View>
       </SafeAreaView>
@@ -53,11 +55,6 @@ export default function MyJuniorsTab() {
         {rows.length > 0 && <List items={rows} />}
         <Button primary text="Add a junior" onPress={() => router.push('/register-child' as never)} />
         <Note text="Parent Pass links up to 3 junior profiles. Under-18s have no private adult-to-child messaging; everything comes to you." />
-        <Section title="Quick actions" />
-        <Tiles items={[
-          { label: 'BOOK A COACH', title: '1-to-1 session', sub: 'DBS-verified coaches', color: C.amber, icon: 'calendar-outline', onPress: () => router.push({ pathname: '/web', params: { path: '/coaching', title: 'Coaches' } } as never) },
-          { label: 'CLIP REVIEW', title: 'Request a review', sub: 'You approve and pay', color: C.teal, icon: 'film-outline', onPress: () => router.push({ pathname: '/web', params: { path: '/coaching', title: 'Clip review' } } as never) },
-        ]} />
       </Page>
     </SafeAreaView>
   );

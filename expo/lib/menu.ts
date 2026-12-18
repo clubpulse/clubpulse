@@ -40,7 +40,7 @@ export const MENU: MenuGroup[] = [
       { key: 'coaching', label: 'Coaching', detail: 'Find and book a coach', icon: 'adult-school', route: '/coaching', for: ['player', 'coach', 'parent'] },
       { key: 'development', label: 'Development', detail: 'Where your marks are heading', icon: 'chart-with-upwards-trend', route: '/development', for: ['player'], strict: true },
       { key: 'report', label: 'Player Report', detail: 'From your last 10 matches', icon: 'bar-chart', route: '/player-report', for: PLAYING },
-      { key: 'form', label: 'Form Guide', detail: "Your players' technique progress", icon: 'chart-with-upwards-trend', route: '/player-progress', for: ['coach'], strict: true },
+      { key: 'form', label: 'Form Guide', detail: "Your players' technique progress", icon: 'chart-with-upwards-trend', route: '/my-students', for: ['coach'], strict: true },
       { key: 'progress', label: 'My Progress', detail: 'Your technique over time', icon: 'bar-chart', route: '/my-progress', for: ['player'], strict: true },
     ],
   },

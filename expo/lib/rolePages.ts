@@ -47,7 +47,7 @@ export const ROLE_PAGES: Record<PageRole, RolePageConfig> = {
     action: { label: 'Review clips', to: analyse },
     tools: [
       { label: 'Fixture Card', detail: 'Your sessions and bookings', icon: 'spiral-calendar-pad', tint: '#F97316', to: { web: '/coaching?tab=coach', title: 'Coaching' } },
-      { label: 'Form Guide', detail: "Your players' technique progress", icon: 'bar-chart', tint: '#F97316', to: { screen: '/player-progress' } },
+      { label: 'Form Guide', detail: "Your players' technique progress", icon: 'bar-chart', tint: '#F97316', to: { screen: '/my-students' } },
       { label: 'Action Replay', detail: 'Film a player and mark the clip', icon: 'movie-camera', tint: '#F97316', to: analyse },
       { label: 'Coaches', detail: 'Find and book a coach', icon: 'adult-school', tint: '#C6FF1A', to: { screen: '/(tabs)/coaches' } },
       { label: 'Academy', detail: 'Lessons to share with players', icon: 'books', tint: '#A78BFA', to: { screen: '/academy' } },

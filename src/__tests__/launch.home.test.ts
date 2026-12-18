@@ -51,8 +51,8 @@ describe('coach, parent, admin', () => {
   });
   it('parent: switcher, week, lock alert and a concern route', () => {
     const kids = [{ id: 'a', name: 'Sam T.' }, { id: 'b', name: 'Alex T.' }];
-    const cs = parentCards({ children: kids, selected: { ...kids[0], weekly: 55, drills: 2, checkins: 3, locked: true, consentWithdrawn: false } });
-    expect(cs[0]).toMatchObject({ headline: '2 children', cta: 'Switch child' });
+    const cs = parentCards({ children: kids, selected: { ...kids[0], weekly: 55, drills: 2, locked: true, consentWithdrawn: false } });
+    expect(cs[0]).toMatchObject({ headline: '2 children', cta: 'See my juniors' });
     expect(cs[1].detail).toContain('2 drills');
     expect(cs[2].headline).toBe('Waiting for your consent');
     expect(cs[3].href).toBe('/parent/concern');
@@ -76,7 +76,7 @@ describe('home card links stay on launch pages', () => {
     every(coachCards({ nextSession: null }));
     every(coachCards({ nextSession: { title: 'Nets', when: 'Sat 5 Dec', status: 'confirmed' } }));
     every(parentCards({ children: [], selected: null }));
-    every(parentCards({ children: [{ id: 'a', name: 'Sam T.' }], selected: { id: 'a', name: 'Sam T.', weekly: 1, drills: 1, checkins: 1, locked: false, consentWithdrawn: false } }));
+    every(parentCards({ children: [{ id: 'a', name: 'Sam T.' }], selected: { id: 'a', name: 'Sam T.', weekly: 1, drills: 1, locked: false, consentWithdrawn: false } }));
     every(adminCards({ players: 0, activeThisWeek: 0, inactive7d: 0, pendingApprovals: 0, openIncidents: 0 }));
     every(adminCards({ players: 4, activeThisWeek: 2, inactive7d: 1, pendingApprovals: 1, openIncidents: 1 }));
   });
@@ -87,7 +87,7 @@ describe('a parent with a child who has no account yet', () => {
 
   it('does not say the account is waiting while the under-18 lock is off', async () => {
     memdb.reset({
-      parent_child_links: [{ parent_id: 'mum', child_profiles: { id: 'c1', first_name: 'Sam', last_name: 'Tee', linked_user_id: null } }],
+      parent_child_links: [{ parent_id: 'mum', verified_at: '2026-12-01', child_profiles: { id: 'c1', first_name: 'Sam', last_name: 'Tee', linked_user_id: null } }],
     });
     delete process.env.UNDER_18_LOCK_ENABLED;
     const off = await getHomeCards('parent', 'mum');
@@ -96,5 +96,16 @@ describe('a parent with a child who has no account yet', () => {
     process.env.UNDER_18_LOCK_ENABLED = 'true';
     const on = await getHomeCards('parent', 'mum');
     expect(on.find((c) => c.key === 'alerts')?.headline).toBe('Waiting for your consent');
+  });
+});
+
+describe('a parent whose link the club has not verified', () => {
+  it('sees no child on Home and no child in the switcher list', async () => {
+    memdb.reset({
+      parent_child_links: [{ parent_id: 'mum', verified_at: null, child_profiles: { id: 'c1', first_name: 'Sam', last_name: 'Tee', linked_user_id: 'kid' } }],
+    });
+    const cs = await getHomeCards('parent', 'mum');
+    expect(cs.find((c) => c.key === 'children')).toMatchObject({ headline: 'No child linked', empty: true });
+    expect(cs.find((c) => c.key === 'week')).toMatchObject({ headline: 'Nothing yet', empty: true });
   });
 });

@@ -8,7 +8,6 @@ import { COACHING_TYPE_CONFIG, type CoachingType } from '@/lib/types/coaching';
 import { CoachingCard } from '@/components/coaching/CoachingCard';
 import { CreateListingForm } from '@/components/coaching/CreateListingForm';
 import { CoachDashboard } from '@/components/coaching/CoachDashboard';
-import { PlayersProgress } from '@/components/coaching/PlayersProgress';
 import { formatScores } from '@/lib/utils/format';
 import { Glyph } from '@/components/icons/Glyph';
 
@@ -58,9 +57,16 @@ export default async function CoachingPage({
 
   const coachingBookings = coachRequests.success ? coachRequests.data : [];
   const isCoach = coachingBookings.length > 0 || (coachRequests.success && coachRequests.data.length > 0);
-  const totalScoresEarned = coachingBookings
-    .filter((b) => b.status === 'completed')
-    .reduce((s, b) => s + Math.max(b.scores_paid, 50), 0);
+
+  // A coach's Sessions tab: the same My Sessions screen as the phone, with no Browse or My Bookings tabs
+  if (activeTab === 'coach') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {clubId && <div style={{ alignSelf: 'flex-end' }}><CreateListingForm clubId={clubId} /></div>}
+        <CoachDashboard />
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', fontFamily: "'Inter', sans-serif" }}>
@@ -157,7 +163,7 @@ export default async function CoachingPage({
                       {b.session_date}
                       {b.session_time ? ` at ${b.session_time}` : ''}
                       {' · '}
-                      <span style={{ color: b.status === 'confirmed' ? '#4ade80' : 'rgba(255,255,255,0.5)' }}>
+                      <span style={{ color: b.status === 'confirmed' ? '#C6FF1A' : 'rgba(255,255,255,0.5)' }}>
                         {b.status === 'confirmed' ? 'Confirmed' : 'Awaiting confirmation'}
                       </span>
                       {b.scores_paid > 0 && (
@@ -203,7 +209,7 @@ export default async function CoachingPage({
                             border: '1px solid rgba(198,255,26,0.3)', textDecoration: 'none',
                           }}
                         >
-                          Rate <Glyph e="white-medium-star" size={16} />
+                          Rate
                         </a>
                       )}
                       {b.player_rating != null && (
@@ -218,13 +224,6 @@ export default async function CoachingPage({
         </div>
       )}
 
-      {/* Coach Dashboard tab */}
-      {activeTab === 'coach' && (
-        <>
-          <CoachDashboard bookings={coachingBookings} totalScoresEarned={totalScoresEarned} />
-          <PlayersProgress />
-        </>
-      )}
     </div>
   );
 }

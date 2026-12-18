@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../../components/Card';
 import { api } from '../../lib/api';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
@@ -70,8 +71,9 @@ export default function CoachDetailScreen() {
               </View>
             )}
             {coach.dbs_verified && (
-              <View style={[styles.badge, { backgroundColor: colors.successDim }]}>
-                <Text style={[styles.badgeText, { color: colors.success }]}>✓ DBS verified</Text>
+              <View style={[styles.badge, { backgroundColor: colors.successDim, flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+                <Ionicons name="shield-checkmark-outline" size={13} color={colors.success} />
+                <Text style={[styles.badgeText, { color: colors.success }]}>DBS verified</Text>
               </View>
             )}
           </View>
@@ -82,7 +84,10 @@ export default function CoachDetailScreen() {
           <View style={styles.statsRow}>
             {coach.rating != null && (
               <View style={styles.stat}>
-                <Text style={[styles.statVal, { color: colors.gold }]}>★ {coach.rating.toFixed(1)}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Ionicons name="star" size={16} color={colors.gold} />
+                  <Text style={[styles.statVal, { color: colors.gold }]}>{coach.rating.toFixed(1)}</Text>
+                </View>
                 <Text style={fonts.small}>Rating</Text>
               </View>
             )}

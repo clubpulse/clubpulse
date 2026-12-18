@@ -72,7 +72,7 @@ export default function Sessions() {
             { label: 'GROUPS', title: 'Small-Group Sessions', sub: 'Up to six players', color: C.teal, icon: 'people-outline', onPress: () => web('/small-group', 'Small-Group Sessions') },
             { label: 'PAYOUTS', title: 'Prices and earnings', sub: 'Your two price sheets', color: C.cream, icon: 'wallet-outline', onPress: () => web('/coach/payouts', 'Payouts & Pricing') },
           ]} />
-          <Note text="Bookings, prices and payouts are managed on the website pages above." />
+          <Note text="Open a tile above to set up listings, groups and payouts." />
         </>
       )}
     </Page>

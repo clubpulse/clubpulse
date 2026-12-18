@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
@@ -29,6 +30,8 @@ const barHeight = (mark: number, all: number[]) => {
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 export default function PlayerProgressScreen() {
+  // `player` opens one student's own progress (from a row in Reviews or My Students); without it the whole roster shows
+  const { player: only } = useLocalSearchParams<{ player?: string }>();
   const [players, setPlayers] = useState<Player[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -41,7 +44,7 @@ export default function PlayerProgressScreen() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const toggle = async (id: string) => {
+  const toggle = useCallback(async (id: string) => {
     if (open === id) return setOpen(null);
     setOpen(id);
     if (loaded[id]?.state === 'ready') return;
@@ -52,7 +55,10 @@ export default function PlayerProgressScreen() {
     } catch (e) {
       setLoaded((l) => ({ ...l, [id]: { state: 'error', message: e instanceof Error ? e.message : 'Could not load this player.' } }));
     }
-  };
+  }, [open, loaded]);
+
+  const shownPlayers = only ? players?.filter((p) => p.id === only) : players;
+  useEffect(() => { if (only && players && open !== only && players.some((p) => p.id === only)) void toggle(only); }, [only, players, open, toggle]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
@@ -61,9 +67,9 @@ export default function PlayerProgressScreen() {
         <Text style={fonts.small}>Technique analyses saved by players you have a confirmed or completed session with.</Text>
         {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
         {!players && !error && <ActivityIndicator size="large" color={colors.orange} style={{ marginTop: spacing.xl }} />}
-        {players?.length === 0 && <Text style={fonts.small}>No players yet. A player appears here once you confirm a session with them.</Text>}
+        {shownPlayers?.length === 0 && <Text style={fonts.small}>No players yet. A player appears here once you confirm a session with them.</Text>}
 
-        {players?.map((p) => {
+        {shownPlayers?.map((p) => {
           const state = loaded[p.id];
           const isOpen = open === p.id;
           return (

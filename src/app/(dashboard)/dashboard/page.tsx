@@ -20,6 +20,8 @@ import { getAdminClubIds } from '@/lib/mobile/club-data';
 import { PILLARS, pillarCounts } from '@/lib/nav/pillars';
 import { getPillarFacts } from '@/lib/nav/pillar-facts';
 import { MagicCard } from '@/components/magic/MagicCard';
+import { redirect } from 'next/navigation';
+import { landingPath } from '@/lib/nav/hubs';
 import { getHomeCards, type HomeRole } from '@/lib/home/cards';
 import { HomeGreeting } from '@/components/home/HomeGreeting';
 import { TodayPlayer } from '@/components/home/TodayPlayer';
@@ -52,6 +54,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const audience = adminClubs.length > 0 ? asAdmin(base) : base;
   const pages = rolePagesFor(audience);
   const page = homeRole(audience, asked, jar.get(ROLE_COOKIE)?.value);
+  // A coach lands on Students and a parent on My Juniors, their first tab, exactly as on the phone
+  if (page?.role === 'coach' || page?.role === 'parent') redirect(landingPath(page.role));
   const roleData = page ? await getRoleData(page.role, user.id) : null;
   // Launch Home: exactly four cards for this role (volunteer is parked and keeps the old layout)
   const cards = page && page.role !== 'volunteer' ? await getHomeCards(page.role as HomeRole, user.id, { child }).catch(() => undefined) : undefined;
