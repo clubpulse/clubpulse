@@ -16,7 +16,7 @@ describe('v6 tabs', () => {
     const t = (r: 'player' | 'coach' | 'parent', k: string) => tabsFor(r).find((x) => x.key === k)!.segments.map((s) => s.label);
     expect(t('player', 'home')).toEqual(['Today', 'Progress', 'Schedule']);
     expect(t('player', 'analysis')).toEqual(['Clip', 'Net Lab', 'History']);
-    expect(t('player', 'academy')).toEqual(['Match Play', 'Net Plan', 'Coach AI']);
+    expect(t('player', 'academy')).toEqual(['Levels', 'Match Play', 'Net Plan', 'Coach AI']);
     expect(t('player', 'community')).toEqual(['Feed', 'Play Near You', 'Coaches', 'Inbox']);
     expect(t('coach', 'community')).toEqual(['Feed', 'Discover', 'Play Near You']);
     expect(t('coach', 'sessions')).toContain('Small-Group Sessions');

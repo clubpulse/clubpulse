@@ -10,9 +10,10 @@ import { PILLARS, type Pillar } from '@/lib/nav/pillars';
 const SYNE = "'Bricolage Grotesque', sans-serif";
 
 type Props = { pillar: Pillar; sections: Array<{ title: string | null; links: NavLink[] }>; /** Shown straight after the header, before the page links */ lead?: ReactNode;
-  /** Calm layout: the lead is the page; every other page link sits in one closed "More" list, and "On the way" is hidden */ calm?: boolean };
+  /** Calm layout: the lead is the page; every other page link sits in one closed "More" list, and "On the way" is hidden */ calm?: boolean;
+  /** Inside the phone app the tab already names the page, so its own title block is left out */ hideHeaderInApp?: boolean };
 
-export function PillarPageView({ pillar, sections: given, lead, calm = false }: Props) {
+export function PillarPageView({ pillar, sections: given, lead, calm = false, hideHeaderInApp = false }: Props) {
   const all = given.flatMap((sec) => sec.links);
   const sections = calm && lead && all.length > 0 ? [{ title: 'More', links: all }] : given;
   const colours = { '--mg-from': pillar.from, '--mg-to': pillar.to } as CSSProperties;
@@ -22,7 +23,7 @@ export function PillarPageView({ pillar, sections: given, lead, calm = false }: 
 
   return (
     <div style={{ ...colours, display: 'flex', flexDirection: 'column', gap: '18px', fontFamily: "'Inter', sans-serif" }}>
-      <header className="app-card" style={{ background: 'transparent', padding: 0, gap: '6px' }}>
+      <header className={`app-card${hideHeaderInApp ? ' app-hide-in-app' : ''}`} style={{ background: 'transparent', padding: 0, gap: '6px' }}>
         <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: 'clamp(28px, 5vw, 40px)', lineHeight: 1.05, overflowWrap: 'anywhere', letterSpacing: '-0.02em', margin: 0 }}>{pillar.title}</h1>
         <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)', maxWidth: '640px' }}>{pillar.tagline}</p>
       </header>

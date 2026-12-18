@@ -38,7 +38,7 @@ const PLAYER: HubTab[] = [
   { key: 'analysis', label: 'Analysis', icon: 'direct-hit', color: '#FBBF24', web: '/technique', owns: ['/small-group'],
     segments: [seg('clip', 'Clip', '/analyse', ['/analyse/replay']), seg('net-lab', 'Net Lab', '/analyse?tab=netlab'), seg('history', 'History', '/coaching-history', ['/highlights'])] },
   { key: 'academy', label: 'Academy', icon: 'books', color: '#2DD4BF', web: '/academy', owns: ['/games'],
-    segments: [seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('coach-ai', 'Coach AI', '/companion')] },
+    segments: [seg('levels', 'Levels', '/academy', ['/academy/level', '/academy/lesson', '/academy/lessons', '/academy/pathways', '/academy/tracks', '/academy/progress', '/academy/certificate']), seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('coach-ai', 'Coach AI', '/companion')] },
   { key: 'wellness', label: 'Wellness', icon: 'orange-heart', color: '#F472B6', web: '/wellness', hideForJunior: true,
     segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery and workload', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('support', 'Support', '/wellness/support')] },
   { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/community', hideForJunior: true,

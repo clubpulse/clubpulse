@@ -44,3 +44,27 @@ describe('pages inside the phone app do not repeat the native navigation', () =>
     expect(safeAppPath('/dashboard?as=player&app=home')).toBe('/dashboard?as=player&app=home');
   });
 });
+
+describe('Academy Levels and the Net Plan page', () => {
+  const { tabsFor, locate } = jest.requireActual('@/lib/nav/hubs') as typeof import('@/lib/nav/hubs');
+  it('Levels is the first Academy segment and each Academy path highlights its own', () => {
+    const academy = tabsFor('player').find((t) => t.key === 'academy')!;
+    expect(academy.segments.map((s) => s.label)).toEqual(['Levels', 'Match Play', 'Net Plan', 'Coach AI']);
+    const seg = (p: string) => locate('player', p, '')?.segment?.key;
+    expect(seg('/academy')).toBe('levels');
+    expect(seg('/academy/lesson/abc')).toBe('levels');
+    expect(seg('/academy/progress')).toBe('levels');
+    expect(seg('/academy/play')).toBe('match-play');
+    expect(seg('/academy/play/umpire')).toBe('match-play');
+    expect(seg('/academy/plan')).toBe('net-plan');
+  });
+  it('Net Plan hides its back link in the app, uses V6 colours and keeps the safety note as a footer', () => {
+    const src = read('src/app/(dashboard)/academy/plan/page.tsx');
+    expect(src).toMatch(/href="\/academy" className="[^"]*app-hide-in-app/);
+    expect(src).not.toContain('239,200,74');
+    expect(src).not.toContain('<ol');
+    expect(src.indexOf('not medical advice')).toBeGreaterThan(src.indexOf('<PlanForm'));
+    expect(read('src/components/academy/PlanForm.tsx')).toMatch(/background: '#C6FF1A', color: '#0A1024'/);
+    expect(read('src/app/(dashboard)/academy/page.tsx')).toContain('hideHeaderInApp');
+  });
+});

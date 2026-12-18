@@ -13,5 +13,5 @@ export default async function AcademyPage() {
   const pillar = pillarByKey('academy');
   if (!pillar) notFound();
   const audience = await getAudience(user.id);
-  return <PillarPageView calm pillar={pillar} sections={pillarSections('academy', audience)} lead={<AcademyHome userId={user.id} />} />;
+  return <PillarPageView calm hideHeaderInApp pillar={pillar} sections={pillarSections('academy', audience)} lead={<AcademyHome userId={user.id} />} />;
 }
