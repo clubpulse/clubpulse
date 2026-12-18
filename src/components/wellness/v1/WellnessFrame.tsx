@@ -12,7 +12,7 @@ export function WellnessFrame({ current, children, back }: { current: SectionKey
   const active = SECTIONS.find((s) => s.key === current)!;
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <nav aria-label="Wellness sections" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+      <nav aria-label="Wellness sections" className="app-hide-in-app" data-wellness-nav style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
         {SECTIONS.map((s) => {
           const on = s.key === current;
           return (

@@ -152,3 +152,6 @@
 .nlc-load { animation: nlc-load 1200ms ease-in-out infinite alternate; }
 @keyframes nlc-load { from { transform: translateX(0); } to { transform: translateX(200%); } }
 @media (prefers-reduced-motion: reduce) { .nlc-load { animation: none; } }
+
+/* Inside the phone app the native hub already shows the tab and segment bar, so a page's own duplicate is hidden. */
+[data-app-view] .app-hide-in-app { display: none !important; }
