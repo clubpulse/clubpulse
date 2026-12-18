@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { Activity, ArrowLeft, Dumbbell, Target, ThumbsUp } from 'lucide-react';
+import { Activity, ArrowLeft, ChevronRight, Dumbbell, Target, ThumbsUp, TrendingDown, TrendingUp, VideoOff } from 'lucide-react';
 import type { SessionReport } from '@/lib/analysis/session';
+import { defaultBall, pickHighlights, type BallDetail } from '@/lib/analysis/session-detail';
 
 const INK = '#0A1024';
 const PANEL = '#121A36';
@@ -11,6 +12,10 @@ const LIME = '#C6FF1A';
 const CREAM = '#F0E2BE';
 const HEADING = { fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800 } as const;
 const card = { background: PANEL, border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 18 } as const;
+
+const PINK = '#F8509A';
+const scoreColour = (n: number | null) => (n === null ? 'rgba(255,255,255,0.4)' : n >= 70 ? LIME : n >= 50 ? CREAM : PINK);
+const measured = (m: BallDetail['metrics'][number]) => (m.value === null ? null : `${Math.round(m.value * 10) / 10}${m.unit ? ` ${m.unit}` : ''}`);
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -30,11 +35,20 @@ function Block({ icon: Icon, title, text }: { icon: typeof Activity; title: stri
 }
 
 /** The same V6 report on web and in the phone's web view: session mark, ball strip, what worked, main focus, next drill. */
-export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMark, report }: {
+export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMark, report, details = [] }: {
   startedAt: string; mode: string | null; ballCount: number; avgMark: number | null; bestMark: number | null; report: SessionReport;
+  /** Per-ball replay and biomechanics. Optional so the report still renders from the saved report alone. */
+  details?: BallDetail[];
 }) {
-  const [picked, setPicked] = useState<number | null>(null);
+  const [picked, setPicked] = useState<number | null>(() => (details.length ? defaultBall(details) : null));
+  const panel = useRef<HTMLElement | null>(null);
   const ball = picked === null ? null : report.ballBreakdown[picked] ?? null;
+  const detail = picked === null ? null : details[picked] ?? null;
+  const highlights = details.length > 1 ? pickHighlights(details) : { top: [], bottom: [] };
+  const choose = (i: number, scroll = false) => {
+    setPicked(i);
+    if (scroll) requestAnimationFrame(() => { panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); panel.current?.focus({ preventScroll: true }); });
+  };
   const discipline = mode === 'bowling' ? 'Bowling' : mode === 'batting' ? 'Batting' : 'Technique';
 
   return (
@@ -69,21 +83,94 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
             {report.ballBreakdown.map((b, i) => {
               const on = picked === i;
               return (
-                <button key={b.id} type="button" onClick={() => setPicked(on ? null : i)} aria-pressed={on} aria-label={`Ball ${b.n}${b.mark !== null ? `, mark ${b.mark}` : ''}`}
+                <button key={b.id} type="button" onClick={() => choose(i)} aria-pressed={on} aria-label={`Ball ${b.n}${b.mark !== null ? `, mark ${b.mark}` : ''}`}
                   style={{ flex: '1 0 28px', maxWidth: 56, minHeight: 44, height: `${Math.max(18, b.mark ?? 18)}%`, borderRadius: 8, border: `2px solid ${on ? LIME : 'transparent'}`, background: on ? LIME : `${LIME}66`, cursor: 'pointer', padding: 0, color: INK, fontWeight: 800, fontSize: 12 }}>
                   {b.n}
                 </button>
               );
             })}
           </div>
-          {ball ? (
+          {ball && !detail && (
             <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: 'rgba(255,255,255,0.05)' }}>
               <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Ball {ball.n}{ball.mark !== null ? ` · mark ${ball.mark}` : ''}{ball.shot ? ` · ${ball.shot}` : ''}</p>
               <p style={{ margin: '4px 0 0', fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>{ball.fix ?? 'No fix saved for this ball.'}</p>
             </div>
-          ) : (
-            <p style={{ margin: '10px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>Tap a ball to see its mark and one fix.</p>
           )}
+          {!ball && <p style={{ margin: '10px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>Tap a ball to see its mark and one fix.</p>}
+        </section>
+      )}
+
+      {detail && (
+        <section ref={panel} tabIndex={-1} aria-label={`Ball ${detail.n} detail`} data-ball-detail={detail.n} style={{ ...card, display: 'grid', gap: 14, outline: 'none' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+            <h2 style={{ ...HEADING, margin: 0, fontSize: 18, color: CREAM }}>Ball {detail.n}{detail.shot ? ` · ${detail.shot}` : ''}</h2>
+            <p style={{ margin: 0, whiteSpace: 'nowrap' }}><span style={{ ...HEADING, fontSize: 32, color: scoreColour(detail.mark) }}>{detail.mark ?? '-'}</span><span style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)' }}> /100</span></p>
+          </div>
+
+          {detail.clipUrl ? (
+            <video key={detail.id} src={detail.clipUrl} controls playsInline preload="metadata" aria-label={`Replay of ball ${detail.n}`}
+              style={{ width: '100%', maxHeight: 360, borderRadius: 12, background: INK, border: '1px solid rgba(255,255,255,0.12)', display: 'block' }} />
+          ) : (
+            <div role="note" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 96, borderRadius: 12, background: INK, border: '1px solid rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>
+              <VideoOff aria-hidden size={18} /> No replay saved for this ball
+            </div>
+          )}
+
+          {(detail.speedKph !== null || detail.line || detail.length) && (
+            <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>
+              {[detail.speedKph !== null ? `${detail.speedKph} km/h` : null, detail.line, detail.length].filter(Boolean).join(' · ')}
+            </p>
+          )}
+
+          <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}><span style={{ fontWeight: 700, color: CREAM }}>One fix: </span>{detail.fix ?? 'No fix saved for this ball.'}</p>
+
+          {detail.metrics.length > 0 && (
+            <ul aria-label="Biomechanics" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
+              {detail.metrics.map((m) => (
+                <li key={m.key} data-excused={m.excused ? 'true' : undefined} style={{ display: 'grid', gap: 6, padding: '10px 12px', borderRadius: 12, background: 'rgba(255,255,255,0.05)', opacity: m.excused ? 0.55 : 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, fontSize: 14 }}>
+                    <span style={{ fontWeight: 600 }}>{m.label}{m.excused && <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}> (not counted)</span>}</span>
+                    <span style={{ whiteSpace: 'nowrap' }}>
+                      {measured(m) && <span style={{ color: 'rgba(255,255,255,0.72)', marginRight: 8 }}>{measured(m)}</span>}
+                      <span style={{ fontWeight: 800, color: m.excused ? 'rgba(255,255,255,0.72)' : scoreColour(m.score) }}>{m.score ?? '-'}</span>
+                      <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>/100</span>
+                    </span>
+                  </div>
+                  <div aria-hidden style={{ height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.1)' }}>
+                    <div style={{ width: `${m.score ?? 0}%`, height: '100%', borderRadius: 2, background: m.excused ? 'rgba(255,255,255,0.4)' : scoreColour(m.score) }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {(highlights.top.length > 0 || highlights.bottom.length > 0) && (
+        <section aria-label="Highlights" style={{ display: 'grid', gap: 12 }}>
+          <h2 style={{ ...HEADING, margin: 0, fontSize: 20, color: CREAM }}>Highlights</h2>
+          {([['Top balls', TrendingUp, highlights.top, 'top'], ['Bottom balls to work on', TrendingDown, highlights.bottom, 'bottom']] as const).map(([title, Icon, list, key]) => list.length > 0 && (
+            <div key={key} data-highlights={key} style={card}>
+              <h3 style={{ ...HEADING, margin: 0, fontSize: 16, color: CREAM, display: 'flex', alignItems: 'center', gap: 8 }}><Icon aria-hidden size={18} color={key === 'top' ? LIME : PINK} />{key === 'top' ? `Top ${list.length}` : `Bottom ${list.length}`} <span style={{ fontWeight: 400, fontFamily: 'inherit', fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>{title.replace(/^(Top|Bottom) balls/, 'balls')}</span></h3>
+              <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: 6 }}>
+                {list.map((d) => (
+                  <li key={d.id}>
+                    <button type="button" onClick={() => choose(d.n - 1, true)} data-highlight-ball={d.n}
+                      style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 56, padding: '8px 12px', borderRadius: 12, border: `1px solid ${picked === d.n - 1 ? LIME : 'rgba(255,255,255,0.12)'}`, background: INK, color: '#FFFFFF', textAlign: 'left', cursor: 'pointer', font: 'inherit' }}>
+                      <span style={{ ...HEADING, fontSize: 24, minWidth: 44, color: scoreColour(d.mark) }}>{d.mark}</span>
+                      <span style={{ flex: 1, minWidth: 0, display: 'grid', gap: 2 }}>
+                        <span style={{ fontSize: 14, fontWeight: 700 }}>Ball {d.n}{d.shot ? ` · ${d.shot}` : ''}</span>
+                        <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.78)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {key === 'top' ? (d.strongest ? `Strongest: ${d.strongest}` : d.fix ?? 'Clean ball') : (d.fix ?? (d.weakest ? `Work on ${d.weakest.toLowerCase()}` : 'Work on this ball'))}
+                        </span>
+                      </span>
+                      <ChevronRight aria-hidden size={18} color="rgba(255,255,255,0.6)" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
       )}
 
