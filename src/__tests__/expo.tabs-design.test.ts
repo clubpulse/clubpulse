@@ -89,7 +89,7 @@ describe('The player Home is four calm blocks', () => {
     expect(d).not.toMatch(/role === 'player' \? \[\{ label/);
   });
   it('keeps the steps card in the Wellness tab, and never truncates a tile eyebrow', () => {
-    expect(read('app/(tabs)/wellness/index.tsx')).toMatch(/<StepsCard/);
+    expect(read('app/(tabs)/wellness/index.tsx')).toMatch(/steps=\{bridge\}/);
     expect(read('app/(tabs)/wellness/index.tsx')).toMatch(/<HubScreen\s+tab="wellness"/);
     expect(read('components/v6/Blocks.tsx')).not.toMatch(/s\.tileLabel[^\n]*numberOfLines/);
   });

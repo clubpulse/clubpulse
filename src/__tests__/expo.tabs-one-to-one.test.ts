@@ -1,6 +1,6 @@
 // The phone's five player tabs open straight into the same tabbed hubs as the website, share one top bar, and never
 // show a column of placeholder arrows.
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { tabsFor } from '../../expo/lib/hubs';
 import { iconForPage } from '../../expo/lib/pageIcons';
@@ -18,11 +18,16 @@ describe('Player tabs are direct tabbed hubs', () => {
     expect(src).toMatch(new RegExp(`<HubScreen[^>]*tab="${tab}"`));
     expect(src).not.toMatch(/HubLanding/);
   });
-  it('keeps native step sync as a compact strip on Wellness Overview only', () => {
+  it('keeps native step sync, shown as a card inside the Wellness Overview page only', () => {
     const src = read('app/(tabs)/wellness/index.tsx');
     expect(src).toMatch(/useSteps\(\)/);
-    expect(src).toMatch(/segment === 'overview'/);
     expect(src).not.toMatch(/<List|SECTIONS/);
+    const web = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
+    const dir = join(process.cwd(), 'src/app/(dashboard)/wellness');
+    expect(web('src/app/(dashboard)/wellness/page.tsx')).toContain('<StepsStrip');
+    for (const d of readdirSync(dir).filter((n) => n !== 'page.tsx' && existsSync(join(dir, n, 'page.tsx')))) {
+      expect(web(`src/app/(dashboard)/wellness/${d}/page.tsx`)).not.toContain('StepsStrip');
+    }
   });
   it('only asks for the camera on Analysis pages that film', () => {
     expect(read('components/HubScreen.tsx')).toMatch(/camera && current\.web\.startsWith\('\/analyse'\)/);

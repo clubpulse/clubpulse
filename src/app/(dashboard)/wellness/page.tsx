@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/auth/server';
 import { getReadinessTrend, getWellnessToday } from '@/lib/actions/wellness';
 import { TrendChart } from '@/components/wellness/TrendChart';
 import { CheckIn } from '@/components/wellness/v1/CheckIn';
+import { StepsStrip } from '@/components/wellness/v1/StepsStrip';
 import { SupportCard, WellnessFrame } from '@/components/wellness/v1/WellnessFrame';
 import { ukToday } from '@/lib/utils/uk-date';
 
@@ -14,6 +15,7 @@ export default async function WellnessOverview() {
   const r = today.success ? today.data.readiness : null;
   return (
     <WellnessFrame current="overview">
+      <StepsStrip />
       {today.success
         ? <CheckIn initial={r ? { sleep: r.sleep, mood: r.mood, soreness: r.soreness, stress: r.stress } : null} />
         : <p role="alert">{today.error}</p>}

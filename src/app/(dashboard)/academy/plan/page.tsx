@@ -3,6 +3,10 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { getAcademy } from '@/lib/academy/service';
 import { PlanForm } from '@/components/academy/PlanForm';
+import { PlanVerification } from '@/components/academy/PlanVerification';
+import { CoachPlanBuilder, PlansToVerify } from '@/components/academy/CoachPlanTools';
+import { linkedPlayerIds, reviewQueue } from '@/lib/academy/plan-verify';
+import { listCoachDesk } from '@/lib/academy/refine';
 
 export const metadata: Metadata = { title: 'Practice plan | Academy' };
 
@@ -37,9 +41,19 @@ function DayCards({ days }: { days: Day[] }) {
   );
 }
 
+async function loadCoachTools(coachId: string) {
+  const desk = await listCoachDesk(coachId);
+  if (!desk.ok) return null;
+  const linked = new Set(await linkedPlayerIds(coachId, desk.players.map((p) => p.id)));
+  const queue = await reviewQueue(coachId);
+  return { players: desk.players.filter((p) => linked.has(p.id)), squads: desk.squads, reviews: queue.ok ? queue.items : [] };
+}
+
 export default async function AcademyPlanPage() {
   const user = await requireUser();
   const a = await getAcademy(user.id);
+  // A coach also gets the plan builder and the plans waiting for them
+  const coachTools = a.coach ? await loadCoachTools(user.id) : null;
   const coachPlan = a.assignments.filter((item) => item.kind === 'plan' && item.plan).slice(0, 1);
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -72,6 +86,13 @@ export default async function AcademyPlanPage() {
         </section>
       )}
 
+      {coachTools && (
+        <>
+          <PlansToVerify items={coachTools.reviews} />
+          <CoachPlanBuilder players={coachTools.players} squads={coachTools.squads} />
+        </>
+      )}
+
       <PlanForm left={a.plansLeftThisWeek} />
 
       {coachPlan.map((item) => (
@@ -92,6 +113,16 @@ export default async function AcademyPlanPage() {
             <h2 style={h2}>{a.plan.focus}</h2>
             <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.78)' }}>{a.plan.summary}</p>
           </div>
+          <PlanVerification
+            planId={a.plan.verification.id}
+            status={a.plan.verification.status}
+            coachName={a.plan.verification.coachName}
+            verifiedAt={a.plan.verification.verifiedAt}
+            coachNotes={a.plan.verification.coachNotes}
+            madeByCoach={a.plan.verification.madeByCoach}
+            fromAi={a.plan.fromCoachAi}
+            coaches={a.linkedCoaches}
+          />
           <DayCards days={a.plan.days} />
           {a.plan.gameNote && <p style={{ ...panel, margin: 0, fontSize: 14, lineHeight: 1.5 }}>{a.plan.gameNote}</p>}
           <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.65)' }}>{a.plan.fromCoachAi ? 'Written with your latest marks and the Academy lessons.' : 'Built from your latest marks and the Academy lessons.'}</p>

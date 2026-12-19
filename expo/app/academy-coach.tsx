@@ -3,12 +3,15 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError } from '../lib/api';
 import { colors, fonts, radius, spacing } from '../constants/theme';
+import { CoachPlanBuilder, PlansToVerify, type BuilderPlayer, type BuilderSquad, type ReviewPlan } from '../components/CoachPlanTools';
 
 type Desk = {
   players: Array<{ id: string; name: string }>;
   lessons: Array<{ id: string; title: string }>;
   pathways: Array<{ key: string; title: string; steps: Array<{ tier: string; label: string }> }>;
-  squads: Array<{ id: string; name: string }>;
+  squads: BuilderSquad[];
+  buildPlayers?: BuilderPlayer[];
+  reviews?: ReviewPlan[];
 };
 
 export default function CoachScreen() {
@@ -22,8 +25,9 @@ export default function CoachScreen() {
   const [squadName, setSquadName] = useState('');
   const [squadIds, setSquadIds] = useState<string[]>([]);
 
+  const reload = () => api<Desk>('/api/academy/coach').then((d) => setDesk(d)).catch((e) => setError(e instanceof ApiError ? e.message : 'Coach desk is not available.'));
   useEffect(() => {
-    api<Desk>('/api/academy/coach').then((d) => setDesk(d)).catch((e) => setError(e instanceof ApiError ? e.message : 'Coach desk is not available.'));
+    reload();
   }, []);
 
   const playerId = desk?.players[player]?.id;
@@ -44,6 +48,8 @@ export default function CoachScreen() {
         {notice && <Text style={{ color: colors.success }}>{notice}</Text>}
         {desk && (
           <>
+            <PlansToVerify items={desk.reviews ?? []} onChanged={reload} />
+            <CoachPlanBuilder players={desk.buildPlayers ?? []} squads={desk.squads} onDone={reload} />
             <Text style={fonts.title}>{desk.players[player]?.name ?? 'No players yet'}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable onPress={() => setPlayer((n) => Math.max(0, n - 1))} style={styles.btn}><Text style={styles.btnText}>Previous</Text></Pressable>

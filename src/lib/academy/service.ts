@@ -3,14 +3,16 @@
 import { awardLaunch, launchScoresEnabled } from '@/lib/scores/launch';
 import { ukToday } from '@/lib/utils/uk-date';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { MODEL_FAST, extractText, getAnthropic, parseJsonObject } from '@/lib/ai/client';
 import { awardScores, getPrimaryClubId } from '@/lib/scores/context';
 import { LESSONS, TRACKS, getLesson } from '@/lib/academy/content';
 import { shownName } from '@/lib/community/rules';
 import {
-  PLAN_LIMIT_PER_WEEK, badgesEarned, buildOverview, cleanPlan, libraryPlan, mark, publicLesson, trackComplete,
+  PLAN_LIMIT_PER_WEEK, badgesEarned, buildOverview, libraryPlan, mark, publicLesson, trackComplete,
   GRADUATE, type CertificateKey, type Overview, type Plan, type PlanRequest, type Progress,
 } from '@/lib/academy/logic';
+import { canSubmit } from '@/lib/academy/plan-status';
+import { coachAiPlan } from '@/lib/academy/plan-ai';
+import { DRAFT_VERIFICATION, listLinkedCoaches, verificationFor, type LinkedCoach, type PlanVerification } from '@/lib/academy/plan-verify';
 import { gameHintFor, lessonExtras, loadAcademyExtras, type AcademyExtras } from '@/lib/academy/refine';
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -18,7 +20,7 @@ type Failure = { ok: false; error: string; status: number };
 const RULE_LESSON = 'academy_lesson';
 const RULE_TRACK = 'academy_track';
 
-export type StoredPlan = Plan & { focus: string; createdAt: string; fromCoachAi: boolean };
+export type StoredPlan = Plan & { focus: string; createdAt: string; fromCoachAi: boolean; verification: PlanVerification };
 export type AcademyResponse = Overview & AcademyExtras & {
   /** Set when the database change for the Academy has not been applied yet. */
   unavailable: string | null;
@@ -26,6 +28,8 @@ export type AcademyResponse = Overview & AcademyExtras & {
   scores: { lesson: number; track: number };
   plan: StoredPlan | null;
   plansLeftThisWeek: number;
+  /** Coaches the player can send their plan to for checking. Empty when none are linked. */
+  linkedCoaches: LinkedCoach[];
 };
 
 async function loadProgress(admin: Admin, userId: string): Promise<{ progress: Progress[]; missing: boolean }> {
@@ -55,14 +59,31 @@ async function ruleValues(admin: Admin, clubId: string | null): Promise<{ lesson
 const weekAgo = () => new Date(Date.now() - 7 * 86_400_000).toISOString();
 
 async function loadPlans(admin: Admin, userId: string): Promise<{ latest: StoredPlan | null; usedThisWeek: number }> {
-  const [{ data: latest }, { count }] = await Promise.all([
-    admin.from('academy_plans').select('focus, plan, source, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-    admin.from('academy_plans').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', weekAgo()),
+  // Plans a coach made for the player do not count against the player's own weekly limit
+  const own = `created_by.is.null,created_by.eq.${userId}`;
+  const [withStatus, { count: ownCount }] = await Promise.all([
+    admin.from('academy_plans')
+      .select('id, focus, plan, source, created_at, created_by, verification_status, requested_coach_id, verified_by, verified_at, coach_notes')
+      .eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    admin.from('academy_plans').select('id', { count: 'exact', head: true }).eq('user_id', userId).or(own).gte('created_at', weekAgo()),
   ]);
+  let latest = withStatus.data as Record<string, unknown> | null;
+  let usedThisWeek = ownCount ?? 0;
+  if (withStatus.error) {
+    // The verification columns are not there yet: read the plan as it was
+    const [{ data: old }, { count }] = await Promise.all([
+      admin.from('academy_plans').select('focus, plan, source, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      admin.from('academy_plans').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', weekAgo()),
+    ]);
+    latest = old as Record<string, unknown> | null;
+    usedThisWeek = count ?? 0;
+  }
   const plan = latest?.plan as Plan | undefined;
+  if (!latest || !plan) return { latest: null, usedThisWeek };
+  const verification = typeof latest.id === 'string' ? await verificationFor(admin, userId, latest as { id: string }) : DRAFT_VERIFICATION;
   return {
-    latest: latest && plan ? { ...plan, focus: latest.focus as string, createdAt: latest.created_at as string, fromCoachAi: latest.source === 'ai' } : null,
-    usedThisWeek: count ?? 0,
+    latest: { ...plan, focus: latest.focus as string, createdAt: latest.created_at as string, fromCoachAi: latest.source === 'ai', verification },
+    usedThisWeek,
   };
 }
 
@@ -79,6 +100,7 @@ export async function getAcademy(userId: string): Promise<AcademyResponse> {
     scores,
     plan: plans.latest,
     plansLeftThisWeek: Math.max(0, PLAN_LIMIT_PER_WEEK - plans.usedThisWeek),
+    linkedCoaches: plans.latest && canSubmit(plans.latest.verification.status) ? await listLinkedCoaches(userId) : [],
   };
 }
 
@@ -165,48 +187,6 @@ export async function submitLesson(userId: string, lessonId: string, answers: nu
 
 // ── Personal plan ────────────────────────────────────────────────────────────
 
-const PLAN_SYSTEM = `You are the SHIFTUP Coach, writing a one-week cricket practice plan for a grassroots player in Britain. The player could be any age from 10 upwards.
-
-Rules:
-- Use plain, friendly British English a 12-year-old can follow. No jargon without a quick explanation.
-- Every activity must be safe to do alone or with one partner, with a soft or tennis ball unless they are in a supervised net. Never suggest hard-ball practice without pads, a helmet and an adult or coach present.
-- Give exact things to do: how many balls or minutes, what to aim at, what to count.
-- Fit each session into the minutes given, including a short warm-up.
-- You are not a doctor. Do not diagnose or treat injuries or pain; say to see a physio or GP.
-- Do not give weight-loss, supplement or diet-restriction advice.
-- Stay on cricket and general fitness for cricket. If the player's request is about something else, plan around basic all-round cricket skills instead.
-- Where an Academy lesson from the list fits a session, put its id in lessonId. Otherwise use null. Prefer lessons the player has not passed yet.
-- When latestAnalysis is present, start the week from that lowest mark and the development trend. The player's own words still shape the week. Do not invent marks that were not given.
-
-Reply with JSON only, in exactly this shape:
-{"summary": "one or two sentences on what the week is for", "days": [{"title": "short title", "activity": "what to do, 2 to 4 sentences", "lessonId": "an id from the list, or null"}]}`;
-
-async function coachAiPlan(request: PlanRequest, passedIds: ReadonlySet<string>, hint: { lessonId: string; line: string } | null): Promise<Plan | null> {
-  const catalogue = LESSONS.map((l) => ({ id: l.id, title: l.title, passed: passedIds.has(l.id) }));
-  try {
-    const response = await getAnthropic().messages.create({
-      model: MODEL_FAST,
-      max_tokens: 1400,
-      system: `${PLAN_SYSTEM}\n\nAcademy lessons (JSON):\n${JSON.stringify(catalogue)}`,
-      messages: [
-        {
-          role: 'user',
-          content: JSON.stringify({
-            whatIWantToImprove: request.focus,
-            iAmA: request.role === 'new' ? 'someone new to cricket' : request.role,
-            sessionsThisWeek: request.sessions,
-            minutesPerSession: request.minutes,
-            latestAnalysis: hint ? { line: hint.line, startWithLessonId: hint.lessonId } : null,
-          }),
-        },
-      ],
-    });
-    return cleanPlan(parseJsonObject<unknown>(extractText(response)), request);
-  } catch {
-    return null;
-  }
-}
-
 export async function createPlan(userId: string, request: PlanRequest): Promise<{ ok: true; plan: StoredPlan; plansLeftThisWeek: number } | Failure> {
   const admin = createAdminClient();
   const [{ progress }, plans] = await Promise.all([loadProgress(admin, userId), loadPlans(admin, userId)]);
@@ -220,16 +200,16 @@ export async function createPlan(userId: string, request: PlanRequest): Promise<
   const plan = fromAi ?? libraryPlan(request, passedIds, hint);
   if (hint?.line) plan.gameNote = hint.line;
 
-  const { data, error } = await admin
-    .from('academy_plans')
-    .insert({ user_id: userId, focus: request.focus, role: request.role, sessions: request.sessions, minutes: request.minutes, plan, source: fromAi ? 'ai' : 'library' })
-    .select('created_at')
-    .single();
+  const row = { user_id: userId, focus: request.focus, role: request.role, sessions: request.sessions, minutes: request.minutes, plan, source: fromAi ? 'ai' : 'library' };
+  let saved = await admin.from('academy_plans').insert({ ...row, created_by: userId }).select('id, created_at').single();
+  // The verification columns may not be there yet: save the plan as before
+  if (saved.error) saved = await admin.from('academy_plans').insert(row).select('id, created_at').single();
+  const { data, error } = saved;
   if (error || !data) return { ok: false, error: 'Could not save your plan. Please try again.', status: 500 };
 
   return {
     ok: true,
-    plan: { ...plan, focus: request.focus, createdAt: data.created_at as string, fromCoachAi: !!fromAi },
+    plan: { ...plan, focus: request.focus, createdAt: data.created_at as string, fromCoachAi: !!fromAi, verification: { ...DRAFT_VERIFICATION, id: (data.id as string | undefined) ?? null } },
     plansLeftThisWeek: PLAN_LIMIT_PER_WEEK - plans.usedThisWeek - 1,
   };
 }

@@ -1,24 +1,19 @@
 // Wellness: the same tabbed hub as the website (Overview, Mental Skills, My Routine, Recovery and workload, Fitness,
-// Support). Today's steps come from Apple Health or Health Connect, which only the phone can read, so a compact native
-// strip sits at the top of the Overview page, scrolls away with it, and syncs them. Every other page is the website's own.
-import { StyleSheet, View } from 'react-native';
+// Support). Today's steps come from Apple Health or Health Connect, which only the phone can read, so the phone
+// reads and syncs them and hands them to the Overview page, which shows them as its first card (see lib/stepsBridge.ts).
+// That keeps the card inside the page, so it scrolls with it. Every page is the website's own.
+import { useMemo } from 'react';
+import { Platform } from 'react-native';
 import { HubScreen } from '../../../components/HubScreen';
-import { StepsCard } from '../../../components/StepsCard';
 import { useSteps } from '../../../hooks/useSteps';
+import { stepsPayload } from '../../../lib/stepsBridge';
 
 export default function WellnessHub() {
-  const steps = useSteps();
-  return (
-    <HubScreen
-      tab="wellness"
-      header={(segment) => segment === 'overview' ? (
-        <View style={styles.strip}>
-          <StepsCard steps={steps.steps} source={steps.source} status={steps.status} syncing={steps.syncing} result={steps.result} error={steps.error} onSync={steps.refresh} />
-        </View>
-      ) : null}
-    />
+  const { steps, source, status, syncing, result, error, refresh } = useSteps();
+  const state = useMemo(
+    () => stepsPayload({ platform: Platform.OS, steps, source, status, syncing, result, error }),
+    [steps, source, status, syncing, result, error],
   );
+  const bridge = useMemo(() => ({ state, onSync: refresh }), [state, refresh]);
+  return <HubScreen tab="wellness" steps={bridge} />;
 }
-
-// The web page below sits 32 pt in from each edge (the app shell's 16 pt plus the Wellness frame's 16 pt), so the strip matches it.
-const styles = StyleSheet.create({ strip: { paddingHorizontal: 32, paddingBottom: 8 } });
