@@ -1,11 +1,15 @@
 // GET  /api/academy/coach → players, squads and lessons a coach can assign
-// POST /api/academy/coach → { action: 'squad' | 'assign' | 'feedback' | 'mark', ... }
+// POST /api/academy/coach → { action: 'squad' | 'assign' | 'feedback' | 'mark' | 'build_plan' | 'approve_plan' | 'verify_plan' | 'request_changes', ... }
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { assignWork, leaveFeedback, listCoachDesk, markPathwayStep, saveSquad } from '@/lib/academy/refine';
+import { approveAndAssign, buildCoachPlan, linkedPlayerIds, requestChanges, reviewQueue, verifyPlan } from '@/lib/academy/plan-verify';
+import { parseCoachBuild } from '@/lib/academy/plan-build';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
 import { refuseIfLocked } from '@/lib/account/lock';
+
+export const maxDuration = 60;
 
 export async function GET(req: NextRequest) {
   const { user } = await getRequestAuth(req);
@@ -13,7 +17,9 @@ export async function GET(req: NextRequest) {
   { const locked = await refuseIfLocked(user.id); if (locked) return locked; }
   const desk = await listCoachDesk(user.id);
   if (!desk.ok) return fail(desk.error, desk.status);
-  return NextResponse.json(desk);
+  const reviews = await reviewQueue(user.id);
+  const linked = new Set(await linkedPlayerIds(user.id, desk.players.map((p) => p.id)));
+  return NextResponse.json({ ...desk, buildPlayers: desk.players.filter((p) => linked.has(p.id)), reviews: reviews.ok ? reviews.items : [] });
 }
 
 export async function POST(req: NextRequest) {
@@ -57,6 +63,27 @@ export async function POST(req: NextRequest) {
       tier: String(body.tier ?? ''),
       status: String(body.status ?? ''),
     });
+    if (!res.ok) return fail(res.error, res.status);
+    return NextResponse.json(res);
+  }
+  if (action === 'build_plan' || action === 'approve_plan') {
+    const input = parseCoachBuild(body);
+    if (typeof input === 'string') return fail(input, 400);
+    if (action === 'build_plan') {
+      const res = await buildCoachPlan(user.id, input);
+      if (!res.ok) return fail(res.error, res.status);
+      return NextResponse.json(res);
+    }
+    const res = await approveAndAssign(user.id, { ...input, plan: body.plan, coachNote: body.coachNote, fromAi: body.fromAi !== false });
+    if (!res.ok) return fail(res.error, res.status);
+    return NextResponse.json(res);
+  }
+  if (action === 'verify_plan' || action === 'request_changes') {
+    const planId = typeof body.planId === 'string' ? body.planId : '';
+    if (!planId) return fail('Pick a plan.', 400);
+    const res = action === 'verify_plan'
+      ? await verifyPlan(user.id, planId, { edits: body.edits, note: body.note })
+      : await requestChanges(user.id, planId, body.note);
     if (!res.ok) return fail(res.error, res.status);
     return NextResponse.json(res);
   }

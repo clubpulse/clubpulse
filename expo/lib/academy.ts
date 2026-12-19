@@ -1,5 +1,7 @@
 // Shapes returned by the Academy API (see src/lib/academy on the server).
 
+import type { LinkedCoach, PlanVerification } from './planStatus';
+
 export type AcademyLessonRow = { id: string; title: string; minutes: number; passed: boolean; bestScore: number | null };
 export type AcademyTrack = {
   key: string;
@@ -11,7 +13,7 @@ export type AcademyTrack = {
   lessons: AcademyLessonRow[];
 };
 export type PlanDay = { day: number; title: string; minutes: number; activity: string; lessonId: string | null; lessonTitle: string | null };
-export type AcademyPlan = { summary: string; days: PlanDay[]; focus: string; createdAt: string; fromCoachAi: boolean };
+export type AcademyPlan = { summary: string; days: PlanDay[]; focus: string; createdAt: string; fromCoachAi: boolean; verification: PlanVerification };
 export type NextAction = { kicker: string; title: string; detail: string; href: string; button: string };
 export type PathwayStep = { tier: string; tierLabel: string; title: string; lessonId: string; lessonTitle: string; drill: string; status: 'open' | 'learning' | 'secure' };
 export type Academy = {
@@ -21,6 +23,7 @@ export type Academy = {
   scores: { lesson: number; track: number };
   plan: AcademyPlan | null;
   plansLeftThisWeek: number;
+  linkedCoaches?: LinkedCoach[];
   next?: NextAction;
   fix?: { label: string; score: number; lessonId: string; lessonTitle: string; drill: string } | null;
   trend?: string | null;

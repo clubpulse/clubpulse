@@ -13,7 +13,7 @@ import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { supabase } from '../lib/supabase';
 import { buildAppSessionSource, createRetryGuard, isSignInUrl } from '../lib/appSession';
-import { insetScript, parseScrollMessage } from '../lib/webInset';
+import { parsePageMessage, stepsStateScript, type StepsBridge } from '../lib/stepsBridge';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -35,13 +35,11 @@ type Props = {
   path?: string;
   title?: string;
   camera?: boolean;
-  /** Blank space to leave at the top of the page for a native strip laid over it (see HubScreen). */
-  topInset?: number;
-  /** Told how far the page has scrolled, so that strip can move away with it. */
-  onScrollY?: (y: number) => void;
+  /** The phone's steps, handed to the Wellness Overview page, which draws them (see lib/stepsBridge.ts). */
+  steps?: StepsBridge;
 };
 
-export default function WebScreen({ path: pathProp, title: titleProp, camera: cameraProp, topInset, onScrollY }: Props = {}) {
+export default function WebScreen({ path: pathProp, title: titleProp, camera: cameraProp, steps }: Props = {}) {
   const params = useLocalSearchParams<{ path?: string; title?: string; camera?: string }>();
   const path = pathProp ?? (typeof params.path === 'string' ? params.path : undefined);
   const title = titleProp ?? (typeof params.title === 'string' ? params.title : undefined);
@@ -57,16 +55,17 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
   const lastUrl = useRef('');
   // One repeat of the handoff per mount, so a page that really needs sign-in can never loop
   const retry = useRef(createRetryGuard());
-  const inset = topInset ?? 0;
 
   useEffect(() => {
     if (title) navigation.setOptions({ title });
   }, [navigation, title]);
 
-  // The strip's height can change after the page has loaded
+  // Whenever the steps change, the page is told. It asks once when it opens too.
+  const stepsState = steps?.state;
   useEffect(() => {
-    if (inset > 0) web.current?.injectJavaScript(insetScript(inset));
-  }, [inset]);
+    if (stepsState) web.current?.injectJavaScript(stepsStateScript(stepsState));
+  }, [stepsState]);
+
 
   const start = useCallback(async () => {
     setError(null);
@@ -161,10 +160,11 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
           }}
           onShouldStartLoadWithRequest={allow}
           onNavigationStateChange={followTitle}
-          injectedJavaScript={onScrollY || inset > 0 ? insetScript(inset) : undefined}
           onMessage={(event) => {
-            const y = parseScrollMessage(event.nativeEvent.data);
-            if (y !== null) onScrollY?.(y);
+            if (!steps) return;
+            const message = parsePageMessage(event.nativeEvent.data);
+            if (message === 'steps:ready') web.current?.injectJavaScript(stepsStateScript(steps.state));
+            else if (message === 'steps:sync') steps.onSync();
           }}
           // The camera preview has to play inside the page, without a tap and not full screen
           allowsInlineMediaPlayback

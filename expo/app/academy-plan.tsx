@@ -9,6 +9,8 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api, ApiError } from '../lib/api';
 import type { Academy, AcademyPlan } from '../lib/academy';
+import type { LinkedCoach } from '../lib/planStatus';
+import { PlanVerification } from '../components/PlanVerification';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
 const ROLES = [
@@ -27,6 +29,7 @@ export default function AcademyPlanScreen() {
   const [loading, setLoading] = useState(true);
   const [plan, setPlan] = useState<AcademyPlan | null>(null);
   const [plansLeft, setPlansLeft] = useState(0);
+  const [coaches, setCoaches] = useState<LinkedCoach[]>([]);
   const [editing, setEditing] = useState(false);
   const [focus, setFocus] = useState('');
   const [role, setRole] = useState('batter');
@@ -40,6 +43,7 @@ export default function AcademyPlanScreen() {
       const data = await api<Academy>('/api/academy');
       setPlan(data.plan);
       setPlansLeft(data.plansLeftThisWeek);
+      setCoaches(data.linkedCoaches ?? []);
       setEditing(!data.plan);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not load your plan.');
@@ -63,6 +67,7 @@ export default function AcademyPlanScreen() {
       setPlan(res.plan);
       setPlansLeft(res.plansLeftThisWeek);
       setEditing(false);
+      load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not make your plan.');
     } finally {
@@ -158,6 +163,8 @@ export default function AcademyPlanScreen() {
                 {plan.fromCoachAi ? 'Written by Coach AI.' : 'Built from Academy lessons.'} Warm up first, and stop if anything hurts.
               </Text>
             </View>
+
+            <PlanVerification verification={plan.verification} fromAi={plan.fromCoachAi} coaches={coaches} onSent={load} />
 
             {plan.days.map((d) => (
               <View key={d.day} style={styles.card}>

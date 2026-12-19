@@ -28,7 +28,7 @@ export function isMissingRelation(error: DbError): boolean {
   return error.code === '42P01' || error.code === 'PGRST205' || /does not exist|schema cache|could not find the table/i.test(message);
 }
 
-async function readRows<T>(query: PromiseLike<{ data: T[] | null; error: DbError }>): Promise<T[]> {
+export async function readRows<T>(query: PromiseLike<{ data: T[] | null; error: DbError }>): Promise<T[]> {
   try {
     const { data, error } = await query;
     if (error) return [];
@@ -160,7 +160,7 @@ async function feedbackFor(admin: Admin, userId: string, lessonId?: string): Pro
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-async function isCoach(admin: Admin, userId: string): Promise<boolean> {
+export async function isCoach(admin: Admin, userId: string): Promise<boolean> {
   const [roles, memberships] = await Promise.all([
     readRows<{ role: string }>(admin.from('user_roles').select('role').eq('user_id', userId)),
     readRows<{ role: string }>(admin.from('club_members').select('role').eq('user_id', userId).eq('is_active', true)),

@@ -24,10 +24,11 @@ describe('pages inside the phone app do not repeat the native navigation', () =>
     for (const t of ["Umpire's Call", 'Who Am I?', 'Scorecard Detective', 'Season Manager', 'Auction Room', 'Daily Scores games']) expect(src).toContain(t);
     expect(src).toContain('ListRow');
   });
-  it('the steps card uses V6 Lime, not the old green', () => {
-    const src = read('expo/components/StepsCard.tsx');
-    expect(src).toContain("earned: { color: '#C6FF1A'");
-    expect(src).not.toContain('colors.success');
+  it('the steps card is a V6 page card with Lime, not the old green or gold', () => {
+    const src = read('src/components/wellness/v1/StepsStrip.tsx');
+    expect(src).toContain('#C6FF1A');
+    expect(src).toContain('app-card');
+    expect(src).not.toMatch(/colors\.(success|gold)/);
   });
   it('phone Home is the website dashboard, with its Today | Progress | Schedule views and no repeated greeting bar', () => {
     const home = read('expo/app/(tabs)/index.tsx');

@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import { REFRESH_WINDOW_S, buildAppSessionSource, createRetryGuard, freshAccessToken, isSignInUrl, type AuthLike } from '../../expo/lib/appSession';
-import { insetScript, parseScrollMessage } from '../../expo/lib/webInset';
 
 const root = path.join(__dirname, '../..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -85,26 +84,8 @@ describe('sign-in detection and the retry guard', () => {
   });
 });
 
-describe('web inset helpers', () => {
-  it('reserves the strip height and posts scroll positions', () => {
-    const script = insetScript(132.4);
-    expect(script).toContain("'132px'");
-    expect(script).toContain('ReactNativeWebView.postMessage');
-    expect(insetScript(-5)).toContain("'0px'");
-  });
-
-  it('reads scroll messages and ignores everything else', () => {
-    expect(parseScrollMessage(JSON.stringify({ type: 'scroll', y: 42 }))).toBe(42);
-    expect(parseScrollMessage(JSON.stringify({ type: 'scroll', y: -10 }))).toBe(0);
-    expect(parseScrollMessage(JSON.stringify({ type: 'other', y: 1 }))).toBeNull();
-    expect(parseScrollMessage('not json')).toBeNull();
-  });
-});
-
 describe('how the screens use them', () => {
   const web = read('expo/app/web.tsx');
-  const hub = read('expo/components/HubScreen.tsx');
-  const wellness = read('expo/app/(tabs)/wellness/index.tsx');
 
   it('all three WebView entry points hand over through the shared helper', () => {
     for (const file of ['expo/app/web.tsx', 'expo/components/TechniqueFrame.tsx', 'expo/components/net-lab/ReplaySheet.tsx']) {
@@ -123,13 +104,4 @@ describe('how the screens use them', () => {
     expect(web).toContain('force: true');
   });
 
-  it('the Wellness steps strip scrolls with the page instead of being pinned above it', () => {
-    expect(wellness).toContain('header={');
-    expect(wellness).not.toContain('below=');
-    expect(hub).not.toContain('below');
-    expect(hub).toContain('translateY');
-    expect(hub).toContain("position: 'absolute'");
-    expect(hub).toContain('topInset={reserved}');
-    expect(wellness).toContain('onSync={steps.refresh}');
-  });
 });

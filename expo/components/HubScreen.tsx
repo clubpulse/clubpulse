@@ -1,21 +1,19 @@
 // A footer tab whose sub-tabs (segments) switch the page shown inside it. The pages are the website's own,
 // so web and app stay the same. The V6 top bar above them holds the role switcher, Profile and the coach menu (Payouts & Pricing and friends).
 
-import { useRef, useState, type ReactNode } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WebScreen from '../app/web';
 import { useRoles } from '../hooks/useRoles';
 import { useViewRole } from '../hooks/useViewRole';
 import { tabsFor } from '../lib/hubs';
+import type { StepsBridge } from '../lib/stepsBridge';
 import { TopBar } from './v6/TopBar';
 import { colors, radius } from '../constants/theme';
 
-/**
- * `header` adds a native strip at the top of the open segment's page (Wellness shows today's steps on Overview).
- * It is part of the page, not pinned: it scrolls away 1:1 with the page and never covers it.
- */
-export function HubScreen({ tab, camera, header }: { tab: string; camera?: boolean; header?: (segmentKey: string) => ReactNode }) {
+/** `steps` hands the phone's step count to the website's Wellness Overview page, which draws it as its first card. */
+export function HubScreen({ tab, camera, steps }: { tab: string; camera?: boolean; steps?: StepsBridge }) {
   const { active, isJunior } = useRoles();
   const { role } = useViewRole(active);
   const hub = tabsFor(role ?? 'player', { junior: isJunior }).find((t) => t.key === tab);
@@ -44,35 +42,14 @@ export function HubScreen({ tab, camera, header }: { tab: string; camera?: boole
           </ScrollView>
         )}
       </View>
-      <PageWithHeader key={current.web} web={current.web} label={current.label} camera={camera && current.web.startsWith('/analyse')}
-        strip={menuPath ? null : header?.(segs[Math.min(open, Math.max(segs.length - 1, 0))]?.key ?? '') ?? null} />
+      <View style={{ flex: 1 }}>
+        <WebScreen key={current.web} path={current.web} title={current.label} camera={camera && current.web.startsWith('/analyse')} steps={steps} />
+      </View>
     </SafeAreaView>
   );
 }
 
-/** The website page, with an optional native strip laid over blank space at its top that moves up as the page scrolls. */
-function PageWithHeader({ web, label, camera, strip }: { web: string; label: string; camera?: boolean; strip: ReactNode }) {
-  const [height, setHeight] = useState(0);
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const reserved = strip ? height : 0;
-  return (
-    <View style={{ flex: 1 }}>
-      <WebScreen path={web} title={label} camera={camera} topInset={reserved} onScrollY={strip ? (y) => scrollY.setValue(y) : undefined} />
-      {strip ? (
-        <Animated.View
-          pointerEvents="box-none"
-          onLayout={(event) => setHeight(Math.ceil(event.nativeEvent.layout.height))}
-          style={[styles.overlay, { transform: [{ translateY: Animated.multiply(scrollY, -1) }] }]}
-        >
-          {strip}
-        </Animated.View>
-      ) : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  overlay: { position: 'absolute', top: 0, left: 0, right: 0 },
   safe: { flex: 1, backgroundColor: colors.background },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
   pills: { paddingVertical: 8 },
