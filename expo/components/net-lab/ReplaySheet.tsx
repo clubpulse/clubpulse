@@ -8,6 +8,7 @@ import { Feather } from '@expo/vector-icons';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { ActivityIndicator } from '../LogoLoader';
 import { supabase } from '../../lib/supabase';
+import { buildAppSessionSource } from '../../lib/appSession';
 import { colors, radius, spacing } from '../../constants/theme';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -30,14 +31,8 @@ export function ReplaySheet({ ballId, onClose }: { ballId: string | null; onClos
     if (!ballId) return;
     setError(null);
     if (!BASE_URL) { setError('This build is missing its server address.'); return; }
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token ?? '';
-    setSource({
-      uri: `${BASE_URL}/auth/app-session`,
-      method: 'POST',
-      body: `token=${encodeURIComponent(token)}&next=${encodeURIComponent(`/net-lab-replay/${ballId}?embed=1`)}`,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    });
+    const { source: next } = await buildAppSessionSource(supabase.auth, BASE_URL, `/net-lab-replay/${ballId}?embed=1`);
+    setSource(next);
   }, [ballId]);
 
   useEffect(() => { setSource(null); if (ballId) void start(); }, [ballId, start]);
