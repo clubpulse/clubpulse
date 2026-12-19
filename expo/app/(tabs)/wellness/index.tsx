@@ -1,6 +1,6 @@
 // Wellness: the same tabbed hub as the website (Overview, Mental Skills, My Routine, Recovery and workload, Fitness,
 // Support). Today's steps come from Apple Health or Health Connect, which only the phone can read, so a compact native
-// strip sits above the Overview page and syncs them. Every other page is the website's own.
+// strip sits at the top of the Overview page, scrolls away with it, and syncs them. Every other page is the website's own.
 import { StyleSheet, View } from 'react-native';
 import { HubScreen } from '../../../components/HubScreen';
 import { StepsCard } from '../../../components/StepsCard';
@@ -11,7 +11,7 @@ export default function WellnessHub() {
   return (
     <HubScreen
       tab="wellness"
-      below={(segment) => segment === 'overview' ? (
+      header={(segment) => segment === 'overview' ? (
         <View style={styles.strip}>
           <StepsCard steps={steps.steps} source={steps.source} status={steps.status} syncing={steps.syncing} result={steps.result} error={steps.error} onSync={steps.refresh} />
         </View>

@@ -6,12 +6,14 @@
 // page asked for. Only the short-lived access token is sent, and only to our own server.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { supabase } from '../lib/supabase';
+import { buildAppSessionSource, createRetryGuard, isSignInUrl } from '../lib/appSession';
+import { insetScript, parseScrollMessage } from '../lib/webInset';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -29,7 +31,17 @@ const IN_APP_PATHS = [
 
 type Source = { uri: string; method: 'POST'; body: string; headers: Record<string, string> };
 
-export default function WebScreen({ path: pathProp, title: titleProp, camera: cameraProp }: { path?: string; title?: string; camera?: boolean } = {}) {
+type Props = {
+  path?: string;
+  title?: string;
+  camera?: boolean;
+  /** Blank space to leave at the top of the page for a native strip laid over it (see HubScreen). */
+  topInset?: number;
+  /** Told how far the page has scrolled, so that strip can move away with it. */
+  onScrollY?: (y: number) => void;
+};
+
+export default function WebScreen({ path: pathProp, title: titleProp, camera: cameraProp, topInset, onScrollY }: Props = {}) {
   const params = useLocalSearchParams<{ path?: string; title?: string; camera?: string }>();
   const path = pathProp ?? (typeof params.path === 'string' ? params.path : undefined);
   const title = titleProp ?? (typeof params.title === 'string' ? params.title : undefined);
@@ -40,10 +52,21 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
   const [source, setSource] = useState<Source | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Bumped to load the handoff again from scratch
+  const [round, setRound] = useState(0);
+  const lastUrl = useRef('');
+  // One repeat of the handoff per mount, so a page that really needs sign-in can never loop
+  const retry = useRef(createRetryGuard());
+  const inset = topInset ?? 0;
 
   useEffect(() => {
     if (title) navigation.setOptions({ title });
   }, [navigation, title]);
+
+  // The strip's height can change after the page has loaded
+  useEffect(() => {
+    if (inset > 0) web.current?.injectJavaScript(insetScript(inset));
+  }, [inset]);
 
   const start = useCallback(async () => {
     setError(null);
@@ -57,16 +80,30 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
     if (camera === '1' && Platform.OS === 'android') {
       await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA).catch(() => null);
     }
-    // getSession renews the access token first if it is about to run out
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token ?? '';
-    setSource({
-      uri: `${BASE_URL}/auth/app-session`,
-      method: 'POST',
-      body: `token=${encodeURIComponent(token)}&next=${encodeURIComponent(path ?? '/analyse')}`,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    });
+    // The phone's token is renewed first when it is old or about to run out
+    const { source: next } = await buildAppSessionSource(supabase.auth, BASE_URL, path ?? '/analyse');
+    setSource(next);
   }, [camera, path]);
+
+  // The web view landed on Sign in while the phone is still signed in: get a new token and hand over again
+  const resync = useCallback(async () => {
+    if (!BASE_URL || !retry.current.take()) return;
+    const { source: next, signedIn } = await buildAppSessionSource(supabase.auth, BASE_URL, path ?? '/analyse', { force: true });
+    if (!signedIn) return; // Really signed out on the phone, so the website's Sign in page is right
+    setLoading(true);
+    setSource(next);
+    setRound((n) => n + 1);
+  }, [path]);
+
+  // Back from the background (after a long idle the web session may be gone)
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      retry.current.reset();
+      if (BASE_URL && isSignInUrl(lastUrl.current, BASE_URL)) void resync();
+    });
+    return () => sub.remove();
+  }, [resync]);
 
   useEffect(() => {
     start();
@@ -75,11 +112,13 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
   // Links inside a page can lead to another page (Development tracking to Analyse, say), so the
   // header follows whatever page is showing. Web titles look like "Analyse | SHIFTUP".
   const followTitle = useCallback((state: WebViewNavigation) => {
+    lastUrl.current = state.url ?? '';
+    if (BASE_URL && !state.loading && isSignInUrl(state.url, BASE_URL)) void resync();
     const pageTitle = state.title?.split('|')[0].trim();
     if (pageTitle && !state.loading && !/^https?:|^about:/.test(pageTitle) && pageTitle !== 'SHIFTUP') {
       navigation.setOptions({ title: pageTitle });
     }
-  }, [navigation]);
+  }, [navigation, resync]);
 
   // Only the coaching and video pages are shown inside the app. The rest of the website (which
   // has its own menus, and pages the app already has natively) stays out of this screen.
@@ -110,6 +149,7 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
     <SafeAreaView style={styles.safe} edges={pathProp ? [] : ['bottom']}>
       {source && !error && (
         <WebView
+          key={round}
           ref={web}
           source={source}
           style={styles.web}
@@ -121,6 +161,11 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
           }}
           onShouldStartLoadWithRequest={allow}
           onNavigationStateChange={followTitle}
+          injectedJavaScript={onScrollY || inset > 0 ? insetScript(inset) : undefined}
+          onMessage={(event) => {
+            const y = parseScrollMessage(event.nativeEvent.data);
+            if (y !== null) onScrollY?.(y);
+          }}
           // The camera preview has to play inside the page, without a tap and not full screen
           allowsInlineMediaPlayback
           mediaPlaybackRequiresUserAction={false}

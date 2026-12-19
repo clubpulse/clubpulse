@@ -6,6 +6,7 @@ import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import { ActivityIndicator } from './LogoLoader';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { supabase } from '../lib/supabase';
+import { buildAppSessionSource } from '../lib/appSession';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -20,14 +21,8 @@ export function TechniqueFrame() {
       setError('This build is missing its server address.');
       return;
     }
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token ?? '';
-    setSource({
-      uri: `${BASE_URL}/auth/app-session`,
-      method: 'POST',
-      body: `token=${encodeURIComponent(token)}&next=${encodeURIComponent('/analyse?part=pose')}`,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    });
+    const { source: next } = await buildAppSessionSource(supabase.auth, BASE_URL, '/analyse?part=pose');
+    setSource(next);
   }, []);
 
   useEffect(() => { start(); }, [start]);
