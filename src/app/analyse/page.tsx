@@ -17,7 +17,7 @@ import { CoachRoster } from '@/components/coach/CoachRoster';
 export const metadata: Metadata = { title: 'Analyse', description: 'AI-powered cricket motion analysis' };
 
 // Lives outside (dashboard) because that layout redirects signed-out visitors, who get a public landing page here.
-export default async function AnalysePage({ searchParams }: { searchParams: Promise<{ part?: string; tab?: string; view?: string; type?: string; lesson?: string }> }) {
+export default async function AnalysePage({ searchParams }: { searchParams: Promise<{ part?: string; tab?: string; view?: string; type?: string; lesson?: string; as?: string }> }) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -25,12 +25,12 @@ export default async function AnalysePage({ searchParams }: { searchParams: Prom
 
   if (!user) return <AnalyseLanding />;
 
-  const { part, tab, view, type, lesson } = await searchParams;
+  const { part, tab, view, type, lesson, as } = await searchParams;
   // A coach's Reviews tab opens here: the same Student Clips list as the phone (Pending / Completed). Someone who is also a
   // player gets the analysis tools when they are viewing as a player, or when a tool address is asked for.
   if (!part && !tab && !view && !type && !lesson) {
     const [audience, jar] = await Promise.all([getAudience(user.id), cookies()]);
-    if (homeRole(audience, undefined, jar.get(ROLE_COOKIE)?.value)?.role === 'coach') {
+    if (homeRole(audience, typeof as === 'string' ? as : undefined, jar.get(ROLE_COOKIE)?.value)?.role === 'coach') {
       return <DashboardShell user={user}><CoachRoster mode="reviews" /></DashboardShell>;
     }
   }
