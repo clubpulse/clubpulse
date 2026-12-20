@@ -4,7 +4,7 @@ import { requireUser } from '@/lib/auth/server';
 import { getAcademy } from '@/lib/academy/service';
 import { PlanForm } from '@/components/academy/PlanForm';
 import { PlanVerification } from '@/components/academy/PlanVerification';
-import { CoachPlanBuilder, PlansToVerify } from '@/components/academy/CoachPlanTools';
+import { CoachIqAssign, CoachPlanBuilder, PlansToVerify } from '@/components/academy/CoachPlanTools';
 import { linkedPlayerIds, reviewQueue } from '@/lib/academy/plan-verify';
 import { listCoachDesk } from '@/lib/academy/refine';
 
@@ -49,7 +49,10 @@ async function loadCoachTools(coachId: string) {
   return { players: desk.players.filter((p) => linked.has(p.id)), squads: desk.squads, reviews: queue.ok ? queue.items : [] };
 }
 
-export default async function AcademyPlanPage() {
+export default async function AcademyPlanPage({ searchParams }: { searchParams: Promise<{ focus?: string | string[] }> }) {
+  const { focus } = await searchParams;
+  // A Cricket IQ drill can open this page with its focus filled in
+  const initialFocus = (typeof focus === 'string' ? focus : '').trim().replace(/\s+/g, ' ').slice(0, 200);
   const user = await requireUser();
   const a = await getAcademy(user.id);
   // A coach also gets the plan builder and the plans waiting for them
@@ -90,10 +93,11 @@ export default async function AcademyPlanPage() {
         <>
           <PlansToVerify items={coachTools.reviews} />
           <CoachPlanBuilder players={coachTools.players} squads={coachTools.squads} />
+          <CoachIqAssign players={coachTools.players} />
         </>
       )}
 
-      <PlanForm left={a.plansLeftThisWeek} />
+      <PlanForm left={a.plansLeftThisWeek} initialFocus={initialFocus} />
 
       {coachPlan.map((item) => (
         <section key={item.id} aria-label="From your coach" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

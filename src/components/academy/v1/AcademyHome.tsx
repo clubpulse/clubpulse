@@ -6,6 +6,10 @@ import { LEVELS, allLessons, trackOf } from '@/lib/academy-v1/content';
 import { BAND_LABELS } from '@/lib/academy-v1/rules';
 import { getAgeInfo } from '@/lib/academy-v1/age';
 import { loadProgress, summarise } from '@/lib/academy-v1/server';
+import { featuredBite, readLabel } from '@/lib/academy/cricket-iq';
+import { loadIqCompleted } from '@/lib/academy/iq-service';
+import { ukToday } from '@/lib/utils/uk-date';
+import { PillarBadge } from '@/components/academy/iq/ui';
 import { Ring, card, eyebrow, primaryButton } from '@/components/academy/v1/ui';
 
 export async function AcademyHome({ userId }: { userId: string }) {
@@ -16,6 +20,8 @@ export async function AcademyHome({ userId }: { userId: string }) {
   const passed = new Set(passedIds);
   const next = allLessons().find((l) => l.written && !passed.has(l.id));
   const started = rows.length > 0;
+  const iqToday = featuredBite(ukToday());
+  const iqDone = (await loadIqCompleted(userId)).includes(iqToday.id);
   const nextAt = next ? trackOf(next.id) : null;
   const nextLabel = next && nextAt ? `${nextAt.level.title} ${nextAt.track.title} ${nextAt.index + 1}` : null;
   return (
@@ -26,6 +32,15 @@ export async function AcademyHome({ userId }: { userId: string }) {
           {started ? 'Continue' : 'Start'} {nextLabel}
         </Link>
       )}
+      <Link href={`/academy/iq/${iqToday.id}`} data-academy-iq-today={iqToday.id} style={{ ...card, display: 'grid', gap: 6, textDecoration: 'none', color: '#fff', borderColor: iqDone ? undefined : '#2DD4BF' }}>
+        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+          <span style={{ ...eyebrow, color: '#2DD4BF' }}>Today&apos;s Cricket IQ</span>
+          <PillarBadge pillar={iqToday.pillar} />
+        </span>
+        <strong style={{ fontSize: 18 }}>{iqToday.title}</strong>
+        <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)' }}>{iqToday.rule}</span>
+        <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>{iqDone ? 'Done today. Open it again any time.' : `${readLabel(iqToday)} read`}</span>
+      </Link>
       {levels.map((lv, i) => {
         const level = LEVELS.find((l) => l.key === lv.key)!;
         // The next level lights up once it opens and nothing in it has been passed yet

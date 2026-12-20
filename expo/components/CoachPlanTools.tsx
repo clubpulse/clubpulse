@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { api, ApiError } from '../lib/api';
 import { colors, fonts, radius, spacing } from '../constants/theme';
+import { IQ_LIST, IQ_PILLAR_TITLES } from '../lib/cricketIq';
 
 type Day = { day: number; title: string; minutes: number; activity: string };
 type Plan = { summary: string; days: Day[] };
@@ -177,6 +178,47 @@ export function PlansToVerify({ items, onChanged }: { items: ReviewPlan[]; onCha
     <View style={{ gap: spacing.md }}>
       <Text style={fonts.heading}>Plans to verify</Text>
       {items.length === 0 ? <Text style={fonts.small}>Nothing is waiting for you.</Text> : items.map((item) => <ReviewCard key={item.id} item={item} onChanged={onChanged} />)}
+    </View>
+  );
+}
+
+/** Linked coaches set any Cricket IQ bite for a player they coach, with an optional short note. */
+export function CoachIqAssign({ players }: { players: BuilderPlayer[] }) {
+  const [playerIndex, setPlayerIndex] = useState(0);
+  const [biteId, setBiteId] = useState(IQ_LIST[0].id);
+  const [noteText, setNoteText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  if (players.length === 0) return null;
+
+  const send = async () => {
+    setBusy(true); setError(null); setDone(null);
+    try {
+      await api('/api/academy/iq', { method: 'POST', body: { action: 'assign', playerId: players[playerIndex]?.id, biteId, note: noteText } });
+      setDone('Set for your player.'); setNoteText('');
+    } catch (e) { setError(e instanceof ApiError ? e.message : 'Could not set that.'); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <View style={styles.card}>
+      <Text style={fonts.title}>Set a Cricket IQ bite</Text>
+      <Text style={styles.label}>Player</Text>
+      <View style={styles.row}>{players.map((p, i) => <Chip key={p.id} label={p.name} on={i === playerIndex} onPress={() => setPlayerIndex(i)} />)}</View>
+      <Text style={styles.label}>Bite</Text>
+      {Object.keys(IQ_PILLAR_TITLES).map((pillar) => (
+        <View key={pillar} style={{ gap: spacing.xs }}>
+          <Text style={fonts.small}>{IQ_PILLAR_TITLES[pillar]}</Text>
+          <View style={styles.row}>{IQ_LIST.filter((b) => b.pillar === pillar).map((b) => <Chip key={b.id} label={b.title} on={b.id === biteId} onPress={() => setBiteId(b.id)} />)}</View>
+        </View>
+      ))}
+      <Text style={styles.label}>Short note (optional)</Text>
+      <TextInput value={noteText} onChangeText={setNoteText} maxLength={200} style={styles.input} placeholderTextColor={colors.textSubtle} />
+      <Pressable onPress={send} disabled={busy} style={[styles.primary, busy && { opacity: 0.5 }]}><Text style={styles.primaryText}>{busy ? 'Saving' : 'Set this bite'}</Text></Pressable>
+      {error && <Text style={[fonts.small, { color: '#F8509A' }]}>{error}</Text>}
+      {done && <Text style={fonts.small}>{done}</Text>}
     </View>
   );
 }

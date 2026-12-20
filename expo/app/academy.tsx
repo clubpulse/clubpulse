@@ -83,6 +83,11 @@ export default function AcademyScreen() {
               </View>
             )}
 
+            <Pressable onPress={() => router.push({ pathname: '/web', params: { path: '/academy/iq', title: 'Cricket IQ' } })} style={styles.card}>
+              <Text style={fonts.title}>Cricket IQ</Text>
+              <Text style={[fonts.small, { marginTop: 4 }]}>Twelve short reads: one rule, one drill, one quick check.</Text>
+            </Pressable>
+
             <View style={styles.card}>
               <Text style={fonts.small}>Your level</Text>
               <Text style={styles.level}>{data.level.title}</Text>
