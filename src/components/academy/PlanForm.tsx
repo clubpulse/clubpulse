@@ -8,8 +8,8 @@ import { ROLES } from '@/lib/academy/roles';
 const field = { width: '100%', boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.2)', background: '#0A1024', color: '#fff', fontSize: 15, fontFamily: 'inherit' } as const;
 const label = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.78)' } as const;
 
-export function PlanForm({ left }: { left: number }) {
-  const [v, setV] = useState({ focus: '', role: 'new', sessions: 3, minutes: 30 });
+export function PlanForm({ left, initialFocus = '' }: { left: number; initialFocus?: string }) {
+  const [v, setV] = useState({ focus: initialFocus, role: 'new', sessions: 3, minutes: 30 });
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();

@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError } from '../lib/api';
 import { colors, fonts, radius, spacing } from '../constants/theme';
-import { CoachPlanBuilder, PlansToVerify, type BuilderPlayer, type BuilderSquad, type ReviewPlan } from '../components/CoachPlanTools';
+import { CoachIqAssign, CoachPlanBuilder, PlansToVerify, type BuilderPlayer, type BuilderSquad, type ReviewPlan } from '../components/CoachPlanTools';
 
 type Desk = {
   players: Array<{ id: string; name: string }>;
@@ -50,6 +50,7 @@ export default function CoachScreen() {
           <>
             <PlansToVerify items={desk.reviews ?? []} onChanged={reload} />
             <CoachPlanBuilder players={desk.buildPlayers ?? []} squads={desk.squads} onDone={reload} />
+            <CoachIqAssign players={desk.buildPlayers ?? []} />
             <Text style={fonts.title}>{desk.players[player]?.name ?? 'No players yet'}</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable onPress={() => setPlayer((n) => Math.max(0, n - 1))} style={styles.btn}><Text style={styles.btnText}>Previous</Text></Pressable>

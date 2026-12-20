@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { BookOpenCheck, ChevronDown, CircleAlert, Check, MessageSquareText, Route, Send, UsersRound } from 'lucide-react';
 import { Disclosure } from '@/components/ui/Disclosure';
-import { CoachPlanBuilder, PlansToVerify, type ReviewPlan } from '@/components/academy/CoachPlanTools';
+import { CoachIqAssign, CoachPlanBuilder, PlansToVerify, type ReviewPlan } from '@/components/academy/CoachPlanTools';
 
 type Player = { id: string; name: string };
 type Lesson = { id: string; title: string; track: string };
@@ -145,6 +145,7 @@ export function CoachDesk() {
 
       <PlansToVerify items={desk.reviews ?? []} onChanged={() => { fetch('/api/academy/coach').then((r) => r.json()).then((again) => { if (again.players) setDesk(again); }); }} />
       <CoachPlanBuilder players={desk.buildPlayers ?? []} squads={desk.squads} />
+      <CoachIqAssign players={desk.buildPlayers ?? []} />
 
       <Disclosure icon={UsersRound} title="New squad" hint="Group players to assign together">
         <label style={label}>Name<input value={squadName} maxLength={40} onChange={(e) => setSquadName(e.target.value)} style={field} /></label>

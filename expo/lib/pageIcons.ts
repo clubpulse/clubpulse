@@ -7,7 +7,7 @@ type Icon = string;
 /** One meaningful icon per page, so no list ever shows a column of the same placeholder arrow. */
 const PAGE_ICONS: Array<[string, Icon]> = [
   ['/analyse?tab=netlab', 'flask-outline'], ['/analyse', 'videocam-outline'], ['/coaching-history', 'time-outline'], ['/technique', 'pulse-outline'],
-  ['/academy/play', 'trophy-outline'], ['/academy/plan', 'list-outline'], ['/companion', 'sparkles-outline'], ['/academy', 'school-outline'],
+  ['/academy/play', 'trophy-outline'], ['/academy/plan', 'list-outline'], ['/academy/iq', 'bulb-outline'], ['/companion', 'sparkles-outline'], ['/academy', 'school-outline'],
   ['/wellness/skills', 'bulb-outline'], ['/wellness/routine', 'checkbox-outline'], ['/wellness/recovery', 'bed-outline'], ['/wellness/fitness', 'barbell-outline'], ['/wellness/support', 'heart-outline'], ['/wellness', 'happy-outline'],
   ['/parent/juniors', 'people-outline'], ['/parent/calendar', 'calendar-outline'], ['/parent/progress', 'trending-up-outline'], ['/parent/messages', 'chatbubbles-outline'],
   ['/parent/community', 'people-circle-outline'], ['/parent/safety', 'shield-checkmark-outline'],

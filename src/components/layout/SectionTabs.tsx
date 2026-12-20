@@ -43,7 +43,7 @@ export function SectionTabs({ role, junior, viewed }: { role: HubRole; junior: b
             const on = pressedHref ? pressedHref === s.web : found?.segment?.key === s.key;
             return (
               <li key={s.key} role="presentation">
-                <Link role="tab" aria-selected={on} href={s.web} onClick={() => press(s.web)} className="flex min-h-[44px] items-center justify-center text-center text-xs font-bold uppercase no-underline transition-colors duration-300" style={{ borderRadius: 10, letterSpacing: '.08em', ...(on ? { background: '#C6FF1A', color: '#0A1024' } : { color: 'rgba(255,255,255,.8)' }) }}>{s.label}</Link>
+                <Link role="tab" aria-selected={on} href={s.web} onClick={() => press(s.web)} className="flex min-h-[44px] items-center justify-center text-center text-xs font-bold uppercase no-underline transition-colors duration-300" style={{ borderRadius: 10, letterSpacing: segments.length > 4 ? '.03em' : '.08em', fontSize: segments.length > 4 ? 11 : undefined, padding: '0 2px', ...(on ? { background: '#C6FF1A', color: '#0A1024' } : { color: 'rgba(255,255,255,.8)' }) }}>{s.label}</Link>
               </li>
             );
           })}

@@ -50,7 +50,7 @@ describe('Academy Levels and the Net Plan page', () => {
   const { tabsFor, locate } = jest.requireActual('@/lib/nav/hubs') as typeof import('@/lib/nav/hubs');
   it('Levels is the first Academy segment and each Academy path highlights its own', () => {
     const academy = tabsFor('player').find((t) => t.key === 'academy')!;
-    expect(academy.segments.map((s) => s.label)).toEqual(['Levels', 'Match Play', 'Net Plan', 'Coach AI']);
+    expect(academy.segments.map((s) => s.label)).toEqual(['Levels', 'Match Play', 'Net Plan', 'Cricket IQ', 'Coach AI']);
     const seg = (p: string) => locate('player', p, '')?.segment?.key;
     expect(seg('/academy')).toBe('levels');
     expect(seg('/academy/lesson/abc')).toBe('levels');

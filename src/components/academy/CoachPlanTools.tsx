@@ -5,9 +5,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, CircleAlert, ClipboardCheck, Sparkles } from 'lucide-react';
+import { Check, CircleAlert, ClipboardCheck, Lightbulb, Sparkles } from 'lucide-react';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { ROLES } from '@/lib/academy/roles';
+import { IQ_BITES, IQ_PILLARS, PILLAR_TITLE, bitesIn } from '@/lib/academy/cricket-iq';
 import { area, card, field, label, note, postJson, primary, quiet } from '@/components/academy/plan-ui';
 
 type Day = { day: number; title: string; minutes: number; activity: string; lessonId: string | null; lessonTitle: string | null };
@@ -191,5 +192,55 @@ export function PlansToVerify({ items, onChanged }: { items: ReviewPlan[]; onCha
       </h2>
       {items.length === 0 ? <p style={note}>Nothing is waiting for you.</p> : items.map((item) => <ReviewCard key={item.id} item={item} onChanged={changed} />)}
     </section>
+  );
+}
+
+/** Linked coaches set any Cricket IQ bite for a player they coach, with an optional short note. */
+export function CoachIqAssign({ players }: { players: BuilderPlayer[] }) {
+  const [playerId, setPlayerId] = useState(players[0]?.id ?? '');
+  const [biteId, setBiteId] = useState(IQ_BITES[0].id);
+  const [noteText, setNoteText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  async function send() {
+    setBusy(true); setError(null); setDone(null);
+    try {
+      await postJson('/api/academy/iq', { action: 'assign', playerId, biteId, note: noteText });
+      setDone('Set for your player.'); setNoteText('');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not set that.'); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <Disclosure icon={Lightbulb} title="Set a Cricket IQ bite" hint="Pick a short read for one of your players">
+      {players.length === 0 ? (
+        <p style={note}>Once a player is linked to you, you can set them a bite here.</p>
+      ) : (
+        <div style={{ display: 'grid', gap: 10 }}>
+          <label style={label}>Player
+            <select style={field} value={playerId} onChange={(e) => setPlayerId(e.target.value)}>
+              {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+          <label style={label}>Bite
+            <select style={field} value={biteId} onChange={(e) => setBiteId(e.target.value)}>
+              {IQ_PILLARS.map((pl) => (
+                <optgroup key={pl} label={PILLAR_TITLE[pl]}>
+                  {bitesIn(pl).map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <label style={label}>Short note (optional)
+            <input style={field} maxLength={200} value={noteText} onChange={(e) => setNoteText(e.target.value)} />
+          </label>
+          <button type="button" style={{ ...primary, opacity: busy || !playerId ? 0.5 : 1 }} disabled={busy || !playerId} onClick={send}>Set this bite</button>
+          {error && <p role="alert" style={{ ...note, color: '#F8509A' }}>{error}</p>}
+          {done && <p role="status" style={note}>{done}</p>}
+        </div>
+      )}
+    </Disclosure>
   );
 }
