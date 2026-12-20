@@ -75,9 +75,14 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
       setError('This build is missing its server address.');
       return;
     }
-    // Android only passes the camera to a web page if the app itself already holds it
+    // Android only passes the camera to a web page if the app itself already holds it. Asking never holds
+    // the page back: if the request is slow or never answers, the page still opens.
     if (camera === '1' && Platform.OS === 'android') {
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA).catch(() => null);
+      try {
+        void Promise.resolve(PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA)).catch(() => null);
+      } catch {
+        // No camera permission is not a reason to leave the screen blank
+      }
     }
     // The phone's token is renewed first when it is old or about to run out
     const { source: next } = await buildAppSessionSource(supabase.auth, BASE_URL, path ?? '/analyse');
