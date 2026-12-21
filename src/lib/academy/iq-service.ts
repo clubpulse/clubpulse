@@ -34,7 +34,7 @@ export async function getIq(userId: string, today: string = ukToday()): Promise<
   const admin = createAdminClient();
   const [progress, assigned] = await Promise.all([
     readRows<ProgressRow>(admin.from('academy_iq_progress').select('bite_id, check_correct').eq('user_id', userId)),
-    readRows<AssignmentRow>(admin.from('academy_iq_assignments').select('id, coach_id, bite_id, note, created_at, completed_at').eq('player_id', userId).order('created_at', { ascending: false }).limit(20)),
+    readRows<AssignmentRow>(admin.from('academy_iq_assignments').select('id, coach_id, bite_id, note, created_at, completed_at').eq('player_id', userId).is('completed_at', null).order('created_at', { ascending: false }).limit(20)),
   ]);
   const open = assigned.filter((a) => !a.completed_at && isBiteId(a.bite_id));
   const names = new Map<string, string>();
