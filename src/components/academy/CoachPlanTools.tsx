@@ -23,6 +23,11 @@ const EXPERIENCE = [
   { key: 'experienced', label: 'Experienced' },
 ];
 
+/** Keep a stored id only while it is still in the list; otherwise take the first remaining option. */
+function keepId(current: string, items: { id: string }[]) {
+  return items.some((item) => item.id === current) ? current : (items[0]?.id ?? '');
+}
+
 function DayEditor({ days, onChange }: { days: Day[]; onChange: (days: Day[]) => void }) {
   const set = (i: number, patch: Partial<Day>) => onChange(days.map((d, n) => (n === i ? { ...d, ...patch } : d)));
   return (
@@ -43,6 +48,8 @@ export function CoachPlanBuilder({ players, squads }: { players: BuilderPlayer[]
   const [mode, setMode] = useState<'player' | 'squad'>('player');
   const [playerId, setPlayerId] = useState(players[0]?.id ?? '');
   const [squadId, setSquadId] = useState(squads[0]?.id ?? '');
+  const playerPick = keepId(playerId, players);
+  const squadPick = keepId(squadId, squads);
   const [focus, setFocus] = useState('');
   const [role, setRole] = useState('all-rounder');
   const [experience, setExperience] = useState('improving');
@@ -55,9 +62,9 @@ export function CoachPlanBuilder({ players, squads }: { players: BuilderPlayer[]
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  const target = mode === 'squad' ? { squadId } : { playerId };
+  const target = mode === 'squad' ? { squadId: squadPick } : { playerId: playerPick };
   const request = { ...target, focus, role, sessions, minutes, experience, guidance };
-  const ready = focus.trim().length >= 3 && (mode === 'squad' ? !!squadId : !!playerId);
+  const ready = focus.trim().length >= 3 && (mode === 'squad' ? !!squadPick : !!playerPick);
 
   async function build() {
     setBusy(true); setError(null); setDone(null);
@@ -95,11 +102,11 @@ export function CoachPlanBuilder({ players, squads }: { players: BuilderPlayer[]
         </div>
         {mode === 'player' ? (
           <label style={label}>Player
-            <select style={field} value={playerId} onChange={(e) => setPlayerId(e.target.value)}>{players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+            <select style={field} value={playerPick} onChange={(e) => setPlayerId(e.target.value)}>{players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
           </label>
         ) : (
           <label style={label}>Squad
-            <select style={field} value={squadId} onChange={(e) => setSquadId(e.target.value)}>{squads.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.playerIds.length})</option>)}</select>
+            <select style={field} value={squadPick} onChange={(e) => setSquadId(e.target.value)}>{squads.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.playerIds.length})</option>)}</select>
           </label>
         )}
         <label style={label}>Focus<input style={field} maxLength={200} placeholder="For example, playing spin" value={focus} onChange={(e) => setFocus(e.target.value)} /></label>
@@ -198,6 +205,7 @@ export function PlansToVerify({ items, onChanged }: { items: ReviewPlan[]; onCha
 /** Linked coaches set any Cricket IQ bite for a player they coach, with an optional short note. */
 export function CoachIqAssign({ players }: { players: BuilderPlayer[] }) {
   const [playerId, setPlayerId] = useState(players[0]?.id ?? '');
+  const playerPick = keepId(playerId, players);
   const [biteId, setBiteId] = useState(IQ_BITES[0].id);
   const [noteText, setNoteText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -207,7 +215,7 @@ export function CoachIqAssign({ players }: { players: BuilderPlayer[] }) {
   async function send() {
     setBusy(true); setError(null); setDone(null);
     try {
-      await postJson('/api/academy/iq', { action: 'assign', playerId, biteId, note: noteText });
+      await postJson('/api/academy/iq', { action: 'assign', playerId: playerPick, biteId, note: noteText });
       setDone('Set for your player.'); setNoteText('');
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not set that.'); }
     finally { setBusy(false); }
@@ -220,7 +228,7 @@ export function CoachIqAssign({ players }: { players: BuilderPlayer[] }) {
       ) : (
         <div style={{ display: 'grid', gap: 10 }}>
           <label style={label}>Player
-            <select style={field} value={playerId} onChange={(e) => setPlayerId(e.target.value)}>
+            <select style={field} value={playerPick} onChange={(e) => setPlayerId(e.target.value)}>
               {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
@@ -236,7 +244,7 @@ export function CoachIqAssign({ players }: { players: BuilderPlayer[] }) {
           <label style={label}>Short note (optional)
             <input style={field} maxLength={200} value={noteText} onChange={(e) => setNoteText(e.target.value)} />
           </label>
-          <button type="button" style={{ ...primary, opacity: busy || !playerId ? 0.5 : 1 }} disabled={busy || !playerId} onClick={send}>Set this bite</button>
+          <button type="button" style={{ ...primary, opacity: busy || !playerPick ? 0.5 : 1 }} disabled={busy || !playerPick} onClick={send}>Set this bite</button>
           {error && <p role="alert" style={{ ...note, color: '#F8509A' }}>{error}</p>}
           {done && <p role="status" style={note}>{done}</p>}
         </div>

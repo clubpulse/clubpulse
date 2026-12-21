@@ -14,6 +14,7 @@ function table(name: string) {
   let patch: Row | null = null;
   let inserted: Row[] | null = null;
   let limit = Infinity;
+  let orderBy: { col: string; ascending: boolean } | null = null;
   const run = () => {
     if (inserted) {
       if (name === 'academy_iq_assignments') {
@@ -23,7 +24,11 @@ function table(name: string) {
       db[name] = (db[name] ?? []).concat(inserted);
       return { data: inserted, error: null };
     }
-    const rows = (db[name] ?? []).filter((r) => filters.every((f) => f(r)));
+    let rows = (db[name] ?? []).filter((r) => filters.every((f) => f(r)));
+    if (orderBy) {
+      const { col, ascending } = orderBy;
+      rows = [...rows].sort((a, b) => String(a[col] ?? '').localeCompare(String(b[col] ?? '')) * (ascending ? 1 : -1));
+    }
     if (patch) { rows.forEach((r) => Object.assign(r, patch)); return { data: rows, error: null }; }
     return { data: rows.slice(0, limit), error: null };
   };
@@ -32,7 +37,7 @@ function table(name: string) {
   q.eq = (c: string, v: unknown) => { filters.push((r) => r[c] === v); return q; };
   q.in = (c: string, v: unknown[]) => { filters.push((r) => v.includes(r[c])); return q; };
   q.is = (c: string, v: unknown) => { filters.push((r) => (r[c] ?? null) === v); return q; };
-  q.order = () => q;
+  q.order = (c: string, opts?: { ascending?: boolean }) => { orderBy = { col: c, ascending: opts?.ascending !== false }; return q; };
   q.limit = (n: number) => { limit = n; return q; };
   q.insert = (rows: Row | Row[]) => { inserted = (Array.isArray(rows) ? rows : [rows]).map((r) => ({ id: `id-${++ids}`, created_at: '2026-12-20T09:00:00Z', completed_at: null, ...r })); return q; };
   q.update = (p: Row) => { patch = p; return q; };
@@ -212,6 +217,19 @@ describe('today state', () => {
     expect(iq.completed).toEqual(['own-your-patch']);
     expect(iq.featuredId).toBe(featuredBite('2026-12-20').id);
     expect(iq.total).toBe(12);
+  });
+
+  it('still lists an older open assignment after twenty newer completed ones', async () => {
+    db.academy_iq_assignments = [
+      { id: 'open-old', coach_id: 'coach', player_id: 'p1', bite_id: 'own-your-patch', note: 'Keep this', created_at: '2026-12-01T09:00:00Z', completed_at: null },
+      ...Array.from({ length: 20 }, (_, i) => ({
+        id: `done-${i}`, coach_id: 'coach', player_id: 'p1', bite_id: 'picking-length-early', note: null,
+        created_at: `2026-12-${String(i + 2).padStart(2, '0')}T09:00:00Z`, completed_at: '2026-12-21T09:00:00Z',
+      })),
+    ];
+    const iq = await getIq('p1');
+    expect(iq.assignments.map((a) => a.id)).toEqual(['open-old']);
+    expect(iq.assignments[0]).toMatchObject({ biteId: 'own-your-patch', note: 'Keep this', coachName: 'Sam Coach' });
   });
 });
 
