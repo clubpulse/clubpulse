@@ -4,20 +4,20 @@ import type { Calibration } from './calibration';
 export const BATTING_CALIBRATION: Calibration = {
   "source": "synthetic",
   "k": {
-    "batFrontKnee": 0.58,
-    "batBackKnee": 0.62,
-    "headOverFrontKnee": 0.6,
-    "hipOpenness": 1.64,
+    "batFrontKnee": 0.66,
+    "batBackKnee": 0.61,
+    "headOverFrontKnee": 0.7,
+    "hipOpenness": 1.65,
     "shoulderOpenness": 1.64,
-    "weightTransfer": 1.02,
-    "headDrift": 0.92,
-    "battingStride": 1.47,
-    "triggerTiming": 4.03,
-    "batPathAngle": 1.7,
-    "attackAngle": 3.1,
-    "batSpeed": 1.61,
-    "batFaceTilt": 2.2,
-    "backliftHeight": 0.88,
-    "backliftDirection": 1.63
+    "weightTransfer": 1.27,
+    "headDrift": 1.25,
+    "battingStride": 1.75,
+    "triggerTiming": 6.37,
+    "batPathAngle": 1.72,
+    "attackAngle": 3.61,
+    "batSpeed": 2.24,
+    "backliftHeight": 0.97,
+    "backliftDirection": 1.64,
+    "batFaceTilt": 1.63
   }
 };

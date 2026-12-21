@@ -1,7 +1,9 @@
 /**
  * Validates SHIFTUP metric accuracy.
  *
- *   npm run validate-metrics -- --synthetic [--sport bowling|batting] [--seeds 6] [--calibrate] [--ci] [--cells]
+ *   npm run validate-metrics -- --synthetic [--sport bowling|batting] [--seeds 6] [--seed-base 1000] [--calibrate] [--ci] [--cells]
+ *       batting only: [--legacy-scenes] [--hand right|left] [--shutter 0.001] [--ball | --no-ball] [--no-blade]
+ *       (by default the ball is tracked on every other seed)
  *   npm run validate-metrics -- --truth path/to/truth.csv --poses path/to/poses/ [--sport bowling]
  *
  * Synthetic mode renders made-up skeletons with known angles under many camera conditions. Ground-truth mode
@@ -16,7 +18,7 @@ import { measureClip, type AccuracyClip } from '../../src/lib/accuracy/measure';
 import { ACCURACY_TARGETS } from '../../src/lib/accuracy/targets';
 import { runBowlingCase } from './bowling';
 import { measureBatting, type BattingClip } from '../../src/lib/accuracy/batting';
-import { EVENT_ROWS, eventTable, runBattingCase } from './batting';
+import { EVENT_ROWS, eventTable, RUN, runBattingCase } from './batting';
 import { accuracyTable, cellTable, ciChecks, conditionGrid, fitCalibration, parseTruthCsv, type Row } from './lib';
 
 function arg(name: string): string | undefined {
@@ -45,12 +47,19 @@ function fromGroundTruth(csv: string, poses: string): Row[] {
 }
 
 async function main() {
+  RUN.legacy = flag('legacy-scenes');
+  if (arg('hand')) RUN.hand = arg('hand') as 'right' | 'left';
+  if (arg('shutter')) RUN.shutter = Number(arg('shutter'));
+  if (flag('ball')) RUN.ball = true;
+  if (flag('no-ball')) RUN.ball = false;
+  RUN.noBlade = flag('no-blade');
   const sport = (arg('sport') ?? 'bowling') as 'bowling' | 'batting';
   let rows: Row[];
   if (flag('synthetic')) {
     const n = Number(arg('seeds') ?? 6);
     const run = sport === 'bowling' ? runBowlingCase : runBattingCase;
-    const seeds = Array.from({ length: n }, (_, i) => 1000 + i);
+    const base = Number(arg('seed-base') ?? 1000);
+    const seeds = Array.from({ length: n }, (_, i) => base + i);
     rows = conditionGrid(seeds).flatMap((c) => run(c, CALIBRATION));
     if (flag('calibrate')) {
       // Fit on one set of seeds, then report on a different set, so the coverage shown is not the fit itself.
@@ -77,7 +86,7 @@ async function main() {
   if (flag('ci')) {
     const checks = ciChecks(rows);
     console.log('\nCI gate (mean error on recommended conditions must be at most 60% of target):');
-    for (const c of checks) console.log(`${c.ok ? (c.miss ? 'MISS' : 'PASS') : 'FAIL'}  ${c.metric}  ${c.mae.toFixed(2)} vs limit ${c.limit.toFixed(2)}  (n=${c.n})`);
+    for (const c of checks) console.log(`${c.ok ? (c.miss ? 'MISS' : 'PASS') : 'FAIL'}  ${c.metric}${c.note ? ` (${c.note})` : ''}  ${c.mae.toFixed(2)} vs limit ${c.limit.toFixed(2)}  (n=${c.n})`);
     if (checks.some((c) => !c.ok)) process.exit(1);
   }
 }

@@ -64,6 +64,12 @@ export type AccuracyTarget = {
    * (in the target's unit) instead of 60% of the target, so it cannot get worse, and it is published as a miss.
    */
   knownMiss?: { ceiling: number; why: string };
+  /**
+   * A measure whose target is met only when the ball is tracked through the hit, because the ball's path is the one thing
+   * that times the contact below a frame. The recommended conditions include the ball in view. Without it the measure
+   * is shown as a range, and CI holds its mean error without the ball to this ceiling so it cannot get worse.
+   */
+  needsBall?: { ceiling: number; why: string };
 };
 
 export const ACCURACY_TARGETS: Record<AccuracyId, AccuracyTarget> = {
@@ -95,9 +101,9 @@ export const ACCURACY_TARGETS: Record<AccuracyId, AccuracyTarget> = {
   backliftHeight: { label: 'Backlift height', unit: '°', target: 5, view: 'side-on', measured: true, group: 'Backlift', sport: 'batting' },
   backliftDirection: { label: 'Backlift direction', unit: '°', target: 5, view: 'behind', measured: true, group: 'Backlift', sport: 'batting' },
   batPathAngle: { label: 'Bat path at contact', unit: '°', target: 7, view: 'behind', measured: true, group: 'Bat', sport: 'batting', minFps: 120 },
-  attackAngle: { label: 'Downswing angle at contact', unit: '°', target: 7, view: 'side-on', measured: true, group: 'Bat', sport: 'batting', minFps: 240, knownMiss: { ceiling: 10, why: 'The bat turns about 14° per frame at 120 fps, so a contact timed to within one frame still moves the angle by more than the target. Even at 240 fps the synthetic error is above 60% of the target.' } },
-  batFaceTilt: { label: 'Bat face tilt at contact', unit: '°', target: 7, view: 'behind', measured: true, group: 'Bat', sport: 'batting', minFps: 240, knownMiss: { ceiling: 5.5, why: 'Same cause as the downswing angle: the tilt changes fast around contact, and the contact is timed to about a frame. It is right on the limit at 240 fps.' } },
-  batSpeed: { label: 'Bat speed at contact', unit: '%', target: 8, view: 'side-on', measured: true, group: 'Bat', sport: 'batting', minFps: 120 },
+  attackAngle: { label: 'Downswing angle at contact', unit: '°', target: 7, view: 'side-on', measured: true, group: 'Bat', sport: 'batting', minFps: 240, needsBall: { ceiling: 16, why: 'Without the ball, the contact is timed only from the bat itself, to about a frame. At 240 fps the bat turns about 7° a frame, and the angle changes with it.' } },
+  batFaceTilt: { label: 'Bat face tilt at contact', unit: '°', target: 7, view: 'behind', measured: true, group: 'Bat', sport: 'batting', minFps: 240 },
+  batSpeed: { label: 'Bat speed at contact', unit: '%', target: 8, view: 'side-on', measured: true, group: 'Bat', sport: 'batting', minFps: 120, needsBall: { ceiling: 12, why: 'The bat is speeding up as it reaches the ball and slows at once on contact, so a frame of timing error is several percent of speed. Only the ball times it closer.' } },
   triggerTiming: { label: 'Trigger against bowler release', unit: 'frames', target: 1, view: 'side-on', measured: true, group: 'Timing', sport: 'batting', maxFps: 120 },
   weightTransfer: { label: 'Weight transfer', unit: 'pp', target: 5, view: 'side-on', measured: true, group: 'Balance', sport: 'batting' },
   shotClass: { label: 'Shot type', unit: '%', target: 10, view: 'either', measured: true, group: 'Shot', sport: 'batting', minFps: 120 },
