@@ -59,6 +59,7 @@ export function HubScreen({ tab, camera, steps }: { tab: string; camera?: boolea
             </View>
           </ScrollView>
         )}
+        {segs.length > 4 && <View pointerEvents="none" style={styles.fade} />}
       </View>
       <View style={{ flex: 1 }}>
         <WebScreen key={current.web} path={withViewRole(current.web, role ?? 'player')} title={current.label} camera={camera && current.web.startsWith('/analyse')} steps={steps} />
@@ -70,10 +71,11 @@ export function HubScreen({ tab, camera, steps }: { tab: string; camera?: boolea
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
-  pills: { paddingVertical: 8 },
+  pills: { paddingVertical: 8, paddingRight: 24 },
   seg: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: '#121A36' },
-  pill: { minHeight: 40, paddingHorizontal: 14, borderRadius: 10, justifyContent: 'center' },
-  pillText: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '700', letterSpacing: 0.9, textTransform: 'uppercase' },
+  pill: { minHeight: 40, paddingHorizontal: 11, borderRadius: 10, justifyContent: 'center' },
+  pillText: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
+  fade: { alignSelf: 'stretch', width: 20, marginLeft: -20, backgroundColor: 'rgba(10,16,36,0.55)' },
   fallback: { flex: 1, padding: spacing.lg, justifyContent: 'center' },
   fallbackCard: { backgroundColor: '#121A36', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', padding: spacing.lg },
   fallbackTitle: { color: colors.white as string, fontSize: 18, fontWeight: '800' },
