@@ -29,7 +29,7 @@ export function PillarPageView({ pillar, sections: given, lead, calm = false, hi
       </header>
       {lead}
 
-      {sections.length === 0 && (
+      {sections.length === 0 && !lead && (
         <div className="app-card">
           <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.6, color: 'rgba(255,255,255,0.72)' }}>
             There is nothing here for your role yet. What is on the way is listed below.
