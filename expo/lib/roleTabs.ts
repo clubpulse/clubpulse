@@ -25,9 +25,9 @@ const HOME_COACH: RoleTab = { name: 'students', title: 'Students', icon: 'people
 const PLAYER: RoleTab[] = [
   HOME,
   { name: 'technique', title: 'Analysis', icon: 'analytics', color: '#FBBF24' },
-  { name: 'learn', title: 'Academy', icon: 'school', color: '#2DD4BF' },
-  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6', hideForJunior: true },
   { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA', hideForJunior: true },
+  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6', hideForJunior: true },
+  { name: 'learn', title: 'Academy', icon: 'school', color: '#2DD4BF' },
 ];
 
 const COACH: RoleTab[] = [

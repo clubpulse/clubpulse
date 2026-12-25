@@ -64,7 +64,7 @@ export function TopBar({ onOpenWeb }: { onOpenWeb?: (path: string, title: string
       <View style={s.bar}>
         <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Account and roles" accessibilityHint="Switch role, open your profile" style={s.pill}>
           <View style={[s.avatar, { backgroundColor: colour }]}><Text style={s.avatarText}>{(name || role || 'S').charAt(0).toUpperCase()}</Text></View>
-          <Text style={s.pillText} numberOfLines={1}>{role ? ROLE_NAME[role] : 'Account'}</Text>
+          <Text style={s.pillText} numberOfLines={1}>{role === 'player' && name.trim() ? name.trim().split(/\s+/)[0] : role ? ROLE_NAME[role] : 'Account'}</Text>
           <Ionicons name="chevron-down" size={14} color="#FFFFFF" />
         </Pressable>
         <Pressable onPress={() => router.push('/launch-scores' as never)} accessibilityRole="button" accessibilityLabel={`${balance.toLocaleString('en-GB')} Scores. Open your Scores`} style={s.scores}>

@@ -13,12 +13,12 @@ const PLAYER: HubTab[] = [
   { key: 'home', label: 'Home', icon: '', color: '#60A5FA', web: '/dashboard', segments: [seg('today', 'Today', '/dashboard'), seg('progress', 'Progress', '/development', ['/player-report']), seg('schedule', 'Schedule', '/small-group', ['/availability', '/match-day'])] },
   { key: 'analysis', label: 'Analysis', icon: '', color: '#FBBF24', web: '/technique', owns: ['/small-group'],
     segments: [seg('clip', 'Clip', '/analyse', ['/analyse/replay']), seg('net-lab', 'Net Lab', '/analyse?tab=netlab'), seg('history', 'History', '/coaching-history', ['/highlights'])] },
-  { key: 'academy', label: 'Academy', icon: '', color: '#2DD4BF', web: '/academy', owns: ['/games'],
-    segments: [seg('levels', 'Levels', '/academy', ['/academy/level', '/academy/lesson', '/academy/lessons', '/academy/pathways', '/academy/tracks', '/academy/progress', '/academy/certificate']), seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('cricket-iq', 'Cricket IQ', '/academy/iq'), seg('coach-ai', 'Coach AI', '/companion')] },
-  { key: 'wellness', label: 'Wellness', icon: '', color: '#F472B6', web: '/wellness', hideForJunior: true,
-    segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery and workload', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('support', 'Support', '/wellness/support')] },
   { key: 'community', label: 'Community', icon: '', color: '#60A5FA', web: '/community', hideForJunior: true,
     segments: [seg('feed', 'Feed', '/community/feed', ['/community/challenges']), seg('play', 'Play Near You', '/community/near', ['/community/match']), seg('coaches', 'Coaches', '/coaching'), seg('inbox', 'Inbox', '/community/notifications', ['/community/messages'])] },
+  { key: 'wellness', label: 'Wellness', icon: '', color: '#F472B6', web: '/wellness', hideForJunior: true,
+    segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery and workload', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('support', 'Support', '/wellness/support')] },
+  { key: 'academy', label: 'Academy', icon: '', color: '#2DD4BF', web: '/academy', owns: ['/games'],
+    segments: [seg('levels', 'Levels', '/academy', ['/academy/level', '/academy/lesson', '/academy/lessons', '/academy/pathways', '/academy/tracks', '/academy/progress', '/academy/certificate']), seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('cricket-iq', 'Cricket IQ', '/academy/iq'), seg('coach-ai', 'Coach AI', '/companion')] },
 ];
 
 const COACH: HubTab[] = [

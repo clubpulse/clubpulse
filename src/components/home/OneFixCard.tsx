@@ -6,8 +6,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { OneFix } from '@/lib/coach/one-fix';
+import { LastSessionThumb } from '@/components/home/LastSessionThumb';
 
-export function OneFixCard({ fix, bullets, chips }: { fix: OneFix; bullets: string[]; chips: string[] }) {
+export function OneFixCard({ fix, bullets, chips, thumb }: { fix: OneFix; bullets: string[]; chips: string[]; thumb: string | null }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -23,19 +24,23 @@ export function OneFixCard({ fix, bullets, chips }: { fix: OneFix; bullets: stri
   const shut = () => { setOpen(false); opener.current?.focus(); };
 
   return (
-    <div className="app-card app-lime">
-      <span className="app-eyebrow">YOUR ONE FIX</span>
-      <span className="app-big">{fix.title}</span>
-      <span style={{ fontSize: 14, lineHeight: 1.4 }}>{fix.why}</span>
-      <span style={{ fontSize: 14, fontWeight: 700 }}>Say: “{fix.cue}”</span>
-      <span style={{ fontSize: 13, lineHeight: 1.4 }}>{fix.drill}</span>
-      {chips.length > 0 && (
-        <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {chips.slice(0, 2).map((c) => <span key={c} style={{ padding: '2px 10px', borderRadius: 999, background: 'rgba(10,16,36,.12)', fontSize: 12, fontWeight: 700 }}>{c}</span>)}
-        </span>
-      )}
+    <div className="app-card app-lime" style={{ padding: '12px 14px', borderRadius: 20, gap: 8 }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'stretch' }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <span className="app-eyebrow">YOUR ONE FIX FOR NETS</span>
+          <span className="app-big" style={{ fontSize: 20, textWrap: 'balance' }}>{fix.title}</span>
+          <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.35 }}>Say to yourself: “{fix.cue}”</span>
+          <span style={{ fontSize: 13, lineHeight: 1.4, textWrap: 'pretty' }}>{fix.drill}</span>
+          {chips.length > 0 && (
+            <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {chips.slice(0, 2).map((c) => <span key={c} style={{ padding: '2px 10px', borderRadius: 999, background: 'rgba(10,16,36,.12)', fontSize: 12, fontWeight: 700 }}>{c}</span>)}
+            </span>
+          )}
+        </div>
+        <LastSessionThumb src={thumb} />
+      </div>
       <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Link href="/academy/plan" className="app-ink-pill">Turn it into a drill</Link>
+        <Link href="/academy/plan" className="app-ink-pill" style={{ marginTop: 0 }}>Practise this in nets</Link>
         <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" style={{ minHeight: 44, padding: '0 8px', background: 'none', border: 'none', color: '#0A1024', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>Why?</button>
       </span>
       {open && (

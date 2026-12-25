@@ -33,7 +33,7 @@ const SITE = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '') || 'https://www
 export const PRIVACY_URL: string | null = process.env.EXPO_PUBLIC_PRIVACY_URL || `${SITE}/privacy`;
 export const TERMS_URL: string | null = process.env.EXPO_PUBLIC_TERMS_URL || `${SITE}/terms`;
 
-// Launch bar: Home, Analysis, Academy, Wellness, Community. There is no Club tab at launch; a club admin reaches the
+// Launch bar: Home, Analysis, Community, Wellness, Academy. There is no Club tab at launch; a club admin reaches the
 // Club screens from their Home. Set this to bring the tab back.
 export const CLUB_TAB_ENABLED = process.env.EXPO_PUBLIC_CLUB_TAB_ENABLED === 'true';
 

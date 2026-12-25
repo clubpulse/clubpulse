@@ -92,7 +92,7 @@
   .app-v6 .app-signout { width: 44px; padding: 0; justify-content: center; }
   .app-v6 .app-signout-label { display: none; }
   .app-v6 .app-sheet { top: auto; left: 0; right: 0; width: auto; max-height: 86%; border-radius: 24px 24px 0 0; }
-  .app-v6 .app-content { padding: 0 18px 20px; gap: 14px; }
+  .app-v6 .app-content { padding: 0 18px calc(96px + env(safe-area-inset-bottom)); gap: 14px; }
   .app-v6 main { overflow-x: clip; }
 }
 
