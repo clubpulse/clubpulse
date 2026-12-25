@@ -86,6 +86,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const todayCards = page?.role === 'player' ? (
     <TodayPlayer
       userId={user.id}
+      firstName={profile.success ? (profile.data.display_name || profile.data.full_name || '').trim().split(/\s+/)[0] : ''}
       scoresThisWeek={play.success ? play.data.recent.filter((r) => r.created_at >= daysAgoIso(7)).reduce((n, r) => n + Math.max(0, r.amount), 0) : 0}
       nextUp={fixtures[0] ? { title: `Next match v ${(fixtures[0] as { opponent?: string | null }).opponent ?? 'TBC'}`, detail: String((fixtures[0] as { match_date?: string }).match_date ?? ''), href: '/availability' } : (() => { const n = nextStep({ clipToday: false }); return { title: n.title, detail: n.detail, href: n.href }; })()}
     />

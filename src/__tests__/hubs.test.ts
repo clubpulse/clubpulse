@@ -4,7 +4,7 @@ const labels = (r: Parameters<typeof tabsFor>[0], junior = false) => tabsFor(r, 
 
 describe('v6 tabs', () => {
   it('gives each role its five tabs', () => {
-    expect(labels('player')).toEqual(['Home', 'Analysis', 'Academy', 'Wellness', 'Community']);
+    expect(labels('player')).toEqual(['Home', 'Analysis', 'Community', 'Wellness', 'Academy']);
     expect(labels('coach')).toEqual(['Students', 'Reviews', 'Sessions', 'Messages', 'Community']);
     expect(labels('parent')).toEqual(['My Juniors', 'Progress', 'Messages', 'Community', 'Safety']);
   });

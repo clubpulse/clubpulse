@@ -10,7 +10,7 @@ describe('desktop content width', () => {
     expect(rule).toMatch(/width: 100%/);
     expect(rule).toMatch(/max-width: none/);
     expect(rule).not.toMatch(/1400px/);
-    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.app-v6 \.app-content \{ padding: 0 18px 20px; gap: 14px; \}/);
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.app-v6 \.app-content \{ padding: 0 18px calc\(96px \+ env\(safe-area-inset-bottom\)\); gap: 14px; \}/);
   });
 
   it('page wrappers no longer cap themselves at 980 px', () => {

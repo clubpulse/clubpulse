@@ -44,7 +44,7 @@ describe('app footer', () => {
     expect(readFileSync(join(process.cwd(), 'expo/app/academy.tsx'), 'utf8')).toContain("'/academy-coach'");
   });
   it('has five tabs per role, with the v6 names', () => {
-    expect(footer('player').map((t) => t.title)).toEqual(['Home', 'Analysis', 'Academy', 'Wellness', 'Community']);
+    expect(footer('player').map((t) => t.title)).toEqual(['Home', 'Analysis', 'Community', 'Wellness', 'Academy']);
     expect(footer('coach').map((t) => t.title)).toEqual(['Students', 'Reviews', 'Sessions', 'Messages', 'Community']);
     expect(footer('parent').map((t) => t.title)).toEqual(['My Juniors', 'Progress', 'Messages', 'Community', 'Safety']);
   });

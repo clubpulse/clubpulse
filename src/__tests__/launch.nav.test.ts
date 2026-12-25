@@ -16,7 +16,7 @@ afterAll(clear);
 const aud = (userRoles: string[], extra: Partial<{ memberRoles: string[]; junior: boolean; admin: boolean }> = {}) =>
   buildAudience({ userRoles, memberRoles: [], junior: false, admin: false, ...extra });
 const labels = (a: ReturnType<typeof aud>) => bottomLinksFor(a).map((l) => l.label);
-const PLAYER_BAR = ['Home', 'Analysis', 'Academy', 'Wellness', 'Community'];
+const PLAYER_BAR = ['Home', 'Analysis', 'Community', 'Wellness', 'Academy'];
 const COACH_BAR = ['Students', 'Reviews', 'Sessions', 'Messages', 'Community'];
 
 describe('launch bottom bar', () => {

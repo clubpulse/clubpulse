@@ -117,7 +117,10 @@ export function Navbar({ name, balance, showAdmin = false, pages = [], roleTitle
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const current = pages.find((p) => p.href === pathname) ?? pages.find((p) => p.title === roleTitle) ?? null;
-  const label = current?.title ?? roleTitle ?? 'Account';
+  const roleLabel = current?.title ?? roleTitle ?? 'Account';
+  // A player sees their first name on the chip; every other role keeps its role label. No name falls back to the role label.
+  const first = name.trim().split(/\s+/)[0] ?? '';
+  const label = (current?.role === 'player' || roleLabel === 'Player') && first ? first : roleLabel;
   const initial = (name.trim()[0] ?? 'A').toUpperCase();
   const close = () => { setOpen(false); opener.current?.focus(); };
 

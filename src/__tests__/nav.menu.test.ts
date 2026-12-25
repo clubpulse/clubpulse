@@ -150,7 +150,7 @@ describe('menu by role', () => {
     expect(club.links.slice(0, 5).map((l) => l.href)).toEqual(['/admin/club', '/admin/club/availability', '/admin/club/members', '/admin/club/finance', '/admin/club/safeguarding']);
   });
 
-  // The launch bottom bar (Home, Analysis, Academy, Wellness, Community) is tested in launch.nav.test.ts
+  // The launch bottom bar (Home, Analysis, Community, Wellness, Academy) is tested in launch.nav.test.ts
 
   it('groups the menu by the four pillars, with rewards alongside', () => {
     expect(NAV_GROUPS.map((g) => g.key)).toEqual(['matchday', 'technique', 'community', 'wellness', 'academy', 'scores', 'club']);
