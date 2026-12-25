@@ -70,7 +70,7 @@ export function HubScreen({ tab, camera, steps }: { tab: string; camera?: boolea
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   pills: { paddingVertical: 8, paddingRight: 24 },
   seg: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: '#121A36' },
   pill: { minHeight: 40, paddingHorizontal: 11, borderRadius: 10, justifyContent: 'center' },

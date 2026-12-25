@@ -41,5 +41,7 @@ describe('Academy V6 clean-up', () => {
     expect(src).toMatch(/pill: \{[^}]*paddingHorizontal: 11/);
     expect(src).toMatch(/pillText: \{[^}]*fontSize: 11[^}]*letterSpacing: 0\.5/);
     expect(src).toContain('styles.fade');
+    expect(src).toMatch(/fade: \{[^}]*marginLeft: -20/);
+    expect(src).not.toMatch(/row: \{[^}]*gap:/);
   });
 });
