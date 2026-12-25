@@ -19,7 +19,7 @@
 .app-v6 .app-topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 14px 32px; background: #0A1024; border-bottom: 1px solid rgba(255,255,255,.1); }
 .app-v6 .app-account { cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 4px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: #121A36; color: #fff; font-family: inherit; }
 .app-v6 .app-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; color: #0A1024; display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 15px; }
-.app-v6 .app-scores { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #C6FF1A; color: #0A1024; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; text-decoration: none; }
+.app-v6 .app-scores { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #C6FF1A; color: #0A1024; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; }
 .app-v6 .app-signout { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer; background: transparent; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 13px; font-weight: 700; font-family: inherit; transition: background .2s, border-color .2s; }
 .app-v6 .app-signout:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.6); }
 

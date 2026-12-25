@@ -27,6 +27,7 @@ const IN_APP_PATHS = [
   '/coaching', '/qualifications', '/privacy', '/terms', '/safeguarding', '/api',
   '/mentor-match', '/opposition-intel', '/cricket-cv', '/form-guide',
   '/coach', '/small-group', '/parent', '/community', '/academy', '/wellness', '/availability', '/match-day', '/join',
+  '/marketplace', '/kit-discounts',
 ];
 
 type Source = { uri: string; method: 'POST'; body: string; headers: Record<string, string> };

@@ -67,9 +67,9 @@ export function TopBar({ onOpenWeb }: { onOpenWeb?: (path: string, title: string
           <Text style={s.pillText} numberOfLines={1}>{role === 'player' && name.trim() ? name.trim().split(/\s+/)[0] : role ? ROLE_NAME[role] : 'Account'}</Text>
           <Ionicons name="chevron-down" size={14} color="#FFFFFF" />
         </Pressable>
-        <Pressable onPress={() => router.push('/launch-scores' as never)} accessibilityRole="button" accessibilityLabel={`${balance.toLocaleString('en-GB')} Scores. Open your Scores`} style={s.scores}>
-          <Ionicons name='disc-outline' size={16} color={C.ink} />
-          <Text style={s.scoresText}>{balance.toLocaleString('en-GB')}</Text>
+        <Pressable onPress={() => router.push('/launch-scores' as never)} accessibilityRole="button" accessibilityLabel={`${balance.toLocaleString('en-GB')} Scores. Open your Scores wallet`} style={s.scores}>
+          <Ionicons name="wallet-outline" size={16} color={C.ink} />
+          <Text style={s.scoresText}>{balance.toLocaleString('en-GB')} Scores</Text>
         </Pressable>
       </View>
 
@@ -121,11 +121,11 @@ export function TopBar({ onOpenWeb }: { onOpenWeb?: (path: string, title: string
 
 const s = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, backgroundColor: C.ink, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingLeft: 4, paddingRight: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: C.card, maxWidth: '65%' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingLeft: 4, paddingRight: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: C.card, maxWidth: '58%', flexShrink: 1 },
   avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 15, fontWeight: '800', color: C.ink },
   pillText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF', flexShrink: 1 },
-  scores: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.lime },
+  scores: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.lime, flexShrink: 0 },
   scoresText: { fontSize: 14, fontWeight: '800', color: C.ink, fontVariant: ['tabular-nums'] },
   scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(6,10,24,0.66)' },
   sheetWrap: { flex: 1, justifyContent: 'flex-end' },

@@ -10,7 +10,7 @@ const c = (key: string, title: string, headline: string, detail: string, href: s
 export const DEFAULT_CARDS: Record<PageRole, HomeCard[]> = {
   player: [
     c('next', 'Next step', 'Film a clip', 'Get one clear thing to fix.', '/analyse', 'Start'),
-    c('score', 'My score this week', 'Nothing yet', 'Check in or finish a lesson to start your week. It resets every Monday.', '/play', 'See my Scores', true),
+    c('score', 'My score this week', 'Nothing yet', 'Check in or finish a lesson to start your week. It resets every Monday.', '/launch-scores', 'See my Scores', true),
     c('fix', 'Latest fix', 'No clip yet', 'Film a shot or a delivery to get your first fix.', '/analyse', 'Analyse my technique', true),
     c('checkin', 'Daily check-in', 'How are you today?', 'Sleep, mood and soreness, in one minute.', '/wellness', 'Check in'),
   ],

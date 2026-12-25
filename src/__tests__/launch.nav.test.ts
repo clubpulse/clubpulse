@@ -70,7 +70,7 @@ describe('launch menu', () => {
 
   it('hides the fixtures, payments, volunteering, raffles and umpire pages', () => {
     const player = all(aud(['player', 'coach', 'parent', 'volunteer']));
-    for (const href of ['/match-day', '/availability', '/team-selection', '/season-wrap', '/finance', '/fee-offset', '/volunteer', '/raffle', '/scratch-cards', '/marketplace', '/auction']) {
+    for (const href of ['/match-day', '/availability', '/team-selection', '/season-wrap', '/finance', '/fee-offset', '/volunteer', '/raffle', '/scratch-cards', '/auction']) {
       expect(player).not.toContain(href);
       expect(isParked(href)).toBe(true);
     }
@@ -110,7 +110,8 @@ describe('launch menu', () => {
     ]));
     expect(player).toContain('/community/partnerships?view=find&want=coach&role=coach');
     expect(player).not.toContain('/noticeboard');
-    expect(player).not.toContain('/marketplace');
+    expect(player).toContain('/marketplace');
+    expect(player).toContain('/kit-discounts');
     expect(player).not.toContain('/clubhouse');
     const coach = all(aud(['coach'])).filter((h) => h.startsWith('/community') || h.includes('partnerships?'));
     expect(coach).not.toContain('/community/partnerships?view=find&want=coach&role=coach');
@@ -148,8 +149,8 @@ describe('role pages at launch', () => {
 describe('direct addresses', () => {
   const { isParkedPath } = jest.requireActual('@/lib/nav/menu') as typeof import('@/lib/nav/menu');
   it('sends parked pages home, including pages below them, and leaves launch pages alone', () => {
-    for (const p of ['/match-day', '/match-day/abc', '/finance', '/fee-offset', '/marketplace', '/auction', '/admin/club/finance', '/admin/club/availability', '/volunteer']) expect(isParkedPath(p)).toBe(true);
-    for (const p of ['/dashboard', '/analyse', '/academy/plan', '/wellbeing', '/community', '/community/feed', '/community/challenges', '/admin/club', '/admin/club/members', '/profile', '/player', '/parent']) expect(isParkedPath(p)).toBe(false);
+    for (const p of ['/match-day', '/match-day/abc', '/finance', '/fee-offset', '/auction', '/admin/club/finance', '/admin/club/availability', '/volunteer']) expect(isParkedPath(p)).toBe(true);
+    for (const p of ['/dashboard', '/analyse', '/academy/plan', '/wellbeing', '/community', '/community/feed', '/community/challenges', '/admin/club', '/admin/club/members', '/profile', '/player', '/parent', '/marketplace', '/kit-discounts', '/launch-scores']) expect(isParkedPath(p)).toBe(false);
   });
   it('opens them again behind the flags', () => {
     process.env.NEXT_PUBLIC_EXTRA_TABS_ENABLED = 'true'; process.env.NEXT_PUBLIC_FIXTURES_ENABLED = 'true'; process.env.NEXT_PUBLIC_CLUB_PAYMENTS_ENABLED = 'true';

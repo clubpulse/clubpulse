@@ -110,7 +110,7 @@ describe('Today view', () => {
     expect(today).not.toContain('app-cream');
   });
   it('shows nets sessions and scores earned, then Ask Coach AI and Next up', () => {
-    for (const t of ['THIS WEEK AT NETS', 'Nets sessions', 'Scores earned', 'Ask Coach AI', 'Ask anything about your game', 'Next up: ', 'Your next session', 'href="/companion"']) expect(today).toContain(t);
+    for (const t of ['THIS WEEK AT NETS', 'Nets sessions', 'Scores earned', 'href="/launch-scores"', 'Ask Coach AI', 'Ask anything about your game', 'Next up: ', 'Your next session', 'href="/companion"']) expect(today).toContain(t);
     expect(today.indexOf('THIS WEEK AT NETS')).toBeLessThan(today.indexOf('data-today-row="coach-ai"'));
     expect(today.indexOf('data-today-row="coach-ai"')).toBeLessThan(today.indexOf('data-today-row="next-up"'));
   });

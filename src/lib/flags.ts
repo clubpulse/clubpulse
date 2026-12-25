@@ -27,8 +27,8 @@ export const LAUNCH_HREFS: readonly string[] = [
   '/academy', '/academy/plan', '/games', '/qualifications',
   // Wellness: exactly six sections. Overview, Mental Skills, My Routine, Recovery and workload, Fitness, Support.
   '/wellness', '/wellness/skills', '/wellness/routine', '/wellness/recovery', '/wellness/fitness', '/wellness/support',
-  // Rewards: earn Scores
-  '/play',
+  // Rewards: earn Scores, then spend them
+  '/play', '/marketplace', '/kit-discounts',
   // Community (adults): Feed and Net Challenges. My Juniors is a parent's own children, live even while the network is closed.
   // Nets and Games stays at /community/near, behind the network flag.
   '/community/feed', '/community/challenges', '/parent/juniors',
