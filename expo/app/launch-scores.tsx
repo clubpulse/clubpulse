@@ -1,21 +1,24 @@
-// The Scores screen from the launch designs: This week, Best, Season, what each action is worth, and a gold flag when
-// this week is a personal best. Figures come from the server; nothing is worked out here.
+// The Scores screen: spendable wallet balance first, then this week, best week and season, then how to redeem.
+// Figures come from the server; nothing is worked out here.
 
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
-import { GlowCard, Hero } from '../components/Magic';
+import { C } from '../components/v6/colors';
 import { colors, display, fonts, spacing } from '../constants/theme';
 
 type ScoresData = {
-  weekly: number; best: number; season: number; isPersonalBest: boolean; weeklyMax: number; resets: string;
+  weekly: number; best: number; season: number; isPersonalBest: boolean; weeklyMax: number; resets: string; balance: number;
   table: Array<{ key: string; label: string; points: number }>;
 };
 const num = (n: number) => n.toLocaleString('en-GB');
 
 export default function LaunchScoresScreen() {
+  const router = useRouter();
   const [data, setData] = useState<ScoresData | null>(null);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -26,30 +29,52 @@ export default function LaunchScoresScreen() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
+  const openKit = () => router.push({ pathname: '/web', params: { path: '/kit-discounts', title: 'Kit Discounts' } } as never);
+
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.gold} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        <Hero from={colors.gold} to="#F59E0B">
-          <Text style={styles.eyebrow}>THIS WEEK</Text>
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={C.lime} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+        <View style={styles.hero}>
+          <Text style={styles.eyebrow}>READY TO SPEND</Text>
           <View style={styles.big}>
-            <Text style={styles.bigNum} accessibilityLabel={`${data?.weekly ?? 0} Scores this week`}>★ {num(data?.weekly ?? 0)}</Text>
-            {data?.isPersonalBest && <View style={styles.flag}><Text style={styles.flagText}>Personal best</Text></View>}
+            <Ionicons name="star-outline" size={28} color={C.lime} />
+            <Text style={styles.bigNum} accessibilityLabel={`${num(data?.balance ?? 0)} spendable Scores`}>{num(data?.balance ?? 0)}</Text>
           </View>
-          {!!data && <Text style={styles.reset}>Resets every {data.resets}</Text>}
-        </Hero>
+          <Text style={styles.reset}>Spendable Scores in your wallet</Text>
+        </View>
 
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.lg }} />}
+        {!data && !error && <ActivityIndicator size="large" color={C.lime} style={{ marginTop: spacing.lg }} />}
         {!!error && !data && <Text style={fonts.small}>{error}</Text>}
 
         {data && (
           <>
             <View style={styles.row}>
-              <GlowCard tint={colors.gold} slot={styles.half}><Text style={styles.label}>Best week</Text><Text style={styles.value}>{num(data.best)}</Text></GlowCard>
-              <GlowCard tint={colors.gold} slot={styles.half}><Text style={styles.label}>Season</Text><Text style={styles.value}>{num(data.season)}</Text></GlowCard>
+              <View style={[styles.card, styles.third]}>
+                <Text style={styles.label}>This week</Text>
+                <Text style={styles.value}>{num(data.weekly)}</Text>
+                {data.isPersonalBest && <View style={styles.flag}><Text style={styles.flagText}>Personal best</Text></View>}
+                <Text style={styles.hint}>Resets every {data.resets}</Text>
+              </View>
+              <View style={[styles.card, styles.third]}><Text style={styles.label}>Best week</Text><Text style={styles.value}>{num(data.best)}</Text></View>
+              <View style={[styles.card, styles.third]}><Text style={styles.label}>Season</Text><Text style={styles.value}>{num(data.season)}</Text></View>
             </View>
 
-            <GlowCard tint={colors.gold}>
+            <View style={styles.card}>
+              <Text style={styles.copy}>Swap Scores for rewards, gift cards, merch and kit discounts.</Text>
+              <Pressable onPress={() => router.push('/marketplace' as never)} accessibilityRole="button" accessibilityLabel="Redeem Scores" style={styles.cta}>
+                <Text style={styles.ctaText}>Redeem Scores</Text>
+              </Pressable>
+              <Pressable onPress={openKit} accessibilityRole="button" accessibilityLabel="Kit Discounts" style={styles.kit}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kitTitle}>Kit Discounts</Text>
+                  <Text style={styles.hint}>Spend Scores on cricket kit deals</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={C.lime} />
+              </Pressable>
+            </View>
+
+            <View style={styles.card}>
               <Text style={fonts.title}>What earns Scores</Text>
               <Text style={[fonts.small, { marginTop: 4 }]}>Each one counts once a day. The most you can earn in a week is about {num(data.weeklyMax)}.</Text>
               <View style={{ marginTop: spacing.md, gap: 10 }}>
@@ -60,7 +85,7 @@ export default function LaunchScoresScreen() {
                   </View>
                 ))}
               </View>
-            </GlowCard>
+            </View>
           </>
         )}
       </ScrollView>
@@ -71,16 +96,25 @@ export default function LaunchScoresScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  hero: { backgroundColor: C.card, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: 'rgba(255,255,255,0.72)' },
-  big: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md, marginTop: 6 },
-  bigNum: { fontFamily: display.heavy, fontSize: 44, color: colors.white, letterSpacing: -1 },
-  flag: { backgroundColor: 'rgba(250,204,21,0.22)', borderColor: 'rgba(250,204,21,0.7)', borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  flagText: { fontSize: 13, fontWeight: '800', color: '#FACC15' },
-  reset: { fontSize: 13, color: 'rgba(255,255,255,0.65)', marginTop: 6 },
+  big: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
+  bigNum: { fontFamily: display.heavy, fontSize: 44, color: colors.white, letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  reset: { fontSize: 13, color: 'rgba(255,255,255,0.72)', marginTop: 8 },
   row: { flexDirection: 'row', gap: spacing.md },
-  half: { flex: 1 },
-  label: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.6)' },
+  third: { flex: 1, minWidth: 0 },
+  card: { backgroundColor: C.card, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  label: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.72)' },
   value: { fontFamily: display.heavy, fontSize: 26, color: colors.white, marginTop: 6 },
+  weekLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
+  flag: { borderColor: 'rgba(198,255,26,0.45)', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  flagText: { fontSize: 11, fontWeight: '800', color: C.lime },
+  hint: { fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 6 },
+  copy: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.86)' },
+  cta: { marginTop: 14, minHeight: 48, borderRadius: 999, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
+  ctaText: { fontSize: 15, fontWeight: '800', color: C.ink },
+  kit: { marginTop: 8, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  kitTitle: { fontSize: 15, fontWeight: '700', color: colors.white },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  pts: { fontFamily: display.heavy, fontSize: 16, color: colors.gold },
+  pts: { fontFamily: display.heavy, fontSize: 16, color: C.lime },
 });

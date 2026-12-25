@@ -74,7 +74,7 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
         <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>THIS WEEK AT NETS</span>
         <div style={{ display: 'flex', gap: 10 }}>
           <div style={tile}><b style={{ fontFamily: display, fontWeight: 800, fontSize: 28, lineHeight: 1.1, color: '#fff' }}>{sessions}</b><span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>Nets sessions</span></div>
-          <div style={tile}><b style={{ fontFamily: display, fontWeight: 800, fontSize: 28, lineHeight: 1.1, color: '#C6FF1A' }}>{scoresThisWeek}</b><span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>Scores earned</span></div>
+          <Link href="/launch-scores" aria-label="Scores earned this week. Open Scores and rewards" style={{ ...tile, textDecoration: 'none' }}><b style={{ fontFamily: display, fontWeight: 800, fontSize: 28, lineHeight: 1.1, color: '#C6FF1A' }}>{scoresThisWeek}</b><span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>Scores earned</span></Link>
         </div>
       </div>
 

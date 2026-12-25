@@ -40,11 +40,15 @@ describe('Profile and Community for under-18s', () => {
 });
 
 describe('Scores screen', () => {
-  it('opens from the star in the top bar and shows week, best, season and the points table', () => {
-    expect(read('components/v6/TopBar.tsx')).toMatch(/router\.push\('\/launch-scores'/);
+  it('opens from the Scores pill in the top bar and shows wallet balance, week, best, season, redeem and the points table', () => {
+    const bar = read('components/v6/TopBar.tsx');
+    expect(bar).toMatch(/router\.push\('\/launch-scores'/);
+    expect(bar).toMatch(/Scores/);
     expect(read('app/_layout.tsx')).toMatch(/name="launch-scores"/);
     const s = read('app/launch-scores.tsx');
-    expect(s).toMatch(/THIS WEEK/); expect(s).toMatch(/Best week/); expect(s).toMatch(/Season/); expect(s).toMatch(/Personal best/); expect(s).toMatch(/What earns Scores/);
+    expect(s).toMatch(/READY TO SPEND/); expect(s).toMatch(/This week/); expect(s).toMatch(/Best week/); expect(s).toMatch(/Season/); expect(s).toMatch(/Personal best/); expect(s).toMatch(/What earns Scores/);
+    expect(s).toMatch(/Redeem Scores/); expect(s).toMatch(/\/marketplace/); expect(s).toMatch(/star-outline/);
+    expect(s).not.toMatch(/★/);
   });
 });
 

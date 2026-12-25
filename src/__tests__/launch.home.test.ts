@@ -36,6 +36,7 @@ describe('player', () => {
     const c = playerCards({ ...player, weekly: 120, personalBest: 120, isPersonalBest: true, season: 400 })[1];
     expect(c.headline).toBe('120');
     expect(c.detail).toContain('personal best');
+    expect(c.href).toBe('/launch-scores');
   });
   it('shows the latest fix and mark', () => {
     const c = playerCards({ ...player, latestMark: 72, latestFix: 'Keep your head still. Then watch the ball.' })[2];

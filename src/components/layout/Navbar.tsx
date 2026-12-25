@@ -77,6 +77,10 @@ function AccountSheet({ pages, name, showAdmin, current, onClose, allPages }: { 
             <span style={{ display: 'inline-flex' }}><AppIcon name="user" size={18} stroke={1.8} draw={false} /></span>
             <span style={{ flex: 1 }}><span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>Profile</span><span style={{ display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.75)' }}>{name}</span></span>
           </Link>
+          <Link href="/launch-scores" onClick={onClose} style={sheetLink}>
+            <span style={{ display: 'inline-flex' }}><AppIcon name="coins" size={18} stroke={1.8} draw={false} /></span>
+            <span style={{ flex: 1 }}><span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>Scores wallet</span><span style={{ display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.75)' }}>Balance, rewards and redemptions</span></span>
+          </Link>
           {showAdmin && (
             <Link href="/admin/club" onClick={onClose} style={sheetLink}>
               <span style={{ display: 'inline-flex', color: '#C6FF1A' }}><AppIcon name="shield" size={18} stroke={1.8} draw={false} /></span>
@@ -132,8 +136,8 @@ export function Navbar({ name, balance, showAdmin = false, pages = [], roleTitle
         <AppIcon name="chevron" size={14} stroke={2.4} draw={false} />
       </button>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
-        <Link href="/play" className="app-scores" aria-label={`Scores ${formatScores(balance)}`}>
-          <AppIcon name="coins" size={16} stroke={2.2} draw={false} />{formatScores(balance)}
+        <Link href="/launch-scores" className="app-scores" aria-label={`${formatScores(balance)} Scores. Open your Scores wallet`}>
+          <AppIcon name="coins" size={16} stroke={2.2} draw={false} />{formatScores(balance)} Scores
         </Link>
       </div>
       {open && <AccountSheet allPages={allPages} pages={pages} name={name} showAdmin={showAdmin} current={current} onClose={close} />}

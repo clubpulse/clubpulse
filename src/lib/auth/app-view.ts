@@ -40,6 +40,8 @@ const APP_PATHS = [
   '/community/partnerships',
   '/academy/play',
   '/academy/plan',
+  '/marketplace',
+  '/kit-discounts',
   '/academy/coach',
   '/analyse/replay',
 ];

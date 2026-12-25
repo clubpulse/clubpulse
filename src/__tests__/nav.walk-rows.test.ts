@@ -97,14 +97,14 @@ describe('Academy and Home rows land on a real screen', () => {
   });
   it('every Home card has a destination the phone knows, or no button at all', () => {
     expect(Object.keys(HOME_CARD_TITLES)).toEqual(['player', 'coach', 'parent', 'admin']);
-    for (const href of ['/wellness', '/analyse', '/academy/plan', '/play', '/profile', '/coaching-history', '/coaching?tab=coach', '/parent', '/parent/concern', '/admin/club/members', '/admin/club/safeguarding']) {
+    for (const href of ['/wellness', '/analyse', '/academy/plan', '/play', '/launch-scores', '/profile', '/coaching-history', '/coaching?tab=coach', '/parent', '/parent/concern', '/admin/club/members', '/admin/club/safeguarding']) {
       const t = cardTarget(href);
       expect({ href, ok: t !== null }).toEqual({ href, ok: true });
     }
     expect(cardTarget('/wellness')).toEqual({ screen: '/(tabs)/wellness/overview' });
   });
   it('every app screen a Home card points to exists', () => {
-    const screens = ['/academy-plan', '/rewards', '/(tabs)/profile', '/my-progress', '/safeguarding', '/(tabs)/club', '/analyse', '/(tabs)/wellness/overview'];
+    const screens = ['/academy-plan', '/rewards', '/launch-scores', '/(tabs)/marketplace', '/(tabs)/profile', '/my-progress', '/safeguarding', '/(tabs)/club', '/analyse', '/(tabs)/wellness/overview'];
     for (const s of screens) {
       const base = join(root, 'expo/app', s);
       expect({ s, ok: existsSync(`${base}.tsx`) || existsSync(join(base, 'index.tsx')) }).toEqual({ s, ok: true });
