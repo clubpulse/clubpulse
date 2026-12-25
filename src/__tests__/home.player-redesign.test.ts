@@ -122,6 +122,13 @@ describe('Today view', () => {
   it('leaves room above the tab bar on a phone', () => {
     expect(read('src/components/layout/app-v6.css')).toContain('env(safe-area-inset-bottom)');
   });
+  it('ends Player Home at the Today view, with no All player tools drawer', () => {
+    const dash = read('src/app/(dashboard)/dashboard/page.tsx');
+    expect(dash).toContain('<HomeTabs');
+    expect(dash).not.toContain('All player tools');
+    expect(dash).not.toContain('app-more');
+    expect(dash).toContain('<RolePageView');
+  });
   it('uses no emoji or tick glyphs', () => {
     for (const s of [today, fix, read('src/components/home/LastSessionThumb.tsx'), read('src/lib/home/nets.ts')]) expect(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B50]/u.test(s)).toBe(false);
   });

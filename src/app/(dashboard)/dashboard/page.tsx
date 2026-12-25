@@ -106,19 +106,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               progress={<PlayerProgress userId={user.id} />}
               schedule={<PlayerSchedule fixtures={fixtures as never[]} />}
             />
-          ) : todayCards}
-          {page.role === 'player' ? (
-            // The design's Today is the five cards above. The four cards and the tools grid stay one tap away.
-            <details className="app-more" style={{ maxWidth: 'none', borderRadius: 16, border: '1px solid rgba(255,255,255,0.12)', background: '#121A36' }}>
-              <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, padding: '14px 18px', fontWeight: 700, color: '#fff' }}>
-                <span>All player tools <span style={{ fontWeight: 500, color: 'rgba(255,255,255,0.72)' }}>every page, in one place</span></span>
-              </summary>
-              <div style={{ padding: '0 14px 14px' }}>
-                <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
-              </div>
-            </details>
           ) : (
-            <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
+            <>
+              {todayCards}
+              <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
+            </>
           )}
         </>
       ) : (
