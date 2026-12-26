@@ -2,7 +2,7 @@
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { xiCreateUser } from "@/lib/xi/client";
+import { ensureXiLink } from "@/lib/xi/link";
 import { ageOn, isPlausibleDob } from "@/lib/community/age";
 import { requestGuardianConsent } from "@/lib/community/guardian-consent";
 
@@ -96,25 +96,12 @@ export async function completeSignup({
     };
   }
 
-  // ── Provision The XI account — players only (silent, non-blocking) ───────
-  // Only players need an XI account (rewards wallet + fantasy points).
-  // Coaches, volunteers, parents and admins do not.
-  if (roles.includes('player')) {
-    const xiResult = await xiCreateUser({
-      clubpulse_user_id: userId,
-      name: fullName,
-      email,
-    });
-
-    if (xiResult?.xi_user_id) {
-      // Store xi_user_id on the profile so sync-match can look it up later
-      await admin
-        .from('profiles')
-        .update({ xi_user_id: xiResult.xi_user_id })
-        .eq('id', userId);
-      // Intentionally not returning on update error — xi_user_id can be
-      // backfilled later; sign-up must succeed regardless.
-    }
+  // ── Provision The XI account (silent, non-blocking) ───────────────────────
+  // Every role can have one (rewards wallet, fantasy points, contests). Under-18s are not provisioned here: The XI
+  // has prize contests for adults, so a junior is only ever linked after the parental-consent lock has cleared.
+  // Anyone missed (XI down, or an existing account) links on their first "Open The XI" tap.
+  if (!under18) {
+    await ensureXiLink(userId, email);
   }
 
   if (under18) {
