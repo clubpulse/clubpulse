@@ -1,133 +1,97 @@
 /**
  * POST /api/xi/sync-match
  *
- * Fires when a SHIFTUP scorecard is closed for a specific player.
- * Sends their performance to The XI and writes the resulting fantasy + rewards
- * points back to Supabase, then returns the breakdown to the caller.
+ * Sends the signed-in player's performance for one match to The XI (flat schema) and, the first time for that match,
+ * credits Scores: +3 (+5 more for player of the match). Also run for everyone on a scorecard when it is completed
+ * (see syncScorecardToXi), so this route is the manual / retry path. Safe to call again: The XI is idempotent per
+ * (xi_user_id, match_id) and the Scores ledger refuses a repeat of xi_match:<match_id>:<user_id>.
  *
- * Body:
- *   match_id       — SHIFTUP match/fixture UUID
- *   match_date     — ISO date string
- *   opposition     — opponent club name (optional)
- *   batting        — batting stats (optional)
- *   bowling        — bowling stats (optional)
- *   fielding       — fielding stats (optional)
- *   player_of_match — boolean (optional)
+ * Body: match_id, match_date (YYYY-MM-DD), opposition?, player_of_match?, and either the flat fields
+ *   (runs_scored, balls_faced, fours, sixes, overs_bowled, runs_conceded, wickets, catches, run_outs, stumpings)
+ *   or the older nested batting / bowling / fielding objects.
  *
- * Security: authenticated route — XI_API_KEY never leaves the server.
+ * Writes nothing else to the database beyond the Scores award (the old per-match tables and wallet writes are gone).
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
-import { createClient } from '@/lib/supabase/server';
 import { fail, unauthorized } from '@/lib/utils/http';
-import { xiSyncPerformance, type XiPerformanceInput } from '@/lib/xi/client';
+import { syncPlayerToXi, type XiStats } from '@/lib/xi/sync';
+
+type Body = Record<string, unknown> & {
+  batting?: { runs?: number; balls?: number; fours?: number; sixes?: number };
+  bowling?: { overs?: number; runs?: number; wickets?: number };
+  fielding?: { catches?: number; run_outs?: number; stumpings?: number };
+};
+
+const count = (v: unknown): number | null => {
+  if (v === undefined || v === null) return 0;
+  const x = Number(v);
+  return Number.isInteger(x) && x >= 0 && x <= 10000 ? x : null;
+};
 
 export async function POST(req: NextRequest) {
-  // ── Auth ──────────────────────────────────────────────────────────────────
   const { user } = await getRequestAuth(req);
   if (!user) return unauthorized();
 
-  // ── Parse body ────────────────────────────────────────────────────────────
-  let body: Omit<XiPerformanceInput, 'xi_user_id' | 'clubpulse_match_id'> & {
-    match_id: string;
-  };
-
+  let body: Body;
   try {
     body = await req.json();
   } catch {
     return fail('Invalid JSON body', 400);
   }
 
-  if (!body.match_id) return fail('match_id is required', 400);
-  if (!body.match_date) return fail('match_date is required', 400);
-  if (!body.batting && !body.bowling && !body.fielding) {
-    return fail('At least one of batting, bowling or fielding is required', 400);
-  }
+  const matchId = typeof body.match_id === 'string' ? body.match_id.trim() : '';
+  const matchDate = typeof body.match_date === 'string' ? body.match_date.trim() : '';
+  if (!matchId) return fail('match_id is required', 400);
+  if (!/^\d{4}-\d{2}-\d{2}/.test(matchDate)) return fail('match_date is required (YYYY-MM-DD)', 400);
 
-  // ── Look up xi_user_id from profile ───────────────────────────────────────
-  const supabase = await createClient();
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('xi_user_id')
-    .eq('id', user.id)
-    .single();
+  const b = body.batting, w = body.bowling, f = body.fielding;
+  const pick = (flat: unknown, nested: unknown) => (flat !== undefined ? flat : nested);
+  const parsed = {
+    runs_scored: count(pick(body.runs_scored, b?.runs)),
+    balls_faced: count(pick(body.balls_faced, b?.balls)),
+    fours: count(pick(body.fours, b?.fours)),
+    sixes: count(pick(body.sixes, b?.sixes)),
+    runs_conceded: count(pick(body.runs_conceded, w?.runs)),
+    wickets: count(pick(body.wickets, w?.wickets)),
+    catches: count(pick(body.catches, f?.catches)),
+    run_outs: count(pick(body.run_outs, f?.run_outs)),
+    stumpings: count(pick(body.stumpings, f?.stumpings)),
+  };
+  if (Object.values(parsed).some((v) => v === null)) return fail('Stats must be non-negative whole numbers', 400);
+  const overs = Number(pick(body.overs_bowled, w?.overs) ?? 0);
+  if (!Number.isFinite(overs) || overs < 0 || overs > 100) return fail('overs_bowled must be a number', 400);
 
-  if (profileError || !profile) {
-    return fail('Profile not found', 404);
-  }
+  const stats = { ...(parsed as Required<{ [K in keyof typeof parsed]: number }>), overs_bowled: overs } as XiStats;
+  if (!Object.values(stats).some((v) => (v ?? 0) > 0)) return fail('At least one batting, bowling or fielding stat is required', 400);
 
-  if (!profile.xi_user_id) {
-    // XI account not provisioned yet — not a hard failure
-    return NextResponse.json({
-      synced: false,
-      reason: 'XI account not linked — sign out and back in to link',
-    }, { status: 202 });
-  }
-
-  // ── Send to The XI ────────────────────────────────────────────────────────
-  const xiResult = await xiSyncPerformance({
-    xi_user_id: profile.xi_user_id,
-    clubpulse_match_id: body.match_id,
-    match_date: body.match_date,
-    opposition: body.opposition,
-    batting: body.batting,
-    bowling: body.bowling,
-    fielding: body.fielding,
-    player_of_match: body.player_of_match,
+  const out = await syncPlayerToXi({
+    userId: user.id,
+    matchId,
+    matchDate,
+    opposition: typeof body.opposition === 'string' ? body.opposition : null,
+    stats,
+    playerOfMatch: body.player_of_match === true,
   });
 
-  if (!xiResult) {
-    // The XI was unreachable — log but don't fail the scorecard flow
-    return NextResponse.json({
-      synced: false,
-      reason: 'The XI sync failed — will retry on next match',
-    }, { status: 202 });
-  }
-
-  // ── Write XI results back to SHIFTUP ────────────────────────────────────
-  // Store fantasy points and XI rewards on the match performance record
-  const { error: updateError } = await supabase
-    .from('match_performances')
-    .upsert({
-      user_id: user.id,
-      match_id: body.match_id,
-      xi_fantasy_points: xiResult.fantasy_points,
-      xi_rewards_points: xiResult.rewards_points,
-      xi_tier_multiplier: xiResult.tier_multiplier,
-      xi_synced_at: new Date().toISOString(),
-    }, { onConflict: 'user_id,match_id' });
-
-  if (updateError) {
-    console.error('[xi/sync-match] failed to write XI results to Supabase', updateError);
-    // Still return success — the data came back from XI, Supabase write is best-effort
-  }
-
-  // Also record the rewards earned as a wallet transaction on SHIFTUP
-  // so the player sees it in their SHIFTUP wallet history too
-  if (xiResult.rewards_points > 0) {
-    await supabase.from('wallet_transactions').insert({
-      user_id: user.id,
-      amount: xiResult.rewards_points,
-      title: body.opposition
-        ? `Match vs ${body.opposition} — XI Rewards`
-        : 'Match performance — XI Rewards',
-      category: 'xi_rewards',
-      occurred_at: body.match_date,
-    });
-
-    await supabase.rpc('increment_wallet_flexi', {
-      p_user_id: user.id,
-      p_amount: xiResult.rewards_points,
-    });
+  if (!out.synced) {
+    const reasons: Record<string, string> = {
+      not_linked: 'Your The XI account is not linked yet. Open The XI from Community to link it.',
+      account_locked: 'Your account is waiting for a parent to confirm.',
+      xi_unavailable: 'The XI could not be reached. It will send on the next try.',
+      profile_unavailable: 'Your profile could not be read.',
+    };
+    return NextResponse.json({ synced: false, reason: reasons[out.reason], code: out.reason }, { status: out.reason === 'account_locked' ? 403 : 202 });
   }
 
   return NextResponse.json({
     synced: true,
-    fantasy_points: xiResult.fantasy_points,
-    rewards_points: xiResult.rewards_points,
-    new_wallet_balance: xiResult.new_wallet_balance,
-    tier_multiplier: xiResult.tier_multiplier,
-    breakdown: xiResult.breakdown,
+    fantasy_points: out.result.fantasy_points,
+    rewards_points: out.result.rewards_points,
+    new_wallet_balance: out.result.new_wallet_balance,
+    tier_multiplier: out.result.tier_multiplier,
+    breakdown: out.result.breakdown,
+    scores_earned: out.scores,
   });
 }

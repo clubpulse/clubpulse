@@ -10,9 +10,11 @@ import { AppState, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet,
 import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { supabase } from '../lib/supabase';
 import { buildAppSessionSource, createRetryGuard, isSignInUrl } from '../lib/appSession';
+import { parseXiOpen } from '../lib/xiLaunch';
 import { parsePageMessage, stepsStateScript, type StepsBridge } from '../lib/stepsBridge';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
@@ -167,6 +169,12 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
           onShouldStartLoadWithRequest={allow}
           onNavigationStateChange={followTitle}
           onMessage={(event) => {
+            // Community "Open The XI": open The XI's own site in the in-app browser
+            const xiUrl = parseXiOpen(event.nativeEvent.data);
+            if (xiUrl) {
+              WebBrowser.openBrowserAsync(xiUrl).catch(() => undefined);
+              return;
+            }
             if (!steps) return;
             const message = parsePageMessage(event.nativeEvent.data);
             if (message === 'steps:ready') web.current?.injectJavaScript(stepsStateScript(steps.state));
