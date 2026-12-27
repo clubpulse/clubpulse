@@ -13,6 +13,7 @@ jest.mock('@/lib/xi/client', () => ({
   xiCreateSsoLink: (...a: unknown[]) => xiCreateSsoLink(...a),
   xiPublicUrl: () => 'https://www.the-xi.app',
 }));
+jest.mock('@/lib/xi/embed', () => jest.requireActual('@/lib/xi/embed'));
 
 import { GET } from '@/app/api/xi/launch/route';
 
@@ -47,6 +48,13 @@ describe('GET /api/xi/launch', () => {
   it('returns the link as JSON for the phone app', async () => {
     const r = await get('?format=json');
     expect(await r.json()).toEqual({ launch_url: 'https://www.the-xi.app/auth/shiftup-sso?token=t' });
+  });
+
+  it('appends embed=shiftup when SHIFTUP is showing The XI inside the app', async () => {
+    const r = await get('?format=json&embed=shiftup');
+    expect(await r.json()).toEqual({ launch_url: 'https://www.the-xi.app/auth/shiftup-sso?token=t&embed=shiftup' });
+    const redirected = await get('?embed=shiftup');
+    expect(redirected.headers.get('location')).toBe('https://www.the-xi.app/auth/shiftup-sso?token=t&embed=shiftup');
   });
 
   it('only forwards same-site paths', async () => {

@@ -33,6 +33,7 @@ const APP_PATHS = [
   '/parent/safety',
   '/parent/concern',
   '/community',
+  '/community/fantasy',
   '/community/feed',
   '/community/near',
   '/community/notifications',

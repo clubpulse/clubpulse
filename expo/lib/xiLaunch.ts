@@ -1,4 +1,4 @@
-// The phone's side of the Community "Open The XI" card. Keep in step with src/lib/xi/launch-bridge.ts.
+// The phone's side of the Community fantasy page. Keep in step with src/lib/xi/launch-bridge.ts.
 // Free of React Native imports so it can be tested on its own.
 
 export const XI_OPEN_TYPE = 'xi:open';

@@ -44,7 +44,7 @@ describe('security headers', () => {
   it('lets the captcha script and frame load, and nothing else new', async () => {
     const csp = (await headersFor('/'))['Content-Security-Policy-Report-Only'];
     expect(directive(csp, 'script-src')).toContain('https://challenges.cloudflare.com');
-    expect(directive(csp, 'frame-src')).toEqual(['https://challenges.cloudflare.com']);
+    expect(directive(csp, 'frame-src')).toEqual(['https://challenges.cloudflare.com', 'https://www.the-xi.app', 'https://the-xi.app']);
   });
 
   it('turns the camera on only for /analyse, and the microphone, location and payments off everywhere', async () => {

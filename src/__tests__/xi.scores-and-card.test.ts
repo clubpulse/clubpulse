@@ -59,11 +59,13 @@ describe('Open The XI bridge', () => {
     expect(webParse(JSON.stringify({ type: 'xi:open', url: 'https://www.the-xi.app.evil.com/' }))).toBeNull();
     expect(webParse(JSON.stringify({ type: 'xi:open', url: 'http://www.the-xi.app/' }))).toBeNull();
   });
-  it('the phone opens it in the in-app browser, before the steps check', () => {
+  it('the phone opens it in the in-app WebView, before the steps check', () => {
     const src = read('expo/app/web.tsx');
     expect(src).toMatch(/parseXiOpen\(event\.nativeEvent\.data\)/);
     expect(src.indexOf('parseXiOpen(event')).toBeLessThan(src.indexOf('if (!steps) return;'));
-    expect(src).toMatch(/WebBrowser\.openBrowserAsync\(xiUrl\)/);
+    expect(src).toMatch(/pathname: '\/xi'/);
+    expect(read('expo/app/xi.tsx')).toContain('react-native-webview');
+    expect(read('expo/app/_layout.tsx')).toContain('name="xi"');
   });
 });
 
@@ -74,7 +76,8 @@ describe('Community card (V6, no emojis)', () => {
     expect(card).toContain('Open The XI');
     expect(card).toContain('#C6FF1A');
     expect(card).toContain('#0A1024');
-    expect(card).toContain('/api/xi/launch');
+    expect(card).toContain('/community/fantasy');
+    expect(card).not.toContain('target="_blank"');
     expect(card).toMatch(/earns SHIFTUP Scores/);
     expect(card).not.toContain('—');
   });
