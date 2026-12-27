@@ -51,7 +51,7 @@ export default function SubpageV6({ page }: { page: string }) {
     roleCols: s.mobile ? '1fr' : 'repeat(3,minmax(0,1fr))',
     planCols: s.mobile ? '1fr' : (s.wide ? 'repeat(' + pr.cols + ',minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'),
     phoneZoom: s.vw < 440 ? String(Math.max(0.7, (s.vw - 64) / 380).toFixed(3)) : '1',
-    safetyPoints: ['Under-18 Community is off by default. Verified parents can switch it ON or OFF anytime.', 'U-18 spaces stay age-banded and separate from 18+.', 'No direct adult-to-child messaging. Profiles and clips are private by default.'],
+    safetyPoints: ['The Community is open to adult players on the web. It is not yet open to under-18s.', 'Any future opening to under-18s would depend on parental verification and safeguarding approval.', 'Under-18s are kept out of adult spaces.'],
     plans: pr.cards, planFoot: pr.foot,
     appTabs: T.map((t: any, i: number) => { const on = i === c; return { n: '0' + (i + 1), label: t.label, color: t.color, desc: t.desc, hud: t.hud, sel: String(on), go: go(i), fg: on ? 'var(--su-white)' : w72, numFg: on ? t.color : w72, dotO: on ? 1 : 0, rows: on ? '1fr' : '0fr' }; }),
     screens: T.map((t: any, i: number) => { const on = i === c; return { blocks: t.blocks, o: on ? 1 : 0, t: on ? 'none' : (i < c ? 'translateY(-16px)' : 'translateY(16px)'), pe: on ? 'auto' : 'none', hidden: String(!on) }; }),

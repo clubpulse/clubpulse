@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-/* AUTO-GENERATED from the SHIFTUP design (SHIFTUP Pricing.dc.html) by dc2tsx.py. Do not edit by hand: regenerate. */
+/* MAINTENANCE: this file began as generated output (dc2tsx.py from SHIFTUP Pricing.dc.html). The generator and the .dc.html source are not in this repository, and the committed file has since been edited by hand (V7 phase 1 onwards). Treat it as the maintained source and edit it directly. Do not regenerate it from an external copy of the design without a reviewed diff: that would overwrite the V7 copy and layout. See docs/design-v7/HOMEPAGE_AUDIT.md. */
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
+import { rov, tabKeys } from './tab-keys';
 
 export function RenderPricing(v: any, C: any) {
   const { openClub, clubFeatures, clubHref, clubNoteVis, clubStr, foot, isClubs, isIndividuals, knobBg, knobX, plans, roleTabs, showClub, toggleClub, topTabs, trackBg } = v;
@@ -22,10 +23,10 @@ export function RenderPricing(v: any, C: any) {
             Free to start. Paid month on month, cancel anytime. Paid upgrades are taken securely on the web through Square.
           </p>
         </div>
-        <div role="tablist" aria-label="Plan type" style={css(`margin-top:clamp(32px,4vw,56px);display:flex;gap:28px;border-bottom:1px solid rgba(255,255,255,.12)`)}>
+        <div role="tablist" onKeyDown={tabKeys} aria-label="Plan type" style={css(`margin-top:clamp(32px,4vw,56px);display:flex;gap:28px;border-bottom:1px solid rgba(255,255,255,.12)`)}>
           {topTabs.map((tt, __i) => (
             <Fragment key={__i}>
-              <button role="tab" aria-selected={tt.sel} onClick={tt.go} style={css(`cursor:pointer;margin-bottom:-1px;min-height:52px;padding:0 2px;border:0;border-bottom:2px solid ${tt.line};background:transparent;color:${tt.fg};font-family:var(--font-display);font-size:20px;font-weight:800;transition:color .3s cubic-bezier(.16,1,.3,1),border-color .3s cubic-bezier(.16,1,.3,1)`)}>
+              <button role="tab" aria-selected={tt.sel} tabIndex={rov(tt.sel)} onClick={tt.go} style={css(`cursor:pointer;margin-bottom:-1px;min-height:52px;padding:0 2px;border:0;border-bottom:2px solid ${tt.line};background:transparent;color:${tt.fg};font-family:var(--font-display);font-size:20px;font-weight:800;transition:color .3s cubic-bezier(.16,1,.3,1),border-color .3s cubic-bezier(.16,1,.3,1)`)}>
                 {tt.label}
               </button>
             </Fragment>
@@ -89,10 +90,10 @@ export function RenderPricing(v: any, C: any) {
         {isIndividuals ? (
           <>
           <div style={css(`margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px`)}>
-            <div role="tablist" aria-label="Pricing for" style={css(`display:inline-flex;padding:4px;border-radius:999px;background:#121A36;border:1px solid rgba(255,255,255,.12)`)}>
+            <div role="tablist" onKeyDown={tabKeys} aria-label="Pricing for" style={css(`display:inline-flex;padding:4px;border-radius:999px;background:#121A36;border:1px solid rgba(255,255,255,.12)`)}>
               {roleTabs.map((t, __i) => (
                 <Fragment key={__i}>
-                  <button role="tab" aria-selected={t.sel} onClick={t.go} style={css(`cursor:pointer;min-width:104px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:${t.bg};color:${t.fg};font-size:14px;font-weight:700;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
+                  <button role="tab" aria-selected={t.sel} tabIndex={rov(t.sel)} onClick={t.go} style={css(`cursor:pointer;min-width:104px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:${t.bg};color:${t.fg};font-size:14px;font-weight:700;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
                     {t.label}
                   </button>
                 </Fragment>
@@ -110,7 +111,7 @@ export function RenderPricing(v: any, C: any) {
             ) : null}
           </div>
           <p style={css(`margin:14px 0 0;min-height:42px;font-size:13px;line-height:1.6;color:rgba(255,255,255,.78);max-width:90ch;visibility:${clubNoteVis}`)}>
-            Preview calculator. The 20% club saving is verified at sign-up through your club invite link, club code or club admin approval, and ends automatically if the club plan ends or you leave the club. It stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores (500 Scores = £1), never below £0.
+            Preview calculator. The 20% club saving is verified at sign-up through your club invite link, club code or club admin approval, and ends automatically if the club plan ends or you leave the club. It stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores, never below £0.
           </p>
           <div style={css(`display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(12px,1.0416666667vw,24px);margin-top:24px;align-items:stretch`)}>
             {plans.map((pl, __i) => (
@@ -178,7 +179,7 @@ export function RenderPricing(v: any, C: any) {
             <li style={css(`display:flex;gap:10px`)}>
               <span aria-hidden="true" style={css(`flex:none;width:6px;height:6px;margin-top:8px;border-radius:50%;background:#C6FF1A`)}></span>
               <span>
-                {"Earn Scores as you train, coach or support. 500 Scores = £1. "}
+                {"Earn Scores as you train, coach or support. "}
                 <Link href="/scores" style={css(`color:#C6FF1A;text-decoration:underline;text-underline-offset:4px`)}>
                   How Scores work
                 </Link>

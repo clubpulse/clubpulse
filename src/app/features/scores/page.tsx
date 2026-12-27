@@ -125,7 +125,7 @@ export default function ScoresPage() {
           <div>
             <p className="sr-eyebrow">Scores</p>
             <h1 className="sr-h1">Scores you earn <span className="gold">by taking part.</span></h1>
-            <p className="sr-sub">Players earn Scores for taking part. Scores are never sold and are not a fifth pillar. 500 Scores equal £1. A tier multiplies what you earn: Bronze 1×, Silver 2×, Gold 3× and Platinum 4×.</p>
+            <p className="sr-sub">Players earn Scores for taking part. Scores are never sold and are not a fifth pillar. A tier multiplies what you earn: Bronze 1×, Silver 2×, Gold 3× and Platinum 4×.</p>
             <div className="sr-btns">
               <Link href="/contact" className="sr-btn-red">Get started →</Link>
               <Link href="/for-players" className="sr-btn-ghost">See the four pillars</Link>
@@ -135,7 +135,7 @@ export default function ScoresPage() {
           <div className="sr-board">
             <div className="sr-board-header">
               <div className="sr-board-title">Scores you can earn</div>
-              <div className="sr-board-season">500 Scores = £1</div>
+              <div className="sr-board-season">Earn Scores as you train</div>
             </div>
             <div className="sr-rows">
               <div className="sr-row" style={{gridTemplateColumns:'26px 1fr 48px 48px',padding:'6px 10px',background:'transparent',border:'none'}}>
@@ -178,7 +178,7 @@ export default function ScoresPage() {
           <div className="sr-section">
             <p className="sr-section-eyebrow">How Scores work</p>
             <h2 className="sr-section-h2">How you earn them.</h2>
-            <p className="sr-section-sub">Scores are a reward for taking part, not a runs-and-wickets leaderboard. Scores are never sold and are not a fifth pillar. 500 Scores equal £1. Your tier multiplies what you earn: Bronze 1×, Silver 2×, Gold 3× and Platinum 4×.</p>
+            <p className="sr-section-sub">Scores are a reward for taking part, not a runs-and-wickets leaderboard. Scores are never sold and are not a fifth pillar. Your tier multiplies what you earn: Bronze 1×, Silver 2×, Gold 3× and Platinum 4×.</p>
             <div className="sr-pts-grid">
               {[
                 { icon:'calendar', h:'Daily check-in', body:'The base is 5 Scores. The first two days pay that, days 3 and 4 pay double, days 5 and 6 pay triple, and day 7 is a scratch card.', val:'Base 5' },
@@ -203,13 +203,13 @@ export default function ScoresPage() {
         <div className="sr-rewards">
           <div className="sr-rewards-inner">
             <p className="sr-section-eyebrow">Rewards</p>
-            <h2 className="sr-section-h2">500 Scores is £1.</h2>
+            <h2 className="sr-section-h2">Scores you can redeem.</h2>
             <p className="sr-section-sub">Scores are worth money at a fixed rate, and a higher tier makes the same action worth more. The amounts below are the defaults.</p>
             <div className="sr-reward-cards">
               <div className="sr-reward-card featured">
                 <div className="sr-reward-icon"><Glyph e="banknote-with-pound-sign" /></div>
                 <div className="sr-reward-pts">The rate</div>
-                <div className="sr-reward-h">500 Scores = £1</div>
+                <div className="sr-reward-h">Redeem for rewards</div>
                 <div className="sr-reward-body">1,250 Scores are £2.50. The rate is the same everywhere in SHIFTUP.</div>
               </div>
               <div className="sr-reward-card">
@@ -234,7 +234,7 @@ export default function ScoresPage() {
           <h2 className="sr-section-h2">Common questions about Scores & Rewards.</h2>
           <div className="sr-faq-list">
             {[
-              ['What is a Score worth?', '500 Scores equal £1. That rate is the same across the app.'],
+              ['What is a Score worth?', 'Scores are a reward for taking part. See the Rewards section of the app for current redemption options.'],
               ['What do the tiers do?', 'They multiply what you earn. Bronze is 1×, Silver is 2×, Gold is 3× and Platinum is 4×. Free is Bronze, Pro is Silver, Elite is Gold and Legend is Platinum.'],
               ['How do players earn them?', 'By taking part: a daily check-in, training, an Academy lesson, a Community post, a wellness check-in, and the daily games and tasks. Each rule has its own default amount.'],
               ['Are Scores a performance leaderboard?', 'No. They are not calculated from runs, wickets or catches on the scorecard.'],
@@ -253,7 +253,7 @@ export default function ScoresPage() {
           <div className="sr-cta-inner">
             <div>
               <h2 className="sr-cta-h">Scores players can earn.</h2>
-              <p className="sr-cta-sub">500 Scores equal £1, with tiers from Bronze 1× to Platinum 4×.</p>
+              <p className="sr-cta-sub">Tiers run from Bronze 1× to Platinum 4×.</p>
             </div>
             <Link href="/contact" className="sr-cta-btn">Get started →</Link>
           </div>

@@ -1,15 +1,17 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-/* AUTO-GENERATED from the SHIFTUP design (SHIFTUP Scores.dc.html) by dc2tsx.py. Do not edit by hand: regenerate. */
+/* MAINTENANCE: this file began as generated output (dc2tsx.py from SHIFTUP Scores.dc.html). The generator and the .dc.html source are not in this repository, and the committed file has since been edited by hand (V7 phase 1 onwards). Treat it as the maintained source and edit it directly. Do not regenerate it from an external copy of the design without a reviewed diff: that would overwrite the V7 copy and layout. See docs/design-v7/HOMEPAGE_AUDIT.md. */
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
+import { rov, tabKeys } from './tab-keys';
 
 export function RenderScores(v: any, C: any) {
   const { earn, monthNote, order, roleTabs, tiers } = v;
   return (
     <>
       <C.SiteNav current="scores" />
+      <main id="main">
       <header style={css(`padding:clamp(140px,14vw,200px) max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) clamp(64px,7vw,112px);display:flex;flex-direction:column;gap:18px`)}>
         <span data-hx="eyebrow" style={css(`align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
           SHIFTUP Scores
@@ -18,7 +20,7 @@ export function RenderScores(v: any, C: any) {
           Turn every session into real savings.
         </h1>
         <p data-hx="sub" style={css(`margin:0;font-size:17px;line-height:1.55;color:rgba(255,255,255,.85);max-width:56ch`)}>
-          Players, Coaches and Parents earn Scores through everyday cricket activity. 500 Scores = £1, and you can stack them with verified 20% Club savings and promo codes at Square UK checkout.
+          Players, Coaches and Parents earn Scores through everyday cricket activity, and you can stack them with verified 20% Club savings and promo codes at Square UK checkout.
         </p>
       </header>
       <section style={css(`padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) clamp(80px,9vw,140px)`)}>
@@ -26,10 +28,13 @@ export function RenderScores(v: any, C: any) {
           <h2 data-rv="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(36px,4.4vw,72px);line-height:1;letter-spacing:-.02em`)}>
             How you earn.
           </h2>
-          <div role="tablist" aria-label="Earn as" style={css(`display:inline-flex;padding:4px;border-radius:999px;background:#121A36;border:1px solid rgba(255,255,255,.12)`)}>
+          <p style={css(`flex-basis:100%;margin:0;font-size:14px;line-height:1.55;color:rgba(255,255,255,.78);max-width:62ch`)}>
+            Amounts shown are examples and can change. Your current earning amounts are shown in the app.
+          </p>
+          <div role="tablist" onKeyDown={tabKeys} aria-label="Earn as" style={css(`display:inline-flex;padding:4px;border-radius:999px;background:#121A36;border:1px solid rgba(255,255,255,.12)`)}>
             {roleTabs.map((t, __i) => (
               <Fragment key={__i}>
-                <button role="tab" aria-selected={t.sel} onClick={t.go} style={css(`cursor:pointer;min-width:100px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:${t.bg};color:${t.fg};font-size:14px;font-weight:700;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
+                <button role="tab" aria-selected={t.sel} tabIndex={rov(t.sel)} onClick={t.go} style={css(`cursor:pointer;min-width:100px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:${t.bg};color:${t.fg};font-size:14px;font-weight:700;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
                   {t.label}
                 </button>
               </Fragment>
@@ -84,10 +89,6 @@ export function RenderScores(v: any, C: any) {
                 </span>
                 <span style={css(`font-size:14px;color:${tr.muted}`)}>
                   Scores a month
-                </span>
-                <span style={css(`margin-top:auto;padding-top:12px;border-top:1px solid ${tr.line};font-size:16px;font-weight:700;font-variant-numeric:tabular-nums`)}>
-                  {tr.gbp}
-                  {" in savings"}
                 </span>
               </div>
             </Fragment>
@@ -151,6 +152,7 @@ export function RenderScores(v: any, C: any) {
           </svg>
         </Link>
       </section>
+      </main>
       <C.SiteFooter  />
     </>
   );

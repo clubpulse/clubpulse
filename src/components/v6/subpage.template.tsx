@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-/* AUTO-GENERATED from the SHIFTUP design (Subpage.dc.html) by dc2tsx.py. Do not edit by hand: regenerate. */
+/* MAINTENANCE: this file began as generated output (dc2tsx.py from Subpage.dc.html). The generator and the .dc.html source are not in this repository, and the committed file has since been edited by hand (V7 phase 1 onwards). Treat it as the maintained source and edit it directly. Do not regenerate it from an external copy of the design without a reviewed diff: that would overwrite the V7 copy and layout. See docs/design-v7/HOMEPAGE_AUDIT.md. */
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
+import { rov, tabKeys } from './tab-keys';
 
 export function renderSubpage(v: any, C: any) {
   const { appTabs, benefitCols, col5, col7, ctaAlign, ctaCol, ctaW, heroImgCol, heroTextCol, key, pg, phoneTabCount, phoneTabs, phoneZoom, photoPos, planCols, planFoot, plans, roleCols, safetyPoints, screens, stepCols } = v;
@@ -15,6 +16,7 @@ export function renderSubpage(v: any, C: any) {
           <div data-scrollthumb="" style={css(`width:6px;height:80px;margin-right:3px;border-radius:6px;background:rgba(255,255,255,.7);opacity:0`)}></div>
         </div>
         <div id="scroll-container" style={css(`position:absolute;inset:0;overflow-y:auto;scrollbar-width:none`)}>
+          <main id="main">
           <section id="top" data-hero="" data-screen-label="Hero" style={css(`padding:clamp(140px,14vw,200px) max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) clamp(64px,8vw,128px)`)}>
             <div style={css(`display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px clamp(16px,1.0416666667vw,24px);align-items:center`)}>
               <div style={css(`grid-column:${heroTextCol};display:flex;flex-direction:column;gap:28px`)}>
@@ -37,7 +39,7 @@ export function renderSubpage(v: any, C: any) {
                 <div style={css(`display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px`)}>
                   <span style={css(`display:inline-block;overflow:hidden;padding:4px`)}>
                     <Link href="/auth/sign-up" data-a-t="" data-pill="" style={css(`display:inline-flex;align-items:center;gap:14px;padding:14px 14px 14px 28px;border-radius:999px;background:var(--su-lime);color:var(--su-ink);font-family:var(--font-display);font-weight:800;font-size:17px;min-height:52px;transition:background .3s cubic-bezier(.16,1,.3,1),transform .15s cubic-bezier(.16,1,.3,1)`)}>
-                      Start free
+                      Start for free
                       <span style={css(`position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:var(--su-ink);color:var(--su-lime);overflow:hidden`)}>
                         <span data-pill-a="" style={css(`position:absolute;inset:0;display:grid;place-items:center;transition:transform .3s cubic-bezier(.16,1,.3,1)`)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -110,11 +112,11 @@ export function renderSubpage(v: any, C: any) {
             </div>
             <div style={css(`display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px clamp(16px,1.0416666667vw,24px);margin-top:clamp(40px,5vw,80px);align-items:center`)}>
               <div style={css(`grid-column:${col5};display:flex;flex-direction:column`)}>
-                <div role="tablist" aria-label="App screens" style={css(`display:flex;flex-direction:column;border-top:1px solid var(--hairline-dark)`)}>
+                <div role="tablist" onKeyDown={tabKeys} aria-orientation="vertical" aria-label="App screens" style={css(`display:flex;flex-direction:column;border-top:1px solid var(--hairline-dark)`)}>
                   {appTabs.map((at, __i) => (
                     <Fragment key={__i}>
                       <div style={css(`border-bottom:1px solid var(--hairline-dark)`)}>
-                        <button role="tab" aria-selected={at.sel} onClick={at.go} style={css(`cursor:pointer;width:100%;display:flex;align-items:center;gap:16px;min-height:64px;padding:0;background:transparent;border:0;text-align:left;color:${at.fg};font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;transition:color .3s cubic-bezier(.16,1,.3,1)`)}>
+                        <button role="tab" aria-selected={at.sel} tabIndex={rov(at.sel)} onClick={at.go} style={css(`cursor:pointer;width:100%;display:flex;align-items:center;gap:16px;min-height:64px;padding:0;background:transparent;border:0;text-align:left;color:${at.fg};font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;transition:color .3s cubic-bezier(.16,1,.3,1)`)}>
                           <span style={css(`font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.08em;color:${at.numFg};min-width:22px`)}>
                             {at.n}
                           </span>
@@ -713,7 +715,7 @@ export function renderSubpage(v: any, C: any) {
                   Free to start. Junior safeguarding on by default.
                 </p>
                 <Link className="v6hv0" href="/auth/sign-up" style={css(`display:inline-flex;justify-content:center;align-items:center;gap:12px;min-height:56px;padding:0 30px;border-radius:999px;background:var(--su-ink);color:var(--su-white);font-family:var(--font-display);font-weight:800;font-size:17px;width:${ctaW}`)}>
-                  Start free
+                  Start for free
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6FF1A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M7 17L17 7M8 7h9v9" />
                   </svg>
@@ -721,6 +723,7 @@ export function renderSubpage(v: any, C: any) {
               </div>
             </div>
           </section>
+          </main>
           <C.SiteFooter  />
         </div>
       </div>

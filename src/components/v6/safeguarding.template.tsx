@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-/* AUTO-GENERATED from the SHIFTUP design (SHIFTUP Safeguarding.dc.html) by dc2tsx.py. Do not edit by hand: regenerate. */
+/* MAINTENANCE: this file began as generated output (dc2tsx.py from SHIFTUP Safeguarding.dc.html). The generator and the .dc.html source are not in this repository, and the committed file has since been edited by hand (V7 phase 1 onwards). Treat it as the maintained source and edit it directly. Do not regenerate it from an external copy of the design without a reviewed diff: that would overwrite the V7 copy and layout. See docs/design-v7/HOMEPAGE_AUDIT.md. */
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
@@ -10,6 +10,7 @@ export function RenderSafeguarding(v: any, C: any) {
   return (
     <>
       <C.SiteNav current="safeguarding" />
+      <main id="main">
       <header style={css(`padding:clamp(140px,14vw,200px) max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) clamp(64px,7vw,112px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(32px,4vw,64px);align-items:center`)}>
         <div style={css(`display:flex;flex-direction:column;gap:18px`)}>
           <span data-hx="eyebrow" style={css(`align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
@@ -54,12 +55,13 @@ export function RenderSafeguarding(v: any, C: any) {
           Safe from the first session.
         </h2>
         <Link href="/auth/sign-up" style={css(`display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 32px;border-radius:999px;background:#C6FF1A;color:#0A1024;font-family:var(--font-display);font-weight:800;font-size:17px`)}>
-          Start free
+          Start for free
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M7 17L17 7M8 7h9v9" />
           </svg>
         </Link>
       </section>
+      </main>
       <C.SiteFooter  />
     </>
   );

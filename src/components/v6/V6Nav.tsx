@@ -37,15 +37,15 @@ export function V6Nav({ onHome = false, current = '' }: Props) {
 
   const cur = current;
   const G = [
-    { k: 'pillars', label: 'Pillars', items: [
-      { id: 'analysis', label: 'Analysis', color: '#FBBF24', desc: 'One clear fix from your clip', href: PAGE.analysis },
-      { id: 'academy', label: 'Academy', color: '#2DD4BF', desc: 'Short drills matched to your fix', href: PAGE.academy },
-      { id: 'wellness', label: 'Wellness', color: '#F472B6', desc: 'Ten second readiness check-ins', href: PAGE.wellness },
-      { id: 'community', label: 'Community', color: '#60A5FA', desc: 'Age-banded cricket feed, calm by design', href: PAGE.community }] },
-    { k: 'roles', label: 'Roles', items: [
-      { id: 'players', label: 'Players', color: '#C6FF1A', desc: 'Your daily training companion', href: PAGE.players },
-      { id: 'coaches', label: 'Coaches', color: '#FBBF24', desc: 'Review clips and assign drills fast', href: PAGE.coaches },
-      { id: 'parents', label: 'Parents', color: '#F0E2BE', desc: 'Progress and safeguarding by default', href: PAGE.parents }] },
+    { k: 'pillars', label: 'Explore', items: [
+      { id: 'analysis', label: 'Analysis', color: '#FBBF24', desc: 'Video analysis of batting, bowling and fielding', href: PAGE.analysis },
+      { id: 'academy', label: 'Academy', color: '#2DD4BF', desc: 'Structured lessons and practical drills', href: PAGE.academy },
+      { id: 'wellness', label: 'Wellness', color: '#F472B6', desc: 'Readiness, recovery and wellbeing', href: PAGE.wellness },
+      { id: 'community', label: 'Community', color: '#60A5FA', desc: 'Connect with players at your club (adults only for now)', href: PAGE.community }] },
+    { k: 'roles', label: 'Who it\'s for', items: [
+      { id: 'players', label: 'Players', color: '#C6FF1A', desc: 'Analysis, drills and progress in one place', href: PAGE.players },
+      { id: 'coaches', label: 'Coaches', color: '#FBBF24', desc: 'Review player clips and set drills', href: PAGE.coaches },
+      { id: 'parents', label: 'Parents', color: '#F0E2BE', desc: 'Follow progress and manage safeguarding controls', href: PAGE.parents }] },
   ];
   const links: Record<string, any> = {};
   (['scores', 'safety', 'pricing', 'faq'] as const).forEach((k) => {
