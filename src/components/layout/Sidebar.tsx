@@ -75,7 +75,7 @@ export function Sidebar({ audience, isPlatformAdmin, viewed = null }: { audience
     <nav className="app-sidebar hidden shrink-0 md:block" aria-label="Main" style={{ width: '248px' }}>
       <style>{`.cp-nav-row:hover{background:rgba(255,255,255,0.04)!important;color:rgba(255,255,255,0.85)!important}`}</style>
       <div className="sticky top-0 flex h-screen flex-col overflow-y-auto" style={{ padding: '24px 16px' }}>
-        <Link href="/dashboard" aria-label="SHIFTUP home" style={{ display: 'flex', justifyContent: 'flex-start', margin: '0 8px 20px' }}>
+        <Link href="/dashboard" prefetch={true} aria-label="SHIFTUP home" style={{ display: 'flex', justifyContent: 'flex-start', margin: '0 8px 20px' }}>
           <BrandLogo variant="horizontal" height={40} className="app-logo" />
         </Link>
         <span style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)', margin: '0 8px 6px' }}>{ROLE_NAME[role] ?? 'Player'}</span>
@@ -84,7 +84,7 @@ export function Sidebar({ audience, isPlatformAdmin, viewed = null }: { audience
             const active = here === t.href;
             return (
               <li key={t.href}>
-                <Link href={t.href} onClick={() => press(t.href)} aria-current={active ? 'page' : undefined} className="cp-nav-row" style={rowStyle(active, false)}>
+                <Link href={t.href} prefetch={true} onClick={() => press(t.href)} aria-current={active ? 'page' : undefined} className="cp-nav-row" style={rowStyle(active, false)}>
                   <span aria-hidden style={{ display: 'inline-flex' }}>{iconFor(t.label) ? <AppIcon name={iconFor(t.label)!} size={20} /> : <Glyph e={t.icon} />}</span>
                   {t.label}
                 </Link>
@@ -96,7 +96,7 @@ export function Sidebar({ audience, isPlatformAdmin, viewed = null }: { audience
           <ul style={{ listStyle: 'none', padding: '10px 0 0', margin: 'auto 0 0' }} className="space-y-1">
             {bottom.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} onClick={() => press(l.href)} className="cp-nav-row" aria-current={(pressedHref ? pressedHref === l.href : isActive(l, pathname)) ? 'page' : undefined} style={rowStyle(pressedHref ? pressedHref === l.href : isActive(l, pathname), false)}>
+                <Link href={l.href} prefetch={true} onClick={() => press(l.href)} className="cp-nav-row" aria-current={(pressedHref ? pressedHref === l.href : isActive(l, pathname)) ? 'page' : undefined} style={rowStyle(pressedHref ? pressedHref === l.href : isActive(l, pathname), false)}>
                   <span aria-hidden style={{ display: 'inline-flex' }}><Glyph e={l.icon} /></span>{l.label}
                 </Link>
               </li>

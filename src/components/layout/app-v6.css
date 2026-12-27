@@ -79,14 +79,16 @@
 
 /* Role pages that still use the earlier cards keep working under the new shell */
 .app-v6 .mg-hero { background: #0A1024; border-radius: 24px; border-color: rgba(255,255,255,.08); }
-.app-v6 .mg-hero::before { background: #C6FF1A; opacity: .1; filter: blur(90px); }
+.app-v6 .mg-hero::before { background: #C6FF1A; opacity: .1; filter: none; animation: none; }
 .app-v6 .mg-hero::after, .app-v6 .mg-meteor { display: none; }
 .app-v6 .mg-shine { background: none; -webkit-text-fill-color: #fff; color: #fff; animation: none; }
 .app-v6 .mg-btn { background: #C6FF1A; box-shadow: none; color: #0A1024; }
 .app-v6 .mg-btn::after { display: none; }
-.app-v6 .mg-card { border-radius: 20px; background: #121A36; border: 1px solid rgba(255,255,255,.08); }
+.app-v6 .mg-card { border-radius: 20px; background: #121A36; border: 1px solid rgba(255,255,255,.08); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .app-v6 .mg-card::before { display: none; }
-.app-v6 .mg-pill { min-height: 44px; }
+.app-v6 .mg-pill, .app-v6 .mu-pill { min-height: 44px; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.app-v6 .mg-in { animation: none; opacity: 1; filter: none; transform: none; }
+.app-v6 .gl { animation: none !important; }
 
 /* Phone */
 @media (max-width: 767px) {
@@ -228,6 +230,17 @@
 @media (min-width: 900px) { .app-v6 .offers-tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .app-v6 .offer-tile { box-sizing: border-box; width: 100%; min-height: 168px; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border-radius: 16px; background: #121A36; border: 1px solid rgba(255,255,255,0.12); color: #fff; text-align: left; cursor: pointer; font-family: inherit; }
 .app-v6 .offer-tile[data-unlocked='true'] { border-color: rgba(198,255,26,0.55); }
+.app-v6 .offer-tile[data-redeemed='true'] { border-color: rgba(255,255,255,0.08); background: #10182F; }
+.app-v6 .offer-tile[data-redeemed='true'] .offer-tile-headline { color: rgba(198,255,26,0.72); }
+.app-v6 .offer-tile-usage { margin-top: auto; }
+.app-v6 .rewards-tabs { display: flex; width: 100%; max-width: 520px; gap: 4px; padding: 4px; border-radius: 999px; background: #121A36; }
+.app-v6 .rewards-tab { flex: 1; min-width: 0; min-height: 40px; padding: 0 6px; border-radius: 999px; border: none; cursor: pointer; font-weight: 700; font-size: 12px; white-space: nowrap; background: transparent; color: rgba(255,255,255,0.8); }
+.app-v6 .rewards-tab[aria-selected='true'] { background: #C6FF1A; color: #0A1024; }
+@media (min-width: 480px) { .app-v6 .rewards-tab { padding: 0 10px; font-size: 14px; } }
+.app-v6 .offer-terms { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: #0A1024; border: 1px solid rgba(255,255,255,0.12); }
+.app-v6 .offer-terms-head { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255,255,255,0.78); }
+.app-v6 .offer-terms-body { margin: 0; max-height: 160px; overflow-y: auto; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.78); white-space: pre-wrap; }
+.app-v6 .offer-terms-meta { margin: 0; font-size: 12px; line-height: 1.45; color: rgba(255,255,255,0.62); }
 .app-v6 .offer-sheet-actions { display: flex; gap: 8px; }
 .app-v6 .offer-sheet-actions > * { flex: 1; min-width: 0; box-sizing: border-box; }
 @media (max-width: 767px) {

@@ -32,7 +32,7 @@ export function SectionTabs({ role, junior, viewed }: { role: HubRole; junior: b
           <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 rounded-full border border-white/15 px-4 text-sm font-semibold text-white">Coach menu <ChevronDown size={14} aria-hidden /></summary>
           <ul className="absolute left-0 z-30 mt-2 min-w-[220px] list-none rounded-2xl border border-white/10 bg-[#0A1024] p-2 shadow-xl">
             {COACH_MENU.map((m) => (
-              <li key={m.key}><Link href={m.web} className="flex min-h-[44px] items-center rounded-xl px-3 text-sm text-white hover:bg-white/10">{m.label}</Link></li>
+              <li key={m.key}><Link href={m.web} prefetch={true} className="flex min-h-[44px] items-center rounded-xl px-3 text-sm text-white hover:bg-white/10">{m.label}</Link></li>
             ))}
           </ul>
         </details>
@@ -43,7 +43,7 @@ export function SectionTabs({ role, junior, viewed }: { role: HubRole; junior: b
             const on = pressedHref ? pressedHref === s.web : found?.segment?.key === s.key;
             return (
               <li key={s.key} role="presentation">
-                <Link role="tab" aria-selected={on} href={s.web} onClick={() => press(s.web)} className="flex min-h-[44px] items-center justify-center text-center text-xs font-bold uppercase no-underline transition-colors duration-300" style={{ borderRadius: 10, letterSpacing: segments.length > 4 ? '.03em' : '.08em', fontSize: segments.length > 4 ? 11 : undefined, padding: '0 2px', ...(on ? { background: '#C6FF1A', color: '#0A1024' } : { color: 'rgba(255,255,255,.8)' }) }}>{s.label}</Link>
+                <Link role="tab" aria-selected={on} href={s.web} prefetch={true} onClick={() => press(s.web)} className="flex min-h-[44px] items-center justify-center text-center text-xs font-bold uppercase no-underline transition-colors duration-300" style={{ borderRadius: 10, letterSpacing: segments.length > 4 ? '.03em' : '.08em', fontSize: segments.length > 4 ? 11 : undefined, padding: '0 2px', ...(on ? { background: '#C6FF1A', color: '#0A1024' } : { color: 'rgba(255,255,255,.8)' }) }}>{s.label}</Link>
               </li>
             );
           })}

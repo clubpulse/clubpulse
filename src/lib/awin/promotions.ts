@@ -1,6 +1,9 @@
 // Live Awin Publisher Promotions: parse, hide voucher codes until unlock, and build tracked shop links.
 // Pure helpers so web, phone APIs and tests share one contract. The token never leaves the server fetcher.
 
+import { classifyOfferUsage, type OfferUsageType } from '@/lib/rewards/offerUsage';
+import { cleanOfferTerms } from '@/lib/rewards/offerTerms';
+
 export const AWIN_PROMOTIONS_TTL_SECONDS = 900;
 export const OFFER_UNLOCK_COST = 20;
 export const OFFERS_EMPTY_NOTE = 'New partner offers are being approved — check back soon';
@@ -14,7 +17,7 @@ export type LiveAwinPromotion = {
   advertiserName: string;
   title: string;
   description: string;
-  terms: string;
+  terms: string | null;
   startDate: string | null;
   endDate: string | null;
   url: string | null;
@@ -30,11 +33,14 @@ export type MemberOfferView = {
   advertiserName: string;
   title: string;
   description: string;
-  terms: string;
+  terms: string | null;
   endDate: string | null;
   hasVoucherCode: boolean;
   scoreCost: number;
   unlocked: boolean;
+  usageType: OfferUsageType;
+  maxUses: number | null;
+  usageLabel: string;
   voucherCode?: string;
   shopUrl?: string;
 };
@@ -143,7 +149,7 @@ export function parseLivePromotions(payload: unknown, now: Date = new Date()): L
       advertiserName,
       title,
       description: asString(raw.description) || title,
-      terms: asString(raw.terms) || title,
+      terms: cleanOfferTerms(raw.terms),
       startDate: asString(raw.startDate) || null,
       endDate: asString(raw.endDate) || null,
       url: asString(raw.url) || null,
@@ -175,6 +181,7 @@ export function toMemberOffer(
   userId: string,
   unlocked: { voucherCode: string | null; shopUrl: string | null } | null,
 ): MemberOfferView {
+  const usage = classifyOfferUsage(promo);
   const view: MemberOfferView = {
     promotionId: promo.promotionId,
     kind: promo.kind,
@@ -188,6 +195,9 @@ export function toMemberOffer(
     hasVoucherCode: promo.kind === 'voucher' && !!promo.voucherCode,
     scoreCost: OFFER_UNLOCK_COST,
     unlocked: !!unlocked,
+    usageType: usage.usageType,
+    maxUses: usage.maxUses,
+    usageLabel: usage.usageLabel,
   };
   if (!unlocked) return view;
   const code = unlocked.voucherCode || promo.voucherCode;

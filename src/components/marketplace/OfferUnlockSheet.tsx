@@ -5,6 +5,8 @@ import { AppIcon } from '@/components/app/AppIcon';
 import { useDialog } from '@/components/ui/useDialog';
 import { formatScores } from '@/lib/utils/format';
 import { extractOfferHeadline, formatOfferExpiry } from '@/lib/rewards/offerHeadline';
+import { offerTermsDisplay } from '@/lib/rewards/offerTerms';
+import { usageForOffer } from '@/lib/rewards/offerUsage';
 import type { MemberOfferView } from '@/lib/awin/promotions';
 
 const H2: React.CSSProperties = { margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff' };
@@ -21,6 +23,11 @@ const CODE: React.CSSProperties = {
   color: '#fff', background: '#0A1024', border: '1px solid rgba(255,255,255,0.24)', borderRadius: '12px', padding: '12px', textAlign: 'center',
   userSelect: 'all',
 };
+const USAGE: React.CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', minHeight: '22px', padding: '0 8px',
+  borderRadius: '999px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.02em',
+  background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.78)',
+};
 
 export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
   offer: MemberOfferView;
@@ -36,7 +43,8 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
   const { headline } = extractOfferHeadline(offer);
   const short = offer.scoreCost - balance;
   const expiry = formatOfferExpiry(offer.endDate);
-  const terms = offer.terms && offer.terms !== offer.title ? offer.terms : null;
+  const usage = usageForOffer(offer);
+  const termsText = offerTermsDisplay(offer.terms);
 
   useEffect(() => {
     if (!copied) return;
@@ -93,8 +101,16 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
           </button>
         </div>
         <p style={P}>{offer.title}</p>
-        {expiry && <p style={NOTE}>{expiry}</p>}
-        {terms && <p style={NOTE}>{terms}</p>}
+        <span style={USAGE}>{usage.usageLabel}</span>
+        <section className="offer-terms" aria-labelledby="offer-terms-heading">
+          <h3 id="offer-terms-heading" className="offer-terms-head">
+            <AppIcon name="file" size={14} draw={false} />
+            Terms & conditions
+          </h3>
+          <p className="offer-terms-body">{termsText}</p>
+          {expiry && <p className="offer-terms-meta">{expiry}</p>}
+          <p className="offer-terms-meta">{usage.usageLabel}</p>
+        </section>
 
         {offer.unlocked ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>

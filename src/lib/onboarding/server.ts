@@ -1,6 +1,7 @@
 // Server-only. Reads and writes the setup answers. Every lookup of the new columns fails open: until the migration
 // that adds them is applied, a failed lookup means "setup finished", so nobody is sent to /onboarding by mistake.
 
+import { cache } from 'react';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isPlausibleDob } from '@/lib/community/age';
 import { playerIsUnder18 } from '@/lib/net-lab/contest/opponents';
@@ -12,7 +13,7 @@ import {
 const FIELDS = 'onboarding_completed_at, batting_order, bowling_arm, bowling_type, keeps_wicket, player_goals, preferred_units, club_or_academy';
 
 /** True only when the profile exists, the column exists and it is still empty. Any error or a missing column is false. */
-export async function needsOnboarding(userId: string): Promise<boolean> {
+export const needsOnboarding = cache(async (userId: string): Promise<boolean> => {
   try {
     const { data, error } = await createAdminClient().from('profiles').select('onboarding_completed_at').eq('id', userId).maybeSingle();
     if (error || !data) return false;
@@ -20,7 +21,7 @@ export async function needsOnboarding(userId: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
+});
 
 export type OnboardingState = {
   completed: boolean;

@@ -80,6 +80,10 @@ describe('list hides codes and falls back empty', () => {
     expect(out.offers).toHaveLength(1);
     expect(out.offers[0].hasVoucherCode).toBe(true);
     expect(out.offers[0].unlocked).toBe(false);
+    expect(out.offers[0].usageType).toBe('repeatable');
+    expect(out.offers[0].maxUses).toBeNull();
+    expect(out.offers[0].usageLabel).toBe('Unlimited uses');
+    expect(out.offers[0].terms).toBe('25% Off All orders Over £60');
     expect(JSON.stringify(out)).not.toContain('GAINS25');
     expect(out.offers[0].shopUrl).toBeUndefined();
   });
