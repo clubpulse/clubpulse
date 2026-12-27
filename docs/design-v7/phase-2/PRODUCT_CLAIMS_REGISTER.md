@@ -85,3 +85,22 @@ Method: source search in the repository at branch `design/shiftup-v7-phase-2-aud
 3. **D3** (Community phone availability): the page and the phone mock disagree.
 4. **A6, A7, A8** (illustrative measurements, 3D toggle, camera height).
 5. **C1 and C2** (check-in questions and scale).
+
+## Phase 2 implementation corrections
+
+| Page | Claim removed or corrected | Replacement and source |
+|---|---|---|
+| Wellness | Parents can view junior check-ins | Check-ins private; not shared through parent progress view (`parent/progress/page.tsx`) |
+| Wellness | "Energy" question and five-step native bars | Native: Sleep, Mood, Soreness (`expo/app/checkin.tsx`); web: plus Stress, 1 to 5 (`readiness.ts`) |
+| Academy | Fixed Scores amounts in demos; Scores wallet | Removed; earning rules untouched |
+| Academy | Coach AI "Live" and plan claims | Removed (unverifiable) |
+| Academy | Every analysis generates a multi-drill programme | One lesson and one drill per technical point (`fixit.ts`) |
+| Academy | Review-pending pathways and lessons | Filtered programmatically via `COACH_REVIEW_LESSON_IDS` |
+| Community | Native mobile Community demos | Desktop web demo with labelled sample content |
+| Community | Parent approval toggle, "Respect and Reply" | Removed (no source) |
+| Community | Implied parental enabling of under-18s | "Under-18s cannot currently use Community" |
+| Community | Junior imagery (`12.webp`) | Adult grassroots imagery (`05.webp`) |
+| Analysis | Precise speed and distance figures | Removed; no ball-path or speed claims |
+| Analysis | 2D/3D toggle | Removed (3D behind `NEXT_PUBLIC_3D_TECHNIQUE_ENABLED`) |
+| Analysis | Hip-height recording | Chest height (`film-guide.ts`) |
+| Analysis | Trend and roadmap wording | Comparison described from `compare.ts` only |
