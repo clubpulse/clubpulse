@@ -91,7 +91,7 @@ Verification not done: Firefox, WebKit, physical devices, screen readers.
 
 ## Readiness
 
-1. **Creative approval readiness: ready for review.** Colour composition, typography, copy and animation are complete in Chromium at six widths. Remaining judgement calls for the creative owner: the carbon Features section and the sticky mobile CTA overlap.
+1. **Creative approval readiness: ready for review.** Colour composition, typography, copy and animation are complete in Chromium at six widths. Remaining judgement call for the creative owner: the carbon Features section (the sticky mobile CTA overlap was fixed in section 13).
 2. **Engineering merge readiness: nearly ready.** Local checks and a Vercel preview build pass; GitHub CI (`web`, including `npm run build`) and the Vercel preview pass on the V7 branch; the two accessibility gaps above should be accepted or fixed. Merge sequence: PR #377 is independent and can merge before or after.
 3. **Production deployment readiness: not ready.** Needs the commercial decisions above, owner sign-off on the unverified claims, cross-browser and physical-device checks, and a production-config confirmation of Community and Coach AI.
 
@@ -114,3 +114,5 @@ Made after the Phase 1.2 review, on the same branch. No gradients, logo or brand
 **Still not tested:** a physical phone, Firefox, WebKit/Safari and a screen reader (NVDA, VoiceOver, TalkBack). Chromium only. These remain outstanding before any release decision.
 
 **Release readiness.** PR #378 stays a draft marked do not merge. PR #377 remains independent and optional; nothing here depends on it. Scores commercial work remains a separate workstream; no financial logic, balances, earning rules, gift-card prices or redemption rates were touched.
+
+**CI on `ccb2ced5` (Phase 1 closure):** web, netlab, audit, secrets and Vercel Preview Comments all passed. PR #378 remains a draft, not merged, not deployed.
