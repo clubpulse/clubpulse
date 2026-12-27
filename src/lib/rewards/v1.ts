@@ -54,6 +54,8 @@ export function jamDoughnutConfig(env: Record<string, string | undefined> = proc
 
 export const OFFER_UNLOCK_COST = 20;
 export const OFFERS_EMPTY_NOTE = 'New partner offers are being approved — check back soon';
+export const OFFERS_ACTIVE_EMPTY_NOTE = 'No active offers right now.';
+export const REDEEMED_EMPTY_NOTE = 'No redeemed offers yet. One-time offers you unlock will appear here.';
 export const CLUB_ADMIN_NOTE = 'Club Admin accounts do not earn Scores. You can still spend any Scores you hold.';
 export const GIFT_SOON_NOTE = 'Launching soon. Keep earning Scores.';
 export const CASHBACK_SOON_NOTE = 'Instant UK cashback is launching soon.';
