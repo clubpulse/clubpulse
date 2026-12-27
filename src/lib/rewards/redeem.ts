@@ -1,13 +1,15 @@
-// Server-only: the two ways to spend Scores in V1. Both spend through redeem_reward_atomic (one transaction, an
-// idempotency key so a double tap spends once). The gift card route refunds if Tremendous fails.
+// Server-only: the two ways to spend Scores in V1. Gift cards spend through redeem_reward_atomic. Live Awin offers
+// spend through unlock_awin_promotion_atomic (or the same atomic redeem after a catalogue upsert if that RPC is not
+// applied yet). An idempotency key and (user, promotion) uniqueness make a double tap spend once.
 import { randomUUID } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { buildAwinLink } from '@/lib/awin';
 import { isTremendousConfigured, placeTremendousOrder } from '@/lib/tremendous/client';
 import { GIFT_SOON_NOTE } from '@/lib/rewards/v1';
+import { livePromotionForUnlock } from '@/lib/rewards/offers';
+import { OFFER_UNLOCK_COST, withClickref, type LiveAwinPromotion } from '@/lib/awin/promotions';
 
 export type RedeemOutcome =
-  | { ok: true; redemptionId: string; spent: number; balance: number; url?: string; repeat?: boolean }
+  | { ok: true; redemptionId: string; spent: number; balance: number; url?: string; voucherCode?: string | null; advertiserName?: string; repeat?: boolean }
   | { ok: false; status: number; code: string; error: string };
 
 type RpcOk = { ok: true; redemption_id: string; creds_spent: number; balance: number; repeat?: boolean; status?: string };
@@ -21,20 +23,105 @@ function spendError(r: RpcFail): RedeemOutcome {
   return { ok: false, status: 404, code: 'not_found', error: 'Reward not found.' };
 }
 
-/** Unlock an Awin offer: spend the Scores, record it, return the tracked partner link. */
-export async function unlockOffer(userId: string, rewardId: string, idempotencyKey?: string): Promise<RedeemOutcome> {
+function fulfilmentFor(userId: string, promo: LiveAwinPromotion) {
+  const shopUrl = withClickref(promo.urlTracking, userId, promo.promotionId);
+  return {
+    channel: 'awin',
+    awin_promotion_id: promo.promotionId,
+    advertiser_id: String(promo.advertiserId),
+    advertiser_name: promo.advertiserName,
+    title: promo.title,
+    url: promo.url ?? '',
+    voucher_code: promo.voucherCode,
+    shop_url: shopUrl,
+  };
+}
+
+async function existingUnlock(userId: string, promotionId: number) {
   const admin = createAdminClient();
-  const { data: reward, error } = await admin.from('rewards_catalogue').select('id, channel, awin_merchant_id, deep_link, is_active').eq('id', rewardId).maybeSingle();
-  if (error || !reward || !reward.is_active || reward.channel !== 'awin' || !reward.awin_merchant_id || !reward.deep_link) {
-    return { ok: false, status: 404, code: 'not_found', error: 'Offer not found.' };
+  const { data } = await admin
+    .from('reward_redemptions')
+    .select('id, creds_spent, voucher_token, fulfilment_data, status')
+    .eq('user_id', userId)
+    .in('status', ['pending', 'fulfilled']);
+  return ((data ?? []) as Array<{ id: string; creds_spent: number; voucher_token: string | null; fulfilment_data: Record<string, unknown> | null }>).find((row) => {
+    const raw = row.fulfilment_data?.awin_promotion_id;
+    return raw === promotionId || raw === String(promotionId);
+  }) ?? null;
+}
+
+async function walletBalance(userId: string): Promise<number> {
+  const admin = createAdminClient();
+  const { data } = await admin.from('creds_wallet').select('flexi_balance, reward_balance').eq('user_id', userId).maybeSingle();
+  return Number(data?.flexi_balance ?? 0) + Number(data?.reward_balance ?? 0);
+}
+
+async function catalogueIdFor(promo: LiveAwinPromotion): Promise<string | null> {
+  const admin = createAdminClient();
+  const slug = `awin-promo-${promo.promotionId}`;
+  const { data: existing } = await admin.from('rewards_catalogue').select('id').eq('slug', slug).maybeSingle();
+  if (existing?.id) return existing.id as string;
+  const { data: inserted, error } = await admin.from('rewards_catalogue').insert({
+    slug, channel: 'awin', title: promo.advertiserName, description: promo.title, creds_cost: OFFER_UNLOCK_COST,
+    category: 'offer', awin_merchant_id: String(promo.advertiserId), deep_link: promo.url ?? promo.urlTracking, is_active: true,
+  }).select('id').maybeSingle();
+  if (error || !inserted?.id) {
+    const { data: again } = await admin.from('rewards_catalogue').select('id').eq('slug', slug).maybeSingle();
+    return (again?.id as string | undefined) ?? null;
   }
-  const { data, error: rpcError } = await admin.rpc('redeem_reward_atomic', { p_user_id: userId, p_reward_id: rewardId, p_idempotency_key: keyOf(idempotencyKey) });
+  return inserted.id as string;
+}
+
+/** Unlock a live Awin promotion: verify it on the server, spend 20 Scores once, return the real code and tracked URL. */
+export async function unlockOffer(userId: string, promotionId: number, idempotencyKey?: string): Promise<RedeemOutcome> {
+  const promo = await livePromotionForUnlock(promotionId);
+  if (!promo) return { ok: false, status: 404, code: 'not_found', error: 'Offer not found.' };
+
+  const shopUrl = withClickref(promo.urlTracking, userId, promo.promotionId);
+  const already = await existingUnlock(userId, promo.promotionId);
+  if (already) {
+    const saved = (already.voucher_token || (typeof already.fulfilment_data?.voucher_code === 'string' ? already.fulfilment_data.voucher_code : null) || promo.voucherCode);
+    const url = (typeof already.fulfilment_data?.shop_url === 'string' && already.fulfilment_data.shop_url) || shopUrl;
+    return {
+      ok: true, redemptionId: already.id, spent: 0, balance: await walletBalance(userId),
+      url, voucherCode: saved, advertiserName: promo.advertiserName, repeat: true,
+    };
+  }
+
+  const admin = createAdminClient();
+  const fulfilment = fulfilmentFor(userId, promo);
+  const key = keyOf(idempotencyKey);
+  const rpc = await admin.rpc('unlock_awin_promotion_atomic', {
+    p_user_id: userId, p_promotion_id: promo.promotionId, p_idempotency_key: key, p_fulfilment: fulfilment,
+  });
+
+  if (!rpc.error && rpc.data) {
+    const r = rpc.data as (RpcOk & { voucher_code?: string | null; fulfilment_data?: Record<string, unknown> }) | RpcFail;
+    if (!r.ok) return spendError(r);
+    if (!r.repeat) {
+      await admin.from('reward_redemptions').update({
+        status: 'fulfilled', voucher_token: promo.voucherCode, fulfilment_data: fulfilment,
+      }).eq('id', r.redemption_id);
+    }
+    const code = r.voucher_code || promo.voucherCode;
+    return { ok: true, redemptionId: r.redemption_id, spent: r.repeat ? 0 : r.creds_spent, balance: r.balance, url: shopUrl, voucherCode: code, advertiserName: promo.advertiserName, repeat: r.repeat };
+  }
+  const missingRpc = !!rpc.error && /does not exist|PGRST202|Could not find the function/i.test(rpc.error.message ?? '');
+  if (rpc.error && !missingRpc) return { ok: false, status: 503, code: 'unavailable', error: 'Offers are launching soon. Keep earning Scores.' };
+
+  // Migration not applied yet: spend through the existing atomic redeem, still keyed to this live promotion.
+  const rewardId = await catalogueIdFor(promo);
+  if (!rewardId) return { ok: false, status: 503, code: 'unavailable', error: 'Offers are launching soon. Keep earning Scores.' };
+  const { data, error: rpcError } = await admin.rpc('redeem_reward_atomic', { p_user_id: userId, p_reward_id: rewardId, p_idempotency_key: key });
   if (rpcError) return { ok: false, status: 503, code: 'unavailable', error: 'Offers are launching soon. Keep earning Scores.' };
   const r = data as RpcOk | RpcFail;
   if (!r.ok) return spendError(r);
-  const url = buildAwinLink(reward.awin_merchant_id as string, reward.deep_link as string, userId);
-  if (!r.repeat) await admin.from('reward_redemptions').update({ status: 'fulfilled', fulfilment_data: { channel: 'awin', merchant_id: reward.awin_merchant_id } }).eq('id', r.redemption_id);
-  return { ok: true, redemptionId: r.redemption_id, spent: r.creds_spent, balance: r.balance, url, repeat: r.repeat };
+  if (!r.repeat) {
+    await admin.from('reward_redemptions').update({
+      status: 'fulfilled', voucher_token: promo.voucherCode, fulfilment_data: fulfilment,
+    }).eq('id', r.redemption_id);
+  }
+  return { ok: true, redemptionId: r.redemption_id, spent: r.repeat ? 0 : r.creds_spent, balance: r.balance, url: shopUrl, voucherCode: promo.voucherCode, advertiserName: promo.advertiserName, repeat: r.repeat };
 }
 
 /** Redeem a gift card tier: spend, order from Tremendous, and refund the Scores if the order fails. */

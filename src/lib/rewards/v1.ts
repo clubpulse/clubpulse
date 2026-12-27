@@ -1,5 +1,5 @@
 // Rewards V1: three channels only, no cash out. Pure, so web, phone and tests share one set of numbers.
-//   Offers (Awin)      unlock a tracked partner link for 20 to 50 Scores
+//   Offers (Awin)      unlock a live joined promotion for 20 Scores
 //   Cashback           JamDoughnut, switched on with NEXT_PUBLIC_JAMDOUGHNUT_ENABLED and NEXT_PUBLIC_JAMDOUGHNUT_URL
 //   Gift Cards         Tremendous: 500 = 5 pounds, 950 = 10, 2,200 = 25
 // Keep the numbers in step with supabase/migrations/20261227000002_rewards_v1_earning_redeeming.sql (a test checks it).
@@ -52,6 +52,8 @@ export function jamDoughnutConfig(env: Record<string, string | undefined> = proc
   }
 }
 
+export const OFFER_UNLOCK_COST = 20;
+export const OFFERS_EMPTY_NOTE = 'New partner offers are being approved — check back soon';
 export const CLUB_ADMIN_NOTE = 'Club Admin accounts do not earn Scores. You can still spend any Scores you hold.';
 export const GIFT_SOON_NOTE = 'Launching soon. Keep earning Scores.';
 export const CASHBACK_SOON_NOTE = 'Instant UK cashback is launching soon.';

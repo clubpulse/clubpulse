@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { AppIcon } from '@/components/app/AppIcon';
+import { OfferCard } from '@/components/marketplace/OfferCard';
 import { RedeemButton } from '@/components/marketplace/RedeemButton';
 import { formatScores } from '@/lib/utils/format';
 import type { RewardsCatalogue } from '@/lib/marketplace/service';
-import { CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE } from '@/lib/rewards/v1';
+import type { MemberOfferView } from '@/lib/awin/promotions';
+import { CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE, OFFERS_EMPTY_NOTE } from '@/lib/rewards/v1';
 
 type Tab = 'offers' | 'cashback' | 'gift';
 const TABS: Array<{ key: Tab; label: string }> = [
@@ -20,9 +22,16 @@ const P: React.CSSProperties = { margin: 0, fontSize: '13px', lineHeight: 1.45, 
 const COST: React.CSSProperties = { fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' };
 
 /** The V1 Rewards screen: Offers, Cashback, Gift Cards. No cash out. Same three tabs and words on the phone. */
-export function RewardsTabs({ catalogue, initialTab = 'offers' }: { catalogue: RewardsCatalogue; initialTab?: Tab }) {
+export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = 'offers' }: {
+  catalogue: RewardsCatalogue;
+  offers: MemberOfferView[];
+  offersEmptyNote: string | null;
+  initialTab?: Tab;
+}) {
   const [tab, setTab] = useState<Tab>(initialTab);
-  const { balance, canEarn, offers, giftCards, cashback } = catalogue;
+  const [liveOffers, setLiveOffers] = useState(offers);
+  const [balance, setBalance] = useState(catalogue.balance);
+  const { canEarn, giftCards, cashback } = catalogue;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
@@ -49,16 +58,21 @@ export function RewardsTabs({ catalogue, initialTab = 'offers' }: { catalogue: R
       </div>
 
       {tab === 'offers' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
-          {offers.map((o) => (
-            <div key={o.slug} style={CARD}>
-              <h3 style={H3}>{o.name}</h3>
-              <p style={P}>{o.description}</p>
-              <span style={COST}>{formatScores(o.cost)} Scores</span>
-              <RedeemButton kind="offer" rewardId={o.id} title={o.name} cost={o.cost} balance={balance} available={o.available} unavailableNote="Launching soon. Keep earning Scores." />
-            </div>
-          ))}
-        </div>
+        liveOffers.length === 0 ? (
+          <div style={{ ...CARD, maxWidth: '520px' }}>
+            <h3 style={H3}>Offers</h3>
+            <p style={P}>{offersEmptyNote ?? OFFERS_EMPTY_NOTE}</p>
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
+            {liveOffers.map((o) => (
+              <OfferCard key={o.promotionId} offer={o} balance={balance} onUnlocked={(next, nextBalance) => {
+                setBalance(nextBalance);
+                setLiveOffers((cur) => cur.map((x) => (x.promotionId === next.promotionId ? next : x)));
+              }} />
+            ))}
+          </div>
+        )
       )}
 
       {tab === 'cashback' && (

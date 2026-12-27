@@ -6,16 +6,19 @@ import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
 import { ActivityIndicator } from '../../components/LogoLoader';
 import { BackBar } from '../../components/BackBar';
+import { OfferCard } from '../../components/OfferCard';
 import { RewardListItem } from '../../components/RewardListItem';
 import { api, ApiError } from '../../lib/api';
 import {
-  CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE, REWARDS_TABS, giftTitle, newIdempotencyKey,
-  type Catalogue, type RewardsTab,
+  CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE, OFFERS_EMPTY_NOTE, REWARDS_TABS, giftTitle, newIdempotencyKey,
+  type Catalogue, type MemberOfferView, type OffersPayload, type RewardsTab,
 } from '../../lib/rewardsV1';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 export default function RewardsScreen() {
   const [data, setData] = useState<Catalogue | null>(null);
+  const [offers, setOffers] = useState<MemberOfferView[]>([]);
+  const [emptyNote, setEmptyNote] = useState<string | null>(OFFERS_EMPTY_NOTE);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<RewardsTab>('offers');
@@ -23,7 +26,13 @@ export default function RewardsScreen() {
 
   const load = useCallback(async () => {
     try {
-      setData(await api<Catalogue>('/api/rewards/catalogue'));
+      const [catalogue, live] = await Promise.all([
+        api<Catalogue>('/api/rewards/catalogue'),
+        api<OffersPayload>('/api/rewards/offers'),
+      ]);
+      setData(catalogue);
+      setOffers(live.offers);
+      setEmptyNote(live.emptyNote);
       setError(null);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not load rewards');
@@ -32,16 +41,15 @@ export default function RewardsScreen() {
 
   useEffect(() => { load(); }, [load]);
 
-  async function spend(kind: 'offer' | 'gift', rewardId: string, title: string) {
+  async function spendGift(rewardId: string) {
     if (busy.current) return;
     busy.current = true;
     try {
-      const res = await api<{ url?: string }>(kind === 'offer' ? '/api/rewards/unlock-offer' : '/api/rewards/redeem-gift-card', {
+      await api('/api/rewards/redeem-gift-card', {
         method: 'POST', body: { rewardId, idempotencyKey: newIdempotencyKey() },
       });
       await load();
-      if (kind === 'offer' && res.url) await WebBrowser.openBrowserAsync(res.url);
-      else Alert.alert('Done', 'Your e-gift card is on its way to your email.');
+      Alert.alert('Done', 'Your e-gift card is on its way to your email.');
     } catch (e) {
       Alert.alert('Could not redeem', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
@@ -49,11 +57,11 @@ export default function RewardsScreen() {
     }
   }
 
-  function confirm(kind: 'offer' | 'gift', rewardId: string | null, title: string, cost: number) {
+  function confirmGift(rewardId: string | null, title: string, cost: number) {
     if (!rewardId || !data) return;
-    Alert.alert(kind === 'offer' ? 'Unlock offer' : 'Redeem gift card', `Spend ${cost.toLocaleString('en-GB')} Scores on ${title}? You will have ${(data.balance - cost).toLocaleString('en-GB')} left.`, [
+    Alert.alert('Redeem gift card', `Spend ${cost.toLocaleString('en-GB')} Scores on ${title}? You will have ${(data.balance - cost).toLocaleString('en-GB')} left.`, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Confirm', onPress: () => spend(kind, rewardId, title) },
+      { text: 'Confirm', onPress: () => spendGift(rewardId) },
     ]);
   }
 
@@ -89,10 +97,19 @@ export default function RewardsScreen() {
 
         {error ? <Text style={{ color: colors.danger }}>{error}</Text> : !data ? <ActivityIndicator color={colors.brandPrimary} /> : (
           <>
-            {tab === 'offers' && data.offers.map((o) => (
-              <RewardListItem key={o.slug} title={o.name} description={o.description} cost={o.cost} balance={data.balance} available={o.available}
-                unavailableNote={GIFT_SOON_NOTE} icon="bag-handle-outline" onPress={() => confirm('offer', o.id, o.name, o.cost)} />
-            ))}
+            {tab === 'offers' && (
+              offers.length === 0 ? (
+                <View style={styles.card}>
+                  <Text style={fonts.title}>Offers</Text>
+                  <Text style={fonts.small}>{emptyNote ?? OFFERS_EMPTY_NOTE}</Text>
+                </View>
+              ) : offers.map((o) => (
+                <OfferCard key={o.promotionId} offer={o} balance={data.balance} onUnlocked={(next, nextBalance) => {
+                  setData((cur) => (cur ? { ...cur, balance: nextBalance } : cur));
+                  setOffers((cur) => cur.map((x) => (x.promotionId === next.promotionId ? next : x)));
+                }} />
+              ))
+            )}
 
             {tab === 'cashback' && (
               <View style={styles.card}>
@@ -118,7 +135,7 @@ export default function RewardsScreen() {
                 <Text style={fonts.small}>UK e-gift cards for Amazon, Greggs, Costa, Sports Direct, Uber Eats and more. We email your card.</Text>
                 {data.giftCards.map((g) => (
                   <RewardListItem key={g.slug} title={giftTitle(g.valueGbp)} cost={g.cost} balance={data.balance} available={g.available}
-                    unavailableNote={GIFT_SOON_NOTE} icon="gift-outline" onPress={() => confirm('gift', g.id, giftTitle(g.valueGbp), g.cost)} />
+                    unavailableNote={GIFT_SOON_NOTE} icon="gift-outline" onPress={() => confirmGift(g.id, giftTitle(g.valueGbp), g.cost)} />
                 ))}
               </>
             )}
