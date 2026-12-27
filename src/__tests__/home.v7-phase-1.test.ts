@@ -103,3 +103,28 @@ describe('ShiftUp V7 phase 1.1: editorial and claims', () => {
     expect(page).toContain('ShiftUp | Cricket Analysis, Coaching & Development')
   })
 })
+
+describe('ShiftUp V7 phase 1.2: colour composition and claims', () => {
+  const roadmapSection = home.slice(home.indexOf('id="roadmap"'), home.indexOf('id="start"'))
+  it('uses ivory for the roadmap and keeps forest off the homepage', () => {
+    expect(roadmapSection).toContain('var(--surface-sport-light)')
+    expect(home).not.toContain('var(--surface-sport-green)')
+    expect(home).not.toContain('var(--su-forest)')
+  })
+  it('keeps navy for the final call to action and carbon for features', () => {
+    const start = home.slice(home.indexOf('id="start"'), home.indexOf('id="start"') + 400)
+    expect(start).toContain('background:var(--su-ink)')
+    expect(home).toMatch(/id="features"[^>]*background:var\(--surface-sport-dark\)/)
+  })
+  it('uses sentence case for the mobile sticky call to action', () => {
+    expect(home).not.toContain('[ START FREE ]')
+    expect(home).toContain('Start for free')
+  })
+  it('words DBS, club pricing and earning amounts conservatively', () => {
+    const logic = read('pages-logic.ts')
+    expect(logic).not.toContain('before they appear in search')
+    expect(logic).toContain('before they can take a booking')
+    expect(read('scores.template.tsx')).toContain('Amounts shown are examples')
+    expect(homeV6).not.toContain('£29.99')
+  })
+})

@@ -50,7 +50,7 @@ export function renderHome(v: any, C: any) {
         {mobile ? (
           <>
           <Link href="/auth/sign-up" data-sticky-cta="" style={css(`position:fixed;left:50%;bottom:16px;z-index:55;transform:translate(-50%,140%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;background:rgba(10,16,36,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--hairline-dark);color:var(--su-lime);font-size:13px;font-weight:600;letter-spacing:.08em;white-space:nowrap`)}>
-            [ START FREE ]
+            Start for free
           </Link>
           </>
         ) : null}
@@ -153,7 +153,7 @@ export function renderHome(v: any, C: any) {
                   </span>
                 </span>
                 <div style={css(`display:flex;flex-direction:column;gap:32px`)}>
-                  <h2 data-a-h="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(42px,7.8125vw,240px);line-height:1;letter-spacing:-.02em`)}>
+                  <h2 data-a-h="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(42px,7.8125vw,120px);line-height:1;letter-spacing:-.02em`)}>
                     Make your net sessions more productive.
                   </h2>
                   <p data-a-p="" data-indent={redIndent} style={css(`margin:0;font-size:max(14px,.9375vw);line-height:1.5;text-indent:${redIndent};color:rgba(255,255,255,.85);max-width:${redMax}`)}>
@@ -780,12 +780,12 @@ export function renderHome(v: any, C: any) {
               ))}
             </div>
           </section>
-          <section id="roadmap" data-screen-label="Roadmap" style={css(`position:relative;z-index:3;background:var(--surface-sport-green);padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) 15.625vw`)}>
+          <section id="roadmap" data-screen-label="Roadmap" style={css(`position:relative;z-index:3;background:var(--surface-sport-light);color:var(--su-ink);padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) 15.625vw`)}>
             <div data-in-view="0.7">
-              <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
+              <div data-a-l="" style={css(`height:1px;background:rgba(10,16,36,.18)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>
                 <span style={css(`display:inline-block;overflow:hidden;align-self:start`)}>
-                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
+                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(10,16,36,.72)`)}>
                     04 · Roadmap
                   </span>
                 </span>
@@ -796,21 +796,21 @@ export function renderHome(v: any, C: any) {
             </div>
             <div data-roadmap="" style={css(`position:relative;height:clamp(1100px,135vw,2000px);margin-top:clamp(48px,6vw,120px)`)}>
               <svg viewBox="0 0 200 1000" preserveAspectRatio="none" aria-hidden="true" style={css(`position:absolute;left:0;top:0;width:clamp(60px,12vw,220px);height:100%`)}>
-                <path d="M100 0 C 20 120, 180 220, 100 330 S 20 540, 100 640 S 180 860, 100 1000" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-                <path data-roadmap-path="" d="M100 0 C 20 120, 180 220, 100 330 S 20 540, 100 640 S 180 860, 100 1000" fill="none" stroke="#C6FF1A" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                <path d="M100 0 C 20 120, 180 220, 100 330 S 20 540, 100 640 S 180 860, 100 1000" fill="none" stroke="rgba(10,16,36,.15)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                <path data-roadmap-path="" d="M100 0 C 20 120, 180 220, 100 330 S 20 540, 100 640 S 180 860, 100 1000" fill="none" stroke="#0A1024" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               </svg>
               {roadmap.map((r, __i) => (
                 <Fragment key={__i}>
-                  <div data-roadmap-item="" style={css(`position:absolute;left:clamp(80px,15vw,280px);right:0;top:${r.top};display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 32px;padding-top:20px;border-top:1px solid var(--hairline-dark)`)}>
-                    <span style={css(`display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.02em;color:${r.color}`)}>
-                      <span style={css(`width:8px;height:8px;border-radius:50%;background:${r.color}`)}></span>
+                  <div data-roadmap-item="" style={css(`position:absolute;left:clamp(80px,15vw,280px);right:0;top:${r.top};display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 32px;padding-top:20px;border-top:1px solid rgba(10,16,36,.18)`)}>
+                    <span style={css(`display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--su-ink)`)}>
+                      <span style={css(`width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:${r.color};border:2px solid var(--su-ink)`)}></span>
                       {r.status}
                     </span>
                     <div style={css(`display:flex;flex-direction:column;gap:10px`)}>
                       <span style={css(`font-family:var(--font-display);font-weight:800;font-size:clamp(28px,2.6vw,52px);line-height:1;letter-spacing:-.02em`)}>
                         {r.title}
                       </span>
-                      <span style={css(`font-size:16px;line-height:1.5;color:rgba(255,255,255,.8);max-width:48ch`)}>
+                      <span style={css(`font-size:16px;line-height:1.5;color:rgba(10,16,36,.78);max-width:48ch`)}>
                         {r.body}
                       </span>
                     </div>

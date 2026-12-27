@@ -141,7 +141,7 @@ export default function HomeV6() {
       { top: '4%', status: 'Available today', color: 'var(--su-lime)', title: 'Analysis, Academy and Wellness', body: 'Cricket video analysis, targeted training drills and readiness check-ins.' },
       { top: '23%', status: 'Available today', color: 'var(--su-pillar-community)', title: 'Community for adults', body: 'A club feed for adult players on the web. It is not yet in the phone app.' },
       { top: '42%', status: 'In development', color: 'var(--su-pillar-analysis)', title: 'Net Lab', body: 'Pitch maps for deliveries in your net session.' },
-      { top: '61%', status: 'Coming soon', color: 'var(--su-cream)', title: 'Club plans', body: 'For clubs and academies, from £29.99 a month.' },
+      { top: '61%', status: 'Coming soon', color: 'var(--su-cream)', title: 'Club plans', body: 'For clubs and academies. Details and pricing to be confirmed.' },
       { top: '80%', status: 'Not yet available', color: 'var(--su-white)', title: 'Community for under-18s', body: 'Not open yet. Any future opening depends on parental verification and safeguarding approval.' },
     ],
   };

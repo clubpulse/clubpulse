@@ -26,6 +26,9 @@ export function RenderScores(v: any, C: any) {
           <h2 data-rv="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(36px,4.4vw,72px);line-height:1;letter-spacing:-.02em`)}>
             How you earn.
           </h2>
+          <p style={css(`flex-basis:100%;margin:0;font-size:14px;line-height:1.55;color:rgba(255,255,255,.78);max-width:62ch`)}>
+            Amounts shown are examples and can change. Your current earning amounts are shown in the app.
+          </p>
           <div role="tablist" aria-label="Earn as" style={css(`display:inline-flex;padding:4px;border-radius:999px;background:#121A36;border:1px solid rgba(255,255,255,.12)`)}>
             {roleTabs.map((t, __i) => (
               <Fragment key={__i}>

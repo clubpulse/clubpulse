@@ -36,8 +36,8 @@ export function safeVals(s, set) {
       { t: 'Parent approval', b: 'Junior accounts need parent approval. The Community is not open to under-18s yet.', d: 'M16 11l2 2 4-4M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2' },
       { t: 'No direct adult-to-child messaging', b: 'All communication with juniors routes through the verified parent or the club admin. There are no private adult-to-junior chats.', d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM9 9l6 6M15 9l-6 6' },
       { t: 'Adults only for now', b: 'The Community is open to adult players on the web. Under-18s are kept out of adult spaces.', d: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
-      { t: 'DBS-verified coaches only', b: 'Every marketplace coach passes DBS verification before they appear in search or take a booking.', d: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5' },
-      { t: 'Private clips, no junior wellness pressure', b: 'Uploaded clips stay private unless shared. Wellness and soreness tracking are never shown on junior accounts.', d: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4' },
+      { t: 'DBS check before bookings', b: 'A coach needs a valid DBS check on record before they can take a booking.', d: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5' },
+      { t: 'Private clips', b: 'Uploaded clips stay private unless you choose to share them.', d: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4' },
       { t: 'Report a concern', b: 'One tap, always free. Reports go to the club safeguarding officer and SHIFTUP Admin.', d: 'M4 22V4M4 4h13l-2 4 2 4H4' }] };
   
 }
@@ -55,7 +55,7 @@ export function scoresVals(s, set) {
     return {
       roleTabs: [['players', 'Players'], ['coaches', 'Coaches'], ['parents', 'Parents']].map(([k, label]) => { const on = s.role === k; return { label, sel: String(on), go: () => set({ role: k }), bg: on ? '#C6FF1A' : 'transparent', fg: on ? '#0A1024' : 'rgba(255,255,255,.85)' }; }),
       earn: E[s.role].map(([t, pts, d]) => ({ t, pts, d })),
-      monthNote: 'An active month: 8 clips, 12 lessons, 2 Net Challenges and a 4-week streak earns ' + c(base) + ' base Scores. Your plan multiplies it.',
+      monthNote: 'Illustrative example, not a guaranteed amount. An active month: 8 clips, 12 lessons, 2 Net Challenges and a 4-week streak earns ' + c(base) + ' base Scores. Your plan multiplies it.',
       tiers: T.map(([name, m]) => { const legend = name === 'Legend'; return { name, mult: m + 'x', scores: c(base * m), gbp: f(base * m), bg: legend ? '#0A1024' : '#FFFFFF', fg: legend ? '#FFFFFF' : '#0A1024', border: legend ? '#0A1024' : 'rgba(10,16,36,.12)', muted: legend ? 'rgba(255,255,255,.8)' : 'rgba(10,16,36,.75)', line: legend ? 'rgba(255,255,255,.15)' : 'rgba(10,16,36,.12)', chipBg: legend ? '#C6FF1A' : '#0A1024', chipFg: legend ? '#0A1024' : '#F0E2BE' }; }),
       order: [{ n: '01', t: 'Base price' }, { n: '02', t: 'Minus 20% club' }, { n: '03', t: 'Minus promo code' }, { n: '04', t: 'Minus Scores' }]
     };
