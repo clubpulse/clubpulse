@@ -386,6 +386,15 @@ describe('web and phone parity, no emoji', () => {
   it('Expo adds no native dependency for this', () => {
     const pkg = JSON.parse(read('expo/package.json')) as { dependencies: Record<string, string> };
     expect(pkg.dependencies['expo-web-browser']).toBeDefined();
-    expect(pkg.dependencies['expo-clipboard']).toBeDefined();
+    expect(pkg.dependencies['expo-clipboard']).toBeUndefined();
+    const card = read('expo/components/OfferCard.tsx');
+    const helper = read('expo/lib/copyVoucherCode.ts');
+    expect(card).not.toMatch(/expo-clipboard|ExpoClipboard/);
+    expect(helper).not.toMatch(/expo-clipboard|ExpoClipboard/);
+    expect(card).toContain('selectable={true}');
+    expect(helper).toContain('share({ message: code })');
+    expect(helper).toContain('clipboard.setString(code)');
+    expect(card).toContain('ReactNative.Clipboard');
+    expect(card).toContain('ReactNative.Share.share');
   });
 });
