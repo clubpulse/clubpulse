@@ -25,7 +25,7 @@ export function ComingSoon({ kind }: { kind: keyof typeof COPY }) {
       <section className="mg-hero mg-in" style={{ padding: '28px 24px' }}>
         <div className="mg-dots" aria-hidden />
         <div className="mg-beam" aria-hidden />
-        <Glyph e={copy.icon} size={42} />
+        <Glyph e={copy.icon} size={42} colour="#94A3B8" motion="none" />
         <p style={{ margin: '16px 0 0', fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#C6FF1A' }}>Opens soon</p>
         <h1 style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 'clamp(32px, 5vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.05, margin: '8px 0 12px', color: '#fff' }}>{copy.title}</h1>
         <p style={{ margin: 0, maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: 'rgba(255,255,255,0.74)' }}>{copy.body}</p>

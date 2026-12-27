@@ -113,6 +113,9 @@ describe('Today view', () => {
     for (const t of ['THIS WEEK AT NETS', 'Nets sessions', 'Scores earned', 'href="/launch-scores"', 'Ask Coach AI', 'Ask anything about your game', 'Next up: ', 'Your next session', 'href="/companion"']) expect(today).toContain(t);
     expect(today.indexOf('THIS WEEK AT NETS')).toBeLessThan(today.indexOf('data-today-row="coach-ai"'));
     expect(today.indexOf('data-today-row="coach-ai"')).toBeLessThan(today.indexOf('data-today-row="next-up"'));
+    expect(today).toContain('today-week-grid');
+    expect(today).toContain('today-actions');
+    expect(read('src/components/layout/app-v6.css')).toMatch(/@media \(min-width: 768px\)[\s\S]*\.app-v6 \.today-actions \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   });
   it('has the compact One Fix card with the same Why sheet', () => {
     for (const t of ['YOUR ONE FIX FOR NETS', 'Say to yourself', 'Practise this in nets', 'Why?', 'fontSize: 20', "padding: '12px 14px'", 'borderRadius: 20', 'role="dialog"']) expect(fix).toContain(t);

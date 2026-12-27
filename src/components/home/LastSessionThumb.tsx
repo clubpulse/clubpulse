@@ -11,7 +11,7 @@ export function LastSessionThumb({ src }: { src: string | null }) {
   const [failed, setFailed] = useState(false);
   const show = !!src && !failed;
   return (
-    <Link href="/analyse" aria-label="Last session" data-last-session={show ? 'video' : 'fallback'} style={{ position: 'relative', flexShrink: 0, width: 86, height: 112, borderRadius: 14, overflow: 'hidden', background: '#0A1024', display: 'block', textDecoration: 'none' }}>
+    <Link href="/analyse" aria-label="Last session" data-last-session={show ? 'video' : 'fallback'} className="one-fix-thumb" style={{ position: 'relative', flexShrink: 0, width: 86, height: 112, borderRadius: 14, overflow: 'hidden', background: '#0A1024', display: 'block', textDecoration: 'none' }}>
       {show ? (
         <video
           src={`${src}#t=0.5`}

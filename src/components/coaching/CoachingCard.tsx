@@ -5,8 +5,7 @@ import { useDialog } from '@/components/ui/useDialog';
 import { COACHING_TYPE_CONFIG, SESSION_FORMAT_LABEL, type CoachingListing } from '@/lib/types/coaching';
 import { bookSession } from '@/lib/actions/coaching';
 import { formatScores } from '@/lib/utils/format';
-
-import { Glyph } from '@/components/icons/Glyph';
+import { CoachingTypeIcon } from '@/components/coaching/CoachingTypeIcon';
 interface Props {
   listing: CoachingListing;
   userBalance: number;
@@ -51,10 +50,10 @@ export function CoachingCard({ listing, userBalance }: Props) {
         <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
           <div style={{
             width: '44px', height: '44px', borderRadius: '12px',
-            background: 'rgba(198,255,26,0.22)', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', fontSize: '22px', flexShrink: 0,
+            background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center',
+            justifyContent: 'center', color: '#94A3B8', flexShrink: 0,
           }}>
-            <Glyph e={typeConfig.emoji} />
+            <CoachingTypeIcon type={listing.coaching_type} size={20} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: '0 0 2px', fontWeight: 700, fontSize: '14px', color: '#fff', lineHeight: 1.3 }}>

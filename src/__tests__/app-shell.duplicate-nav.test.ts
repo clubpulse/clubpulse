@@ -10,8 +10,11 @@ describe('pages inside the phone app do not repeat the native navigation', () =>
     expect(read('src/components/layout/DashboardShell.tsx')).toContain('data-app-view="1"');
     expect(read('src/components/layout/app-v6.css')).toMatch(/\[data-app-view\] \.app-hide-in-app \{ display: none/);
   });
-  it('the Wellness pill row (every Wellness page uses the frame) and the Play back link are hideable', () => {
-    expect(read('src/components/wellness/v1/WellnessFrame.tsx')).toMatch(/<nav aria-label="Wellness sections" className="app-hide-in-app"/);
+  it('Wellness uses the shared section tabs, with no second pill row, and the Play back link is hideable', () => {
+    const frame = read('src/components/wellness/v1/WellnessFrame.tsx');
+    expect(frame).not.toMatch(/<nav aria-label="Wellness sections"/);
+    expect(frame).not.toContain('Glyph');
+    expect(frame).toContain('wellness-page');
     expect(read('src/app/(dashboard)/academy/play/page.tsx')).toMatch(/href="\/academy" className="[^"]*app-hide-in-app/);
   });
   it('every Wellness page renders through the frame', () => {

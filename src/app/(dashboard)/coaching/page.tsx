@@ -9,7 +9,6 @@ import { CoachingCard } from '@/components/coaching/CoachingCard';
 import { CreateListingForm } from '@/components/coaching/CreateListingForm';
 import { CoachDashboard } from '@/components/coaching/CoachDashboard';
 import { formatScores } from '@/lib/utils/format';
-import { Glyph } from '@/components/icons/Glyph';
 
 
 export default async function CoachingPage({
@@ -76,7 +75,6 @@ export default async function CoachingPage({
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ fontSize: 13, fontWeight: 700, padding: '8px 14px', borderRadius: 999, background: '#C6FF1A', color: '#0A1024' }}>{formatScores(balance)} Scores</span>
           {clubId && <CreateListingForm clubId={clubId} />}
         </div>
       </div>
@@ -111,7 +109,7 @@ export default async function CoachingPage({
             <a href="/coaching?tab=browse" style={filterChip(!filterType)}>All</a>
             {(Object.keys(COACHING_TYPE_CONFIG) as CoachingType[]).map((t) => (
               <a key={t} href={`/coaching?tab=browse&type=${t}`} style={filterChip(filterType === t)}>
-                <Glyph e={COACHING_TYPE_CONFIG[t].emoji} /> {COACHING_TYPE_CONFIG[t].label}
+                {COACHING_TYPE_CONFIG[t].label}
               </a>
             ))}
           </div>
@@ -231,10 +229,13 @@ function filterChip(active: boolean): React.CSSProperties {
     borderRadius: '20px',
     border: `1px solid ${active ? '#C6FF1A' : 'rgba(255,255,255,0.1)'}`,
     background: active ? 'rgba(198,255,26,0.22)' : 'rgba(255,255,255,0.04)',
-    color: active ? '#fff' : 'rgba(255,255,255,0.5)',
-    fontSize: '12px',
+    color: active ? '#fff' : 'rgba(255,255,255,0.78)',
+    fontSize: '13px',
+    fontWeight: 600,
     textDecoration: 'none',
     cursor: 'pointer',
-    display: 'inline-block',
+    display: 'inline-flex',
+    alignItems: 'center',
+    minHeight: 40,
   };
 }

@@ -9,7 +9,7 @@ export function XiFantasyCard() {
   return (
     <div className="app-card" style={{ border: '1px solid rgba(198,255,26,0.28)', borderRadius: '16px', padding: '16px', gap: '10px', background: '#121A36' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <AppIcon name="flame" size={22} style={{ color: '#C6FF1A' }} />
+        <AppIcon name="flame" size={22} style={{ color: '#94A3B8' }} />
         <span style={{ fontFamily: 'var(--font-display, inherit)', fontWeight: 800, fontSize: '18px', lineHeight: 1.2 }}>The XI Fantasy</span>
       </div>
       <span style={{ fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.75)' }}>
