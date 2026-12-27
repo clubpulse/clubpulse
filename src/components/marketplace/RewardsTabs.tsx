@@ -8,6 +8,7 @@ import { RedeemButton } from '@/components/marketplace/RedeemButton';
 import { formatScores } from '@/lib/utils/format';
 import type { RewardsCatalogue } from '@/lib/marketplace/service';
 import type { MemberOfferView } from '@/lib/awin/promotions';
+import { splitMemberOffers } from '@/lib/rewards/offerUsage';
 import { CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE, OFFERS_EMPTY_NOTE } from '@/lib/rewards/v1';
 
 type Tab = 'offers' | 'cashback' | 'gift';
@@ -36,6 +37,7 @@ export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = '
   const { canEarn, giftCards, cashback } = catalogue;
   const openOffer = liveOffers.find((o) => o.promotionId === openId) ?? null;
   const closeOffer = useCallback(() => setOpenId(null), []);
+  const { active: activeOffers, redeemed: redeemedOffers } = splitMemberOffers(liveOffers);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
@@ -69,11 +71,23 @@ export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = '
           </div>
         ) : (
           <>
-            <div className="offers-tile-grid">
-              {liveOffers.map((o) => (
-                <OfferCard key={o.promotionId} offer={o} onOpen={() => setOpenId(o.promotionId)} />
-              ))}
-            </div>
+            {activeOffers.length > 0 && (
+              <div className="offers-tile-grid" data-offers-section="active">
+                {activeOffers.map((o) => (
+                  <OfferCard key={o.promotionId} offer={o} onOpen={() => setOpenId(o.promotionId)} />
+                ))}
+              </div>
+            )}
+            {redeemedOffers.length > 0 && (
+              <section className="offers-redeemed" data-offers-section="redeemed">
+                <h2 className="offers-redeemed-title">Redeemed ({redeemedOffers.length})</h2>
+                <div className="offers-tile-grid">
+                  {redeemedOffers.map((o) => (
+                    <OfferCard key={o.promotionId} offer={o} onOpen={() => setOpenId(o.promotionId)} />
+                  ))}
+                </div>
+              </section>
+            )}
             {openOffer && (
               <OfferUnlockSheet
                 offer={openOffer}

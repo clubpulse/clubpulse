@@ -3,6 +3,7 @@
 import { AppIcon } from '@/components/app/AppIcon';
 import { formatScores } from '@/lib/utils/format';
 import { extractOfferHeadline } from '@/lib/rewards/offerHeadline';
+import { isRedeemedOneTimeOffer, usageForOffer } from '@/lib/rewards/offerUsage';
 import type { MemberOfferView } from '@/lib/awin/promotions';
 
 const PILL: React.CSSProperties = {
@@ -22,28 +23,36 @@ const SUB: React.CSSProperties = {
   margin: 0, fontSize: '12px', lineHeight: 1.35, color: 'rgba(255,255,255,0.62)',
   display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
 };
+const USAGE: React.CSSProperties = {
+  margin: 'auto 0 0', fontSize: '11px', lineHeight: 1.35, color: 'rgba(255,255,255,0.55)',
+};
 
 export function OfferCard({ offer, onOpen }: {
   offer: MemberOfferView;
   onOpen: () => void;
 }) {
   const { headline, subtitle } = extractOfferHeadline(offer);
+  const usage = usageForOffer(offer);
+  const redeemed = isRedeemedOneTimeOffer(offer);
+  const status = redeemed ? 'Redeemed' : offer.unlocked ? 'Unlocked' : `${formatScores(offer.scoreCost)} Scores`;
 
   return (
     <button
       type="button"
       className="offer-tile"
       data-unlocked={offer.unlocked ? 'true' : 'false'}
+      data-redeemed={redeemed ? 'true' : 'false'}
       onClick={onOpen}
-      aria-label={`${offer.advertiserName}. ${headline}. ${offer.unlocked ? 'Unlocked' : `${formatScores(offer.scoreCost)} Scores`}`}
+      aria-label={`${offer.advertiserName}. ${headline}. ${status}. ${usage.usageLabel}`}
     >
-      <span style={{ ...PILL, color: offer.unlocked ? '#C6FF1A' : PILL.color }}>
-        {offer.unlocked && <AppIcon name="check" size={12} draw={false} />}
-        {offer.unlocked ? 'Unlocked' : `${formatScores(offer.scoreCost)} Scores`}
+      <span style={{ ...PILL, color: redeemed ? 'rgba(255,255,255,0.7)' : offer.unlocked ? '#C6FF1A' : PILL.color }}>
+        {(offer.unlocked || redeemed) && <AppIcon name="check" size={12} draw={false} />}
+        {status}
       </span>
-      <span style={HEADLINE}>{headline}</span>
+      <span className="offer-tile-headline" style={HEADLINE}>{headline}</span>
       <span style={BRAND}>{offer.advertiserName}</span>
       {subtitle ? <span style={SUB}>{subtitle}</span> : null}
+      <span className="offer-tile-usage" style={USAGE}>{usage.usageLabel}</span>
     </button>
   );
 }

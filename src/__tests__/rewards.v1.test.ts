@@ -377,7 +377,7 @@ describe('web and phone parity, no emoji', () => {
     expect(read('src/lib/rewards/v1.ts')).toContain('const CLUB_ADMIN_NOTE');
   });
   it('uses no emoji or glyphs and no old colours', () => {
-    for (const f of ['src/components/marketplace/RewardsTabs.tsx', 'src/components/marketplace/OfferCard.tsx', 'src/components/marketplace/OfferUnlockSheet.tsx', 'src/components/marketplace/RedeemButton.tsx', 'expo/app/(tabs)/marketplace.tsx', 'expo/components/OfferCard.tsx', 'expo/components/OfferUnlockSheet.tsx', 'expo/components/RewardListItem.tsx']) {
+    for (const f of ['src/components/marketplace/RewardsTabs.tsx', 'src/components/marketplace/OfferCard.tsx', 'src/components/marketplace/OfferUnlockSheet.tsx', 'src/components/marketplace/RedeemButton.tsx', 'src/lib/rewards/offerUsage.ts', 'expo/app/(tabs)/marketplace.tsx', 'expo/components/OfferCard.tsx', 'expo/components/OfferUnlockSheet.tsx', 'expo/components/RewardListItem.tsx']) {
       const src = read(f);
       expect(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B50\u2713\u2714\u2605\u2606]/u.test(src)).toBe(false);
       expect(src).not.toMatch(/#FBBF24|brandSky|colors\.gold/);

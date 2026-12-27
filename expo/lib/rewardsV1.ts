@@ -16,6 +16,9 @@ export type MemberOfferView = {
   hasVoucherCode: boolean;
   scoreCost: number;
   unlocked: boolean;
+  usageType?: 'one_time' | 'repeatable';
+  maxUses?: number | null;
+  usageLabel?: string;
   voucherCode?: string;
   shopUrl?: string;
 };

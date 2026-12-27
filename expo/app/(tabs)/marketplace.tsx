@@ -14,6 +14,7 @@ import {
   CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE, OFFERS_EMPTY_NOTE, REWARDS_TABS, giftTitle, newIdempotencyKey,
   type Catalogue, type MemberOfferView, type OffersPayload, type RewardsTab,
 } from '../../lib/rewardsV1';
+import { splitMemberOffers } from '../../../src/lib/rewards/offerUsage';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 export default function RewardsScreen() {
@@ -26,6 +27,7 @@ export default function RewardsScreen() {
   const [openId, setOpenId] = useState<number | null>(null);
   const busy = useRef(false);
   const openOffer = offers.find((o) => o.promotionId === openId) ?? null;
+  const { active: activeOffers, redeemed: redeemedOffers } = splitMemberOffers(offers);
 
   const load = useCallback(async () => {
     try {
@@ -107,13 +109,29 @@ export default function RewardsScreen() {
                   <Text style={fonts.small}>{emptyNote ?? OFFERS_EMPTY_NOTE}</Text>
                 </View>
               ) : (
-                <View style={styles.offerGrid}>
-                  {offers.map((o) => (
-                    <View key={o.promotionId} style={styles.offerCell}>
-                      <OfferCard offer={o} onOpen={() => setOpenId(o.promotionId)} />
+                <>
+                  {activeOffers.length > 0 && (
+                    <View style={styles.offerGrid}>
+                      {activeOffers.map((o) => (
+                        <View key={o.promotionId} style={styles.offerCell}>
+                          <OfferCard offer={o} onOpen={() => setOpenId(o.promotionId)} />
+                        </View>
+                      ))}
                     </View>
-                  ))}
-                </View>
+                  )}
+                  {redeemedOffers.length > 0 && (
+                    <View style={styles.redeemed}>
+                      <Text style={styles.redeemedTitle}>Redeemed ({redeemedOffers.length})</Text>
+                      <View style={styles.offerGrid}>
+                        {redeemedOffers.map((o) => (
+                          <View key={o.promotionId} style={styles.offerCell}>
+                            <OfferCard offer={o} onOpen={() => setOpenId(o.promotionId)} />
+                          </View>
+                        ))}
+                      </View>
+                    </View>
+                  )}
+                </>
               )
             )}
             {tab === 'offers' && openOffer && data && (
@@ -177,6 +195,8 @@ const styles = StyleSheet.create({
   card: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border },
   offerGrid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   offerCell: { width: '50%', padding: 6 },
+  redeemed: { gap: spacing.sm },
+  redeemedTitle: { fontFamily: display.heavy, fontSize: 16, color: 'rgba(255,255,255,0.78)' },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cta: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 20, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: colors.ink, fontWeight: '700', fontSize: 14, fontFamily: display.bold },

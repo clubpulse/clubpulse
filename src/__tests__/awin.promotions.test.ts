@@ -76,6 +76,9 @@ describe('voucher codes stay hidden until unlock', () => {
     const view = toMemberOffer(promo, 'user-9', null);
     expect(view.hasVoucherCode).toBe(true);
     expect(view.unlocked).toBe(false);
+    expect(view.usageType).toBe('repeatable');
+    expect(view.maxUses).toBeNull();
+    expect(view.usageLabel).toBe('Unlimited uses');
     expect(view).not.toHaveProperty('voucherCode');
     expect(view).not.toHaveProperty('shopUrl');
     expect(JSON.stringify(view)).not.toContain('GAINS25');
