@@ -1,5 +1,6 @@
 'use server';
 
+import { awardFirstEligible, ref as v1ref } from '@/lib/scores/v1';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser } from '@/lib/auth/server';
 import { clubNameCards } from '@/lib/profile/lookup';
@@ -74,6 +75,8 @@ export async function setAvailability(
   );
 
   if (error) return { success: false, error: error.message };
+  // V1: +2 once for each fixture (a Player), or +2 for a Parent confirming for their child. A changed reply pays nothing more.
+  await awardFirstEligible(user.id, [['v1_availability', v1ref.availability(fixtureId)], ['v1_parent_availability', v1ref.availability(fixtureId)]]);
   return { success: true };
 }
 

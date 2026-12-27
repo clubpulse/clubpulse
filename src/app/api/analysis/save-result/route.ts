@@ -27,6 +27,7 @@
  *   coaching_paragraph text | null
  */
 
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient }             from '@/lib/supabase/server';
 import { refuseIfLocked }          from '@/lib/account/lock';
@@ -102,6 +103,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
     if (!data) return NextResponse.json({ error: 'Failed to save result' }, { status: 500 });
+    // V1: +4 once for each clip saved and analysed (the id of the result is the real event)
+    await awardV1(user.id, 'v1_clip', v1ref.clip(String(data.id)));
 
     if (lessonScore != null && lesson_id && analysis) {
       const progress = await recordScore(user.id, lesson_id, analysis, lessonScore);

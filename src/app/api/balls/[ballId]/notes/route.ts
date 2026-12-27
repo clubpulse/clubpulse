@@ -1,6 +1,7 @@
 // POST /api/balls/[ballId]/notes   multipart: text?, audio? (webm, mp4 or mp3, up to 60 seconds and 5 MB), durationSec
 // A linked coach adds a text and/or voice note to one of their player's balls. Row security is the real gate
 // (coach_may_note_ball: real coach, linked, cleared DBS for under-18s, same club); this route validates and reports.
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { refuseIfLocked } from '@/lib/account/lock';
@@ -52,5 +53,7 @@ export async function POST(req: NextRequest, { params }: Context) {
     if (audioPath) await supabase.storage.from(NOTE_BUCKET).remove([audioPath]).catch(() => undefined);
     return NextResponse.json({ error: 'You cannot add a note to this ball.' }, { status: 403 });
   }
+  // V1: +4 once for each note a Coach adds (the note is the real event)
+  await awardV1(user.id, 'v1_coach_feedback', v1ref.feedback((data as { id: string }).id));
   return NextResponse.json({ id: (data as { id: string }).id }, { status: 201 });
 }

@@ -12,6 +12,7 @@ import {
   type LeagueRow, type LedgerEntry, type PlaySummary, type ScoresRule,
 } from '@/lib/types/scores-engine';
 import { launchScoresEnabled, juniorsOrUnknown } from '@/lib/scores/launch';
+import { v1Label } from '@/lib/scores/v1';
 import { lockedAction } from '@/lib/account/lock';
 import {
   AWARD_ERRORS, awardScores, getPrimaryClubId, isAdultPlayer, monthStartIso, ukToday, weekStartIso,
@@ -162,7 +163,7 @@ export async function getPlaySummary(): Promise<ActionResult<PlaySummary>> {
   const labelOf = new Map(rules.map((r) => [r.source, r.label]));
   const recent: LedgerEntry[] = (recentLedger.data ?? []).map((r) => ({
     id: r.id as string,
-    label: labelOf.get(r.source as string) ?? OTHER_LABEL,
+    label: labelOf.get(r.source as string) ?? v1Label(r.source as string) ?? OTHER_LABEL,
     amount: r.amount as number,
     created_at: r.created_at as string,
   }));

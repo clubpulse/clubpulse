@@ -1,5 +1,6 @@
 'use server';
 
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/auth/server';
 import { isClubAdmin } from '@/lib/auth/admin';
@@ -78,6 +79,8 @@ export async function createTrainingSession(clubId: string, values: { date: stri
   const { data, error } = await createAdminClient().from('training_sessions')
     .insert({ club_id: clubId, session_date: values.date, title, created_by: user.id }).select('id').single();
   if (error) return { success: false, error: 'Could not create the session.' };
+  // V1: +4 once for each session logged, for a Coach (a Club Admin-only account earns nothing)
+  await awardV1(user.id, 'v1_coach_session', v1ref.session(data.id as string), clubId);
   revalidatePath(PATH);
   return { success: true, data: { id: data.id as string } };
 }

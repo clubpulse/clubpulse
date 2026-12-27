@@ -1,6 +1,7 @@
 // Server-only. Academy progress, marking, Scores and personal plans.
 
 import { awardLaunch, launchScoresEnabled } from '@/lib/scores/launch';
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
 import { ukToday } from '@/lib/utils/uk-date';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { awardScores, getPrimaryClubId } from '@/lib/scores/context';
@@ -156,8 +157,11 @@ export async function submitLesson(userId: string, lessonId: string, answers: nu
   if (firstPass && !missing) {
     const clubId = await getPrimaryClubId(userId);
     // Launch rules: the daily lesson pays +10 once a day, no club needed. The track bonus and badges below still need a club.
-    const launch = launchScoresEnabled();
-    if (launch) {
+    // V1: +3 once for each lesson passed (one award for each real lesson). Falls back to the older rules until V1 is set up.
+    const v1 = await awardV1(userId, 'v1_lesson', v1ref.lesson(lessonId), clubId);
+    if (v1.ok) amount = v1.amount ?? 0;
+    const launch = !v1.notReady ? true : launchScoresEnabled();
+    if (v1.notReady && launch) {
       const daily = await awardLaunch(userId, 'launch_lesson', `day:${ukToday()}`, clubId);
       if (daily.ok) amount = daily.amount ?? 0;
     }
@@ -167,7 +171,7 @@ export async function submitLesson(userId: string, lessonId: string, answers: nu
         if (award.ok) amount = award.amount ?? 0;
       }
       const passedIds = new Set([...progress.filter((p) => p.passed).map((p) => p.lessonId), lessonId]);
-      if (trackComplete(lesson.track, passedIds)) {
+      if (trackComplete(lesson.track, passedIds) && v1.skipped !== 'club_admin') {
         trackDone = TRACKS.find((t) => t.key === lesson.track)!.title;
         const bonus = await awardScores(userId, clubId, RULE_TRACK, lesson.track);
         if (bonus.ok) trackBonus = bonus.amount ?? 0;

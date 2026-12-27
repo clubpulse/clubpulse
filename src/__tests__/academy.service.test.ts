@@ -10,6 +10,8 @@ jest.mock('@/lib/scores/context', () => ({
   awardScores: (...a: unknown[]) => awardScores(...(a as [])),
   getPrimaryClubId: async () => 'club-1',
 }));
+// Scores V1 is not set up in this suite: the older Academy rules apply.
+jest.mock('@/lib/scores/v1', () => ({ awardV1: async () => ({ ok: false, notReady: true }), ref: { lesson: (id: string) => `lesson:${id}` } }));
 jest.mock('@/lib/ai/client', () => ({ MODEL_FAST: 'x', extractText: () => '', getAnthropic: () => ({}), parseJsonObject: () => null }));
 jest.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
