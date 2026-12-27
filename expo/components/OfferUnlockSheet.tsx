@@ -6,6 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
 import { copyVoucherCode } from '../lib/copyVoucherCode';
 import { extractOfferHeadline, formatOfferExpiry } from '../../src/lib/rewards/offerHeadline';
+import { offerTermsDisplay } from '../../src/lib/rewards/offerTerms';
 import { usageForOffer } from '../../src/lib/rewards/offerUsage';
 import { newIdempotencyKey, type MemberOfferView } from '../lib/rewardsV1';
 import { api, ApiError } from '../lib/api';
@@ -24,7 +25,7 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
   const short = offer.scoreCost - balance;
   const expiry = formatOfferExpiry(offer.endDate);
   const usage = usageForOffer(offer);
-  const terms = offer.terms && offer.terms !== offer.title && offer.terms !== usage.usageLabel ? offer.terms : null;
+  const termsText = offerTermsDisplay(offer.terms);
 
   useEffect(() => {
     if (!copied) return;
@@ -89,8 +90,17 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
             <View style={styles.usagePill}>
               <Text style={styles.usageText}>{usage.usageLabel}</Text>
             </View>
-            {!!expiry && <Text style={styles.note}>{expiry}</Text>}
-            {!!terms && <Text style={styles.note}>{terms}</Text>}
+            <View style={styles.terms}>
+              <View style={styles.termsHead}>
+                <Ionicons name="document-text-outline" size={14} color="rgba(255,255,255,0.78)" />
+                <Text style={styles.termsTitle}>Terms & conditions</Text>
+              </View>
+              <ScrollView style={styles.termsBody} nestedScrollEnabled>
+                <Text style={styles.termsText}>{termsText}</Text>
+              </ScrollView>
+              {!!expiry && <Text style={styles.termsMeta}>{expiry}</Text>}
+              <Text style={styles.termsMeta}>{usage.usageLabel}</Text>
+            </View>
 
             {offer.unlocked ? (
               <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
@@ -143,6 +153,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center',
   },
   usageText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.78)' },
+  terms: {
+    gap: 8, padding: 12, borderRadius: radius.md, backgroundColor: colors.background,
+    borderWidth: 1, borderColor: colors.border,
+  },
+  termsHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  termsTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase', color: 'rgba(255,255,255,0.78)' },
+  termsBody: { maxHeight: 160 },
+  termsText: { fontSize: 13, lineHeight: 20, color: 'rgba(255,255,255,0.78)' },
+  termsMeta: { fontSize: 12, lineHeight: 17, color: 'rgba(255,255,255,0.62)' },
   code: { fontFamily: 'monospace', fontSize: 18, fontWeight: '700', letterSpacing: 1, color: colors.white, backgroundColor: colors.background, borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 12, textAlign: 'center' },
   actions: { flexDirection: 'column', gap: spacing.sm },
   cta: { flex: 1, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },

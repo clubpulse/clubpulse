@@ -2,6 +2,7 @@
 // Pure helpers so web, phone APIs and tests share one contract. The token never leaves the server fetcher.
 
 import { classifyOfferUsage, type OfferUsageType } from '@/lib/rewards/offerUsage';
+import { cleanOfferTerms } from '@/lib/rewards/offerTerms';
 
 export const AWIN_PROMOTIONS_TTL_SECONDS = 900;
 export const OFFER_UNLOCK_COST = 20;
@@ -16,7 +17,7 @@ export type LiveAwinPromotion = {
   advertiserName: string;
   title: string;
   description: string;
-  terms: string;
+  terms: string | null;
   startDate: string | null;
   endDate: string | null;
   url: string | null;
@@ -32,7 +33,7 @@ export type MemberOfferView = {
   advertiserName: string;
   title: string;
   description: string;
-  terms: string;
+  terms: string | null;
   endDate: string | null;
   hasVoucherCode: boolean;
   scoreCost: number;
@@ -148,7 +149,7 @@ export function parseLivePromotions(payload: unknown, now: Date = new Date()): L
       advertiserName,
       title,
       description: asString(raw.description) || title,
-      terms: asString(raw.terms) || title,
+      terms: cleanOfferTerms(raw.terms),
       startDate: asString(raw.startDate) || null,
       endDate: asString(raw.endDate) || null,
       url: asString(raw.url) || null,
