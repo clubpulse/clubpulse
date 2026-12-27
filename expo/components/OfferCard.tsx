@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import * as ReactNative from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { colors, display, fonts, radius, spacing } from '../constants/theme';
+import { copyVoucherCode } from '../lib/copyVoucherCode';
 import { newIdempotencyKey, type MemberOfferView } from '../lib/rewardsV1';
 import { api, ApiError } from '../lib/api';
 
@@ -20,9 +21,18 @@ export function OfferCard({ offer, balance, onUnlocked }: {
 
   async function copyCode() {
     if (!offer.voucherCode) return;
-    await Clipboard.setStringAsync(offer.voucherCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    try {
+      const result = await copyVoucherCode(
+        offer.voucherCode,
+        () => ReactNative.Clipboard,
+        (content) => ReactNative.Share.share(content),
+      );
+      if (result !== 'copied') return;
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // Copying a voucher code must never crash the Offers screen on 1.1.0.
+    }
   }
 
   async function unlock() {
@@ -52,7 +62,7 @@ export function OfferCard({ offer, balance, onUnlocked }: {
 
       {offer.unlocked ? (
         <View style={{ gap: spacing.sm }}>
-          {!!offer.voucherCode && <Text style={styles.code} selectable>{offer.voucherCode}</Text>}
+          {!!offer.voucherCode && <Text style={styles.code} selectable={true}>{offer.voucherCode}</Text>}
           {!!offer.voucherCode && (
             <Pressable style={styles.quiet} accessibilityRole="button" onPress={copyCode}>
               <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={16} color={colors.white} />
