@@ -27,3 +27,6 @@ Page: `src/app/page.tsx` renders `HomeV6` (`src/components/v6/HomeV6.tsx`), whic
 | Free entry | Pricing "Start at GBP 0" and Free plan "GBP 0 forever" support "Start for free". | Kept. |
 
 Production flag values were read through the Vercel connector for non-secret flag keys only. `UNDER_18_LOCK_ENABLED` is encrypted and its value was not read.
+
+## Phase 1.1: template maintenance
+The `*.template.tsx` files began as generated output (dc2tsx.py). The generator and `.dc.html` sources are not in the repo and the committed files have been edited by hand since. Treat the committed files as authoritative. Regenerating from an external copy would overwrite V7 copy and needs a reviewed diff. Headers updated to say so.

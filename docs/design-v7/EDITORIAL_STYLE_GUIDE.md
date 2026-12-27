@@ -21,3 +21,6 @@ Unlock your potential; Elevate your game; Seamless experience; Every athlete has
 ## Approved homepage copy
 
 See `HOMEPAGE_SPECIFICATION.md` for the full table.
+
+## Phase 1.1 additions
+Write product names in full capitals where they are acronyms (Coach AI). Prefer 'Wicketkeeper', 'Front arm', 'Technical focus', 'Readiness check-in'. Do not state fixed durations, Scores conversion rates, availability of features that are not confirmed live, or age-banded Community claims. Mark example screens as illustrations.

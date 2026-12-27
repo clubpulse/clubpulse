@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
-/* AUTO-GENERATED from the v6 design templates by dc2tsx. Do not edit by hand. */
 /* eslint-disable */
-/* AUTO-GENERATED from the SHIFTUP design (SiteNav.dc.html) by dc2tsx.py. Do not edit by hand: regenerate. */
+/* MAINTENANCE: this file began as generated output (dc2tsx.py from SiteNav.dc.html). The generator and the .dc.html source are not in this repository, and the committed file has since been edited by hand (V7 phase 1 onwards). Treat it as the maintained source and edit it directly. Do not regenerate it from an external copy of the design without a reviewed diff: that would overwrite the V7 copy and layout. See docs/design-v7/HOMEPAGE_AUDIT.md. */
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
@@ -66,7 +65,7 @@ export function renderNav(v: any, C: any) {
                 Sign in
               </C.A>
               <C.A className="v6hv1" href={startHref} style={css(`display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#C6FF1A;color:#0A1024;font-family:var(--font-display);font-weight:800;font-size:15px`)}>
-                Start free
+                Start for free
               </C.A>
             </div>
             </>
@@ -132,7 +131,7 @@ export function renderNav(v: any, C: any) {
               Sign in
             </C.A>
             <C.A href={startHref} onClick={closeMenu} style={css(`margin-top:8px;display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:999px;background:#C6FF1A;color:#0A1024;font-family:var(--font-display);font-weight:800;font-size:16px`)}>
-              Start free
+              Start for free
             </C.A>
           </div>
           </>

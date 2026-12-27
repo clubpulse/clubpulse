@@ -61,8 +61,45 @@ describe('ShiftUp V7 phase 1: copy', () => {
       expect(home).toContain(hook)
     }
   })
-  it('contains no emoji and no uppercase text transform on the home page', () => {
+  it('contains no emoji', () => {
     expect(all).not.toMatch(/\p{Extended_Pictographic}/u)
-    expect(home).not.toContain('text-transform:uppercase')
+  })
+  it('keeps uppercase for display type and brand statements, not interface labels', () => {
+    expect(home).toMatch(/From Grassroots to Greatness[\s\S]{0,80}/)
+    expect(home).toMatch(/text-transform:uppercase/)
+    expect(home).not.toMatch(/<button[^>]*text-transform:uppercase/)
+  })
+})
+
+describe('ShiftUp V7 phase 1.1: editorial and claims', () => {
+  const site = read('site-content.ts')
+  const pages = [home, homeV6, site, read('pricing.template.tsx'), read('scores.template.tsx')].join('\n')
+  it('has no unverified Scores conversion claim on public pages', () => {
+    expect(pages).not.toMatch(/500 Scores/)
+    expect(pages).not.toMatch(/100 Scores = /)
+  })
+  it('has no fixed-duration check-in claim or age-banded Community claim', () => {
+    expect(pages).not.toMatch(/ten second/i)
+    expect(pages).not.toMatch(/age-banded/i)
+  })
+  it('uses corrected terminology', () => {
+    expect(homeV6).toContain('Coach AI')
+    expect(homeV6).not.toContain('Coach ai')
+    expect(homeV6).toContain('Wicketkeeper')
+    expect(homeV6).not.toMatch(/'Keeper'/)
+    expect(homeV6).toContain('1 of 3 drills completed')
+    expect(homeV6).not.toContain('High arm')
+  })
+  it('does not claim Coach AI is live and labels the conversation an illustration', () => {
+    expect(all).not.toMatch(/Coach AI[^'"]{0,6}(LIVE|Live now)/)
+    expect(homeV6).toContain('Illustration')
+  })
+  it('states the Community restriction conservatively', () => {
+    expect(site).toContain('Adults only for now')
+    expect(site).toMatch(/not (yet )?open to under-18s/i)
+  })
+  it('sets the approved homepage metadata', () => {
+    const page = fs.readFileSync(path.resolve(__dirname, '../app/page.tsx'), 'utf8')
+    expect(page).toContain('ShiftUp | Cricket Analysis, Coaching & Development')
   })
 })

@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
-/* AUTO-GENERATED from the v6 design templates by dc2tsx. Do not edit by hand. */
 /* eslint-disable */
-/* AUTO-GENERATED from the SHIFTUP design (SHIFTUP Website v6.dc.html) by dc2tsx.py. Do not edit by hand: regenerate. */
+/* MAINTENANCE: this file began as generated output (dc2tsx.py from SHIFTUP Website v6.dc.html). The generator and the .dc.html source are not in this repository, and the committed file has since been edited by hand (V7 phase 1 onwards). Treat it as the maintained source and edit it directly. Do not regenerate it from an external copy of the design without a reviewed diff: that would overwrite the V7 copy and layout. See docs/design-v7/HOMEPAGE_AUDIT.md. */
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
@@ -77,7 +76,7 @@ export function renderHome(v: any, C: any) {
                   </>
                 ) : null}
                 <span style={css(`flex:none;display:inline-block;overflow:hidden;align-self:flex-start;margin-bottom:clamp(12px,2.5vh,24px)`)}>
-                  <span data-a-t="" style={css(`display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
+                  <span data-a-t="" style={css(`display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
                     <span style={css(`width:8px;height:8px;border-radius:50%;background:var(--su-lime)`)}></span>
                     From Grassroots to Greatness
                   </span>
@@ -93,7 +92,7 @@ export function renderHome(v: any, C: any) {
                 <div data-a-l="" style={css(`flex:none;height:1px;background:var(--hairline-dark);margin-top:clamp(20px,min(3vw,4vh),56px)`)}></div>
                 <div style={css(`flex:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px clamp(16px,1.0416666667vw,40px);padding-top:clamp(20px,1.6vw,32px);align-items:end`)}>
                   <div data-a-p="" data-indent="0px" style={css(`grid-column:${heroPCol};display:flex;flex-direction:column;gap:12px;max-width:${redMax}`)}>
-                    <p style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2.4vw,40px);line-height:1.05;letter-spacing:-.01em`)}>
+                    <p style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2.4vw,40px);line-height:1.05;letter-spacing:.01em;text-transform:uppercase`)}>
                       Built for every level of cricket.
                     </p>
                     <p style={css(`margin:0;font-size:max(15px,.9375vw);line-height:1.55;color:rgba(255,255,255,.88);text-wrap:pretty`)}>
@@ -129,7 +128,7 @@ export function renderHome(v: any, C: any) {
                           </svg>
                         </Link>
                         <span>
-                          Free to start. Safeguarding on by default.
+                          Free to start.
                         </span>
                         <Link href="/pricing?tab=clubs" style={css(`display:inline-flex;align-items:center;gap:6px;min-height:44px;color:rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.3)`)}>
                           Club plans
@@ -149,7 +148,7 @@ export function renderHome(v: any, C: any) {
               <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>
                 <span style={css(`display:inline-block;overflow:hidden;align-self:start`)}>
-                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
+                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
                     01 · How it works
                   </span>
                 </span>
@@ -229,7 +228,7 @@ export function renderHome(v: any, C: any) {
               <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>
                 <span style={css(`display:inline-block;overflow:hidden`)}>
-                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
+                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
                     02 · The app
                   </span>
                 </span>
@@ -626,7 +625,7 @@ export function renderHome(v: any, C: any) {
               <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>
                 <span style={css(`display:inline-block;overflow:hidden;align-self:start`)}>
-                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
+                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
                     03 · Features
                   </span>
                 </span>
@@ -739,10 +738,10 @@ export function renderHome(v: any, C: any) {
                           What should I work on?
                         </div>
                         <div data-mini-rise="" style={css(`align-self:flex-start;max-width:92%;background:var(--su-surface-1);padding:8px 12px;border-radius:12px 12px 12px 4px;font-size:12px;line-height:1.45`)}>
-                          One thing: your front arm.
+                          Start with your front arm.
                         </div>
                         <span data-mini-rise="" style={css(`align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;background:#C6FF1A;color:#0A1024;font-size:12px;font-weight:700`)}>
-                          Plan · 3 drills
+                          Three short drills
                         </span>
                         </>
                       ) : null}
@@ -750,7 +749,7 @@ export function renderHome(v: any, C: any) {
                         <>
                         <div style={css(`display:flex;align-items:center;justify-content:space-between`)}>
                           <span style={css(`font-size:12px;font-weight:700;letter-spacing:.08em;color:#C6FF1A`)}>
-                            SCORES
+                            Scores
                           </span>
                           <span style={css(`font-size:12px;color:rgba(255,255,255,.72)`)}>
                             Illustrative
@@ -764,7 +763,7 @@ export function renderHome(v: any, C: any) {
                             <span data-mini-fill="" style={css(`position:absolute;left:0;top:0;bottom:0;width:50%;background:#C6FF1A;border-radius:4px;transform-origin:left`)}></span>
                           </div>
                           <span style={css(`font-size:12px;font-weight:600`)}>
-                            500 Scores = £1
+                            Earn Scores as you train
                           </span>
                         </div>
                         </>
@@ -786,7 +785,7 @@ export function renderHome(v: any, C: any) {
               <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>
                 <span style={css(`display:inline-block;overflow:hidden;align-self:start`)}>
-                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
+                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
                     04 · Roadmap
                   </span>
                 </span>

@@ -35,3 +35,6 @@ Logo, brand colours, eyebrow "From Grassroots to Greatness", hero heading, anima
 ## Not changed
 
 Auth, payments, database, safeguarding controls, permissions, entitlements, feature flags, authenticated web app, native app.
+
+## Phase 1.1 corrected copy
+Metadata title: ShiftUp | Cricket Analysis, Coaching & Development. Hero microcopy: Free to start. Nav CTA: Start for free. Roadmap lead item: Analysis, Academy and Wellness (Coach AI not listed as live). Coach AI demo is labelled Illustration. Community demo: Not available under 18. No Scores conversion or check-in duration is stated.

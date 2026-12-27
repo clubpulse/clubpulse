@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import HomeV6 from '@/components/v6/HomeV6';
 
 export const metadata: Metadata = {
-  title: 'SHIFTUP: From Grassroots to Greatness',
-  description: 'Cricket video analysis, training drills, readiness check-ins and Scores in one app. Built for every level of cricket. Free to start.',
+  title: { absolute: 'ShiftUp | Cricket Analysis, Coaching & Development' },
+  description: 'Analyse your cricket technique from video, follow structured training programmes and complete readiness check-ins. Built for every level of cricket. Free to start.',
 };
 
 export default function HomePage() {

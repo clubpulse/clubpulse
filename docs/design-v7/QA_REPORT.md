@@ -42,3 +42,6 @@ Screenshots: `docs/design-v7/screenshots/after/` (hero at all widths; How, featu
 ## Next steps
 
 Contrast and keyboard audit with real tooling, phone testing, copy for the remaining public pages, owner decisions on the discrepancies above.
+
+## Phase 1.1 results
+tsc (web, Expo), ESLint, emoji and stack lints pass. Jest: 250 suites passed, 2 skipped, 2,779 tests. Production build blocked by pre-existing route export type errors (coach and XI webhook routes). Browser checks in Chromium only; see `PHASE_1_1_REVIEW.md` for what was and was not verified.

@@ -57,3 +57,6 @@ Existing rules kept: 2px lime outline, 3 to 4px offset (`--focus-ring-dark/light
 ## Motion
 
 One easing: `--ease-out-expo` cubic-bezier(.16,1,.3,1). Durations: `--dur-fast` 150ms, `--dur-base` 300ms, `--dur-slow` 500ms (aliases of the existing press, state and entrance values). `@media (prefers-reduced-motion: reduce)` disables animation and transition in `.v6`; the motion engine also skips the preloader and scroll choreography for reduced motion (`site/motion/gates.ts`).
+
+## Phase 1.1: type rules
+Uppercase is kept for display headlines, the brand statement and section kickers. Buttons, navigation, chips, form labels and body copy use sentence case. Brand colours (navy, lime, pillar colours) are unchanged; Carbon, Ivory, Forest and Graphite are supporting surfaces only. Contrast measured: Ivory 15.4, Carbon 18.8, Forest 16.1, Graphite 14.8.
