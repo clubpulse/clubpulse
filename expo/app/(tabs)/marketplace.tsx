@@ -7,6 +7,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { ActivityIndicator } from '../../components/LogoLoader';
 import { BackBar } from '../../components/BackBar';
 import { OfferCard } from '../../components/OfferCard';
+import { OfferUnlockSheet } from '../../components/OfferUnlockSheet';
 import { RewardListItem } from '../../components/RewardListItem';
 import { api, ApiError } from '../../lib/api';
 import {
@@ -22,7 +23,9 @@ export default function RewardsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<RewardsTab>('offers');
+  const [openId, setOpenId] = useState<number | null>(null);
   const busy = useRef(false);
+  const openOffer = offers.find((o) => o.promotionId === openId) ?? null;
 
   const load = useCallback(async () => {
     try {
@@ -103,12 +106,26 @@ export default function RewardsScreen() {
                   <Text style={fonts.title}>Offers</Text>
                   <Text style={fonts.small}>{emptyNote ?? OFFERS_EMPTY_NOTE}</Text>
                 </View>
-              ) : offers.map((o) => (
-                <OfferCard key={o.promotionId} offer={o} balance={data.balance} onUnlocked={(next, nextBalance) => {
+              ) : (
+                <View style={styles.offerGrid}>
+                  {offers.map((o) => (
+                    <View key={o.promotionId} style={styles.offerCell}>
+                      <OfferCard offer={o} onOpen={() => setOpenId(o.promotionId)} />
+                    </View>
+                  ))}
+                </View>
+              )
+            )}
+            {tab === 'offers' && openOffer && data && (
+              <OfferUnlockSheet
+                offer={openOffer}
+                balance={data.balance}
+                onClose={() => setOpenId(null)}
+                onUnlocked={(next, nextBalance) => {
                   setData((cur) => (cur ? { ...cur, balance: nextBalance } : cur));
                   setOffers((cur) => cur.map((x) => (x.promotionId === next.promotionId ? next : x)));
-                }} />
-              ))
+                }}
+              />
             )}
 
             {tab === 'cashback' && (
@@ -158,6 +175,8 @@ const styles = StyleSheet.create({
   tabOn: { backgroundColor: colors.brandPrimary },
   tabText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 14 },
   card: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border },
+  offerGrid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
+  offerCell: { width: '50%', padding: 6 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cta: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 20, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: colors.ink, fontWeight: '700', fontSize: 14, fontFamily: display.bold },

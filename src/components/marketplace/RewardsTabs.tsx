@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AppIcon } from '@/components/app/AppIcon';
 import { OfferCard } from '@/components/marketplace/OfferCard';
+import { OfferUnlockSheet } from '@/components/marketplace/OfferUnlockSheet';
 import { RedeemButton } from '@/components/marketplace/RedeemButton';
 import { formatScores } from '@/lib/utils/format';
 import type { RewardsCatalogue } from '@/lib/marketplace/service';
@@ -31,7 +32,10 @@ export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = '
   const [tab, setTab] = useState<Tab>(initialTab);
   const [liveOffers, setLiveOffers] = useState(offers);
   const [balance, setBalance] = useState(catalogue.balance);
+  const [openId, setOpenId] = useState<number | null>(null);
   const { canEarn, giftCards, cashback } = catalogue;
+  const openOffer = liveOffers.find((o) => o.promotionId === openId) ?? null;
+  const closeOffer = useCallback(() => setOpenId(null), []);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
@@ -64,14 +68,24 @@ export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = '
             <p style={P}>{offersEmptyNote ?? OFFERS_EMPTY_NOTE}</p>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '12px' }}>
-            {liveOffers.map((o) => (
-              <OfferCard key={o.promotionId} offer={o} balance={balance} onUnlocked={(next, nextBalance) => {
-                setBalance(nextBalance);
-                setLiveOffers((cur) => cur.map((x) => (x.promotionId === next.promotionId ? next : x)));
-              }} />
-            ))}
-          </div>
+          <>
+            <div className="offers-tile-grid">
+              {liveOffers.map((o) => (
+                <OfferCard key={o.promotionId} offer={o} onOpen={() => setOpenId(o.promotionId)} />
+              ))}
+            </div>
+            {openOffer && (
+              <OfferUnlockSheet
+                offer={openOffer}
+                balance={balance}
+                onClose={closeOffer}
+                onUnlocked={(next, nextBalance) => {
+                  setBalance(nextBalance);
+                  setLiveOffers((cur) => cur.map((x) => (x.promotionId === next.promotionId ? next : x)));
+                }}
+              />
+            )}
+          </>
         )
       )}
 
