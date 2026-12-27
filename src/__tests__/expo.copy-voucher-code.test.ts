@@ -40,9 +40,10 @@ describe('copyVoucherCode on the 1.1.0 binary', () => {
     expect(pkg.dependencies['expo-clipboard']).toBeUndefined();
     expect(read('expo/package-lock.json')).not.toMatch(/expo-clipboard|ExpoClipboard/);
     expect(read('expo/components/OfferCard.tsx')).not.toMatch(/expo-clipboard|ExpoClipboard/);
+    expect(read('expo/components/OfferUnlockSheet.tsx')).not.toMatch(/expo-clipboard|ExpoClipboard/);
     expect(read('expo/lib/copyVoucherCode.ts')).not.toMatch(/expo-clipboard|ExpoClipboard/);
-    expect(read('expo/components/OfferCard.tsx')).toContain('selectable={true}');
-    expect(read('expo/components/OfferCard.tsx')).toContain('ReactNative.Clipboard');
+    expect(read('expo/components/OfferUnlockSheet.tsx')).toContain('selectable={true}');
+    expect(read('expo/components/OfferUnlockSheet.tsx')).toContain('ReactNative.Clipboard');
     expect(read('expo/lib/copyVoucherCode.ts')).toContain('share({ message: code })');
   });
 });

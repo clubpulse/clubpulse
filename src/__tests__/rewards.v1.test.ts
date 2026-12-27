@@ -359,8 +359,8 @@ describe('migration safety', () => {
 });
 
 describe('web and phone parity, no emoji', () => {
-  const web = read('src/components/marketplace/RewardsTabs.tsx') + read('src/components/marketplace/OfferCard.tsx') + read('src/lib/rewards/v1.ts') + read('src/lib/awin/promotions.ts');
-  const phone = read('expo/app/(tabs)/marketplace.tsx') + read('expo/components/OfferCard.tsx') + read('expo/lib/rewardsV1.ts');
+  const web = read('src/components/marketplace/RewardsTabs.tsx') + read('src/components/marketplace/OfferCard.tsx') + read('src/components/marketplace/OfferUnlockSheet.tsx') + read('src/lib/rewards/v1.ts') + read('src/lib/awin/promotions.ts');
+  const phone = read('expo/app/(tabs)/marketplace.tsx') + read('expo/components/OfferCard.tsx') + read('expo/components/OfferUnlockSheet.tsx') + read('expo/lib/rewardsV1.ts');
   it('both have the same three tabs and notes', () => {
     for (const t of ["'Offers'", "'Cashback'", "'Gift Cards'"]) { expect(web).toContain(t); expect(phone).toContain(t); }
     for (const n of ['Club Admin accounts do not earn Scores. You can still spend any Scores you hold.', 'Launching soon. Keep earning Scores.', 'Instant UK cashback is launching soon.', 'Instant UK cashback', 'Open cashback', 'New partner offers are being approved — check back soon', 'Copy code', 'Shop at']) {
@@ -377,7 +377,7 @@ describe('web and phone parity, no emoji', () => {
     expect(read('src/lib/rewards/v1.ts')).toContain('const CLUB_ADMIN_NOTE');
   });
   it('uses no emoji or glyphs and no old colours', () => {
-    for (const f of ['src/components/marketplace/RewardsTabs.tsx', 'src/components/marketplace/OfferCard.tsx', 'src/components/marketplace/RedeemButton.tsx', 'expo/app/(tabs)/marketplace.tsx', 'expo/components/OfferCard.tsx', 'expo/components/RewardListItem.tsx']) {
+    for (const f of ['src/components/marketplace/RewardsTabs.tsx', 'src/components/marketplace/OfferCard.tsx', 'src/components/marketplace/OfferUnlockSheet.tsx', 'src/components/marketplace/RedeemButton.tsx', 'expo/app/(tabs)/marketplace.tsx', 'expo/components/OfferCard.tsx', 'expo/components/OfferUnlockSheet.tsx', 'expo/components/RewardListItem.tsx']) {
       const src = read(f);
       expect(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B50\u2713\u2714\u2605\u2606]/u.test(src)).toBe(false);
       expect(src).not.toMatch(/#FBBF24|brandSky|colors\.gold/);
@@ -388,13 +388,15 @@ describe('web and phone parity, no emoji', () => {
     expect(pkg.dependencies['expo-web-browser']).toBeDefined();
     expect(pkg.dependencies['expo-clipboard']).toBeUndefined();
     const card = read('expo/components/OfferCard.tsx');
+    const sheet = read('expo/components/OfferUnlockSheet.tsx');
     const helper = read('expo/lib/copyVoucherCode.ts');
     expect(card).not.toMatch(/expo-clipboard|ExpoClipboard/);
+    expect(sheet).not.toMatch(/expo-clipboard|ExpoClipboard/);
     expect(helper).not.toMatch(/expo-clipboard|ExpoClipboard/);
-    expect(card).toContain('selectable={true}');
+    expect(sheet).toContain('selectable={true}');
     expect(helper).toContain('share({ message: code })');
     expect(helper).toContain('clipboard.setString(code)');
-    expect(card).toContain('ReactNative.Clipboard');
-    expect(card).toContain('ReactNative.Share.share');
+    expect(sheet).toContain('ReactNative.Clipboard');
+    expect(sheet).toContain('ReactNative.Share.share');
   });
 });
