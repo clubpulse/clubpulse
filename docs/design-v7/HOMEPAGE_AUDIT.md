@@ -30,3 +30,6 @@ Production flag values were read through the Vercel connector for non-secret fla
 
 ## Phase 1.1: template maintenance
 The `*.template.tsx` files began as generated output (dc2tsx.py). The generator and `.dc.html` sources are not in the repo and the committed files have been edited by hand since. Treat the committed files as authoritative. Regenerating from an external copy would overwrite V7 copy and needs a reviewed diff. Headers updated to say so.
+
+## Phase 1.2: findings
+Homepage has no `main` landmark and role tabs lack arrow-key support (both flagged). The homepage intro is the template `#loader` driven by `v6/motion.ts`; the `su-loader` preloader in `site/motion` serves subpages. The mobile sticky CTA overlaps the final CTA and footer (existing behaviour).

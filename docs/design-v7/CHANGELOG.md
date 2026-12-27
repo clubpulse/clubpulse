@@ -16,3 +16,10 @@ Branch `design/shiftup-v7-phase-1`, stacked on `feat/broadcast-skin` (PR #376) s
 - Removed unverified claims: Scores conversion, fixed check-in duration, age-banded Community, live Coach AI.
 - Template headers corrected (committed files are the maintained source).
 - Added `SCORES_CONVERSION_AUDIT.md` and `PHASE_1_1_REVIEW.md`.
+
+## Phase 1.2
+- Roadmap moved to warm ivory; Forest no longer used on the homepage.
+- Mobile sticky CTA and pricing CTAs use sentence case "Start for free".
+- How it works heading capped at 120px.
+- Conservative wording for DBS, Club plan pricing and Scores earning amounts.
+- Added `PHASE_1_FINAL_REVIEW.md` and `SCORES_RATE_IMPLEMENTATION_PROPOSAL.md`; refreshed screenshots at six widths.

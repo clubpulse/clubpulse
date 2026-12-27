@@ -45,3 +45,6 @@ Contrast and keyboard audit with real tooling, phone testing, copy for the remai
 
 ## Phase 1.1 results
 tsc (web, Expo), ESLint, emoji and stack lints pass. Jest: 250 suites passed, 2 skipped, 2,779 tests. Production build blocked by pre-existing route export type errors (coach and XI webhook routes). Browser checks in Chromium only; see `PHASE_1_1_REVIEW.md` for what was and was not verified.
+
+## Phase 1.2 results
+tsc (web and Expo), ESLint, emoji and stack lints pass; Jest 250 suites passed, 2 skipped (2,783 tests). Vercel preview build for `2c7fd66e` succeeded. Chromium review at 320, 390, 768, 1024, 1440, 1920; animation, accessibility and shared-page regression results are in `PHASE_1_FINAL_REVIEW.md`. Firefox, WebKit and physical devices not tested.

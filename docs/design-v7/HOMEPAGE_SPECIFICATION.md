@@ -38,3 +38,6 @@ Auth, payments, database, safeguarding controls, permissions, entitlements, feat
 
 ## Phase 1.1 corrected copy
 Metadata title: ShiftUp | Cricket Analysis, Coaching & Development. Hero microcopy: Free to start. Nav CTA: Start for free. Roadmap lead item: Analysis, Academy and Wellness (Coach AI not listed as live). Coach AI demo is labelled Illustration. Community demo: Not available under 18. No Scores conversion or check-in duration is stated.
+
+## Phase 1.2 final composition
+Intro, nav, hero: navy. How it works: ivory. Pillars and app showcase: navy. Features: carbon. Roadmap: ivory. Final CTA: navy. Footer: existing treatment. Roadmap Club plans item reads "For clubs and academies. Details and pricing to be confirmed."

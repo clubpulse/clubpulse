@@ -60,3 +60,6 @@ One easing: `--ease-out-expo` cubic-bezier(.16,1,.3,1). Durations: `--dur-fast` 
 
 ## Phase 1.1: type rules
 Uppercase is kept for display headlines, the brand statement and section kickers. Buttons, navigation, chips, form labels and body copy use sentence case. Brand colours (navy, lime, pillar colours) are unchanged; Carbon, Ivory, Forest and Graphite are supporting surfaces only. Contrast measured: Ivory 15.4, Carbon 18.8, Forest 16.1, Graphite 14.8.
+
+## Phase 1.2: surface composition
+Navy stays the dominant canvas (intro, nav, hero, pillars, showcase, final CTA). Ivory is used for How it works and the Roadmap, Carbon for Features. Forest is reserved for future grassroots and community sections and is not used on the homepage. No decorative gradients to hide colour transitions. Roadmap on ivory uses navy ink, navy progress path and ringed status dots.

@@ -24,3 +24,6 @@ See `HOMEPAGE_SPECIFICATION.md` for the full table.
 
 ## Phase 1.1 additions
 Write product names in full capitals where they are acronyms (Coach AI). Prefer 'Wicketkeeper', 'Front arm', 'Technical focus', 'Readiness check-in'. Do not state fixed durations, Scores conversion rates, availability of features that are not confirmed live, or age-banded Community claims. Mark example screens as illustrations.
+
+## Phase 1.2 additions
+Functional labels are sentence case ("Start for free"), including the mobile sticky CTA. Do not state prices for features that are not yet on sale, do not give earning amounts without saying they are examples, and describe DBS only as what the booking flow enforces.
