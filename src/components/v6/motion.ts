@@ -354,6 +354,15 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
 
   /* shared ticker */
   let lastY = 0;
+  /* The sticky mobile CTA gives way once the final CTA (or anything after it, such as the footer links) comes into view. */
+  let ctaHide = false;
+  const endEls = ['#start', 'footer'].map((q) => root.querySelector<HTMLElement>(q)).filter(Boolean) as HTMLElement[];
+  if (endEls.length && 'IntersectionObserver' in window) {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); ctaHide = seen.size > 0; }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+    endEls.forEach((el) => io.observe(el));
+    undo.push(() => io.disconnect());
+  }
   const tick = () => {
     if (ss.enabled) {
       const c = Math.round(lerp(ss.current, ss.target, 0.07) * 100) / 100;
@@ -396,7 +405,7 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
       mq.style.transform = `translate3d(${k * w}px,0,0)`;
     }
     const cta: any = root.querySelector('[data-sticky-cta]');
-    if (cta) { const onC = innerWidth <= 768 && y > innerHeight * 0.9; if (cta.__on !== onC) { cta.__on = onC; cta.style.transform = onC ? 'translate(-50%,0)' : 'translate(-50%,140%)'; } }
+    if (cta) { const onC = innerWidth <= 768 && y > innerHeight * 0.9 && !ctaHide; if (cta.__on !== onC) { cta.__on = onC; cta.style.transform = onC ? 'translate(-50%,0)' : 'translate(-50%,140%)'; cta.style.transition = `transform .5s cubic-bezier(.16,1,.3,1), visibility 0s linear ${onC ? '0s' : '.5s'}`; cta.style.visibility = onC ? 'visible' : 'hidden'; } }
     if (shader && y < innerHeight * 2) shader.frame();
     pcards.forEach((p) => {
       p.s += (p.ts - p.s) * 0.08;

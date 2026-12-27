@@ -5,6 +5,7 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
+import { rov, tabKeys } from './tab-keys';
 
 export function renderHome(v: any, C: any) {
   const { appTabs, cardCols, cards, col5, col7, ctaCol, ctaJustify, heroCtaAlign, heroCtaCol, heroH1Max, heroPCol, heroPadTop, isPlayer, loaderCols, marquee, mobile, notMobile, phoneTabCount, phoneTabs, phoneZoom, pillJustify, pillW, pillars, redIndent, redMax, roadmap, roleHref, roleLinkLabel, roleO, roleT, roles, screens, steps } = v;
@@ -49,7 +50,7 @@ export function renderHome(v: any, C: any) {
         <C.SiteNav onHome={true} />
         {mobile ? (
           <>
-          <Link href="/auth/sign-up" data-sticky-cta="" style={css(`position:fixed;left:50%;bottom:16px;z-index:55;transform:translate(-50%,140%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;background:rgba(10,16,36,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--hairline-dark);color:var(--su-lime);font-size:13px;font-weight:600;letter-spacing:.08em;white-space:nowrap`)}>
+          <Link href="/auth/sign-up" data-sticky-cta="" style={css(`position:fixed;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px));z-index:55;transform:translate(-50%,140%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;background:rgba(10,16,36,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--hairline-dark);color:var(--su-lime);font-size:13px;font-weight:600;letter-spacing:.08em;white-space:nowrap`)}>
             Start for free
           </Link>
           </>
@@ -58,6 +59,7 @@ export function renderHome(v: any, C: any) {
           <div data-scrollthumb="" style={css(`width:6px;height:80px;margin-right:3px;border-radius:6px;background:rgba(255,255,255,.7);opacity:0`)}></div>
         </div>
         <div id="scroll-container" style={css(`position:absolute;inset:0;overflow-y:auto;scrollbar-width:none`)}>
+          <main id="main">
           <section id="top" data-hero="" data-screen-label="Hero" style={css(`position:relative;height:200vh;--hero-fs:clamp(40px,min(7.8125vw,12vh),240px);--hero-pad:max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2));--hero-k:5.6`)}>
             <div style={css(`position:sticky;top:0;height:100vh;overflow:hidden`)}>
               {notMobile ? (
@@ -238,10 +240,10 @@ export function renderHome(v: any, C: any) {
                 <p style={css(`margin:0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.75);max-width:60ch`)}>
                   These example screens use illustrative data and fictional players. Features marked as coming are not live yet.
                 </p>
-                <div role="tablist" aria-label="Choose a role" style={css(`display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--hairline-dark);gap:4px`)}>
+                <div role="tablist" onKeyDown={tabKeys} aria-label="Choose a role" style={css(`display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--hairline-dark);gap:4px`)}>
                   {roles.map((ro, __i) => (
                     <Fragment key={__i}>
-                      <button role="tab" aria-selected={ro.sel} onClick={ro.go} style={css(`cursor:pointer;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:${ro.bg};color:${ro.fg};font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.02em;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
+                      <button role="tab" aria-selected={ro.sel} tabIndex={rov(ro.sel)} onClick={ro.go} style={css(`cursor:pointer;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:${ro.bg};color:${ro.fg};font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.02em;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
                         {ro.label}
                       </button>
                     </Fragment>
@@ -251,11 +253,11 @@ export function renderHome(v: any, C: any) {
             </div>
             <div style={css(`display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px clamp(16px,1.0416666667vw,24px);margin-top:clamp(40px,5vw,80px);align-items:center;opacity:${roleO};transform:${roleT};transition:opacity .3s cubic-bezier(.16,1,.3,1),transform .3s cubic-bezier(.16,1,.3,1)`)}>
               <div style={css(`grid-column:${col5};display:flex;flex-direction:column`)}>
-                <div role="tablist" aria-label="App screens" style={css(`display:flex;flex-direction:column;border-top:1px solid var(--hairline-dark)`)}>
+                <div role="tablist" onKeyDown={tabKeys} aria-orientation="vertical" aria-label="App screens" style={css(`display:flex;flex-direction:column;border-top:1px solid var(--hairline-dark)`)}>
                   {appTabs.map((at, __i) => (
                     <Fragment key={__i}>
                       <div style={css(`border-bottom:1px solid var(--hairline-dark)`)}>
-                        <button role="tab" aria-selected={at.sel} onClick={at.go} style={css(`cursor:pointer;width:100%;display:flex;align-items:center;gap:16px;min-height:64px;padding:0;background:transparent;border:0;text-align:left;color:${at.fg};font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;transition:color .3s cubic-bezier(.16,1,.3,1)`)}>
+                        <button role="tab" aria-selected={at.sel} tabIndex={rov(at.sel)} onClick={at.go} style={css(`cursor:pointer;width:100%;display:flex;align-items:center;gap:16px;min-height:64px;padding:0;background:transparent;border:0;text-align:left;color:${at.fg};font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;transition:color .3s cubic-bezier(.16,1,.3,1)`)}>
                           <span style={css(`font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.08em;color:${at.numFg};min-width:22px`)}>
                             {at.n}
                           </span>
@@ -851,6 +853,7 @@ export function renderHome(v: any, C: any) {
               </div>
             </div>
           </section>
+          </main>
           <C.SiteFooter onHome={true} physics={true} />
         </div>
       </div>

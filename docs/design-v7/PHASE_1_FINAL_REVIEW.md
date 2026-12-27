@@ -23,7 +23,7 @@ Other Phase 1.2 changes: mobile sticky CTA now reads "Start for free" in sentenc
 
 `screenshots/before` (parent `5c789450`) and `screenshots/after` at 320, 390, 768, 1024, 1440 and 1920 (JPEG, files named `<width>-<section>`), including `03-nav-open` at every width. Real Barlow Condensed 800 and Inter loaded in every run (local copies of the same fonts substituted for the Google fetch for review only, nothing added to the repo). No horizontal overflow at any width; no console errors. Reviewed: hierarchy, colour continuity, typography, alignment, spacing, readability, image cropping, navigation, buttons and icons, and the three role demos (Player, Coach, Parent).
 
-Observations left as they are (existing behaviour, not regressions): the mobile sticky CTA overlaps the final CTA and footer at the bottom of the page; at 320px the hero microcopy row wraps to three short lines; the How it works intro paragraph keeps its original first-line indent.
+Observations left as they are (existing behaviour, not regressions; the sticky CTA overlap was fixed in the closure pass, section 13); at 320px the hero microcopy row wraps to three short lines; the How it works intro paragraph keeps its original first-line indent.
 
 ## 3. Brand protection evidence
 
@@ -86,7 +86,7 @@ One contextual pass over homepage, navigation, footer and demos: British English
 ## 12. Outstanding issues
 
 Commercial: Scores rate and gift-card pricing decision; Club plan price and plan allowances; Scores earn tables and multipliers; "Built for juniors first" headline; Coach AI production availability and entitlements; Net Lab status.
-Engineering: `main` landmark and tab arrow-key support; waitlist and `companion.ts` Scores wording; legacy unrouted components still contain superseded copy; optional PR #377.
+Engineering: waitlist and `companion.ts` Scores wording; legacy unrouted components still contain superseded copy; optional PR #377.
 Verification not done: Firefox, WebKit, physical devices, screen readers.
 
 ## Readiness
@@ -94,3 +94,23 @@ Verification not done: Firefox, WebKit, physical devices, screen readers.
 1. **Creative approval readiness: ready for review.** Colour composition, typography, copy and animation are complete in Chromium at six widths. Remaining judgement calls for the creative owner: the carbon Features section and the sticky mobile CTA overlap.
 2. **Engineering merge readiness: nearly ready.** Local checks and a Vercel preview build pass; GitHub CI (`web`, including `npm run build`) and the Vercel preview pass on the V7 branch; the two accessibility gaps above should be accepted or fixed. Merge sequence: PR #377 is independent and can merge before or after.
 3. **Production deployment readiness: not ready.** Needs the commercial decisions above, owner sign-off on the unverified claims, cross-browser and physical-device checks, and a production-config confirmation of Community and Coach AI.
+
+## 13. Phase 1 closure corrections
+
+Made after the Phase 1.2 review, on the same branch. No gradients, logo or brand colour changes; no signature animation was removed, shortened or altered.
+
+**Main landmark.** The homepage had no `main`. Each of the five hand-built public templates now has exactly one `<main id="main">` between the nav and the footer: homepage, pillar and role subpages, Scores and Safeguarding (Pricing and FAQ already had one). Standalone marketing pages already use `SiteChrome`, which has one. Verified in Chromium on ten routes (`/`, four pillars, `/roles/players`, `/scores`, `/pricing`, `/safeguarding`, `/faq`): exactly one `main` on each, none nested.
+
+**Tablist keyboard support.** New `src/components/v6/tab-keys.ts`, used by every tablist on the homepage, subpages, Scores and Pricing (WAI-ARIA tabs pattern, automatic activation). Left/Right move between tabs in horizontal lists, Up/Down in the vertical "App screens" list, Home/End jump to the ends, focus wraps, and only the selected tab is in the Tab sequence (roving tabindex). Moving focus calls the tab's existing click handler, so mouse, touch and animation behaviour are unchanged. Verified in Chromium: role tabs (Right, End, wrap, Home) and app-screen tabs (Down) all select and focus correctly. Not tested with a screen reader.
+
+**Mobile sticky CTA.** It now hides (slides away, then `visibility:hidden` so it cannot be tabbed to or tapped) while the final CTA section or the footer is within the lower 88% of the viewport (IntersectionObserver in `motion.ts`), and returns when the user scrolls back up. Bottom offset is `max(16px, env(safe-area-inset-bottom) + 8px)`. Under reduced motion the homepage motion engine does not start, so the CTA stays out of the way and nothing animates. Verified at 390x844: visible from the first screen of scroll to the point where the final CTA is 1,269px below the fold start, hidden once the final CTA is in view, hidden at the page bottom with all footer links unobscured.
+
+**Animation performance.** Re-measured on production builds (`next build --webpack`, `next start`) of the parent commit and this commit under identical conditions: iPhone-sized viewport, 4x CPU throttle, a 14s scripted scroll of the full page, four runs each. Median frame 16.7ms in every run; p95 33.3ms in every run; maximum frame 50 to 83ms; zero frames over 100ms for both builds; long tasks (50 ms or more) 5 to 9 per run, maximum 150 to 195ms. Long tasks fall in load and hydration (0.4 to 1.3s after navigation) and the intro (one 74ms task), with a single 58ms task across the whole scroll phase. The earlier 133ms p95 and 717ms maximum were not reproduced on production builds; they came from the unoptimised development server measured earlier. Finding: there is no reliable scroll-time spike to fix, the parent and this commit are indistinguishable, and no speculative optimisation was made. Remaining cost is hydration of the large homepage template, which is a bundle-size question for a later phase and is not a Phase 1 blocker.
+
+**Tests.** `src/__tests__/home.v7-phase-1.test.ts` now has 26 tests (was 18): one main per template and its placement on the homepage, tablist and tab wiring, sticky CTA hide logic and safe-area offset, and the key-navigation helper (wrapping, orientation, Home/End, roving tabindex).
+
+**Verification on this commit.** `tsc --noEmit` (web and Expo), ESLint, emoji lint (1,858 files) and stack lint pass. Jest: 250 suites passed, 2 skipped; 2,791 tests passed, 2 skipped.
+
+**Still not tested:** a physical phone, Firefox, WebKit/Safari and a screen reader (NVDA, VoiceOver, TalkBack). Chromium only. These remain outstanding before any release decision.
+
+**Release readiness.** PR #378 stays a draft marked do not merge. PR #377 remains independent and optional; nothing here depends on it. Scores commercial work remains a separate workstream; no financial logic, balances, earning rules, gift-card prices or redemption rates were touched.

@@ -10,6 +10,7 @@ export function RenderSafeguarding(v: any, C: any) {
   return (
     <>
       <C.SiteNav current="safeguarding" />
+      <main id="main">
       <header style={css(`padding:clamp(140px,14vw,200px) max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) clamp(64px,7vw,112px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(32px,4vw,64px);align-items:center`)}>
         <div style={css(`display:flex;flex-direction:column;gap:18px`)}>
           <span data-hx="eyebrow" style={css(`align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
@@ -60,6 +61,7 @@ export function RenderSafeguarding(v: any, C: any) {
           </svg>
         </Link>
       </section>
+      </main>
       <C.SiteFooter  />
     </>
   );

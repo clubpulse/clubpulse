@@ -4,12 +4,14 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
+import { rov, tabKeys } from './tab-keys';
 
 export function RenderScores(v: any, C: any) {
   const { earn, monthNote, order, roleTabs, tiers } = v;
   return (
     <>
       <C.SiteNav current="scores" />
+      <main id="main">
       <header style={css(`padding:clamp(140px,14vw,200px) max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) clamp(64px,7vw,112px);display:flex;flex-direction:column;gap:18px`)}>
         <span data-hx="eyebrow" style={css(`align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
           SHIFTUP Scores
@@ -29,10 +31,10 @@ export function RenderScores(v: any, C: any) {
           <p style={css(`flex-basis:100%;margin:0;font-size:14px;line-height:1.55;color:rgba(255,255,255,.78);max-width:62ch`)}>
             Amounts shown are examples and can change. Your current earning amounts are shown in the app.
           </p>
-          <div role="tablist" aria-label="Earn as" style={css(`display:inline-flex;padding:4px;border-radius:999px;background:#121A36;border:1px solid rgba(255,255,255,.12)`)}>
+          <div role="tablist" onKeyDown={tabKeys} aria-label="Earn as" style={css(`display:inline-flex;padding:4px;border-radius:999px;background:#121A36;border:1px solid rgba(255,255,255,.12)`)}>
             {roleTabs.map((t, __i) => (
               <Fragment key={__i}>
-                <button role="tab" aria-selected={t.sel} onClick={t.go} style={css(`cursor:pointer;min-width:100px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:${t.bg};color:${t.fg};font-size:14px;font-weight:700;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
+                <button role="tab" aria-selected={t.sel} tabIndex={rov(t.sel)} onClick={t.go} style={css(`cursor:pointer;min-width:100px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:${t.bg};color:${t.fg};font-size:14px;font-weight:700;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
                   {t.label}
                 </button>
               </Fragment>
@@ -150,6 +152,7 @@ export function RenderScores(v: any, C: any) {
           </svg>
         </Link>
       </section>
+      </main>
       <C.SiteFooter  />
     </>
   );

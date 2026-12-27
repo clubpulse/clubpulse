@@ -4,6 +4,7 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
+import { rov, tabKeys } from './tab-keys';
 
 export function renderSubpage(v: any, C: any) {
   const { appTabs, benefitCols, col5, col7, ctaAlign, ctaCol, ctaW, heroImgCol, heroTextCol, key, pg, phoneTabCount, phoneTabs, phoneZoom, photoPos, planCols, planFoot, plans, roleCols, safetyPoints, screens, stepCols } = v;
@@ -15,6 +16,7 @@ export function renderSubpage(v: any, C: any) {
           <div data-scrollthumb="" style={css(`width:6px;height:80px;margin-right:3px;border-radius:6px;background:rgba(255,255,255,.7);opacity:0`)}></div>
         </div>
         <div id="scroll-container" style={css(`position:absolute;inset:0;overflow-y:auto;scrollbar-width:none`)}>
+          <main id="main">
           <section id="top" data-hero="" data-screen-label="Hero" style={css(`padding:clamp(140px,14vw,200px) max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) clamp(64px,8vw,128px)`)}>
             <div style={css(`display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px clamp(16px,1.0416666667vw,24px);align-items:center`)}>
               <div style={css(`grid-column:${heroTextCol};display:flex;flex-direction:column;gap:28px`)}>
@@ -110,11 +112,11 @@ export function renderSubpage(v: any, C: any) {
             </div>
             <div style={css(`display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px clamp(16px,1.0416666667vw,24px);margin-top:clamp(40px,5vw,80px);align-items:center`)}>
               <div style={css(`grid-column:${col5};display:flex;flex-direction:column`)}>
-                <div role="tablist" aria-label="App screens" style={css(`display:flex;flex-direction:column;border-top:1px solid var(--hairline-dark)`)}>
+                <div role="tablist" onKeyDown={tabKeys} aria-orientation="vertical" aria-label="App screens" style={css(`display:flex;flex-direction:column;border-top:1px solid var(--hairline-dark)`)}>
                   {appTabs.map((at, __i) => (
                     <Fragment key={__i}>
                       <div style={css(`border-bottom:1px solid var(--hairline-dark)`)}>
-                        <button role="tab" aria-selected={at.sel} onClick={at.go} style={css(`cursor:pointer;width:100%;display:flex;align-items:center;gap:16px;min-height:64px;padding:0;background:transparent;border:0;text-align:left;color:${at.fg};font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;transition:color .3s cubic-bezier(.16,1,.3,1)`)}>
+                        <button role="tab" aria-selected={at.sel} tabIndex={rov(at.sel)} onClick={at.go} style={css(`cursor:pointer;width:100%;display:flex;align-items:center;gap:16px;min-height:64px;padding:0;background:transparent;border:0;text-align:left;color:${at.fg};font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;transition:color .3s cubic-bezier(.16,1,.3,1)`)}>
                           <span style={css(`font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.08em;color:${at.numFg};min-width:22px`)}>
                             {at.n}
                           </span>
@@ -721,6 +723,7 @@ export function renderSubpage(v: any, C: any) {
               </div>
             </div>
           </section>
+          </main>
           <C.SiteFooter  />
         </div>
       </div>

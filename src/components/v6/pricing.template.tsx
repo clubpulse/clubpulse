@@ -4,6 +4,7 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { css } from './css';
+import { rov, tabKeys } from './tab-keys';
 
 export function RenderPricing(v: any, C: any) {
   const { openClub, clubFeatures, clubHref, clubNoteVis, clubStr, foot, isClubs, isIndividuals, knobBg, knobX, plans, roleTabs, showClub, toggleClub, topTabs, trackBg } = v;
@@ -22,10 +23,10 @@ export function RenderPricing(v: any, C: any) {
             Free to start. Paid month on month, cancel anytime. Paid upgrades are taken securely on the web through Square.
           </p>
         </div>
-        <div role="tablist" aria-label="Plan type" style={css(`margin-top:clamp(32px,4vw,56px);display:flex;gap:28px;border-bottom:1px solid rgba(255,255,255,.12)`)}>
+        <div role="tablist" onKeyDown={tabKeys} aria-label="Plan type" style={css(`margin-top:clamp(32px,4vw,56px);display:flex;gap:28px;border-bottom:1px solid rgba(255,255,255,.12)`)}>
           {topTabs.map((tt, __i) => (
             <Fragment key={__i}>
-              <button role="tab" aria-selected={tt.sel} onClick={tt.go} style={css(`cursor:pointer;margin-bottom:-1px;min-height:52px;padding:0 2px;border:0;border-bottom:2px solid ${tt.line};background:transparent;color:${tt.fg};font-family:var(--font-display);font-size:20px;font-weight:800;transition:color .3s cubic-bezier(.16,1,.3,1),border-color .3s cubic-bezier(.16,1,.3,1)`)}>
+              <button role="tab" aria-selected={tt.sel} tabIndex={rov(tt.sel)} onClick={tt.go} style={css(`cursor:pointer;margin-bottom:-1px;min-height:52px;padding:0 2px;border:0;border-bottom:2px solid ${tt.line};background:transparent;color:${tt.fg};font-family:var(--font-display);font-size:20px;font-weight:800;transition:color .3s cubic-bezier(.16,1,.3,1),border-color .3s cubic-bezier(.16,1,.3,1)`)}>
                 {tt.label}
               </button>
             </Fragment>
@@ -89,10 +90,10 @@ export function RenderPricing(v: any, C: any) {
         {isIndividuals ? (
           <>
           <div style={css(`margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px`)}>
-            <div role="tablist" aria-label="Pricing for" style={css(`display:inline-flex;padding:4px;border-radius:999px;background:#121A36;border:1px solid rgba(255,255,255,.12)`)}>
+            <div role="tablist" onKeyDown={tabKeys} aria-label="Pricing for" style={css(`display:inline-flex;padding:4px;border-radius:999px;background:#121A36;border:1px solid rgba(255,255,255,.12)`)}>
               {roleTabs.map((t, __i) => (
                 <Fragment key={__i}>
-                  <button role="tab" aria-selected={t.sel} onClick={t.go} style={css(`cursor:pointer;min-width:104px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:${t.bg};color:${t.fg};font-size:14px;font-weight:700;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
+                  <button role="tab" aria-selected={t.sel} tabIndex={rov(t.sel)} onClick={t.go} style={css(`cursor:pointer;min-width:104px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:${t.bg};color:${t.fg};font-size:14px;font-weight:700;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
                     {t.label}
                   </button>
                 </Fragment>

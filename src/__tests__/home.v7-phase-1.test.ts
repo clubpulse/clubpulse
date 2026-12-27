@@ -128,3 +128,59 @@ describe('ShiftUp V7 phase 1.2: colour composition and claims', () => {
     expect(homeV6).not.toContain('£29.99')
   })
 })
+
+describe('ShiftUp V7 phase 1 closure: landmarks, tab keys and sticky call to action', () => {
+  const count = (s: string, t: string) => s.split(t).length - 1
+  it('gives each public template exactly one main landmark', () => {
+    for (const f of ['home', 'subpage', 'scores', 'safeguarding', 'pricing', 'faq']) {
+      expect(count(read(`${f}.template.tsx`), '<main')).toBe(1)
+      expect(count(read(`${f}.template.tsx`), '</main>')).toBe(1)
+    }
+  })
+  it('keeps the homepage main between the nav and the footer', () => {
+    const nav = home.indexOf('<C.SiteNav'), open = home.indexOf('<main id="main">'), close = home.indexOf('</main>'), foot = home.indexOf('<C.SiteFooter')
+    expect(nav).toBeLessThan(open)
+    expect(open).toBeLessThan(close)
+    expect(close).toBeLessThan(foot)
+  })
+  it('wires arrow-key handling and roving tabindex on every tablist', () => {
+    for (const f of ['home', 'subpage', 'scores', 'pricing']) {
+      const src = read(`${f}.template.tsx`)
+      expect(count(src, 'role="tablist"')).toBe(count(src, 'onKeyDown={tabKeys}'))
+      expect(count(src, 'role="tab"')).toBe(count(src, 'tabIndex={rov('))
+    }
+    expect(home).toContain('aria-orientation="vertical"')
+  })
+  it('hides the sticky call to action over the final CTA and footer, with a safe-area offset', () => {
+    const motion = read('motion.ts')
+    expect(motion).toContain('!ctaHide')
+    expect(motion).toContain("io.observe(el)")
+    expect(motion).toContain("'#start', 'footer'")
+    expect(home).toContain('env(safe-area-inset-bottom)')
+  })
+})
+
+describe('tab key navigation', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { nextTabIndex, rov } = require('../components/v6/tab-keys')
+  it('moves horizontally with left and right and wraps', () => {
+    expect(nextTabIndex('ArrowRight', 0, 3, false)).toBe(1)
+    expect(nextTabIndex('ArrowRight', 2, 3, false)).toBe(0)
+    expect(nextTabIndex('ArrowLeft', 0, 3, false)).toBe(2)
+  })
+  it('moves vertically with up and down when the list is vertical', () => {
+    expect(nextTabIndex('ArrowDown', 0, 4, true)).toBe(1)
+    expect(nextTabIndex('ArrowUp', 0, 4, true)).toBe(3)
+    expect(nextTabIndex('ArrowRight', 0, 4, true)).toBeNull()
+  })
+  it('supports Home and End and ignores other keys', () => {
+    expect(nextTabIndex('Home', 2, 4, false)).toBe(0)
+    expect(nextTabIndex('End', 0, 4, false)).toBe(3)
+    expect(nextTabIndex('a', 1, 4, false)).toBeNull()
+    expect(nextTabIndex('ArrowRight', -1, 4, false)).toBeNull()
+  })
+  it('keeps only the selected tab in the tab sequence', () => {
+    expect(rov(true)).toBe(0)
+    expect(rov(false)).toBe(-1)
+  })
+})
