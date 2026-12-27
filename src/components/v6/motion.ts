@@ -125,7 +125,7 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
     push(clamp(d, -120, 120) * 0.8);
   }, { passive: false });
   on(window, 'keydown', (e: KeyboardEvent) => {
-    if (!ss.enabled || /input|textarea|select/i.test((e.target as HTMLElement).tagName)) return;
+    if (!ss.enabled || e.defaultPrevented || /input|textarea|select/i.test((e.target as HTMLElement).tagName) || (e.target as HTMLElement).closest?.('[role="tablist"]')) return;
     const map: Record<string, number> = { ArrowDown: 240, ArrowUp: -240, PageDown: innerHeight, PageUp: -innerHeight, ' ': e.shiftKey ? -innerHeight : innerHeight, Home: -1e9, End: 1e9 };
     if (map[e.key] != null) { e.preventDefault(); push(map[e.key]); }
   });
