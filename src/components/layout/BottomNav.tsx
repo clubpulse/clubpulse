@@ -37,6 +37,7 @@ export function BottomNav({ audience, viewed = null }: { audience: Audience; isP
             <li key={link.href}>
               <Link
                 href={link.href}
+                prefetch={true}
                 onClick={() => press(link.href)}
                 aria-current={active ? 'page' : undefined}
                 className="app-tab"

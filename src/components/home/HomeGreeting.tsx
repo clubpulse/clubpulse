@@ -38,6 +38,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
     if (next === role) return;
     setViewedRole(next);
     setChosen(next);
+    router.prefetch(`/dashboard?as=${next}`);
     startTransition(() => router.push(`/dashboard?as=${next}`));
   };
 

@@ -16,7 +16,7 @@ export function WellnessFrame({ current, children, back }: { current: SectionKey
         {SECTIONS.map((s) => {
           const on = s.key === current;
           return (
-            <Link key={s.key} href={s.href} aria-current={on ? 'page' : undefined} data-wellness-section={s.key}
+            <Link key={s.key} href={s.href} prefetch={true} aria-current={on ? 'page' : undefined} data-wellness-section={s.key}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', padding: '8px 12px', borderRadius: 999, fontSize: 14, fontWeight: 600, textDecoration: 'none',
                 background: on ? '#C6FF1A' : '#121A36', color: on ? '#0A1024' : '#fff', border: `1px solid ${on ? '#C6FF1A' : 'rgba(255,255,255,0.12)'}` }}>
               <Glyph e={s.icon} size={16} colour={on ? '#0A1024' : undefined} motion={on ? 'none' : undefined} />{s.title}

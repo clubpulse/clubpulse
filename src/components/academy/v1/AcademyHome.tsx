@@ -13,15 +13,14 @@ import { PillarBadge } from '@/components/academy/iq/ui';
 import { Ring, card, eyebrow, primaryButton } from '@/components/academy/v1/ui';
 
 export async function AcademyHome({ userId }: { userId: string }) {
-  const age = await getAgeInfo(userId);
+  const [age, rows, iqCompleted] = await Promise.all([getAgeInfo(userId), loadProgress(userId), loadIqCompleted(userId)]);
   if (age.age == null) return <div data-academy-screen="A0"><AgeStep /></div>;
-  const rows = await loadProgress(userId);
   const { levels, passedIds } = summarise(rows);
   const passed = new Set(passedIds);
   const next = allLessons().find((l) => l.written && !passed.has(l.id));
   const started = rows.length > 0;
   const iqToday = featuredBite(ukToday());
-  const iqDone = (await loadIqCompleted(userId)).includes(iqToday.id);
+  const iqDone = iqCompleted.includes(iqToday.id);
   const nextAt = next ? trackOf(next.id) : null;
   const nextLabel = next && nextAt ? `${nextAt.level.title} ${nextAt.track.title} ${nextAt.index + 1}` : null;
   return (
