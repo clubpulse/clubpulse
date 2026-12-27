@@ -1,3 +1,4 @@
+import { CLUB_ADMIN_NOTE } from '@/lib/rewards/v1';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { AppIcon } from '@/components/app/AppIcon';
@@ -50,9 +51,9 @@ export function LaunchScoresView({ data, kitDiscountsOpen }: { data: LaunchScore
 
       <section style={panel}>
         <h2 style={{ margin: 0, fontFamily: display, fontWeight: 800, fontSize: 18, color: '#fff' }}>What earns Scores</h2>
-        <p style={{ ...muted, margin: '6px 0 0' }}>Each one counts once a day. The most you can earn in a week is about {formatScores(data.weeklyMax)}.</p>
+        <p style={{ ...muted, margin: '6px 0 0' }}>{data.canEarn ? 'Each one counts once for each real event, and there is no weekly limit.' : CLUB_ADMIN_NOTE}</p>
         <ul style={{ listStyle: 'none', margin: '14px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {data.table.map((r) => (
+          {data.earn.map((r) => (
             <li key={r.key} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ flex: 1, fontSize: 15, color: '#fff' }}>{r.label}</span>
               <b style={{ fontFamily: display, fontWeight: 800, fontSize: 16, color: '#C6FF1A' }}>+{r.points}</b>

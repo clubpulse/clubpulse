@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { ukToday } from '@/lib/utils/uk-date';
 import { generateCoachingInsights } from '@/lib/ai/coaching-insights';
 import { syncScorecardToXi } from '@/lib/xi/sync';
+import { awardMatchLogged } from '@/lib/scores/match-logged';
 import { summarise, nextBallPosition, commentaryFor, isLegal, type Delivery, type DeliveryInput, type InningsSide } from '@/lib/match-day/scoring';
 import type { ActionResult } from '@/lib/types/action';
 import type {
@@ -175,7 +176,7 @@ export async function adminUpdateScorecardStatus(
     .single();
 
   if (error) return { success: false, error: error.message };
-  if (status === 'completed') after(() => syncScorecardToXi(id).then(() => undefined));
+  if (status === 'completed') after(() => Promise.all([syncScorecardToXi(id), awardMatchLogged(id)]).then(() => undefined));
   return { success: true, data: data as MatchScorecard };
 }
 
@@ -272,7 +273,7 @@ export async function adminCompleteMatch(
 
   // Send each player's performance to The XI (and pay the match Scores) once the card is final. Non-blocking, and safe
   // to repeat: The XI and the Scores ledger both dedupe per match and player.
-  after(() => syncScorecardToXi(id).then(() => undefined));
+  after(() => Promise.all([syncScorecardToXi(id), awardMatchLogged(id)]).then(() => undefined));
 
   return { success: true, data: data as MatchScorecard };
 }

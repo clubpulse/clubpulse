@@ -1,6 +1,7 @@
 // The Scores screen: spendable wallet balance first, then this week, best week and season, then how to redeem.
 // Figures come from the server; nothing is worked out here.
 
+import { CLUB_ADMIN_NOTE } from '../lib/rewardsV1';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../components/LogoLoader';
@@ -14,6 +15,8 @@ import { colors, display, fonts, spacing } from '../constants/theme';
 type ScoresData = {
   weekly: number; best: number; season: number; isPersonalBest: boolean; weeklyMax: number; resets: string; balance: number;
   table: Array<{ key: string; label: string; points: number }>;
+  earn: Array<{ key: string; label: string; points: number }>;
+  canEarn: boolean;
 };
 const num = (n: number) => n.toLocaleString('en-GB');
 
@@ -76,9 +79,9 @@ export default function LaunchScoresScreen() {
 
             <View style={styles.card}>
               <Text style={fonts.title}>What earns Scores</Text>
-              <Text style={[fonts.small, { marginTop: 4 }]}>Each one counts once a day. The most you can earn in a week is about {num(data.weeklyMax)}.</Text>
+              <Text style={[fonts.small, { marginTop: 4 }]}>{data.canEarn ? 'Each one counts once for each real event, and there is no weekly limit.' : CLUB_ADMIN_NOTE}</Text>
               <View style={{ marginTop: spacing.md, gap: 10 }}>
-                {data.table.map((r) => (
+                {data.earn.map((r) => (
                   <View key={r.key} style={styles.line}>
                     <Text style={[fonts.regular, { flex: 1 }]}>{r.label}</Text>
                     <Text style={styles.pts}>+{r.points}</Text>

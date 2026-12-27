@@ -2,6 +2,7 @@
 // Every query is scoped to the signed-in person's id, which the caller has already verified.
 
 import { awardLaunch, launchScoresEnabled } from '@/lib/scores/launch';
+import { awardStreakMilestone, awardV1OrLegacy, ref } from '@/lib/scores/v1';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { awardScores, getPrimaryClubId } from '@/lib/scores/context';
 import { ukToday } from '@/lib/utils/uk-date';
@@ -32,12 +33,22 @@ export async function saveReadinessFor(userId: string, input: unknown): Promise<
   if (!v.ok) return { success: false, error: v.error };
   const { error } = await createAdminClient().from('wellness_readiness').upsert({ user_id: userId, check_date: ukToday(), ...v.value }, { onConflict: 'user_id,check_date' });
   if (error) return { success: false, error: friendly(error) };
-  if (launchScoresEnabled()) {
-    // Launch rules: daily check-in +5, once a day, no club needed
-    await awardLaunch(userId, 'launch_checkin', `day:${ukToday()}`, await getPrimaryClubId(userId));
-  } else {
-    const clubId = await getPrimaryClubId(userId);
-    if (clubId) await awardScores(userId, clubId, 'wellness_readiness', `day:${ukToday()}`).catch(() => undefined);
+  // V1: +2 once a day for a Player (Club Admin accounts earn nothing). The older award only runs until V1 is set up.
+  const today = ukToday();
+  const paid = await awardV1OrLegacy(userId, 'v1_checkin', ref.day(today), async () => {
+    if (launchScoresEnabled()) {
+      await awardLaunch(userId, 'launch_checkin', `day:${today}`, await getPrimaryClubId(userId));
+    } else {
+      const clubId = await getPrimaryClubId(userId);
+      if (clubId) await awardScores(userId, clubId, 'wellness_readiness', `day:${today}`).catch(() => undefined);
+    }
+  });
+  if (paid.ok) {
+    // 7-day and 30-day streak milestones, from the days checked in
+    const since = new Date(`${today}T00:00:00Z`);
+    since.setUTCDate(since.getUTCDate() - 31);
+    const { data: days } = await createAdminClient().from('wellness_readiness').select('check_date').eq('user_id', userId).gte('check_date', since.toISOString().slice(0, 10));
+    await awardStreakMilestone(userId, ((days ?? []) as Array<{ check_date: string }>).map((d) => d.check_date), today);
   }
   return { success: true, data: null };
 }

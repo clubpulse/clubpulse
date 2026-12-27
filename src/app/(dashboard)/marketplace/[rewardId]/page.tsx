@@ -1,77 +1,31 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
-import { createClient } from '@/lib/supabase/server';
-import { fetchWallet } from '@/lib/profile/service';
-import { fetchReward } from '@/lib/marketplace/service';
-import { totalBalance } from '@/lib/types/scores';
+import { getRewardsCatalogue } from '@/lib/marketplace/service';
+import { RedeemButton } from '@/components/marketplace/RedeemButton';
 import { formatScores } from '@/lib/utils/format';
-import { RedemptionModal } from '@/components/marketplace/RedemptionModal';
-import { MerchRedeemForm } from '@/components/merch/MerchRedeemForm';
+import { GIFT_BRANDS, GIFT_SOON_NOTE } from '@/lib/rewards/v1';
 
+// One offer or one gift card, by its catalogue id. Redeemed with the same button as the Rewards tabs.
 export default async function RewardPage({ params }: { params: Promise<{ rewardId: string }> }) {
   const { rewardId } = await params;
   const user = await requireUser();
-  const supabase = await createClient();
+  const c = await getRewardsCatalogue(user.id);
+  const offer = c.offers.find((o) => o.id === rewardId);
+  const gift = c.giftCards.find((g) => g.id === rewardId);
+  if (!offer && !gift) notFound();
 
-  const [reward, wallet] = await Promise.all([fetchReward(supabase, rewardId), fetchWallet(supabase, user.id)]);
-  if (!reward.success) notFound();
-
-  const r = reward.data;
-  const balance = totalBalance(wallet.success ? wallet.data : null);
-
+  const title = offer ? offer.name : `\u00A3${gift!.valueGbp} e-gift card`;
+  const cost = offer ? offer.cost : gift!.cost;
   return (
     <div style={{ maxWidth: '640px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
-      <Link href="/marketplace" style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', textDecoration: 'none' }}>
-        ← Marketplace
-      </Link>
-
-      <div style={{
-        background: '#121A36',
-        border: '1px solid rgba(255,255,255,0.12)',
-        borderRadius: '20px',
-        overflow: 'hidden',
-      }}>
-        {r.image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={r.image_url}
-            alt=""
-            style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', display: 'block' }}
-          />
-        )}
-
-        <div style={{ padding: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
-            <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: 0, letterSpacing: '-0.2px' }}>
-              {r.title}
-            </h1>
-            {r.category && (
-              <span style={{ flexShrink: 0, fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.72)', borderRadius: '6px', padding: '3px 8px' }}>
-                {r.category}
-              </span>
-            )}
-          </div>
-
-          {r.description && (
-            <p style={{ marginTop: '12px', fontSize: '14px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.6 }}>
-              {r.description}
-            </p>
-          )}
-
-          <div style={{ marginTop: '24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-            <div>
-              <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '32px', color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>
-                {formatScores(r.creds_cost)} Scores
-              </p>
-              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-                You have {formatScores(balance)}
-                {r.stock_count !== null && ` · ${r.stock_count} left`}
-              </p>
-            </div>
-            {r.is_merch ? <MerchRedeemForm reward={r} balance={balance} /> : <RedemptionModal reward={r} balance={balance} />}
-          </div>
-        </div>
+      <Link href={`/marketplace?tab=${offer ? 'offers' : 'gift'}`} style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', textDecoration: 'none' }}>Back to Rewards</Link>
+      <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '20px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: 0 }}>{title}</h1>
+        <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.6 }}>{offer ? offer.description : `UK e-gift card for ${GIFT_BRANDS} and more. We email your card.`}</p>
+        <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '32px', color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>{formatScores(cost)} Scores</p>
+        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>You have {formatScores(c.balance)}</p>
+        <RedeemButton kind={offer ? 'offer' : 'gift'} rewardId={(offer ?? gift)!.id} title={title} cost={cost} balance={c.balance} available={(offer ?? gift)!.available} unavailableNote={GIFT_SOON_NOTE} />
       </div>
     </div>
   );

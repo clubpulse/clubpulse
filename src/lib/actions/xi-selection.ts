@@ -1,5 +1,6 @@
 'use server';
 
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -141,6 +142,9 @@ export async function confirmXI(input: {
     { onConflict: 'fixture_id' },
   );
   if (error) return { success: false, error: error.message };
+
+  // V1: +3 once for each fixture's team sheet, for a Coach (a Club Admin-only account earns nothing)
+  await awardV1(user.id, 'v1_coach_squad', v1ref.squad(input.fixtureId), clubId);
 
   revalidatePath('/availability');
   revalidatePath('/team-selection');

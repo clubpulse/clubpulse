@@ -83,7 +83,7 @@ export default function RewardsScreen() {
       const res = await api<{ amount: number; capped: boolean }>('/api/rewards/claim', { method: 'POST', body: { id: reward.id } });
       setNotice({
         good: true,
-        text: res.capped ? `★ ${res.amount} Scores added. Your weekly limit trimmed this one.` : `★ ${res.amount} Scores added.`,
+        text: `${res.amount} Scores added.`,
       });
     } catch (e) {
       setNotice({ good: false, text: e instanceof ApiError ? e.message : 'Could not claim this reward.' });
@@ -102,7 +102,7 @@ export default function RewardsScreen() {
         text: res.gotCard
           ? `Checked in: day ${res.day}. You earned a scratch card. Open it from Scratch cards above.`
           : res.amount > 0
-            ? `Checked in: day ${res.day}. ★ ${res.amount} Scores added.`
+            ? `Checked in: day ${res.day}. ${res.amount} Scores added.`
             : `Checked in: day ${res.day}.`,
       });
     } catch (e) {
@@ -126,13 +126,13 @@ export default function RewardsScreen() {
 
   const claimControl = (r: Reward) =>
     r.claimed ? (
-      <Text style={styles.claimed}>Claimed ★ {r.amount}</Text>
+      <Text style={styles.claimed}>Claimed {r.amount} Scores</Text>
     ) : r.ready && r.amount > 0 ? (
       <Pressable onPress={() => claim(r)} disabled={busy !== null} style={styles.claimBtn}>
-        {busy === r.id ? <ActivityIndicator color={colors.background} /> : <Text style={styles.claimBtnText}>Claim ★ {r.amount}</Text>}
+        {busy === r.id ? <ActivityIndicator color={colors.background} /> : <Text style={styles.claimBtnText}>Claim {r.amount} Scores</Text>}
       </Pressable>
     ) : (
-      <Text style={styles.locked}>★ {r.amount}</Text>
+      <Text style={styles.locked}>{r.amount} Scores</Text>
     );
 
   const renderGoal = (period: Period, g: Goal, accent: string) => {

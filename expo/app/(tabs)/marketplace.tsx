@@ -1,88 +1,147 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from '../../components/LogoLoader';
+// Rewards: Offers, Cashback, Gift Cards. No cash out. The same three tabs, words and numbers as the website.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { RewardListItem } from '../../components/RewardListItem';
-import { UpsellBanner } from '../../components/UpsellBanner';
-import { useScoresWallet } from '../../hooks/useScoresWallet';
-import { api, ApiError, type Reward } from '../../lib/api';
-import { colors, fonts, spacing } from '../../constants/theme';
+import { Ionicons } from '@expo/vector-icons';
+import * as WebBrowser from 'expo-web-browser';
+import { ActivityIndicator } from '../../components/LogoLoader';
 import { BackBar } from '../../components/BackBar';
+import { RewardListItem } from '../../components/RewardListItem';
+import { api, ApiError } from '../../lib/api';
+import {
+  CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE, REWARDS_TABS, giftTitle, newIdempotencyKey,
+  type Catalogue, type RewardsTab,
+} from '../../lib/rewardsV1';
+import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
-export default function MarketplaceScreen() {
-  const { total, refresh: refreshWallet } = useScoresWallet();
-  const [rewards, setRewards] = useState<Reward[] | null>(null);
+export default function RewardsScreen() {
+  const [data, setData] = useState<Catalogue | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [tab, setTab] = useState<RewardsTab>('offers');
+  const busy = useRef(false);
 
   const load = useCallback(async () => {
     try {
-      const { rewards: list } = await api<{ rewards: Reward[] }>('/api/marketplace/rewards');
-      setRewards(list);
+      setData(await api<Catalogue>('/api/rewards/catalogue'));
       setError(null);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not load rewards');
     }
   }, []);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
-  async function redeem(reward: Reward) {
+  async function spend(kind: 'offer' | 'gift', rewardId: string, title: string) {
+    if (busy.current) return;
+    busy.current = true;
     try {
-      await api('/api/marketplace/redeem', { method: 'POST', body: { rewardId: reward.id } });
-      Alert.alert('Redeemed', `You've redeemed ${reward.title}. We'll be in touch with details.`);
-      await Promise.all([refreshWallet(), load()]);
+      const res = await api<{ url?: string }>(kind === 'offer' ? '/api/rewards/unlock-offer' : '/api/rewards/redeem-gift-card', {
+        method: 'POST', body: { rewardId, idempotencyKey: newIdempotencyKey() },
+      });
+      await load();
+      if (kind === 'offer' && res.url) await WebBrowser.openBrowserAsync(res.url);
+      else Alert.alert('Done', 'Your e-gift card is on its way to your email.');
     } catch (e) {
       Alert.alert('Could not redeem', e instanceof ApiError ? e.message : 'Something went wrong');
+    } finally {
+      busy.current = false;
     }
   }
 
-  function confirmRedeem(reward: Reward) {
-    if (total < reward.creds_cost) {
-      Alert.alert('Not enough Scores', `You need ${(reward.creds_cost - total).toLocaleString('en-GB')} more Scores for this.`);
-      return;
-    }
-    Alert.alert('Redeem reward', `Spend ${reward.creds_cost.toLocaleString('en-GB')} Scores on ${reward.title}?`, [
+  function confirm(kind: 'offer' | 'gift', rewardId: string | null, title: string, cost: number) {
+    if (!rewardId || !data) return;
+    Alert.alert(kind === 'offer' ? 'Unlock offer' : 'Redeem gift card', `Spend ${cost.toLocaleString('en-GB')} Scores on ${title}? You will have ${(data.balance - cost).toLocaleString('en-GB')} left.`, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Redeem', onPress: () => redeem(reward) },
+      { text: 'Confirm', onPress: () => spend(kind, rewardId, title) },
     ]);
   }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <BackBar />
-      <FlatList
-        data={rewards ?? []}
-        keyExtractor={(r) => r.id}
+      <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => { setRefreshing(true); await Promise.all([load(), refreshWallet()]); setRefreshing(false); }}
-            tintColor={colors.gold}
-          />
-        }
-        ListHeaderComponent={
-          <View style={{ marginBottom: spacing.sm }}>
-            <Text style={fonts.heading}>Marketplace</Text>
-            <Text style={fonts.small}>You have {total.toLocaleString('en-GB')} Scores</Text>
-            <UpsellBanner trigger="marketplace_short" compact context={{ scoresShort: 100 }} />
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={colors.brandPrimary} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+      >
+        <View style={styles.head}>
+          <View style={{ flex: 1 }}>
+            <Text style={fonts.heading}>Rewards</Text>
+            <Text style={fonts.small}>Spend your Scores on offers, cashback and gift cards.</Text>
           </View>
-        }
-        ListEmptyComponent={
-          error ? <Text style={{ color: colors.danger }}>{error}</Text>
-          : rewards === null ? <ActivityIndicator color={colors.gold} />
-          : <Text style={fonts.small}>No rewards yet. Check back soon.</Text>
-        }
-        renderItem={({ item }) => <RewardListItem reward={item} balance={total} onPress={() => confirmRedeem(item)} />}
-      />
+          {data && (
+            <View style={styles.balance}>
+              <Ionicons name="logo-bitcoin" size={16} color={colors.brandPrimary} />
+              <Text style={styles.balanceText}>{data.balance.toLocaleString('en-GB')} Scores</Text>
+            </View>
+          )}
+        </View>
+
+        {data && !data.canEarn && <Text style={styles.note}>{CLUB_ADMIN_NOTE}</Text>}
+
+        <View style={styles.tabs} accessibilityRole="tablist">
+          {REWARDS_TABS.map((t) => (
+            <Pressable key={t.key} onPress={() => setTab(t.key)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.key }} style={[styles.tab, tab === t.key && styles.tabOn]}>
+              <Text style={[styles.tabText, tab === t.key && { color: colors.ink }]}>{t.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        {error ? <Text style={{ color: colors.danger }}>{error}</Text> : !data ? <ActivityIndicator color={colors.brandPrimary} /> : (
+          <>
+            {tab === 'offers' && data.offers.map((o) => (
+              <RewardListItem key={o.slug} title={o.name} description={o.description} cost={o.cost} balance={data.balance} available={o.available}
+                unavailableNote={GIFT_SOON_NOTE} icon="bag-handle-outline" onPress={() => confirm('offer', o.id, o.name, o.cost)} />
+            ))}
+
+            {tab === 'cashback' && (
+              <View style={styles.card}>
+                <View style={styles.cardHead}>
+                  <Ionicons name="card-outline" size={22} color={colors.brandPrimary} />
+                  <Text style={fonts.title}>Instant UK cashback</Text>
+                </View>
+                {data.cashback.enabled && data.cashback.url ? (
+                  <>
+                    <Text style={fonts.small}>Earn cashback when you shop with UK retailers. It is separate from your Scores.</Text>
+                    <Pressable style={styles.cta} accessibilityRole="button" onPress={() => WebBrowser.openBrowserAsync(data.cashback.url as string)}>
+                      <Text style={styles.ctaText}>Open cashback</Text>
+                    </Pressable>
+                  </>
+                ) : (
+                  <Text style={fonts.small}>{CASHBACK_SOON_NOTE} Keep earning Scores in the meantime.</Text>
+                )}
+              </View>
+            )}
+
+            {tab === 'gift' && (
+              <>
+                <Text style={fonts.small}>UK e-gift cards for Amazon, Greggs, Costa, Sports Direct, Uber Eats and more. We email your card.</Text>
+                {data.giftCards.map((g) => (
+                  <RewardListItem key={g.slug} title={giftTitle(g.valueGbp)} cost={g.cost} balance={data.balance} available={g.available}
+                    unavailableNote={GIFT_SOON_NOTE} icon="gift-outline" onPress={() => confirm('gift', g.id, giftTitle(g.valueGbp), g.cost)} />
+                ))}
+              </>
+            )}
+          </>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.navy },
+  safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md },
+  head: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
+  balance: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  balanceText: { color: colors.brandPrimary, fontWeight: '700', fontSize: 14 },
+  note: { ...fonts.small, color: '#F0E2BE', padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface1, borderWidth: 1, borderColor: 'rgba(240,226,190,0.3)' },
+  tabs: { flexDirection: 'row', gap: 6, padding: 4, borderRadius: radius.pill, backgroundColor: colors.surface1, alignSelf: 'flex-start' },
+  tab: { minHeight: 40, paddingHorizontal: 18, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  tabOn: { backgroundColor: colors.brandPrimary },
+  tabText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 14 },
+  card: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  cta: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 20, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
+  ctaText: { color: colors.ink, fontWeight: '700', fontSize: 14, fontFamily: display.bold },
 });

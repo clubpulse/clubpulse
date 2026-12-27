@@ -18,6 +18,8 @@ beforeEach(() => FLAGS.forEach((f) => { delete process.env[f]; }));
 const sample = {
   weekly: 0, best: 5, season: 5, isPersonalBest: false, weeklyMax: 865, resets: 'Monday', balance: 280,
   table: [{ key: 'launch_checkin', label: 'Daily check-in', points: 5 }],
+  earn: [{ key: 'v1_checkin', label: 'Daily wellness check-in', points: 2 }],
+  canEarn: true,
 };
 
 describe('Scores pill', () => {

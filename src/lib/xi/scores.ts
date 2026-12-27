@@ -8,6 +8,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { accountLockFor, isLocked } from '@/lib/account/lock';
 import { getPrimaryClubId, isAdultPlayer } from '@/lib/scores/context';
 import { ageOn } from '@/lib/community/age';
+import { onlyClubAdmin, isClubAdminOnly } from '@/lib/scores/eligibility';
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -36,23 +37,7 @@ export type XiEventType = keyof typeof XI_EVENT_SOURCES;
 
 export type XiAward = { ok: boolean; amount?: number; skipped?: string; error?: string };
 
-/** True when every role this person holds is club_admin. Club Admins run the club and do not earn Scores. */
-export function onlyClubAdmin(roles: string[]): boolean {
-  const set = new Set(roles.filter(Boolean));
-  return set.size > 0 && [...set].every((r) => r === 'club_admin');
-}
-
-export async function isClubAdminOnly(admin: Admin, userId: string): Promise<boolean> {
-  const [{ data: ur }, { data: cm }] = await Promise.all([
-    admin.from('user_roles').select('role').eq('user_id', userId),
-    admin.from('club_members').select('role').eq('user_id', userId).eq('is_active', true),
-  ]);
-  const roles = [
-    ...((ur ?? []) as Array<{ role: string }>).map((r) => r.role),
-    ...((cm ?? []) as Array<{ role: string }>).map((r) => r.role),
-  ];
-  return onlyClubAdmin(roles);
-}
+export { onlyClubAdmin, isClubAdminOnly };
 
 /** 18 or over: the existing is_adult_player check when they have a club, else their date of birth. Fails closed. */
 export async function isAdultForPrizes(admin: Admin, userId: string): Promise<boolean> {

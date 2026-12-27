@@ -3,6 +3,7 @@
 // about who may see and message whom are applied in this file and in rules.ts.
 
 import { awardLaunch, launchScoresEnabled } from '@/lib/scores/launch';
+import { awardV1OrLegacy, ref as v1ref } from '@/lib/scores/v1';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { awardScores } from '@/lib/scores/context';
 import { ukToday } from '@/lib/utils/uk-date';
@@ -268,8 +269,13 @@ export async function createPost(userId: string, body: unknown): Promise<Result<
   // Scores only for a post that went live, once a day. A held post pays nothing.
   if (check.status === 'live') {
     // Launch rules: +5 once a day, for adults, no club needed. Otherwise the older club-based award.
-    if (launchScoresEnabled()) await awardLaunch(userId, 'launch_feed_post', `day:${ukToday()}`, viewer.club?.id ?? null);
-    else if (viewer.club) await awardScores(userId, viewer.club.id, 'community_post', `day:${ukToday()}`).catch(() => undefined);
+    // V1: +2 for each live post (one award for each real post). Adults only, as before. The older award runs until V1 is set up.
+    if (!viewer.junior) {
+      await awardV1OrLegacy(userId, 'v1_feed_post', v1ref.post(postId), async () => {
+        if (launchScoresEnabled()) await awardLaunch(userId, 'launch_feed_post', `day:${ukToday()}`, viewer.club?.id ?? null);
+        else if (viewer.club) await awardScores(userId, viewer.club.id, 'community_post', `day:${ukToday()}`).catch(() => undefined);
+      }, viewer.club?.id ?? null);
+    }
   }
   return ok({ status: check.status, tell: check.status === 'held' ? check.tell : null });
 }

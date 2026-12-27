@@ -1,6 +1,7 @@
 // Server-only. Everything the phone app's Home screen shows, for a caller whose id has already
 // been verified. Mirrors the website's Home (app/(dashboard)/dashboard/page.tsx).
 
+import { awardFirstEligible, ref as v1ref } from '@/lib/scores/v1';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPrimaryClubId, ukToday, weekStartIso } from '@/lib/scores/context';
 import { getMyScratchCards } from '@/lib/scratch/service';
@@ -100,5 +101,7 @@ export async function setAvailabilityForUser(userId: string, fixtureId: unknown,
     { onConflict: 'fixture_id,user_id' },
   );
   if (error) return { success: false, error: 'Could not save. Please try again.' };
+  // V1: +2 once for each fixture (a Player), or a Parent confirming. A changed reply pays nothing more.
+  await awardFirstEligible(userId, [['v1_availability', v1ref.availability(fixtureId)], ['v1_parent_availability', v1ref.availability(fixtureId)]]);
   return { success: true, data: { status } };
 }

@@ -6,6 +6,8 @@ const checkContent = jest.fn();
 const inserted: Array<[string, unknown]> = [];
 
 jest.mock('@/lib/scores/context', () => ({ awardScores: (...a: unknown[]) => awardScores(...(a as [])), getPrimaryClubId: async () => 'club-1', weekStartIso: () => '2026-11-16T00:00:00.000Z' }));
+// Scores V1 is not set up in this suite: the older Community rule applies.
+jest.mock('@/lib/scores/v1', () => ({ awardV1OrLegacy: async (_u: string, _s: string, _r: string, legacy: () => Promise<unknown>) => { await legacy(); return { ok: false, notReady: true }; }, ref: { post: (id: string) => `post:${id}` } }));
 jest.mock('@/lib/community/moderation', () => ({ checkContent: (...a: unknown[]) => checkContent(...a) }));
 jest.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
