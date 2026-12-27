@@ -4,6 +4,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPrimaryClubId } from '@/lib/scores/context';
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
 import { ageOn } from '@/lib/community/age';
 import { shownName } from '@/lib/community/rules';
 import { rebuild, progressByKind, type SavedAnalysis } from '@/lib/analysis/compare';
@@ -352,10 +353,12 @@ export async function assignWork(
   if (input.kind === 'lesson') {
     const lesson = input.lessonId ? getLesson(input.lessonId) : undefined;
     if (!lesson) return { ok: false, error: 'Pick a lesson.', status: 400 };
-    const { error } = await admin.from('academy_assignments').insert(players.map((player_id) => ({
+    const { data, error } = await admin.from('academy_assignments').insert(players.map((player_id) => ({
       coach_id: coachId, player_id, squad_id: input.squadId ?? null, kind: 'lesson', lesson_id: lesson.id, focus: lesson.title,
-    })));
+    }))).select('id');
     if (error) return { ok: false, error: isMissingRelation(error) ? 'Assignments are not switched on yet.' : 'Could not assign that lesson.', status: isMissingRelation(error) ? 503 : 500 };
+    const assignmentId = (data as Array<{ id: string }> | null)?.[0]?.id;
+    if (assignmentId) await awardV1(coachId, 'v1_coach_drill', v1ref.drill(assignmentId));
     return { ok: true, count: players.length };
   }
 
@@ -364,10 +367,12 @@ export async function assignWork(
   );
   const latest = plans[0];
   if (!latest?.plan) return { ok: false, error: 'Make a practice plan first, then send it. Or assign a lesson.', status: 400 };
-  const { error } = await admin.from('academy_assignments').insert(players.map((player_id) => ({
+  const { data, error } = await admin.from('academy_assignments').insert(players.map((player_id) => ({
     coach_id: coachId, player_id, squad_id: input.squadId ?? null, kind: 'plan', plan: latest.plan, focus: latest.focus,
-  })));
+  }))).select('id');
   if (error) return { ok: false, error: isMissingRelation(error) ? 'Assignments are not switched on yet.' : 'Could not send the plan.', status: isMissingRelation(error) ? 503 : 500 };
+  const assignmentId = (data as Array<{ id: string }> | null)?.[0]?.id;
+  if (assignmentId) await awardV1(coachId, 'v1_coach_drill', v1ref.drill(assignmentId));
   return { ok: true, count: players.length };
 }
 

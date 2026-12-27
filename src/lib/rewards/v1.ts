@@ -1,8 +1,8 @@
 // Rewards V1: three channels only, no cash out. Pure, so web, phone and tests share one set of numbers.
 //   Offers (Awin)      unlock a tracked partner link for 20 to 50 Scores
 //   Cashback           JamDoughnut, switched on with NEXT_PUBLIC_JAMDOUGHNUT_ENABLED and NEXT_PUBLIC_JAMDOUGHNUT_URL
-//   Gift Cards         Tremendous: 500 = 5 pounds, 950 = 10, 2,200 = 25
-// Keep the numbers in step with supabase/migrations/20261227000002_rewards_v1_earning_redeeming.sql (a test checks it).
+//   Gift Cards         Tremendous: 2,500 = 5 pounds, 5,000 = 10, 12,500 = 25 (500 Scores = £1)
+// Keep the numbers in step with supabase/migrations/20261227000003_rewards_v1_giftcard_500_per_gbp.sql (a test checks it).
 import { AWIN_MERCHANTS } from '@/lib/awin';
 
 export type OfferDef = { slug: string; merchantId: string; name: string; description: string; cost: number };
@@ -31,9 +31,9 @@ export const V1_OFFERS: OfferDef[] = AWIN_MERCHANTS.map((m) => ({
 export type GiftTierDef = { slug: string; cost: number; valueGbp: number; title: string };
 
 export const V1_GIFT_TIERS: GiftTierDef[] = [
-  { slug: 'gift-5',  cost: 500,  valueGbp: 5,  title: '5 pound e-gift card' },
-  { slug: 'gift-10', cost: 950,  valueGbp: 10, title: '10 pound e-gift card' },
-  { slug: 'gift-25', cost: 2200, valueGbp: 25, title: '25 pound e-gift card' },
+  { slug: 'gift-5',  cost: 2500,  valueGbp: 5,  title: '5 pound e-gift card' },
+  { slug: 'gift-10', cost: 5000,  valueGbp: 10, title: '10 pound e-gift card' },
+  { slug: 'gift-25', cost: 12500, valueGbp: 25, title: '25 pound e-gift card' },
 ];
 
 export const GIFT_BRANDS = 'Amazon, Greggs, Costa, Sports Direct, Uber Eats';

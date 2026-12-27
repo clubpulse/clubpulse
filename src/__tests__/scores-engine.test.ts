@@ -8,16 +8,16 @@ jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: jest.fn() }));
 import { monthStartIso, ukToday, weekStartIso } from '@/lib/scores/context';
 
 describe('Scores rate', () => {
-  it('is 100 Scores to the pound (500 Scores = £5)', () => {
-    expect(SCORES_PER_GBP).toBe(100);
-    expect(scoresToPence(100)).toBe(100);
-    expect(scoresToPence(500)).toBe(500);
-    expect(scoresToPence(0)).toBe(0);
+  it('is 500 Scores to the pound', () => {
+    expect(SCORES_PER_GBP).toBe(500);
+    expect(scoresToPence(500)).toBe(100);
+    expect(scoresToPence(2500)).toBe(500);
+    expect(scoresToPence(4)).toBe(0); // under a penny rounds down
   });
 
   it('pays clubs 80% of face value on cash-out', () => {
-    expect(cashoutPence(100)).toBe(80);
-    expect(cashoutPence(500)).toBe(400);
+    expect(cashoutPence(500)).toBe(80);
+    expect(cashoutPence(5000)).toBe(800);
   });
 });
 
