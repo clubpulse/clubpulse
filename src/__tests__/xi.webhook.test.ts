@@ -12,7 +12,8 @@ jest.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle }) }) }) }),
 }));
 
-import { POST, signatureMatches } from '@/app/api/xi/webhook/route';
+import { POST } from '@/app/api/xi/webhook/route';
+import { signatureMatches } from '@/lib/xi/signature';
 
 const SECRET = 'whsec';
 const sign = (raw: string) => `sha256=${createHmac('sha256', SECRET).update(raw).digest('hex')}`;
