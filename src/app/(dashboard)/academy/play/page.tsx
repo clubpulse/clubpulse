@@ -19,7 +19,7 @@ export default function PlayPage() {
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <Link href="/academy" className="app-arrow-link app-hide-in-app" style={{ margin: 0, color: '#fff' }}>← Academy</Link>
-      <h1 style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 28, letterSpacing: '-0.02em' }}>Play</h1>
+      <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 28, letterSpacing: '-0.02em' }}>Play</h1>
       <Note>One game at a time. You earn Scores for doing well, and nothing is staked.</Note>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {GAMES.map((g) => <ListRow key={g.href} href={g.href} icon={g.icon} title={g.title} sub={g.detail} />)}

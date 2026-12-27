@@ -5,7 +5,7 @@ import { AppIcon } from '@/components/app/AppIcon';
 import { formatScores } from '@/lib/utils/format';
 import type { LaunchScoresScreen } from '@/lib/scores/launch-screen';
 
-const display = "'Bricolage Grotesque', sans-serif";
+const display = "var(--font-syne), 'Barlow Condensed', sans-serif";
 const panel: CSSProperties = { background: '#121A36', borderRadius: 20, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.08)' };
 const muted: CSSProperties = { fontSize: 13, color: 'rgba(255,255,255,0.72)' };
 
@@ -17,7 +17,7 @@ export function LaunchScoresView({ data, kitDiscountsOpen }: { data: LaunchScore
         <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', color: 'rgba(255,255,255,0.72)' }}>READY TO SPEND</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
           <span style={{ color: '#C6FF1A', display: 'inline-flex' }}><AppIcon name="star" size={28} stroke={2} draw={false} /></span>
-          <strong style={{ fontFamily: display, fontWeight: 800, fontSize: 44, letterSpacing: '-0.03em', lineHeight: 1, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>{formatScores(data.balance)}</strong>
+          <strong className="stat-num" style={{ fontFamily: display, fontWeight: 800, fontSize: 52, lineHeight: 1, color: "#fff" }}>{formatScores(data.balance)}</strong>
         </div>
         <p style={{ ...muted, margin: '8px 0 0' }}>Spendable Scores in your wallet</p>
       </section>

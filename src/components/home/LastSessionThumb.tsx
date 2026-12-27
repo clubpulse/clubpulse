@@ -11,7 +11,7 @@ export function LastSessionThumb({ src }: { src: string | null }) {
   const [failed, setFailed] = useState(false);
   const show = !!src && !failed;
   return (
-    <Link href="/analyse" aria-label="Last session" data-last-session={show ? 'video' : 'fallback'} className="one-fix-thumb" style={{ position: 'relative', flexShrink: 0, width: 86, height: 112, borderRadius: 14, overflow: 'hidden', background: '#0A1024', display: 'block', textDecoration: 'none' }}>
+    <Link href="/analyse" aria-label="Last session" data-last-session={show ? 'video' : 'fallback'} className="one-fix-thumb" style={{ position: 'relative', background: '#0A1024', textDecoration: 'none' }}>
       {show ? (
         <video
           src={`${src}#t=0.5`}
@@ -29,7 +29,7 @@ export function LastSessionThumb({ src }: { src: string | null }) {
           <AppIcon name="clip" size={28} stroke={1.9} draw={false} />
         </span>
       )}
-      <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '16px 6px 6px', background: 'linear-gradient(to top, rgba(10,16,36,.92), rgba(10,16,36,0))', color: '#fff', fontSize: 11, fontWeight: 700, textAlign: 'center' }}>Last session</span>
+      <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '16px 6px 6px', background: 'linear-gradient(to top, rgba(10,16,36,.92), rgba(10,16,36,0))', color: '#fff', fontSize: 11, fontWeight: 600, textAlign: 'left' }}>Last session</span>
     </Link>
   );
 }

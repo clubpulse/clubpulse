@@ -73,7 +73,7 @@ export function XISelector({ row }: { row: SelectionRow }) {
           <span style={{ fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
             {FORMAT_LABELS[row.format] ?? row.format}
           </span>
-          <h2 style={{ margin: '1px 0 0', fontSize: 15, fontWeight: 700, color: '#fff', fontFamily: "'Bricolage Grotesque', sans-serif" }}>vs {row.opponent}</h2>
+          <h2 style={{ margin: '1px 0 0', fontSize: 15, fontWeight: 700, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>vs {row.opponent}</h2>
           <p style={{ margin: '2px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
             {formatDate(row.match_date)}{row.venue ? ` · ${row.venue}` : ''}
           </p>

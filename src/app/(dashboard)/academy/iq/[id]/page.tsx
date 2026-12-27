@@ -18,7 +18,7 @@ export default async function CricketIqBitePage({ params }: { params: Promise<{ 
   return (
     <div data-academy-screen="iq-bite" style={{ maxWidth: 680, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <Link href="/academy/iq" className="app-arrow-link app-hide-in-app" style={{ margin: 0, color: '#fff' }}>← Cricket IQ</Link>
-      <h1 style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 28, letterSpacing: '-0.02em' }}>{bite.title}</h1>
+      <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 28, letterSpacing: '-0.02em' }}>{bite.title}</h1>
       <IqBiteView bite={bite} alreadyDone={done} />
     </div>
   );

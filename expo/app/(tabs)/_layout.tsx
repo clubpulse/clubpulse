@@ -7,7 +7,7 @@ import { useRoles } from '../../hooks/useRoles';
 import { useViewRole } from '../../hooks/useViewRole';
 import { Wide, WideWithSwipeBack } from '../../components/Wide';
 import { ROLE_TAB_NAMES, tabsFor, type TabIcon } from '../../lib/roleTabs';
-import { colors } from '../../constants/theme';
+import { colors, display } from '../../constants/theme';
 import { api } from '../../lib/api';
 
 // Screens that stay in the navigator so Home and the pillars can open them, but never sit on the footer.
@@ -136,11 +136,11 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row', backgroundColor: '#121A36', borderTopWidth: 1, borderTopColor: colors.border as string,
+    flexDirection: 'row', backgroundColor: '#0A1024', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)',
     paddingTop: 6,
   },
   item: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  label: { fontSize: 10.5, fontWeight: '600' },
+  label: { fontFamily: display.semi, fontSize: 12, letterSpacing: 0.4, textTransform: 'uppercase' },
   badge: {
     position: 'absolute', top: -4, right: -10, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3,
     backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center',

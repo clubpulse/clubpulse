@@ -78,7 +78,7 @@ export function ChatWindow({
         padding: '14px 18px',
       }}>
         <div>
-          <p style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '22px', letterSpacing: '-0.02em', color: '#fff' }}>
+          <p style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '22px', letterSpacing: '-0.02em', color: '#fff' }}>
             Coach AI
           </p>
           <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>

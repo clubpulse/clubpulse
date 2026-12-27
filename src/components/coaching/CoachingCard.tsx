@@ -113,7 +113,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {listing.avg_rating != null && (
-              <span style={{ fontSize: '12px', color: '#C6FF1A' }}>
+              <span className="stat-num" style={{ fontSize: '15px', color: '#C6FF1A' }}>
                  {listing.avg_rating.toFixed(1)}
                 <span style={{ color: 'rgba(255,255,255,0.72)', marginLeft: '4px' }}>
                   ({listing.total_sessions_delivered})
@@ -166,7 +166,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
             borderRadius: '16px', padding: '24px', width: '100%', maxWidth: '380px',
             fontFamily: "'Inter', sans-serif",
           }}>
-            <h3 id="book-session-title" style={{ margin: '0 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '18px', color: '#fff' }}>
+            <h3 id="book-session-title" style={{ margin: '0 0 4px', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '18px', color: '#fff' }}>
               Book Session
             </h3>
             <p style={{ margin: '0 0 20px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>

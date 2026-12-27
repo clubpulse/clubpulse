@@ -11,7 +11,7 @@ import { listCoachDesk } from '@/lib/academy/refine';
 export const metadata: Metadata = { title: 'Practice plan | Academy' };
 
 const TEAL = '#2DD4BF';
-const SYNE = 'var(--font-bricolage, inherit)';
+const SYNE = "var(--font-syne), 'Barlow Condensed', sans-serif";
 const panel = { background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 } as const;
 const eyebrow = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' } as const;
 const h2 = { margin: 0, fontFamily: SYNE, fontWeight: 800, fontSize: 20, letterSpacing: '-0.01em' } as const;

@@ -42,7 +42,7 @@ export async function CommunityReady({ children }: { children: ReactNode }) {
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
-      <h1 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 28 }}>{viewer.hold === JUNIORS_OFF ? 'Not open to under-18s yet' : viewer.status === 'needs_dob' ? 'One thing before you start' : 'Almost there'}</h1>
+      <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 28 }}>{viewer.hold === JUNIORS_OFF ? 'Not open to under-18s yet' : viewer.status === 'needs_dob' ? 'One thing before you start' : 'Almost there'}</h1>
       <p style={{ margin: 0 }}>{viewer.hold}</p>
       {viewer.status === 'needs_dob' && (
         <>

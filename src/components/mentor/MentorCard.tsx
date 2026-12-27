@@ -76,7 +76,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
             {initials}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: '15px', color: '#fff', fontFamily: "'Bricolage Grotesque',sans-serif" }}>
+            <div style={{ fontWeight: 700, fontSize: '15px', color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
               {name}
             </div>
             <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>
@@ -129,7 +129,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
         {/* Stats + CTA */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
           <div style={{ display: 'flex', gap: '16px' }}>
-            <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
+            <span className="stat-num" style={{ fontSize: '16px', color: 'rgba(255,255,255,0.72)' }}>
                {mentor.avg_rating != null ? mentor.avg_rating.toFixed(1) : '—'}
             </span>
             <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
@@ -168,7 +168,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
               display: 'flex', flexDirection: 'column', gap: '16px',
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#fff', fontFamily: "'Bricolage Grotesque',sans-serif" }}>
+            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
               Request {name} as mentor
             </h3>
             <textarea

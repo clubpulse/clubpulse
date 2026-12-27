@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Bricolage_Grotesque } from "next/font/google";
+import { Inter, Barlow_Condensed } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -8,11 +8,11 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-// Headings: var(--font-syne), which is Bricolage Grotesque. The variable keeps its old name so nothing that uses it has to change.
-const syne = Bricolage_Grotesque({
+// Headings and numbers: Barlow Condensed, the sports-broadcast face. The variable keeps its old name (--font-syne) so nothing that uses it has to change.
+const syne = Barlow_Condensed({
   variable: "--font-syne",
   subsets: ["latin"],
-  weight: ["800"],
+  weight: ["600", "700", "800"],
 });
 
 export const metadata: Metadata = {

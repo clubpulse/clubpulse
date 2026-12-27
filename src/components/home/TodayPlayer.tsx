@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { sameKind, type SavedAnalysis } from '@/lib/analysis/compare';
@@ -14,8 +13,6 @@ import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
 
 type Row = { created_at: string; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
 
-const display = "'Bricolage Grotesque', sans-serif";
-const iconBox = (tint: string): CSSProperties => ({ flexShrink: 0, width: 40, height: 40, borderRadius: 12, display: 'grid', placeItems: 'center', background: tint });
 
 /**
  * Home > Today for a player: greeting and one quiet cricket thought, the lime One Fix, this week at nets, then Ask Coach AI and
@@ -40,14 +37,14 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
   ]);
 
   return (
-    <section aria-label="Today" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div>
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-          <h2 style={{ margin: 0, fontFamily: display, fontWeight: 800, fontSize: 20, lineHeight: 1.2, color: '#fff' }}>{firstName ? `Ready for nets, ${firstName}?` : 'Ready for nets?'}</h2>
-          <span style={{ flexShrink: 0, fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>{weekday}</span>
+    <section aria-label="Today" className="bc-stack">
+      <header className="bc-head">
+        <div className="bc-head-top">
+          <h2 className="bc-title">{firstName ? `Ready for nets, ${firstName}?` : 'Ready for nets?'}</h2>
+          <span className="bc-day">{weekday}</span>
         </div>
-        <p data-cricket-thought style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.45, color: 'rgba(255,255,255,.82)', textWrap: 'pretty' }}>{quoteFor(today)}</p>
-      </div>
+        <p data-cricket-thought className="bc-thought">{quoteFor(today)}</p>
+      </header>
 
       {fix?.fixLabel ? (() => {
         // The card shows a validated short answer, never the paragraph. Older clips with no answer get the safe default.
@@ -56,45 +53,44 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
         const chips = [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])];
         return <OneFixCard fix={card} bullets={whyBullets(card, null)} chips={chips} thumb={thumb} />;
       })() : (
-        <div className="app-card app-lime one-fix-card" style={{ padding: '12px 14px', borderRadius: 20, gap: 8 }}>
-          <div className="one-fix-body" style={{ display: 'flex', gap: 12, alignItems: 'stretch' }}>
-            <div className="one-fix-copy" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span className="app-eyebrow">YOUR ONE FIX FOR NETS</span>
-              <span className="app-big" style={{ fontSize: 20, textWrap: 'balance' }}>Film one clip to get one clear fix.</span>
-            </div>
+        <div className="hero-strip one-fix-card">
+          <div className="one-fix-body">
             <LastSessionThumb src={thumb} />
+            <div className="one-fix-copy">
+              <h2 className="hero-kicker">Your one fix</h2>
+              <p className="hero-title">Film one clip to get one clear fix.</p>
+            </div>
           </div>
           <span className="one-fix-ctas">
-            <Link href="/analyse" className="app-ink-pill" style={{ marginTop: 4 }}>Film a clip</Link>
+            <Link href="/analyse" className="app-lime-btn">Film a clip</Link>
           </span>
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>THIS WEEK AT NETS</span>
-        <div className="today-week-grid">
-          <div className="today-stat"><b style={{ color: '#fff' }}>{sessions}</b><span>Nets sessions</span></div>
-          <Link href="/launch-scores" aria-label="Scores earned this week. Open Scores and rewards" className="today-stat"><b style={{ color: '#C6FF1A' }}>{scoresThisWeek}</b><span>Scores earned</span></Link>
+      <div className="bc-section">
+        <h3 className="bc-section-head">This week at nets</h3>
+        <div className="bc-rows">
+          <div className="bc-row"><span className="bc-row-main">Nets sessions</span><span className="stat-num bc-row-num">{sessions}</span></div>
+          <Link href="/launch-scores" aria-label="Scores earned this week. Open Scores and rewards" className="bc-row"><span className="bc-row-main">Scores earned</span><span className="stat-num bc-row-num" style={{ color: '#C6FF1A' }}>{scoresThisWeek}</span></Link>
         </div>
       </div>
 
-      <div className="today-actions">
-        <Link href="/companion" data-today-row="coach-ai" className="today-action">
-          <span style={iconBox('rgba(198,255,26,0.14)')}><span style={{ color: '#C6FF1A', display: 'inline-flex' }}><AppIcon name="chat" size={22} stroke={1.9} /></span></span>
-          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-            <strong style={{ fontSize: 16 }}>Ask Coach AI</strong>
-            <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>Ask anything about your game</span>
+      <div className="bc-rows today-actions">
+        <Link href="/companion" data-today-row="coach-ai" className="bc-row today-action">
+          <span className="bc-ico" style={{ color: '#C6FF1A' }}><AppIcon name="chat" size={22} stroke={1.9} /></span>
+          <span className="bc-row-main">
+            <strong>Ask Coach AI</strong>
+            <span className="bc-sub">Ask anything about your game</span>
           </span>
-          <span style={{ color: '#C6FF1A', display: 'inline-flex', transform: 'rotate(-90deg)' }}><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+          <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
         </Link>
-
-        <Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="today-action">
-          <span style={iconBox('rgba(45,212,191,0.14)')}><span style={{ color: '#2DD4BF', display: 'inline-flex' }}><AppIcon name="cal" size={22} stroke={1.9} /></span></span>
-          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-            <strong style={{ fontSize: 16 }}>Next up: {nextUp?.title ?? 'Film a clip'}</strong>
-            <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>{nextUp?.detail || 'Your next session'}</span>
+        <Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="bc-row today-action">
+          <span className="bc-ico" style={{ color: '#2DD4BF' }}><AppIcon name="cal" size={22} stroke={1.9} /></span>
+          <span className="bc-row-main">
+            <strong>Next up: {nextUp?.title ?? 'Film a clip'}</strong>
+            <span className="bc-sub">{nextUp?.detail || 'Your next session'}</span>
           </span>
-          <span style={{ color: '#2DD4BF', display: 'inline-flex', transform: 'rotate(-90deg)' }}><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+          <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
         </Link>
       </div>
     </section>

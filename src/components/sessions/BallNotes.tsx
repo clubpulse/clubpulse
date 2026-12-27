@@ -10,7 +10,7 @@ const INK = '#0A1024';
 const LIME = '#C6FF1A';
 const CREAM = '#F0E2BE';
 const TEAL = '#2DD4BF';
-const HEADING = { fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800 } as const;
+const HEADING = { fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800 } as const;
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Inline player: play or pause, elapsed over total, progress bar. Reports the first play so the note can be marked heard. */

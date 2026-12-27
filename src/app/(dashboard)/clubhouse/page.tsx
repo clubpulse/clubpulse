@@ -12,13 +12,13 @@ export default async function ClubhousePage() {
   const club = await clubhouseFor(user.id);
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, fontFamily: "'Inter', sans-serif" }}>
-      <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 10 }}>
         <Glyph e="stadium" size={28} /> Clubhouse
       </h1>
       {!club && <div style={cardStyle}><p style={{ margin: 0 }}>You are not in a club yet. A club admin can invite you.</p></div>}
       {club && (
         <div style={cardStyle}>
-          <h2 style={{ marginTop: 0, fontFamily: "'Bricolage Grotesque', sans-serif" }}>{club.name}</h2>
+          <h2 style={{ marginTop: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>{club.name}</h2>
           <p style={{ opacity: 0.75 }}>{club.members} {club.members === 1 ? 'member' : 'members'}</p>
           {club.admin && (
             <p style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>

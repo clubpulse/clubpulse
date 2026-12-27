@@ -42,7 +42,7 @@ export function ScoutDataTable({ stats, session, allowReveal = false }: Props) {
     ...tdStyle,
     fontWeight: 600,
     color: '#fff',
-    fontFamily: "'Bricolage Grotesque', sans-serif",
+    fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
   };
 
   return (

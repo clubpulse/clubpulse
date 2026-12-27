@@ -19,7 +19,7 @@ export default async function ProgressPage() {
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "'Inter', sans-serif" }}>
       <p style={{ margin: 0 }}><Link href="/academy">← Academy</Link></p>
-      <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", margin: 0 }}>Your progress</h1>
+      <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", margin: 0 }}>Your progress</h1>
 
       <section style={card}>
         <h2 style={{ margin: '0 0 6px', fontSize: 16 }}>Lessons</h2>

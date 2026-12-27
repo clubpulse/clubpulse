@@ -10,7 +10,7 @@ import type { PageRole, RolePage } from '@/lib/nav/role-pages';
 import { setViewedRole } from '@/lib/nav/viewed-role';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 
-const SYNE = "'Bricolage Grotesque', sans-serif";
+const SYNE = "var(--font-syne), 'Barlow Condensed', sans-serif";
 
 export function HomeGreeting({ greeting, role, pages }: { greeting: string; role: PageRole; pages: RolePage[] }) {
   const router = useRouter();

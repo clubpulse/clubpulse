@@ -127,7 +127,7 @@ export default async function ClubOverviewPage() {
       {/* Header */}
       <div>
         <h1 style={{
-          fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
+          fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800,
           fontSize: '26px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.4px',
         }}>
           {club?.name ?? 'Your club'}
@@ -149,7 +149,7 @@ export default async function ClubOverviewPage() {
               <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
                 {stat.label}
               </p>
-              <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '32px', color: '#fff', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
+              <p style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '32px', color: '#fff', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
                 {stat.value}
               </p>
             </div>
@@ -173,7 +173,7 @@ export default async function ClubOverviewPage() {
       {/* Full feature map */}
       <div id="features">
         <h2 style={{
-          fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '16px',
+          fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px',
           color: '#fff', margin: '0 0 20px', letterSpacing: '-0.2px',
         }}>
           All {totalFeatures} admin features — tap any to explore

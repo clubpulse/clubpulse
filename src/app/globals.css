@@ -74,8 +74,13 @@
   --font-display: var(--font-syne);
 }
 
-/* Headings use Bricolage Grotesque ExtraBold (800), loaded in layout.tsx. */
-h1, h2, h3 { font-family: var(--font-syne), var(--font-inter), Arial, sans-serif; font-weight: 800; }
+/* Headings use Barlow Condensed (600/700/800), loaded in layout.tsx. Tight sports-broadcast tracking. */
+h1, h2, h3 { font-family: var(--font-syne), 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
+h1 { line-height: 1.05; }
+.upper-head { text-transform: uppercase; letter-spacing: 0.01em; }
+
+/* Scoreboard numbers: Mark, ball speed, Scores balance, session counts, ratings, streaks. */
+.stat-num { font-family: var(--font-syne), 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1; }
 
 /* Light surfaces: lime is unreadable on white (1.2:1). Use Cherry or Ink for text instead. */
 .on-light { color: var(--ink); }

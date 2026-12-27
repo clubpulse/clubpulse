@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api, ApiError } from '../lib/api';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, display, fonts, radius, spacing, statNum } from '../constants/theme';
 
 import { Glyph } from '../components/Glyph';
 type Reward = { id: string; label: string; amount: number; ready: boolean; claimed: boolean };
@@ -126,13 +126,13 @@ export default function RewardsScreen() {
 
   const claimControl = (r: Reward) =>
     r.claimed ? (
-      <Text style={styles.claimed}>Claimed {r.amount} Scores</Text>
+      <Text style={styles.claimed}>Claimed <Text style={statNum}>{r.amount}</Text> Scores</Text>
     ) : r.ready && r.amount > 0 ? (
       <Pressable onPress={() => claim(r)} disabled={busy !== null} style={styles.claimBtn}>
-        {busy === r.id ? <ActivityIndicator color={colors.background} /> : <Text style={styles.claimBtnText}>Claim {r.amount} Scores</Text>}
+        {busy === r.id ? <ActivityIndicator color={colors.background} /> : <Text style={styles.claimBtnText}>Claim <Text style={statNum}>{r.amount}</Text> Scores</Text>}
       </Pressable>
     ) : (
-      <Text style={styles.locked}>{r.amount} Scores</Text>
+      <Text style={styles.locked}><Text style={statNum}>{r.amount}</Text> Scores</Text>
     );
 
   const renderGoal = (period: Period, g: Goal, accent: string) => {
@@ -210,6 +210,9 @@ export default function RewardsScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
       >
+        <View style={styles.head}>
+          <Text accessibilityRole="header" style={styles.title}>Rewards</Text>
+        </View>
         {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
         {error && (
           <View style={styles.card}>
@@ -257,9 +260,9 @@ export default function RewardsScreen() {
             const section = data.rewards![period];
             const accent = ACCENT[period];
             return (
-              <View key={period} style={styles.card}>
+              <View key={period} style={styles.section}>
                 <View style={styles.headRow}>
-                  <Text style={fonts.title}>{section.title}</Text>
+                  <Text accessibilityRole="header" style={styles.sectionTitle}>{section.title}</Text>
                   <Text style={fonts.small}>{section.ends}</Text>
                 </View>
 
@@ -277,7 +280,7 @@ export default function RewardsScreen() {
 
                 {section.extras.length > 0 && (
                   <>
-                    <Text style={styles.extrasLabel}>KEEP GOING</Text>
+                    <Text accessibilityRole="header" style={styles.extrasLabel}>Keep going</Text>
                     {section.extras.map((g) => renderGoal(period, g, accent))}
                   </>
                 )}
@@ -295,14 +298,19 @@ export default function RewardsScreen() {
   );
 }
 
+const HAIR = 'rgba(255,255,255,0.08)';
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  head: { borderLeftWidth: 3, borderLeftColor: colors.gold, paddingLeft: 14 },
+  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.white },
+  sectionTitle: { fontFamily: display.heavy, fontSize: 26, lineHeight: 28, letterSpacing: 0.2, textTransform: 'uppercase', color: colors.white },
+  section: { borderTopWidth: 1, borderTopColor: HAIR, paddingTop: spacing.md, paddingBottom: spacing.sm },
   card: {
-    backgroundColor: colors.surface1,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.navyBorder,
+    backgroundColor: '#111936',
+    borderRadius: radius.md,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.gold,
     padding: spacing.lg,
   },
   notice: { backgroundColor: colors.surface2, borderRadius: radius.md, borderWidth: 1, padding: spacing.md },
@@ -325,9 +333,9 @@ const styles = StyleSheet.create({
   optionRight: { borderColor: colors.success, backgroundColor: colors.successDim },
   optionWrong: { borderColor: colors.danger },
   optionText: { color: colors.text, fontSize: 14 },
-  extrasLabel: { color: colors.textSubtle, fontSize: 11, fontWeight: '800', letterSpacing: 1, marginTop: spacing.lg },
+  extrasLabel: { fontFamily: display.bold, color: colors.white, fontSize: 18, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: spacing.lg },
 
-  divider: { height: 1, backgroundColor: colors.border, marginTop: spacing.lg, marginBottom: spacing.xs },
+  divider: { height: 1, backgroundColor: HAIR, marginTop: spacing.lg, marginBottom: spacing.xs },
   rewardRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 40, marginTop: 4 },
   claimBtn: { backgroundColor: colors.gold, borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 8, minWidth: 96, alignItems: 'center' },
   claimBtnText: { color: colors.background, fontSize: 14, fontWeight: '800' },

@@ -216,7 +216,7 @@ export function CoachRoster({ mode }: { mode: 'students' | 'reviews' }) {
       )}
       {(data || notACoach) && (
         <>
-          <h2 style={{ margin: '6px 0 0', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 20, letterSpacing: '-0.02em' }}>Coach tools</h2>
+          <h2 style={{ margin: '6px 0 0', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 20, letterSpacing: '-0.02em' }}>Coach tools</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
             <Tile label="REVIEWS" title="Student clips" sub="Pending and completed" color={AMBER} href="/analyse" icon="clip" />
             <Tile label="SESSIONS" title="1-to-1 and groups" sub="Upcoming and past" color="#2DD4BF" href="/coaching?tab=coach" icon="cal" />

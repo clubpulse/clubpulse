@@ -9,7 +9,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api, ApiError } from '../lib/api';
 import type { Academy } from '../lib/academy';
-import { colors, display, fonts, radius, spacing } from '../constants/theme';
+import { colors, display, fonts, radius, spacing, statNum } from '../constants/theme';
 
 export default function AcademyScreen() {
   const router = useRouter();
@@ -54,6 +54,9 @@ export default function AcademyScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
       >
+        <View style={styles.head}>
+          <Text accessibilityRole="header" style={styles.title}>Academy</Text>
+        </View>
         {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
         {error && (
           <View style={styles.card}>
@@ -73,7 +76,7 @@ export default function AcademyScreen() {
             )}
 
             {data.next && (
-              <View style={[styles.card, { borderColor: colors.goldBorder }]}>
+              <View style={[styles.card, { borderLeftColor: colors.gold }]}>
                 <Text style={[fonts.small, { color: colors.gold, fontWeight: '700' }]}>{data.next.kicker}</Text>
                 <Text style={styles.level}>{data.next.title}</Text>
                 <Text style={[fonts.small, { marginTop: 4 }]}>{data.next.detail}</Text>
@@ -91,7 +94,7 @@ export default function AcademyScreen() {
             <View style={styles.card}>
               <Text style={fonts.small}>Your level</Text>
               <Text style={styles.level}>{data.level.title}</Text>
-              <Text style={[fonts.small, { marginTop: 6 }]}>{data.level.passed} of {data.level.total} lessons passed</Text>
+              <Text style={[fonts.small, { marginTop: 6 }]}><Text style={[statNum, styles.count]}>{data.level.passed}</Text> of <Text style={[statNum, styles.count]}>{data.level.total}</Text> lessons passed</Text>
               <Pressable onPress={() => router.push('/academy-progress')} style={styles.outlineBtn}>
                 <Text style={styles.outlineBtnText}>Your progress</Text>
               </Pressable>
@@ -115,7 +118,7 @@ export default function AcademyScreen() {
                 <View key={t.key}>
                   <Pressable onPress={() => setOpen(open === t.key ? null : t.key)} style={styles.lessonRow} accessibilityRole="button">
                     <Text style={[styles.lessonTitle, { flex: 1 }]}>{t.title}</Text>
-                    <Text style={fonts.small}>{t.done}/{t.total}</Text>
+                    <Text style={[fonts.small, statNum, styles.count]}>{t.done}/{t.total}</Text>
                   </Pressable>
                   {open === t.key && t.lessons.map((l) => (
                     <Pressable key={l.id} onPress={() => openLesson(l.id)} style={[styles.lessonRow, { paddingLeft: spacing.md }]}>
@@ -153,19 +156,23 @@ export default function AcademyScreen() {
   );
 }
 
+const TEAL = '#2DD4BF';
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+  head: { borderLeftWidth: 3, borderLeftColor: TEAL, paddingLeft: 14 },
+  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.white },
+  count: { fontSize: 18, color: colors.white },
   card: {
-    backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.navyBorder, padding: spacing.lg,
+    backgroundColor: '#111936', borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: TEAL, padding: spacing.lg,
   },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  level: { color: colors.gold, fontFamily: display.heavy, fontSize: 24, marginTop: 2 },
+  level: { color: colors.gold, fontFamily: display.heavy, fontSize: 28, textTransform: 'uppercase', marginTop: 2 },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.surface2, marginTop: spacing.md, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.gold },
   lessonRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12,
-    borderTopWidth: 1, borderTopColor: colors.border, marginTop: spacing.md,
+    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', marginTop: spacing.sm,
   },
   lessonTitle: { color: colors.text, fontSize: 15, fontWeight: '600' },
   primaryBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 13, alignItems: 'center', marginTop: spacing.md },

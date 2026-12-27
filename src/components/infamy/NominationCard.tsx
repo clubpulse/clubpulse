@@ -85,7 +85,7 @@ export function NominationCard({
           <div>
             <div
               style={{
-                fontFamily: "'Bricolage Grotesque', sans-serif",
+                fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
                 fontWeight: 700,
                 fontSize: '15px',
                 color: '#fff',

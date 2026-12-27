@@ -3,6 +3,7 @@
 // One ball, replayed from its own clip with clean overlays. The video is the clip. The canvas over it draws the ball path and the bat path.
 // The body is never drawn on the video: it is a skeleton on its own panel beside it, from the keypoints the pose service read in the background and stored for this ball. No generic figure, no made-up pose: where something is not clear,
 // the overlay is hidden and the screen says so. Controls: play, pause, scrub, 0.25x, 0.5x, 1x, one frame either way, and a jump to impact.
+import { LowerThird } from '@/components/analyse/LowerThird';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BALL_GATE, BALL_MAX_GAP_S, BAT_NOT_CLEAR, ballMarkers } from '@/lib/net-lab/replay/confidence';
 import { batTrail, readBat } from '@/lib/net-lab/replay/bat';
@@ -22,7 +23,7 @@ const ICON: Record<OverlayKey, () => React.JSX.Element> = { ball: BallPathIcon, 
 const pill = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-colors duration-150';
 const fmt = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 
-export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = null, poseState, canReadBody = false, preset }: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; title?: string; pose?: ClipPose | null; poseState?: PoseState; canReadBody?: boolean; preset?: ReplayPreset }) {
+export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = null, poseState, canReadBody = false, preset, releaseKph = null }: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; title?: string; pose?: ClipPose | null; poseState?: PoseState; canReadBody?: boolean; preset?: ReplayPreset ; releaseKph?: number | null}) {
   const body = usePoseState(ballId, { state: poseState ?? (pose ? 'ready' : 'none'), pose }, canReadBody, !!preset);
   const rs = useReplayAnalysis(ballId, clipUrl, body.pose, preset);
   const a = rs.analysis;
@@ -147,9 +148,10 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
     <section aria-label={title ?? 'Replay of this ball'} onKeyDown={onKey} className="space-y-3 text-white">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-3">
-          <div className="relative overflow-hidden rounded-3xl bg-black ring-1 ring-white/10" style={{ aspectRatio: a ? `${a.width} / ${a.height}` : '16 / 9', maxHeight: '70dvh' }}>
+          <div className="relative overflow-hidden rounded-xl bg-black ring-1 ring-white/10" style={{ aspectRatio: a ? `${a.width} / ${a.height}` : '16 / 9', maxHeight: '70dvh' }}>
             {rs.src && <video ref={video} src={rs.src} playsInline muted preload="auto" className="absolute inset-0 h-full w-full object-contain" onLoadedMetadata={(e) => { const v = e.currentTarget; v.playbackRate = speed; const r = resume.current; if (r) { resume.current = null; v.currentTime = Math.min(r.t, Math.max(0, (v.duration || r.t) - 1e-3)); if (r.play) void v.play().catch(() => undefined); } }} onError={() => void recover(false)} onPlay={() => { if (rs.linkStale()) void recover(true); }} />}
             <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+            {rs.phase === 'ready' && <LowerThird releaseKph={releaseKph} />}
             {rs.phase !== 'ready' && rs.phase !== 'error' && (
               <div role="status" className="absolute inset-x-3 bottom-3 rounded-2xl bg-[#0A1024]/90 p-3 ring-1 ring-white/10">
                 <p className="text-sm font-semibold">{rs.phase === 'loading' ? 'Getting your clip' : 'Reading your clip'}</p>

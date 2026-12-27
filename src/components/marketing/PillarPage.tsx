@@ -33,7 +33,7 @@ export default function PillarPage(props: {
         .pp-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
         .pp-hero { padding: 80px 0 40px; }
         .pp-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-        .pp-h1 { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(38px, 6vw, 64px); font-weight: 800; line-height: 1.05; margin: 14px 0 0; letter-spacing: -0.02em; }
+        .pp-h1 { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: clamp(38px, 6vw, 64px); font-weight: 800; line-height: 1.05; margin: 14px 0 0; letter-spacing: -0.02em; }
         .pp-lead { margin-top: 18px; max-width: 660px; font-size: 18px; line-height: 1.65; color: rgba(226,232,240,0.72); }
         .pp-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
         .pp-btn { padding: 13px 22px; border-radius: 10px; font-size: 15px; font-weight: 700; text-decoration: none; }
@@ -43,7 +43,7 @@ export default function PillarPage(props: {
         .pp-note { margin: 8px 0 0; font-size: 14px; color: rgba(226,232,240,0.55); }
         .pp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 22px; }
         .pp-card { padding: 22px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); }
-        .pp-card h3 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 800; margin: 0 0 6px; }
+        .pp-card h3 { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; margin: 0 0 6px; }
         .pp-card p { margin: 0; font-size: 14.5px; line-height: 1.6; color: rgba(226,232,240,0.7); }
         .pp-foot { margin: 10px 0 72px; font-size: 13.5px; color: rgba(226,232,240,0.55); line-height: 1.6; max-width: 700px; }
       `}</style>

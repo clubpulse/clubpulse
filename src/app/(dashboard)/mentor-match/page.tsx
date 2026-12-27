@@ -14,7 +14,7 @@ const cardStyle: React.CSSProperties = {
 };
 
 const sectionHeadingStyle: React.CSSProperties = {
-  fontFamily: "'Bricolage Grotesque', sans-serif",
+  fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
   fontWeight: 700,
   fontSize: '16px',
   color: '#fff',
@@ -77,7 +77,7 @@ export default async function MentorMatchPage() {
       {/* Header */}
       <div>
         <h1 style={{
-          fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
+          fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800,
           fontSize: '26px', color: '#fff', margin: '0 0 4px',
           letterSpacing: '-0.3px',
         }}>Mentor Match</h1>

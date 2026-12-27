@@ -41,6 +41,8 @@ import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-ca
 import type { BatRead } from '@/lib/analysis/bat-line';
 import { readBat } from '@/lib/analysis/bat-read';
 import { contactLabel, scanContact, type ContactStill } from '@/lib/analysis/contact-still';
+import { phaseTimes, captureStills } from '@/lib/analysis/phase-stills';
+import { LowerThird, type LowerThirdStill } from '@/components/analyse/LowerThird';
 import { lastFarFailure, MODEL_UNAVAILABLE, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
@@ -380,6 +382,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const clip = replayClip({ ...replayExtra(recording, video), hand: settingsRef.current.hand });
     onClipRef.current?.({ id, replay: clip ? { ...replayData(clip), at: String(id) } : null });
   }, []);
+  const [phaseStills, setPhaseStills] = useState<LowerThirdStill[]>([]);
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; display?: NormalizedLandmark[][]; world?: Array<NormalizedLandmark[] | null>; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
@@ -545,6 +548,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     streamRef.current = null;
     recordingRef.current = null;
     replayRef.current = null;
+    setPhaseStills([]);
     liveProbe.current = { t0: 0, frames: [], locked: false };
     setReplaying(false);
     const video = videoRef.current;
@@ -905,6 +909,13 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setZoomOn(true);
     setFrameAt(fromFile ? { index: analysis.keyFrame, total: recording.frames.length, key: analysis.keyFrame } : null);
     setPhase('done');
+
+    // Stance, bat-lift and contact stills for the lower-third, read from the landmarks already measured
+    setPhaseStills([]);
+    if (fromFile && settingsRef.current.mode === 'batting' && video.currentSrc) {
+      const phases = phaseTimes(recording.frames, recording.times, analysis.keyFrame, still?.kind === 'ball' ? still.time : undefined);
+      void captureStills(video.currentSrc, phases).then(setPhaseStills).catch(() => setPhaseStills([]));
+    }
 
     if (fromFile) {
       // Leave the clip paused on the key position with the skeleton drawn over it
@@ -1810,6 +1821,13 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               {source === 'file' ? `Analysing your video…${progress !== null ? ` ${progress}%` : ''}` : liveNext ? <span key={ballCount} className="ball-pop">{ballCount === 0 ? `Ready · ${MAX_BALLS} balls` : `Ball ${ballCount} of ${MAX_BALLS}`}</span> : `Recording · ${secondsLeft}s`}
             </div>
           )}
+          {phase === 'done' && results && overall !== null && detail && mode === 'batting' && (() => {
+            const far = detail.farPx !== undefined;
+            const tooSmall = far ? (detail.farPx as number) < SMALL_PLAYER_PX : detail.playerSize < 0.36;
+            const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch: false });
+            const hide = hideOverallScore(detail.confidence, plan.withhold, far, results);
+            return <LowerThird mark={hide ? null : overall} stills={phaseStills} />;
+          })()}
         </div>
         {/* The skeleton on its own dark panel beside the clean picture, never on top of it */}
         <div className={`relative w-full overflow-hidden rounded-xl ${panelCap} ${showSkeleton ? '' : 'hidden'}`}

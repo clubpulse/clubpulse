@@ -12,12 +12,11 @@ import { communityHome, pillarByKey, pillarTiles, type PillarKey } from '../lib/
 import type { MenuLink } from '../lib/menu';
 import { useViewRole, viewerRoles } from '../hooks/useViewRole';
 import { COMMUNITY_ENABLED, DEALS_ENABLED, RUN_CHASE_ENABLED, STORE_ENABLED, TAB_EXTRAS_ENABLED } from '../constants/features';
-import { GlowCard } from './Magic';
 import { Glyph } from './Glyph';
 import { PillarHeader } from './PillarHeader';
 import { DailyThought } from './DailyThought';
 import { JuniorCommunity } from './JuniorCommunity';
-import { colors, pillarDisplay, radius, spacing } from '../constants/theme';
+import { colors, pillarDisplay, spacing } from '../constants/theme';
 
 // How each pillar earns Scores, in one line
 const EARN: Record<PillarKey, string> = {
@@ -26,9 +25,6 @@ const EARN: Record<PillarKey, string> = {
   wellness: 'Earn Scores for Warm-Up sessions and Mind Nets weeks.',
   academy: 'Earn Scores for lessons, the daily question and games.',
 };
-
-// The website's card look: a dark glass panel with a faint edge
-const CARD = { backgroundColor: 'rgba(9,18,46,0.72)', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 22, padding: 18 } as const;
 
 export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   const pillar = pillarByKey(key);
@@ -55,17 +51,17 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   };
   const open = (route: string) => router.push(route as never);
 
-  const card = (tile: MenuLink, i: number, tint: string, showDetail = false) => (
-    <GlowCard key={tile.key} index={i + 1} onPress={() => open(tile.route)} label={`${tile.label}. ${tile.detail}`} slot={styles.slot} style={{ ...CARD, minHeight: showDetail ? 128 : 112 }}>
-      <View style={styles.cardTop}>
-        <View style={[styles.iconBox, { backgroundColor: `${pillar.from}29`, borderColor: `${pillar.from}57` }]}><Glyph e={tile.icon} size={22} /></View>
-        {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge} accessibilityLabel={`${waiting[tile.key]} waiting`}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
+  // One page of the pillar as a hairline row: icon, label, one quiet line, chevron. No box around it.
+  const card = (tile: MenuLink, i: number, _tint: string, showDetail = false) => (
+    <Pressable key={tile.key} onPress={() => open(tile.route)} accessibilityRole="button" accessibilityLabel={`${tile.label}. ${tile.detail}`} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
+      <View style={styles.rowIcon}><Glyph e={tile.icon} size={22} /></View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={styles.cardLabel}>{tile.label}</Text>
+        {(showDetail || !!tile.detail) && <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>}
       </View>
-      <View pointerEvents="none" style={styles.arrow} accessibilityElementsHidden importantForAccessibility="no"><Feather name="arrow-up-right" size={16} color="rgba(255,255,255,0.72)" /></View>
-      <Text style={styles.cardLabel}>{tile.label}</Text>
-      {showDetail && <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>}
-      <View pointerEvents="none" style={[styles.tint, { backgroundColor: tint }]} />
-    </GlowCard>
+      {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge} accessibilityLabel={`${waiting[tile.key]} waiting`}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
+      <Feather name="chevron-right" size={18} color="rgba(255,255,255,0.72)" />
+    </Pressable>
   );
 
   return (
@@ -111,24 +107,13 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
         {grouped && grouped.map((group) => (
           <View key={group.title ?? 'start'} style={{ gap: 14 }}>
             {group.title && <Text style={styles.section} accessibilityRole="header">{group.title}</Text>}
-            <View style={styles.grid}>
-              {group.links.map((tile, i) => (
-                <GlowCard key={tile.key} index={i + 1} onPress={() => open(tile.route)} label={`${tile.label}. ${tile.detail}`} slot={styles.slot} style={{ ...CARD, minHeight: 112 }}>
-                  <View style={styles.cardTop}>
-                    <View style={[styles.iconBox, { backgroundColor: `${pillar.from}29`, borderColor: `${pillar.from}57` }]}><Glyph e={tile.icon} size={22} /></View>
-                    {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge} accessibilityLabel={`${waiting[tile.key]} waiting`}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
-                  </View>
-                  <View pointerEvents="none" style={styles.arrow} accessibilityElementsHidden importantForAccessibility="no"><Feather name="arrow-up-right" size={16} color="rgba(255,255,255,0.72)" /></View>
-                  <Text style={styles.cardLabel}>{tile.label}</Text>
-                  <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>
-                  <View pointerEvents="none" style={[styles.tint, { backgroundColor: i % 2 === 0 ? pillar.from : pillar.to }]} />
-                </GlowCard>
-              ))}
+            <View>
+              {group.links.map((tile, i) => card(tile, i, pillar.from, true))}
             </View>
           </View>
         ))}
 
-        {!grouped && main.length > 0 && <View style={styles.grid}>{main.map((tile, i) => card(tile, i, i % 2 === 0 ? pillar.from : pillar.to, key === 'technique'))}</View>}
+        {!grouped && main.length > 0 && <View>{main.map((tile, i) => card(tile, i, i % 2 === 0 ? pillar.from : pillar.to, key === 'technique'))}</View>}
 
         {!grouped && more.length > 0 && (
           <View>
@@ -145,7 +130,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
                 {more.map((tile) => (
                   <Pressable key={tile.key} onPress={() => open(tile.route)} accessibilityRole="button" accessibilityLabel={`${tile.label}. ${tile.detail}`}
                     style={({ pressed }) => [styles.moreRow, pressed && { opacity: 0.8 }]}>
-                    <View style={[styles.iconBox, { backgroundColor: `${pillar.from}29`, borderColor: `${pillar.from}57` }]}><Glyph e={tile.icon} size={20} /></View>
+                    <View style={styles.rowIcon}><Glyph e={tile.icon} size={20} /></View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.moreTitle}>{tile.label}</Text>
                       <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>
@@ -161,7 +146,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
         {!grouped && rest.length > 0 && (
           <>
             <Text style={styles.section} accessibilityRole="header">Extras</Text>
-            <View style={styles.grid}>{rest.map((tile, i) => card(tile, main.length + i, (main.length + i) % 2 === 0 ? pillar.from : pillar.to))}</View>
+            <View>{rest.map((tile, i) => card(tile, main.length + i, (main.length + i) % 2 === 0 ? pillar.from : pillar.to))}</View>
           </>
         )}
 
@@ -171,9 +156,9 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
 
         {pillar.soon.length > 0 && TAB_EXTRAS_ENABLED && (
           <View style={styles.soonBox} accessibilityLabel="On the way">
-            <Text style={styles.soonEyebrow} accessibilityRole="header">On the way</Text>
-            <View style={styles.soonRow}>
-              {pillar.soon.map((item) => <View key={item} style={styles.soonPill}><Text style={styles.soonPillText}>{item}</Text></View>)}
+            <Text style={styles.section} accessibilityRole="header">On the way</Text>
+            <View>
+              {pillar.soon.map((item) => <View key={item} style={styles.soonItem}><Text style={styles.soonPillText}>{item}</Text></View>)}
             </View>
           </View>
         )}
@@ -182,34 +167,29 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   );
 }
 
+const HAIR = 'rgba(255,255,255,0.08)';
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, gap: 18, paddingBottom: spacing.xxl },
-  earn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(198,255,26,0.35)', backgroundColor: 'rgba(198,255,26,0.08)', paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  earnTitle: { fontSize: 13, fontWeight: '800', color: colors.gold, letterSpacing: 0.3 },
+  content: { padding: spacing.lg, gap: 22, paddingBottom: spacing.xxl },
+  earn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: 8, borderLeftWidth: 3, borderLeftColor: colors.gold, backgroundColor: '#111936', paddingHorizontal: spacing.md, paddingVertical: 10 },
+  earnTitle: { fontFamily: pillarDisplay.bold, fontSize: 17, color: colors.gold, letterSpacing: 0.4, textTransform: 'uppercase' },
   earnText: { fontSize: 13, lineHeight: 18, color: colors.text },
   earnLink: { fontSize: 13, fontWeight: '700', color: colors.gold },
-  section: { fontFamily: pillarDisplay.heavy, fontSize: 18, color: colors.white, letterSpacing: -0.2, marginTop: 6, marginBottom: -4 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  slot: { flexBasis: '46%', flexGrow: 1, minWidth: 140 },
-  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 24 },
-  iconBox: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  arrow: { position: 'absolute', top: 18, right: 18 },
-  cardLabel: { fontSize: 15, fontWeight: '700', color: colors.white, marginTop: 14 },
-  cardDetail: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.62)', marginTop: 4 },
-  moreBtn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(9,18,46,0.72)', paddingHorizontal: 16, paddingVertical: 12 },
-  moreTitle: { fontSize: 15, fontWeight: '700', color: colors.white },
-  moreList: { gap: 8, marginTop: 8 },
-  moreRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(9,18,46,0.72)', paddingHorizontal: 14, paddingVertical: 10 },
-  tint: { position: 'absolute', top: 0, left: 0, right: 0, height: 2, opacity: 0.55 },
+  section: { fontFamily: pillarDisplay.heavy, fontSize: 22, lineHeight: 24, color: colors.white, letterSpacing: 0.2, textTransform: 'uppercase', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: HAIR },
+  row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: HAIR },
+  rowIcon: { width: 28, alignItems: 'center' },
+  cardLabel: { fontSize: 16, fontWeight: '600', color: colors.white },
+  cardDetail: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.72)', marginTop: 2 },
+  moreBtn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: HAIR, paddingVertical: 12 },
+  moreTitle: { fontSize: 16, fontWeight: '600', color: colors.white },
+  moreList: { marginTop: 0 },
+  moreRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: HAIR, paddingVertical: 12 },
   badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 12, fontWeight: '800', color: colors.white },
-  empty: { ...CARD, borderWidth: 1, padding: 26 },
+  empty: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: HAIR, paddingVertical: 22 },
   emptyText: { fontSize: 15, lineHeight: 24, color: 'rgba(255,255,255,0.7)' },
-  soonBox: { borderRadius: radius.xl + 2, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.16)', padding: 20, gap: 12 },
-  soonEyebrow: { fontSize: 13, fontWeight: '700', letterSpacing: 1.3, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' },
-  soonRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  soonPill: { borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.05)', paddingVertical: 7, paddingHorizontal: 13 },
-  soonPillText: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.74)' },
+  soonBox: { gap: 4 },
+  soonItem: { minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: HAIR },
+  soonPillText: { fontSize: 14, lineHeight: 18, color: 'rgba(255,255,255,0.72)' },
   soonText: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.7)' },
 });

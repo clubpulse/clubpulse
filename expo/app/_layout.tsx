@@ -9,8 +9,9 @@ import { usePushNotifications } from '../hooks/usePushNotifications';
 // as the JS loads because the OS can start the app headless just to run it.
 import { registerStepsBackgroundSync } from '../lib/backgroundSync';
 import { useFonts } from 'expo-font';
-import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold';
-import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque/800ExtraBold';
+import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
+import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
+import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
 import { useLock } from '../hooks/useLock';
 import { LockedScreen } from '../components/LockedScreen';
 import { AppHeader } from '../components/AppHeader';
@@ -157,8 +158,8 @@ function AuthGate() {
 }
 
 export default function RootLayout() {
-  // Headings use the same face as the website. The app does not wait for it to load.
-  const [fontsLoaded] = useFonts({ BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
+  // Headings and numbers use Barlow Condensed, the same face as the website. The app does not wait for it to load.
+  const [fontsLoaded] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold });
   // The opening plays once per launch over the app, which loads underneath it
   const [opening, setOpening] = useState(true);
   return (

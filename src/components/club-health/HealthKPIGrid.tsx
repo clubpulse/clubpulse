@@ -126,7 +126,7 @@ function KPITile({ icon, label, rawValue, displayValue, unit, status }: KPITileP
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
           <span
             style={{
-              fontFamily: "'Bricolage Grotesque', sans-serif",
+              fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
               fontWeight: 800,
               fontSize: '40px',
               color: '#fff',

@@ -169,7 +169,7 @@ export function HealthTrendChart({ snapshots }: Props) {
                 <div style={{ display: 'flex', gap: '6px', alignItems: 'baseline' }}>
                   <span
                     style={{
-                      fontFamily: "'Bricolage Grotesque', sans-serif",
+                      fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
                       fontWeight: 700,
                       fontSize: '18px',
                       color: '#fff',

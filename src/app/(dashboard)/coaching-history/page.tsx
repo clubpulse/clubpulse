@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: 'Your technique marks over time.',
 };
 
-const SYNE = "'Bricolage Grotesque', sans-serif";
+const SYNE = "var(--font-syne), 'Barlow Condensed', sans-serif";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

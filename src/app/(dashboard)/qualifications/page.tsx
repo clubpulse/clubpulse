@@ -9,7 +9,7 @@ import { Glyph } from '@/components/icons/Glyph';
 export const metadata = { title: 'Courses & Qualifications' };
 
 const heading: React.CSSProperties = {
-  fontFamily: "'Bricolage Grotesque', sans-serif",
+  fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
   fontWeight: 800,
   fontSize: 22,
   color: '#fff',

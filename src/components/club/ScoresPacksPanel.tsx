@@ -42,7 +42,7 @@ export function ScoresPacksPanel({ clubId, packs, poolBalance, recentPurchases }
           <p
             style={{
               margin: '4px 0 0',
-              fontFamily: "'Bricolage Grotesque', sans-serif",
+              fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
               fontWeight: 800,
               fontSize: '36px',
               color: '#C6FF1A',
@@ -91,7 +91,7 @@ export function ScoresPacksPanel({ clubId, packs, poolBalance, recentPurchases }
                 style={{
                   fontSize: '22px',
                   fontWeight: 800,
-                  fontFamily: "'Bricolage Grotesque', sans-serif",
+                  fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
                   color: '#C6FF1A',
                 }}
               >

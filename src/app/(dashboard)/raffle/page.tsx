@@ -58,7 +58,7 @@ export default async function RafflePage() {
       <div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '4px' }}>
           <h1 style={{
-            fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
+            fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800,
             fontSize: '24px', color: '#fff', margin: 0, letterSpacing: '-0.3px',
           }}>Raffle &amp; Prize Draws</h1>
           <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
@@ -73,7 +73,7 @@ export default async function RafflePage() {
 
       <section>
         <h2 style={{
-          fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700,
+          fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700,
           fontSize: '16px', color: '#fff', margin: '0 0 14px',
         }}>
           Active draws
@@ -102,7 +102,7 @@ export default async function RafflePage() {
       {pastRaffles.length > 0 && (
         <section>
           <h2 style={{
-            fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700,
+            fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700,
             fontSize: '16px', color: '#fff', margin: '0 0 14px',
           }}>
             Past draws

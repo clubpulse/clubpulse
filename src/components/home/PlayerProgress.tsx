@@ -5,7 +5,6 @@ import { pickFix } from '@/lib/launch/fix';
 import { ListRow } from '@/components/app/blocks';
 
 type Row = { id: string; created_at: string; result_json: Partial<SavedAnalysis> | null };
-const display = "'Bricolage Grotesque', sans-serif";
 const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(iso));
 
 /** Home > Progress for a player, as in the design: the technique mark, the one fix, and recent sessions. Real clips only. */
@@ -18,36 +17,41 @@ export async function PlayerProgress({ userId }: { userId: string }) {
   const delta = fix && fix.before != null ? fix.mark - fix.before : null;
 
   return (
-    <section aria-label="Progress" className="app-grid">
-      <div className="app-card" style={{ border: '1px solid rgba(251,191,36,.35)' }}>
-        <span className="app-eyebrow" style={{ color: '#FBBF24' }}>TECHNIQUE MARK</span>
-        {fix ? (
-          <>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-              <span style={{ fontFamily: display, fontWeight: 800, fontSize: 40, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{fix.mark}</span>
-              {delta != null && <span style={{ fontSize: 13, fontWeight: 700, color: delta >= 0 ? '#2DD4BF' : '#F472B6' }}>{delta >= 0 ? '+' : ''}{delta} since your last clip</span>}
-            </div>
-            {fix.fixLabel && <span style={{ fontSize: 14, lineHeight: 1.4, color: 'rgba(255,255,255,.85)' }}>Priority fix: {fix.fixLabel}</span>}
-            <Link href="/analyse" className="app-arrow-link">Open my last clip</Link>
-          </>
-        ) : (
-          <>
-            <span className="app-big" style={{ fontSize: 20 }}>Film one clip to get your first mark.</span>
-            <Link href="/analyse" className="app-arrow-link">Film a clip</Link>
-          </>
-        )}
+    <section aria-label="Progress" className="bc-stack">
+      <div className="hero-strip" style={{ ['--bar' as string]: '#FBBF24' }}>
+        <div className="one-fix-copy">
+          <h2 className="hero-kicker" style={{ color: '#FBBF24' }}>Technique Mark</h2>
+          {fix ? (
+            <>
+              <p className="hero-numbers">
+                <span className="stat-num hero-mark">{fix.mark}</span>
+                {delta != null && delta !== 0 && <span className="stat-num hero-delta" data-delta={delta > 0 ? 'up' : 'down'}>{delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`}</span>}
+              </p>
+              {fix.fixLabel && <p className="hero-drill">Priority fix: {fix.fixLabel}</p>}
+              <Link href="/analyse" className="app-arrow-link">Open my last clip</Link>
+            </>
+          ) : (
+            <>
+              <p className="hero-title">Film one clip to get your first mark.</p>
+              <Link href="/analyse" className="app-arrow-link">Film a clip</Link>
+            </>
+          )}
+        </div>
       </div>
-      <div className="app-card" style={{ border: '1px solid rgba(198,255,26,.3)' }}>
-        <span className="app-eyebrow" style={{ color: '#C6FF1A' }}>CLIPS ANALYSED</span>
-        <span style={{ fontFamily: display, fontWeight: 800, fontSize: 40, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{rows.length}</span>
-        <Link href="/development" className="app-arrow-link">Where my marks are heading</Link>
+      <div className="bc-rows">
+        <Link href="/development" className="bc-row">
+          <span className="bc-row-main"><strong>Clips analysed</strong><span className="bc-sub">Where my marks are heading</span></span>
+          <span className="stat-num bc-row-num">{rows.length}</span>
+        </Link>
       </div>
       {rows.length > 0 && (
-        <div className="app-wide" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="app-section">Recent sessions</span>
-          {rows.slice(0, 4).map((r) => (
-            <ListRow key={r.id} href="/analyse" icon="clip" color="#FBBF24" title={`${when(r.created_at)} · Net clip analysis`} sub={`Technique mark ${Math.round(r.result_json!.overall as number)}`} tag="Open" />
-          ))}
+        <div className="bc-section">
+          <h3 className="bc-section-head">Recent sessions</h3>
+          <div className="bc-rows">
+            {rows.slice(0, 4).map((r) => (
+              <ListRow key={r.id} href="/analyse" icon="clip" color="#FBBF24" title={`${when(r.created_at)} · Net clip analysis`} sub={`Technique mark ${Math.round(r.result_json!.overall as number)}`} tag="Open" />
+            ))}
+          </div>
         </div>
       )}
     </section>

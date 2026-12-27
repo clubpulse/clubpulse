@@ -13,7 +13,7 @@ type Props = {
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 const ICONS: Record<(typeof GUIDE_ROWS)[number]['icon'], LucideIcon> = { person: PersonStanding, phone: Smartphone, gauge: Gauge, video: Video };
-const HEADING = { fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800 } as const;
+const HEADING = { fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800 } as const;
 
 /** How to film, on one sheet: two real photos, four short rows, one button. */
 export function FilmGuide({ open, focus = null, onClose }: Props) {

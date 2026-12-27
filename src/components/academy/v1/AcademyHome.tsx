@@ -24,19 +24,19 @@ export async function AcademyHome({ userId }: { userId: string }) {
   const nextAt = next ? trackOf(next.id) : null;
   const nextLabel = next && nextAt ? `${nextAt.level.title} ${nextAt.track.title} ${nextAt.index + 1}` : null;
   return (
-    <section data-academy-screen="A1" style={{ display: 'grid', gap: 12 }} aria-label="Academy levels">
+    <section data-academy-screen="A1" style={{ display: 'grid', gap: 18 }} aria-label="Academy levels">
       <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.8)' }}>Your group: <strong>{age.band ? BAND_LABELS[age.band] : ''}</strong>. You can change your age in Profile.</p>
       {next && (
         <Link href={`/academy/lesson/${next.id}`} style={primaryButton} data-academy-continue={next.id}>
           {started ? 'Continue' : 'Start'} {nextLabel}
         </Link>
       )}
-      <Link href={`/academy/iq/${iqToday.id}`} data-academy-iq-today={iqToday.id} style={{ ...card, display: 'grid', gap: 6, textDecoration: 'none', color: '#fff', borderColor: iqDone ? undefined : '#2DD4BF' }}>
+      <Link href={`/academy/iq/${iqToday.id}`} data-academy-iq-today={iqToday.id} style={{ ...card, display: 'grid', gap: 6, textDecoration: 'none', color: '#fff', borderLeftColor: iqDone ? 'rgba(255,255,255,0.2)' : '#2DD4BF' }}>
         <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
           <span style={{ ...eyebrow, color: '#2DD4BF' }}>Today&apos;s Cricket IQ</span>
           <PillarBadge pillar={iqToday.pillar} />
         </span>
-        <strong style={{ fontSize: 18 }}>{iqToday.title}</strong>
+        <strong style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{iqToday.title}</strong>
         <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)' }}>{iqToday.rule}</span>
         <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>{iqDone ? 'Done today. Open it again any time.' : `${readLabel(iqToday)} read`}</span>
       </Link>
@@ -46,10 +46,10 @@ export async function AcademyHome({ userId }: { userId: string }) {
         const highlight = i > 0 && lv.unlocked && lv.passed === 0 && lv.written > 0;
         return (
           <Link key={lv.key} href={`/academy/level/${lv.key}`} data-academy-level={lv.key} data-level-unlocked={lv.unlocked ? 'true' : 'false'}
-            style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: '#fff', borderColor: highlight ? '#C6FF1A' : undefined }}>
+            style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: '#fff', borderLeftColor: highlight ? '#C6FF1A' : 'rgba(255,255,255,0.2)' }}>
             <Ring value={lv.total ? lv.passed / lv.total : 0} label={`${lv.passed} of ${lv.total} lessons passed`} />
             <div style={{ flex: 1, display: 'grid', gap: 2 }}>
-              <strong style={{ fontSize: 18 }}>{level.title}</strong>
+              <strong style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{level.title}</strong>
               <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>
                 {lv.unlocked ? (lv.written ? `${lv.passed} of ${lv.total} lessons passed` : 'Lessons coming soon') : (lv.key === 'club' ? 'Finish Foundation to unlock' : 'Finish Club to unlock')}
               </span>

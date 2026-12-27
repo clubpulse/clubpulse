@@ -32,7 +32,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
       <Link href={`/academy/tracks/${lesson.track}`} style={{ color: '#2DD4BF', fontWeight: 700, fontSize: 14, textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>← {lesson.trackTitle}</Link>
 
       <header style={{ display: 'grid', gap: 12 }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 'clamp(28px, 6vw, 36px)', lineHeight: 1.1, letterSpacing: '-0.02em' }}>{lesson.title}</h1>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 'clamp(28px, 6vw, 36px)', lineHeight: 1.1, letterSpacing: '-0.02em' }}>{lesson.title}</h1>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span style={{ ...pill, background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.85)' }}>{lesson.minutes} min</span>
           {lesson.passed && <span style={{ ...pill, background: '#C6FF1A', color: '#0A1024' }}>Passed</span>}

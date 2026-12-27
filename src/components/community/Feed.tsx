@@ -94,7 +94,7 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
     <div className="feed-layout">
       <div className="feed-main">
         <div>
-          <h1 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 28, letterSpacing: '-0.03em', color: '#fff' }}>Feed</h1>
+          <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 40, letterSpacing: '-0.01em', lineHeight: 1.05, textTransform: 'uppercase', color: '#fff' }}>Feed</h1>
           <p style={{ margin: '4px 0 0', fontSize: 14, color: 'rgba(255,255,255,0.72)' }}>Community</p>
         </div>
         <div className="feed-scope">
@@ -141,7 +141,7 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
       </div>
       <aside className="feed-rail">
         <section className="feed-card">
-          <h2 style={{ margin: '0 0 8px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 16 }}>Your feed</h2>
+          <h2 style={{ margin: '0 0 8px', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 22, textTransform: 'uppercase' }}>Your feed</h2>
           <p className="inbox-empty">Posts from your club, nearby players, your league or your county. Everyone is the open senior feed.</p>
         </section>
       </aside>

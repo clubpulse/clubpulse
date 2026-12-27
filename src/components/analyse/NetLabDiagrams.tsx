@@ -87,7 +87,7 @@ const frame: CSSProperties = {
   padding: 12,
 };
 const caption: CSSProperties = {
-  fontFamily: "'Bricolage Grotesque', sans-serif",
+  fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
   fontWeight: 700,
   fontSize: 14,
   color: '#fff',

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing } from '../constants/theme';
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.card, style]}>{children}</View>;
@@ -8,10 +8,10 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.navyLight,
-    borderRadius: radius.lg,
+    backgroundColor: '#111936',
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.navyBorder,
+    borderColor: 'rgba(255,255,255,0.08)',
     padding: spacing.lg,
   },
 });

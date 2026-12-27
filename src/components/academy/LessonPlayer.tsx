@@ -23,7 +23,7 @@ export function LessonPlayer({ id, questions, passed, trackKey, scores }: Props)
   return (
     <section aria-label="Check your understanding" style={{ display: 'grid', gap: 18 }}>
       <div style={{ display: 'grid', gap: 6 }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 24, letterSpacing: '-0.02em' }}>Check your understanding</h2>
+        <h2 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 24, letterSpacing: '-0.02em' }}>Check your understanding</h2>
         {passed && !done && <p style={{ ...text, fontSize: 15, color: 'rgba(255,255,255,0.72)' }}>You have already passed this one. You can try again for practice; Scores are paid once.</p>}
       </div>
 

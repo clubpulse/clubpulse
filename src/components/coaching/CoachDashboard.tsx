@@ -167,7 +167,7 @@ export function CoachDashboard() {
               <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>{which === 'upcoming' ? 'New bookings appear here.' : 'Finished sessions appear here.'}</div>
             </div>
           )}
-          <h2 style={{ margin: '6px 0 0', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 20, letterSpacing: '-0.02em' }}>Manage</h2>
+          <h2 style={{ margin: '6px 0 0', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 20, letterSpacing: '-0.02em' }}>Manage</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
             {([
               ['LISTINGS', 'My sessions', 'Create and edit', LIME, '/coaching?tab=coach', 'cal'],

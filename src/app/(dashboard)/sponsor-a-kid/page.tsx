@@ -53,7 +53,7 @@ export default async function SponsorAKidPage() {
       {/* Header */}
       <div>
         <h1 style={{
-          fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '26px',
+          fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '26px',
           color: '#fff', margin: '0 0 8px', letterSpacing: '-0.3px',
         }}>Sponsor a Kid</h1>
         <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 4px', lineHeight: 1.6 }}>
@@ -67,7 +67,7 @@ export default async function SponsorAKidPage() {
 
       {/* Sponsorship packages + my sponsorships (client, handles post-sponsor refresh) */}
       <section>
-        <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff', margin: '0 0 14px' }}>
+        <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff', margin: '0 0 14px' }}>
           Available packages
         </h2>
         <SponsorPackagesClient
@@ -82,7 +82,7 @@ export default async function SponsorAKidPage() {
       {/* Anonymous junior slots — static info panel */}
       {slots.length > 0 && (
         <section>
-          <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff', margin: '0 0 4px' }}>
+          <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '17px', color: '#fff', margin: '0 0 4px' }}>
             Young players awaiting support
           </h2>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '0 0 14px' }}>

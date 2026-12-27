@@ -38,7 +38,7 @@ export function StreakCard({ info }: { info: StreakInfo }) {
       fontFamily: "'Inter', sans-serif",
     }}>
       <p style={{
-        fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700,
+        fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700,
         fontSize: '13px', color: 'rgba(255,255,255,0.72)',
         textTransform: 'uppercase', letterSpacing: '0.8px',
         margin: '0 0 14px',
@@ -50,7 +50,7 @@ export function StreakCard({ info }: { info: StreakInfo }) {
         </span>
         <div>
           <p style={{ margin: 0, fontSize: '36px', fontWeight: 700, color: '#fff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
-            {info.streakDay}{' '}
+            <span className="stat-num" style={{ fontSize: '48px' }}>{info.streakDay}</span>{' '}
             <span style={{ fontSize: '14px', fontWeight: 500, color: 'rgba(255,255,255,0.72)' }}>
               {info.streakDay === 1 ? 'day' : 'days'}
             </span>

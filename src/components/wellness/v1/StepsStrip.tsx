@@ -45,10 +45,10 @@ export function StepsStrip() {
           {copy.guidance && <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.8)' }}>{copy.guidance}</p>}
           {copy.showCount && (
             <>
-              <p style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 36, lineHeight: 1 }} data-steps-count>{state.steps.toLocaleString('en-GB')}</p>
+              <p className="stat-num" style={{ margin: 0, fontSize: 52 }} data-steps-count>{state.steps.toLocaleString('en-GB')}</p>
               <div role="progressbar" aria-valuemin={0} aria-valuemax={10000} aria-valuenow={Math.min(state.steps, 10000)} aria-label="Progress to 10,000 steps"
-                style={{ height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${copy.progress * 100}%`, background: '#C6FF1A', borderRadius: 999 }} />
+                style={{ height: 8, borderRadius: 2, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${copy.progress * 100}%`, background: '#C6FF1A' }} />
               </div>
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.8)' }}>{copy.hint}</p>
               {copy.sourceNote && <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>{copy.sourceNote}</p>}

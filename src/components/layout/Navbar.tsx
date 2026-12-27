@@ -44,7 +44,7 @@ function AccountSheet({ pages, name, showAdmin, current, onClose, allPages }: { 
       <div onClick={onClose} className="app-scrim" aria-hidden />
       <div role="dialog" aria-modal="true" aria-label="Account and roles" className="app-sheet">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', letterSpacing: '-0.02em' }}>Account and roles</span>
+          <span style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', letterSpacing: '-0.02em' }}>Account and roles</span>
           <button ref={first} type="button" onClick={onClose} aria-label="Close" className="app-sheet-close"><AppIcon name="close" size={16} stroke={2.2} draw={false} /></button>
         </div>
         <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.75)' }}>ACTIVE ROLES · ONE ACCOUNT</span>
@@ -137,7 +137,7 @@ export function Navbar({ name, balance, showAdmin = false, pages = [], roleTitle
       </button>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
         <Link href="/launch-scores" prefetch={true} className="app-scores" aria-label={`${formatScores(balance)} Scores. Open your Scores wallet`}>
-          <AppIcon name="coins" size={16} stroke={2.2} draw={false} />{formatScores(balance)} Scores
+          <AppIcon name="coins" size={16} stroke={2.2} draw={false} /><span className="stat-num">{formatScores(balance)}</span> Scores
         </Link>
       </div>
       {open && <AccountSheet allPages={allPages} pages={pages} name={name} showAdmin={showAdmin} current={current} onClose={close} />}

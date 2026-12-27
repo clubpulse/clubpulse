@@ -20,9 +20,9 @@ const TABS: Array<{ key: Tab; label: string }> = [
 ];
 
 const CARD: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '10px', padding: '16px', borderRadius: '16px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)' };
-const H3: React.CSSProperties = { margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '16px', color: '#fff' };
+const H3: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '16px', color: '#fff' };
 const P: React.CSSProperties = { margin: 0, fontSize: '13px', lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' };
-const COST: React.CSSProperties = { fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' };
+const COST: React.CSSProperties = { fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' };
 
 /** The V1 Rewards screen: Offers, Cashback, Gift Cards, Redeemed. No cash out. Same four tabs and words on the phone. */
 export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = 'offers' }: {
@@ -45,7 +45,7 @@ export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = '
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0 }}>Rewards</h1>
+          <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0 }}>Rewards</h1>
           <p style={{ ...P, marginTop: '2px' }}>Spend your Scores on offers, cashback and gift cards.</p>
         </div>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#C6FF1A', fontWeight: 700, fontSize: '14px' }}>
