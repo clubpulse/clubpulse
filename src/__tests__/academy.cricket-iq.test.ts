@@ -45,6 +45,7 @@ function table(name: string) {
   return q;
 }
 
+jest.mock('@/lib/scores/v1', () => ({ awardV1: async () => ({ ok: true, amount: 3 }), ref: { drill: (id: string) => `drill:${id}` } }));
 jest.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
     rpc: async (_fn: string, a: { p_coach: string; p_player: string }) => ({ data: links.has(`${a.p_coach}:${a.p_player}`), error: null }),

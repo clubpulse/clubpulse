@@ -20,7 +20,7 @@ export function faqVals(s, set) {
       ['Pricing, Club 20% and Scores', [
         ['How does billing work?', 'Paid plans are month on month through Square UK. Cancel anytime. Create your free account first, then continue to Square checkout. Your plan unlocks instantly.'],
         ['How does the Club 20% saving work?', 'It is verified at sign-up through your club invite link, club code or club admin approval, and ends if the club plan ends or you leave the club.'],
-        ['Can I combine savings?', 'Yes. The verified club saving stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores. 500 Scores = £1, and the total never goes below £0.']]],
+        ['Can I combine savings?', 'Yes. The verified club saving stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores. 100 Scores = £1, and the total never goes below £0.']]],
       ['Coaches and small-group sessions', [
         ['How do coaches set prices?', 'Coaches keep two price sheets, one for Analysis reviews and one for 1-to-1 coaching. Every price has a £10 minimum, with a suggested UK guide shown alongside.'],
         ['Who pays the 5% SHIFTUP fee?', 'By default the coach pays it. Coaches can switch any sheet to a 50 / 50 split or to the parent or player paying it.'],

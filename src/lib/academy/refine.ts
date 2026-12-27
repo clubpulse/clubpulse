@@ -4,6 +4,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPrimaryClubId } from '@/lib/scores/context';
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
 import { ageOn } from '@/lib/community/age';
 import { shownName } from '@/lib/community/rules';
 import { rebuild, progressByKind, type SavedAnalysis } from '@/lib/analysis/compare';
@@ -356,6 +357,8 @@ export async function assignWork(
       coach_id: coachId, player_id, squad_id: input.squadId ?? null, kind: 'lesson', lesson_id: lesson.id, focus: lesson.title,
     })));
     if (error) return { ok: false, error: isMissingRelation(error) ? 'Assignments are not switched on yet.' : 'Could not assign that lesson.', status: isMissingRelation(error) ? 503 : 500 };
+    // V1: +3 once for each drill a Coach shares. The lesson is the drill; a repeat assign pays nothing more.
+    await awardV1(coachId, 'v1_coach_drill', v1ref.drill(lesson.id));
     return { ok: true, count: players.length };
   }
 

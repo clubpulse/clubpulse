@@ -45,7 +45,7 @@ export type ClubStripeAccount = {
 
 // ── Scores Packs ─────────────────────────────────────────────────────────────
 
-/** Price the club pays per 500 Scores (in pence). 500 Scores = £1 face value, sold at £1.50. */
+/** Price the club pays per 500 Scores (in pence). 100 Scores = £1 face value (500 Scores = £5), sold at £1.50. */
 export const SCORES_PACK_MARKUP = 1.5; // 50% markup
 export const SCORES_PER_PACK_UNIT = 500;
 

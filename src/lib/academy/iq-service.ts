@@ -7,6 +7,7 @@ import { ukToday } from '@/lib/utils/uk-date';
 import { biteById, featuredBite, isBiteId, markCheck, IQ_TOTAL } from '@/lib/academy/cricket-iq';
 import { isCoach, readRows } from '@/lib/academy/refine';
 import { isLinked } from '@/lib/academy/plan-verify';
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
 
 type Failure = { ok: false; error: string; status: number };
 
@@ -89,5 +90,7 @@ export async function assignBite(coachId: string, playerId: unknown, biteId: unk
     if (error.code === '23505') return { ok: false, error: 'You have already set that bite for this player.', status: 409 };
     return { ok: false, error: /does not exist|schema cache/i.test(error.message ?? '') ? 'Cricket IQ is not switched on yet.' : 'Could not assign that bite. Please try again.', status: 500 };
   }
+  // V1: +3 once for each Cricket IQ drill a Coach shares.
+  await awardV1(coachId, 'v1_coach_drill', v1ref.drill(`iq:${biteId}`));
   return { ok: true };
 }
