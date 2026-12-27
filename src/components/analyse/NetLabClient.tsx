@@ -298,8 +298,8 @@ export function NetLabClient() {
                 {current.clipUrl && <a href={`/net-lab-replay/${current.id}`} style={{ ...primary, textDecoration: 'none' }}>Replay</a>}
                 <p style={quiet}>{current.note ?? stateCopy(current.state)}</p>
                 <dl style={facts}>
-                  <Fact label="Release speed" value={speed(current.ballSpeedKph)} />
-                  <Fact label="Shot speed" value={speed(current.shotSpeedKph)} />
+                  <Fact label="Release speed" value={speed(current.ballSpeedKph)} num />
+                  <Fact label="Shot speed" value={speed(current.shotSpeedKph)} num />
                   <Fact label="Line" value={current.lineLabel ?? 'Not yet'} />
                   <Fact label="Length" value={current.lengthLabel ?? 'Not yet'} />
                   <Fact label="Projected runs" value={current.projectedRuns === null ? 'Not yet' : String(current.projectedRuns)} />
@@ -371,26 +371,26 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p style={kicker}>{label}</p>
-      <p style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 22, color: '#fff' }}>{value}</p>
+      <p className="stat-num" style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 28, color: '#fff' }}>{value}</p>
     </div>
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return <div><dt style={kicker}>{label}</dt><dd style={{ margin: 0, color: '#fff' }}>{value}</dd></div>;
+function Fact({ label, value, num }: { label: string; value: string; num?: boolean }) {
+  return <div><dt style={kicker}>{label}</dt><dd className={num ? 'stat-num' : undefined} style={{ margin: 0, color: '#fff', ...(num ? { fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 24 } : null) }}>{value}</dd></div>;
 }
 
 const title: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 22, color: '#fff' };
 const sub: CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: 16, color: '#fff' };
 const quiet: CSSProperties = { margin: 0, color: 'rgba(232,237,245,0.55)', fontSize: 13, fontFamily: "'Inter', sans-serif", lineHeight: 1.45 };
 const kicker: CSSProperties = { margin: 0, fontSize: 11, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'rgba(232,237,245,0.45)', fontFamily: "'Inter', sans-serif" };
-const card: CSSProperties = { display: 'grid', gap: 14, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 };
-const strip: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 14 };
-const primary: CSSProperties = { minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 16px', borderRadius: 12, border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 700, cursor: 'pointer' };
+const card: CSSProperties = { display: 'grid', gap: 14, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: 16 };
+const strip: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: 14 };
+const primary: CSSProperties = { minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 16px', borderRadius: 8, border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 700, cursor: 'pointer' };
 const quietBtn: CSSProperties = { ...primary, background: 'transparent', color: '#E8EDF5', border: '1px solid rgba(255,255,255,0.16)' };
 const danger: CSSProperties = { ...quietBtn, color: '#F87171', borderColor: 'rgba(248,113,113,0.4)' };
 const textBtn: CSSProperties = { minHeight: 44, background: 'none', border: 'none', color: '#C6FF1A', fontWeight: 700, cursor: 'pointer', padding: '8px 0' };
-const chip: CSSProperties = { minHeight: 44, padding: '8px 14px', borderRadius: 999, border: '1px solid', fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" };
+const chip: CSSProperties = { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid', fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" };
 const preview: CSSProperties = { width: '100%', maxHeight: 280, borderRadius: 12, background: '#0A1024' };
 const list: CSSProperties = { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 };
 const row: CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, color: '#E8EDF5', fontSize: 14 };

@@ -10,6 +10,7 @@ import {
   type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionSummary,
 } from '../../lib/net-lab';
 import { PitchMap, WagonWheel } from './Diagrams';
+import { LowerThird } from './LowerThird';
 import { ReplayButton, ReplaySheet } from './ReplaySheet';
 import { colors, fonts, pillarDisplay, radius, spacing } from '../../constants/theme';
 
@@ -210,8 +211,8 @@ export function NetLab() {
             {current && (
               <View style={{ gap: 10 }}>
                 {current.clipUrl && <ReplayButton ballId={current.id} onOpen={setReplayId} />}
+                <LowerThird releaseKph={current.ballSpeedKph} />
                 <Text style={fonts.small}>{current.note ?? 'Simulated / projected.'}</Text>
-                <Text style={{ color: colors.white }}>Release speed {current.ballSpeedKph === null ? 'not yet' : `${current.ballSpeedKph} km/h`}</Text>
                 <Text style={{ color: colors.white }}>Shot speed {current.shotSpeedKph === null ? 'not yet' : `${current.shotSpeedKph} km/h`}</Text>
                 <Text style={{ color: colors.white }}>Line {current.lineLabel ?? 'not yet'}</Text>
                 <Text style={{ color: colors.white }}>Length {current.lengthLabel ?? 'not yet'}</Text>

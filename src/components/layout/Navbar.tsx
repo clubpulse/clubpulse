@@ -137,7 +137,7 @@ export function Navbar({ name, balance, showAdmin = false, pages = [], roleTitle
       </button>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
         <Link href="/launch-scores" prefetch={true} className="app-scores" aria-label={`${formatScores(balance)} Scores. Open your Scores wallet`}>
-          <AppIcon name="coins" size={16} stroke={2.2} draw={false} />{formatScores(balance)} Scores
+          <AppIcon name="coins" size={16} stroke={2.2} draw={false} /><span className="stat-num">{formatScores(balance)}</span> Scores
         </Link>
       </div>
       {open && <AccountSheet allPages={allPages} pages={pages} name={name} showAdmin={showAdmin} current={current} onClose={close} />}

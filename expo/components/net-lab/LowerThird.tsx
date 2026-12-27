@@ -1,0 +1,36 @@
+// The native lower-third scoreboard strip: a flat dark band with a hairline top rule and a 3px Amber bar, the numbers in the
+// scoreboard face. Release speed is the instantaneous speed at release, never an average. Anything with no reading is left out.
+
+import { StyleSheet, Text, View } from 'react-native';
+import { display, statNum } from '../../constants/theme';
+
+export function LowerThird({ releaseKph, mark }: { releaseKph?: number | null; mark?: number | null }) {
+  const hasSpeed = typeof releaseKph === 'number' && Number.isFinite(releaseKph);
+  const hasMark = typeof mark === 'number' && Number.isFinite(mark);
+  if (!hasSpeed && !hasMark) return null;
+  return (
+    <View style={styles.band} accessibilityRole="summary" accessibilityLabel={hasSpeed ? `Release speed ${Math.round(releaseKph as number)} kilometres per hour` : 'Scoreboard'}>
+      {hasSpeed && (
+        <View style={styles.stat}>
+          <Text style={styles.label}>Release speed</Text>
+          <Text style={styles.value}><Text style={[statNum, styles.num]}>{Math.round(releaseKph as number)}</Text><Text style={styles.unit}> km/h</Text></Text>
+        </View>
+      )}
+      {hasMark && (
+        <View style={styles.stat}>
+          <Text style={styles.label}>Mark</Text>
+          <Text style={[statNum, styles.num]}>{Math.round(mark as number)}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  band: { flexDirection: 'row', gap: 28, backgroundColor: 'rgba(10,16,36,0.92)', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', borderLeftWidth: 3, borderLeftColor: '#FBBF24', paddingVertical: 10, paddingHorizontal: 14 },
+  stat: { gap: 0 },
+  label: { fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)' },
+  value: { color: '#FFFFFF' },
+  num: { fontFamily: display.heavy, fontSize: 38, lineHeight: 40, color: '#FFFFFF' },
+  unit: { fontSize: 13, color: 'rgba(255,255,255,0.7)' },
+});

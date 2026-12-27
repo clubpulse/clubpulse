@@ -50,7 +50,7 @@ export function StreakCard({ info }: { info: StreakInfo }) {
         </span>
         <div>
           <p style={{ margin: 0, fontSize: '36px', fontWeight: 700, color: '#fff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
-            {info.streakDay}{' '}
+            <span className="stat-num" style={{ fontSize: '48px' }}>{info.streakDay}</span>{' '}
             <span style={{ fontSize: '14px', fontWeight: 500, color: 'rgba(255,255,255,0.72)' }}>
               {info.streakDay === 1 ? 'day' : 'days'}
             </span>

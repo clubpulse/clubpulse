@@ -15,7 +15,7 @@ import type { ClipPose } from './clip-pose';
 export const REPLAY_LINK_SECONDS = 15 * 60;
 
 export type ReplayLoad =
-  | { ok: true; data: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; label: string; as: 'owner' | 'coach'; storagePath: string; pose: ClipPose | null; poseRecord: PoseRecord } }
+  | { ok: true; data: { ballId: string; clipUrl: string; hand: Hand; cameraEnd: CameraEnd; label: string; as: 'owner' | 'coach'; storagePath: string; pose: ClipPose | null; poseRecord: PoseRecord; releaseKph: number | null } }
   | { ok: false; status: number; error: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24,8 +24,8 @@ const none = (status: number, error: string): ReplayLoad => ({ ok: false, status
 export async function loadReplay(viewerId: string, ballId: string): Promise<ReplayLoad> {
   if (!UUID.test(ballId)) return none(404, 'Ball not found.');
   const db = createAdminClient();
-  const { data: ball } = await db.from('net_lab_balls').select('id, user_id, session_id, ball_index, storage_path, uploaded_at').eq('id', ballId).maybeSingle();
-  const row = ball as { id: string; user_id: string; session_id: string; ball_index: number; storage_path: string | null; uploaded_at: string | null } | null;
+  const { data: ball } = await db.from('net_lab_balls').select('id, user_id, session_id, ball_index, storage_path, uploaded_at, ball_speed_kph').eq('id', ballId).maybeSingle();
+  const row = ball as { id: string; user_id: string; session_id: string; ball_index: number; storage_path: string | null; uploaded_at: string | null; ball_speed_kph?: number | string | null } | null;
   if (!row) return none(404, 'Ball not found.');
   const ownerId = row.user_id;
 
@@ -59,6 +59,6 @@ export async function loadReplay(viewerId: string, ballId: string): Promise<Repl
   const poseRecord = await readPoseRecord(db as never, row.storage_path);
   return {
     ok: true,
-    data: { ballId: row.id, clipUrl: signed.data.signedUrl, hand: s.handedness === 'LHB' ? 'LHB' : 'RHB', cameraEnd: s.camera_end === 'batter' ? 'batter' : 'bowler', label: `Ball ${row.ball_index + 1}`, as: verdict.as, storagePath: row.storage_path, pose: poseRecord.state === 'ready' ? poseRecord.pose : null, poseRecord },
+    data: { ballId: row.id, clipUrl: signed.data.signedUrl, hand: s.handedness === 'LHB' ? 'LHB' : 'RHB', cameraEnd: s.camera_end === 'batter' ? 'batter' : 'bowler', label: `Ball ${row.ball_index + 1}`, as: verdict.as, storagePath: row.storage_path, pose: poseRecord.state === 'ready' ? poseRecord.pose : null, poseRecord, releaseKph: row.ball_speed_kph == null || !Number.isFinite(Number(row.ball_speed_kph)) ? null : Number(row.ball_speed_kph) },
   };
 }

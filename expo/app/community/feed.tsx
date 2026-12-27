@@ -13,7 +13,7 @@ import { Avatar, Chips, Stopped, safetyMenu, CommunityError } from '../../compon
 import { COMMUNITY_ENABLED } from '../../constants/features';
 import { ApplauseIcon } from '../../components/ApplauseIcon';
 import { CommunitySoon } from '../../components/CommunitySoon';
-import { colors, fonts, radius, spacing } from '../../constants/theme';
+import { colors, display, fonts, radius, spacing, statNum } from '../../constants/theme';
 
 export default function FeedScreen() {
   // Coming soon only. The live feed below is not mounted, so it does not call the feed API.
@@ -57,6 +57,9 @@ function LiveFeed() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={BLUE} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+        <View style={styles.head}>
+          <Text accessibilityRole="header" style={styles.title}>Your feed</Text>
+        </View>
         <Chips value={scope} onChange={setScope} options={SCOPES.map((s) => ({ ...s, off: !!feed && ((s.key === 'miles' && !feed.canFilter.miles) || (s.key === 'league' && !feed.canFilter.league) || (s.key === 'county' && !feed.canFilter.county)) }))} />
 
         <View style={styles.composer}>
@@ -98,11 +101,11 @@ function LiveFeed() {
               <View style={styles.actions}>
                 <Pressable onPress={() => applaud(p)} style={styles.action} accessibilityRole="button" accessibilityLabel={p.liked ? 'Applauded. Tap to remove your Applause' : 'Give Applause'} hitSlop={8}>
                   <ApplauseIcon on={p.liked} size={22} offColor={colors.textMuted as string} />
-                  <Text style={fonts.small}>{p.likes}</Text>
+                  <Text style={[fonts.small, statNum, styles.count]}>{p.likes}</Text>
                 </Pressable>
                 <Pressable onPress={() => setOpen(open === p.id ? null : p.id)} style={styles.action} accessibilityRole="button" accessibilityLabel="Replies" hitSlop={8}>
                   <Ionicons name="chatbubble-outline" size={19} color={colors.textMuted as string} />
-                  <Text style={fonts.small}>{p.comments}</Text>
+                  <Text style={[fonts.small, statNum, styles.count]}>{p.comments}</Text>
                 </Pressable>
               </View>
             )}
@@ -154,21 +157,25 @@ function Replies({ postId, onChange }: { postId: string; onChange: () => void })
   );
 }
 
+const HAIR = 'rgba(255,255,255,0.08)';
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  composer: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(96,165,250,0.35)', padding: spacing.md, gap: spacing.sm },
+  head: { borderLeftWidth: 3, borderLeftColor: BLUE, paddingLeft: 14 },
+  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.white },
+  count: { fontSize: 16, color: colors.white },
+  composer: { backgroundColor: '#111936', borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: BLUE, padding: spacing.md, gap: spacing.sm },
   composerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   input: { color: colors.white, fontSize: 15, lineHeight: 21, minHeight: 44, textAlignVertical: 'top' },
-  postBtn: { backgroundColor: BLUE, borderRadius: radius.pill, paddingHorizontal: 20, minHeight: 44, minWidth: 76, alignItems: 'center', justifyContent: 'center' },
+  postBtn: { backgroundColor: BLUE, borderRadius: radius.md, paddingHorizontal: 20, minHeight: 44, minWidth: 76, alignItems: 'center', justifyContent: 'center' },
   postBtnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
-  card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
+  card: { borderBottomWidth: 1, borderBottomColor: HAIR, paddingVertical: spacing.md, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { fontSize: 15, fontWeight: '700', color: colors.white },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   actions: { flexDirection: 'row', gap: spacing.xl },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 },
-  replies: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md, gap: spacing.sm },
+  replies: { borderTopWidth: 1, borderTopColor: HAIR, paddingTop: spacing.md, gap: spacing.sm },
   reply: { fontSize: 14, lineHeight: 20, color: colors.text },
-  replyInput: { flex: 1, backgroundColor: colors.background, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: colors.border },
+  replyInput: { flex: 1, backgroundColor: colors.background, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: HAIR },
 });

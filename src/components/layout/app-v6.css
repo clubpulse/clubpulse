@@ -347,3 +347,15 @@
 .app-v6 .app-tab { font-size: 11px; letter-spacing: 0.02em; }
 
 @media (prefers-reduced-motion: reduce) { .app-v6 .hero-strip, .app-v6 .bc-row { transition: none; animation: none; } }
+
+/* Lower-third scoreboard (Analysis and Net Lab): flat dark band, hairline top rule, 3px Amber bar, scoreboard numerals */
+.lower-third { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch; justify-content: space-between; gap: 12px; padding: 8px 12px 8px 14px; background: rgba(10, 16, 36, 0.88); border-top: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid #FBBF24; color: #fff; pointer-events: none; }
+.lower-third-stats { display: flex; align-items: flex-end; gap: 22px; min-width: 0; }
+.lower-third-stat { display: flex; flex-direction: column; gap: 0; }
+.lower-third-label { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+.lower-third-num { font-size: 38px; line-height: 1; color: #fff; }
+.lower-third-unit { margin-left: 4px; font-size: 13px; color: rgba(255, 255, 255, 0.7); }
+.lower-third-stills { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lower-third-stills li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: rgba(255, 255, 255, 0.7); }
+.lower-third-stills img { display: block; width: 56px; height: auto; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.08); }
+@media (max-width: 480px) { .lower-third-num { font-size: 30px; } .lower-third-stills img { width: 44px; } }

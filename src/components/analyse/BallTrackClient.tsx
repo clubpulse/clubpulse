@@ -1,5 +1,6 @@
 'use client';
 
+import { LowerThird } from '@/components/analyse/LowerThird';
 import { useUploadConsent } from '@/components/safeguarding/UploadConsentGate';
 import { Glyph } from '@/components/icons/Glyph';
 /**
@@ -121,9 +122,10 @@ interface VideoOverlayProps {
   ballPositions: BallPosition[];
   fps:           number;
   bounceFrame:   number | null;
+  releaseKph?:   number | null;  // instantaneous release speed, never an average
 }
 
-function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame }: VideoOverlayProps) {
+function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame, releaseKph }: VideoOverlayProps) {
   const videoRef  = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef    = useRef<number>(0);
@@ -239,6 +241,7 @@ function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame }: VideoOverla
         }}
         aria-hidden
       />
+      <LowerThird releaseKph={releaseKph} lift={48} />
       {/* Legend */}
       <div style={{
         position:   'absolute',
@@ -591,6 +594,7 @@ export function BallTrackClient() {
                 ballPositions={result.ball_positions}
                 fps={result.fps}
                 bounceFrame={result.bounce_frame}
+                releaseKph={result.speed_kph}
               />
               <DeliverySummary result={result} />
 

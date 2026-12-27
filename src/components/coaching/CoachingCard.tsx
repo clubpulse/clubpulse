@@ -113,7 +113,7 @@ export function CoachingCard({ listing, userBalance }: Props) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {listing.avg_rating != null && (
-              <span style={{ fontSize: '12px', color: '#C6FF1A' }}>
+              <span className="stat-num" style={{ fontSize: '15px', color: '#C6FF1A' }}>
                  {listing.avg_rating.toFixed(1)}
                 <span style={{ color: 'rgba(255,255,255,0.72)', marginLeft: '4px' }}>
                   ({listing.total_sessions_delivered})
