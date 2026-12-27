@@ -14,7 +14,7 @@ export function renderHome(v: any, C: any) {
       <div data-su-root="" style={css(`position:fixed;inset:0;background:var(--su-ink)`)}>
         <div id="loader" style={css(`position:fixed;inset:0;z-index:200;background:var(--su-ink);display:flex;align-items:center;overflow:hidden;pointer-events:none`)}>
           <button data-skip="" style={css(`position:absolute;right:max(20px,2vw);bottom:max(20px,2vw);z-index:2;pointer-events:auto;cursor:pointer;min-height:44px;padding:0 6px;background:transparent;border:0;color:rgba(255,255,255,.8);font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.08em`)}>
-            [ SKIP ]
+            Skip intro
           </button>
           {loaderCols.map((col, __i) => (
             <Fragment key={__i}>
@@ -77,7 +77,7 @@ export function renderHome(v: any, C: any) {
                   </>
                 ) : null}
                 <span style={css(`flex:none;display:inline-block;overflow:hidden;align-self:flex-start;margin-bottom:clamp(12px,2.5vh,24px)`)}>
-                  <span data-a-t="" style={css(`display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
+                  <span data-a-t="" style={css(`display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
                     <span style={css(`width:8px;height:8px;border-radius:50%;background:var(--su-lime)`)}></span>
                     From Grassroots to Greatness
                   </span>
@@ -92,14 +92,19 @@ export function renderHome(v: any, C: any) {
                 </h1>
                 <div data-a-l="" style={css(`flex:none;height:1px;background:var(--hairline-dark);margin-top:clamp(20px,min(3vw,4vh),56px)`)}></div>
                 <div style={css(`flex:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px clamp(16px,1.0416666667vw,40px);padding-top:clamp(20px,1.6vw,32px);align-items:end`)}>
-                  <p data-a-p="" data-indent="0px" style={css(`grid-column:${heroPCol};margin:0;font-size:max(14px,.9375vw);line-height:1.55;text-transform:uppercase;color:rgba(255,255,255,.88);max-width:${redMax};text-wrap:pretty`)}>
-                    Every athlete has a journey. Make yours count. SHIFTUP brings analysis, learning, wellbeing and community together in one connected platform.
-                  </p>
+                  <div data-a-p="" data-indent="0px" style={css(`grid-column:${heroPCol};display:flex;flex-direction:column;gap:12px;max-width:${redMax}`)}>
+                    <p style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(24px,2.4vw,40px);line-height:1.05;letter-spacing:-.01em`)}>
+                      Built for every level of cricket.
+                    </p>
+                    <p style={css(`margin:0;font-size:max(15px,.9375vw);line-height:1.55;color:rgba(255,255,255,.88);text-wrap:pretty`)}>
+                      Analyse your technique, follow structured training programmes and track your development throughout the season.
+                    </p>
+                  </div>
                   <div style={css(`grid-column:${heroCtaCol};display:flex;flex-direction:column;gap:16px;align-items:${heroCtaAlign}`)}>
                     <span style={css(`display:inline-block;overflow:hidden;padding:4px`)}>
                       <span data-a-t="" style={css(`display:inline-block`)}>
                         <Link href="/auth/sign-up" data-pill="" style={css(`display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:16px 16px 16px 30px;border-radius:999px;background:var(--su-lime);color:var(--su-ink);font-family:var(--font-display);font-weight:800;font-size:17px;letter-spacing:-.01em;min-height:52px;transition:background .3s cubic-bezier(.16,1,.3,1),transform .15s cubic-bezier(.16,1,.3,1)`)}>
-                          Start free
+                          Start for free
                           <span style={css(`position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:var(--su-ink);color:var(--su-lime);overflow:hidden`)}>
                             <span data-pill-a="" style={css(`position:absolute;inset:0;display:grid;place-items:center;transition:transform .3s cubic-bezier(.16,1,.3,1)`)}>
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -116,9 +121,15 @@ export function renderHome(v: any, C: any) {
                       </span>
                     </span>
                     <span style={css(`display:inline-block;overflow:hidden`)}>
-                      <span data-a-t="" style={css(`display:flex;flex-wrap:wrap;align-items:center;justify-content:${heroCtaAlign};gap:6px 18px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)`)}>
+                      <span data-a-t="" style={css(`display:flex;flex-wrap:wrap;align-items:center;justify-content:${heroCtaAlign};gap:6px 18px;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.75)`)}>
+                        <Link href="#how" data-explore="" style={css(`display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--su-white);font-weight:600;border-bottom:1px solid rgba(255,255,255,.5)`)}>
+                          Explore ShiftUp
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M12 5v14M6 13l6 6 6-6" />
+                          </svg>
+                        </Link>
                         <span>
-                          Free to start · Safeguarding on by default
+                          Free to start. Safeguarding on by default.
                         </span>
                         <Link href="/pricing?tab=clubs" style={css(`display:inline-flex;align-items:center;gap:6px;min-height:44px;color:rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.3)`)}>
                           Club plans
@@ -133,33 +144,33 @@ export function renderHome(v: any, C: any) {
               </div>
             </div>
           </section>
-          <section id="how" data-screen-label="How it works" style={css(`position:relative;z-index:3;margin-top:-100vh;background:var(--su-ink);box-shadow:0 -16px 44px rgba(198,255,26,.16);padding-top:15.625vw`)}>
+          <section id="how" data-screen-label="How it works" style={css(`position:relative;z-index:3;margin-top:-100vh;background:var(--su-ink);padding-top:15.625vw`)}>
             <div data-in-view="0.7" style={css(`padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2))`)}>
               <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>
                 <span style={css(`display:inline-block;overflow:hidden;align-self:start`)}>
-                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
+                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
                     01 · How it works
                   </span>
                 </span>
                 <div style={css(`display:flex;flex-direction:column;gap:32px`)}>
-                  <h2 data-a-h="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(56px,7.8125vw,240px);line-height:1;letter-spacing:-.02em`)}>
-                    One clip. One plan.
+                  <h2 data-a-h="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(42px,7.8125vw,240px);line-height:1;letter-spacing:-.02em`)}>
+                    Make your net sessions more productive.
                   </h2>
-                  <p data-a-p="" data-indent={redIndent} style={css(`margin:0;font-size:max(14px,.9375vw);line-height:1.5;text-transform:uppercase;text-indent:${redIndent};color:rgba(255,255,255,.85);max-width:${redMax}`)}>
-                    Film one net session on your phone and get one clear fix to work on before your next match. No complicated setup, no wall of numbers.
+                  <p data-a-p="" data-indent={redIndent} style={css(`margin:0;font-size:max(14px,.9375vw);line-height:1.5;text-indent:${redIndent};color:rgba(255,255,255,.85);max-width:${redMax}`)}>
+                    A simple four-stage cycle you can repeat through the season, from your first clip to your next training session.
                   </p>
                 </div>
               </div>
             </div>
-            <div data-section-scale="" data-in-view="0.8" style={css(`margin:clamp(48px,6vw,120px) .62vw 0;border-radius:20px;background:var(--su-cream);color:var(--su-ink);padding:clamp(32px,5.2vw,120px) clamp(20px,4.2vw,100px)`)}>
+            <div data-section-scale="" data-in-view="0.8" style={css(`margin:clamp(48px,6vw,120px) .62vw 0;border-radius:12px;background:var(--su-ivory);color:var(--su-ink);padding:clamp(32px,5.2vw,120px) clamp(20px,4.2vw,100px)`)}>
               <div style={css(`display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 clamp(24px,1.0416666667vw,40px)`)}>
                 {steps.map((s, __i) => (
                   <Fragment key={__i}>
                     <div style={css(`display:flex;flex-direction:column;gap:16px;padding:24px 0 40px`)}>
                       <div data-a-l="" style={css(`height:1px;background:var(--hairline-light)`)}></div>
                       <span style={css(`display:inline-block;overflow:hidden`)}>
-                        <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--su-ink)`)}>
+                        <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--su-ink)`)}>
                           {s.n}
                         </span>
                       </span>
@@ -181,14 +192,14 @@ export function renderHome(v: any, C: any) {
             <div data-hscroll-sticky="" style={css(`position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center`)}>
               <div data-hscroll-track="" style={css(`display:flex;flex-wrap:nowrap;align-items:center;gap:6vw;padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2));width:max-content`)}>
                 <h2 data-hchars="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(64px,12vw,320px);line-height:1;letter-spacing:-.02em;white-space:nowrap`)}>
-                  Film it. Read it. Improve it.
+                  Four pillars of player development.
                 </h2>
                 {pillars.map((p, __i) => (
                   <Fragment key={__i}>
                     <C.A href={p.href} data-pillar-card="" data-accent={p.color} style={css(`flex:none;width:clamp(280px,26vw,480px);display:flex;flex-direction:column;gap:18px;outline:none`)}>
-                      <div data-pillar-frame="" style={css(`position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;border:1px solid var(--hairline-dark);transition:border-color .6s cubic-bezier(.16,1,.3,1),box-shadow .6s cubic-bezier(.16,1,.3,1)`)}>
+                      <div data-pillar-frame="" style={css(`position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;border:1px solid var(--hairline-dark);transition:border-color .6s cubic-bezier(.16,1,.3,1),box-shadow .6s cubic-bezier(.16,1,.3,1)`)}>
                         <img data-pillar-photo="" src={p.src} alt={p.alt} loading="lazy" style={css(`position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;will-change:transform`)} />
-                        <span style={css(`position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:12px;background:${p.color};color:var(--su-ink);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+                        <span style={css(`position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:12px;background:${p.color};color:var(--su-ink);font-size:12px;font-weight:600;letter-spacing:.02em`)}>
                           {p.title}
                           {p.adultTag}
                         </span>
@@ -218,17 +229,20 @@ export function renderHome(v: any, C: any) {
               <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>
                 <span style={css(`display:inline-block;overflow:hidden`)}>
-                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
+                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
                     02 · The app
                   </span>
                 </span>
                 <h2 data-a-h="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(56px,7.8125vw,240px);line-height:1;letter-spacing:-.02em`)}>
                   One app. Built for your role.
                 </h2>
+                <p style={css(`margin:0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.75);max-width:60ch`)}>
+                  These example screens use illustrative data and fictional players. Features marked as coming are not live yet.
+                </p>
                 <div role="tablist" aria-label="Choose a role" style={css(`display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--hairline-dark);gap:4px`)}>
                   {roles.map((ro, __i) => (
                     <Fragment key={__i}>
-                      <button role="tab" aria-selected={ro.sel} onClick={ro.go} style={css(`cursor:pointer;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:${ro.bg};color:${ro.fg};font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
+                      <button role="tab" aria-selected={ro.sel} onClick={ro.go} style={css(`cursor:pointer;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:${ro.bg};color:${ro.fg};font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:.02em;transition:background .3s cubic-bezier(.16,1,.3,1),color .3s cubic-bezier(.16,1,.3,1)`)}>
                         {ro.label}
                       </button>
                     </Fragment>
@@ -260,7 +274,7 @@ export function renderHome(v: any, C: any) {
                               {at.hud.map((h, __i) => (
                                 <Fragment key={__i}>
                                   <span style={css(`display:inline-flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:rgba(10,16,36,.7);border:1px solid var(--hairline-dark)`)}>
-                                    <span style={css(`font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)`)}>
+                                    <span style={css(`font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.72)`)}>
                                       {h.l}
                                     </span>
                                     <span style={css(`font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--su-lime)`)}>
@@ -269,7 +283,7 @@ export function renderHome(v: any, C: any) {
                                   </span>
                                 </Fragment>
                               ))}
-                              <span style={css(`align-self:center;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)`)}>
+                              <span style={css(`align-self:center;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.72)`)}>
                                 Illustrative
                               </span>
                             </div>
@@ -279,7 +293,7 @@ export function renderHome(v: any, C: any) {
                     </Fragment>
                   ))}
                 </div>
-                <C.A href={roleHref} style={css(`margin-top:24px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--su-lime)`)}>
+                <C.A href={roleHref} style={css(`margin-top:24px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--su-lime)`)}>
                   {"[ "}
                   {roleLinkLabel}
                   {" ]"}
@@ -287,22 +301,22 @@ export function renderHome(v: any, C: any) {
                 {isPlayer ? (
                   <>
                   <div style={css(`margin-top:28px;display:flex;flex-direction:column;gap:10px`)}>
-                    <span style={css(`font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)`)}>
+                    <span style={css(`font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.72)`)}>
                       How to film
                     </span>
-                    <img src="/site/media/how-to-film.png" alt="How to film: phone on a tripod, level at chest height, side on, with the whole bowling action in frame" style={css(`width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:16px`)} />
+                    <img src="/site/media/how-to-film.png" alt="How to film: phone on a tripod, level at chest height, side on, with the whole bowling action in frame" style={css(`width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:8px`)} />
                   </div>
                   </>
                 ) : null}
               </div>
-              <div style={css(`grid-column:${col7};position:relative;display:flex;justify-content:center;padding:clamp(32px,4vw,64px) 0;border-radius:20px;background:var(--su-surface-1);border:1px solid var(--hairline-dark)`)}>
+              <div style={css(`grid-column:${col7};position:relative;display:flex;justify-content:center;padding:clamp(32px,4vw,64px) 0;border-radius:12px;background:var(--su-surface-1);border:1px solid var(--hairline-dark)`)}>
                 <div style={css(`zoom:${phoneZoom};width:360px;height:740px;flex:none;border-radius:56px;background:#000;padding:10px;border:1px solid rgba(255,255,255,.16)`)}>
                   <div style={css(`position:relative;height:100%;border-radius:46px;background:var(--su-ink);overflow:hidden;display:flex;flex-direction:column`)}>
                     <div style={css(`flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 28px 8px;font-size:13px;font-weight:600`)}>
                       <span>
                         9:41
                       </span>
-                      <span style={css(`width:100px;height:28px;border-radius:20px;background:#000`)}></span>
+                      <span style={css(`width:100px;height:28px;border-radius:12px;background:#000`)}></span>
                       <span style={css(`width:24px;height:11px;border-radius:3px;border:1.5px solid rgba(255,255,255,.85)`)}></span>
                     </div>
                     <div style={css(`position:relative;flex:1`)}>
@@ -356,7 +370,7 @@ export function renderHome(v: any, C: any) {
                                 ) : null}
                                 {b.isLime ? (
                                   <>
-                                  <div style={css(`padding:18px;border-radius:20px;background:var(--su-lime);color:var(--su-ink)`)}>
+                                  <div style={css(`padding:18px;border-radius:12px;background:var(--su-lime);color:var(--su-ink)`)}>
                                     <div style={css(`font-size:12px;font-weight:700;letter-spacing:.08em`)}>
                                       {b.label}
                                     </div>
@@ -368,7 +382,7 @@ export function renderHome(v: any, C: any) {
                                 ) : null}
                                 {b.isCard ? (
                                   <>
-                                  <div style={css(`padding:14px;border-radius:16px;background:${b.bg};border:1px solid ${b.border}`)}>
+                                  <div style={css(`padding:14px;border-radius:8px;background:${b.bg};border:1px solid ${b.border}`)}>
                                     <div style={css(`font-size:12px;font-weight:700;letter-spacing:.08em;color:${b.color}`)}>
                                       {b.label}
                                     </div>
@@ -380,7 +394,7 @@ export function renderHome(v: any, C: any) {
                                 ) : null}
                                 {b.isSplit ? (
                                   <>
-                                  <div style={css(`display:grid;grid-template-columns:1fr 1fr;border-radius:16px;background:var(--su-surface-1)`)}>
+                                  <div style={css(`display:grid;grid-template-columns:1fr 1fr;border-radius:8px;background:var(--su-surface-1)`)}>
                                     {b.items.map((it, __i) => (
                                       <Fragment key={__i}>
                                         <div style={css(`padding:14px`)}>
@@ -398,7 +412,7 @@ export function renderHome(v: any, C: any) {
                                 ) : null}
                                 {b.isPhoto ? (
                                   <>
-                                  <div style={css(`position:relative;aspect-ratio:${b.ratio};border-radius:16px;overflow:hidden`)}>
+                                  <div style={css(`position:relative;aspect-ratio:${b.ratio};border-radius:8px;overflow:hidden`)}>
                                     <img src={b.src} alt="" style={css(`position:absolute;inset:0;width:100%;height:100%;object-fit:cover`)} />
                                     {b.traj ? (
                                       <>
@@ -520,10 +534,10 @@ export function renderHome(v: any, C: any) {
                                 {b.isBubbles ? (
                                   <>
                                   <div style={css(`display:flex;flex-direction:column;gap:10px`)}>
-                                    <div style={css(`align-self:flex-end;max-width:85%;background:#fff;color:var(--su-ink);padding:11px 14px;border-radius:16px 16px 4px 16px;font-size:14px;font-weight:500;line-height:1.4`)}>
+                                    <div style={css(`align-self:flex-end;max-width:85%;background:#fff;color:var(--su-ink);padding:11px 14px;border-radius:8px 16px 4px 16px;font-size:14px;font-weight:500;line-height:1.4`)}>
                                       {b.q}
                                     </div>
-                                    <div style={css(`align-self:flex-start;max-width:92%;background:var(--su-surface-1);padding:12px 14px;border-radius:16px 16px 16px 4px;font-size:14px;line-height:1.5`)}>
+                                    <div style={css(`align-self:flex-start;max-width:92%;background:var(--su-surface-1);padding:12px 14px;border-radius:8px 16px 16px 4px;font-size:14px;line-height:1.5`)}>
                                       {b.a}
                                     </div>
                                     <div style={css(`font-size:12px;color:rgba(255,255,255,.72)`)}>
@@ -607,34 +621,34 @@ export function renderHome(v: any, C: any) {
               </div>
             </div>
           </div>
-          <section id="features" data-screen-label="Benefits" style={css(`position:relative;z-index:3;background:var(--su-ink);padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) 15.625vw`)}>
+          <section id="features" data-screen-label="Benefits" style={css(`position:relative;z-index:3;background:var(--surface-sport-dark);padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) 15.625vw`)}>
             <div data-in-view="0.7">
               <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>
                 <span style={css(`display:inline-block;overflow:hidden;align-self:start`)}>
-                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
-                    03 · What you get
+                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
+                    03 · Features
                   </span>
                 </span>
                 <h2 data-a-h="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(56px,7.8125vw,240px);line-height:1;letter-spacing:-.02em`)}>
-                  Train the whole cricketer.
+                  What you get with ShiftUp.
                 </h2>
               </div>
             </div>
             <div data-cards-scale="" style={css(`display:grid;grid-template-columns:${cardCols};gap:clamp(12px,1.0416666667vw,40px);margin-top:clamp(48px,6vw,120px)`)}>
               {cards.map((c, __i) => (
                 <Fragment key={__i}>
-                  <article data-card="" data-mini-card="" data-accent={c.color} style={css(`display:flex;flex-direction:column;gap:18px;padding:clamp(20px,1.8vw,32px);border-radius:0 20px 20px;background:var(--su-cream);color:var(--su-ink);outline:1px solid transparent;transition:outline-color .4s cubic-bezier(.16,1,.3,1)`)}>
+                  <article data-card="" data-mini-card="" data-accent={c.color} style={css(`display:flex;flex-direction:column;gap:18px;padding:clamp(20px,1.8vw,32px);border-radius:0 12px 12px;background:var(--su-cream);color:var(--su-ink);outline:1px solid transparent;transition:outline-color .4s cubic-bezier(.16,1,.3,1)`)}>
                     <div style={css(`display:flex;justify-content:space-between;align-items:center;gap:12px`)}>
-                      <span style={css(`font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--su-ink)`)}>
+                      <span style={css(`font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--su-ink)`)}>
                         {c.n}
                       </span>
-                      <span style={css(`display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:12px;background:var(--su-ink);color:var(--su-white);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+                      <span style={css(`display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:12px;background:var(--su-ink);color:var(--su-white);font-size:12px;font-weight:600;letter-spacing:.02em`)}>
                         <span style={css(`width:8px;height:8px;border-radius:50%;background:${c.color}`)}></span>
                         {c.tag}
                       </span>
                     </div>
-                    <div data-mini-inset="" style={css(`height:176px;border-radius:16px;background:var(--su-ink);color:var(--su-white);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:10px;transition:transform .5s cubic-bezier(.16,1,.3,1)`)}>
+                    <div data-mini-inset="" style={css(`height:176px;border-radius:8px;background:var(--su-ink);color:var(--su-white);padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:10px;transition:transform .5s cubic-bezier(.16,1,.3,1)`)}>
                       {c.mAnalysis ? (
                         <>
                         <div style={css(`position:relative;flex:1;border-radius:10px;overflow:hidden`)}>
@@ -644,7 +658,7 @@ export function renderHome(v: any, C: any) {
                           </svg>
                         </div>
                         <span data-mini-rise="" style={css(`align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:8px;border:1px solid rgba(251,191,36,.6);color:#FBBF24;font-size:12px;font-weight:700;letter-spacing:.06em`)}>
-                          PRIORITY FIX
+                          Technical focus
                         </span>
                         </>
                       ) : null}
@@ -767,21 +781,21 @@ export function renderHome(v: any, C: any) {
               ))}
             </div>
           </section>
-          <section id="roadmap" data-screen-label="Roadmap" style={css(`position:relative;z-index:3;background:var(--su-ink);padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) 15.625vw`)}>
+          <section id="roadmap" data-screen-label="Roadmap" style={css(`position:relative;z-index:3;background:var(--surface-sport-green);padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) 15.625vw`)}>
             <div data-in-view="0.7">
               <div data-a-l="" style={css(`height:1px;background:var(--hairline-dark)`)}></div>
               <div style={css(`display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:24px`)}>
                 <span style={css(`display:inline-block;overflow:hidden;align-self:start`)}>
-                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
-                    04 · Where we are
+                  <span data-a-t="" style={css(`display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
+                    04 · Roadmap
                   </span>
                 </span>
                 <h2 data-a-h="" style={css(`margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(56px,7.8125vw,240px);line-height:1;letter-spacing:-.02em`)}>
-                  Honest about what is built.
+                  ShiftUp today and what's next.
                 </h2>
               </div>
             </div>
-            <div data-roadmap="" style={css(`position:relative;height:clamp(900px,110vw,1700px);margin-top:clamp(48px,6vw,120px)`)}>
+            <div data-roadmap="" style={css(`position:relative;height:clamp(1100px,135vw,2000px);margin-top:clamp(48px,6vw,120px)`)}>
               <svg viewBox="0 0 200 1000" preserveAspectRatio="none" aria-hidden="true" style={css(`position:absolute;left:0;top:0;width:clamp(60px,12vw,220px);height:100%`)}>
                 <path d="M100 0 C 20 120, 180 220, 100 330 S 20 540, 100 640 S 180 860, 100 1000" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
                 <path data-roadmap-path="" d="M100 0 C 20 120, 180 220, 100 330 S 20 540, 100 640 S 180 860, 100 1000" fill="none" stroke="#C6FF1A" strokeWidth="2" vectorEffect="non-scaling-stroke" />
@@ -789,7 +803,7 @@ export function renderHome(v: any, C: any) {
               {roadmap.map((r, __i) => (
                 <Fragment key={__i}>
                   <div data-roadmap-item="" style={css(`position:absolute;left:clamp(80px,15vw,280px);right:0;top:${r.top};display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 32px;padding-top:20px;border-top:1px solid var(--hairline-dark)`)}>
-                    <span style={css(`display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${r.color}`)}>
+                    <span style={css(`display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.02em;color:${r.color}`)}>
                       <span style={css(`width:8px;height:8px;border-radius:50%;background:${r.color}`)}></span>
                       {r.status}
                     </span>
@@ -812,14 +826,14 @@ export function renderHome(v: any, C: any) {
               Your next net session starts here.
             </h2>
             <div style={css(`display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px clamp(16px,1.0416666667vw,24px);margin-top:clamp(32px,3vw,56px);align-items:end`)}>
-              <p data-a-p="" data-indent="0px" style={css(`grid-column:${col7};margin:0;font-size:max(14px,.9375vw);line-height:1.55;text-transform:uppercase;color:rgba(255,255,255,.88);max-width:${redMax}`)}>
-                Film it, get your one fix, and walk out to the middle with a plan. Free to start.
+              <p data-a-p="" data-indent="0px" style={css(`grid-column:${col7};margin:0;font-size:max(14px,.9375vw);line-height:1.55;color:rgba(255,255,255,.88);max-width:${redMax}`)}>
+                Record your technique, identify what to work on and take a clear training plan into your next session.
               </p>
               <div style={css(`grid-column:${ctaCol};display:flex;justify-content:${ctaJustify}`)}>
                 <span style={css(`display:inline-block;overflow:hidden;padding:4px;width:${pillW}`)}>
                   <span data-a-t="" style={css(`display:block`)}>
                     <Link href="/auth/sign-up" data-pill="" style={css(`display:inline-flex;align-items:center;justify-content:${pillJustify};gap:14px;padding:18px 18px 18px 34px;border-radius:999px;background:var(--su-lime);color:var(--su-ink);font-family:var(--font-display);font-weight:800;font-size:17px;letter-spacing:-.01em;min-height:52px;width:${pillW};transition:background .3s cubic-bezier(.16,1,.3,1),transform .15s cubic-bezier(.16,1,.3,1)`)}>
-                      Start free
+                      Start for free
                       <span style={css(`position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:var(--su-ink);color:var(--su-lime);overflow:hidden`)}>
                         <span data-pill-a="" style={css(`position:absolute;inset:0;display:grid;place-items:center;transition:transform .3s cubic-bezier(.16,1,.3,1)`)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

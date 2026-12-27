@@ -16,7 +16,7 @@ export function renderFooter(v: any, C: any) {
           <>
           <div style={css(`position:relative;height:100vh`)}>
             <canvas data-physics="" aria-hidden="true" style={css(`position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab`)}></canvas>
-            <div style={css(`position:absolute;left:max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2));top:clamp(40px,5vw,96px);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8);pointer-events:none`)}>
+            <div style={css(`position:absolute;left:max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2));top:clamp(40px,5vw,96px);font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8);pointer-events:none`)}>
               From Grassroots to Greatness
             </div>
           </div>
@@ -35,7 +35,7 @@ export function renderFooter(v: any, C: any) {
             {cols.map((c, __i) => (
               <Fragment key={__i}>
                 <div style={css(`display:flex;flex-direction:column;gap:12px`)}>
-                  <span style={css(`font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)`)}>
+                  <span style={css(`font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.75)`)}>
                     {c.h}
                   </span>
                   {c.links.map((l, __i) => (

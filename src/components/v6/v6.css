@@ -160,7 +160,7 @@
 /* base from the design's page head */
 .v6 h1,.v6 h2,.v6 h3{word-break:normal;overflow-wrap:normal;hyphens:none}
 .v6 .word{white-space:nowrap}
-.v6 p,.v6 li,.v6 blockquote{text-align:justify;text-justify:inter-word;hyphens:none}
+.v6 p,.v6 li,.v6 blockquote{text-align:left;hyphens:none}
 .v6{color:#fff;font-family:var(--font-body);-webkit-font-smoothing:antialiased;background:#0A1024}
 .v6 *{box-sizing:border-box}
 .v6 a{color:inherit;text-decoration:none}
@@ -191,3 +191,36 @@ body:has(.v6){background:#0A1024;overflow-x:clip}
 /* Before the scripts run the nav is rendered in its wide layout; on narrow screens its dropdown panels must not widen the page. */
 @media (max-width:1060px){.v6 [data-nav] [role="menu"],.v6 [data-nav] .v6-nav-links{display:none!important}}
 .v6 #features{overflow-x:clip}
+
+/* ===== SHIFTUP V7, phase 1: supporting surfaces and semantic tokens =====
+   Supporting colours only. They never replace Deep navy (--su-ink) or any brand colour. Navy stays the default canvas.
+   Applied selectively on the home page: Ivory (How it works), Carbon (Features), Forest green (Roadmap). Graphite is the
+   raised surface on Carbon and Forest. */
+.v6{
+--su-carbon:#101211;
+--su-ivory:#F5F4EF;
+--su-forest:#10251E;
+--su-graphite:#252925;
+
+--surface-sport-dark:var(--su-carbon);
+--surface-sport-light:var(--su-ivory);
+--surface-sport-green:var(--su-forest);
+--surface-sport-raised:var(--su-graphite);
+
+/* Shape: cards 12px, controls and chips 8px. Signature pill buttons and role switchers keep the full pill. */
+--radius-card:12px;
+--radius-ctrl:8px;
+--radius-inset:8px;
+
+/* Stats and scoreboard numerals */
+--stat-features:"tnum" 1,"lnum" 1;
+--stat-tracking:-0.02em;
+
+/* Motion: one easing, three durations. Reduced motion removes all of it (rule at the end of this file). */
+--dur-fast:150ms;
+--dur-base:300ms;
+--dur-slow:500ms;
+}
+.v6 .stat-num{font-family:var(--font-display);font-weight:800;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:var(--stat-features);letter-spacing:var(--stat-tracking)}
+.v6 a[data-explore]:hover{border-bottom-color:var(--su-lime)}
+.v6 a[data-explore]:focus-visible{outline:2px solid var(--su-lime);outline-offset:4px;border-radius:2px}

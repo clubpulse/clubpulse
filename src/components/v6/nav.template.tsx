@@ -22,7 +22,7 @@ export function renderNav(v: any, C: any) {
               {groups.map((gr, __i) => (
                 <Fragment key={__i}>
                   <div style={css(`position:relative`)} onMouseEnter={gr.open} onMouseLeave={closeAll} onFocus={gr.focus} onBlur={gr.blur}>
-                    <button onClick={gr.toggle} aria-expanded={gr.exp} aria-haspopup="true" style={css(`cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;padding:0;background:transparent;border:0;font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${gr.fg}`)}>
+                    <button onClick={gr.toggle} aria-expanded={gr.exp} aria-haspopup="true" style={css(`cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;padding:0;background:transparent;border:0;font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.02em;color:${gr.fg}`)}>
                       {gr.label}
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={css(`transition:transform .25s cubic-bezier(.16,1,.3,1);transform:${gr.rot}`)}>
                         <path d="M6 9l6 6 6-6" />
@@ -50,19 +50,19 @@ export function renderNav(v: any, C: any) {
                   </div>
                 </Fragment>
               ))}
-              <C.A href={scoresHref} aria-current={scoresCur} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${scoresColor}`)}>
+              <C.A href={scoresHref} aria-current={scoresCur} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.02em;color:${scoresColor}`)}>
                 Scores
               </C.A>
-              <C.A href={safetyHref} aria-current={safetyCur} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${safetyColor}`)}>
+              <C.A href={safetyHref} aria-current={safetyCur} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.02em;color:${safetyColor}`)}>
                 Safeguarding
               </C.A>
-              <C.A href={pricingHref} aria-current={pricingCur} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${pricingColor}`)}>
+              <C.A href={pricingHref} aria-current={pricingCur} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.02em;color:${pricingColor}`)}>
                 Pricing
               </C.A>
-              <C.A href={faqHref} aria-current={faqCur} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:${faqColor}`)}>
+              <C.A href={faqHref} aria-current={faqCur} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.02em;color:${faqColor}`)}>
                 FAQ
               </C.A>
-              <C.A href={signInHref} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8)`)}>
+              <C.A href={signInHref} style={css(`display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.8)`)}>
                 Sign in
               </C.A>
               <C.A className="v6hv1" href={startHref} style={css(`display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#C6FF1A;color:#0A1024;font-family:var(--font-display);font-weight:800;font-size:15px`)}>
@@ -87,7 +87,7 @@ export function renderNav(v: any, C: any) {
             {groups.map((gr, __i) => (
               <Fragment key={__i}>
                 <div style={css(`border-bottom:1px solid rgba(255,255,255,.12)`)}>
-                  <button onClick={gr.toggle} aria-expanded={gr.exp} style={css(`cursor:pointer;width:100%;display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0;background:transparent;border:0;color:#FFFFFF;font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+                  <button onClick={gr.toggle} aria-expanded={gr.exp} style={css(`cursor:pointer;width:100%;display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0;background:transparent;border:0;color:#FFFFFF;font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:.02em`)}>
                     {gr.label}
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C6FF1A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={css(`transition:transform .25s cubic-bezier(.16,1,.3,1);transform:${gr.rot}`)}>
                       <path d="M6 9l6 6 6-6" />
@@ -116,19 +116,19 @@ export function renderNav(v: any, C: any) {
                 </div>
               </Fragment>
             ))}
-            <C.A href={scoresHref} aria-current={scoresCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${scoresMobile};font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+            <C.A href={scoresHref} aria-current={scoresCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${scoresMobile};font-size:14px;font-weight:600;letter-spacing:.02em`)}>
               Scores
             </C.A>
-            <C.A href={safetyHref} aria-current={safetyCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${safetyMobile};font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+            <C.A href={safetyHref} aria-current={safetyCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${safetyMobile};font-size:14px;font-weight:600;letter-spacing:.02em`)}>
               Safeguarding
             </C.A>
-            <C.A href={pricingHref} aria-current={pricingCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${pricingMobile};font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+            <C.A href={pricingHref} aria-current={pricingCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${pricingMobile};font-size:14px;font-weight:600;letter-spacing:.02em`)}>
               Pricing
             </C.A>
-            <C.A href={faqHref} aria-current={faqCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${faqMobile};font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+            <C.A href={faqHref} aria-current={faqCur} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(255,255,255,.12);color:${faqMobile};font-size:14px;font-weight:600;letter-spacing:.02em`)}>
               FAQ
             </C.A>
-            <C.A href={signInHref} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;color:#FFFFFF;font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase`)}>
+            <C.A href={signInHref} onClick={closeMenu} style={css(`display:flex;align-items:center;min-height:52px;color:#FFFFFF;font-size:14px;font-weight:600;letter-spacing:.02em`)}>
               Sign in
             </C.A>
             <C.A href={startHref} onClick={closeMenu} style={css(`margin-top:8px;display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:999px;background:#C6FF1A;color:#0A1024;font-family:var(--font-display);font-weight:800;font-size:16px`)}>
