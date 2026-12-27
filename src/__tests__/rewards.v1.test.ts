@@ -361,8 +361,8 @@ describe('migration safety', () => {
 describe('web and phone parity, no emoji', () => {
   const web = read('src/components/marketplace/RewardsTabs.tsx') + read('src/components/marketplace/OfferCard.tsx') + read('src/components/marketplace/OfferUnlockSheet.tsx') + read('src/lib/rewards/v1.ts') + read('src/lib/awin/promotions.ts');
   const phone = read('expo/app/(tabs)/marketplace.tsx') + read('expo/components/OfferCard.tsx') + read('expo/components/OfferUnlockSheet.tsx') + read('expo/lib/rewardsV1.ts');
-  it('both have the same three tabs and notes', () => {
-    for (const t of ["'Offers'", "'Cashback'", "'Gift Cards'"]) { expect(web).toContain(t); expect(phone).toContain(t); }
+  it('both have the same four tabs and notes', () => {
+    for (const t of ["'Offers'", "'Cashback'", "'Gift Cards'", "'Redeemed'"]) { expect(web).toContain(t); expect(phone).toContain(t); }
     for (const n of ['Club Admin accounts do not earn Scores. You can still spend any Scores you hold.', 'Launching soon. Keep earning Scores.', 'Instant UK cashback is launching soon.', 'Instant UK cashback', 'Open cashback', 'New partner offers are being approved — check back soon', 'Copy code', 'Shop at']) {
       expect(web).toContain(n); expect(phone).toContain(n);
     }

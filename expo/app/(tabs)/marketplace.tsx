@@ -1,4 +1,4 @@
-// Rewards: Offers, Cashback, Gift Cards. No cash out. The same three tabs, words and numbers as the website.
+// Rewards: Offers, Cashback, Gift Cards, Redeemed. No cash out. The same four tabs, words and numbers as the website.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { OfferUnlockSheet } from '../../components/OfferUnlockSheet';
 import { RewardListItem } from '../../components/RewardListItem';
 import { api, ApiError } from '../../lib/api';
 import {
-  CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE, OFFERS_EMPTY_NOTE, REWARDS_TABS, giftTitle, newIdempotencyKey,
+  CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE, OFFERS_ACTIVE_EMPTY_NOTE, OFFERS_EMPTY_NOTE, REDEEMED_EMPTY_NOTE, REWARDS_TABS, giftTitle, newIdempotencyKey,
   type Catalogue, type MemberOfferView, type OffersPayload, type RewardsTab,
 } from '../../lib/rewardsV1';
 import { splitMemberOffers } from '../../../src/lib/rewards/offerUsage';
@@ -28,6 +28,7 @@ export default function RewardsScreen() {
   const busy = useRef(false);
   const openOffer = offers.find((o) => o.promotionId === openId) ?? null;
   const { active: activeOffers, redeemed: redeemedOffers } = splitMemberOffers(offers);
+  const sheetOpen = !!openOffer && !!data && (tab === 'offers' || tab === 'redeemed');
 
   const load = useCallback(async () => {
     try {
@@ -95,7 +96,7 @@ export default function RewardsScreen() {
         <View style={styles.tabs} accessibilityRole="tablist">
           {REWARDS_TABS.map((t) => (
             <Pressable key={t.key} onPress={() => setTab(t.key)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.key }} style={[styles.tab, tab === t.key && styles.tabOn]}>
-              <Text style={[styles.tabText, tab === t.key && { color: colors.ink }]}>{t.label}</Text>
+              <Text style={[styles.tabText, tab === t.key && { color: colors.ink }]} numberOfLines={1}>{t.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -108,33 +109,38 @@ export default function RewardsScreen() {
                   <Text style={fonts.title}>Offers</Text>
                   <Text style={fonts.small}>{emptyNote ?? OFFERS_EMPTY_NOTE}</Text>
                 </View>
+              ) : activeOffers.length === 0 ? (
+                <View style={styles.card}>
+                  <Text style={fonts.title}>Offers</Text>
+                  <Text style={fonts.small}>{OFFERS_ACTIVE_EMPTY_NOTE}</Text>
+                </View>
               ) : (
-                <>
-                  {activeOffers.length > 0 && (
-                    <View style={styles.offerGrid}>
-                      {activeOffers.map((o) => (
-                        <View key={o.promotionId} style={styles.offerCell}>
-                          <OfferCard offer={o} onOpen={() => setOpenId(o.promotionId)} />
-                        </View>
-                      ))}
+                <View style={styles.offerGrid}>
+                  {activeOffers.map((o) => (
+                    <View key={o.promotionId} style={styles.offerCell}>
+                      <OfferCard offer={o} onOpen={() => setOpenId(o.promotionId)} />
                     </View>
-                  )}
-                  {redeemedOffers.length > 0 && (
-                    <View style={styles.redeemed}>
-                      <Text style={styles.redeemedTitle}>Redeemed ({redeemedOffers.length})</Text>
-                      <View style={styles.offerGrid}>
-                        {redeemedOffers.map((o) => (
-                          <View key={o.promotionId} style={styles.offerCell}>
-                            <OfferCard offer={o} onOpen={() => setOpenId(o.promotionId)} />
-                          </View>
-                        ))}
-                      </View>
-                    </View>
-                  )}
-                </>
+                  ))}
+                </View>
               )
             )}
-            {tab === 'offers' && openOffer && data && (
+            {tab === 'redeemed' && (
+              redeemedOffers.length === 0 ? (
+                <View style={styles.card}>
+                  <Text style={fonts.title}>Redeemed</Text>
+                  <Text style={fonts.small}>{REDEEMED_EMPTY_NOTE}</Text>
+                </View>
+              ) : (
+                <View style={styles.offerGrid}>
+                  {redeemedOffers.map((o) => (
+                    <View key={o.promotionId} style={styles.offerCell}>
+                      <OfferCard offer={o} onOpen={() => setOpenId(o.promotionId)} />
+                    </View>
+                  ))}
+                </View>
+              )
+            )}
+            {sheetOpen && openOffer && data && (
               <OfferUnlockSheet
                 offer={openOffer}
                 balance={data.balance}
@@ -188,15 +194,13 @@ const styles = StyleSheet.create({
   balance: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   balanceText: { color: colors.brandPrimary, fontWeight: '700', fontSize: 14 },
   note: { ...fonts.small, color: '#F0E2BE', padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface1, borderWidth: 1, borderColor: 'rgba(240,226,190,0.3)' },
-  tabs: { flexDirection: 'row', gap: 6, padding: 4, borderRadius: radius.pill, backgroundColor: colors.surface1, alignSelf: 'flex-start' },
-  tab: { minHeight: 40, paddingHorizontal: 18, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  tabs: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: colors.surface1, width: '100%' },
+  tab: { flex: 1, minWidth: 0, minHeight: 40, paddingHorizontal: 4, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: colors.brandPrimary },
-  tabText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 14 },
+  tabText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 12 },
   card: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border },
   offerGrid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   offerCell: { width: '50%', padding: 6 },
-  redeemed: { gap: spacing.sm },
-  redeemedTitle: { fontFamily: display.heavy, fontSize: 16, color: 'rgba(255,255,255,0.78)' },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cta: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 20, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: colors.ink, fontWeight: '700', fontSize: 14, fontFamily: display.bold },

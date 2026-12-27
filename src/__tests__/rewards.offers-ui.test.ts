@@ -178,19 +178,24 @@ describe('Offers Active and Redeemed split', () => {
     host.remove();
   });
 
-  it('keeps unlocked repeatable offers in Active and hides Redeemed when none are redeemed', () => {
+  function tab(label: string) {
+    return [...host.querySelectorAll('[role="tab"]')].find((el) => el.textContent === label) as HTMLButtonElement;
+  }
+
+  it('shows four top tabs and keeps unlocked repeatable offers on Offers', () => {
     act(() => {
       root.render(createElement(RewardsTabs, {
-        catalogue, offers: [locked, { ...unlocked }], offersEmptyNote: null,
+        catalogue, offers: [locked, { ...unlocked, promotionId: 2944743 }], offersEmptyNote: null,
       }));
     });
+    expect([...host.querySelectorAll('[role="tab"]')].map((el) => el.textContent)).toEqual(['Offers', 'Cashback', 'Gift Cards', 'Redeemed']);
     expect(host.querySelector('[data-offers-section="active"]')).not.toBeNull();
     expect(host.querySelector('[data-offers-section="redeemed"]')).toBeNull();
     expect(host.textContent).toContain('Unlocked');
-    expect(host.textContent).not.toContain('Redeemed (');
+    expect(host.textContent).not.toContain('No redeemed offers yet');
   });
 
-  it('moves an unlocked one-time offer into Redeemed and leaves locked one-time offers Active', () => {
+  it('keeps Offers for active tiles and lists unlocked one-time offers on the Redeemed tab', () => {
     act(() => {
       root.render(createElement(RewardsTabs, {
         catalogue,
@@ -199,13 +204,27 @@ describe('Offers Active and Redeemed split', () => {
       }));
     });
     const active = host.querySelector('[data-offers-section="active"]');
-    const redeemed = host.querySelector('[data-offers-section="redeemed"]');
     expect(active?.textContent).toContain('One-time offer');
     expect(active?.textContent).toContain('Unlimited uses');
     expect(active?.textContent).not.toContain('FIRST10');
-    expect(redeemed?.textContent).toContain('Redeemed (1)');
-    expect(redeemed?.textContent).toContain('Redeemed');
+    expect(host.querySelector('[data-offers-section="redeemed"]')).toBeNull();
+
+    act(() => { tab('Redeemed').click(); });
+    const redeemed = host.querySelector('[data-offers-section="redeemed"]');
     expect(redeemed?.querySelectorAll('.offer-tile')).toHaveLength(1);
+    expect(redeemed?.textContent).toContain('Redeemed');
+    expect(host.querySelector('[data-offers-section="active"]')).toBeNull();
+  });
+
+  it('shows a calm empty state on Redeemed when nothing is redeemed yet', () => {
+    act(() => {
+      root.render(createElement(RewardsTabs, {
+        catalogue, offers: [locked], offersEmptyNote: null,
+      }));
+    });
+    act(() => { tab('Redeemed').click(); });
+    expect(host.textContent).toContain('No redeemed offers yet. One-time offers you unlock will appear here.');
+    expect(host.querySelector('[data-offers-section="redeemed-empty"]')).not.toBeNull();
   });
 });
 
@@ -229,6 +248,11 @@ describe('Offers UI source parity', () => {
     }
     expect(web).toContain('offers-tile-grid');
     expect(phone).toContain('offerGrid');
+    expect(web).toContain("'Redeemed'");
+    expect(phone).toContain("'Redeemed'");
+    expect(read('src/lib/rewards/v1.ts')).toContain('No redeemed offers yet. One-time offers you unlock will appear here.');
+    expect(read('expo/lib/rewardsV1.ts')).toContain('No redeemed offers yet. One-time offers you unlock will appear here.');
+    expect(read('src/components/layout/app-v6.css')).toContain('rewards-tabs');
     expect(web).not.toContain('VOUCHER CODE');
     expect(phone).not.toContain('VOUCHER CODE');
     expect(read('src/components/layout/app-v6.css')).toContain('repeat(2, minmax(0, 1fr))');

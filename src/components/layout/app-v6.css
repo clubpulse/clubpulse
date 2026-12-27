@@ -164,8 +164,10 @@
 .app-v6 .offer-tile[data-redeemed='true'] { border-color: rgba(255,255,255,0.08); background: #10182F; }
 .app-v6 .offer-tile[data-redeemed='true'] .offer-tile-headline { color: rgba(198,255,26,0.72); }
 .app-v6 .offer-tile-usage { margin-top: auto; }
-.app-v6 .offers-redeemed { display: flex; flex-direction: column; gap: 12px; }
-.app-v6 .offers-redeemed-title { margin: 4px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 16px; color: rgba(255,255,255,0.78); }
+.app-v6 .rewards-tabs { display: flex; width: 100%; max-width: 520px; gap: 4px; padding: 4px; border-radius: 999px; background: #121A36; }
+.app-v6 .rewards-tab { flex: 1; min-width: 0; min-height: 40px; padding: 0 6px; border-radius: 999px; border: none; cursor: pointer; font-weight: 700; font-size: 12px; white-space: nowrap; background: transparent; color: rgba(255,255,255,0.8); }
+.app-v6 .rewards-tab[aria-selected='true'] { background: #C6FF1A; color: #0A1024; }
+@media (min-width: 480px) { .app-v6 .rewards-tab { padding: 0 10px; font-size: 14px; } }
 .app-v6 .offer-sheet-actions { display: flex; gap: 8px; }
 .app-v6 .offer-sheet-actions > * { flex: 1; min-width: 0; box-sizing: border-box; }
 @media (max-width: 767px) {
