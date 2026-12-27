@@ -27,8 +27,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
   // Worked out before the phone-app branch. The cp_app cookie only hides the website navigation.
   // Anyone can set it in a browser, so it must not skip the under-18 lock.
   const lockPromise = underEighteenLockEnabled() ? accountLockFor(createAdminClient(), user.id) : Promise.resolve(null);
-  const jarPromise = cookies();
-  const lock = await lockPromise;
+  const [lock, jar] = await Promise.all([lockPromise, cookies()]);
   let guardianEmail = '';
   if (lock?.reason === 'needs_parent') {
     const meta = (user.user_metadata as { guardian_email?: unknown } | null)?.guardian_email;
@@ -41,7 +40,6 @@ export async function DashboardShell({ user, children }: { user: User; children:
     }
   }
   const body = lock?.locked ? <LockedAccount state={lock} guardianEmail={guardianEmail} /> : children;
-  const jar = await jarPromise;
 
   // Inside the phone app the page is shown in a web view under the app's own header and tabs,
   // so the website's navigation is left out.

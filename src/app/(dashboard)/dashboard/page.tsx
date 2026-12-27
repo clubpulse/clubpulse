@@ -37,15 +37,10 @@ const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.72)',
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ as?: string; child?: string; seg?: string }> }) {
   const user = await requireUser();
   const supabase = await createClient();
-  const clubId = await getPrimaryClubId(user.id);
-  const [{ as: asked, child, seg: segParam }, jar] = await Promise.all([searchParams, cookies()]);
-
-  const [profile, play, fixtures, club, activity, base, adminClubs] = await Promise.all([
-    fetchProfile(supabase, user.id),
-    getPlaySummary(),
-    clubId ? getMyFixtures(clubId) : Promise.resolve([]),
-    clubId ? createAdminClient().from('clubs').select('name').eq('id', clubId).maybeSingle() : Promise.resolve({ data: null }),
-    getRecentActivity(supabase, user.id, 5),
+  const [{ as: asked, child, seg: segParam }, jar, clubId, base, adminClubs] = await Promise.all([
+    searchParams,
+    cookies(),
+    getPrimaryClubId(user.id),
     getAudience(user.id),
     getAdminClubIds(user.id),
   ]);
@@ -56,17 +51,26 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const page = homeRole(audience, asked, jar.get(ROLE_COOKIE)?.value);
   // A coach lands on Students and a parent on My Juniors, their first tab, exactly as on the phone
   if (page?.role === 'coach' || page?.role === 'parent') redirect(landingPath(page.role));
-  const roleData = page ? await getRoleData(page.role, user.id) : null;
-  // Launch Home: exactly four cards for this role (volunteer is parked and keeps the old layout)
-  const cards = page && page.role !== 'volunteer' ? await getHomeCards(page.role as HomeRole, user.id, { child }).catch(() => undefined) : undefined;
+
+  const playerHome = page?.role === 'player';
+  const [profile, play, fixtures, club, activity, roleData, cards] = await Promise.all([
+    fetchProfile(supabase, user.id),
+    getPlaySummary(),
+    clubId ? getMyFixtures(clubId) : Promise.resolve([]),
+    clubId ? createAdminClient().from('clubs').select('name').eq('id', clubId).maybeSingle() : Promise.resolve({ data: null }),
+    getRecentActivity(supabase, user.id, 5),
+    // Player Home draws Today / Progress / Schedule, not the role-page cards
+    page && !playerHome ? getRoleData(page.role, user.id) : Promise.resolve(null),
+    page && page.role !== 'volunteer' && !playerHome ? getHomeCards(page.role as HomeRole, user.id, { child }).catch(() => undefined) : Promise.resolve(undefined),
+  ]);
   const counts = pillarCounts(audience);
   // Players, coaches and club admins can say whether they are available for the next match
   const plays = audience.roles.includes('player') || audience.roles.includes('coach');
   // The player side of Home (next match, the pillars, Scores activity). A club admin who is not
   // also a player gets the club side only.
   const playerSide = playsCricket(audience);
-  // One live fact per pillar, only on the player side of Home
-  const facts = playerSide ? await getPillarFacts(user.id).catch(() => null) : null;
+  // One live fact per pillar, only on the player side of Home when the older pillar cards are shown
+  const facts = playerSide && !playerHome && !cards ? await getPillarFacts(user.id).catch(() => null) : null;
 
   const name = profile.success
     ? (profile.data.display_name || profile.data.full_name || 'You').split(' ')[0]
@@ -95,7 +99,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', fontFamily: "'Inter', sans-serif" }}>
       {/* The dashboard for the role this person is using. Someone with none of the four roles gets a greeting. */}
-      {page && roleData ? (
+      {page && (playerHome || roleData) ? (
         <>
           <HomeGreeting greeting={`${greeting}${name ? `, ${name}` : ''}`} role={page.role} pages={pages} />
           {page.role === 'player' ? (
@@ -106,24 +110,24 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               progress={<PlayerProgress userId={user.id} />}
               schedule={<PlayerSchedule fixtures={fixtures as never[]} />}
             />
-          ) : (
+          ) : roleData ? (
             <>
               {todayCards}
               <RolePageView home cards={cards} page={page} pages={pages} name={name} data={roleData} tools={roleTools(page.role, audience)} />
             </>
-          )}
+          ) : null}
         </>
       ) : (
         <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '26px', color: '#fff', margin: '4px 0 6px', letterSpacing: '-0.3px' }}>
           {greeting}, {name}
         </h1>
       )}
-      {page && !roleData ? todayCards : null}
+      {page && !playerHome && !roleData ? todayCards : null}
 
-      {playerSide && !cards && <NextMatchCard fixture={fixtures[0] ?? null} clubName={clubName} canPlay={plays} />}
+      {playerSide && !playerHome && !cards && <NextMatchCard fixture={fixtures[0] ?? null} clubName={clubName} canPlay={plays} />}
 
       {/* The four pillars: the way in to everything */}
-      {playerSide && !cards && (<>
+      {playerSide && !playerHome && !cards && (<>
       <h2 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '20px', color: '#fff', margin: '8px 0 -4px', letterSpacing: '-0.01em' }}>Explore SHIFTUP</h2>
       <section aria-label="The four pillars" className="mg-bento mg-two">
         {PILLARS.map((p, i) => (

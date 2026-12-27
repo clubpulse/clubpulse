@@ -15,13 +15,13 @@ export async function renderPillarPage(key: PillarKey) {
   const user = await requireUser();
   const pillar = pillarByKey(key);
   if (!pillar) notFound();
-  const audience = await getAudience(user.id);
   const open = communityOpen();
+  const [audience, lock] = await Promise.all([
+    getAudience(user.id),
+    key === 'community' && open ? accountLockFor(createAdminClient(), user.id).catch(() => null) : Promise.resolve(null),
+  ]);
   let lead = key === 'technique' && audience.roles.includes('player') ? <AnalysisLead userId={user.id} /> : undefined;
   // The XI fantasy entry sits at the top of Community for adults (The XI has prize contests). Under-18s and locked accounts do not see it.
-  if (key === 'community' && open) {
-    const lock = await accountLockFor(createAdminClient(), user.id).catch(() => null);
-    if (lock && !lock.locked && !lock.junior) lead = <XiFantasyCard />;
-  }
+  if (key === 'community' && open && lock && !lock.locked && !lock.junior) lead = <XiFantasyCard />;
   return <PillarPageView pillar={whenOpen(pillar, open)} sections={pillarSections(key, audience, { community: open })} lead={lead} />;
 }

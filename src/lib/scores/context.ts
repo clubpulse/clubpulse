@@ -1,11 +1,12 @@
 // Server-only: imports the service-role client. Never import from a Client Component.
+import { cache } from 'react';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 // Server-only helpers shared by the Scores engine actions. They use the service role and are
 // only ever called with a user id that requireUser() has already verified.
 
-/** The player's first active club, or null. */
-export async function getPrimaryClubId(userId: string): Promise<string | null> {
+/** The player's first active club, or null. One lookup per request. */
+export const getPrimaryClubId = cache(async (userId: string): Promise<string | null> => {
   const { data } = await createAdminClient()
     .from('club_members')
     .select('club_id')
@@ -15,7 +16,7 @@ export async function getPrimaryClubId(userId: string): Promise<string | null> {
     .limit(1)
     .maybeSingle();
   return (data?.club_id as string | undefined) ?? null;
-}
+});
 
 export async function isActiveMember(userId: string, clubId: string): Promise<boolean> {
   const { data } = await createAdminClient()

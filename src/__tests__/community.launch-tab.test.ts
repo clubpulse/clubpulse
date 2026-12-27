@@ -22,7 +22,7 @@ jest.mock('@/lib/community/service', () => ({
 }));
 
 import CommunityPage from '@/app/(dashboard)/community/page';
-import CommunityLayout from '@/app/(dashboard)/community/layout';
+import { CommunityReady as CommunityLayout } from '@/app/(dashboard)/community/layout';
 import FeedPage from '@/app/(dashboard)/community/feed/page';
 import ChallengesPage from '@/app/(dashboard)/community/challenges/page';
 

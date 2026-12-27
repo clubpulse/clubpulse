@@ -1,20 +1,32 @@
 import type { ReactNode } from 'react';
+import { Suspense } from 'react';
 import { requireUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { communityOpen, getViewer, juniorsOpen, JUNIORS_OFF } from '@/lib/community/service';
 import { DobForm } from '@/components/community/DobForm';
 import { JuniorHold } from '@/components/community/JuniorHold';
 import { getAudience } from '@/lib/nav/audience';
+import { AppRouteSkeleton } from '@/components/layout/AppRouteSkeleton';
 
 // The Community is closed to anyone whose age is not known, and to under-18s with no verified parent. The service
 // layer refuses them as well; this is what they see instead of an empty screen.
 // While the juniors switch is off, a direct visit (the tab, Feed, or Net Challenges) shows a short explainer.
-export default async function CommunityLayout({ children }: { children: ReactNode }) {
+export default function CommunityLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<AppRouteSkeleton />}>
+      <CommunityReady>{children}</CommunityReady>
+    </Suspense>
+  );
+}
+
+export async function CommunityReady({ children }: { children: ReactNode }) {
   const user = await requireUser();
-  const audience = await getAudience(user.id);
+  const [audience, viewer] = await Promise.all([
+    getAudience(user.id),
+    communityOpen() ? getViewer(createAdminClient(), user.id) : Promise.resolve(null),
+  ]);
   if (audience.junior && !juniorsOpen()) return <JuniorHold />;
-  if (!communityOpen()) return <>{children}</>;
-  const viewer = await getViewer(createAdminClient(), user.id);
+  if (!communityOpen() || !viewer) return <>{children}</>;
   if (!viewer.hold) return (
     <>
       {children}

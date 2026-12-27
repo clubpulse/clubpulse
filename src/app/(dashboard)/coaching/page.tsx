@@ -19,25 +19,22 @@ export default async function CoachingPage({
 }) {
   const user = await requireUser();
   const supabase = await createClient();
-  const params = await searchParams;
-
-  // Fetch user's club membership (first active club)
-  const { data: membership } = await supabase
-    .from('club_members')
-    .select('club_id, role, clubs(name)')
-    .eq('user_id', user.id)
-    .eq('is_active', true)
-    .limit(1)
-    .single();
-
-  const clubId = membership?.club_id as string | undefined;
-
-  const [wallet, listings, myBookings, coachRequests] = await Promise.all([
+  const [params, membershipRes, wallet, myBookings, coachRequests] = await Promise.all([
+    searchParams,
+    supabase
+      .from('club_members')
+      .select('club_id, role, clubs(name)')
+      .eq('user_id', user.id)
+      .eq('is_active', true)
+      .limit(1)
+      .single(),
     fetchWallet(supabase, user.id),
-    clubId ? getCoachingListings(clubId) : Promise.resolve({ success: true as const, data: [] }),
     getMyBookings(),
     getMyCoachingRequests(),
   ]);
+
+  const clubId = membershipRes.data?.club_id as string | undefined;
+  const listings = clubId ? await getCoachingListings(clubId) : { success: true as const, data: [] };
 
   const balance = totalBalance(wallet.success ? wallet.data : null);
   const activeTab = params.tab ?? 'browse';

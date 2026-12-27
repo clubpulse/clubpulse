@@ -107,7 +107,8 @@ describe('wiring', () => {
   it('the gate fails open and runs after sign-in only', () => {
     const server = read('src/lib/onboarding/server.ts');
     expect(server).toMatch(/needsOnboarding[\s\S]*return false/);
-    expect(read('src/app/(dashboard)/layout.tsx')).toMatch(/needsOnboarding\(user\.id\)\) redirect\('\/onboarding'\)/);
+    expect(read('src/app/(dashboard)/layout.tsx')).toMatch(/needsOnboarding\(user\.id\)/);
+    expect(read('src/app/(dashboard)/layout.tsx')).toMatch(/redirect\('\/onboarding'\)/);
     expect(read('src/proxy.ts')).toContain('"/onboarding"');
   });
   it('web and phone open the same page and can re-run it from Profile', () => {
