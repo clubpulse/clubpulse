@@ -77,7 +77,7 @@ One contextual pass over homepage, navigation, footer and demos: British English
 - The Phase 1.1 report called the build "blocked". That was wrong as a general statement. The errors (`coachChatOpen` in `api/chat/coach/route.ts`, `signatureMatches` in `api/xi/webhook/route.ts`; imported only by the route itself and `xi.webhook.test.ts`) appear when building with `next build --webpack`, which I used locally for the font workaround. The repository's CI runs `npm run build` (default builder) and passes on main (`web` check success on `0747165d`), and Vercel preview and main deployments succeed.
 - Hardening branch `fix/next-route-exports` (PR #377, not merged): moves `signatureMatches` to `src/lib/xi/signature.ts` and un-exports `coachChatOpen`; no behaviour change; CI (`web`, `netlab`, `audit`, `secrets`) and the Vercel preview pass. It is optional hardening, not a prerequisite for V7.
 - V7 commit `2c7fd66e`: Vercel preview deployment completed successfully (a real hosted build). Locally, V7 plus the fix builds with `next build --webpack` (453 static pages) using font substitution.
-- Still to obtain: the GitHub CI `web` check (tests plus build) for the V7 branch, which only runs on a pull request.
+- GitHub CI on the V7 branch (draft PR #378, not for merge): `web` (full tests plus `npm run build`), `netlab`, `audit` and `secrets` checks ran against `b664db3f`; `web` and `netlab` passed. That is the build verification requested before merge approval.
 
 ## 11. Verification (final design commit)
 
@@ -86,11 +86,11 @@ One contextual pass over homepage, navigation, footer and demos: British English
 ## 12. Outstanding issues
 
 Commercial: Scores rate and gift-card pricing decision; Club plan price and plan allowances; Scores earn tables and multipliers; "Built for juniors first" headline; Coach AI production availability and entitlements; Net Lab status.
-Engineering: V7 CI `web` check on a PR; `main` landmark and tab arrow-key support; waitlist and `companion.ts` Scores wording; legacy unrouted components still contain superseded copy; optional PR #377.
+Engineering: `main` landmark and tab arrow-key support; waitlist and `companion.ts` Scores wording; legacy unrouted components still contain superseded copy; optional PR #377.
 Verification not done: Firefox, WebKit, physical devices, screen readers.
 
 ## Readiness
 
 1. **Creative approval readiness: ready for review.** Colour composition, typography, copy and animation are complete in Chromium at six widths. Remaining judgement calls for the creative owner: the carbon Features section and the sticky mobile CTA overlap.
-2. **Engineering merge readiness: nearly ready.** Local checks and a Vercel preview build pass; the GitHub CI run on a V7 pull request is still needed, and the two accessibility gaps above should be accepted or fixed. Merge sequence: PR #377 is independent and can merge before or after.
+2. **Engineering merge readiness: nearly ready.** Local checks and a Vercel preview build pass; GitHub CI (`web`, including `npm run build`) and the Vercel preview pass on the V7 branch; the two accessibility gaps above should be accepted or fixed. Merge sequence: PR #377 is independent and can merge before or after.
 3. **Production deployment readiness: not ready.** Needs the commercial decisions above, owner sign-off on the unverified claims, cross-browser and physical-device checks, and a production-config confirmation of Community and Coach AI.
