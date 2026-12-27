@@ -58,6 +58,28 @@ type PlayerRow = {
   catches: number | null; run_outs: number | null; stumpings: number | null; how_out: string | null;
 };
 
+export type ScorecardRetry =
+  | { ok: true; matchId: string; matchDate: string; opposition: string | null; stats: XiStats }
+  | { ok: false; reason: 'not_found' | 'not_completed' | 'not_on_card' | 'no_performance' };
+
+/**
+ * The performance a signed-in player may retry to The XI. match_id is the scorecard id used by
+ * syncScorecardToXi, so the ledger reference stays xi_match:<scorecardId>:<userId>. Stats come from
+ * the completed card, never from the caller. Player of the match is not stored on the scorecard.
+ */
+export async function loadCompletedScorecardPerformance(scorecardId: string, userId: string): Promise<ScorecardRetry> {
+  const admin = createAdminClient();
+  const { data: card } = await admin.from('match_scorecards').select('id, match_date, opposition, status').eq('id', scorecardId).maybeSingle();
+  if (!card) return { ok: false, reason: 'not_found' };
+  const c = card as { id: string; match_date: string; opposition: string | null; status: string };
+  if (c.status !== 'completed') return { ok: false, reason: 'not_completed' };
+  const { data: row } = await admin.from('match_player_scores').select('*').eq('scorecard_id', scorecardId).eq('user_id', userId).maybeSingle();
+  if (!row) return { ok: false, reason: 'not_on_card' };
+  const stats = statsFromRow(row as PlayerRow);
+  if (!stats) return { ok: false, reason: 'no_performance' };
+  return { ok: true, matchId: c.id, matchDate: c.match_date, opposition: c.opposition, stats };
+}
+
 const n = (v: number | string | null | undefined) => Number(v ?? 0) || 0;
 
 /** The flat stats for one scorecard row, or null when the player did nothing on the card. */
