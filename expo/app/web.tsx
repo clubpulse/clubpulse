@@ -13,11 +13,17 @@ import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { supabase } from '../lib/supabase';
 import { buildAppSessionSource, createRetryGuard, isSignInUrl } from '../lib/appSession';
-import { parseXiOpen } from '../lib/xiLaunch';
+import { HIDE_XI_FANTASY_JS, parseXiOpen } from '../lib/xiLaunch';
+import { xiFantasyEnabled } from '../constants/features';
 import { parsePageMessage, stepsStateScript, type StepsBridge } from '../lib/stepsBridge';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
+
+const fantasyPath = (raw: string) => {
+  const page = raw.split(/[?#]/)[0] || '/';
+  return page === '/community/fantasy' || page.startsWith('/community/fantasy/');
+};
 
 // shiftup.club and www.shiftup.club are the same site; the server may send us from one to the other
 const bare = (url: string) => url.replace(/^(https?:\/\/)www\./, '$1');
@@ -43,7 +49,8 @@ type Props = {
 
 export default function WebScreen({ path: pathProp, title: titleProp, camera: cameraProp, steps }: Props = {}) {
   const params = useLocalSearchParams<{ path?: string; title?: string; camera?: string }>();
-  const path = pathProp ?? (typeof params.path === 'string' ? params.path : undefined);
+  const requested = pathProp ?? (typeof params.path === 'string' ? params.path : undefined);
+  const path = requested && !xiFantasyEnabled() && fantasyPath(requested) ? '/community' : requested;
   const title = titleProp ?? (typeof params.title === 'string' ? params.title : undefined);
   const camera = cameraProp ? '1' : params.camera;
   const navigation = useNavigation();
@@ -138,6 +145,10 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
       return false;
     }
     const pagePath = url.slice(base.length).split(/[?#]/)[0] || '/';
+    if (!xiFantasyEnabled() && fantasyPath(pagePath)) {
+      web.current?.injectJavaScript("location.replace('/community'); true;");
+      return false;
+    }
     if (IN_APP_PATHS.some((allowed) => pagePath === allowed || pagePath.startsWith(`${allowed}/`))) return true;
     // Coach AI has its own screen in the app
     if (pagePath === '/profile') { router.replace('/(tabs)/profile' as never); return false; }
@@ -167,11 +178,12 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
           }}
           onShouldStartLoadWithRequest={allow}
           onNavigationStateChange={followTitle}
+          injectedJavaScript={xiFantasyEnabled() ? undefined : HIDE_XI_FANTASY_JS}
           onMessage={(event) => {
             // Community fantasy: open The XI's own site in the in-app WebView
             const xiUrl = parseXiOpen(event.nativeEvent.data);
             if (xiUrl) {
-              router.push({ pathname: '/xi', params: { url: xiUrl } } as never);
+              if (xiFantasyEnabled()) router.push({ pathname: '/xi', params: { url: xiUrl } } as never);
               return;
             }
             if (!steps) return;

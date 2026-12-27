@@ -88,6 +88,7 @@ describe('Community card (V6, no emojis)', () => {
     const src = read('src/lib/roles/pillar-page.tsx');
     expect(src).toMatch(/key === 'community'/);
     expect(src).toMatch(/!lock\.locked && !lock\.junior/);
+    expect(src).toContain('xiFantasyEnabled()');
   });
 });
 

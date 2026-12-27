@@ -1,7 +1,7 @@
 // Shows The XI inside the phone app. The Community fantasy page hands over a signed https URL on The XI's own site.
 // Uses the WebView already in this build, so a free OTA does not need a new native module.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -9,6 +9,7 @@ import { WebView, type WebViewNavigation } from 'react-native-webview';
 import * as WebBrowser from 'expo-web-browser';
 import { ActivityIndicator } from '../components/LogoLoader';
 import { parseXiOpen, XI_OPEN_TYPE } from '../lib/xiLaunch';
+import { xiFantasyEnabled } from '../constants/features';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
 const ALLOWED_HOSTS = ['the-xi.app', 'www.the-xi.app'];
@@ -25,6 +26,13 @@ export default function XiScreen() {
   const startUrl = useMemo(() => allowedXiUrl(params.url), [params.url]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(startUrl ? null : 'The XI could not be opened.');
+  const showFantasy = xiFantasyEnabled();
+
+  useEffect(() => {
+    if (!showFantasy) router.replace('/(tabs)/community' as never);
+  }, [router, showFantasy]);
+
+  if (!showFantasy) return null;
 
   const allow = (request: WebViewNavigation) => {
     if (request.url.startsWith('about:') || request.url.startsWith('blob:')) return true;

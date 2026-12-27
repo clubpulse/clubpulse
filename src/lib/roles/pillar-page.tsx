@@ -8,6 +8,7 @@ import { communityOpen } from '@/lib/community/service';
 import { AnalysisLead } from '@/components/pillars/AnalysisLead';
 import { XiFantasyCard } from '@/components/community/XiFantasyCard';
 import { accountLockFor } from '@/lib/account/lock';
+import { xiFantasyEnabled } from '@/lib/flags';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { PillarPageView } from '@/components/pillars/PillarPageView';
 
@@ -22,6 +23,7 @@ export async function renderPillarPage(key: PillarKey) {
   ]);
   let lead = key === 'technique' && audience.roles.includes('player') ? <AnalysisLead userId={user.id} /> : undefined;
   // The XI fantasy entry sits at the top of Community for adults (The XI has prize contests). Under-18s and locked accounts do not see it.
-  if (key === 'community' && open && lock && !lock.locked && !lock.junior) lead = <XiFantasyCard />;
+  // Hidden until NEXT_PUBLIC_SHOW_XI_FANTASY is exactly "true".
+  if (xiFantasyEnabled() && key === 'community' && open && lock && !lock.locked && !lock.junior) lead = <XiFantasyCard />;
   return <PillarPageView pillar={whenOpen(pillar, open)} sections={pillarSections(key, audience, { community: open })} lead={lead} />;
 }

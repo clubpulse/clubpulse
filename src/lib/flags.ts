@@ -42,3 +42,5 @@ export const PAYMENT_HREFS: readonly string[] = ['/finance', '/fee-offset', '/ad
 
 /** Net Lab contest (bowler vs batter, called by the phone). Phase 1: invisible unless this is exactly "true". */
 export const netLabContestEnabled = (): boolean => process.env.NEXT_PUBLIC_NETLAB_CONTEST_ENABLED === 'true';
+/** The XI Fantasy on Community. Off until The XI is rebranded and updated. */
+export const xiFantasyEnabled = (): boolean => process.env.NEXT_PUBLIC_SHOW_XI_FANTASY === 'true';

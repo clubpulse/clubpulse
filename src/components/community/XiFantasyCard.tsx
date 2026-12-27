@@ -4,8 +4,10 @@ import { AppIcon } from '@/components/app/AppIcon';
 /**
  * Community entry to The XI fantasy cricket site. One Lime button. It opens The XI inside SHIFTUP
  * at /community/fantasy, which signs the person in and keeps the SHIFTUP shell around the contest.
+ * Hidden unless NEXT_PUBLIC_SHOW_XI_FANTASY is exactly "true".
  */
 export function XiFantasyCard() {
+  if (process.env.NEXT_PUBLIC_SHOW_XI_FANTASY !== 'true') return null;
   return (
     <div className="app-card" style={{ border: '1px solid rgba(198,255,26,0.28)', borderRadius: '16px', padding: '16px', gap: '10px', background: '#121A36' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

@@ -51,3 +51,6 @@ export const RUN_CHASE_ENABLED = process.env.EXPO_PUBLIC_RUN_CHASE_ENABLED === '
 // Ask my coach: a chat between a student and a coach they have booked, readable by a junior's parent.
 // Keep this off until COACH_CHAT_ENABLED is on for the website and the launch_tabs migration is applied.
 export const COACH_CHAT_ENABLED = process.env.EXPO_PUBLIC_COACH_CHAT_ENABLED === 'true';
+
+// The XI Fantasy on Community. Off until The XI is rebranded and updated. Read at call time so a test can switch it.
+export const xiFantasyEnabled = (): boolean => process.env.EXPO_PUBLIC_SHOW_XI_FANTASY === 'true';
