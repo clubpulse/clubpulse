@@ -6,7 +6,7 @@ import type { RedemptionResult, Reward } from '@/lib/types/reward';
 import { isUuid } from '@/lib/utils/validate';
 import { isClubAdminOnly } from '@/lib/scores/eligibility';
 import { isTremendousConfigured } from '@/lib/tremendous/client';
-import { GIFT_BRANDS, V1_GIFT_TIERS, V1_OFFERS, jamDoughnutConfig, type Cashback } from '@/lib/rewards/v1';
+import { GIFT_BRANDS, V1_GIFT_TIERS, jamDoughnutConfig, type Cashback } from '@/lib/rewards/v1';
 
 export async function listActiveRewards(supabase: SupabaseClient, category?: string): Promise<ActionResult<Reward[]>> {
   let query = supabase
@@ -109,13 +109,13 @@ export type RewardsCatalogue = {
 type CatalogueRow = { id: string; slug: string | null; creds_cost: number; stock_count: number | null };
 
 /**
- * One catalogue for web and phone. Always returns all eleven offers and all three gift card tiers, so nothing looks
- * broken before the migration or the Tremendous key arrive: a tier with no database row, or no key, is simply not available.
+ * One catalogue for web and phone. Gift card tiers always show; a tier with no database row, or no Tremendous key, is
+ * simply not available. Live Awin offers are listed separately so unapproved static brands never appear.
  */
 export async function getRewardsCatalogue(userId: string): Promise<RewardsCatalogue> {
   const admin = createAdminClient();
   const [{ data: rows }, { data: wallet }, clubAdminOnly] = await Promise.all([
-    admin.from('rewards_catalogue').select('id, slug, creds_cost, stock_count').in('channel', ['awin', 'tremendous']).eq('is_active', true),
+    admin.from('rewards_catalogue').select('id, slug, creds_cost, stock_count').eq('channel', 'tremendous').eq('is_active', true),
     admin.from('creds_wallet').select('flexi_balance, reward_balance').eq('user_id', userId).maybeSingle(),
     isClubAdminOnly(admin, userId).catch(() => false),
   ]);
@@ -126,10 +126,8 @@ export async function getRewardsCatalogue(userId: string): Promise<RewardsCatalo
   return {
     balance: Number(wallet?.flexi_balance ?? 0) + Number(wallet?.reward_balance ?? 0),
     canEarn: !clubAdminOnly,
-    offers: V1_OFFERS.map((o) => {
-      const row = bySlug.get(o.slug);
-      return { id: row?.id ?? null, slug: o.slug, name: o.name, description: o.description, cost: row?.creds_cost ?? o.cost, available: inStock(row) };
-    }),
+    // Live Awin offers come from GET /api/rewards/offers. The eleven seeded brands stay hidden.
+    offers: [],
     cashback: jamDoughnutConfig(),
     giftCards: V1_GIFT_TIERS.map((t) => {
       const row = bySlug.get(t.slug);

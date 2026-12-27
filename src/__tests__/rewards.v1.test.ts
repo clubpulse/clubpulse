@@ -51,7 +51,7 @@ import { onlyClubAdmin } from '@/lib/scores/eligibility';
 import { V1_OFFERS, V1_GIFT_TIERS, jamDoughnutConfig } from '@/lib/rewards/v1';
 import { orderBody, tremendousBase } from '@/lib/tremendous/client';
 const realConfigured = (jest.requireActual('@/lib/tremendous/client') as typeof import('@/lib/tremendous/client')).isTremendousConfigured;
-import { unlockOffer, redeemGiftCard } from '@/lib/rewards/redeem';
+import { redeemGiftCard } from '@/lib/rewards/redeem';
 import { getRewardsCatalogue } from '@/lib/marketplace/service';
 
 const read = (p: string) => readFileSync(p, 'utf8');
@@ -227,42 +227,10 @@ describe('milestones', () => {
 });
 
 describe('Awin offers', () => {
-  it('lists the eleven UK merchants at 20 to 50 Scores, matching the migration', () => {
+  it('keeps the old seeded merchant list out of the live Offers catalogue', () => {
     expect(V1_OFFERS).toHaveLength(11);
-    for (const o of V1_OFFERS) {
-      expect(o.cost).toBeGreaterThanOrEqual(20);
-      expect(o.cost).toBeLessThanOrEqual(50);
-      expect(SQL).toContain(`'${o.slug}'`);
-      expect(SQL).toMatch(new RegExp(`'${o.slug}',[^\\n]*?,\\s*${o.cost}, 'offer', '${o.merchantId}'`));
-    }
-  });
-  it('unlock spends atomically and returns the tracked Awin link for this person', async () => {
-    tables = { rewards_catalogue: [{ id: 'r1', channel: 'awin', awin_merchant_id: '2435', deep_link: 'https://www.jdsports.co.uk', is_active: true }] };
-    rpcImpl = () => ({ data: { ok: true, redemption_id: 'red1', creds_spent: 30, balance: 70 } });
-    const out = await unlockOffer('user-9', 'r1', 'idem-0000-0001');
-    expect(out.ok).toBe(true);
-    if (out.ok) {
-      expect(out.url).toContain('awinmid=2435');
-      expect(out.url).toContain('awinaffid=3107853');
-      expect(out.url).toContain('clickref=user-9');
-      expect(out.spent).toBe(30);
-    }
-    expect(calls.rpc[0]).toEqual(['redeem_reward_atomic', { p_user_id: 'user-9', p_reward_id: 'r1', p_idempotency_key: 'idem-0000-0001' }]);
-    expect(calls.updates.some(([t, p]) => t === 'reward_redemptions' && p.status === 'fulfilled')).toBe(true);
-  });
-  it('a repeated key does not spend or re-mark, but still returns the link', async () => {
-    tables = { rewards_catalogue: [{ id: 'r1', channel: 'awin', awin_merchant_id: '2435', deep_link: 'https://www.jdsports.co.uk', is_active: true }] };
-    rpcImpl = () => ({ data: { ok: true, repeat: true, redemption_id: 'red1', creds_spent: 30, balance: 70 } });
-    const out = await unlockOffer('u', 'r1', 'idem-0000-0001');
-    expect(out.ok && out.repeat).toBe(true);
-    expect(calls.updates).toHaveLength(0);
-  });
-  it('reports not enough Scores as 402 and an unknown reward as 404', async () => {
-    tables = { rewards_catalogue: [{ id: 'r1', channel: 'awin', awin_merchant_id: '2435', deep_link: 'https://x', is_active: true }] };
-    rpcImpl = () => ({ data: { ok: false, error: 'insufficient_creds', balance: 5, cost: 30 } });
-    expect(await unlockOffer('u', 'r1')).toMatchObject({ ok: false, status: 402 });
-    tables = { rewards_catalogue: [] };
-    expect(await unlockOffer('u', 'r1')).toMatchObject({ ok: false, status: 404 });
+    expect(read('src/lib/marketplace/service.ts')).toContain('offers: []');
+    expect(read('supabase/migrations/20261227000005_awin_live_offers.sql')).toMatch(/SET is_active = FALSE/);
   });
 });
 
@@ -347,14 +315,13 @@ describe('JamDoughnut cashback', () => {
 });
 
 describe('catalogue falls back calmly', () => {
-  it('shows all eleven offers and three tiers, all unavailable, before the migration and keys exist', async () => {
+  it('shows no static offers and three gift card tiers, unavailable, before the keys exist', async () => {
     configured.mockReturnValue(false);
     tables = { rewards_catalogue: [], creds_wallet: [{ flexi_balance: 100, reward_balance: 20 }], user_roles: [{ role: 'player' }], club_members: [] };
     const c = await getRewardsCatalogue('u1');
     expect(c.balance).toBe(120);
     expect(c.canEarn).toBe(true);
-    expect(c.offers).toHaveLength(11);
-    expect(c.offers.every((o) => !o.available && o.id === null)).toBe(true);
+    expect(c.offers).toEqual([]);
     expect(c.giftCards.map((g) => g.cost)).toEqual([500, 950, 2200]);
     expect(c.giftCards.every((g) => !g.available)).toBe(true);
     expect(c.giftCardsLive).toBe(false);
@@ -392,13 +359,17 @@ describe('migration safety', () => {
 });
 
 describe('web and phone parity, no emoji', () => {
-  const web = read('src/components/marketplace/RewardsTabs.tsx') + read('src/lib/rewards/v1.ts');
-  const phone = read('expo/app/(tabs)/marketplace.tsx') + read('expo/lib/rewardsV1.ts');
+  const web = read('src/components/marketplace/RewardsTabs.tsx') + read('src/components/marketplace/OfferCard.tsx') + read('src/lib/rewards/v1.ts') + read('src/lib/awin/promotions.ts');
+  const phone = read('expo/app/(tabs)/marketplace.tsx') + read('expo/components/OfferCard.tsx') + read('expo/lib/rewardsV1.ts');
   it('both have the same three tabs and notes', () => {
     for (const t of ["'Offers'", "'Cashback'", "'Gift Cards'"]) { expect(web).toContain(t); expect(phone).toContain(t); }
-    for (const n of ['Club Admin accounts do not earn Scores. You can still spend any Scores you hold.', 'Launching soon. Keep earning Scores.', 'Instant UK cashback is launching soon.', 'Instant UK cashback', 'Open cashback']) {
+    for (const n of ['Club Admin accounts do not earn Scores. You can still spend any Scores you hold.', 'Launching soon. Keep earning Scores.', 'Instant UK cashback is launching soon.', 'Instant UK cashback', 'Open cashback', 'New partner offers are being approved — check back soon', 'Copy code', 'Shop at']) {
       expect(web).toContain(n); expect(phone).toContain(n);
     }
+    expect(web).toContain("'Voucher code'");
+    expect(web).toContain("'Partner deal'");
+    expect(phone).toContain("'Voucher code'");
+    expect(phone).toContain("'Partner deal'");
   });
   it('the phone and web share one set of numbers', () => {
     const expoLib = read('expo/lib/rewardsV1.ts');
@@ -406,7 +377,7 @@ describe('web and phone parity, no emoji', () => {
     expect(read('src/lib/rewards/v1.ts')).toContain('const CLUB_ADMIN_NOTE');
   });
   it('uses no emoji or glyphs and no old colours', () => {
-    for (const f of ['src/components/marketplace/RewardsTabs.tsx', 'src/components/marketplace/RedeemButton.tsx', 'expo/app/(tabs)/marketplace.tsx', 'expo/components/RewardListItem.tsx']) {
+    for (const f of ['src/components/marketplace/RewardsTabs.tsx', 'src/components/marketplace/OfferCard.tsx', 'src/components/marketplace/RedeemButton.tsx', 'expo/app/(tabs)/marketplace.tsx', 'expo/components/OfferCard.tsx', 'expo/components/RewardListItem.tsx']) {
       const src = read(f);
       expect(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B50\u2713\u2714\u2605\u2606]/u.test(src)).toBe(false);
       expect(src).not.toMatch(/#FBBF24|brandSky|colors\.gold/);
@@ -415,5 +386,6 @@ describe('web and phone parity, no emoji', () => {
   it('Expo adds no native dependency for this', () => {
     const pkg = JSON.parse(read('expo/package.json')) as { dependencies: Record<string, string> };
     expect(pkg.dependencies['expo-web-browser']).toBeDefined();
+    expect(pkg.dependencies['expo-clipboard']).toBeDefined();
   });
 });
