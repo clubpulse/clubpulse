@@ -239,7 +239,7 @@ describe('Awin offers', () => {
   it('unlock spends atomically and returns the tracked Awin link for this person', async () => {
     tables = { rewards_catalogue: [{ id: 'r1', channel: 'awin', awin_merchant_id: '2435', deep_link: 'https://www.jdsports.co.uk', is_active: true }] };
     rpcImpl = () => ({ data: { ok: true, redemption_id: 'red1', creds_spent: 30, balance: 70 } });
-    const out = await unlockOffer('user-9', 'r1', 'key-12345678');
+    const out = await unlockOffer('user-9', 'r1', 'idem-0000-0001');
     expect(out.ok).toBe(true);
     if (out.ok) {
       expect(out.url).toContain('awinmid=2435');
@@ -247,13 +247,13 @@ describe('Awin offers', () => {
       expect(out.url).toContain('clickref=user-9');
       expect(out.spent).toBe(30);
     }
-    expect(calls.rpc[0]).toEqual(['redeem_reward_atomic', { p_user_id: 'user-9', p_reward_id: 'r1', p_idempotency_key: 'key-12345678' }]);
+    expect(calls.rpc[0]).toEqual(['redeem_reward_atomic', { p_user_id: 'user-9', p_reward_id: 'r1', p_idempotency_key: 'idem-0000-0001' }]);
     expect(calls.updates.some(([t, p]) => t === 'reward_redemptions' && p.status === 'fulfilled')).toBe(true);
   });
   it('a repeated key does not spend or re-mark, but still returns the link', async () => {
     tables = { rewards_catalogue: [{ id: 'r1', channel: 'awin', awin_merchant_id: '2435', deep_link: 'https://www.jdsports.co.uk', is_active: true }] };
     rpcImpl = () => ({ data: { ok: true, repeat: true, redemption_id: 'red1', creds_spent: 30, balance: 70 } });
-    const out = await unlockOffer('u', 'r1', 'key-12345678');
+    const out = await unlockOffer('u', 'r1', 'idem-0000-0001');
     expect(out.ok && out.repeat).toBe(true);
     expect(calls.updates).toHaveLength(0);
   });
@@ -276,7 +276,7 @@ describe('Tremendous gift cards', () => {
     tables = { rewards_catalogue: [giftRow], profiles: [{ full_name: 'Sam Smith' }] };
     rpcImpl = () => ({ data: { ok: true, redemption_id: 'red1', creds_spent: 950, balance: 50 } });
     placeOrder.mockResolvedValue({ ok: true, orderId: 'ORD1' });
-    const out = await redeemGiftCard('u1', 'g1', 'key-12345678');
+    const out = await redeemGiftCard('u1', 'g1', 'idem-0000-0001');
     expect(out).toMatchObject({ ok: true, spent: 950, balance: 50 });
     expect(calls.rpc.map(([n]) => n)).toEqual(['redeem_reward_atomic']);
     expect(placeOrder).toHaveBeenCalledWith({ externalId: 'red1', amountGbp: 10, name: 'Sam Smith', email: 'a@b.co' });
@@ -308,7 +308,7 @@ describe('Tremendous gift cards', () => {
   it('a repeat of the same key never orders twice', async () => {
     tables = { rewards_catalogue: [giftRow] };
     rpcImpl = () => ({ data: { ok: true, repeat: true, redemption_id: 'red1', creds_spent: 950, balance: 50, status: 'fulfilled' } });
-    const out = await redeemGiftCard('u1', 'g1', 'key-12345678');
+    const out = await redeemGiftCard('u1', 'g1', 'idem-0000-0001');
     expect(out).toMatchObject({ ok: true, repeat: true });
     expect(placeOrder).not.toHaveBeenCalled();
   });
@@ -329,7 +329,9 @@ describe('Tremendous gift cards', () => {
     expect(tremendousBase({ TREMENDOUS_API_BASE_URL: 'https://x.test/api/v2/' })).toBe('https://x.test/api/v2');
     expect(realConfigured({})).toBe(false);
     expect(realConfigured({ TREMENDOUS_API_KEY: 'k' })).toBe(false);
-    expect(realConfigured({ TREMENDOUS_API_KEY: 'k', TREMENDOUS_FUNDING_SOURCE_ID: 'f' })).toBe(true);
+    expect(realConfigured({ TREMENDOUS_API_KEY: 'k', TREMENDOUS_FUNDING_SOURCE_ID: 'f' })).toBe(false);
+    expect(realConfigured({ TREMENDOUS_API_KEY: 'k', TREMENDOUS_FUNDING_SOURCE_ID: 'f', TREMENDOUS_CAMPAIGN_ID: 'c' })).toBe(true);
+    expect(realConfigured({ TREMENDOUS_API_KEY: 'k', TREMENDOUS_FUNDING_SOURCE_ID: 'f', TREMENDOUS_PRODUCT_IDS: 'p1,p2' })).toBe(true);
   });
 });
 

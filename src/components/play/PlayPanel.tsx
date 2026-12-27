@@ -1,5 +1,6 @@
 'use client';
 
+import { SCORES_PER_GBP } from '@/lib/types/scores';
 import { Glyph } from '@/components/icons/Glyph';
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
@@ -66,7 +67,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
             <p style={{ margin: '6px 0 0', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '48px', color: '#fff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
               {formatScores(summary.balance)}
             </p>
-            <p style={{ margin: '6px 0 0', fontSize: '14px', color: 'rgba(255,255,255,0.8)' }}>Worth £{(summary.balance / 500).toFixed(2)} · 500 Scores = £1</p>
+            <p style={{ margin: '6px 0 0', fontSize: '14px', color: 'rgba(255,255,255,0.8)' }}>Worth £{(summary.balance / SCORES_PER_GBP).toFixed(2)} · {SCORES_PER_GBP} Scores = £1</p>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <Link href="/games" style={pill('blue')}><Glyph e="video-game" size={16} /> Games</Link>

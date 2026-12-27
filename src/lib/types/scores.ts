@@ -1,6 +1,5 @@
-// The single Scores-to-pounds rate for the whole app: 500 Scores = £1 (1 Score = 0.2p).
-// The SQL payment functions use the same rate (see 20261111000001_scores_rate.sql).
-export const SCORES_PER_GBP = 500;
+// V1 Rewards benchmark rate: 100 Scores = £1 (500 Scores = £5 in UK gift cards; 1 Score = 1p).
+export const SCORES_PER_GBP = 100;
 
 // SHIFTUP keeps 20% when a club cashes out Scores taken through Scores Pay.
 export const CASHOUT_MARGIN = 0.2;
