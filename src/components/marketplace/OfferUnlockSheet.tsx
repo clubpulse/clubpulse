@@ -9,8 +9,8 @@ import { offerTermsDisplay } from '@/lib/rewards/offerTerms';
 import { usageForOffer } from '@/lib/rewards/offerUsage';
 import type { MemberOfferView } from '@/lib/awin/promotions';
 
-const H2: React.CSSProperties = { margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff' };
-const HEADLINE: React.CSSProperties = { margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '36px', lineHeight: 1.05, letterSpacing: '-0.03em', color: '#C6FF1A' };
+const H2: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff' };
+const HEADLINE: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '36px', lineHeight: 1.05, letterSpacing: '-0.03em', color: '#C6FF1A' };
 const P: React.CSSProperties = { margin: 0, fontSize: '14px', lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' };
 const NOTE: React.CSSProperties = { margin: 0, fontSize: '12px', lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' };
 const BUTTON: React.CSSProperties = {

@@ -84,7 +84,7 @@ export default async function ClubSettingsPage() {
             </p>
             <p
               style={{
-                fontFamily: "'Bricolage Grotesque', sans-serif",
+                fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
                 fontWeight: 800,
                 fontSize: '20px',
                 color: '#fff',

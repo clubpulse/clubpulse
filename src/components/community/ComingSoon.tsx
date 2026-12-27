@@ -3,7 +3,7 @@
 
 import { Glyph } from '@/components/icons/Glyph';
 
-const DISPLAY = "'Bricolage Grotesque', sans-serif";
+const DISPLAY = "var(--font-syne), 'Barlow Condensed', sans-serif";
 
 const COPY = {
   feed: {

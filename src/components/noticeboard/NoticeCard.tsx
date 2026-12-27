@@ -64,7 +64,7 @@ export function NoticeCard({ notice }: NoticeCardProps) {
 
       <h3 style={{
         margin: 0,
-        fontFamily: "'Bricolage Grotesque', sans-serif",
+        fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
         fontWeight: 700,
         fontSize: '16px',
         color: '#111827',

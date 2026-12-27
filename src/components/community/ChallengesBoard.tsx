@@ -9,7 +9,7 @@ import { Glyph } from '@/components/icons/Glyph';
 
 type Challenge = { id: string; title: string; detail: string | null; unit: string; mine: number | null; rank: number | null; entries: number };
 
-const DISPLAY = "'Bricolage Grotesque', sans-serif";
+const DISPLAY = "var(--font-syne), 'Barlow Condensed', sans-serif";
 const CLOSED = /not open yet/i;
 
 export function ChallengesBoard() {

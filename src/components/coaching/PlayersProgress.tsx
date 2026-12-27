@@ -75,7 +75,7 @@ export function PlayersProgress({ embedded = false, only }: { embedded?: boolean
 
   return (
     <section style={{ marginTop: embedded ? 0 : '28px', fontFamily: "'Inter', sans-serif" }}>
-      {!embedded && <h3 style={{ margin: '0 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '15px', color: '#fff' }}>Players&apos; progress</h3>}
+      {!embedded && <h3 style={{ margin: '0 0 4px', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '15px', color: '#fff' }}>Players&apos; progress</h3>}
       {!embedded && <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
         Technique analyses saved by players you have a confirmed or completed session with.
       </p>}

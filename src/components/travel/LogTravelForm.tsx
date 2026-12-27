@@ -158,7 +158,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
       }}>
         <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>You&apos;ll earn</span>
         <span style={{
-          fontFamily: "'Bricolage Grotesque', sans-serif",
+          fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
           fontWeight: 800,
           fontSize: '22px',
           color: '#fff',

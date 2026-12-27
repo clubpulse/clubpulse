@@ -31,7 +31,7 @@ import { PlayerSchedule } from '@/components/home/PlayerSchedule';
 import { nextStep } from '@/lib/home/cards';
 import { daysAgoIso } from '@/lib/utils/dates';
 
-const SYNE = "'Bricolage Grotesque', sans-serif";
+const SYNE = "var(--font-syne), 'Barlow Condensed', sans-serif";
 const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ as?: string; child?: string; seg?: string }> }) {

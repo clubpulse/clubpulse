@@ -138,7 +138,7 @@ export default async function PulseScorePage() {
   if (!clubId) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
-        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0 }}>SHIFTUP Score</h1>
+        <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0 }}>SHIFTUP Score</h1>
         <p style={{ color: 'rgba(255,255,255,0.72)', margin: 0 }}>You are not a member of any club yet.</p>
       </div>
     );
@@ -166,7 +166,7 @@ export default async function PulseScorePage() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px' }}>SHIFTUP Score</h1>
+          <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 4px', letterSpacing: '-0.3px' }}>SHIFTUP Score</h1>
           <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
             How active and engaged your club is this week
           </p>
@@ -228,7 +228,7 @@ export default async function PulseScorePage() {
         <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px', textAlign: 'center', padding: '48px 24px' }}>
           <span style={{ fontSize: '3rem' }}><Glyph e="beating-heart" /></span>
           <div>
-            <p style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff', margin: '0 0 6px', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+            <p style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff', margin: '0 0 6px', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
               No Pulse Score yet
             </p>
             <p style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.72)', margin: 0 }}>

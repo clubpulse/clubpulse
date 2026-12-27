@@ -11,7 +11,7 @@ export default async function PointsPage() {
   const table = await pointsTable(user.id);
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, fontFamily: "'Inter', sans-serif" }}>
-      <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 10 }}>
         <Glyph e="trophy" size={28} /> Points Table
       </h1>
       {!table.ok && table.reason === 'junior' && <div style={cardStyle}><p style={{ margin: 0 }}>The points table is for adults.</p></div>}

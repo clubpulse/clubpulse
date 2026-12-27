@@ -93,7 +93,7 @@ describe('Last session thumbnail', () => {
     expect(html).toContain('data-last-session="video"');
     expect(html).toMatch(/<video[^>]*muted/);
     expect(html).toContain('#t=0.5');
-    expect(html).toContain('width:86px');
+    expect(html).toContain('one-fix-thumb');
   });
 });
 
@@ -110,15 +110,15 @@ describe('Today view', () => {
     expect(today).not.toContain('app-cream');
   });
   it('shows nets sessions and scores earned, then Ask Coach AI and Next up', () => {
-    for (const t of ['THIS WEEK AT NETS', 'Nets sessions', 'Scores earned', 'href="/launch-scores"', 'Ask Coach AI', 'Ask anything about your game', 'Next up: ', 'Your next session', 'href="/companion"']) expect(today).toContain(t);
-    expect(today.indexOf('THIS WEEK AT NETS')).toBeLessThan(today.indexOf('data-today-row="coach-ai"'));
+    for (const t of ['This week at nets', 'Nets sessions', 'Scores earned', 'href="/launch-scores"', 'Ask Coach AI', 'Ask anything about your game', 'Next up: ', 'Your next session', 'href="/companion"']) expect(today).toContain(t);
+    expect(today.indexOf('This week at nets')).toBeLessThan(today.indexOf('data-today-row="coach-ai"'));
     expect(today.indexOf('data-today-row="coach-ai"')).toBeLessThan(today.indexOf('data-today-row="next-up"'));
-    expect(today).toContain('today-week-grid');
+    expect(today).toContain('bc-rows');
     expect(today).toContain('today-actions');
     expect(read('src/components/layout/app-v6.css')).toMatch(/@media \(min-width: 768px\)[\s\S]*\.app-v6 \.today-actions \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   });
   it('has the compact One Fix card with the same Why sheet', () => {
-    for (const t of ['YOUR ONE FIX FOR NETS', 'Say to yourself', 'Practise this in nets', 'Why?', 'fontSize: 20', "padding: '12px 14px'", 'borderRadius: 20', 'role="dialog"']) expect(fix).toContain(t);
+    for (const t of ['Your one fix', 'Say to yourself', 'Practise this in nets', 'Why?', 'hero-strip', 'stat-num', 'role="dialog"']) expect(fix).toContain(t);
     expect(fix).not.toContain('{fix.why}');
     expect(fix).toContain('href="/academy/plan"');
   });

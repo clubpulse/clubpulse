@@ -194,7 +194,7 @@ export function PlansToVerify({ items, onChanged }: { items: ReviewPlan[]; onCha
   const changed = () => { if (onChanged) onChanged(); else router.refresh(); };
   return (
     <section data-plans-to-verify aria-label="Plans to verify" style={{ display: 'grid', gap: 10 }}>
-      <h2 style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <h2 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
         <ClipboardCheck aria-hidden size={20} color="#C6FF1A" />Plans to verify
       </h2>
       {items.length === 0 ? <p style={note}>Nothing is waiting for you.</p> : items.map((item) => <ReviewCard key={item.id} item={item} onChanged={changed} />)}

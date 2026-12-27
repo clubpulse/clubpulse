@@ -94,7 +94,7 @@ export function NominateModal({
             id="nominate-title"
             style={{
               margin: 0,
-              fontFamily: "'Bricolage Grotesque', sans-serif",
+              fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
               fontWeight: 800,
               fontSize: '20px',
               color: '#fff',
@@ -124,7 +124,7 @@ export function NominateModal({
               textAlign: 'center',
               padding: '24px 0',
               color: 'rgba(220,38,38,0.9)',
-              fontFamily: "'Bricolage Grotesque', sans-serif",
+              fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
               fontWeight: 700,
               fontSize: '18px',
             }}
@@ -276,7 +276,7 @@ export function NominateModal({
                 borderRadius: '10px',
                 border: 'none',
                 cursor: isPending ? 'not-allowed' : 'pointer',
-                fontFamily: "'Bricolage Grotesque', sans-serif",
+                fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
                 fontWeight: 700,
                 fontSize: '15px',
                 background: 'rgba(220,38,38,0.85)',

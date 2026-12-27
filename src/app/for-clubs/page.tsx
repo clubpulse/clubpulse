@@ -29,7 +29,7 @@ export default function ForClubsPage() {
         .fc-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
         .fc-hero { padding: 84px 0 56px; }
         .fc-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #C6FF1A; }
-        .fc-h1 { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(38px, 6vw, 68px); font-weight: 800; line-height: 1.04; margin: 14px 0 0; letter-spacing: -0.02em; }
+        .fc-h1 { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: clamp(38px, 6vw, 68px); font-weight: 800; line-height: 1.04; margin: 14px 0 0; letter-spacing: -0.02em; }
         .fc-h1 em { font-style: normal; color: #C6FF1A; }
         .fc-lead { margin-top: 20px; max-width: 640px; font-size: 18px; line-height: 1.65; color: rgba(226,232,240,0.72); }
         .fc-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
@@ -37,7 +37,7 @@ export default function ForClubsPage() {
         .fc-btn-p { background: #C6FF1A; color: #0A1024; box-shadow: 0 0 24px rgba(198,255,26,0.4); }
         .fc-btn-g { border: 1px solid rgba(255,255,255,0.18); color: #E2E8F0; }
         .fc-sec { padding: 56px 0; border-top: 1px solid rgba(255,255,255,0.07); }
-        .fc-h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(28px, 4vw, 40px); font-weight: 800; line-height: 1.1; margin: 10px 0 8px; }
+        .fc-h2 { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: clamp(28px, 4vw, 40px); font-weight: 800; line-height: 1.1; margin: 10px 0 8px; }
         .fc-sub { max-width: 600px; color: rgba(226,232,240,0.65); line-height: 1.65; font-size: 16px; }
         .fc-grid { display: grid; gap: 16px; margin-top: 32px; }
         .fc-grid-4 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
@@ -45,11 +45,11 @@ export default function ForClubsPage() {
         .fc-card { padding: 24px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); }
         .fc-n { font-size: 11px; letter-spacing: .12em; color: #C6FF1A; font-weight: 700; }
         .fc-ic { font-size: 26px; margin: 10px 0 6px; }
-        .fc-card h3 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+        .fc-card h3 { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; margin: 0 0 8px; }
         .fc-card p { font-size: 14.5px; line-height: 1.6; color: rgba(226,232,240,0.7); margin: 0; }
         .fc-tag { display: inline-block; margin-bottom: 10px; font-size: 11px; font-weight: 700; color: #4ADE80; border: 1px solid rgba(74,222,128,0.4); border-radius: 99px; padding: 2px 9px; }
         .fc-cta { margin: 24px 0 72px; padding: 40px; border-radius: 22px; background: linear-gradient(135deg, #C6FF1A, #C6FF1A); text-align: center; }
-        .fc-cta h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(26px, 4vw, 36px); font-weight: 800; margin: 0 0 10px; color: #0A1024; }
+        .fc-cta h2 { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: clamp(26px, 4vw, 36px); font-weight: 800; margin: 0 0 10px; color: #0A1024; }
         .fc-cta p { color: rgba(10,16,36,0.85); margin: 0 auto 22px; max-width: 520px; line-height: 1.6; }
         .fc-cta a { display: inline-block; background: #0A1024; color: #C6FF1A; padding: 13px 24px; border-radius: 10px; font-weight: 700; text-decoration: none; }
         .fc-loop { font-size: 14px; color: rgba(226,232,240,0.6); max-width: 640px; line-height: 1.65; margin-top: 22px; }

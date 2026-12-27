@@ -142,7 +142,7 @@ export default async function CoachingPage({
 
           {upcomingBookings.length > 0 && (
             <section>
-              <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: '0 0 12px' }}>
+              <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: '0 0 12px' }}>
                 Upcoming
               </h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -173,7 +173,7 @@ export default async function CoachingPage({
 
           {pastBookings.length > 0 && (
             <section>
-              <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: '0 0 12px' }}>
+              <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: '0 0 12px' }}>
                 Past Sessions
               </h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

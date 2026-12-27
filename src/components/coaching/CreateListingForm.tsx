@@ -87,7 +87,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
               fontFamily: "'Inter', sans-serif", display: 'flex', flexDirection: 'column', gap: '16px',
             }}
           >
-            <h3 id="list-session-title" style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: '18px', color: '#fff' }}>
+            <h3 id="list-session-title" style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '18px', color: '#fff' }}>
               List a Coaching Session
             </h3>
 

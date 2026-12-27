@@ -28,7 +28,7 @@ export function PlanOptions({ offer, verifiedClubMember = false }: { offer: Offe
       {offer.options.map((o) => (
         <div key={o.plan} style={card}>
           <p style={cardTitle}>{o.label}</p>
-          <p style={{ margin: '4px 0 8px', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '16px', color: 'rgba(255,255,255,0.6)' }}>a month</p>
+          <p style={{ margin: '4px 0 8px', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '16px', color: 'rgba(255,255,255,0.6)' }}>a month</p>
           <OrderBreakdown basePence={o.pence} verifiedClubMember={verifiedClubMember} promo={null} />
           <button type="button" onClick={() => choose(o.plan)} disabled={busy !== null} style={{ ...pill('gold', busy !== null), marginTop: '16px' }}>
             {busy === o.plan ? 'Opening' : 'Pay with Square'}

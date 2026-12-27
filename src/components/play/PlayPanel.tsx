@@ -64,7 +64,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: weekly.cap === null ? 0 : '12px' }}>
           <div>
             <p style={{ ...cardTitle, color: '#C6FF1A' }}>Live balance</p>
-            <p style={{ margin: '6px 0 0', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '48px', color: '#fff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+            <p style={{ margin: '6px 0 0', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '48px', color: '#fff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
               {formatScores(summary.balance)}
             </p>
             <p style={{ margin: '6px 0 0', fontSize: '14px', color: 'rgba(255,255,255,0.8)' }}>Worth £{(summary.balance / SCORES_PER_GBP).toFixed(2)} · {SCORES_PER_GBP} Scores = £1</p>

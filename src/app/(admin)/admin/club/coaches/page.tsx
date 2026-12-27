@@ -72,7 +72,7 @@ export default async function CoachManagementPage() {
               </p>
               <p
                 style={{
-                  fontFamily: "'Bricolage Grotesque', sans-serif",
+                  fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
                   fontWeight: 800,
                   fontSize: '20px',
                   color: stat.warn ? '#fde047' : '#fff',

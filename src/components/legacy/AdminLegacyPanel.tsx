@@ -51,7 +51,7 @@ export function AdminLegacyPanel({
   }
 
   const sectionHead: React.CSSProperties = {
-    fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800,
+    fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800,
     fontSize: 22, color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px',
   };
 

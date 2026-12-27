@@ -23,30 +23,35 @@ export function OneFixCard({ fix, bullets, chips, thumb }: { fix: OneFix; bullet
 
   const shut = () => { setOpen(false); opener.current?.focus(); };
 
+  // The Mark and its change lead, set big in the condensed face. Chips are folded into the number row: "Up 3" reads as a delta, not a pill.
+  const mark = chips.find((c) => c.startsWith('Mark '))?.slice(5) ?? null;
+  const delta = chips.find((c) => c.startsWith('Up ') || c.startsWith('Down ')) ?? null;
   return (
-    <div className="app-card app-lime one-fix-card" style={{ padding: '12px 14px', borderRadius: 20, gap: 8 }}>
-      <div className="one-fix-body" style={{ display: 'flex', gap: 12, alignItems: 'stretch' }}>
-        <div className="one-fix-copy" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <span className="app-eyebrow">YOUR ONE FIX FOR NETS</span>
-          <span className="app-big" style={{ fontSize: 20, textWrap: 'balance' }}>{fix.title}</span>
-          <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.35 }}>Say to yourself: “{fix.cue}”</span>
-          <span style={{ fontSize: 13, lineHeight: 1.4, textWrap: 'pretty' }}>{fix.drill}</span>
-          {chips.length > 0 && (
-            <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {chips.slice(0, 2).map((c) => <span key={c} style={{ padding: '2px 10px', borderRadius: 999, background: 'rgba(10,16,36,.12)', fontSize: 12, fontWeight: 700 }}>{c}</span>)}
-            </span>
-          )}
-        </div>
+    <div className="hero-strip one-fix-card">
+      <div className="one-fix-body">
         <LastSessionThumb src={thumb} />
+        <div className="one-fix-copy">
+          <h2 className="hero-kicker">Your one fix</h2>
+          <p className="hero-title">{fix.title}</p>
+          {mark && (
+            <p className="hero-numbers">
+              <span className="stat-num hero-mark">{mark}</span>
+              <span className="hero-mark-label">Mark</span>
+              {delta && <span className="stat-num hero-delta" data-delta={delta.startsWith('Up') ? 'up' : 'down'}>{delta}</span>}
+            </p>
+          )}
+          <p className="hero-cue">Say to yourself: &ldquo;{fix.cue}&rdquo;</p>
+          <p className="hero-drill">{fix.drill}</p>
+        </div>
       </div>
-      <span className="one-fix-ctas" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Link href="/academy/plan" className="app-ink-pill" style={{ marginTop: 0 }}>Practise this in nets</Link>
-        <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" style={{ minHeight: 44, padding: '0 8px', background: 'none', border: 'none', color: '#0A1024', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>Why?</button>
+      <span className="one-fix-ctas">
+        <Link href="/academy/plan" className="app-lime-btn">Practise this in nets</Link>
+        <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="hero-why">Why?</button>
       </span>
       {open && (
         <div role="presentation" onClick={shut} className="one-fix-scrim" style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(10,16,36,.6)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-          <div role="dialog" aria-modal="true" aria-label="Why this fix" onClick={(e) => e.stopPropagation()} className="one-fix-sheet" style={{ width: 'min(520px, 100%)', background: '#121A36', color: '#fff', borderRadius: '20px 20px 0 0', padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <strong style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20 }}>Why {fix.title.toLowerCase()}?</strong>
+          <div role="dialog" aria-modal="true" aria-label="Why this fix" onClick={(e) => e.stopPropagation()} className="one-fix-sheet" style={{ width: 'min(520px, 100%)', background: '#121A36', color: '#fff', borderRadius: '12px 12px 0 0', padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <strong style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 20 }}>Why {fix.title.toLowerCase()}?</strong>
             <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, lineHeight: 1.45 }}>
               {bullets.map((b) => <li key={b}>{b}</li>)}
             </ul>

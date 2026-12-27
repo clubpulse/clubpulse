@@ -3,7 +3,7 @@
 import { Glyph } from '@/components/icons/Glyph';
 import { ShareParentButton } from '@/components/community/ShareParentButton';
 
-const DISPLAY = "'Bricolage Grotesque', sans-serif";
+const DISPLAY = "var(--font-syne), 'Barlow Condensed', sans-serif";
 
 export function JuniorHold() {
   return (

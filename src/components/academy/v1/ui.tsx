@@ -3,16 +3,16 @@ import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { Glyph } from '@/components/icons/Glyph';
 
-export const card: CSSProperties = { background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 };
-export const eyebrow: CSSProperties = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#C6FF1A' };
-export const primaryButton: CSSProperties = { minHeight: 52, display: 'grid', placeItems: 'center', borderRadius: 12, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 17, textDecoration: 'none', cursor: 'pointer', padding: '0 16px' };
-export const quietButton: CSSProperties = { minHeight: 48, display: 'grid', placeItems: 'center', borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#fff', fontWeight: 700, fontSize: 16, textDecoration: 'none', cursor: 'pointer', padding: '0 16px' };
+export const card: CSSProperties = { background: '#111936', borderLeft: '3px solid #2DD4BF', borderRadius: 8, padding: 16 };
+export const eyebrow: CSSProperties = { margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: '0.04em', color: '#C6FF1A' };
+export const primaryButton: CSSProperties = { minHeight: 52, display: 'grid', placeItems: 'center', borderRadius: 8, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 17, textDecoration: 'none', cursor: 'pointer', padding: '0 16px' };
+export const quietButton: CSSProperties = { minHeight: 48, display: 'grid', placeItems: 'center', borderRadius: 8, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#fff', fontWeight: 700, fontSize: 16, textDecoration: 'none', cursor: 'pointer', padding: '0 16px' };
 
 export function AcademyFrame({ title, back, children, screen }: { title: string; back?: { href: string; label: string }; children: ReactNode; screen: string }) {
   return (
     <div data-academy-screen={screen} style={{ maxWidth: 720, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
       {back && <Link href={back.href} className="app-arrow-link" style={{ color: '#fff' }}>{back.label}</Link>}
-      <h1 style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 28 }}>{title}</h1>
+      <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 36, textTransform: 'uppercase' }}>{title}</h1>
       {children}
     </div>
   );
@@ -52,7 +52,7 @@ export function Mark({ done, label }: { done: boolean; label: string }) {
 
 export function LockNote({ children }: { children: ReactNode }) {
   return (
-    <aside className="app-card app-cream" role="note" style={{ borderRadius: 16, padding: 16, background: '#F0E2BE', color: '#0A1024', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+    <aside className="app-card app-cream" role="note" style={{ borderRadius: 8, padding: 16, background: '#F0E2BE', color: '#0A1024', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
       <Glyph e="lock" size={24} motion="none" />
       <div style={{ fontSize: 15, lineHeight: 1.5 }}>{children}</div>
     </aside>
@@ -73,7 +73,7 @@ export function Illustration({ brief }: { brief: string }) {
 export function ComingSoon({ level }: { level: string }) {
   return (
     <section data-academy-state="coming-soon" aria-label={`${level} is coming soon`}
-      style={{ borderRadius: 16, padding: 20, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)', display: 'grid', gap: 10, justifyItems: 'start' }}>
+      style={{ borderRadius: 8, padding: 20, background: '#111936', display: 'grid', gap: 10, justifyItems: 'start' }}>
       <Glyph e="lock" size={28} motion="none" />
       <strong style={{ fontSize: 20 }}>Coming soon</strong>
       <span style={{ fontSize: 15, lineHeight: 1.5, color: 'rgba(255,255,255,0.8)' }}>{level} lessons are being written. They will appear here when they are ready.</span>

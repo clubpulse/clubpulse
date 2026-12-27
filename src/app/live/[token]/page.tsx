@@ -46,12 +46,12 @@ export default async function LiveScorecardPage({ params }: { params: Promise<{ 
             {m.clubName} v {m.opposition}{m.venue ? ` · ${m.venue}` : ''}
           </p>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 52, lineHeight: 1, letterSpacing: '-2px' }}>{m.our.runs}/{m.our.wickets}</span>
+            <span style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 52, lineHeight: 1, letterSpacing: '-2px' }}>{m.our.runs}/{m.our.wickets}</span>
             <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: 17 }}>({m.our.overs} ov) {m.clubName}</span>
           </div>
           <div style={{ height: 1, background: 'rgba(255,255,255,0.08)', margin: '14px 0' }} />
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 28, color: 'rgba(255,255,255,0.75)' }}>{m.their.runs}/{m.their.wickets}</span>
+            <span style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: 28, color: 'rgba(255,255,255,0.75)' }}>{m.their.runs}/{m.their.wickets}</span>
             <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: 14 }}>({m.their.overs} ov) {m.opposition}</span>
           </div>
           {m.result && (
@@ -102,7 +102,7 @@ export default async function LiveScorecardPage({ params }: { params: Promise<{ 
 
         {m.commentary.length > 0 && (
           <section>
-            <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 15, fontWeight: 700, margin: '0 0 10px' }}>Commentary</h2>
+            <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 15, fontWeight: 700, margin: '0 0 10px' }}>Commentary</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {m.commentary.slice(0, 15).map((c, i) => (
                 <div key={i} style={{ background: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: '10px 14px', borderLeft: `3px solid ${EVENT_COLOURS[c.event_type] ?? EVENT_COLOURS.update}`, fontSize: 13, color: EVENT_COLOURS[c.event_type] ?? EVENT_COLOURS.update }}>

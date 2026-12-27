@@ -5,7 +5,7 @@ import { CodeCard, MemberRow } from '@/components/club/JoinManager';
 export const dynamic = 'force-dynamic';
 
 const card = { background: 'rgba(255,255,255,.05)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 18, padding: 18 } as const;
-const h2 = { fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 20, margin: '0 0 10px' } as const;
+const h2 = { fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 20, margin: '0 0 10px' } as const;
 
 // Club Admin: join code, invite link, and one-tap approval of members. A verified member gets the 20% club saving
 // (it applies while the club's plan is live), so approving is a real decision: remove ends the saving at once.
@@ -27,7 +27,7 @@ export default async function ClubJoinPage() {
   return (
     <div style={{ display: 'grid', gap: 16, fontFamily: "'Inter', sans-serif", color: '#fff' }}>
       <div>
-        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 26, margin: 0 }}>Join &amp; invites</h1>
+        <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 26, margin: 0 }}>Join &amp; invites</h1>
         <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,.7)' }}>Share the code or link with members of {club?.name ?? 'your club'}. Anyone who uses it is verified and gets the 20% club saving on individual plans.</p>
       </div>
       <section style={card} aria-label="Join code and invite link"><CodeCard clubId={clubId} code={(club?.join_code as string | null) ?? null} link={link} /></section>

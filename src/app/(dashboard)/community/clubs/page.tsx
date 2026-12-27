@@ -47,7 +47,7 @@ export default async function ClubPages({ searchParams }: { searchParams: Promis
   };
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: 16, fontFamily: "'Inter', sans-serif" }}>
-      <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 10 }}>
+      <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, letterSpacing: '-0.03em', display: 'flex', alignItems: 'center', gap: 10 }}>
         <Glyph e="stadium" size={28} /> Club Pages
       </h1>
       <p style={{ opacity: 0.75 }}>Find, follow and visit clubs near you.</p>
@@ -65,7 +65,7 @@ export default async function ClubPages({ searchParams }: { searchParams: Promis
       {result.success && result.data.clubs.length === 0 && <p>No other clubs in this area yet. Try a wider one.</p>}
       {result.success && result.data.clubs.map((c) => (
         <div key={c.id} style={{ ...cardStyle, marginBottom: 12 }}>
-          <h2 style={{ margin: '0 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+          <h2 style={{ margin: '0 0 4px', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
             <Link href={`/community/clubs/${c.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>{c.name}</Link>
           </h2>
           <p style={{ margin: '0 0 8px', opacity: 0.7 }}>{[c.county, c.league, c.distance].filter(Boolean).join(' · ') || 'Club page'}</p>

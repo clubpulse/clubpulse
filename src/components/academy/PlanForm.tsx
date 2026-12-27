@@ -20,7 +20,7 @@ export function PlanForm({ left, initialFocus = '' }: { left: number; initialFoc
       aria-label="Plan builder"
       style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}
     >
-      <h2 style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 20, letterSpacing: '-0.01em' }}>Build a plan</h2>
+      <h2 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 20, letterSpacing: '-0.01em' }}>Build a plan</h2>
       <label style={label}>What do you want to get better at?
         <input style={field} placeholder="For example, my front-foot defence" maxLength={200} value={v.focus} onChange={(e) => setV({ ...v, focus: e.target.value })} />
       </label>

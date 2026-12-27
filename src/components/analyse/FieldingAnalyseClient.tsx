@@ -119,7 +119,7 @@ export function FieldingAnalyseClient({ type, lessonId, backHref }: { type: Fiel
   return (
     <div style={{ display: 'grid', gap: 14, maxWidth: 640 }} data-analysis-type={type}>
       <Link href={backHref} style={{ color: '#fff' }}>Back</Link>
-      <h2 style={{ margin: 0, fontFamily: 'var(--font-bricolage, inherit)', fontWeight: 800, fontSize: 24 }}>{FIELDING_LABELS[type]}</h2>
+      <h2 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 24 }}>{FIELDING_LABELS[type]}</h2>
       {stage.s === 'ready' && (
         <section style={{ ...card, display: 'grid', gap: 10 }} aria-label="Camera angle guide" data-analysis-guide={type}>
           <GuideDrawing type={type} />

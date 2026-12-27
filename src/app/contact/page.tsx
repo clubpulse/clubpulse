@@ -72,7 +72,7 @@ export default function ContactPage() {
 
         /* Left column */
         .section-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #C6FF1A; margin-bottom: 16px }
-        .page-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(28px, 4vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.06; color: #FFFFFF; margin-bottom: 18px }
+        .page-h { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: clamp(28px, 4vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.06; color: #FFFFFF; margin-bottom: 18px }
         .page-sub { font-size: 16px; color: rgba(255,255,255,0.78); line-height: 1.75; margin-bottom: 40px }
 
         .contact-method { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px }
@@ -91,7 +91,7 @@ export default function ContactPage() {
 
         /* Form */
         .form-card { background: #111936; border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 36px }
-        .form-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 700; color: #FFFFFF; margin-bottom: 6px }
+        .form-title { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; color: #FFFFFF; margin-bottom: 6px }
         .form-subtitle { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 28px; line-height: 1.5 }
 
         .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
@@ -139,7 +139,7 @@ export default function ContactPage() {
         .need { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); font-size: 13px; color: rgba(255,255,255,0.95); cursor: pointer }
         .need input { width: 16px; height: 16px; accent-color: #C6FF1A; flex-shrink: 0 }
         .success-icon { font-size: 48px; margin-bottom: 20px }
-        .success-h { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; color: #FFFFFF; margin-bottom: 10px }
+        .success-h { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: #FFFFFF; margin-bottom: 10px }
         .success-p { font-size: 15px; color: rgba(255,255,255,0.78); line-height: 1.65 }
 
         /* Footer */

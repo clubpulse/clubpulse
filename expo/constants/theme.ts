@@ -48,20 +48,27 @@ export const colors = {
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 };
+// Broadcast panels are sharp: 8 and 12 do the work. lg and xl are kept so older screens compile, but are now 12.
+export const radius = { sm: 6, md: 8, lg: 12, xl: 12, pill: 999 };
 
-// The heading face, Bricolage Grotesque like the website and the logo, loaded when the app starts (see
+
+export const hairline = 'rgba(255,255,255,0.08)';
+
+// The heading face, Barlow Condensed like the website, loaded when the app starts (see
 // app/_layout.tsx). Until it has loaded, text set in it shows in the phone's own font.
-export const display = { bold: 'BricolageGrotesque_700Bold', heavy: 'BricolageGrotesque_800ExtraBold' };
+export const display = { semi: 'BarlowCondensed_600SemiBold', bold: 'BarlowCondensed_700Bold', heavy: 'BarlowCondensed_800ExtraBold' };
 
 // Kept as a separate name for the pillar pages. It is the same face as `display`.
-export const pillarDisplay = { bold: 'BricolageGrotesque_700Bold', heavy: 'BricolageGrotesque_800ExtraBold' };
+export const pillarDisplay = { semi: 'BarlowCondensed_600SemiBold', bold: 'BarlowCondensed_700Bold', heavy: 'BarlowCondensed_800ExtraBold' };
+
+// Scoreboard numbers: Mark, ball speed, Scores balance, session counts, ratings, streaks.
+export const statNum = { fontFamily: display.heavy, fontVariant: ['tabular-nums' as const], letterSpacing: -0.5 };
 
 export const fonts = {
   regular: { fontSize: 15, color: colors.text },
   small:   { fontSize: 13, color: colors.textMuted as string },
-  // Headings are set in Bricolage Grotesque.
-  heading: { fontFamily: display.bold, fontSize: 20, color: colors.white },
+  // Headings are set in Barlow Condensed (a condensed face reads smaller, so sizes run a step up).
+  heading: { fontFamily: display.bold, fontSize: 24, color: colors.white },
   title:   { fontSize: 16, fontWeight: '600' as const, color: colors.white },
-  big:     { fontFamily: display.heavy, fontSize: 38, color: colors.white },
+  big:     { fontFamily: display.heavy, fontSize: 44, color: colors.white },
 };

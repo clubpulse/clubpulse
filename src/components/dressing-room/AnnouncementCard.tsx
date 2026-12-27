@@ -40,7 +40,7 @@ export function AnnouncementCard({ post }: AnnouncementCardProps) {
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
         <span style={{ fontSize: '16px' }}><Glyph e="public-address-loudspeaker" /></span>
         <span style={{
-          fontFamily: "'Bricolage Grotesque', sans-serif",
+          fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
           fontWeight: 700,
           fontSize: '13px',
           color: '#f59e0b',

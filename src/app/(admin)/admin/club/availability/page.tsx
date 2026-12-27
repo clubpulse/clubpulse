@@ -11,7 +11,7 @@ export default async function AvailabilityGridPage() {
       <div>
         <h1
           style={{
-            fontFamily: "'Bricolage Grotesque', sans-serif",
+            fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
             fontWeight: 800,
             fontSize: '22px',
             color: '#fff',

@@ -1,5 +1,5 @@
 /* SHIFTUP v6: design tokens, components and base, all scoped to .v6 so the rest of the site is untouched. */
-.v6{--font-display:var(--font-syne),"Bricolage Grotesque",system-ui,sans-serif;--font-body:var(--font-inter),Inter,system-ui,sans-serif;}
+.v6{--font-display:var(--font-syne),"Barlow Condensed",system-ui,sans-serif;--font-body:var(--font-inter),Inter,system-ui,sans-serif;}
 .v6{
 
 --su-ink:#0A1024;
@@ -69,7 +69,7 @@
 --blur-glass:16px;
 }
 .v6{
---font-display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+--font-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
 --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
 --weight-display:800;
 --weight-regular:400;

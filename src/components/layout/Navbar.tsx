@@ -44,7 +44,7 @@ function AccountSheet({ pages, name, showAdmin, current, onClose, allPages }: { 
       <div onClick={onClose} className="app-scrim" aria-hidden />
       <div role="dialog" aria-modal="true" aria-label="Account and roles" className="app-sheet">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '22px', letterSpacing: '-0.02em' }}>Account and roles</span>
+          <span style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', letterSpacing: '-0.02em' }}>Account and roles</span>
           <button ref={first} type="button" onClick={onClose} aria-label="Close" className="app-sheet-close"><AppIcon name="close" size={16} stroke={2.2} draw={false} /></button>
         </div>
         <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.75)' }}>ACTIVE ROLES · ONE ACCOUNT</span>

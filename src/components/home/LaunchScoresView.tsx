@@ -5,7 +5,7 @@ import { AppIcon } from '@/components/app/AppIcon';
 import { formatScores } from '@/lib/utils/format';
 import type { LaunchScoresScreen } from '@/lib/scores/launch-screen';
 
-const display = "'Bricolage Grotesque', sans-serif";
+const display = "var(--font-syne), 'Barlow Condensed', sans-serif";
 const panel: CSSProperties = { background: '#121A36', borderRadius: 20, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.08)' };
 const muted: CSSProperties = { fontSize: 13, color: 'rgba(255,255,255,0.72)' };
 

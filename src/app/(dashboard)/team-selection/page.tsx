@@ -14,7 +14,7 @@ export default async function TeamSelectionPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 26, color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>
+        <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 26, color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>
           Select the XI
         </h1>
         <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>

@@ -12,11 +12,11 @@ const PILL: React.CSSProperties = {
   background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.78)',
 };
 const HEADLINE: React.CSSProperties = {
-  margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '26px',
+  margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '26px',
   lineHeight: 1.05, letterSpacing: '-0.03em', color: '#C6FF1A',
 };
 const BRAND: React.CSSProperties = {
-  margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '14px',
+  margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '14px',
   lineHeight: 1.25, color: '#fff',
 };
 const SUB: React.CSSProperties = {

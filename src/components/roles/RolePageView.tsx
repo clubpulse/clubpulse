@@ -15,7 +15,7 @@ import type { RoleData } from '@/lib/roles/data';
 import type { HomeCard } from '@/lib/home/cards';
 import { quoteForZone } from '@/lib/cricket/quotes';
 
-const SYNE = "'Bricolage Grotesque', sans-serif";
+const SYNE = "var(--font-syne), 'Barlow Condensed', sans-serif";
 
 // The four Home cards take these colours in turn, as the tiles do in the SHIFTUP App Dashboard design
 const TILE = [

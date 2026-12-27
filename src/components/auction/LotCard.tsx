@@ -57,7 +57,7 @@ export function LotCard({ lot, currentUserId, balance }: LotCardProps) {
           zIndex: 10,
         }}>
           <span style={{
-            fontFamily: "'Bricolage Grotesque', sans-serif",
+            fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
             fontWeight: 900,
             fontSize: '28px',
             color: '#C6FF1A',

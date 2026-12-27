@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, display } from '../../constants/theme';
+import { colors, display, statNum } from '../../constants/theme';
 import { TopBar } from './TopBar';
 import { C } from './colors';
 
@@ -36,11 +36,11 @@ export function Header({ sub, title }: { sub: string; title: string }) {
   );
 }
 
-export function Title({ title, tag, tagBg = C.cream, tagFg = C.ink }: { title: string; tag?: string; tagBg?: string; tagFg?: string }) {
+export function Title({ title, tag, tagBg = C.cream }: { title: string; tag?: string; tagBg?: string; tagFg?: string }) {
   return (
     <View style={s.titleRow}>
       <Text style={s.titleText} accessibilityRole="header">{title}</Text>
-      {!!tag && <View style={[s.tag, { backgroundColor: tagBg }]}><Text style={[s.tagText, { color: tagFg }]}>{tag}</Text></View>}
+      {!!tag && <Text style={[s.tagText, { color: tagBg === C.cream ? C.lime : tagBg }]}>{tag}</Text>}
     </View>
   );
 }
@@ -80,7 +80,7 @@ export function Tiles({ items }: { items: TileItem[] }) {
   return (
     <View style={s.tiles}>
       {items.map((t) => (
-        <Pressable key={t.label} onPress={t.onPress} disabled={!t.onPress} accessibilityRole={t.onPress ? 'button' : undefined} style={({ pressed }) => [s.tile, { borderColor: `${t.color}59` }, pressed && { opacity: 0.8 }]}>
+        <Pressable key={t.label} onPress={t.onPress} disabled={!t.onPress} accessibilityRole={t.onPress ? 'button' : undefined} style={({ pressed }) => [s.tile, { borderLeftColor: t.color }, pressed && { opacity: 0.8 }]}>
           <View style={s.tileHead}><Ionicons name={t.icon} size={16} color={t.color} /><Text style={[s.tileLabel, { color: t.color }]}>{t.label}</Text></View>
           <Text style={s.tileTitle}>{t.title}</Text>
           {!!t.sub && <Text style={s.tileSub}>{t.sub}</Text>}
@@ -103,9 +103,9 @@ export function Stats({ items }: { items: Array<{ l: string; v: string | number;
   );
 }
 
-export function InfoCard({ label, text, color, sub, bg = C.card, border }: { label: string; text: string; color: string; sub?: string; bg?: string; border?: string }) {
+export function InfoCard({ label, text, color, sub, bg = C.card }: { label: string; text: string; color: string; sub?: string; bg?: string; border?: string }) {
   return (
-    <View style={[s.card, { backgroundColor: bg, borderColor: border ?? `${color}73` }]}>
+    <View style={[s.card, { backgroundColor: bg, borderLeftColor: color }]}>
       <Text style={[s.cardLabel, { color }]}>{label}</Text>
       <Text style={s.cardText}>{text}</Text>
       {!!sub && <Text style={s.cardSub}>{sub}</Text>}
@@ -116,11 +116,11 @@ export function InfoCard({ label, text, color, sub, bg = C.card, border }: { lab
 export type Row = { key?: string; title: string; sub?: string; color: string; icon: Icon; tag?: string; tagColor?: string; onPress?: () => void; children?: ReactNode };
 export function List({ items }: { items: Row[] }) {
   return (
-    <View style={{ gap: 8 }}>
+    <View>
       {items.map((r, i) => (
-        <View key={r.key ?? `${r.title}${i}`} style={[s.row, { borderColor: r.onPress ? C.line : 'transparent' }]}>
+        <View key={r.key ?? `${r.title}${i}`} style={s.row}>
           <Pressable onPress={r.onPress} disabled={!r.onPress} accessibilityRole={r.onPress ? 'button' : undefined} accessibilityLabel={r.title} style={s.rowMain}>
-            <View style={[s.rowIcon, { backgroundColor: `${r.color}24` }]}><Ionicons name={r.icon} size={18} color={r.color} /></View>
+            <View style={s.rowIcon}><Ionicons name={r.icon} size={20} color={r.color} /></View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.rowTitle} numberOfLines={2}>{r.title}</Text>
               {!!r.sub && <Text style={s.rowSub} numberOfLines={2}>{r.sub}</Text>}
@@ -165,18 +165,18 @@ export function Chips<K extends string>({ items, value, onChange }: { items: Arr
 export type CalRow = { day: string; date: string; title: string; sub: string; status: string; color: string; onPress?: () => void };
 export function Calendar({ items }: { items: CalRow[] }) {
   return (
-    <View style={{ gap: 8 }}>
+    <View>
       {items.map((c, i) => (
         <View key={`${c.day}${c.date}${i}`} style={s.cal}>
           <View style={{ width: 48, alignItems: 'center' }}>
             <Text style={[s.calDay, { color: c.color }]}>{c.day}</Text>
-            <Text style={s.calDate}>{c.date}</Text>
+            <Text style={[s.calDate, statNum]}>{c.date}</Text>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.rowTitle}>{c.title}</Text>
             <Text style={s.rowSub}>{c.sub}</Text>
           </View>
-          <View style={[s.calBtn, { backgroundColor: `${c.color}29` }]}><Text style={[s.calBtnText, { color: c.color }]}>{c.status}</Text></View>
+          <Text style={[s.calBtnText, { color: c.color }]}>{c.status}</Text>
         </View>
       ))}
     </View>
@@ -204,65 +204,64 @@ export function Button({ text, primary, onPress, disabled }: { text: string; pri
   );
 }
 
+const HAIR = 'rgba(255,255,255,0.08)';
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  page: { padding: 16, gap: 16, paddingBottom: 40 },
+  page: { padding: 16, gap: 18, paddingBottom: 40 },
   headerSub: { fontSize: 13, color: 'rgba(255,255,255,0.75)' },
-  headerTitle: { fontFamily: display.heavy, fontSize: 24, letterSpacing: -0.5, color: '#FFFFFF' },
-  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  titleText: { fontFamily: display.heavy, fontSize: 28, letterSpacing: -0.5, color: '#FFFFFF' },
-  tag: { height: 26, paddingHorizontal: 10, borderRadius: 10, justifyContent: 'center' },
+  headerTitle: { fontFamily: display.heavy, fontSize: 30, lineHeight: 32, letterSpacing: -0.3, color: '#FFFFFF' },
+  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 10 },
+  titleText: { fontFamily: display.heavy, fontSize: 38, lineHeight: 40, letterSpacing: -0.3, textTransform: 'uppercase', color: '#FFFFFF' },
   tagText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 },
-  sectionText: { fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', color: 'rgba(255,255,255,0.75)' },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: HAIR },
+  sectionText: { fontFamily: display.heavy, fontSize: 22, lineHeight: 24, letterSpacing: 0.2, textTransform: 'uppercase', color: '#FFFFFF' },
   sectionAction: { fontSize: 13, fontWeight: '600', color: C.lime },
-  lime: { padding: 18, borderRadius: 20, backgroundColor: C.lime, gap: 8 },
-  limeLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 1, color: C.ink },
-  limeTitle: { fontFamily: display.heavy, fontSize: 22, lineHeight: 25, color: C.ink },
-  limeBody: { fontSize: 14, lineHeight: 20, color: C.ink },
-  limeCta: { alignSelf: 'flex-start', marginTop: 4, minHeight: 40, paddingHorizontal: 16, borderRadius: 999, backgroundColor: C.ink, justifyContent: 'center' },
-  limeCtaText: { color: C.lime, fontWeight: '800', fontSize: 14 },
-  prompt: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingLeft: 16, paddingRight: 8, borderRadius: 999, backgroundColor: C.card, borderWidth: 1, borderColor: 'rgba(198,255,26,0.35)' },
+  lime: { padding: 16, borderRadius: 8, backgroundColor: colors.surface1 as string, borderLeftWidth: 3, borderLeftColor: C.lime, gap: 8 },
+  limeLabel: { fontFamily: display.bold, fontSize: 15, letterSpacing: 0.6, textTransform: 'uppercase', color: C.lime },
+  limeTitle: { fontFamily: display.heavy, fontSize: 30, lineHeight: 32, color: '#FFFFFF' },
+  limeBody: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.8)' },
+  limeCta: { alignSelf: 'flex-start', marginTop: 4, minHeight: 44, paddingHorizontal: 20, borderRadius: 8, backgroundColor: C.lime, justifyContent: 'center' },
+  limeCtaText: { color: C.ink, fontWeight: '800', fontSize: 14 },
+  prompt: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingLeft: 16, paddingRight: 8, borderRadius: 8, backgroundColor: C.card, borderLeftWidth: 3, borderLeftColor: C.lime },
   promptText: { flex: 1, fontSize: 14, color: 'rgba(255,255,255,0.75)' },
-  promptGo: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
+  promptGo: { width: 36, height: 36, borderRadius: 8, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: { width: '48%', flexGrow: 1, gap: 6, padding: 14, borderRadius: 16, backgroundColor: C.card, borderWidth: 1 },
+  tile: { width: '48%', flexGrow: 1, gap: 6, padding: 14, borderRadius: 8, backgroundColor: C.card, borderLeftWidth: 3 },
   tileHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tileLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7, flexShrink: 1 },
+  tileLabel: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.6, flexShrink: 1 },
   tileTitle: { fontSize: 15, fontWeight: '600', lineHeight: 20, color: '#FFFFFF' },
   tileSub: { fontSize: 12, lineHeight: 17, color: C.w },
-  stats: { flexDirection: 'row', gap: 8 },
-  stat: { flex: 1, padding: 12, borderRadius: 14, backgroundColor: C.card },
+  stats: { flexDirection: 'row', gap: 0, borderTopWidth: 1, borderTopColor: HAIR, borderBottomWidth: 1, borderBottomColor: HAIR },
+  stat: { flex: 1, paddingVertical: 12, paddingHorizontal: 4 },
   statL: { fontSize: 12, fontWeight: '600', color: C.w },
-  statV: { fontSize: 16, fontWeight: '700', marginTop: 4, fontVariant: ['tabular-nums'] },
-  card: { padding: 16, borderRadius: 16, borderWidth: 1 },
-  cardLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 1 },
+  statV: { fontFamily: display.heavy, fontSize: 30, lineHeight: 32, marginTop: 2, fontVariant: ['tabular-nums'], letterSpacing: -0.4 },
+  card: { padding: 16, borderRadius: 8, borderLeftWidth: 3 },
+  cardLabel: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
   cardText: { fontSize: 15, fontWeight: '600', lineHeight: 21, color: '#FFFFFF', marginTop: 6 },
   cardSub: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.75)', marginTop: 4 },
-  row: { borderRadius: 14, backgroundColor: C.card, borderWidth: 1, overflow: 'hidden' },
-  rowMain: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
-  rowIcon: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
-  rowSub: { fontSize: 12, lineHeight: 17, color: C.w, marginTop: 2 },
-  rowTag: { fontSize: 12, fontWeight: '700' },
-  seg: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: C.card },
-  segItem: { flex: 1, minHeight: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  segText: { fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
+  row: { borderBottomWidth: 1, borderBottomColor: HAIR },
+  rowMain: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
+  rowIcon: { width: 28, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
+  rowSub: { fontSize: 13, lineHeight: 18, color: C.w, marginTop: 2 },
+  rowTag: { fontSize: 13, fontWeight: '700' },
+  seg: { flexDirection: 'row', padding: 4, borderRadius: 8, backgroundColor: C.card },
+  segItem: { flex: 1, minHeight: 42, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  segText: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.8, textTransform: 'uppercase' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', justifyContent: 'center' },
   chipText: { fontSize: 13, fontWeight: '600' },
-  cal: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: C.card },
-  calDay: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
-  calDate: { fontFamily: display.heavy, fontSize: 22, color: '#FFFFFF' },
-  calBtn: { minHeight: 34, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center' },
-  calBtnText: { fontSize: 12, fontWeight: '700' },
+  cal: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: HAIR },
+  calDay: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.7, textTransform: 'uppercase' },
+  calDate: { fontSize: 28, lineHeight: 30, color: '#FFFFFF' },
+  calBtnText: { fontSize: 13, fontWeight: '700' },
   note: { fontSize: 12, lineHeight: 18, color: C.w },
-  cream: { padding: 18, borderRadius: 20, backgroundColor: C.cream, gap: 6 },
-  creamLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 1, color: C.cherry },
-  creamTitle: { fontFamily: display.heavy, fontSize: 20, color: C.ink },
+  cream: { padding: 16, borderRadius: 8, backgroundColor: C.cream, gap: 6 },
+  creamLabel: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase', color: C.cherry },
+  creamTitle: { fontFamily: display.heavy, fontSize: 26, lineHeight: 28, color: C.ink },
   creamBody: { fontSize: 14, lineHeight: 20, color: C.ink },
-  creamCta: { alignSelf: 'flex-start', marginTop: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: 999, backgroundColor: C.cherry, justifyContent: 'center' },
+  creamCta: { alignSelf: 'flex-start', marginTop: 6, minHeight: 44, paddingHorizontal: 18, borderRadius: 8, backgroundColor: C.cherry, justifyContent: 'center' },
   creamCtaText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14 },
-  btn: { minHeight: 48, borderRadius: 999, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  btn: { minHeight: 48, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   btnText: { fontWeight: '800', fontSize: 15 },
 });

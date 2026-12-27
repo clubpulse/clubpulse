@@ -17,7 +17,7 @@ const INK = '#0A1024';
 const PANEL = '#121A36';
 const LIME = '#C6FF1A';
 const CREAM = '#F0E2BE';
-const HEADING = { fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800 } as const;
+const HEADING = { fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800 } as const;
 
 const TITLES: Record<StepId, string> = {
   role: 'Who is setting up?', bat_hand: 'How do you bat?', bat_order: 'Where do you bat?', bowl_arm: 'Which arm do you bowl?', bowl_type: 'What do you bowl?',

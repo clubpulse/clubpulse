@@ -13,34 +13,23 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}]/u;
 const EM_DASH = /—/;
 
 describe('Pillar tab layout', () => {
-  it('lays out the header, then the cards, then On the way, as the website does', () => {
+  it('lays out the header, then the rows, then On the way, as the website does', () => {
     expect(screen.indexOf('<PillarHeader')).toBeLessThan(screen.indexOf('main.map'));
-    expect(screen.indexOf('main.map')).toBeLessThan(screen.indexOf('styles.soonEyebrow'));
+    expect(screen.indexOf('main.map')).toBeLessThan(screen.indexOf('>On the way<'));
   });
-  it('has the label, live dot, shining title and tagline, and no second navigation', () => {
-    expect(header).toMatch(/Pillar \{n\} of \{PILLARS\.length\}/);
-    expect(header).toMatch(/LiveDot/);
-    expect(header).toMatch(/ShineTitle/);
+  it('has a flat broadcast header: pillar bar, condensed title, tagline, no glow or dots', () => {
     expect(header).toMatch(/pillar\.tagline/);
-    expect(header).toMatch(/<Glyph e=\{pillar\.emoji\}/);
+    expect(header).toMatch(/borderLeftWidth: 3/);
+    expect(header).toMatch(/pillarDisplay\.heavy/);
     expect(header).not.toMatch(/Back to Home/);
     expect(header).not.toMatch(/LeadButton/);
     expect(header).not.toMatch(/PILLARS\.map/);
-    expect(header).toMatch(/Beam/);
-    expect(header).toMatch(/Dots/);
+    expect(header).not.toMatch(/Beam|Dots|LiveDot|ShineTitle/);
   });
-  it('shows cards in two columns that fade in one after another', () => {
-    expect(screen).toMatch(/flexBasis: '46%'/);
-    expect(screen).toMatch(/index=\{i \+ 1\}/);
-    expect(screen).toMatch(/arrow-up-right/);
-  });
-  it('keeps every card at least 44 pt, with a role and a label', () => {
-    expect(screen).toMatch(/width: 44, height: 44/);
-    expect(screen).toMatch(/label=\{`\$\{tile\.label\}\. \$\{tile\.detail\}`\}/);
-  });
-  it('stops its animations when the phone is set to reduce motion', () => {
-    expect(header.match(/useReducedMotion/g)!.length).toBeGreaterThanOrEqual(3);
-    expect(glyph).toMatch(/if \(reduced \|\| kind === 'none'\) return/);
+  it('shows hairline rows with a role and a label, at least 44 pt tall', () => {
+    expect(screen).toMatch(/minHeight: 60/);
+    expect(screen).toMatch(/borderBottomWidth: 1/);
+    expect(screen).toMatch(/abel=\{`\$\{tile\.label\}\. \$\{tile\.detail\}`\}/);
   });
   it('keeps the phone-only pieces and the junior lock', () => {
     expect(screen).toMatch(/lockedForJunior/);
@@ -51,7 +40,7 @@ describe('Pillar tab layout', () => {
     expect(screen).toMatch(/waiting/);
   });
   it('uses the website heading font on these screens', () => {
-    expect(read('app/_layout.tsx')).toMatch(/BricolageGrotesque_800ExtraBold/);
+    expect(read('app/_layout.tsx')).toMatch(/BarlowCondensed_800ExtraBold/);
     expect(header).toMatch(/pillarDisplay\.heavy/);
   });
 });

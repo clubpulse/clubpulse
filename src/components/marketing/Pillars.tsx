@@ -58,7 +58,7 @@ export function Pillars() {
     <section id="pillars" style={{ padding: '96px 24px', background: '#05080f', borderTop: '1px solid rgba(255,255,255,0.12)' }} aria-labelledby="pillars-h">
       <div style={{ maxWidth: 1160, margin: '0 auto' }}>
         <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#C6FF1A', marginBottom: 12 }}>Four pillars for every player</p>
-        <h2 id="pillars-h" style={{ fontFamily: 'var(--font-syne), Bricolage Grotesque, sans-serif', fontSize: 'clamp(30px, 4vw, 46px)', fontWeight: 800, lineHeight: 1.08, color: '#E8EDF5', maxWidth: 720 }}>
+        <h2 id="pillars-h" style={{ fontFamily: 'var(--font-syne), Barlow Condensed, sans-serif', fontSize: 'clamp(30px, 4vw, 46px)', fontWeight: 800, lineHeight: 1.08, color: '#E8EDF5', maxWidth: 720 }}>
           Film a shot. Talk to the dressing room. Check in before the match. Learn something in two minutes.
         </h2>
         <p style={{ marginTop: 16, maxWidth: 640, fontSize: 16, lineHeight: 1.6, color: 'rgba(232,237,245,0.6)' }}>
@@ -72,7 +72,7 @@ export function Pillars() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <span className="mu-float" style={{ fontSize: 34, animationDelay: `${idx * 0.6}s` }} aria-hidden><Glyph e={p.icon} /></span>
                   <div>
-                    <h3 style={{ fontFamily: 'var(--font-syne), Bricolage Grotesque, sans-serif', fontSize: 26, fontWeight: 800, color: p.colour, lineHeight: 1.05 }}><Link href={p.href} style={{ color: 'inherit', textDecoration: 'none' }}>{p.name}</Link></h3>
+                    <h3 style={{ fontFamily: 'var(--font-syne), Barlow Condensed, sans-serif', fontSize: 26, fontWeight: 800, color: p.colour, lineHeight: 1.05 }}><Link href={p.href} style={{ color: 'inherit', textDecoration: 'none' }}>{p.name}</Link></h3>
                     <p style={{ fontSize: 11.5, fontWeight: 700, color: 'rgba(232,237,245,0.5)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{p.tag}</p>
                   </div>
                 </div>

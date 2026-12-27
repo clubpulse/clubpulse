@@ -23,13 +23,13 @@ export default function ForPlayersPage() {
         .fp2-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
         .fp2-hero { padding: 84px 0 40px; }
         .fp2-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #C6FF1A; }
-        .fp2-h1 { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(38px, 6vw, 66px); font-weight: 800; line-height: 1.05; margin: 14px 0 0; letter-spacing: -0.02em; }
+        .fp2-h1 { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: clamp(38px, 6vw, 66px); font-weight: 800; line-height: 1.05; margin: 14px 0 0; letter-spacing: -0.02em; }
         .fp2-lead { margin-top: 18px; max-width: 660px; font-size: 18px; line-height: 1.65; color: rgba(226,232,240,0.72); }
         .fp2-btn { display: inline-block; margin-top: 28px; padding: 13px 24px; border-radius: 10px; background: #C6FF1A; color: #0A1024; font-weight: 700; text-decoration: none; box-shadow: 0 0 24px rgba(198,255,26,0.4); }
         .fp2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; padding: 24px 0 8px; }
         .fp2-card { display: flex; flex-direction: column; gap: 8px; padding: 26px; border-radius: 18px; text-decoration: none; color: inherit; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); }
         .fp2-card:hover { background: rgba(255,255,255,0.055); }
-        .fp2-card h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 800; margin: 0; }
+        .fp2-card h2 { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; margin: 0; }
         .fp2-status { font-size: 12px; font-weight: 700; }
         .fp2-card p { margin: 0; font-size: 15px; line-height: 1.6; color: rgba(226,232,240,0.72); }
         .fp2-more { margin-top: 6px; font-size: 14px; font-weight: 700; }

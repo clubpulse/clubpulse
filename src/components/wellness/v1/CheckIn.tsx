@@ -38,7 +38,7 @@ export function CheckIn({ initial }: { initial: Scores | null }) {
                   const on = scores[f.key as keyof Scores] === n;
                   return (
                     <button key={n} type="button" role="radio" aria-checked={on} onClick={() => setScores((s) => ({ ...s, [f.key]: n }))}
-                      style={{ minHeight: 44, borderRadius: 12, border: `1px solid ${on ? '#C6FF1A' : 'rgba(255,255,255,0.18)'}`, background: on ? '#C6FF1A' : 'transparent', color: on ? '#0A1024' : '#fff', fontWeight: 700, fontSize: 16 }}>{n}</button>
+                      style={{ minHeight: 44, borderRadius: 8, border: `1px solid ${on ? '#C6FF1A' : 'rgba(255,255,255,0.18)'}`, background: on ? '#C6FF1A' : 'transparent', color: on ? '#0A1024' : '#fff', fontWeight: 700, fontSize: 16 }}>{n}</button>
                   );
                 })}
               </div>
@@ -46,12 +46,12 @@ export function CheckIn({ initial }: { initial: Scores | null }) {
             </fieldset>
           ))}
           {error && <p role="alert" style={{ margin: 0, color: '#F8509A' }}>{error}</p>}
-          <button type="button" disabled={pending} onClick={submit} style={{ minHeight: 48, borderRadius: 12, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Save check-in</button>
+          <button type="button" disabled={pending} onClick={submit} style={{ minHeight: 48, borderRadius: 8, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Save check-in</button>
         </>
       ) : saved && (
         <>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }} data-wellness-tip>{tipText(tipFor(saved))}</p>
-          <button type="button" onClick={() => setEditing(true)} style={{ alignSelf: 'start', background: 'transparent', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontWeight: 600 }}>Change today&apos;s check-in</button>
+          <button type="button" onClick={() => setEditing(true)} style={{ alignSelf: 'start', background: 'transparent', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', borderRadius: 8, padding: '8px 14px', fontWeight: 600 }}>Change today&apos;s check-in</button>
         </>
       )}
     </section>

@@ -12,7 +12,7 @@ import { tabsFor } from '../lib/hubs';
 import { withViewRole } from '../lib/viewRolePath';
 import type { StepsBridge } from '../lib/stepsBridge';
 import { TopBar } from './v6/TopBar';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, display, fonts, radius, spacing } from '../constants/theme';
 
 /** `steps` hands the phone's step count to the website's Wellness Overview page, which draws it as its first card. */
 export function HubScreen({ tab, camera, steps }: { tab: string; camera?: boolean; steps?: StepsBridge }) {
@@ -72,13 +72,13 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   pills: { paddingVertical: 8, paddingRight: 24 },
-  seg: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: '#121A36' },
-  pill: { minHeight: 40, paddingHorizontal: 11, borderRadius: 10, justifyContent: 'center' },
-  pillText: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
+  seg: { flexDirection: 'row', padding: 4, borderRadius: 8, backgroundColor: '#111936' },
+  pill: { minHeight: 40, paddingHorizontal: 11, borderRadius: 6, justifyContent: 'center' },
+  pillText: { fontFamily: display.bold, color: 'rgba(255,255,255,0.8)', fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
   fade: { alignSelf: 'stretch', width: 20, marginLeft: -20, backgroundColor: 'rgba(10,16,36,0.55)' },
   fallback: { flex: 1, padding: spacing.lg, justifyContent: 'center' },
   fallbackCard: { backgroundColor: '#121A36', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', padding: spacing.lg },
-  fallbackTitle: { color: colors.white as string, fontSize: 18, fontWeight: '800' },
+  fallbackTitle: { fontFamily: display.heavy, color: colors.white as string, fontSize: 26, textTransform: 'uppercase' },
   fallbackBtn: { backgroundColor: '#C6FF1A', borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.md },
   fallbackBtnText: { color: '#0A1024', fontSize: 15, fontWeight: '800' },
   menuBtn: { width: 44, height: 44, marginVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(198,255,26,0.35)', backgroundColor: '#121A36', alignItems: 'center', justifyContent: 'center' },

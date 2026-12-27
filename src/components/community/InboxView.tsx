@@ -14,7 +14,7 @@ export function InboxView({ threads, items, unread }: { threads: Thread[]; items
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
-        <h1 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 28, letterSpacing: '-0.03em', color: '#fff' }}>Inbox</h1>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 28, letterSpacing: '-0.03em', color: '#fff' }}>Inbox</h1>
         <p style={{ margin: '4px 0 0', fontSize: 14, color: 'rgba(255,255,255,0.72)' }}>Notifications and Messages</p>
       </div>
       <div className="inbox-grid">

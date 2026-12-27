@@ -21,7 +21,7 @@ export const cardTitle: CSSProperties = {
 export const muted: CSSProperties = { margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' };
 
 export const h1: CSSProperties = {
-  fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: '28px', color: '#fff', margin: 0, letterSpacing: '-0.02em',
+  fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '28px', color: '#fff', margin: 0, letterSpacing: '-0.02em',
 };
 
 export const twoCol: CSSProperties = {

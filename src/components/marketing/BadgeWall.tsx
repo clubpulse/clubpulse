@@ -49,7 +49,7 @@ export function BadgeWall() {
 
       <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 24px' }}>
         <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#C6FF1A', marginBottom: 12 }}>The Honours Board</p>
-        <h2 id="wall-h" style={{ fontFamily: 'var(--font-syne), Bricolage Grotesque, sans-serif', fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: 800, lineHeight: 1.05, color: '#E8EDF5', maxWidth: 760 }}>
+        <h2 id="wall-h" style={{ fontFamily: 'var(--font-syne), Barlow Condensed, sans-serif', fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: 800, lineHeight: 1.05, color: '#E8EDF5', maxWidth: 760 }}>
           {BADGE_DEFS.length} badges. Earn them. Share them.
         </h2>
         <p style={{ marginTop: 16, maxWidth: 560, fontSize: 16, lineHeight: 1.6, color: 'rgba(232,237,245,0.65)' }}>
