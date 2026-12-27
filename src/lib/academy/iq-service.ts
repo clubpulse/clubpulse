@@ -7,6 +7,7 @@ import { ukToday } from '@/lib/utils/uk-date';
 import { biteById, featuredBite, isBiteId, markCheck, IQ_TOTAL } from '@/lib/academy/cricket-iq';
 import { isCoach, readRows } from '@/lib/academy/refine';
 import { isLinked } from '@/lib/academy/plan-verify';
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
 
 type Failure = { ok: false; error: string; status: number };
 
@@ -84,10 +85,12 @@ export async function assignBite(coachId: string, playerId: unknown, biteId: unk
   if (!isBiteId(biteId)) return { ok: false, error: 'Pick a Cricket IQ bite.', status: 400 };
   if (!(await isLinked(admin, coachId, playerId))) return { ok: false, error: 'You can only assign to a player you coach.', status: 403 };
   const clean = typeof note === 'string' ? note.trim().replace(/\s+/g, ' ').slice(0, 200) : '';
-  const { error } = await admin.from('academy_iq_assignments').insert({ coach_id: coachId, player_id: playerId, bite_id: biteId, note: clean || null });
+  const { data, error } = await admin.from('academy_iq_assignments').insert({ coach_id: coachId, player_id: playerId, bite_id: biteId, note: clean || null }).select('id');
   if (error) {
     if (error.code === '23505') return { ok: false, error: 'You have already set that bite for this player.', status: 409 };
     return { ok: false, error: /does not exist|schema cache/i.test(error.message ?? '') ? 'Cricket IQ is not switched on yet.' : 'Could not assign that bite. Please try again.', status: 500 };
   }
+  const assignmentId = (data as Array<{ id: string }> | null)?.[0]?.id;
+  if (assignmentId) await awardV1(coachId, 'v1_coach_drill', v1ref.drill(assignmentId));
   return { ok: true };
 }

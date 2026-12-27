@@ -169,6 +169,9 @@ describe('per-event idempotency, no caps', () => {
     expect(ref.day('2026-12-27')).toBe('day:2026-12-27');
     expect(ref.availability('f1')).not.toBe(ref.availability('f1', 'child'));
     expect(ref.shift('s1')).toBe('volunteer_shift:s1');
+    expect(ref.drill('a1')).toBe('drill:a1');
+    expect(ref.parentCheckin('f1')).toBe('parent_checkin:f1');
+    expect(ref.transport('f1')).toBe('transport:f1');
   });
   it('falls back to the older award only when V1 is not set up', async () => {
     rolesRows('player');
@@ -268,16 +271,26 @@ describe('Awin offers', () => {
 
 describe('Tremendous gift cards', () => {
   const giftRow = { id: 'g1', channel: 'tremendous', gift_value_gbp: 10, is_active: true };
-  it('has the three fixed tiers in code and in the migration', () => {
-    expect(V1_GIFT_TIERS.map((t) => [t.cost, t.valueGbp])).toEqual([[500, 5], [950, 10], [2200, 25]]);
-    for (const t of V1_GIFT_TIERS) expect(SQL).toMatch(new RegExp(`'${t.slug}',[^\\n]*?, *${t.cost}, 'gift_card', *${t.valueGbp}\\.00`));
+  it('has the three fixed tiers at 500 Scores = £1, in code and in the price migration', () => {
+    expect(V1_GIFT_TIERS.map((t) => [t.cost, t.valueGbp])).toEqual([[2500, 5], [5000, 10], [12500, 25]]);
+    const prices = read('supabase/migrations/20261227000003_rewards_v1_giftcard_500_per_gbp.sql');
+    expect(prices).toContain("slug = 'gift-5'");
+    expect(prices).toContain('creds_cost = 2500');
+    expect(prices).toContain("slug = 'gift-10'");
+    expect(prices).toContain('creds_cost = 5000');
+    expect(prices).toContain("slug = 'gift-25'");
+    expect(prices).toContain('creds_cost = 12500');
+    expect(prices).not.toContain('setoryyizfqdfdpswpwl');
+    expect(SQL).toContain("'gift-5'");
+    expect(SQL).toContain("'gift-10'");
+    expect(SQL).toContain("'gift-25'");
   });
   it('deducts before ordering, then marks fulfilled with the order id', async () => {
     tables = { rewards_catalogue: [giftRow], profiles: [{ full_name: 'Sam Smith' }] };
-    rpcImpl = () => ({ data: { ok: true, redemption_id: 'red1', creds_spent: 950, balance: 50 } });
+    rpcImpl = () => ({ data: { ok: true, redemption_id: 'red1', creds_spent: 5000, balance: 50 } });
     placeOrder.mockResolvedValue({ ok: true, orderId: 'ORD1' });
     const out = await redeemGiftCard('u1', 'g1', 'idem-0000-0001');
-    expect(out).toMatchObject({ ok: true, spent: 950, balance: 50 });
+    expect(out).toMatchObject({ ok: true, spent: 5000, balance: 50 });
     expect(calls.rpc.map(([n]) => n)).toEqual(['redeem_reward_atomic']);
     expect(placeOrder).toHaveBeenCalledWith({ externalId: 'red1', amountGbp: 10, name: 'Sam Smith', email: 'a@b.co' });
     expect(calls.updates.some(([t, p]) => t === 'reward_redemptions' && p.status === 'fulfilled' && p.order_id === 'ORD1')).toBe(true);
@@ -285,18 +298,18 @@ describe('Tremendous gift cards', () => {
   it('refunds the Scores automatically when Tremendous returns an error', async () => {
     tables = { rewards_catalogue: [giftRow], profiles: [{ full_name: 'Sam' }] };
     rpcImpl = (name) => name === 'redeem_reward_atomic'
-      ? { data: { ok: true, redemption_id: 'red1', creds_spent: 950, balance: 50 } }
-      : { data: { ok: true, refunded: 950, balance: 1000 } };
+      ? { data: { ok: true, redemption_id: 'red1', creds_spent: 5000, balance: 50 } }
+      : { data: { ok: true, refunded: 5000, balance: 5050 } };
     placeOrder.mockResolvedValue({ ok: false, error: 'Tremendous 400: insufficient funds' });
     const out = await redeemGiftCard('u1', 'g1');
     expect(out).toMatchObject({ ok: false, status: 502, code: 'order_failed' });
     expect(calls.rpc.map(([n]) => n)).toEqual(['redeem_reward_atomic', 'refund_reward_redemption']);
     expect(calls.rpc[1][1].p_redemption_id).toBe('red1');
-    expect(out.ok === false && out.error).toContain('1,000');
+    expect(out.ok === false && out.error).toContain('5,050');
   });
   it('refunds when the order throws or the person has no email', async () => {
     tables = { rewards_catalogue: [giftRow], profiles: [{ full_name: 'Sam' }] };
-    rpcImpl = (name) => name === 'redeem_reward_atomic' ? { data: { ok: true, redemption_id: 'red2', creds_spent: 500, balance: 0 } } : { data: { ok: true, balance: 500 } };
+    rpcImpl = (name) => name === 'redeem_reward_atomic' ? { data: { ok: true, redemption_id: 'red2', creds_spent: 2500, balance: 0 } } : { data: { ok: true, balance: 2500 } };
     placeOrder.mockRejectedValue(new Error('network'));
     expect((await redeemGiftCard('u1', 'g1')).ok).toBe(false);
     userEmail = undefined;
@@ -307,7 +320,7 @@ describe('Tremendous gift cards', () => {
   });
   it('a repeat of the same key never orders twice', async () => {
     tables = { rewards_catalogue: [giftRow] };
-    rpcImpl = () => ({ data: { ok: true, repeat: true, redemption_id: 'red1', creds_spent: 950, balance: 50, status: 'fulfilled' } });
+    rpcImpl = () => ({ data: { ok: true, repeat: true, redemption_id: 'red1', creds_spent: 5000, balance: 50, status: 'fulfilled' } });
     const out = await redeemGiftCard('u1', 'g1', 'idem-0000-0001');
     expect(out).toMatchObject({ ok: true, repeat: true });
     expect(placeOrder).not.toHaveBeenCalled();
@@ -355,7 +368,7 @@ describe('catalogue falls back calmly', () => {
     expect(c.canEarn).toBe(true);
     expect(c.offers).toHaveLength(11);
     expect(c.offers.every((o) => !o.available && o.id === null)).toBe(true);
-    expect(c.giftCards.map((g) => g.cost)).toEqual([500, 950, 2200]);
+    expect(c.giftCards.map((g) => g.cost)).toEqual([2500, 5000, 12500]);
     expect(c.giftCards.every((g) => !g.available)).toBe(true);
     expect(c.giftCardsLive).toBe(false);
     expect(c.cashback.enabled).toBe(false);
@@ -365,7 +378,7 @@ describe('catalogue falls back calmly', () => {
     expect((await getRewardsCatalogue('u1')).canEarn).toBe(false);
   });
   it('gift cards become available once the rows and the key exist', async () => {
-    tables = { rewards_catalogue: [{ id: 'g1', slug: 'gift-5', creds_cost: 500, stock_count: null }], creds_wallet: [], user_roles: [{ role: 'player' }], club_members: [] };
+    tables = { rewards_catalogue: [{ id: 'g1', slug: 'gift-5', creds_cost: 2500, stock_count: null }], creds_wallet: [], user_roles: [{ role: 'player' }], club_members: [] };
     const c = await getRewardsCatalogue('u1');
     expect(c.giftCards.find((g) => g.slug === 'gift-5')).toMatchObject({ id: 'g1', available: true });
     expect(c.giftCards.find((g) => g.slug === 'gift-10')?.available).toBe(false);

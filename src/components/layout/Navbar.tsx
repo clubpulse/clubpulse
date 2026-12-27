@@ -110,7 +110,7 @@ function AccountSheet({ pages, name, showAdmin, current, onClose, allPages }: { 
             </button>
           </form>
         </div>
-        <span style={{ fontSize: '12px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>One shared Scores wallet across every role on this account. 100 Scores = £1 (500 Scores = £5).</span>
+        <span style={{ fontSize: '12px', lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>One shared Scores wallet across every role on this account. 500 Scores = £1.</span>
       </div>
     </>
   );

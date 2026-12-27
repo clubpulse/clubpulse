@@ -74,6 +74,7 @@ export const ref = {
   feedback: (id: string) => `feedback:${id}`,
   squad: (fixtureId: string) => `squad:${fixtureId}`,
   drill: (id: string) => `drill:${id}`,
+  parentCheckin: (fixtureId: string) => `parent_checkin:${fixtureId}`,
   transport: (id: string) => `transport:${id}`,
   shift: (id: string) => `volunteer_shift:${id}`,
   milestone: (kind: string, n: number) => `${kind}:${n}`,

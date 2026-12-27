@@ -5,7 +5,8 @@
 // cannot read, edit, verify or create a plan for a player.
 
 import { createAdminClient } from '@/lib/supabase/admin';
-import { cleanPlan, libraryPlan, type Plan, type PlanRequest } from '@/lib/academy/logic';
+import { awardV1, ref as v1ref } from '@/lib/scores/v1';
+import { cleanPlan, libraryPlan, type Plan } from '@/lib/academy/logic';
 import { coachAiPlan } from '@/lib/academy/plan-ai';
 import { gameHintFor, isCoach, isMissingRelation, readRows } from '@/lib/academy/refine';
 import {
@@ -243,9 +244,11 @@ export async function approveAndAssign(
   })));
   if (error) return { ok: false, error: isMissingRelation(error) || /column/i.test(error.message ?? '') ? 'Coach plans are not switched on yet.' : 'Could not save the plan. Please try again.', status: 500 };
 
-  const { error: assignError } = await admin.from('academy_assignments').insert(targets.map((player_id) => ({
+  const { data: assigned, error: assignError } = await admin.from('academy_assignments').insert(targets.map((player_id) => ({
     coach_id: coachId, player_id, squad_id: squadId, kind: 'plan', plan, focus: input.request.focus,
-  })));
+  }))).select('id');
   if (assignError) return { ok: false, error: isMissingRelation(assignError) ? 'Assignments are not switched on yet.' : 'The plan was saved but could not be sent. Try again from the Coach Desk.', status: 500 };
+  const assignmentId = (assigned as Array<{ id: string }> | null)?.[0]?.id;
+  if (assignmentId) await awardV1(coachId, 'v1_coach_drill', v1ref.drill(assignmentId));
   return { ok: true, count: targets.length };
 }
