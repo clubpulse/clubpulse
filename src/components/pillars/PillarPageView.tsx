@@ -49,7 +49,7 @@ export function PillarPageView({ pillar, sections: given, lead, calm = false, hi
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '0 8px 10px' }}>
                 {section.links.map((link) => (
                   <Link key={link.href} href={link.href} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '52px', padding: '8px 10px', borderRadius: '12px', textDecoration: 'none', color: '#fff' }}>
-                    <span aria-hidden style={{ display: 'inline-grid', placeItems: 'center', width: '36px', height: '36px', borderRadius: '10px', background: `color-mix(in srgb, ${pillar.from} 16%, transparent)` }}><Glyph e={link.icon} size={18} /></span>
+                    <span aria-hidden style={{ display: 'inline-grid', placeItems: 'center', width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255,255,255,0.08)', color: '#94A3B8' }}><Glyph e={link.icon} size={18} colour="#94A3B8" motion="none" /></span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: '14px', fontWeight: 700 }}>{link.label}</span>
                       {link.hint && <span style={{ display: 'block', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>{link.hint}</span>}
@@ -65,11 +65,11 @@ export function PillarPageView({ pillar, sections: given, lead, calm = false, hi
           {section.title && (
             <h2 className="app-section" style={{ margin: '6px 0 12px' }}>{section.title}</h2>
           )}
-          <div className="app-tiles" style={{ '--tile': pillar.from, '--tile-border': `color-mix(in srgb, ${pillar.from} 35%, transparent)` } as CSSProperties}>
+          <div className="app-tiles" style={{ '--tile': '#94A3B8', '--tile-border': 'rgba(255,255,255,0.12)' } as CSSProperties}>
             {section.links.map((link) => (
               <Link key={link.href} href={link.href} className="app-tile">
-                <span className="app-tile-label" style={{ textTransform: 'uppercase' }}>
-                  <span className="app-ico" aria-hidden style={{ display: 'inline-flex' }}><Glyph e={link.icon} size={18} /></span>
+                <span className="app-tile-label" style={{ textTransform: 'uppercase', color: '#94A3B8' }}>
+                  <span className="app-ico" aria-hidden style={{ display: 'inline-flex' }}><Glyph e={link.icon} size={18} colour="#94A3B8" motion="none" /></span>
                 </span>
                 <span className="app-tile-title">{link.label}</span>
                 {link.hint && <span className="app-tile-sub">{link.hint}</span>}

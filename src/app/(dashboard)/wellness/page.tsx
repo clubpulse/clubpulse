@@ -16,10 +16,12 @@ export default async function WellnessOverview() {
   return (
     <WellnessFrame current="overview">
       <StepsStrip />
-      {today.success
-        ? <CheckIn initial={r ? { sleep: r.sleep, mood: r.mood, soreness: r.soreness, stress: r.stress } : null} />
-        : <p role="alert">{today.error}</p>}
-      {trend.success && <TrendChart days={trend.data.days} rows={trend.data.rows} today={ukToday()} />}
+      <div className="wellness-overview">
+        {today.success
+          ? <CheckIn initial={r ? { sleep: r.sleep, mood: r.mood, soreness: r.soreness, stress: r.stress } : null} />
+          : <p role="alert">{today.error}</p>}
+        {trend.success && <TrendChart days={trend.data.days} rows={trend.data.rows} today={ukToday()} />}
+      </div>
       <SupportCard />
     </WellnessFrame>
   );

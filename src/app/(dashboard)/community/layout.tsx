@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
+import { Shield } from 'lucide-react';
 import { requireUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { communityOpen, getViewer, juniorsOpen, JUNIORS_OFF } from '@/lib/community/service';
 import { DobForm } from '@/components/community/DobForm';
 import { JuniorHold } from '@/components/community/JuniorHold';
 import { getAudience } from '@/lib/nav/audience';
+
+const SAFEGUARDING = 'Worried about something? Use “Report a concern” on any post, profile or message, and the SHIFTUP team will look at it. If a child is in immediate danger, call 999.';
 
 // The Community is closed to anyone whose age is not known, and to under-18s with no verified parent. The service
 // layer refuses them as well; this is what they see instead of an empty screen.
@@ -18,15 +21,16 @@ export default async function CommunityLayout({ children }: { children: ReactNod
   if (!viewer.hold) return (
     <>
       {children}
-      <p style={{ maxWidth: 680, margin: '0 auto', padding: '0 16px 24px', fontSize: 13, opacity: 0.7 }}>
-        Worried about something? Use “Report a concern” on any post, profile or message, and the SHIFTUP team will look at it. If a child is in immediate danger, call 999.
+      <p className="inbox-note">
+        <Shield size={16} strokeWidth={1.8} aria-hidden />
+        <span>{SAFEGUARDING}</span>
       </p>
     </>
   );
 
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, display: 'grid', gap: 12 }}>
-      <h1 style={{ margin: 0 }}>{viewer.hold === JUNIORS_OFF ? 'Not open to under-18s yet' : viewer.status === 'needs_dob' ? 'One thing before you start' : 'Almost there'}</h1>
+    <div style={{ display: 'grid', gap: 12 }}>
+      <h1 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, fontSize: 28 }}>{viewer.hold === JUNIORS_OFF ? 'Not open to under-18s yet' : viewer.status === 'needs_dob' ? 'One thing before you start' : 'Almost there'}</h1>
       <p style={{ margin: 0 }}>{viewer.hold}</p>
       {viewer.status === 'needs_dob' && (
         <>
