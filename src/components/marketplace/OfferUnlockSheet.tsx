@@ -5,6 +5,7 @@ import { AppIcon } from '@/components/app/AppIcon';
 import { useDialog } from '@/components/ui/useDialog';
 import { formatScores } from '@/lib/utils/format';
 import { extractOfferHeadline, formatOfferExpiry } from '@/lib/rewards/offerHeadline';
+import { offerTermsDisplay } from '@/lib/rewards/offerTerms';
 import { usageForOffer } from '@/lib/rewards/offerUsage';
 import type { MemberOfferView } from '@/lib/awin/promotions';
 
@@ -43,7 +44,7 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
   const short = offer.scoreCost - balance;
   const expiry = formatOfferExpiry(offer.endDate);
   const usage = usageForOffer(offer);
-  const terms = offer.terms && offer.terms !== offer.title && offer.terms !== usage.usageLabel ? offer.terms : null;
+  const termsText = offerTermsDisplay(offer.terms);
 
   useEffect(() => {
     if (!copied) return;
@@ -101,8 +102,15 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
         </div>
         <p style={P}>{offer.title}</p>
         <span style={USAGE}>{usage.usageLabel}</span>
-        {expiry && <p style={NOTE}>{expiry}</p>}
-        {terms && <p style={NOTE}>{terms}</p>}
+        <section className="offer-terms" aria-labelledby="offer-terms-heading">
+          <h3 id="offer-terms-heading" className="offer-terms-head">
+            <AppIcon name="file" size={14} draw={false} />
+            Terms & conditions
+          </h3>
+          <p className="offer-terms-body">{termsText}</p>
+          {expiry && <p className="offer-terms-meta">{expiry}</p>}
+          <p className="offer-terms-meta">{usage.usageLabel}</p>
+        </section>
 
         {offer.unlocked ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>

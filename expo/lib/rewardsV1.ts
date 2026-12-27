@@ -11,7 +11,7 @@ export type MemberOfferView = {
   advertiserName: string;
   title: string;
   description: string;
-  terms: string;
+  terms: string | null;
   endDate: string | null;
   hasVoucherCode: boolean;
   scoreCost: number;

@@ -91,6 +91,8 @@ describe('Offers tile grid and Unlock & Shop sheet', () => {
     expect(host.textContent).not.toContain('Copy code');
     expect(host.textContent).not.toContain('Shop at');
     expect(host.textContent).not.toContain('VOUCHER CODE');
+    expect(host.textContent).not.toContain('Terms & conditions');
+    expect(host.textContent).not.toContain('Valid on orders over £60');
     expect(host.querySelector('.offer-tile')?.getAttribute('data-unlocked')).toBe('false');
   });
 
@@ -128,6 +130,8 @@ describe('Offers tile grid and Unlock & Shop sheet', () => {
     expect(host.textContent).toContain('Ends 31 Dec 2030');
     expect(host.textContent).toContain('Unlock for 20 Scores');
     expect(host.textContent).toContain('Unlimited uses');
+    expect(host.textContent).toContain('Terms & conditions');
+    expect(host.textContent).toContain('Valid on orders over £60');
     expect(host.textContent).not.toContain('Copy code');
   });
 
@@ -139,6 +143,8 @@ describe('Offers tile grid and Unlock & Shop sheet', () => {
     });
     expect(host.textContent).toContain('One-time offer');
     expect(host.textContent).toContain('Unlock for 20 Scores');
+    expect(host.textContent).toContain('Terms & conditions');
+    expect(host.textContent).toContain('Valid on first order only');
   });
 
   it('shows an inline shortfall on the locked sheet', () => {
@@ -159,7 +165,30 @@ describe('Offers tile grid and Unlock & Shop sheet', () => {
     expect(host.textContent).toContain('FIVEROFF');
     expect(host.textContent).toContain('Copy code');
     expect(host.textContent).toContain('Shop at Gains Nutrition');
+    expect(host.textContent).toContain('Terms & conditions');
+    expect(host.textContent).toContain('Valid on orders over £60');
     expect(host.querySelector('a')?.getAttribute('href')).toContain('clickref=shiftup_user-9_2944742');
+  });
+
+  it('shows the standard fallback on the sheet when Awin left terms blank', () => {
+    act(() => {
+      root.render(createElement(OfferUnlockSheet, {
+        offer: { ...locked, terms: null }, balance: 40, onClose: () => undefined, onUnlocked: () => undefined,
+      }));
+    });
+    expect(host.textContent).toContain('Terms & conditions');
+    expect(host.textContent).toContain('Standard retailer terms apply. Valid on eligible items at checkout; cannot be combined with other codes unless stated.');
+  });
+
+  it('keeps Terms & conditions on a redeemed one-time sheet', () => {
+    act(() => {
+      root.render(createElement(OfferUnlockSheet, {
+        offer: oneTimeUnlocked, balance: 20, onClose: () => undefined, onUnlocked: () => undefined,
+      }));
+    });
+    expect(host.textContent).toContain('Terms & conditions');
+    expect(host.textContent).toContain('Valid on first order only');
+    expect(host.textContent).toContain('Copy code');
   });
 });
 
@@ -235,14 +264,16 @@ describe('Offers UI source parity', () => {
       'src/components/marketplace/OfferCard.tsx',
       'src/components/marketplace/OfferUnlockSheet.tsx',
       'src/lib/rewards/offerUsage.ts',
+      'src/lib/rewards/offerTerms.ts',
     ].map(read).join('\n');
     const phone = [
       'expo/app/(tabs)/marketplace.tsx',
       'expo/components/OfferCard.tsx',
       'expo/components/OfferUnlockSheet.tsx',
       'src/lib/rewards/offerUsage.ts',
+      'src/lib/rewards/offerTerms.ts',
     ].map(read).join('\n');
-    for (const n of ['Unlock for', 'Copy code', 'Copied', 'Shop at', 'Unlocked', 'more Scores needed', 'Redeemed', 'Unlimited uses', 'One-time offer', 'Up to']) {
+    for (const n of ['Unlock for', 'Copy code', 'Copied', 'Shop at', 'Unlocked', 'more Scores needed', 'Redeemed', 'Unlimited uses', 'One-time offer', 'Up to', 'Terms & conditions', 'Standard retailer terms apply. Valid on eligible items at checkout; cannot be combined with other codes unless stated.']) {
       expect(web).toContain(n);
       expect(phone).toContain(n);
     }

@@ -50,8 +50,8 @@ describe('Awin promotions parsing', () => {
   it('keeps joined active vouchers and deals, and drops unjoined brands', () => {
     const list = parseLivePromotions(SAMPLE, new Date('2026-12-27T00:00:00Z'));
     expect(list.map((p) => p.promotionId)).toEqual([2944742, 11]);
-    expect(list[0]).toMatchObject({ kind: 'voucher', voucherCode: 'GAINS25', advertiserName: 'Gains Nutrition' });
-    expect(list[1]).toMatchObject({ kind: 'deal', voucherCode: null, title: 'Sale on whey' });
+    expect(list[0]).toMatchObject({ kind: 'voucher', voucherCode: 'GAINS25', advertiserName: 'Gains Nutrition', terms: '25% Off All orders Over £60' });
+    expect(list[1]).toMatchObject({ kind: 'deal', voucherCode: null, title: 'Sale on whey', terms: 'While stocks last' });
   });
 
   it('reads a bare array as well as a wrapped payload', () => {

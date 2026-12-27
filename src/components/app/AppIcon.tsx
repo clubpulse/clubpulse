@@ -26,6 +26,7 @@ export const APP_ICON: Record<string, string> = {
   search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   copy: 'M8 8h12v12H8zM4 16V4h12',
+  file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8 13h8M8 17h5',
 };
 
 /** Which icon a menu label uses. */
