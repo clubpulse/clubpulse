@@ -12,6 +12,7 @@ describe('safeAppPath', () => {
     expect(safeAppPath('/mentor-match')).toBe('/mentor-match');
     expect(safeAppPath('/opposition-intel')).toBe('/opposition-intel');
     expect(safeAppPath('/cricket-cv')).toBe('/cricket-cv');
+    expect(safeAppPath('/community/fantasy')).toBe('/community/fantasy');
   });
 
   it('falls back for anything else', () => {

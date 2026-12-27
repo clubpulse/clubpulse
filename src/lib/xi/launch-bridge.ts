@@ -1,5 +1,5 @@
-// The Community "Open The XI" card, when it runs inside the phone app's web view, asks the app to open The XI in its
-// in-app browser. Keep in step with expo/lib/xiLaunch.ts. Free of React and React Native so it can be tested on its own.
+// The Community fantasy page, when it runs inside the phone app's web view, asks the app to open The XI in its
+// in-app view. Keep in step with expo/lib/xiLaunch.ts. Free of React and React Native so it can be tested on its own.
 
 export const XI_OPEN_TYPE = 'xi:open';
 const ALLOWED_HOSTS = ['the-xi.app', 'www.the-xi.app'];
