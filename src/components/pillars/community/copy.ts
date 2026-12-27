@@ -7,8 +7,8 @@ export const COMMUNITY = {
     title: 'Connect through cricket.',
     lede: 'Share your cricket development and connect with others who are part of the game.',
     primary: 'Explore Community',
-    photo: '/site/photos/05.webp',
-    photoAlt: 'Five players walking out at dusk with their kit bags.',
+    photo: '/site/photos/01.webp',
+    photoAlt: 'An empty floodlit cricket net at dusk, with stumps on the pitch and a ball in flight.',
   },
   shared: {
     eyebrow: 'The game',

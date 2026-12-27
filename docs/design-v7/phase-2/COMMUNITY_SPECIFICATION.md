@@ -1,6 +1,6 @@
 # Community pillar specification (`/pillars/community`)
 
-Surfaces: navy hero with wide adult grassroots photograph (`05.webp`), forest editorial statement, navy desktop-web feed demo, ivory "find your place", forest eligibility, navy CTA. Accent: blue.
+Surfaces: navy hero with neutral floodlit-nets photograph (`01.webp`; `05.webp` withdrawn because the age of the people shown cannot be verified), forest editorial statement, navy desktop-web feed demo, ivory "find your place", forest eligibility, navy CTA. Accent: blue.
 
 Source: `src/components/pillars/community/{copy.ts,CommunityPage.tsx}`. Metadata title "Cricket Community | ShiftUp".
 

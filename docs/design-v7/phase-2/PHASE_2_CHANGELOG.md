@@ -8,3 +8,9 @@ Other changes: `motion.ts` smooth-scroll key handler ignores keys from inside `[
 
 Before screenshots: `screenshots/` (audit). After screenshots: `screenshots-after/` (full page at 390 and 1440 for each pillar).
 Spec headings, ledes, CTAs, process steps and metadata are implemented exactly as supplied.
+
+## Closure round
+
+- Community hero image replaced (`05.webp` withdrawn, `01.webp` used).
+- Public wellness copy corrected outside the pillar page (Parents "wellness sharing off", legacy "Parent can view", Players "energy").
+- Added: Analysis footage brief in `MEDIA_REQUIREMENTS.md`, `ACADEMY_CURRICULUM_EXPANSION.md`, two further tests, `screenshots-regression/`.

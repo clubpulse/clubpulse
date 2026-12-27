@@ -13,7 +13,7 @@ export function CommunityPage() {
             <Lede>{C.hero.lede}</Lede>
             <div className="pl-actions"><Cta href="#who" anchor="who">{C.hero.primary}</Cta></div>
           </div>
-          <div className="pl-hero-media"><Figure src={C.hero.photo} alt={C.hero.photoAlt} ratio="21 / 9" position="50% 60%" priority /></div>
+          <div className="pl-hero-media"><Figure src={C.hero.photo} alt={C.hero.photoAlt} ratio="21 / 9" position="50% 70%" priority /></div>
         </div>
       </section>
 

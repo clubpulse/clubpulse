@@ -95,3 +95,15 @@ describe('all pillars', () => {
     expect(t).toMatch(/tabKeys/);
   });
 });
+
+describe('public wellness privacy', () => {
+  it('no public site content implies parents can see wellness responses', () => {
+    const t = fs.readFileSync(path.join(process.cwd(), 'src/components/v6/site-content.ts'), 'utf8');
+    expect(t).not.toMatch(/Parent can view/);
+    expect(t).not.toMatch(/wellness sharing off/i);
+    expect(t).not.toMatch(/sleep, soreness and energy/i);
+  });
+  it('Community does not use the withdrawn photograph', () => {
+    expect(COMMUNITY.hero.photo).not.toMatch(/05\.webp|12\.webp/);
+  });
+});

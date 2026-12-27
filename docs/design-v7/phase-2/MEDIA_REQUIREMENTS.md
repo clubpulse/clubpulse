@@ -9,6 +9,20 @@ All imagery currently used is existing approved site photography, used as tempor
 | Analysis | Footage | Side-on and front-on set-up photographs at chest height | 4:5 | as shown | Describe the camera set-up | `15.webp` in use. Front-on render `3d-front-on.jpg` not used (CGI) |
 | Academy | Hero, nets | Adult coaching drill photography | 16:7, 4:5 | as shown | Describe the drill | `03.webp`, `14.webp` in use |
 | Wellness | Hero | Calm preparation photograph, adult | 4:5 | arch crop | Describe hands and kit | `04.webp` in use |
-| Community | Hero | Adult grassroots players together | 21:9 | wide / 3:2 | Describe the group | `05.webp` in use. Adult status of silhouettes cannot be verified from the file; creative owner to confirm |
+| Community | Hero | Clearly adult grassroots cricket: pavilion, ground or equipment, or consenting adult players | 21:9 | wide / 3:2 | Describe the scene | `01.webp` (empty floodlit nets, no people) in use as a neutral fallback. `05.webp` withdrawn: it shows people whose age cannot be verified. Permanent photograph still needed |
 
 Licensing and consent for new media: written consent from every adult shown, licence confirmed before use. No under-18s in Community imagery.
+
+## Analysis hero footage brief
+
+- Adult fast bowler.
+- Six to ten seconds.
+- Fixed side-on camera.
+- Full bowling action in frame.
+- Cricket practice nets.
+- Muted looping playback.
+- Appropriate licensing and written consent from the person shown.
+- No third-party branding.
+- Genuine technical annotations only where the product supports them.
+
+The video slot is built (`APPROVED_HERO_VIDEO` in `AnalysisPage.tsx`). Until footage is supplied the bowling photograph `02.webp` stays. This is not an engineering merge blocker.
