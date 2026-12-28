@@ -1,11 +1,8 @@
 import { requireClubAdminPage } from '@/lib/auth/admin-page';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { CodeCard, MemberRow } from '@/components/club/JoinManager';
+import { JoinView } from '@/components/club/JoinView';
 
 export const dynamic = 'force-dynamic';
-
-const card = { background: 'rgba(255,255,255,.05)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 18, padding: 18 } as const;
-const h2 = { fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 20, margin: '0 0 10px' } as const;
 
 // Club Admin: join code, invite link, and one-tap approval of members. A verified member gets the 20% club saving
 // (it applies while the club's plan is live), so approving is a real decision: remove ends the saving at once.
@@ -24,21 +21,16 @@ export default async function ClubJoinPage() {
   const pending = (rows ?? []).filter((r) => r.status === 'pending');
   const verified = (rows ?? []).filter((r) => r.status === 'verified');
 
+  const person = (r: { user_id: unknown }) => ({ userId: r.user_id as string, name: nameOf(r.user_id as string) });
+
   return (
-    <div style={{ display: 'grid', gap: 16, fontFamily: "'Inter', sans-serif", color: '#fff' }}>
-      <div>
-        <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 26, margin: 0 }}>Join &amp; invites</h1>
-        <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,.7)' }}>Share the code or link with members of {club?.name ?? 'your club'}. Anyone who uses it is verified and gets the 20% club saving on individual plans.</p>
-      </div>
-      <section style={card} aria-label="Join code and invite link"><CodeCard clubId={clubId} code={(club?.join_code as string | null) ?? null} link={link} /></section>
-      <section style={card} aria-label="Waiting for approval">
-        <h2 style={h2}>Waiting for approval ({pending.length})</h2>
-        {pending.length === 0 ? <p style={{ margin: 0, color: 'rgba(255,255,255,.7)' }}>Nobody is waiting.</p> : <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>{pending.map((r) => <MemberRow key={r.user_id as string} clubId={clubId} userId={r.user_id as string} name={nameOf(r.user_id as string)} status="pending" />)}</ul>}
-      </section>
-      <section style={card} aria-label="Verified members">
-        <h2 style={h2}>Verified members ({verified.length})</h2>
-        {verified.length === 0 ? <p style={{ margin: 0, color: 'rgba(255,255,255,.7)' }}>No verified members yet.</p> : <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>{verified.map((r) => <MemberRow key={r.user_id as string} clubId={clubId} userId={r.user_id as string} name={nameOf(r.user_id as string)} status="verified" />)}</ul>}
-      </section>
-    </div>
+    <JoinView
+      clubId={clubId}
+      clubName={(club?.name as string | null) ?? null}
+      code={(club?.join_code as string | null) ?? null}
+      link={link}
+      pending={pending.map(person)}
+      verified={verified.map(person)}
+    />
   );
 }

@@ -14,6 +14,7 @@ import { batMetrics, comparison, sidePose, trajectory, trend, SIZE } from './fix
 import { TodayPreview, ProgressPreview, SchedulePreview, HomePreview, StatesPreview } from './playerHome';
 import { Replay, EmptyReplay, NetLabDiagramsPreview } from './clients';
 import { RolePreview, RoleNotHeldPreview, MyJuniorsPreview, JuniorRecordPreview, ConsentPreview, CoachListPreview, CoachScreen, ClubPreview, StatesPreview as RoleStatesPreview } from './phase08';
+import { FinancePreview, JoinPreview, FixturesPreview, SquadPreview } from './phase08c';
 import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, WellnessOverviewPreview, CommunityFeedPreview, CommunityClosedPreview } from './phase07';
 
 export type Screen = { id: string; priority: 1 | 2 | 3; title: string; component: string; state: string; render: () => ReactNode };
@@ -80,6 +81,17 @@ export const SCREENS: Screen[] = [
   { id: 'club-dashboard-welfare', priority: 2, title: 'Club dashboard, welfare officer', component: 'ClubDashboard', state: 'populated', render: () => <ClubPreview role="welfare_officer" /> },
   { id: 'club-coaches', priority: 1, title: 'Club coaches (approvals)', component: 'CoachList', state: 'populated', render: () => <CoachListPreview state="populated" /> },
   { id: 'club-coaches-empty', priority: 2, title: 'Club coaches, none yet', component: 'CoachList', state: 'empty', render: () => <CoachListPreview state="empty" /> },
+  { id: 'club-finance', priority: 1, title: 'Club finance', component: 'FinanceView', state: 'populated', render: () => <FinancePreview state="populated" /> },
+  { id: 'club-finance-empty', priority: 1, title: 'Club finance, nothing logged', component: 'FinanceView', state: 'empty', render: () => <FinancePreview state="empty" /> },
+  { id: 'club-finance-unavailable', priority: 2, title: 'Club finance, figures unavailable', component: 'FinanceView', state: 'unavailable', render: () => <FinancePreview state="unavailable" /> },
+  { id: 'club-finance-no-club', priority: 2, title: 'Club finance, not in a club', component: 'FinanceView', state: 'unavailable', render: () => <FinancePreview state="no-club" /> },
+  { id: 'club-members', priority: 1, title: 'Club join and member approvals', component: 'JoinView', state: 'populated', render: () => <JoinPreview state="populated" /> },
+  { id: 'club-members-empty', priority: 1, title: 'Club join, nobody waiting', component: 'JoinView', state: 'empty', render: () => <JoinPreview state="empty" /> },
+  { id: 'club-fixtures', priority: 1, title: 'Fixtures and availability', component: 'FixturesView', state: 'populated', render: () => <FixturesPreview state="populated" /> },
+  { id: 'club-fixtures-empty', priority: 1, title: 'Fixtures, none scheduled', component: 'FixturesView', state: 'empty', render: () => <FixturesPreview state="empty" /> },
+  { id: 'club-fixtures-no-club', priority: 2, title: 'Fixtures, not in a club', component: 'FixturesView', state: 'unavailable', render: () => <FixturesPreview state="no-club" /> },
+  { id: 'club-squad', priority: 1, title: 'Squad selection (XI)', component: 'SquadView', state: 'populated', render: () => <SquadPreview state="populated" /> },
+  { id: 'club-squad-empty', priority: 1, title: 'Squad selection, no fixtures', component: 'SquadView', state: 'empty', render: () => <SquadPreview state="empty" /> },
   { id: 'role-states', priority: 2, title: 'Loading presentation', component: 'AppRouteSkeleton', state: 'loading', render: () => <RoleStatesPreview /> },
   { id: 'nav-only', priority: 2, title: 'Navigation chrome only', component: 'Sidebar, Navbar, SectionTabs, BottomNav', state: 'populated', render: () => (
     <Box label="navigation for the chosen audience"><PageTitle>Navigation preview</PageTitle><ListRow icon="cal" title="Row component" sub="Existing ListRow" tag="Tag" /></Box>) },
