@@ -1,0 +1,152 @@
+{
+ "today-adult-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "today-adult-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "today-adult-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "today-adult-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "today-adult-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "today-adult-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "progress-adult-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "progress-adult-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "progress-adult-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "progress-adult-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "progress-adult-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "progress-adult-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "schedule-adult-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "schedule-adult-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "schedule-adult-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "schedule-adult-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "schedule-adult-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "schedule-adult-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "today-junior-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "today-junior-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "today-junior-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "today-junior-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "today-junior-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "today-junior-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "progress-junior-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "progress-junior-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "progress-junior-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "progress-junior-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "progress-junior-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "progress-junior-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ }
+}
