@@ -64,7 +64,12 @@ Still unverified (needs the schema-only dump): table and column definitions beyo
 | Seed | `scenarios.sql` casts the role to `user_role` (a real bug exposed by the corrected baseline) |
 | Extensions | `pgcrypto` and `uuid-ossp` created in the `extensions` schema |
 
-### Remaining gaps (verified, not invented)
-- `public.creds_wallets` exists in production but in no repository migration. `on_profile_created` therefore is not attached in the test stack and test users get no wallet row from it.
-- `auth.users` triggers: production has `on_auth_user_created` (`create_wallet_for_user`), `on_auth_user_created_profile` (`create_profile_for_user`) and `on_auth_user_created_wallet` (`create_wallet_for_user`). The repository migrations create two of them; the duplicate `on_auth_user_created` is not reproduced.
-- Not yet verified: definitions of every other table, view, index and function (needs the schema-only dump), and storage bucket settings.
+### Gaps closed later on 2026-12-28 (read-only production catalogue queries, structure only)
+- `public.creds_wallets`: ten columns (`total_creds_balance` is generated as flexi + reward), five constraints, three indexes, RLS on, one SELECT policy (`auth.uid() = user_id`), default grants. Now in `baseline.sql`.
+- `create_wallet_for_new_user()` inserts into `creds_wallets`; `on_profile_created` is now attached unconditionally and tested.
+- `auth.users` triggers: production has `on_auth_user_created` and `on_auth_user_created_wallet` (both `create_wallet_for_user()`, which writes the older singular `creds_wallet` table that the repository does create) plus `on_auth_user_created_profile`. The first is now added in `after-migrations.sql`.
+- Observation for the owner, not changed: `create_wallet_for_user()` is attached twice, so each sign-up runs it twice; `ON CONFLICT DO NOTHING` makes that harmless.
+
+### Still open
+- No full schema-only dump has been taken. Tables, views, indexes and functions beyond those above are checked only through the repository migrations, not against production.
+- Storage bucket settings are not verified.

@@ -37,7 +37,7 @@ describe('test-environment baseline fidelity (real Postgres)', () => {
   });
   it('profiles has the production triggers (on_profile_created needs creds_wallets, a known gap) and four policies', () => {
     expect(q(`SELECT string_agg(tgname, ',' ORDER BY tgname) FROM pg_trigger WHERE tgrelid='public.profiles'::regclass AND NOT tgisinternal`))
-      .toBe('cricket_cv_hide_on_dob,profiles_guard_dob_confirmation,profiles_protect_role,profiles_updated_at');
+      .toBe('cricket_cv_hide_on_dob,on_profile_created,profiles_guard_dob_confirmation,profiles_protect_role,profiles_updated_at');
     expect(q(`SELECT string_agg(policyname, ',' ORDER BY policyname) FROM pg_policies WHERE tablename='profiles'`))
       .toBe('Users can insert own profile,Users can update own profile,Users can view own profile,profiles: read own');
   });
