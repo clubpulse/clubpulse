@@ -118,7 +118,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
                     background: done ? 'rgba(34,197,94,0.12)' : 'rgba(255,255,255,0.04)',
                     border: `1px ${isCard && !done ? 'dashed' : 'solid'} ${done ? 'rgba(34,197,94,0.35)' : current ? '#C6FF1A' : 'rgba(255,255,255,0.08)'}`,
                   }}>
-                    <span style={{ display: 'block', fontSize: '9px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap' }}>Day {day}</span>
+                    <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap' }}>Day {day}</span>
                     <span style={{ display: 'block', marginTop: '3px', fontSize: '13px', fontWeight: 800, color: done ? '#22C55E' : current ? '#C6FF1A' : 'rgba(255,255,255,0.55)' }}>
                       {isCard ? 'wrapped-present' : `+${checkin.base * mult}`}
                     </span>
@@ -138,7 +138,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
               {clubGoal.reward ? <> and the club unlocks: <strong style={{ color: '#fff' }}>{clubGoal.reward}</strong></> : null}.
             </p>
             <Meter value={clubGoal.total} max={clubGoal.goal} color="#22C55E" />
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginTop: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginTop: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
               <span><strong style={{ color: '#fff' }}>{formatScores(clubGoal.total)}</strong> of {formatScores(clubGoal.goal)}</span>
               <span>{clubGoal.contributors} {clubGoal.contributors === 1 ? 'member' : 'members'} contributing</span>
             </div>
@@ -167,7 +167,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
                 <span aria-hidden style={{ fontSize: '20px', lineHeight: 1 }}><Glyph e={c.icon} /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: c.claimed ? 'rgba(255,255,255,0.45)' : '#fff', textDecoration: c.claimed ? 'line-through' : 'none' }}>{c.title}</p>
-                  <p style={{ ...muted, fontSize: '11px' }}>{c.detail}</p>
+                  <p style={{ ...muted, fontSize: '12px' }}>{c.detail}</p>
                 </div>
                 {c.claimed ? (
                   <span style={pill('green', true)}>✓ Claimed</span>
@@ -190,7 +190,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
         <div style={card}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px', marginBottom: '8px' }}>
             <p style={{ ...cardTitle, margin: 0 }}>Club league this week</p>
-            <p style={{ ...muted, fontSize: '11px' }}>Resets Monday</p>
+            <p style={{ ...muted, fontSize: '12px' }}>Resets Monday</p>
           </div>
           {league.map((r, i) => (
             <div key={`${r.rank}-${i}`} style={{
@@ -202,7 +202,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
               <strong style={{ color: '#fff' }}>{formatScores(r.total)}</strong>
             </div>
           ))}
-          <p style={{ ...muted, fontSize: '11px', marginTop: '10px' }}>Every Score you earn this week counts, on and off the pitch.</p>
+          <p style={{ ...muted, fontSize: '12px', marginTop: '10px' }}>Every Score you earn this week counts, on and off the pitch.</p>
         </div>
       </div>
 
@@ -214,7 +214,7 @@ export function PlayPanel({ summary }: { summary: PlaySummary }) {
         ) : recent.map((e, i) => (
           <div key={e.id} style={{ ...row, borderBottom: i === recent.length - 1 ? 'none' : row.borderBottom }}>
             <span style={{ flex: 1, minWidth: 0, fontSize: '13px', color: 'rgba(255,255,255,0.7)' }}>{e.label}</span>
-            <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{formatDate(e.created_at)}</span>
+            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{formatDate(e.created_at)}</span>
             <strong style={{ color: '#22C55E', fontSize: '13px' }}>+{formatScores(e.amount)}</strong>
           </div>
         ))}

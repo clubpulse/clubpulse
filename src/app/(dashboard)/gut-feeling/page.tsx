@@ -21,11 +21,11 @@ function StatPill({ label, value, sub }: { label: string; value: string | number
       <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", letterSpacing: '-0.5px' }}>
         {value}
       </div>
-      <div style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px', marginTop: '2px' }}>
+      <div style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px', marginTop: '2px' }}>
         {label}
       </div>
       {sub && (
-        <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', marginTop: '2px' }}>{sub}</div>
+        <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', marginTop: '2px' }}>{sub}</div>
       )}
     </div>
   );
@@ -83,7 +83,7 @@ export default async function GutFeelingPage() {
       {/* Season stats */}
       {stats.total_predictions > 0 && (
         <div>
-          <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+          <p style={{ margin: '0 0 12px', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
             Season so far
           </p>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -113,7 +113,7 @@ export default async function GutFeelingPage() {
       {/* Upcoming fixtures to predict */}
       {upcoming.length > 0 && (
         <div>
-          <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+          <p style={{ margin: '0 0 12px', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
             Upcoming: make your call
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -161,7 +161,7 @@ export default async function GutFeelingPage() {
       {/* Past predictions */}
       {past.length > 0 && (
         <div>
-          <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+          <p style={{ margin: '0 0 12px', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
             Past calls
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

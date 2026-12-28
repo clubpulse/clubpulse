@@ -21,10 +21,10 @@ export function WantedListingCard({ listing, alreadyApplied = false }: Props) {
       <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
           <div>
-            <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{listing.club?.name ?? 'Unknown club'}</p>
+            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>{listing.club?.name ?? 'Unknown club'}</p>
             <h3 style={{ margin: '2px 0 0', fontSize: '15px', fontWeight: 700, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>{listing.position}</h3>
           </div>
-          <span style={{ padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 600, background: 'rgba(198,255,26,0.28)', color: '#f87171', whiteSpace: 'nowrap' }}>{listing.level_required}</span>
+          <span style={{ padding: '3px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 600, background: 'rgba(198,255,26,0.28)', color: '#f87171', whiteSpace: 'nowrap' }}>{listing.level_required}</span>
         </div>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           {listing.age_range && <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Age: {listing.age_range}</span>}

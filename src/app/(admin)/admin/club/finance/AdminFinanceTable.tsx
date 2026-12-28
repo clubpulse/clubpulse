@@ -68,7 +68,7 @@ export function AdminFinanceTable({ entries }: Props) {
           }}
         />
         {monthFilter && (
-          <button style={{ ...pillStyle(false), fontSize: '11px' }} onClick={() => setMonthFilter('')}>
+          <button style={{ ...pillStyle(false), fontSize: '12px' }} onClick={() => setMonthFilter('')}>
             Clear
           </button>
         )}
@@ -92,7 +92,7 @@ export function AdminFinanceTable({ entries }: Props) {
                 {['Date', 'Type', 'Category', 'Description', 'Amount', ''].map(h => (
                   <th key={h} style={{
                     padding: '10px 14px', textAlign: 'left',
-                    fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.7px',
+                    fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.7px',
                     color: 'rgba(255,255,255,0.3)', fontWeight: 500,
                   }}>{h}</th>
                 ))}
@@ -114,7 +114,7 @@ export function AdminFinanceTable({ entries }: Props) {
                   <td style={{ padding: '10px 14px' }}>
                     <span style={{
                       display: 'inline-block', padding: '2px 8px', borderRadius: '6px',
-                      fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px',
+                      fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px',
                       background: entry.entry_type === 'income' ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)',
                       color: entry.entry_type === 'income' ? '#22c55e' : '#ef4444',
                     }}>
@@ -138,7 +138,7 @@ export function AdminFinanceTable({ entries }: Props) {
                         border: '1px solid rgba(239,68,68,0.3)',
                         borderRadius: '6px',
                         padding: '4px 10px',
-                        fontSize: '11px',
+                        fontSize: '12px',
                         color: '#ef4444',
                         cursor: isPending ? 'not-allowed' : 'pointer',
                         fontFamily: "'Inter', sans-serif",
@@ -153,7 +153,7 @@ export function AdminFinanceTable({ entries }: Props) {
           </table>
         )}
       </div>
-      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)', margin: 0 }}>
+      <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.2)', margin: 0 }}>
         {filtered.length} of {entries.length} entries
       </p>
     </div>

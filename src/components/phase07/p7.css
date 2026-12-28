@@ -46,15 +46,15 @@
 .p7-score { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; background: var(--p7-graphite); }
 .p7-score b { font-family: var(--p7-display); font-weight: 800; font-size: 34px; line-height: 1; }
 .p7-score b small { font-size: 16px; color: rgba(255,255,255,0.65); }
-.p7-score span { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }
+.p7-score span { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }
 @media (max-width: 420px) { .p7-score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .p7-trend { background: var(--p7-carbon) !important; border: 1px solid var(--p7-hair) !important; border-radius: 10px !important; }
 .p7-legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 12px 0; padding: 0; }
 @media (max-width: 520px) { .p7-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .p7-legend li { padding: 8px 10px; border-radius: 8px; background: var(--p7-graphite); border-top: 3px solid var(--k); display: grid; gap: 2px; }
 .p7-legend b { font-family: var(--p7-display); font-weight: 800; font-size: 28px; line-height: 1; }
-.p7-legend span { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.78); }
-.p7-legend small { font-size: 11px; color: rgba(255,255,255,0.65); }
+.p7-legend span { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.78); }
+.p7-legend small { font-size: 12px; color: rgba(255,255,255,0.65); }
 .p7-trend path { stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 /* ---------- Community feed ---------- */

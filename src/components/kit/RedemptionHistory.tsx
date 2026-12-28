@@ -27,7 +27,7 @@ export function RedemptionHistory({ redemptions }: { redemptions: KitRedemption[
         <thead>
           <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
             {['Reward', 'Scores spent', 'Date', 'Status'].map((h) => (
-              <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'rgba(255,255,255,0.72)' }}>
+              <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'rgba(255,255,255,0.72)' }}>
                 {h}
               </th>
             ))}
@@ -57,7 +57,7 @@ export function RedemptionHistory({ redemptions }: { redemptions: KitRedemption[
                     display: 'inline-block',
                     padding: '2px 9px',
                     borderRadius: '6px',
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: 600,
                     background: style.background,
                     color: style.color,

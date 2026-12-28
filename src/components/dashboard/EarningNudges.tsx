@@ -52,7 +52,7 @@ export function EarningNudges() {
           </p>
         </div>
         <span style={{
-          fontSize: '10px', fontWeight: 600, textTransform: 'uppercase',
+          fontSize: '12px', fontWeight: 600, textTransform: 'uppercase',
           letterSpacing: '0.5px', color: '#D6FF5A',
           border: '1px solid rgba(198,255,26,0.4)',
           borderRadius: '6px', padding: '2px 7px',

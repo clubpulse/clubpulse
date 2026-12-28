@@ -119,11 +119,11 @@ export default async function AdminClubBiblePage() {
                   <span style={{ fontSize: '18px', flexShrink: 0, marginTop: '1px' }}><Glyph e={cfg.emoji} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                      <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '11px', color: 'rgba(255,255,255,0.35)', fontWeight: 600 }}>{m.year}</span>
-                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', padding: '1px 6px', borderRadius: '20px' }}>
+                      <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '12px', color: 'rgba(255,255,255,0.35)', fontWeight: 600 }}>{m.year}</span>
+                      <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', padding: '1px 6px', borderRadius: '20px' }}>
                         {cfg.label}
                       </span>
-                      {m.is_featured && <span style={{ fontSize: '10px', color: '#e2725b', fontWeight: 600 }}>Featured</span>}
+                      {m.is_featured && <span style={{ fontSize: '12px', color: '#e2725b', fontWeight: 600 }}>Featured</span>}
                     </div>
                     <p style={{ margin: '0 0 2px', fontSize: '13px', fontWeight: 500, color: '#fff' }}>{m.title}</p>
                     <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>{m.description}</p>

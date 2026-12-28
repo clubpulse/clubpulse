@@ -57,11 +57,11 @@ export function MyWellbeingChart({ checkins, weeks = 8 }: Props) {
         <table style={{ borderCollapse: 'separate', borderSpacing: '0 4px', width: '100%', minWidth: '400px' }}>
           <thead>
             <tr>
-              <th style={{ width: '80px', textAlign: 'left', fontSize: '11px', color: 'rgba(255,255,255,0.72)', fontWeight: 500, paddingBottom: '6px' }}>
+              <th style={{ width: '80px', textAlign: 'left', fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontWeight: 500, paddingBottom: '6px' }}>
                 Week
               </th>
               {allWeeks.map((w) => (
-                <th key={w} style={{ textAlign: 'center', fontSize: '10px', color: 'rgba(255,255,255,0.25)', fontWeight: 500, paddingBottom: '6px', minWidth: '36px' }}>
+                <th key={w} style={{ textAlign: 'center', fontSize: '12px', color: 'rgba(255,255,255,0.25)', fontWeight: 500, paddingBottom: '6px', minWidth: '36px' }}>
                   {formatWeek(w)}
                 </th>
               ))}
@@ -70,7 +70,7 @@ export function MyWellbeingChart({ checkins, weeks = 8 }: Props) {
           <tbody>
             {(['physical_rating', 'mental_rating'] as const).map((field) => (
               <tr key={field}>
-                <td style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', paddingRight: '8px', whiteSpace: 'nowrap' }}>
+                <td style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', paddingRight: '8px', whiteSpace: 'nowrap' }}>
                   {field === 'physical_rating' ? 'Physical' : 'Mental'}
                 </td>
                 {allWeeks.map((w) => {
@@ -90,7 +90,7 @@ export function MyWellbeingChart({ checkins, weeks = 8 }: Props) {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: '11px',
+                            fontSize: '12px',
                             color: '#fff',
                             fontWeight: 700,
                           }}
@@ -120,7 +120,7 @@ export function MyWellbeingChart({ checkins, weeks = 8 }: Props) {
         {[1,2,3,4,5].map((r) => (
           <div key={r} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
             <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: ratingColor(r), flexShrink: 0 }} />
-            <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)' }}>{r}: {RATING_LABELS[r].label}</span>
+            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{r}: {RATING_LABELS[r].label}</span>
           </div>
         ))}
       </div>

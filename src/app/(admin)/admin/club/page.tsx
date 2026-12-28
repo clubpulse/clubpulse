@@ -146,7 +146,7 @@ export default async function ClubOverviewPage() {
               border: '1px solid rgba(255,255,255,0.07)',
               borderRadius: '14px', padding: '16px',
             }}>
-              <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+              <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
                 {stat.label}
               </p>
               <p style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '32px', color: '#fff', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
@@ -192,7 +192,7 @@ export default async function ClubOverviewPage() {
                   background: 'rgba(255,255,255,0.07)',
                 }} />
                 <span style={{
-                  fontSize: '11px', fontWeight: 700, letterSpacing: '0.8px',
+                  fontSize: '12px', fontWeight: 700, letterSpacing: '0.8px',
                   textTransform: 'uppercase', color: group.color, whiteSpace: 'nowrap',
                 }}>
                   {group.section}

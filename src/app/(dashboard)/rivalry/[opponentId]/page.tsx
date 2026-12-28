@@ -29,17 +29,17 @@ export default async function RivalryPage({ params }: { params: Promise<{ oppone
         <div style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,180,180,0.6)', marginBottom: '20px' }}>Head-to-Head Rivalry</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '16px' }}>
           <div>
-            <div style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Batter</div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Batter</div>
             <div style={{ fontSize: '22px', fontWeight: 700, color: '#fff' }}>{batter.name}</div>
             <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', marginTop: '4px' }}>You</div>
           </div>
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '48px', fontWeight: 800, color: '#ff4444', lineHeight: 1 }}>{dismissals}</div>
-            <div style={{ fontSize: '11px', color: 'rgba(255,180,180,0.5)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>dismissals</div>
-            {lastDate && <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', marginTop: '6px' }}>Last: {lastDate}</div>}
+            <div style={{ fontSize: '12px', color: 'rgba(255,180,180,0.5)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>dismissals</div>
+            {lastDate && <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', marginTop: '6px' }}>Last: {lastDate}</div>}
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Bowler</div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Bowler</div>
             <div style={{ fontSize: '22px', fontWeight: 700, color: '#ff6b6b' }}>{bowler.name}</div>
             <div style={{ fontSize: '13px', color: 'rgba(255,180,180,0.4)', marginTop: '4px' }}><Glyph e="japanese-ogre" size={16} /> Nemesis</div>
           </div>
@@ -57,7 +57,7 @@ export default async function RivalryPage({ params }: { params: Promise<{ oppone
           <div key={label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '16px 20px', textAlign: 'center' }}>
             <div style={{ fontSize: '20px', marginBottom: '6px' }} aria-hidden><Glyph e={icon} /></div>
             <div style={{ fontSize: '28px', fontWeight: 700, color: '#fff', lineHeight: 1 }}>{value}</div>
-            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: '4px' }}>{label}</div>
+            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: '4px' }}>{label}</div>
           </div>
         ))}
       </div>

@@ -74,7 +74,7 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
   };
 
   const labelStyle: React.CSSProperties = {
-    fontSize: '11px',
+    fontSize: '12px',
     color: 'rgba(255,255,255,0.72)',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
@@ -244,12 +244,12 @@ export function AdminRafflePanel({ clubId, activeRaffles, pastRaffles }: Props) 
               }}>
                 <div>
                   <p style={{ margin: '0 0 2px', fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{r.title}</p>
-                  <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                  <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                     {r.drawn_at ? new Date(r.drawn_at).toLocaleDateString('en-GB') : r.status}
                   </p>
                 </div>
                 <span style={{
-                  fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '999px',
+                  fontSize: '12px', fontWeight: 600, padding: '2px 8px', borderRadius: '999px',
                   background: r.status === 'drawn' ? 'rgba(148,163,184,0.1)' : 'rgba(248,113,113,0.1)',
                   color: r.status === 'drawn' ? '#94a3b8' : '#f87171',
                 }}>

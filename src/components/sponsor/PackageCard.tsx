@@ -60,7 +60,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ fontSize: '28px' }} aria-hidden><Glyph e={config.emoji} /></span>
           <div>
-            <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.7px', color: 'rgba(255,255,255,0.72)', margin: '0 0 2px' }}>
+            <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.7px', color: 'rgba(255,255,255,0.72)', margin: '0 0 2px' }}>
               {config.label}
             </p>
             <h3 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: 0 }}>
@@ -72,7 +72,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
           <p style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '20px', color: '#fff', margin: 0 }}>
             {pkg.scores_cost.toLocaleString()}
           </p>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Scores</p>
+          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Scores</p>
         </div>
       </div>
 

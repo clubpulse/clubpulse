@@ -40,7 +40,7 @@ export function LeaderboardTable({
                 style={{
                   padding: '8px 12px',
                   textAlign: h === 'Rank' || h === 'Scores' || h === 'Badges' ? 'center' : 'left',
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: 600,
                   letterSpacing: '0.06em',
                   textTransform: 'uppercase',
@@ -117,7 +117,7 @@ export function LeaderboardTable({
                     >
                       {entry.full_name ?? 'Unknown'}
                       {isMe && (
-                        <span style={{ marginLeft: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                        <span style={{ marginLeft: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                           (you)
                         </span>
                       )}

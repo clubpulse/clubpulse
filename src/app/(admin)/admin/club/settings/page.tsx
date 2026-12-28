@@ -73,7 +73,7 @@ export default async function ClubSettingsPage() {
           >
             <p
               style={{
-                fontSize: '10px',
+                fontSize: '12px',
                 textTransform: 'uppercase',
                 letterSpacing: '0.8px',
                 color: 'rgba(255,255,255,0.3)',

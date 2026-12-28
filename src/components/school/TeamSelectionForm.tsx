@@ -70,7 +70,7 @@ export function TeamSelectionForm({ clubId, members, onSuccess }: TeamSelectionF
     outline: 'none', boxSizing: 'border-box',
   };
   const labelStyle: React.CSSProperties = {
-    display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.72)',
+    display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.72)',
     textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px',
   };
 
@@ -142,7 +142,7 @@ export function TeamSelectionForm({ clubId, members, onSuccess }: TeamSelectionF
                 />
                 <span style={{ fontSize: '13px', color: checked ? '#fff' : 'rgba(255,255,255,0.6)' }}>{name}</span>
                 {checked && (
-                  <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#f87171', fontWeight: 600 }}>
+                  <span style={{ marginLeft: 'auto', fontSize: '12px', color: '#f87171', fontWeight: 600 }}>
                     #{Array.from(selected).indexOf(m.user_id) + 1}
                   </span>
                 )}

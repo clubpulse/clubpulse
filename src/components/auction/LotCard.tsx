@@ -90,17 +90,17 @@ export function LotCard({ lot, currentUserId, balance }: LotCardProps) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {lot.display_name}
-            {isSelf && <span style={{ marginLeft: '6px', fontSize: '10px', color: 'rgba(255,255,255,0.72)' }}>(you)</span>}
+            {isSelf && <span style={{ marginLeft: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>(you)</span>}
           </p>
           {lot.role && (
-            <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{lot.role}</p>
+            <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{lot.role}</p>
           )}
         </div>
         <span style={{
           flexShrink: 0,
           padding: '3px 9px',
           borderRadius: '20px',
-          fontSize: '11px',
+          fontSize: '12px',
           fontWeight: 600,
           background: 'rgba(198,255,26,0.15)',
           color: '#C6FF1A',
@@ -120,7 +120,7 @@ export function LotCard({ lot, currentUserId, balance }: LotCardProps) {
         gap: '8px',
       }}>
         <div>
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Current bid</p>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Current bid</p>
           <p style={{ margin: '2px 0 0', fontSize: '18px', fontWeight: 700, color: isTopBidder ? '#4ade80' : '#fff' }}>
             {lot.current_bid ? `${lot.current_bid} Scores` : 'No bids yet'}
           </p>
@@ -129,7 +129,7 @@ export function LotCard({ lot, currentUserId, balance }: LotCardProps) {
           <span style={{
             padding: '3px 10px',
             borderRadius: '20px',
-            fontSize: '11px',
+            fontSize: '12px',
             fontWeight: 600,
             background: 'rgba(74,222,128,0.15)',
             color: '#4ade80',

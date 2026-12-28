@@ -143,11 +143,11 @@ export default async function AuctionPage() {
               }}>
                 <div>
                   <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#fff' }}>{lot.display_name}</p>
-                  {lot.role && <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{lot.role}</p>}
+                  {lot.role && <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{lot.role}</p>}
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <p style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#4ade80' }}>{lot.current_bid} Scores</p>
-                  <p style={{ margin: 0, fontSize: '11px', color: 'rgba(74,222,128,0.6)' }}>Leading</p>
+                  <p style={{ margin: 0, fontSize: '12px', color: 'rgba(74,222,128,0.6)' }}>Leading</p>
                 </div>
               </div>
             ))}

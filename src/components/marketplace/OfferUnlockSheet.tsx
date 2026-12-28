@@ -25,7 +25,7 @@ const CODE: React.CSSProperties = {
 };
 const USAGE: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', minHeight: '22px', padding: '0 8px',
-  borderRadius: '4px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em',
+  borderRadius: '4px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em',
   background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.28)', color: 'rgba(255,255,255,0.86)',
 };
 

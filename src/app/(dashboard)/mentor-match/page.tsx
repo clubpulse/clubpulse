@@ -107,17 +107,17 @@ export default async function MentorMatchPage() {
             <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', marginBottom: '20px' }}>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff' }}>{myMentorProfile.total_sessions}</div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Total sessions</div>
+                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Total sessions</div>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff' }}>
                   {myMentorProfile.avg_rating != null ? myMentorProfile.avg_rating.toFixed(1) : '—'}
                 </div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Avg rating</div>
+                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Avg rating</div>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff' }}>{activeMentees.length}</div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Active mentees</div>
+                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Active mentees</div>
               </div>
             </div>
 

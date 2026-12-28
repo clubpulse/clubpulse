@@ -66,7 +66,7 @@ export default async function CommunityPotPage() {
         padding: '28px',
         textAlign: 'center',
       }}>
-        <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)', margin: '0 0 10px' }}>
+        <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)', margin: '0 0 10px' }}>
           Scores in the pot
         </p>
         <p style={{

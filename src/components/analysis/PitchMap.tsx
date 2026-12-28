@@ -259,7 +259,7 @@ function StatPill({ label, value }: { label: string; value: string }) {
       <span style={{ fontSize: '18px', fontWeight: 700, color: '#f0ece4', letterSpacing: '-0.5px' }}>
         {value}
       </span>
-      <span style={{ fontSize: '10px', color: 'rgba(240,236,228,0.45)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+      <span style={{ fontSize: '12px', color: 'rgba(240,236,228,0.45)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
         {label}
       </span>
     </div>
@@ -313,7 +313,7 @@ export default function PitchMap({
       />
 
       {/* Legend */}
-      <ul aria-label="Pitch map key" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', justifyContent: 'center', margin: 0, padding: 0, listStyle: 'none', fontSize: '11px', color: 'rgba(245,244,239,0.7)' }}>
+      <ul aria-label="Pitch map key" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', justifyContent: 'center', margin: 0, padding: 0, listStyle: 'none', fontSize: '12px', color: 'rgba(245,244,239,0.7)' }}>
         <li style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span aria-hidden style={{ width: 9, height: 9, borderRadius: 9, background: C.bounceFill, border: `1px solid ${C.bounceRing}` }} />Bounce point</li>
         <li style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span aria-hidden style={{ width: 16, height: 0, borderTop: `2px dashed ${C.trajectory}` }} />Ball path</li>
         <li style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span aria-hidden style={{ width: 16, height: 0, borderTop: `2px solid ${C.swingArrow}` }} />Swing</li>
@@ -338,7 +338,7 @@ export default function PitchMap({
           value={bounceFrame != null ? `fr ${bounceFrame}` : '—'}
         />
       </div>
-      <p style={{ margin: 0, fontSize: '11px', color: 'rgba(245,244,239,0.55)', textAlign: 'center' }}>Swing is shown in video pixels, not metres.</p>
+      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(245,244,239,0.55)', textAlign: 'center' }}>Swing is shown in video pixels, not metres.</p>
     </div>
   );
 }

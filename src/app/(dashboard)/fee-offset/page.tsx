@@ -112,7 +112,7 @@ export default async function FeeOffsetPage() {
                       <p style={{ margin: '0 0 2px', fontSize: '18px', fontWeight: 700, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
                         {tile.value}
                       </p>
-                      <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         {tile.label}
                       </p>
                     </div>
@@ -141,13 +141,13 @@ export default async function FeeOffsetPage() {
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                         <div>
-                          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores spent</p>
+                          <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores spent</p>
                           <p style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#C6FF1A', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
                             {myApplication.scores_applied.toLocaleString()}
                           </p>
                         </div>
                         <div>
-                          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fee discount</p>
+                          <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fee discount</p>
                           <p style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#4ade80', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
                             {formatPounds(myApplication.pence_offset)}
                           </p>

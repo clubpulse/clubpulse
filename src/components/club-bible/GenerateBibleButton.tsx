@@ -49,7 +49,7 @@ export function GenerateBibleButton({ clubId, generationCount }: Props) {
         <p style={{ fontSize: '12px', color: '#f87171', margin: 0, fontFamily: "'Inter', sans-serif" }}>{error}</p>
       )}
       {generationCount > 0 && !isPending && (
-        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', margin: 0, fontFamily: "'Inter', sans-serif" }}>
+        <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: 0, fontFamily: "'Inter', sans-serif" }}>
           Generated {generationCount} time{generationCount !== 1 ? 's' : ''} total
         </p>
       )}

@@ -32,7 +32,7 @@ function StatChip({ label, value }: { label: string; value: number }) {
       <span style={{ fontSize: 16, fontWeight: 700, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
         {value.toLocaleString()}
       </span>
-      <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+      <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
         {label}
       </span>
     </div>
@@ -89,7 +89,7 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
             <span style={{
-              fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 20,
+              fontSize: 12, fontWeight: 600, padding: '2px 8px', borderRadius: 20,
               background: isLegend ? 'rgba(212,175,55,0.15)' : 'rgba(255,255,255,0.07)',
               color: isLegend ? 'rgba(212,175,55,0.9)' : 'rgba(255,255,255,0.5)',
               letterSpacing: '0.04em',
@@ -137,7 +137,7 @@ export function LegacyCard({ legacy }: { legacy: PlayerLegacy }) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {legacy.honours.map((h) => (
             <span key={h} style={{
-              fontSize: 11, padding: '3px 9px', borderRadius: 20,
+              fontSize: 12, padding: '3px 9px', borderRadius: 20,
               background: isLegend ? 'rgba(212,175,55,0.1)' : 'rgba(198,255,26,0.18)',
               color: isLegend ? 'rgba(212,175,55,0.85)' : 'rgba(252,165,165,0.8)',
               border: isLegend ? '1px solid rgba(212,175,55,0.2)' : '1px solid rgba(198,255,26,0.35)',

@@ -35,7 +35,7 @@ export function PostBubble({ post, isOwn }: PostBubbleProps) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: '11px',
+          fontSize: '12px',
           fontWeight: 700,
           color: '#fff',
           flexShrink: 0,
@@ -47,7 +47,7 @@ export function PostBubble({ post, isOwn }: PostBubbleProps) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: isOwn ? 'flex-end' : 'flex-start' }}>
         {!isOwn && (
-          <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif", paddingLeft: '4px' }}>
+          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif", paddingLeft: '4px' }}>
             {post.display_name ?? 'Member'}
           </span>
         )}
@@ -70,7 +70,7 @@ export function PostBubble({ post, isOwn }: PostBubbleProps) {
           </p>
         </div>
 
-        <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)', fontFamily: "'Inter', sans-serif", paddingLeft: '4px', paddingRight: '4px' }}>
+        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', fontFamily: "'Inter', sans-serif", paddingLeft: '4px', paddingRight: '4px' }}>
           {formatTime(post.created_at)}
         </span>
       </div>

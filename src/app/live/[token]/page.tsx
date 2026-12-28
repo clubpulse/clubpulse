@@ -13,7 +13,7 @@ const EVENT_COLOURS: Record<string, string> = {
   milestone: '#facc15', wicket: '#f87171', boundary: '#C6FF1A', six: '#c084fc', result: '#4ade80', update: 'rgba(255,255,255,0.55)',
 };
 
-const th: React.CSSProperties = { padding: '10px 12px', color: 'rgba(255,255,255,0.35)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: 'center' };
+const th: React.CSSProperties = { padding: '10px 12px', color: 'rgba(255,255,255,0.35)', fontWeight: 600, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: 'center' };
 const td: React.CSSProperties = { padding: '10px 12px', color: 'rgba(255,255,255,0.7)', textAlign: 'center', fontSize: 13 };
 
 // Public, read-only scorecard. No sign-in. Refreshes every ten seconds while the match is live.

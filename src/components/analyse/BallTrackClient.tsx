@@ -250,7 +250,7 @@ function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame, releaseKph }:
         background: 'rgba(0,0,0,0.6)',
         borderRadius: '8px',
         padding:    '6px 10px',
-        fontSize:   '11px',
+        fontSize: '12px',
         color:      'rgba(240,236,228,0.7)',
         lineHeight: 1.6,
         backdropFilter: 'blur(4px)',
@@ -298,7 +298,7 @@ function DeliverySummary({ result }: { result: TrackResult }) {
       <dl style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
         {rows.map(([label, value]) => (
           <div key={label}>
-            <dt style={{ fontSize: '11px', color: 'rgba(240,236,228,0.4)', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '3px' }}>
+            <dt style={{ fontSize: '12px', color: 'rgba(240,236,228,0.4)', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '3px' }}>
               {label}
             </dt>
             <dd style={{ fontSize: '15px', fontWeight: 600, color: '#f0ece4', margin: 0 }}>
@@ -307,7 +307,7 @@ function DeliverySummary({ result }: { result: TrackResult }) {
           </div>
         ))}
       </dl>
-      <p style={{ fontSize: '11px', color: 'rgba(240,236,228,0.3)', marginTop: '16px', lineHeight: 1.5 }}>
+      <p style={{ fontSize: '12px', color: 'rgba(240,236,228,0.3)', marginTop: '16px', lineHeight: 1.5 }}>
         {calNote}
       </p>
     </div>
@@ -615,7 +615,7 @@ export function BallTrackClient() {
             >
               {/* Pitch map */}
               <div>
-                <p style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(240,236,228,0.35)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '12px' }}>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(240,236,228,0.35)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '12px' }}>
                   Pitch Map
                 </p>
                 <PitchMap
@@ -630,7 +630,7 @@ export function BallTrackClient() {
 
               {/* Delivery summary */}
               <div>
-                <p style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(240,236,228,0.35)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '12px' }}>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(240,236,228,0.35)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '12px' }}>
                   Delivery Stats
                 </p>
                 <DeliverySummary result={result} />

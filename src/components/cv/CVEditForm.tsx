@@ -369,7 +369,7 @@ export function CVEditForm({ cv, onSaved }: Props) {
                         padding: '6px 8px',
                         color: '#6b7280',
                         fontWeight: 600,
-                        fontSize: '11px',
+                        fontSize: '12px',
                         textTransform: 'uppercase',
                         letterSpacing: '0.04em',
                         borderBottom: '1px solid #1f2937',
@@ -466,7 +466,7 @@ function Toggle({
   return (
     <label className="p9c-check" style={{ justifyContent: 'space-between', padding: '4px 12px', background: '#0A1024', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 8, cursor: 'pointer' }}>
       <span>{label}</span>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: checked ? '#4ade80' : 'rgba(255,255,255,0.78)' }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: checked ? '#4ade80' : 'rgba(255,255,255,0.78)' }}>
         {checked ? 'Shown' : 'Hidden'}
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       </span>

@@ -113,7 +113,7 @@ export default async function AdminInjuryIntelPage() {
                 </div>
               </div>
               <span style={{
-                fontSize: '11px', fontWeight: 600, letterSpacing: '0.05em',
+                fontSize: '12px', fontWeight: 600, letterSpacing: '0.05em',
                 color: 'rgba(255,255,255,0.25)', textTransform: 'uppercase',
               }}>
                 anonymised

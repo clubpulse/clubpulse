@@ -85,7 +85,7 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
                 <p style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: 0 }}>
                   {s.scores_paid.toLocaleString()}
                 </p>
-                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Scores</p>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Scores</p>
               </div>
             </div>
 

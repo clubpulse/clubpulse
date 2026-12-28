@@ -75,7 +75,7 @@ export default async function TravelPage() {
               padding: '16px',
             }}
           >
-            <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)', margin: '0 0 8px' }}>
+            <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)', margin: '0 0 8px' }}>
               {tile.label}
             </p>
             <p style={{
@@ -157,7 +157,7 @@ export default async function TravelPage() {
                       {tour.description}
                     </p>
                   )}
-                  <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
+                  <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
                     {tour.participant_count ?? 0} going · Base {tour.base_creds_reward} + {tour.bonus_per_day}/day
                   </p>
                 </div>

@@ -109,7 +109,7 @@ export default async function AdminMatchMoodPage() {
             padding: '24px',
             fontFamily: "'Inter', sans-serif",
           }}>
-            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>
+            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>
               Next Match: {new Date(nextFixture.match_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
             </div>
             <div style={{ fontSize: '20px', fontWeight: 700, color: '#fff', marginBottom: '20px' }}>

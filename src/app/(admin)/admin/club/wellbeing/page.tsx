@@ -145,7 +145,7 @@ export default async function AdminWellbeingPage() {
                   Week of {formatWeek(week.check_week)}
                 </h3>
                 <span style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   color: 'rgba(255,255,255,0.35)',
                   background: 'rgba(255,255,255,0.06)',
                   padding: '3px 8px',
@@ -163,10 +163,10 @@ export default async function AdminWellbeingPage() {
                   </p>
                   <RatingBar value={Number(week.avg_physical)} />
                   <div style={{ marginTop: '6px', display: 'flex', gap: '12px' }}>
-                    <span style={{ fontSize: '11px', color: '#dc2626' }}>
+                    <span style={{ fontSize: '12px', color: '#dc2626' }}>
                       {week.physical_concern_count} concern{week.physical_concern_count === 1 ? '' : 's'} (≤2)
                     </span>
-                    <span style={{ fontSize: '11px', color: '#059669' }}>
+                    <span style={{ fontSize: '12px', color: '#059669' }}>
                       {week.physical_good_count} good (≥4)
                     </span>
                   </div>
@@ -179,10 +179,10 @@ export default async function AdminWellbeingPage() {
                   </p>
                   <RatingBar value={Number(week.avg_mental)} />
                   <div style={{ marginTop: '6px', display: 'flex', gap: '12px' }}>
-                    <span style={{ fontSize: '11px', color: '#dc2626' }}>
+                    <span style={{ fontSize: '12px', color: '#dc2626' }}>
                       {week.mental_concern_count} concern{week.mental_concern_count === 1 ? '' : 's'} (≤2)
                     </span>
-                    <span style={{ fontSize: '11px', color: '#059669' }}>
+                    <span style={{ fontSize: '12px', color: '#059669' }}>
                       {week.mental_good_count} good (≥4)
                     </span>
                   </div>

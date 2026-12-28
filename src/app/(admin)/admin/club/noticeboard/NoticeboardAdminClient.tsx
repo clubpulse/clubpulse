@@ -239,7 +239,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
                   <span style={{
-                    fontSize: '11px', fontWeight: 700,
+                    fontSize: '12px', fontWeight: 700,
                     padding: '2px 8px', borderRadius: '999px',
                     background: 'rgba(255,255,255,0.07)',
                     color: 'rgba(255,255,255,0.6)',
@@ -248,10 +248,10 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
                     <Glyph e={cfg.emoji} /> {cfg.label}
                   </span>
                   {notice.is_pinned && (
-                    <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>Pinned</span>
+                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>Pinned</span>
                   )}
                   {isExpired && (
-                    <span style={{ fontSize: '11px', color: '#f87171' }}>Expired</span>
+                    <span style={{ fontSize: '12px', color: '#f87171' }}>Expired</span>
                   )}
                 </div>
                 <p style={{ margin: '0 0 4px', fontWeight: 600, fontSize: '14px', color: '#fff' }}>{notice.title}</p>

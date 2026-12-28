@@ -49,7 +49,7 @@ export function PollCard({ post, currentUserId, onUpdate }: PollCardProps) {
         }}>
           Poll
         </span>
-        <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
+        <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
           {post.display_name ?? 'Admin'} · {formatDate(post.created_at)}
         </span>
       </div>

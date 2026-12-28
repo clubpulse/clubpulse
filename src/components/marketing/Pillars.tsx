@@ -83,7 +83,7 @@ export function Pillars() {
                       <span style={{ color: p.colour }} aria-hidden>●</span>
                       <span>
                         {i.text}
-                        <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: STATUS_COLOUR[i.status], border: `1px solid ${STATUS_COLOUR[i.status]}66`, borderRadius: 99, padding: '1px 8px', whiteSpace: 'nowrap' }}>{STATUS_LABEL[i.status]}</span>
+                        <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 700, color: STATUS_COLOUR[i.status], border: `1px solid ${STATUS_COLOUR[i.status]}66`, borderRadius: 99, padding: '1px 8px', whiteSpace: 'nowrap' }}>{STATUS_LABEL[i.status]}</span>
                       </span>
                     </li>
                   ))}

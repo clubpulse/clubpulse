@@ -136,12 +136,12 @@ export function LogSessionForm({ request, onLogged }: Props) {
       }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#f87171' }}>+{preview.mentor}</div>
-          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>Your Scores</div>
+          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>Your Scores</div>
         </div>
         <div style={{ width: '1px', background: 'rgba(255,255,255,0.08)' }} />
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '20px', fontWeight: 800, color: '#f87171' }}>+{preview.mentee}</div>
-          <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>Mentee Scores</div>
+          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>Mentee Scores</div>
         </div>
       </div>
 

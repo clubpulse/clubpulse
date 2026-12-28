@@ -167,7 +167,7 @@ export default function ScoresPage() {
                 <div className="sr-milestone-bar" style={{flex:1}}>
                   <div className="sr-milestone-fill" style={{width:'50%',background:'linear-gradient(90deg,#C6FF1A,#e8c86a)'}} />
                 </div>
-                <span style={{fontSize:'10px',color:'var(--gold)',fontWeight:700}}>250/500 · £0.50</span>
+                <span style={{fontSize: '12px',color:'var(--gold)',fontWeight:700}}>250/500 · £0.50</span>
               </div>
             </div>
           </div>

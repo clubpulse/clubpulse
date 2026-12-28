@@ -246,7 +246,7 @@ function SlotsTab({ clubId, slots, onReload }: { clubId: string; slots: JuniorSl
             </p>
           </div>
           <span style={{
-            fontSize: '11px', padding: '3px 8px', borderRadius: '6px',
+            fontSize: '12px', padding: '3px 8px', borderRadius: '6px',
             background: slot.is_available ? 'rgba(74,222,128,0.1)' : 'rgba(255,255,255,0.05)',
             color: slot.is_available ? '#4ade80' : 'rgba(255,255,255,0.3)',
             border: `1px solid ${slot.is_available ? 'rgba(74,222,128,0.2)' : 'rgba(255,255,255,0.08)'}`,
@@ -303,7 +303,7 @@ function SponsorshipsTab({ sponsorships, onReload }: { sponsorships: Sponsorship
 function ActiveBadge({ active }: { active: boolean }) {
   return (
     <span style={{
-      fontSize: '11px', padding: '3px 8px', borderRadius: '6px',
+      fontSize: '12px', padding: '3px 8px', borderRadius: '6px',
       background: active ? 'rgba(74,222,128,0.1)' : 'rgba(255,255,255,0.05)',
       color: active ? '#4ade80' : 'rgba(255,255,255,0.3)',
       border: `1px solid ${active ? 'rgba(74,222,128,0.2)' : 'rgba(255,255,255,0.08)'}`,
@@ -321,7 +321,7 @@ function StatusBadge({ status }: { status: Sponsorship['status'] }) {
   }[status];
   return (
     <span style={{
-      fontSize: '11px', padding: '3px 8px', borderRadius: '6px',
+      fontSize: '12px', padding: '3px 8px', borderRadius: '6px',
       background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}`,
     }}>
       {cfg.label}

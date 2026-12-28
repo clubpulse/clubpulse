@@ -149,7 +149,7 @@ export function DressingRoomClient({
                     background: '#f59e0b',
                     color: '#000',
                     borderRadius: '999px',
-                    fontSize: '10px',
+                    fontSize: '12px',
                     fontWeight: 700,
                     padding: '1px 6px',
                     lineHeight: 1.4,

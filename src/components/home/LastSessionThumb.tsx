@@ -29,7 +29,7 @@ export function LastSessionThumb({ src }: { src: string | null }) {
           <AppIcon name="clip" size={28} stroke={1.9} draw={false} />
         </span>
       )}
-      <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '16px 6px 6px', background: 'linear-gradient(to top, rgba(10,16,36,.92), rgba(10,16,36,0))', color: '#fff', fontSize: 11, fontWeight: 600, textAlign: 'left' }}>Last session</span>
+      <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '16px 6px 6px', background: 'linear-gradient(to top, rgba(10,16,36,.92), rgba(10,16,36,0))', color: '#fff', fontSize: 12, fontWeight: 600, textAlign: 'left' }}>Last session</span>
     </Link>
   );
 }

@@ -29,7 +29,7 @@
 .p10c-link { color: var(--p10c-lime); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .p10c-skel { display: block; height: 14px; border-radius: 4px; background: rgba(255,255,255,0.08); }
 .p10c-skel + .p10c-skel { margin-top: 10px; }
-.p10c-kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.8); }
+.p10c-kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.8); }
 
 /* Buttons, fields */
 .p10c-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); background: transparent; color: #fff; font: 700 13px Inter, sans-serif; cursor: pointer; text-decoration: none; }
@@ -43,7 +43,7 @@
 .p10c-btn.block { width: 100%; }
 .p10c-field { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22); background: var(--p10c-navy); color: #fff; font: 13px Inter, sans-serif; }
 textarea.p10c-field { min-height: 88px; resize: vertical; line-height: 1.5; }
-.p10c-label { display: block; margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.8); }
+.p10c-label { display: block; margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.8); }
 .p10c-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 .p10c-form .wide { grid-column: 1 / -1; }
 .p10c-form > div, .p10c-fieldgroup { display: grid; gap: 4px; align-content: start; min-width: 0; }
@@ -55,7 +55,7 @@ textarea.p10c-field { min-height: 88px; resize: vertical; line-height: 1.5; }
 .p10c-check input { width: 20px; height: 20px; accent-color: var(--p10c-lime); }
 
 /* Tags: status is always written out, never colour alone */
-.p10c-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.28); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: rgba(255,255,255,0.86); background: rgba(255,255,255,0.04); }
+.p10c-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.28); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: rgba(255,255,255,0.86); background: rgba(255,255,255,0.04); }
 .p10c-tag[data-kind='ok'] { color: var(--p10c-ok); border-color: rgba(74,222,128,0.5); }
 .p10c-tag[data-kind='warn'] { color: var(--p10c-warn); border-color: rgba(251,191,36,0.5); }
 .p10c-tag[data-kind='err'] { color: var(--p10c-bad); border-color: rgba(248,113,113,0.5); }
@@ -64,9 +64,9 @@ textarea.p10c-field { min-height: 88px; resize: vertical; line-height: 1.5; }
 /* Figures */
 .p10c-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
 .p10c-figure { display: grid; gap: 4px; padding: 12px 14px; border-radius: 8px; background: var(--p10c-graphite); border-top: 3px solid var(--k, rgba(255,255,255,0.3)); min-width: 0; }
-.p10c-figure span { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.8); }
+.p10c-figure span { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.8); }
 .p10c-figure b { font-family: var(--p10c-display); font-weight: 800; font-size: clamp(24px, 5vw, 36px); line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.p10c-figure small { font-size: 11px; color: rgba(255,255,255,0.7); }
+.p10c-figure small { font-size: 12px; color: rgba(255,255,255,0.7); }
 
 /* Lists and rows */
 .p10c-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -85,7 +85,7 @@ textarea.p10c-field { min-height: 88px; resize: vertical; line-height: 1.5; }
 .p10c-sub > .p10c-kicker { margin-bottom: 2px; }
 .p10c-consents { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
 .p10c-consent { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 6px 10px; border-radius: 6px; background: var(--p10c-graphite); font-size: 12px; color: rgba(255,255,255,0.86); }
-.p10c-consent b { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+.p10c-consent b { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 .p10c-consent[data-state='granted'] b { color: var(--p10c-ok); } .p10c-consent[data-state='withdrawn'] b { color: var(--p10c-bad); } .p10c-consent[data-state='none'] b { color: rgba(255,255,255,0.7); }
 
 /* Grids of cards */
@@ -96,18 +96,18 @@ textarea.p10c-field { min-height: 88px; resize: vertical; line-height: 1.5; }
 .p10c-card .sub { font-size: 12px; line-height: 1.45; color: rgba(255,255,255,0.78); }
 .p10c-pool { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 18px; border-radius: 8px; background: var(--p10c-graphite); border-top: 3px solid var(--p10c-lime); }
 .p10c-pool b { display: block; font-family: var(--p10c-display); font-weight: 800; font-size: 40px; line-height: 1; color: var(--p10c-lime); font-variant-numeric: tabular-nums; }
-.p10c-pool small { display: block; margin-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.8); }
+.p10c-pool small { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.8); }
 .p10c-pool .face { text-align: right; }
 .p10c-pool .face b { font-size: 22px; color: #fff; }
 
 /* Offer tiles and sheet content */
-.p10c-tile-top { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 0 8px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.86); font-variant-numeric: tabular-nums; }
+.p10c-tile-top { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.86); font-variant-numeric: tabular-nums; }
 .p10c-tile-top[data-kind='unlocked'] { color: var(--p10c-lime); }
 .p10c-tile-top[data-kind='redeemed'] { color: rgba(255,255,255,0.7); }
 .p10c-tile-headline { margin: 0; font-family: var(--p10c-display); font-weight: 800; font-size: 28px; line-height: 1.02; color: var(--p10c-lime); }
 .p10c-tile-brand { margin: 0; font-family: var(--p10c-display); font-weight: 700; font-size: 15px; line-height: 1.25; color: #fff; }
 .p10c-tile-sub { margin: 0; font-size: 12px; line-height: 1.35; color: rgba(255,255,255,0.78); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.p10c-tile-usage { margin: auto 0 0; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,0.7); }
+.p10c-tile-usage { margin: auto 0 0; font-size: 12px; line-height: 1.35; color: rgba(255,255,255,0.7); }
 .p10c-sheet { display: flex; flex-direction: column; gap: 12px; }
 .p10c-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .p10c-sheet-head > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -131,7 +131,7 @@ textarea.p10c-field { min-height: 88px; resize: vertical; line-height: 1.5; }
 /* Ruled table */
 .p10c-table-wrap { overflow-x: auto; }
 .p10c-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-.p10c-table th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.85); border-bottom: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.04); white-space: nowrap; }
+.p10c-table th { padding: 10px 12px; text-align: left; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.85); border-bottom: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.04); white-space: nowrap; }
 .p10c-table td { padding: 10px 12px; border-bottom: 1px solid var(--p10c-hair); color: rgba(255,255,255,0.9); vertical-align: top; }
 
 /* Light pages that used white panels on a navy product (gift cards, merchant wallet, Scores Pay) */

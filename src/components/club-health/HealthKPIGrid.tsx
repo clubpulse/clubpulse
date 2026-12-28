@@ -107,7 +107,7 @@ function KPITile({ icon, label, rawValue, displayValue, unit, status }: KPITileP
         <span style={{ fontSize: '20px', lineHeight: 1 }}><Glyph e={icon} /></span>
         <span
           style={{
-            fontSize: '10px',
+            fontSize: '12px',
             fontWeight: 600,
             letterSpacing: '0.5px',
             textTransform: 'uppercase',

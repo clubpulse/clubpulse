@@ -18,7 +18,7 @@ const card: React.CSSProperties = {
 function StatusPill({ ok, label }: { ok: boolean; label: string }) {
   return (
     <span style={{
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: 600,
       padding: '2px 8px',
       borderRadius: 20,
@@ -89,7 +89,7 @@ function MemberRow({ summary }: { summary: ClubQualificationSummary }) {
           <StatusPill ok={summary.has_first_aid} label="First Aid" />
           {summary.coaching_level > 0 && (
             <span style={{
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: 600,
               padding: '2px 8px',
               borderRadius: 20,
@@ -118,7 +118,7 @@ function MemberRow({ summary }: { summary: ClubQualificationSummary }) {
               }}>
                 <span style={{ fontSize: 12 }}><Glyph e={cat?.emoji ?? ''} /></span>
                 <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', flex: 1 }}>{course?.name}</span>
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>
+                <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)' }}>
                   {new Date(q.completed_date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
                 </span>
                 {q.is_verified ? (
@@ -133,7 +133,7 @@ function MemberRow({ summary }: { summary: ClubQualificationSummary }) {
       )}
 
       {unverified.length > 0 && (
-        <p style={{ margin: 0, fontSize: 11, color: 'rgba(251,191,36,0.7)' }}>
+        <p style={{ margin: 0, fontSize: 12, color: 'rgba(251,191,36,0.7)' }}>
           {unverified.length} unverified qualification{unverified.length !== 1 ? 's' : ''}
         </p>
       )}
@@ -184,7 +184,7 @@ export default async function ClubQualificationsPage() {
             <p style={{ margin: '0 0 4px', fontSize: 22, fontWeight: 800, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
               {stat.value}
             </p>
-            <p style={{ margin: 0, fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>{stat.label}</p>
+            <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>{stat.label}</p>
           </div>
         ))}
       </div>

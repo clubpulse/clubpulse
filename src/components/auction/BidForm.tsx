@@ -47,7 +47,7 @@ export function BidForm({ lotId, minBid, balance, onSuccess, onCancel }: BidForm
 
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
         Your balance: <strong style={{ color: '#C6FF1A' }}>{balance} Scores</strong>
       </p>
 
@@ -111,7 +111,7 @@ export function BidForm({ lotId, minBid, balance, onSuccess, onCancel }: BidForm
       </div>
 
       {error && (
-        <p style={{ margin: 0, fontSize: '11px', color: '#f87171' }}>{error}</p>
+        <p style={{ margin: 0, fontSize: '12px', color: '#f87171' }}>{error}</p>
       )}
     </form>
   );

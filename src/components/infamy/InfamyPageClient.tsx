@@ -133,7 +133,7 @@ export function InfamyPageClient({
               background: 'rgba(220,38,38,0.2)',
               color: 'rgba(220,38,38,0.9)',
               fontFamily: "'Inter', sans-serif",
-              fontSize: '11px',
+              fontSize: '12px',
               fontWeight: 700,
               padding: '3px 8px',
               borderRadius: '20px',
@@ -319,7 +319,7 @@ export function InfamyPageClient({
                     <div
                       style={{
                         fontFamily: "'Inter', sans-serif",
-                        fontSize: '11px',
+                        fontSize: '12px',
                         color: 'rgba(255,255,255,0.72)',
                       }}
                     >

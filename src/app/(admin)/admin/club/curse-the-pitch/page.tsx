@@ -119,7 +119,7 @@ export default async function AdminCurseThePitchPage() {
               <thead>
                 <tr>
                   {['Condition', 'Times', 'Last seen'].map((h) => (
-                    <th key={h} style={{ padding: '10px 16px', textAlign: 'left', color: 'rgba(255,255,255,0.35)', fontWeight: 500, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.08em', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                    <th key={h} style={{ padding: '10px 16px', textAlign: 'left', color: 'rgba(255,255,255,0.35)', fontWeight: 500, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.08em', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
                       {h}
                     </th>
                   ))}

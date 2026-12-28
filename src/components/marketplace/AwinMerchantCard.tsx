@@ -25,7 +25,7 @@ export function AwinMerchantCard({ merchant, userId }: { merchant: AwinMerchant;
         <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#fff' }}>{merchant.name}</h3>
         <span style={{
           flexShrink: 0,
-          fontSize: '11px', fontWeight: 700,
+          fontSize: '12px', fontWeight: 700,
           background: 'rgba(198,255,26,0.12)',
           color: '#C6FF1A',
           borderRadius: '8px',

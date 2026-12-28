@@ -17,13 +17,13 @@ export function DonationHistory({ donations, scoresPerPound }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
       <div style={{ background: 'rgba(198,255,26,0.14)', border: '1px solid rgba(198,255,26,0.28)', borderRadius: '12px', padding: '14px 16px', display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
-        <div><p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Total donated</p><p style={{ margin: '2px 0 0', fontSize: '18px', fontWeight: 700, color: '#fff' }}>{totalScores.toLocaleString()} Scores</p></div>
-        <div><p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>£ equivalent</p><p style={{ margin: '2px 0 0', fontSize: '18px', fontWeight: 700, color: '#D6FF5A' }}>£{totalPounds}</p></div>
-        <div><p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Donations</p><p style={{ margin: '2px 0 0', fontSize: '18px', fontWeight: 700, color: '#fff' }}>{donations.length}</p></div>
+        <div><p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Total donated</p><p style={{ margin: '2px 0 0', fontSize: '18px', fontWeight: 700, color: '#fff' }}>{totalScores.toLocaleString()} Scores</p></div>
+        <div><p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>£ equivalent</p><p style={{ margin: '2px 0 0', fontSize: '18px', fontWeight: 700, color: '#D6FF5A' }}>£{totalPounds}</p></div>
+        <div><p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Donations</p><p style={{ margin: '2px 0 0', fontSize: '18px', fontWeight: 700, color: '#fff' }}>{donations.length}</p></div>
       </div>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-          <thead><tr>{['Charity','Scores','£ equiv.','Date','Message'].map(h => <th key={h} style={{ textAlign: 'left', padding: '6px 10px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid rgba(255,255,255,0.12)', whiteSpace: 'nowrap' }}>{h}</th>)}</tr></thead>
+          <thead><tr>{['Charity','Scores','£ equiv.','Date','Message'].map(h => <th key={h} style={{ textAlign: 'left', padding: '6px 10px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid rgba(255,255,255,0.12)', whiteSpace: 'nowrap' }}>{h}</th>)}</tr></thead>
           <tbody>
             {donations.map(d => (
               <tr key={d.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>

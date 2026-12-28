@@ -123,7 +123,7 @@ export function CheckinForm({ clubId }: Props) {
       </button>
 
       <p style={{
-        fontSize: '11px',
+        fontSize: '12px',
         color: 'rgba(255,255,255,0.25)',
         textAlign: 'center',
         marginTop: '12px',
@@ -178,7 +178,7 @@ function RatingRow({
               }}
             >
               <span style={{ fontSize: '22px' }}><Glyph e={info.emoji} /></span>
-              <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textAlign: 'center', lineHeight: 1.2 }}>
+              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center', lineHeight: 1.2 }}>
                 {info.label}
               </span>
             </button>

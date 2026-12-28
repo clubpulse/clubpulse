@@ -21,7 +21,7 @@ export function ScoutDataTable({ stats, session, allowReveal = false }: Props) {
   const thStyle: React.CSSProperties = {
     padding: '10px 12px',
     textAlign: 'left',
-    fontSize: '10px',
+    fontSize: '12px',
     fontWeight: 600,
     letterSpacing: '0.7px',
     textTransform: 'uppercase',
@@ -105,7 +105,7 @@ export function ScoutDataTable({ stats, session, allowReveal = false }: Props) {
                 <tr key={stat.code}>
                   <td style={codeTdStyle}>{stat.code}</td>
                   {revealed && allowReveal && (
-                    <td style={{ ...tdStyle, fontFamily: 'monospace', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                    <td style={{ ...tdStyle, fontFamily: 'monospace', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                       {codeToUserId[stat.code] ?? '—'}
                     </td>
                   )}

@@ -15,7 +15,7 @@ const CATEGORIES = Object.entries(MILESTONE_CATEGORY_CONFIG) as [MilestoneCatego
 
 const labelStyle: CSSProperties = {
   display: 'block',
-  fontSize: '11px',
+  fontSize: '12px',
   fontWeight: 600,
   textTransform: 'uppercase',
   letterSpacing: '0.6px',

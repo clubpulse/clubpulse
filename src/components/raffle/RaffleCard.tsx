@@ -67,7 +67,7 @@ export function RaffleCard({ raffle, userBalance, onPurchased }: Props) {
             {raffle.title}
           </h3>
           <span style={{
-            fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '999px',
+            fontSize: '12px', fontWeight: 600, padding: '2px 8px', borderRadius: '999px',
             background: raffle.status === 'active' ? 'rgba(74,222,128,0.15)' : 'rgba(148,163,184,0.15)',
             color: raffle.status === 'active' ? '#4ade80' : '#94a3b8',
           }}>
@@ -85,14 +85,14 @@ export function RaffleCard({ raffle, userBalance, onPurchased }: Props) {
           borderRadius: '8px',
           padding: '10px 12px',
         }}>
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(198,255,26,0.7)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(198,255,26,0.7)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>
             Prize
           </p>
           <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#C6FF1A' }}>
             {raffle.prize_description}
           </p>
           {raffle.winner_count > 1 && (
-            <p style={{ margin: '4px 0 0', fontSize: '11px', color: 'rgba(198,255,26,0.6)' }}>
+            <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(198,255,26,0.6)' }}>
               {raffle.winner_count} winners
             </p>
           )}
@@ -101,14 +101,14 @@ export function RaffleCard({ raffle, userBalance, onPurchased }: Props) {
 
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: '100px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', padding: '8px 12px' }}>
-          <p style={{ margin: '0 0 2px', fontSize: '10px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Per ticket</p>
+          <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Per ticket</p>
           <p style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#fff' }}>
-            {raffle.ticket_cost_scores} <span style={{ fontSize: '11px', fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}>Scores</span>
+            {raffle.ticket_cost_scores} <span style={{ fontSize: '12px', fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}>Scores</span>
           </p>
         </div>
         {ticketsLeft !== null && (
           <div style={{ flex: 1, minWidth: '100px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', padding: '8px 12px' }}>
-            <p style={{ margin: '0 0 2px', fontSize: '10px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Remaining</p>
+            <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Remaining</p>
             <p style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: ticketsLeft < 10 ? '#f87171' : '#fff' }}>
               {ticketsLeft}
             </p>
@@ -116,7 +116,7 @@ export function RaffleCard({ raffle, userBalance, onPurchased }: Props) {
         )}
         {raffle.draw_date && (
           <div style={{ flex: 1, minWidth: '100px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', padding: '8px 12px' }}>
-            <p style={{ margin: '0 0 2px', fontSize: '10px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Draw date</p>
+            <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Draw date</p>
             <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#fff' }}>
               {new Date(raffle.draw_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
             </p>
@@ -194,7 +194,7 @@ export function DrawnRaffleCard({ raffle, winners }: DrawnRaffleCardProps) {
         <h3 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '15px', color: 'rgba(255,255,255,0.7)' }}>
           {raffle.title}
         </h3>
-        <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
           {raffle.drawn_at ? new Date(raffle.drawn_at).toLocaleDateString('en-GB') : 'Drawn'}
         </span>
       </div>

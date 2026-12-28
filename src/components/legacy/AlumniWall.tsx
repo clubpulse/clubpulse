@@ -48,7 +48,7 @@ export function AlumniWall({ legacies }: { legacies: PlayerLegacy[] }) {
               <span aria-hidden><Glyph e={tab.emoji} /></span>
               {tab.label}
               <span style={{
-                fontSize: 11, padding: '1px 6px', borderRadius: 12,
+                fontSize: 12, padding: '1px 6px', borderRadius: 12,
                 background: active ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.07)',
                 color: active ? '#fff' : 'rgba(255,255,255,0.4)',
               }}>

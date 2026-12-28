@@ -125,7 +125,7 @@ export function AttendancePanel({ clubId, data }: { clubId: string; data: Attend
           <div key={f.id} style={{ ...row, flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 180px', minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#fff' }}>{f.player_name} · {formatGBP(f.amount_pence)}</p>
-              <p style={{ ...muted, fontSize: '11px' }}>{f.description} · due {formatDate(f.due_date)}</p>
+              <p style={{ ...muted, fontSize: '12px' }}>{f.description} · due {formatDate(f.due_date)}</p>
             </div>
             <button type="button" onClick={() => pay(f.id, f.player_name)} disabled={pending} style={pill('gold')}>Mark paid</button>
           </div>

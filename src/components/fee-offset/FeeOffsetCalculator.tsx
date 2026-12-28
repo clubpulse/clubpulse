@@ -139,7 +139,7 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
           onChange={handleSlider}
           style={{ width: '100%', marginTop: '10px', accentColor: '#C6FF1A' }}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>
           <span>0</span>
           <span>{maxApplicable.toLocaleString()} max</span>
         </div>
@@ -156,13 +156,13 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
         gap: '12px',
       }}>
         <div>
-          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores to spend</p>
+          <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores to spend</p>
           <p style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: scores > 0 ? '#C6FF1A' : 'rgba(255,255,255,0.2)', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
             {scores.toLocaleString()}
           </p>
         </div>
         <div>
-          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fee discount</p>
+          <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fee discount</p>
           <p style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: scores > 0 ? '#4ade80' : 'rgba(255,255,255,0.2)', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
             £{poundsValue}
           </p>

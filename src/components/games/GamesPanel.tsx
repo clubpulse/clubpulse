@@ -285,8 +285,8 @@ export function GamesPanel({ state }: { state: GamesState }) {
               >
                 <span aria-hidden style={{ display: 'block', fontSize: '34px', lineHeight: 1, marginBottom: '8px' }}><Glyph e={m.icon} /></span>
                 <span style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#fff' }}>{m.name}</span>
-                <span style={{ display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>{m.blurb}</span>
-                <span style={{ ...pill(g.played ? 'green' : g.locked ? 'grey' : 'gold', true), display: 'inline-block', marginTop: '8px', fontSize: '11px', padding: '3px 9px', borderRadius: '999px' }}>
+                <span style={{ display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>{m.blurb}</span>
+                <span style={{ ...pill(g.played ? 'green' : g.locked ? 'grey' : 'gold', true), display: 'inline-block', marginTop: '8px', fontSize: '12px', padding: '3px 9px', borderRadius: '999px' }}>
                   {g.played ? `✓ Played${g.amount > 0 ? ` · +${g.amount}` : ''}` : g.locked ? 'Locked' : m.prize(g)}
                 </span>
               </button>

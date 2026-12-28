@@ -66,7 +66,7 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '18px', flex: 1 }}>
         {/* Supplier / brand */}
         {(reward.supplier?.name || reward.brand) && (
-          <p style={{ margin: 0, fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.72)' }}>
+          <p style={{ margin: 0, fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.72)' }}>
             {reward.supplier?.name ?? reward.brand}
           </p>
         )}
@@ -82,13 +82,13 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
         )}
 
         {reward.min_order_value && (
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             Min. order: £{(reward.min_order_value / 100).toFixed(2)}
           </p>
         )}
 
         {reward.expires_at && (
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             Expires: {new Date(reward.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
           </p>
         )}
@@ -110,12 +110,12 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
             background: 'rgba(52,211,153,0.08)',
             border: '1px solid rgba(52,211,153,0.25)',
           }}>
-            <p style={{ margin: '0 0 4px', fontSize: '11px', fontWeight: 600, color: '#34d399', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <p style={{ margin: '0 0 4px', fontSize: '12px', fontWeight: 600, color: '#34d399', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               ✓ Redeemed!
             </p>
             {result.voucherCode ? (
               <>
-                <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Your voucher code:</p>
+                <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Your voucher code:</p>
                 <p style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#fff', letterSpacing: '1.5px', fontFamily: 'monospace' }}>
                   {result.voucherCode}
                 </p>

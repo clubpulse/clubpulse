@@ -223,7 +223,7 @@ export default function OppositionIntelPage() {
                   placeholder="e.g. 12345"
                   style={{ width: '100%', padding: '11px 14px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' }}
                 />
-                <p style={{ margin: '5px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                <p style={{ margin: '5px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                   Find this on play-cricket.com in the club&apos;s URL. Without it, SHIFTUP generates a general tactical briefing.
                 </p>
               </div>
@@ -342,7 +342,7 @@ export default function OppositionIntelPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {result.briefing.tacticalTips.map((tip, i) => (
                 <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                  <div style={{ width: '22px', height: '22px', borderRadius: '6px', background: 'rgba(198,255,26,0.12)', border: '1px solid rgba(198,255,26,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '11px', fontWeight: 700, color: '#C6FF1A' }}>
+                  <div style={{ width: '22px', height: '22px', borderRadius: '6px', background: 'rgba(198,255,26,0.12)', border: '1px solid rgba(198,255,26,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '12px', fontWeight: 700, color: '#C6FF1A' }}>
                     {i + 1}
                   </div>
                   <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.5, margin: 0 }}>{tip}</p>
@@ -363,7 +363,7 @@ export default function OppositionIntelPage() {
           )}
 
           {/* Data source notice */}
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
+          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
             {result.dataSource === 'playcricket'
               ? `ℹ Briefing generated from ${result.matchesAnalysed} PlayCricket matches this season.`
               : 'ℹ No PlayCricket data available. Briefing is an AI tactical estimate. Add the opposition\'s PlayCricket site ID for real data.'}

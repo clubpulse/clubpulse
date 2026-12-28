@@ -116,7 +116,7 @@ export function AdminLegacyPanel({
                 </div>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
                   <span style={{
-                    fontSize: 11, padding: '2px 8px', borderRadius: 20,
+                    fontSize: 12, padding: '2px 8px', borderRadius: 20,
                     background: legacy.is_published ? 'rgba(52,211,153,0.15)' : 'rgba(255,255,255,0.07)',
                     color: legacy.is_published ? '#6ee7b7' : 'rgba(255,255,255,0.3)',
                   }}>
