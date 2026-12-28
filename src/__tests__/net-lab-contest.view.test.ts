@@ -1,4 +1,4 @@
-import { callFacts, drsCamera, drsSamples, drsTrack, FORMAT_KEYS, FORMAT_NOTE, formatFor, footLabel, groundCamera, lengthZone, lineLabel, paceKmh, shotPoints, WIDE_BY_FORMAT } from '@/lib/net-lab/contest/view';
+import { paceTile, PACE_ESTIMATE_NOTE, callFacts, drsCamera, drsSamples, drsTrack, FORMAT_KEYS, FORMAT_NOTE, formatFor, footLabel, groundCamera, lengthZone, lineLabel, paceKmh, shotPoints, WIDE_BY_FORMAT } from '@/lib/net-lab/contest/view';
 import { decide } from '@/lib/net-lab/contest/engine';
 import { SCENARIOS } from '@/lib/net-lab/contest/scenarios';
 
@@ -70,5 +70,19 @@ describe('the DRS track', () => {
     }
     const run = SCENARIOS.find((x) => x.expect === '4')!;
     expect(drsTrack(decide(run.input, run.field) as never)).toBeNull();
+  });
+});
+
+describe('estimated pace presentation', () => {
+  const call = (paceMs: number | null, confidence: number) => ({ confidence, evidence: { footMarginM: null, landingFrame: null, bounce: null, track: paceMs == null ? null : { paceMs } } }) as never;
+  it('names the first-detection estimate and never calls it release pace', () => {
+    expect(paceTile(call(36, 0.9))).toEqual({ label: 'Estimated pace at first detection', value: '130 km/h' });
+  });
+  it('withholds below the existing confidence threshold and when not read', () => {
+    expect(paceTile(call(36, 0.3))).toBeNull();
+    expect(paceTile(call(null, 0.9))).toBeNull();
+  });
+  it('states that the estimate is not radar-validated', () => {
+    expect(PACE_ESTIMATE_NOTE).toMatch(/Not radar-validated/);
   });
 });
