@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { card, cardTitle, muted } from '@/components/play/ui';
-import '@/components/phase08/p8.css';
+import '@/components/phase10c/p10c.css';
 import type { CoachWithProfile } from '@/lib/admin/coach-service';
 import { CERT_LABELS } from '@/lib/types/coach';
 
@@ -47,130 +46,70 @@ export function CoachList({ clubId, coaches: initial }: Props) {
   }
 
   return (
-    <div className="p8-club p8-coachlist" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="p10c">
       {/* Pending approval */}
       {pending.length > 0 && (
-        <div style={card}>
-          <p style={cardTitle}>Pending approval ({pending.length})</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '12px' }}>
+        <section className="p10c-plate p10c-pad">
+          <h2 className="p10c-h2">Pending approval ({pending.length})</h2>
+          <ul className="p10c-list">
             {pending.map((coach) => (
-              <div
-                key={coach.id}
-                style={{
-                  background: 'rgba(234,179,8,0.06)',
-                  border: '1px solid rgba(234,179,8,0.15)',
-                  borderRadius: '12px',
-                  padding: '14px',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div>
-                    <p style={{ margin: '0 0 4px', fontWeight: 600, fontSize: '14px', color: '#fff' }}>
-                      {coach.full_name ?? coach.display_name ?? 'Coach'}
-                    </p>
-                    <p style={muted}>
-                      {coach.specialisations.length > 0
-                        ? coach.specialisations.join(', ')
-                        : 'No specialisations listed'}
-                      {coach.experience_years > 0 && ` · ${coach.experience_years}yr experience`}
-                    </p>
-                  </div>
-                  <div style={{ display: 'flex', gap: '6px' }}>
-                    <button
-                      onClick={() => handleAction(coach.id, 'approve')}
-                      disabled={loading === coach.id}
-                      style={actionBtn('#166534', loading === coach.id)}
-                    >
-                      ✓ Approve
-                    </button>
-                    <button
-                      onClick={() => handleAction(coach.id, 'reject')}
-                      disabled={loading === coach.id}
-                      style={actionBtn('#7f1d1d', loading === coach.id)}
-                    >
-                      ✗ Reject
-                    </button>
-                  </div>
+              <li key={coach.id} className="p10c-row" style={{ ['--k' as string]: '#fbbf24' }}>
+                <div>
+                  <b>{coach.full_name ?? coach.display_name ?? 'Coach'}</b>
+                  <small>
+                    {coach.specialisations.length > 0
+                      ? coach.specialisations.join(', ')
+                      : 'No specialisations listed'}
+                    {coach.experience_years > 0 && ` · ${coach.experience_years}yr experience`}
+                  </small>
+                  {message?.id === coach.id && (
+                    <p className="p10c-status" data-kind={message.ok ? 'ok' : 'err'} role={message.ok ? 'status' : 'alert'} style={{ marginTop: 6 }}>{message.text}</p>
+                  )}
                 </div>
-                {message?.id === coach.id && (
-                  <p style={{ margin: '8px 0 0', fontSize: '12px', color: message.ok ? '#4ade80' : '#f87171' }}>
-                    {message.text}
-                  </p>
-                )}
-              </div>
+                <div className="p10c-actions">
+                  <button type="button" className="p10c-btn sm ok" onClick={() => handleAction(coach.id, 'approve')} disabled={loading === coach.id}>Approve</button>
+                  <button type="button" className="p10c-btn sm danger" onClick={() => handleAction(coach.id, 'reject')} disabled={loading === coach.id}>Reject</button>
+                </div>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
 
       {/* Approved coaches */}
-      <div style={card}>
-        <p style={cardTitle}>Active coaches ({approved.length})</p>
+      <section className="p10c-plate p10c-pad">
+        <h2 className="p10c-h2">Active coaches ({approved.length})</h2>
         {approved.length === 0 ? (
-          <p style={{ ...muted, marginTop: '12px' }}>No approved coaches yet.</p>
+          <p className="p10c-muted">No approved coaches yet.</p>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
+          <ul className="p10c-list">
             {approved.map((coach) => (
-              <div
-                key={coach.id}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '12px',
-                  background: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '10px',
-                }}
-              >
+              <li key={coach.id} className="p10c-row" style={{ ['--k' as string]: '#C6FF1A' }}>
                 <div>
-                  <p style={{ margin: '0 0 2px', fontWeight: 600, fontSize: '13px', color: '#fff' }}>
-                    {coach.full_name ?? coach.display_name ?? 'Coach'}
-                  </p>
-                  <p style={{ ...muted, fontSize: '11px' }}>
+                  <b>{coach.full_name ?? coach.display_name ?? 'Coach'}</b>
+                  <small>
                     {coach.specialisations.join(', ') || 'General'}
                     {' · '}
                     {coach.total_sessions} session{coach.total_sessions !== 1 ? 's' : ''}
                     {coach.avg_rating != null && ` ·  ${coach.avg_rating}`}
                     {!coach.is_visible && ' · Hidden'}
-                  </p>
+                  </small>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="p10c-actions">
                   {coach.certifications_count > 0 && (
-                    <span style={{ fontSize: '11px', color: '#4ade80' }}>
-                       {coach.certifications_count} cert{coach.certifications_count !== 1 ? 's' : ''}
+                    <span className="p10c-tag">
+                      {coach.certifications_count} cert{coach.certifications_count !== 1 ? 's' : ''}
                     </span>
                   )}
-                  <button
-                    onClick={() => handleAction(coach.id, 'reject')}
-                    disabled={loading === coach.id}
-                    style={{
-                      ...actionBtn('#7f1d1d', loading === coach.id),
-                      fontSize: '11px',
-                      padding: '4px 10px',
-                    }}
-                  >
+                  <button type="button" className="p10c-btn sm danger" onClick={() => handleAction(coach.id, 'reject')} disabled={loading === coach.id}>
                     Remove
                   </button>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
+      </section>
     </div>
   );
-}
-
-function actionBtn(bg: string, disabled: boolean): React.CSSProperties {
-  return {
-    padding: '6px 12px',
-    borderRadius: '8px',
-    border: 'none',
-    background: disabled ? 'rgba(255,255,255,0.08)' : bg,
-    color: disabled ? 'rgba(255,255,255,0.3)' : '#fff',
-    fontSize: '12px',
-    fontWeight: 600,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-  };
 }
