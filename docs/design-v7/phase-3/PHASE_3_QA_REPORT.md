@@ -24,3 +24,18 @@ Before: `screenshots/`. After: `screenshots-after/` (desktop 1440 and mobile 390
 - Not tested: Firefox, WebKit, screen readers, physical phones. Contact form not submitted; no payments made.
 - Homepage and the four pillar pages were re-rendered after the footer change; no regressions seen (Wellness copy intentionally changed). Homepage at 390 shows one axe "region" note (content outside a landmark), logged as P2; the four pillars are clean at 390 and 1440.
 - Production feature flags and the delivery-notes migration were not checked against production.
+
+## Phase 3 closure additions
+
+- **CI:** on the Phase 3 implementation commit `cf0f0a66` the Vercel, netlab, secrets and audit checks passed and the `web` check (production build and tests) was still running when last read; the final commit is checked again after the closure push. The build is not run locally with type validation bypassed.
+- **`site-auth-entry.test.ts`:** the pricing assertion previously read `PagesV6.tsx` and expected `initialTop` in the page. It now reads `PricingPage.tsx` and expects `initialRole`. It still asserts: no `fallback={null}`, no `next/navigation` import in the page, no `useSearchParams` in the view, and the `tab === 'clubs'` handling. Coverage of the intended behaviour (server-rendered pricing with the right role and order on first paint) is unchanged; the only change is the names of the file and the prop.
+- **Homepage landmark:** the fixed "Start for free" button sat outside any landmark. It is now inside `<nav aria-label="Quick start">`. axe is clean at 390 and 1440.
+- **Sign-in, sign-up, join:** the back link is now in `<nav aria-label="Back to website">`, the free-to-start note moved inside `main`, and the logo link is 44px tall. axe clean; no small targets. Authentication logic untouched.
+- **Footer legal links** (Privacy, Terms, Contact) were 18px tall; now 32px.
+- **Contact:** the 16px targets are the native checkboxes inside larger labels, and one is the hidden honeypot field; no change.
+
+## Remaining accessibility limitations
+- Shared desktop navigation and footer text links measure 28px (above the 24px WCAG 2.2 AA minimum, below 44px).
+- Chromium only: no Firefox, WebKit, screen reader or physical-device testing.
+- axe was run with reduced motion emulated; animated text contrast during entrance transitions was not assessed.
+- The authenticated application, checkout and Square pages are outside this audit.

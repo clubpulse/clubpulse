@@ -21,3 +21,8 @@ Prices, plan names, checkout, auth and onboarding logic, feature flags, scoring,
 
 ## Orphaned legacy files (retained, scheduled for removal with their Phase 1 tests)
 `components/v6/SubpageV6.tsx`, `subpage.template.tsx`, `PagesV6.tsx`, `faq|safeguarding|scores|pricing.template.tsx`, `pages-logic.ts`; `site-content.ts` is still imported by `PricingView`, `PhoneMock`, `RoleShowcase`.
+
+## Closure commit
+- Added `../COMMERCIAL_READINESS_REGISTER.md` (includes a correction: paid access is a binary gate, not absent), `LEGACY_COMPONENTS_INVENTORY.md`, `MERGE_SEQUENCE.md`.
+- Fixed landmarks and touch targets: homepage sticky call to action in a nav landmark; auth shell back link and note; footer legal links 32px.
+- No changes to authentication logic, prices, payment behaviour, flags or safeguarding.

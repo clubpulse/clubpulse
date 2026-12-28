@@ -26,7 +26,7 @@ P0 = factually wrong or unverifiable claim, or a contradiction a visitor can see
 
 | # | P | Item | Owner |
 |---|---|---|---|
-| 18 | P0 (commercial) | No code enforces paid-plan entitlements; differentiating benefits undefined | Commercial and engineering |
+| 18 | P0 (commercial) | Paid access is a binary gate on three AI routes only; no tier-level entitlements; coach and parent plans purchasable without a payment switch (see COMMERCIAL_READINESS_REGISTER.md) | Commercial and engineering |
 | 19 | P1 | No adult wellness-share opt-in UI although `get_consented_readiness` exists | Product |
 | 20 | P1 | No Scores rules page | Commercial |
 | 21 | P1 | Coach messaging flag and delivery-notes migration presence in production unverified | Engineering |
