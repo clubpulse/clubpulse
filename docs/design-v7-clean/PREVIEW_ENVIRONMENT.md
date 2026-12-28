@@ -43,3 +43,8 @@ These are async server components that read Supabase themselves, or pages gated 
 ## Evidence
 - `preview-screenshots/`: 54 JPEGs, `<screen>__<audience>__<1440|390>.jpg`.
 - `preview-recordings/`: `replay-3d-play.webm` (Play pressed, 3D batter replay), `pitch-map-trajectory.webm` (canvas pitch map and trajectory).
+
+## Phase 05 additions
+
+Screens: `player-home` (tabs), `player-today`, `player-today-empty`, `player-progress`, `player-progress-empty`, `player-schedule`, `player-states` (`?who=adult-player` or `junior-player`).
+`TodayPlayer` and `PlayerProgress` read the database on the server, so their presentation was split into `TodayView` and `ProgressView`, which take every figure as a prop; the data wrappers pass the same values as before. The preview renders those real views with invented fixtures and a visible "Illustrative fixture data" note on Progress. The error panel in `player-states` shows wording only and is not wired to a route (no route error boundary exists in the dashboard group; none was added). Authenticated screens are still not renderable; auth was not weakened.

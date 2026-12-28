@@ -22,3 +22,7 @@ Permissions column: "adult release" means a signed model release for each identi
 | Homepage | Unchanged in Phase 04B; animation-dependent `photos/06.webp` must not be swapped without a separate approved brief | n/a | n/a | n/a | n/a | n/a | `photos/06.webp` | Unverified |
 
 Sourcing order once access exists: ShiftUp-owned shoot, CC0 or public domain, Unsplash, Pexels, Pixabay, CC BY with verified permissions. CC BY-SA candidates in the register need individual owner approval. No AI-generated photography and no paid assets.
+
+## Phase 05 additions
+
+- Player Home Today lead panel: a real, licensed or player-owned cricket frame at 16:9 (mobile) and roughly 5:6 (desktop) would improve the footage-first layout in the preview. Until supplied, the existing icon tile fallback remains. Requirement only; nothing was sourced or bought.

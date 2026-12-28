@@ -1,0 +1,16 @@
+{
+ "reduced_motion": {
+  "panel_animation": "none",
+  "panel_hidden": false
+ },
+ "schedule_hrefs": [
+  "/availability",
+  "/availability",
+  "/community/partnerships?view=find&want=coach&role=coach"
+ ],
+ "tab_heights": [
+  48,
+  48,
+  48
+ ]
+}
