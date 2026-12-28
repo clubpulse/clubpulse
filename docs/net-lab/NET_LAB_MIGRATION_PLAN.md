@@ -26,3 +26,6 @@ The app reads and writes `ball_pace` only when `NET_LAB_PACE_STORED=true`, so ei
 ## Risks
 - Rolling back after ranges were stored discards them. Export `select id, ball_pace from net_lab_balls where ball_pace is not null` first if needed.
 - Flag on without the column: reads fail. Always apply the migration first (checklist step 4).
+
+## Flag stance
+`NET_LAB_PACE_STORED` stays **disabled** (unset) until both are verified: (1) migration `20261228000010` applied and checked on the target database, and (2) the external tracker is confirmed to send the `pace` object (golden fixture `src/__tests__/fixtures/net-lab-pace-contract.json`). No production flag is changed by this work.
