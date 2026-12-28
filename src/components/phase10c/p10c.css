@@ -21,6 +21,8 @@
 .p10c-pad { padding: 16px 18px; }
 .p10c-note { padding: 18px; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.78); margin: 0; }
 .p10c-note[role='alert'] { border-left: 3px solid var(--p10c-bad); }
+.p10c-note[data-kind='lime'], .p10c-note[data-kind='err'] { background: var(--p10c-panel); border: 1px solid var(--p10c-hair); border-radius: 8px; border-left: 3px solid var(--p10c-lime); }
+.p10c-note[data-kind='err'] { border-left-color: var(--p10c-bad); }
 .p10c-note[data-kind='loading'] { border-left: 3px solid rgba(255,255,255,0.3); }
 .p10c-note b { display: block; margin-bottom: 4px; color: #fff; font-size: 14px; }
 .p10c-muted { margin: 0; font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.78); }
