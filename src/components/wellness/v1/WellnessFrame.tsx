@@ -3,16 +3,17 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SECTIONS, W, type SectionKey } from '@/lib/wellness/v1';
+import '@/components/phase07/p7.css';
 
-export const card = { background: '#111936', borderLeft: '3px solid #F472B6', borderRadius: 8, padding: 16 } as const;
-export const eyebrow = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 22, fontWeight: 800, letterSpacing: '0.01em', textTransform: 'uppercase', color: '#fff' } as const;
+export const card = { background: '#111936', borderLeft: '3px solid #F472B6', borderRadius: 10, padding: 16, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)' } as const;
+export const eyebrow = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 20, fontWeight: 800, letterSpacing: '0.02em', textTransform: 'uppercase', color: '#fff' } as const;
 
 export function WellnessFrame({ current, children, back }: { current: SectionKey; children: ReactNode; back?: { href: string; label: string } }) {
   const active = SECTIONS.find((s) => s.key === current)!;
   return (
-    <div className="wellness-page">
+    <div className="wellness-page p7-wellness">
       {back && <Link href={back.href} className="app-arrow-link" style={{ color: '#fff' }}>{back.label}</Link>}
-      <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 40, letterSpacing: '-0.01em', lineHeight: 1.05, textTransform: 'uppercase' }}>{active.title}</h1>
+      <h1 className="p7-title">{active.title}</h1>
       {children}
     </div>
   );

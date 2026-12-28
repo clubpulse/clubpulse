@@ -13,6 +13,7 @@ import { ListRow, PageTitle } from '@/components/app/blocks';
 import { batMetrics, comparison, sidePose, trajectory, trend, SIZE } from './fixtures';
 import { TodayPreview, ProgressPreview, SchedulePreview, HomePreview, StatesPreview } from './playerHome';
 import { Replay, EmptyReplay, NetLabDiagramsPreview } from './clients';
+import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, WellnessOverviewPreview, CommunityFeedPreview, CommunityClosedPreview } from './phase07';
 
 export type Screen = { id: string; priority: 1 | 2 | 3; title: string; component: string; state: string; render: () => ReactNode };
 
@@ -24,6 +25,16 @@ const Box = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 export const SCREENS: Screen[] = [
+  { id: 'academy-home', priority: 1, title: 'Academy home (levels, Cricket IQ, continue)', component: 'AcademyHomeView', state: 'populated', render: () => <AcademyHomePreview state="started" /> },
+  { id: 'academy-home-new', priority: 1, title: 'Academy home, nothing started', component: 'AcademyHomeView', state: 'empty', render: () => <AcademyHomePreview state="new" /> },
+  { id: 'academy-home-iq-done', priority: 2, title: 'Academy home, Cricket IQ done', component: 'AcademyHomeView', state: 'populated', render: () => <AcademyHomePreview state="iq-done" /> },
+  { id: 'academy-lesson', priority: 1, title: 'Academy lesson theory', component: 'AcademyFrame, TheoryClient', state: 'populated', render: () => <AcademyLessonPreview /> },
+  { id: 'academy-states', priority: 2, title: 'Academy completion, locked and coming soon', component: 'AnimatedTick, LockNote, ComingSoon', state: 'populated', render: () => <AcademyStatesPreview /> },
+  { id: 'wellness-overview', priority: 1, title: 'Wellness overview', component: 'CheckIn, TrendChart, SupportCard', state: 'populated', render: () => <WellnessOverviewPreview state="checked-in" /> },
+  { id: 'wellness-overview-empty', priority: 1, title: 'Wellness overview, no check-ins', component: 'CheckIn, TrendChart', state: 'empty', render: () => <WellnessOverviewPreview state="empty" /> },
+  { id: 'community-feed', priority: 1, title: 'Community feed', component: 'Feed', state: 'populated', render: () => <CommunityFeedPreview state="populated" /> },
+  { id: 'community-feed-empty', priority: 1, title: 'Community feed, empty', component: 'Feed', state: 'empty', render: () => <CommunityFeedPreview state="empty" /> },
+  { id: 'community-closed', priority: 2, title: 'Community unavailable', component: 'ClosedNotice', state: 'unavailable', render: () => <CommunityClosedPreview /> },
   { id: 'player-home', priority: 1, title: 'Player Home (Today, Progress, Schedule)', component: 'HomeTabs, OneFixCard, StreakCard, PlayerSchedule', state: 'populated', render: () => <HomePreview /> },
   { id: 'player-today', priority: 1, title: 'Player Home, Today', component: 'TodayView, OneFixCard', state: 'populated', render: () => <TodayPreview state="populated" /> },
   { id: 'player-today-empty', priority: 1, title: 'Player Home, Today with no clips', component: 'TodayView', state: 'empty', render: () => <TodayPreview state="empty" /> },

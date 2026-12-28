@@ -33,16 +33,15 @@ export function CheckIn({ initial }: { initial: Scores | null }) {
           {W.overview.checkins.map((f) => (
             <fieldset key={f.key} style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 6 }}>
               <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>{f.label}</legend>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }} role="radiogroup" aria-label={f.label}>
+              <div className="p7-scale" role="radiogroup" aria-label={f.label}>
                 {[1, 2, 3, 4, 5].map((n) => {
                   const on = scores[f.key as keyof Scores] === n;
                   return (
-                    <button key={n} type="button" role="radio" aria-checked={on} onClick={() => setScores((s) => ({ ...s, [f.key]: n }))}
-                      style={{ minHeight: 44, borderRadius: 8, border: `1px solid ${on ? '#C6FF1A' : 'rgba(255,255,255,0.18)'}`, background: on ? '#C6FF1A' : 'transparent', color: on ? '#0A1024' : '#fff', fontWeight: 700, fontSize: 16 }}>{n}</button>
+                    <button key={n} type="button" role="radio" aria-checked={on} onClick={() => setScores((s) => ({ ...s, [f.key]: n }))}>{n}</button>
                   );
                 })}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'rgba(255,255,255,0.72)' }}><span>{f.low}</span><span>{f.high}</span></div>
+              <div className="p7-scale-ends"><span>{f.low}</span><span>{f.high}</span></div>
             </fieldset>
           ))}
           {error && <p role="alert" style={{ margin: 0, color: '#F8509A' }}>{error}</p>}
@@ -50,6 +49,9 @@ export function CheckIn({ initial }: { initial: Scores | null }) {
         </>
       ) : saved && (
         <>
+          <div className="p7-score-grid">
+            {W.overview.checkins.map((f) => <div key={f.key} className="p7-score"><b>{saved[f.key as keyof Scores]}<small>/5</small></b><span>{f.label}</span></div>)}
+          </div>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }} data-wellness-tip>{tipText(tipFor(saved))}</p>
           <button type="button" onClick={() => setEditing(true)} style={{ alignSelf: 'start', background: 'transparent', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', borderRadius: 8, padding: '8px 14px', fontWeight: 600 }}>Change today&apos;s check-in</button>
         </>

@@ -1,0 +1,100 @@
+// Phase 07 preview fixtures: the existing Academy, Wellness and Community components with SYNTHETIC values.
+// Nothing here is real data. No real people, clubs or lessons are invented; the lesson text is placeholder wording for layout only.
+import type { ReactNode } from 'react';
+import { AcademyHomeView } from '@/components/academy/v1/AcademyHome';
+import { AcademyFrame, AnimatedTick, ComingSoon, LockNote, Mark } from '@/components/academy/v1/ui';
+import { TheoryClient } from '@/components/academy/v1/TheoryClient';
+import { featuredBite } from '@/lib/academy/cricket-iq';
+import { CheckIn } from '@/components/wellness/v1/CheckIn';
+import { SupportCard, WellnessFrame } from '@/components/wellness/v1/WellnessFrame';
+import { TrendChart } from '@/components/wellness/TrendChart';
+import { Feed } from '@/components/community/Feed';
+import { ClosedNotice } from '@/components/community/ui';
+import type { FeedPost } from '@/lib/community/service';
+
+const Label = ({ children }: { children: ReactNode }) => (
+  <p style={{ margin: '0 0 8px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#C6FF1A', fontFamily: 'Inter, sans-serif' }}>Synthetic fixture: {children}</p>
+);
+const Box = ({ label, children }: { label: string; children: ReactNode }) => <section style={{ padding: 16 }}><Label>{label}</Label>{children}</section>;
+
+const bite = featuredBite('2026-12-14');
+
+export function AcademyHomePreview({ state }: { state: 'started' | 'new' | 'iq-done' }) {
+  const levels = state === 'new'
+    ? [{ key: 'foundation', unlocked: true, passed: 0, written: 20, total: 20 }, { key: 'club', unlocked: false, passed: 0, written: 0, total: 20 }, { key: 'performance', unlocked: false, passed: 0, written: 0, total: 20 }]
+    : [{ key: 'foundation', unlocked: true, passed: 14, written: 20, total: 20 }, { key: 'club', unlocked: true, passed: 0, written: 6, total: 20 }, { key: 'performance', unlocked: false, passed: 0, written: 0, total: 20 }];
+  return (
+    <Box label={`Academy home, ${state}`}>
+      <div data-p7-preview style={{ maxWidth: 720, margin: '0 auto' }}>
+        <AcademyHomeView band="u14_u17" levels={levels} next={{ id: 'sample-lesson' }} nextLabel="Foundation Batting 3" started={state !== 'new'} iqToday={bite} iqDone={state === 'iq-done'} />
+      </div>
+    </Box>
+  );
+}
+
+const theory = {
+  howItWorks: 'Placeholder wording for layout: a short paragraph that explains how the skill works, in plain sentences.',
+  whenToUse: 'Placeholder wording for layout: when this skill is the right choice in a match.',
+  law: null,
+  whatTheBestDo: 'Placeholder wording for layout: what experienced players do, set out in one or two sentences.',
+  illustrationBrief: 'Placeholder illustration brief for layout.',
+  deeper: [],
+  scenarios: [{ q: 'Placeholder scenario question for layout?', a: 'Placeholder answer.' }],
+};
+
+export function AcademyLessonPreview() {
+  return (
+    <Box label="lesson theory card, placeholder wording">
+      <AcademyFrame title="Foundation Batting 3" back={{ href: '/academy', label: 'Academy' }} screen="A4">
+        <TheoryClient lessonId="preview-only" theory={theory} alreadyDone />
+      </AcademyFrame>
+    </Box>
+  );
+}
+
+export function AcademyStatesPreview() {
+  return (
+    <Box label="completion, locked and coming-soon states">
+      <div style={{ maxWidth: 720, margin: '0 auto', display: 'grid', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}><AnimatedTick /><span><Mark done label="Theory done" /> <Mark done={false} label="Practical to do" /></span></div>
+        <LockNote>Finish Foundation to unlock Club. Placeholder wording for layout.</LockNote>
+        <ComingSoon level="Performance" />
+      </div>
+    </Box>
+  );
+}
+
+const days = Array.from({ length: 28 }, (_, i) => { const d = new Date(Date.UTC(2026, 10, 17 + i, 12)); return d.toISOString().slice(0, 10); });
+const rows = days.filter((_, i) => i % 3 !== 2).map((date, i) => ({ date, sleep: i % 7 < 4 ? 4 : 3, mood: i % 6 < 4 ? 4 : 3, soreness: i % 9 < 3 ? 3 : 2, stress: i % 8 < 5 ? 3 : 4 }));
+
+export function WellnessOverviewPreview({ state }: { state: 'checked-in' | 'empty' }) {
+  return (
+    <Box label={`Wellness overview, ${state}`}>
+      <WellnessFrame current="overview">
+        <div className="wellness-overview">
+          <CheckIn initial={state === 'checked-in' ? { sleep: 4, mood: 4, soreness: 2, stress: 3 } : null} />
+          <TrendChart days={days} rows={state === 'checked-in' ? rows : []} today="2026-12-14" />
+        </div>
+        <SupportCard />
+      </WellnessFrame>
+    </Box>
+  );
+}
+
+const posts: FeedPost[] = [
+  { id: 'p1', body: 'Placeholder post for layout. Net session done, working on getting side-on earlier.', createdAt: new Date(Date.now() - 3600_000).toISOString(), mine: false, held: false, author: { id: 'a1', name: 'Sample Player', club: 'Sample Club', junior: false }, likes: 4, liked: true, comments: 2 },
+  { id: 'p2', body: 'Placeholder post for layout. Looking for a net partner on weekday evenings.', createdAt: new Date(Date.now() - 86_400_000).toISOString(), mine: false, held: false, author: { id: 'a2', name: 'Sample Coach', club: 'Sample Club', junior: false }, likes: 0, liked: false, comments: 0 },
+  { id: 'p3', body: 'Placeholder post held for checking.', createdAt: new Date(Date.now() - 172_800_000).toISOString(), mine: true, held: true, author: { id: 'a3', name: 'Sample Member', club: null, junior: false }, likes: 0, liked: false, comments: 0 },
+];
+
+export function CommunityFeedPreview({ state }: { state: 'populated' | 'empty' }) {
+  return (
+    <Box label={`Community feed, ${state}`}>
+      <Feed posts={state === 'empty' ? [] : posts} scope="club" canFilter={{ miles: true, league: true, county: false }} viewerName="Sample Member" />
+    </Box>
+  );
+}
+
+export function CommunityClosedPreview() {
+  return <Box label="community unavailable state"><ClosedNotice /></Box>;
+}

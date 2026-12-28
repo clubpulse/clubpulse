@@ -6,6 +6,7 @@ import { Hand, MessageCircle, MoreHorizontal } from 'lucide-react';
 import type { FeedPost, Comment } from '@/lib/community/service';
 import { postAction, likeAction, commentAction, loadCommentsAction, reportContentAction, blockAction } from '@/lib/actions/community-social';
 import { ActionButton, ReportButton } from './ui';
+import '@/components/phase07/p7.css';
 
 const initialOf = (name: string) => (name.trim()[0] ?? 'P').toUpperCase();
 
@@ -99,10 +100,10 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
         </div>
         <div className="feed-scope">
           {scopes.filter((s) => s[2]).map(([key, label]) => (
-            <Link key={key} href={`/community/feed?scope=${key}`} aria-current={scope === key ? 'page' : undefined} style={{ padding: '8px 14px', minHeight: 40, display: 'inline-flex', alignItems: 'center', borderRadius: 999, border: '1px solid rgba(255,255,255,0.18)', background: scope === key ? '#C6FF1A' : 'transparent', color: scope === key ? '#0A1024' : '#fff', textDecoration: 'none', fontSize: 13, fontWeight: 700 }}>{label}</Link>
+            <Link key={key} href={`/community/feed?scope=${key}`} aria-current={scope === key ? 'page' : undefined} className="p7-scope-tab">{label}</Link>
           ))}
         </div>
-        <section className="feed-card" aria-label="Share a post">
+        <section className="feed-card p7-composer" aria-label="Share a post">
           <div className="feed-composer">
             <span className="feed-avatar" aria-hidden>{initialOf(viewerName)}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -112,7 +113,7 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
         </section>
         {posts.length === 0 && <p className="inbox-empty">Nothing here yet.</p>}
         {posts.map((p) => (
-          <article key={p.id} className="feed-card">
+          <article key={p.id} className="feed-card p7-post">
             <div className="feed-head">
               <span className="feed-avatar" aria-hidden>{initialOf(p.author.name)}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
