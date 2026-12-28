@@ -7,7 +7,7 @@ import type { ReplayData } from '@/lib/replay/clip';
 /** The same size as the finished viewer (picture plus its controls), so nothing moves when three.js arrives. */
 export function ViewerSkeleton() {
   return (
-    <div aria-label="Loading the 3D replay" role="status" style={{ width: '100%' }}>
+    <div aria-label="Loading the 3D movement visualisation" role="status" style={{ width: '100%' }}>
       <div style={{ width: '100%', minHeight: 320, aspectRatio: '1 / 0.62', borderRadius: 18, background: 'linear-gradient(180deg, #1a2547 0%, #24325e 62%, #1c3a2a 62%, #1a3324 100%)', opacity: 0.9 }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
         <div style={{ minHeight: 44, width: 84, borderRadius: 999, background: 'rgba(240,226,190,.10)' }} />

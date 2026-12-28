@@ -13,4 +13,4 @@ export function displayMetricLabel(key: string | null | undefined, savedLabel: s
 
 /** What the technique assessment is, and is not. Short enough to sit beside the number. */
 export const TECHNIQUE_ASSESSMENT_NAME = 'Technique assessment';
-export const TECHNIQUE_ASSESSMENT_NOTE = 'A guide from one camera angle, out of 100. It compares your positions with coaching rules of thumb, not with a measured standard.';
+export const TECHNIQUE_ASSESSMENT_NOTE = 'The average of several body-position checks, each compared with a target range for that movement. The ranges are coaching rules of thumb, read from one camera angle, not a measured standard. It needs at least three clear readings.';

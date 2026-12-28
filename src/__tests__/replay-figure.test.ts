@@ -123,7 +123,7 @@ describe('which clip is good for 3D', () => {
     expect(pickReplayClip([{ result_json: { ...good(), range: 'far' } }, null])).toBeNull();
     const html = renderToStaticMarkup(createElement(ReplayEmpty, { onGuide: () => undefined }));
     expect(html).toContain(EMPTY_TITLE);
-    expect(EMPTY_TITLE).toBe('Film closer to see your 3D replay');
+    expect(EMPTY_TITLE).toBe('Film closer to see your 3D view');
     expect(html).toContain('How to film');
   });
 });
@@ -182,7 +182,7 @@ describe('the 2D/3D switch does not navigate or fetch', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { ClipWorkspace } = require('@/components/replay/ClipWorkspace');
     const html = renderToStaticMarkup(createElement(ClipWorkspace, { initialView: '3d', poseOnly: false, initialTab: 'pose' }));
-    expect(html).toMatch(/aria-selected="true"[^>]*>3D</);
+    expect(html).toMatch(/aria-selected="true"[^>]*>3D view</);
     expect(html).toContain('background:#C6FF1A');
     expect(html).toContain('background:#0A1024');
     expect(html).not.toContain('#FBBF24');

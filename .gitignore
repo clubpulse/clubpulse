@@ -67,3 +67,13 @@ netlab/local/
 /netlab/**/hmr4d_results.pt
 *.ckpt
 *.pth
+
+# Isolated test environment: generated files and synthetic credentials never go in the repo
+.env.test.local
+/test-env/.accounts.json
+/test-env/supabase/migrations/
+/test-env/supabase/config.toml
+/test-env/supabase/.temp/
+/e2e/node_modules/
+/e2e/test-results/
+/e2e/playwright-report/

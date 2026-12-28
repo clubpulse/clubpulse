@@ -53,7 +53,7 @@ describe('3D replay does not load forever', () => {
   });
 
   async function open3d() {
-    const tab = [...host.querySelectorAll('[role="tab"]')].find((el) => el.textContent === '3D');
+    const tab = [...host.querySelectorAll('[role="tab"]')].find((el) => el.textContent === '3D view');
     expect(tab).toBeTruthy();
     await act(async () => { (tab as HTMLButtonElement).click(); });
     await flush();
@@ -68,7 +68,7 @@ describe('3D replay does not load forever', () => {
     await open3d();
     expect(global.fetch).toHaveBeenCalledWith('/api/home/replay', { cache: 'no-store' });
     expect(host.textContent).not.toContain('Loading the 3D replay');
-    expect(host.textContent).toContain('Film closer to see your 3D replay');
+    expect(host.textContent).toContain('Film closer to see your 3D view');
   });
 
   it('shows the saved replay when the request succeeds, including a direct ?view=3d open', async () => {
@@ -83,7 +83,7 @@ describe('3D replay does not load forever', () => {
     (global.fetch as jest.Mock).mockRejectedValue(new Error('offline'));
     await act(async () => { root.render(createElement(ClipWorkspace, { initialView: '2d', poseOnly: false, initialTab: 'pose' })); });
     await open3d();
-    expect(host.textContent).toContain('Film closer to see your 3D replay');
+    expect(host.textContent).toContain('Film closer to see your 3D view');
     expect(host.textContent).not.toContain('Loading the 3D replay');
   });
 });

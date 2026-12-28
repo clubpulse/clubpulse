@@ -25,8 +25,8 @@ export const replayData = (clip: ReplayClip): ReplayData => ({ world: clip.world
 /** How tall a player is taken to be when only the picture is known, as the phone replay does. */
 export const ASSUMED_HEIGHT_M = 1.75;
 
-export const EMPTY_TITLE = 'Film closer to see your 3D replay';
-export const EMPTY_BODY = 'A 3D replay needs the whole player close in the picture, filmed close-range. Clips filmed from far away, or before this update, cannot be turned.';
+export const EMPTY_TITLE = 'Film closer to see your 3D view';
+export const EMPTY_BODY = 'The 3D view needs the whole player close in the picture, filmed close-range. Clips filmed from far away, or before this update, cannot be turned.';
 
 const SPINE = [11, 12, 23, 24, 25, 26, 27, 28];
 const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
