@@ -103,3 +103,5 @@ Checked in the workspace on 28 December 2026. Licensing is recorded in section G
 Remaining external blockers: the formal SMPL / SMPL-X commercial licence grant, and suitable production GPU infrastructure. Cricket-specific validation, output conversion and production integration are outstanding engineering work and are planned in `CRICKET_RECONSTRUCTION_VALIDATION_PLAN.md`, `GVHMR_INTEGRATION_PLAN.md` and `GPU_HOSTING_AND_COST_PLAN.md`.
 
 The Grab3D model remains approved for development and prototyping only, not for final production use. The replay motion source is the existing 33-point pose through `src/lib/replay/motion-source.ts`; no restricted file or generated output is used anywhere in the repository.
+
+Phase 09 note (28 December 2026): the Grab3D mesh is a development prototype, not an approved final production player. No photography, footage, model or font was added, downloaded or bought in Phase 09. Production feature-flag verification for the existing GVHMR wrapper is outstanding until independently confirmed. The replay motion source is the existing 33-point pose only.
