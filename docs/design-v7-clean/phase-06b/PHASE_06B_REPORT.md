@@ -3,7 +3,7 @@
 Branch `design/shiftup-v7-clean`. Presentation only. Not merged, not deployed.
 
 ## 1. Implementation commits
-Phase 06 (workspace, diagrams, ground materials): `0538f800`, evidence `8790cee1`. Phase 06B changes are in the commits recorded in the delivery message.
+Phase 06: `0538f800` (evidence `8790cee1`). Phase 06B: `36dcff75`.
 
 ## 2. Screenshots
 `phase-06/before` and `phase-06/after` (six widths) cover video analysis entry, pose figure and comparison, ball tracking, pitch maps, Net Lab, wagon wheel, 3D replay and empty states. `phase-06b/after-env` holds the 3D replay after the environment clean-up at 2x device scale and six widths.

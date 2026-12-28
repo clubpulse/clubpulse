@@ -21,7 +21,7 @@ Presentation only. Not merged, not deployed. Phase 08 not started.
 No change to lesson completion, progress calculations, level unlocking, Cricket IQ selection, entitlements or Scores; check-in validation, saving and tip selection; trend series, averages, data window (28 days) and trend sentence; feed scopes, posting, applauding, replying, reporting, blocking, holds and moderation; messaging; junior access and consent; health integrations and steps bridge. All strings used by source-reading tests were kept (`"A1"`, `"A0"`, Today's Cricket IQ, Applaud, `wellness-page`, `wellness-overview`, `feed-layout`). `AcademyHome.tsx` was split into the data wrapper and a pure `AcademyHomeView` with identical markup so the preview could render it.
 
 ## 6. Test results
-tsc, eslint (src), lint:emoji (1904 files) and lint:stack (2129 files) clean. Nav clearance at 390 (junior audience), scrolled to the bottom: last actionable element sits 39 to 310 px above the fixed navigation on every screen. Jest not run in this workstream; pending from the parent run.
+tsc, eslint (src), lint:emoji (1904 files) and lint:stack (2129 files) clean. Nav clearance at 390 (junior audience), scrolled to the bottom: last actionable element sits 39 to 310 px above the fixed navigation on every screen. Full Jest (both workstreams): 250 suites passed, 2768 tests passed, 2 skipped.
 
 ## 7. Outstanding limitations
 - Rendering checked in desktop Chromium only, with injected fonts. Not verified on a physical phone, Firefox, WebKit or a screen reader. No accessibility or visual-approval claim.
