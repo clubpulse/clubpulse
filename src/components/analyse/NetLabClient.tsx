@@ -297,8 +297,9 @@ export function NetLabClient() {
               <div style={{ display: 'grid', gap: 10 }}>
                 {current.clipUrl && <a href={`/net-lab-replay/${current.id}`} style={{ ...primary, textDecoration: 'none' }}>Replay</a>}
                 <p style={quiet}>{current.note ?? stateCopy(current.state)}</p>
+                {current.ballSpeedKph !== null && <p style={quiet}>Estimated from the pitch calibration and the video tracking. Not radar-validated. A range and confidence are not stored for this ball.</p>}
                 <dl style={facts}>
-                  <Fact label="Release speed" value={speed(current.ballSpeedKph)} num />
+                  <Fact label="Estimated pace" value={speed(current.ballSpeedKph)} num />
                   <Fact label="Shot speed" value={speed(current.shotSpeedKph)} num />
                   <Fact label="Line" value={current.lineLabel ?? 'Not yet'} />
                   <Fact label="Length" value={current.lengthLabel ?? 'Not yet'} />
