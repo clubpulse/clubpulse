@@ -109,3 +109,6 @@ Only with independently created synthetic fixtures or the owner's own non-ShiftU
 7. Worker-generated outputs are validated before deserialisation, and safe alternatives to `weights_only=False` are listed (section 2).
 8. Image-space alignment is not presented as validated 3D accuracy (sections 0 and 4).
 9. The existing analytical engine is unchanged; the existing wrapper stays inactive; production flag verification is outstanding.
+
+
+Update (28 December 2026, 23:16): owner re-confirms GVHMR registration complete, Ultralytics Enterprise Licence held, SMPL and SMPL-X formal commercial licences held; GVHMR works on the owner's iMac at `~/Code/GVHMR` with CPU inference about 1.3 seconds per frame. The grant conditions are still not recorded here (the documents have not been supplied); the checklist is in `phase-10/PHASE_10D_DIRECT_RECONSTRUCTION_PLAN.md`, Step 1. Phase 10D is prepared and awaiting explicit owner approval. Restrictions on footage processing, wrapper activation, GPU provisioning, spend, merge and deploy are unchanged.

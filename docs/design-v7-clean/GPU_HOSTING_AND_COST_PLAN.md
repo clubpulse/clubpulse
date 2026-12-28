@@ -116,3 +116,6 @@ If an always-on instance is used instead (no cold start), the cost is the full m
 2. Whether the licence grant is expected and its date.
 3. Expected monthly clip volume (to choose serverless or always-on).
 4. A spend ceiling and approval before anything is provisioned.
+
+
+Update (28 December 2026, 23:16): owner re-confirms GVHMR registration complete, Ultralytics Enterprise Licence held, SMPL and SMPL-X formal commercial licences held; GVHMR works on the owner's iMac at `~/Code/GVHMR` with CPU inference about 1.3 seconds per frame. The grant conditions are still not recorded here (the documents have not been supplied); the checklist is in `phase-10/PHASE_10D_DIRECT_RECONSTRUCTION_PLAN.md`, Step 1. Phase 10D is prepared and awaiting explicit owner approval. Restrictions on footage processing, wrapper activation, GPU provisioning, spend, merge and deploy are unchanged.

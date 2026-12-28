@@ -67,3 +67,6 @@ Metrics 1 to 8 describe agreement with images and consistency, not true 3D accur
 ## 7. Known risks to test explicitly
 
 Bat and arm occlusion, bowling arm at high speed, rear view where left and right are ambiguous, helmets altering the head, long trousers and pads hiding knees, left-handed mirroring errors, a non-batter in frame, and scale ambiguity for very short or tall players.
+
+
+Update (28 December 2026, 23:16): owner re-confirms GVHMR registration complete, Ultralytics Enterprise Licence held, SMPL and SMPL-X formal commercial licences held; GVHMR works on the owner's iMac at `~/Code/GVHMR` with CPU inference about 1.3 seconds per frame. The grant conditions are still not recorded here (the documents have not been supplied); the checklist is in `phase-10/PHASE_10D_DIRECT_RECONSTRUCTION_PLAN.md`, Step 1. Phase 10D is prepared and awaiting explicit owner approval. Restrictions on footage processing, wrapper activation, GPU provisioning, spend, merge and deploy are unchanged.

@@ -16,11 +16,11 @@ As of 28 December 2026, updated for Phase 09 (owner status update, later than an
 
 | # | Blocker | Type | Owner | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Formal SMPL / SMPL-X commercial licence grant | External | Owner | Held (owner statement, 28 December 2026, Phase 10 brief). Supersedes the earlier "pending" entry. The grant document is not in the workspace |
+| 1 | Formal SMPL / SMPL-X commercial licence grant | External | Owner | Held for both SMPL and SMPL-X (owner statement, 28 December 2026, re-confirmed 23:16). Supersedes the earlier "pending" entry. The grant document is not in the workspace |
 | 2 | Production GPU infrastructure | External | Owner decision | Not provisioned; options costed in `GPU_HOSTING_AND_COST_PLAN.md`; needs a spend decision |
 | 3 | Record deployment, generated-output, model-distribution and client-side redistribution conditions of the grant | Legal | Owner | Open: conditions not yet recorded |
-| 4 | Cricket-specific validation | Engineering | Claude / owner | Protocol written; not released by the owner (Phase 10 forbids running it); needs #3 |
-| 5 | Output conversion `hmr4d_results.pt` to the playback contract | Engineering | Claude | Designed; not released by the owner (Phase 10 forbids building direct reconstruction) |
+| 4 | Cricket-specific validation | Engineering | Claude / owner | Protocol written; Phase 10D plan prepared (`phase-10/PHASE_10D_DIRECT_RECONSTRUCTION_PLAN.md`); awaiting explicit owner approval; needs #3 |
+| 5 | Output conversion `hmr4d_results.pt` to the playback contract | Engineering | Claude | Designed; in the Phase 10D plan; awaiting explicit owner approval |
 | 6 | Production integration, privacy review, DPIA, junior safeguards | Engineering / governance | Owner / Claude | After #1, #2, #4 |
 | 7 | Production feature-flag verification: confirm `NETLAB_GVHMR_ENABLED` and `NETLAB_GVHMR_USER_IDS` are unset in production | Verification | Owner | **Outstanding until independently confirmed.** Cannot be checked from this workspace; the existing wrapper is not activated |
 | 9 | Replace `weights_only=False` in the existing wrapper and validate worker outputs before deserialisation | Engineering | Claude | Designed in the integration plan; deferred, wrapper stays inactive |
@@ -31,3 +31,6 @@ Removed from blockers: GVHMR installation, checkpoint acquisition, model acquisi
 ## Interdependence
 
 The Phase 08C UI work does not depend on any of the above and is not delayed by it.
+
+
+Update (28 December 2026, 23:16): owner re-confirms GVHMR registration complete, Ultralytics Enterprise Licence held, SMPL and SMPL-X formal commercial licences held; GVHMR works on the owner's iMac at `~/Code/GVHMR` with CPU inference about 1.3 seconds per frame. The grant conditions are still not recorded here (the documents have not been supplied); the checklist is in `phase-10/PHASE_10D_DIRECT_RECONSTRUCTION_PLAN.md`, Step 1. Phase 10D is prepared and awaiting explicit owner approval. Restrictions on footage processing, wrapper activation, GPU provisioning, spend, merge and deploy are unchanged.

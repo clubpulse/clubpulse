@@ -109,3 +109,6 @@ Phase 09 note (28 December 2026): the Grab3D mesh is a development prototype, no
 ## Phase 10 note
 
 No photography, footage, fonts or other media were added in Phase 10. The native app still loads Barlow Condensed only; Inter is not bundled and adding it needs a dependency decision from the owner. The Grab3D mesh remains a development prototype, not an approved production player. Production feature-flag verification for the GVHMR wrapper remains outstanding.
+
+
+Update (28 December 2026, 23:16): owner re-confirms GVHMR registration complete, Ultralytics Enterprise Licence held, SMPL and SMPL-X formal commercial licences held; GVHMR works on the owner's iMac at `~/Code/GVHMR` with CPU inference about 1.3 seconds per frame. The grant conditions are still not recorded here (the documents have not been supplied); the checklist is in `phase-10/PHASE_10D_DIRECT_RECONSTRUCTION_PLAN.md`, Step 1. Phase 10D is prepared and awaiting explicit owner approval. Restrictions on footage processing, wrapper activation, GPU provisioning, spend, merge and deploy are unchanged.
