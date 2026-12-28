@@ -8,7 +8,7 @@ Documentation only. Nothing here is implemented. It describes what exists, so Ph
 - No new controls, metrics or functions. A "proposed change" below is layout, order, wording or visual treatment of something that exists.
 - Labels: "Technique assessment" (average of several body-position checks, with the methodology note), "Bowling elbow angle" (shoulder-elbow-wrist angle from one camera view, never a legality statement), "3D view" (tab), "3D movement visualisation" (heading), "Estimated pace" (Net Lab only, owner approval pending).
 - Motion: the existing shared motion classes (`gl`, `gl-*` in `globals.css`) already stop for reduced-motion visitors. New motion must do the same.
-- Safeguarding: junior accounts keep Analysis; Wellness and Coach AI are separate (PR #383) and are not part of this workspace.
+- Eligibility: this redesign adds no eligibility rules. Junior players with the required parental consent keep every existing feature, including Analysis, Wellness, Coach AI, Academy and Scores, under the original account-lock and consent model. Wellness and Coach AI are separate from this workspace.
 - Items marked **to confirm** were not read in enough detail to state as fact and need a source check at the start of 4.2.
 
 ## Source map
@@ -213,7 +213,7 @@ Documentation only. Nothing here is implemented. It describes what exists, so Ph
 - **Existing source components and behaviour:** Coaching text per analysis: `coaching` state (`idle`, `loading`, `ready`; text and `SimpleRead` summary) in `AnalyseClient`, saved as `coaching_paragraph`. `coaching-causes.ts` supplies reasons. Academy lessons are reached by `?lesson=`. Whether an automatic drill list exists beyond this text is **to confirm**; none is assumed.
 - **Available data:** Coaching paragraph, summary, causes.
 - **Supported interactions:** Read; open linked lesson (existing links only).
-- **Required permissions:** Signed in. Coach AI is separate and is not available to under-18 accounts.
+- **Required permissions:** Signed in, under the existing account-lock and parental consent rules. No new age restriction is introduced. Coach AI is separate from this workspace.
 - **Loading, empty and error states:** Loading and empty states exist for the paragraph.
 - **Desktop and mobile layout requirements:** Under measures on both sizes.
 - **Existing animation behaviour:** None.

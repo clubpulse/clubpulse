@@ -37,3 +37,10 @@ IDs refer to `../phase-4/ISSUE_REGISTER.md`.
 2. Design stack in order: #378, #379, #380, #381, #382. #377 is independent.
 3. Nothing is merged or deployed by this work.
 
+
+## Product policy correction (Mon 2026-12-28)
+| Ref | Item | Status |
+|---|---|---|
+| P4-70 | Player Home hides the daily check-in row for junior accounts (`wellnessOpen = !audience.junior && ...`) | **Checked against main, not a new rule.** Main already sets `hideForJunior: true` on the Wellness hub in `src/lib/nav/hubs.ts` and keeps juniors on Home, Analysis and Academy tabs. The Home row only mirrors that. **Owner decision needed:** if juniors with parental consent should see Wellness, that is a change to existing navigation behaviour and is not made here |
+| P4-71 | PR #383 (adult-only feature gating, restrictive RLS migration) and PR #385 (restricted-feature recommendations) | **Not approved in current form.** Not merged; `20261228000001_junior_feature_data_boundary.sql` is not to be applied; PR #387 (which combines #383 with this branch) is no longer a valid test baseline |
+| P4-72 | Public copy states Community is for adults and under-18s are kept out of adult spaces | Matches the original rule (Community juniors flag off); unchanged. Any wording that implies other features are restricted for juniors is to be reviewed during the editorial pass |
