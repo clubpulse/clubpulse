@@ -142,5 +142,5 @@ textarea.p10c-field { min-height: 88px; resize: vertical; line-height: 1.5; }
 .p10c-amounts { display: flex; gap: 8px; flex-wrap: wrap; }
 .p10c-amounts button { min-height: 44px; min-width: 64px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); background: transparent; color: #fff; font: 700 13px Inter, sans-serif; cursor: pointer; font-variant-numeric: tabular-nums; }
 .p10c-amounts button:focus-visible { outline: 2px solid var(--p10c-lime); outline-offset: 2px; }
-.p10c-amounts button[aria-pressed='true'] { border-color: var(--p10c-lime); color: var(--p10c-lime); }
+.p10c-amounts button[aria-checked='true'], .p10c-amounts button[aria-pressed='true'] { border-color: var(--p10c-lime); color: var(--p10c-lime); }
 @media (max-width: 420px) { .p10c-ledger li { grid-template-columns: 64px 1fr auto; } .p10c-ledger .when { display: none; } }

@@ -9,7 +9,7 @@ import { CoachingBrowseView } from '@/components/phase09b/CoachingBrowseView';
 import { CoachingCard } from '@/components/coaching/CoachingCard';
 import { CreateListingForm } from '@/components/coaching/CreateListingForm';
 import { CoachDashboard } from '@/components/coaching/CoachDashboard';
-import { formatScores } from '@/lib/utils/format';
+import { BookingsView } from '@/components/phase10c/BookingsView';
 
 
 export default async function CoachingPage({
@@ -121,92 +121,7 @@ export default async function CoachingPage({
       )}
 
       {/* My Bookings tab */}
-      {activeTab === 'my-bookings' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {upcomingBookings.length === 0 && pastBookings.length === 0 && (
-            <p style={{ textAlign: 'center', fontSize: '13px', color: 'rgba(255,255,255,0.72)', padding: '32px 0' }}>
-              You have no bookings yet. Browse sessions to get started.
-            </p>
-          )}
-
-          {upcomingBookings.length > 0 && (
-            <section>
-              <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: '0 0 12px' }}>
-                Upcoming
-              </h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {upcomingBookings.map((b) => (
-                  <div key={b.id} style={{
-                    background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)',
-                    borderRadius: '12px', padding: '14px',
-                  }}>
-                    <p style={{ margin: '0 0 4px', fontWeight: 600, fontSize: '14px', color: '#fff' }}>
-                      {b.listing?.title ?? 'Session'}
-                    </p>
-                    <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-                      {b.session_date}
-                      {b.session_time ? ` at ${b.session_time}` : ''}
-                      {' · '}
-                      <span style={{ color: b.status === 'confirmed' ? '#C6FF1A' : 'rgba(255,255,255,0.5)' }}>
-                        {b.status === 'confirmed' ? 'Confirmed' : 'Awaiting confirmation'}
-                      </span>
-                      {b.scores_paid > 0 && (
-                        <span style={{ color: '#C6FF1A', marginLeft: '6px' }}>· {formatScores(b.scores_paid)} Scores paid</span>
-                      )}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {pastBookings.length > 0 && (
-            <section>
-              <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: '0 0 12px' }}>
-                Past Sessions
-              </h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {pastBookings.map((b) => (
-                  <div key={b.id} style={{
-                    background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)',
-                    borderRadius: '12px', padding: '14px',
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <div>
-                        <p style={{ margin: '0 0 4px', fontWeight: 600, fontSize: '14px', color: '#fff' }}>
-                          {b.listing?.title ?? 'Session'}
-                        </p>
-                        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-                          {b.session_date}
-                          {' · '}
-                          <span style={{ color: b.status === 'completed' ? '#C6FF1A' : '#f87171' }}>
-                            {b.status === 'completed' ? 'Completed' : 'Cancelled'}
-                          </span>
-                        </p>
-                      </div>
-                      {b.status === 'completed' && b.player_rating == null && (
-                        <a
-                          href={`/coaching/rate/${b.id}`}
-                          style={{
-                            fontSize: '12px', padding: '4px 10px', borderRadius: '8px',
-                            background: 'rgba(198,255,26,0.15)', color: '#C6FF1A',
-                            border: '1px solid rgba(198,255,26,0.3)', textDecoration: 'none',
-                          }}
-                        >
-                          Rate
-                        </a>
-                      )}
-                      {b.player_rating != null && (
-                        <span style={{ fontSize: '13px', color: '#C6FF1A' }}>{b.player_rating}/5</span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-      )}
+      {activeTab === 'my-bookings' && <BookingsView upcoming={upcomingBookings} past={pastBookings} />}
 
     </div>
   );
