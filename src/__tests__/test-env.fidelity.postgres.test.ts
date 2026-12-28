@@ -53,7 +53,7 @@ describe('test-environment baseline fidelity (real Postgres)', () => {
     expect(q(`SELECT udt_name FROM information_schema.columns WHERE table_name='club_members' AND column_name='role'`)).toBe('user_role');
     expect(q(`SELECT column_default FROM information_schema.columns WHERE table_name='club_members' AND column_name='role'`)).toBe("'player'::user_role");
     expect(q(`SELECT string_agg(enumlabel, ',' ORDER BY enumsortorder) FROM pg_enum e JOIN pg_type t ON t.oid=e.enumtypid WHERE t.typname='user_role'`)).toBe('player,volunteer,coach,club_admin,parent,merchant');
-    const cons = q(`SELECT string_agg(conname, ',' ORDER BY conname) FROM pg_constraint WHERE conrelid='public.club_members'::regclass`);
+    const cons = q(`SELECT string_agg(conname, ',' ORDER BY conname) FROM pg_constraint WHERE contype <> 'n' AND conrelid='public.club_members'::regclass`);
     expect(cons).toBe('club_members_club_id_fkey,club_members_club_id_user_id_role_key,club_members_pkey,club_members_user_id_fkey');
   });
   it('the safeguarding boundary migration applies on top of it and the seven tables get the restrictive policies', () => {
