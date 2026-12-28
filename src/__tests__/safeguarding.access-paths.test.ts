@@ -123,7 +123,11 @@ describe('Home', () => {
 describe('Home Today row', () => {
   it('only offers Ask Coach AI to someone who may use it', () => {
     const src = read('src/components/home/TodayPlayer.tsx');
-    expect(src.lastIndexOf('{coachAiOpen && (', src.indexOf('href="/companion"'))).toBeGreaterThan(-1);
+    const row = src.indexOf('data-today-row="coach-ai"');
+    expect(row).toBeGreaterThan(-1);
+    expect(src.lastIndexOf('{coachAiOpen && (', row)).toBeGreaterThan(-1);
+    // no other route to Coach AI or to the plan upsell for ineligible accounts
+    expect(src.lastIndexOf('{coachAiOpen && (', row)).toBeGreaterThan(src.lastIndexOf('</Link>', row));
     expect(src).toContain('adultFeatureAccess(userId)');
   });
 });
