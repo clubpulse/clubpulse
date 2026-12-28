@@ -9,6 +9,7 @@ import { lastSessionVideo, netsSessionsThisWeek } from '@/lib/home/nets';
 import { AppIcon } from '@/components/app/AppIcon';
 import { OneFixCard } from '@/components/home/OneFixCard';
 import { LastSessionThumb } from '@/components/home/LastSessionThumb';
+import './player-app.css';
 import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
 
 type Row = { created_at: string; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
@@ -36,6 +37,20 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
     createClient().then((db) => lastSessionVideo(db, rows)).catch(() => null),
   ]);
 
+  const card = fix?.fixLabel ? oneFixFor((rows[0]?.result_json as { oneFix?: unknown } | undefined)?.oneFix, fix.fixLabel) : null;
+  const delta = fix && fix.before != null ? fix.mark - fix.before : null;
+  const chips = fix ? [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])] : [];
+  return <TodayView firstName={firstName} weekday={weekday} thought={quoteFor(today)} fix={card ? { card, bullets: whyBullets(card, null), chips } : null} thumb={thumb} sessions={sessions} scoresThisWeek={scoresThisWeek} nextUp={nextUp} />;
+}
+
+export type TodayViewProps = {
+  firstName: string; weekday: string; thought: string;
+  fix: { card: ReturnType<typeof oneFixFor>; bullets: string[]; chips: string[] } | null;
+  thumb: string | null; sessions: number; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null;
+};
+
+/** Presentation only: every value arrives as a prop, nothing is read or calculated here. */
+export function TodayView({ firstName, weekday, thought, fix, thumb, sessions, scoresThisWeek, nextUp }: TodayViewProps) {
   return (
     <section aria-label="Today" className="bc-stack">
       <header className="bc-head">
@@ -43,16 +58,13 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
           <h2 className="bc-title">{firstName ? `Ready for nets, ${firstName}?` : 'Ready for nets?'}</h2>
           <span className="bc-day">{weekday}</span>
         </div>
-        <p data-cricket-thought className="bc-thought">{quoteFor(today)}</p>
+        <p data-cricket-thought className="bc-thought">{thought}</p>
       </header>
 
-      {fix?.fixLabel ? (() => {
-        // The card shows a validated short answer, never the paragraph. Older clips with no answer get the safe default.
-        const card = oneFixFor((rows[0]?.result_json as { oneFix?: unknown } | undefined)?.oneFix, fix.fixLabel);
-        const delta = fix.before != null ? fix.mark - fix.before : null;
-        const chips = [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])];
-        return <OneFixCard fix={card} bullets={whyBullets(card, null)} chips={chips} thumb={thumb} />;
-      })() : (
+      <div className="pa-today-grid">
+      {fix ? (
+        <OneFixCard fix={fix.card} bullets={fix.bullets} chips={fix.chips} thumb={thumb} />
+      ) : (
         <div className="hero-strip one-fix-card">
           <div className="one-fix-body">
             <LastSessionThumb src={thumb} />
@@ -67,9 +79,10 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
         </div>
       )}
 
+      <div className="pa-today-side">
       <div className="bc-section">
         <h3 className="bc-section-head">This week at nets</h3>
-        <div className="bc-rows">
+        <div className="bc-rows pa-stats">
           <div className="bc-row"><span className="bc-row-main">Nets sessions</span><span className="stat-num bc-row-num">{sessions}</span></div>
           <Link href="/launch-scores" aria-label="Scores earned this week. Open Scores and rewards" className="bc-row"><span className="bc-row-main">Scores earned</span><span className="stat-num bc-row-num" style={{ color: '#C6FF1A' }}>{scoresThisWeek}</span></Link>
         </div>
@@ -92,6 +105,8 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
           </span>
           <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
         </Link>
+      </div>
+      </div>
       </div>
     </section>
   );

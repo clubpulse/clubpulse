@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/server';
-import MarketingNav from '@/components/marketing/MarketingNav';
+import { ClosureShell } from '@/components/features/ClosureShell';
 import { JoinWithCode } from '@/components/club/JoinWithCode';
 
 export const metadata: Metadata = { title: 'Join your club' };
@@ -11,13 +11,15 @@ export default async function JoinPage() {
   const user = await getCurrentUser();
   if (!user) redirect('/auth/sign-up?next=%2Fjoin');
   return (
-    <div style={{ minHeight: '100vh', background: '#0A1024', color: '#fff' }}>
-      <MarketingNav />
-      <main style={{ maxWidth: 520, margin: '0 auto', padding: '120px 24px' }}>
-        <h1 style={{ fontFamily: 'var(--font-syne)', fontSize: 38, fontWeight: 800, margin: 0 }}>Join your club</h1>
-        <p style={{ marginTop: 12, color: 'rgba(255,255,255,.85)', lineHeight: 1.55 }}>Enter the code your club gave you. It verifies you straight away and unlocks the 20% club saving on individual plans while your club plan is active.</p>
-        <JoinWithCode />
-      </main>
-    </div>
+    <ClosureShell>
+      <section className="fx-s fx-dark cl-top">
+        <div className="cl-in" style={{ maxWidth: 560 }}>
+          <p className="fx-eyebrow"><i />Club code</p>
+          <h1 className="fx-h2">Join your club</h1>
+          <p className="fx-lede" style={{ marginTop: 16 }}>Enter the code your club gave you. It verifies you straight away and unlocks the 20% club saving on individual plans while your club plan is active.</p>
+          <div className="cl-panel"><JoinWithCode /></div>
+        </div>
+      </section>
+    </ClosureShell>
   );
 }

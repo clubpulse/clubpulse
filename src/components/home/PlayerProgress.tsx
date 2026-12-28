@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sameKind, type SavedAnalysis } from '@/lib/analysis/compare';
 import { pickFix } from '@/lib/launch/fix';
-import { ListRow } from '@/components/app/blocks';
+import { AppIcon } from '@/components/app/AppIcon';
+import './player-app.css';
 
 type Row = { id: string; created_at: string; result_json: Partial<SavedAnalysis> | null };
 const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(iso));
@@ -17,17 +18,38 @@ export async function PlayerProgress({ userId }: { userId: string }) {
   const delta = fix && fix.before != null ? fix.mark - fix.before : null;
 
   return (
+    <ProgressView
+      fixture={false}
+      mark={fix ? { value: fix.mark, delta, fixLabel: fix.fixLabel ?? null } : null}
+      clipCount={rows.length}
+      sessions={rows.slice(0, 4).map((r) => ({ id: r.id, date: when(r.created_at), mark: Math.round(r.result_json!.overall as number) }))}
+    />
+  );
+}
+
+export type ProgressViewProps = {
+  /** True only in the development preview, where every figure is a synthetic fixture. Never set from real data. */
+  fixture: boolean;
+  mark: { value: number; delta: number | null; fixLabel: string | null } | null;
+  clipCount: number;
+  sessions: Array<{ id: string; date: string; mark: number }>;
+};
+
+/** Presentation only: every figure arrives already calculated. */
+export function ProgressView({ fixture, mark, clipCount, sessions }: ProgressViewProps) {
+  return (
     <section aria-label="Progress" className="bc-stack">
-      <div className="hero-strip" style={{ ['--bar' as string]: '#FBBF24' }}>
-        <div className="one-fix-copy">
-          <h2 className="hero-kicker" style={{ color: '#FBBF24' }}>Technique Mark</h2>
-          {fix ? (
+      {fixture && <p className="pa-fixture-note">Illustrative fixture data for the development preview. These are not real measurements.</p>}
+      <div className="pa-mark-panel">
+        <div className="pa-mark-body">
+          <h2 className="pa-mark-kicker">Technique Mark</h2>
+          {mark ? (
             <>
               <p className="hero-numbers">
-                <span className="stat-num hero-mark">{fix.mark}</span>
-                {delta != null && delta !== 0 && <span className="stat-num hero-delta" data-delta={delta > 0 ? 'up' : 'down'}>{delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`}</span>}
+                <span className="stat-num hero-mark">{mark.value}</span>
+                {mark.delta != null && mark.delta !== 0 && <span className="stat-num hero-delta" data-delta={mark.delta > 0 ? 'up' : 'down'}>{mark.delta > 0 ? `Up ${mark.delta}` : `Down ${Math.abs(mark.delta)}`}</span>}
               </p>
-              {fix.fixLabel && <p className="hero-drill">Priority fix: {fix.fixLabel}</p>}
+              {mark.fixLabel && <p className="pa-mark-fix">Priority fix: <strong>{mark.fixLabel}</strong></p>}
               <Link href="/analyse" className="app-arrow-link">Open my last clip</Link>
             </>
           ) : (
@@ -38,18 +60,23 @@ export async function PlayerProgress({ userId }: { userId: string }) {
           )}
         </div>
       </div>
-      <div className="bc-rows">
-        <Link href="/development" className="bc-row">
-          <span className="bc-row-main"><strong>Clips analysed</strong><span className="bc-sub">Where my marks are heading</span></span>
-          <span className="stat-num bc-row-num">{rows.length}</span>
-        </Link>
-      </div>
-      {rows.length > 0 && (
+      <Link href="/development" className="pa-row pa-count">
+        <span><span className="pa-title">Clips analysed</span><span className="pa-meta">Where my marks are heading</span></span>
+        <span className="pa-num">{clipCount}</span>
+        <span className="pa-go"><AppIcon name="chevron" size={16} stroke={2} draw={false} /></span>
+      </Link>
+      {sessions.length > 0 && (
         <div className="bc-section">
           <h3 className="bc-section-head">Recent sessions</h3>
-          <div className="bc-rows">
-            {rows.slice(0, 4).map((r) => (
-              <ListRow key={r.id} href="/analyse" icon="clip" color="#FBBF24" title={`${when(r.created_at)} · Net clip analysis`} sub={`Technique mark ${Math.round(r.result_json!.overall as number)}`} tag="Open" />
+          <div className="pa-list">
+            <div className="pa-history-head" aria-hidden><span>Date</span><span>Session</span><span>Mark</span><span /></div>
+            {sessions.map((r) => (
+              <Link key={r.id} href="/analyse" className="pa-row pa-history" aria-label={`${r.date}, net clip analysis, technique mark ${r.mark}. Open`}>
+                <span className="pa-date">{r.date}</span>
+                <span className="pa-title">Net clip analysis</span>
+                <span className="pa-num">{r.mark}</span>
+                <span className="pa-go"><AppIcon name="chevron" size={16} stroke={2} draw={false} /></span>
+              </Link>
             ))}
           </div>
         </div>

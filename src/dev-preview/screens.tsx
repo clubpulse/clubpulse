@@ -11,7 +11,8 @@ import { BallTrackClient } from '@/components/analyse/BallTrackClient';
 import { NetLabClient } from '@/components/analyse/NetLabClient';
 import { ListRow, PageTitle } from '@/components/app/blocks';
 import { batMetrics, comparison, sidePose, trajectory, trend, SIZE } from './fixtures';
-import { Replay, Tabs, EmptyReplay, NetLabDiagramsPreview } from './clients';
+import { TodayPreview, ProgressPreview, SchedulePreview, HomePreview, StatesPreview } from './playerHome';
+import { Replay, EmptyReplay, NetLabDiagramsPreview } from './clients';
 
 export type Screen = { id: string; priority: 1 | 2 | 3; title: string; component: string; state: string; render: () => ReactNode };
 
@@ -23,8 +24,14 @@ const Box = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 export const SCREENS: Screen[] = [
-  { id: 'player-home', priority: 1, title: 'Player Home (Today, Progress, Schedule)', component: 'HomeTabs, OneFixCard, StreakCard, PlayerSchedule', state: 'populated', render: () => <Tabs /> },
-  { id: 'player-home-empty', priority: 1, title: 'Player Home, empty schedule', component: 'PlayerSchedule', state: 'empty', render: () => <Box label="no fixtures"><PlayerSchedule fixtures={[]} /></Box> },
+  { id: 'player-home', priority: 1, title: 'Player Home (Today, Progress, Schedule)', component: 'HomeTabs, OneFixCard, StreakCard, PlayerSchedule', state: 'populated', render: () => <HomePreview /> },
+  { id: 'player-today', priority: 1, title: 'Player Home, Today', component: 'TodayView, OneFixCard', state: 'populated', render: () => <TodayPreview state="populated" /> },
+  { id: 'player-today-empty', priority: 1, title: 'Player Home, Today with no clips', component: 'TodayView', state: 'empty', render: () => <TodayPreview state="empty" /> },
+  { id: 'player-progress', priority: 1, title: 'Player Home, Progress', component: 'ProgressView', state: 'populated', render: () => <ProgressPreview state="populated" /> },
+  { id: 'player-progress-empty', priority: 1, title: 'Player Home, Progress with no clips', component: 'ProgressView', state: 'empty', render: () => <ProgressPreview state="empty" /> },
+  { id: 'player-schedule', priority: 1, title: 'Player Home, Schedule', component: 'PlayerSchedule', state: 'populated', render: () => <SchedulePreview state="populated" /> },
+  { id: 'player-states', priority: 1, title: 'Loading, empty and error presentation', component: 'AppRouteSkeleton, pa-state', state: 'loading', render: () => <StatesPreview /> },
+  { id: 'player-home-empty', priority: 1, title: 'Player Home, empty schedule', component: 'PlayerSchedule', state: 'empty', render: () => <SchedulePreview state="empty" /> },
   { id: 'video-analysis', priority: 1, title: 'Video Analysis workspace (upload state)', component: 'AnalyseClient', state: 'empty', render: () => <Box label="no clip chosen"><AnalyseClient /></Box> },
   { id: 'video-analysis-pose', priority: 1, title: 'Biomechanics figure with measured angles', component: 'PoseFigure, ComparisonPanel', state: 'populated', render: () => (
     <Box label="invented stance landmarks, real metric definitions">

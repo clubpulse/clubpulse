@@ -1,5 +1,6 @@
 'use client';
 
+import '@/components/home/player-app.css';
 import { usePressed } from '@/lib/nav/pending';
 import { Glyph } from '@/components/icons/Glyph';
 import Link from 'next/link';
@@ -19,7 +20,7 @@ export function BottomNav({ audience, viewed = null }: { audience: Audience; isP
   return (
     <nav
       style={{ position: 'fixed', inset: 'auto 0 0 0', zIndex: 40, borderTop: '1px solid rgba(255,255,255,0.12)', background: '#0A1024', fontFamily: "'Inter', sans-serif" }}
-      className="md:hidden"
+      className="md:hidden pa-bottomnav"
       aria-label="Main"
     >
       <ul style={{
