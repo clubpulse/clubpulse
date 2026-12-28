@@ -72,3 +72,21 @@ export const fonts = {
   title:   { fontSize: 16, fontWeight: '600' as const, color: colors.white },
   big:     { fontFamily: display.heavy, fontSize: 44, color: colors.white },
 };
+
+// V7 supporting colours (Phase 10). Additive: nothing above changes. Navy stays the principal background;
+// these are for panels, rules and light surfaces. Carbon #101211, Ivory #F5F4EF, Forest #10251E, Graphite #252925.
+export const v7 = {
+  carbon: '#101211',
+  ivory: '#F5F4EF',
+  forest: '#10251E',
+  graphite: '#252925',
+  // Restrained rule colours for panels on navy or carbon.
+  rule: 'rgba(255,255,255,0.10)',
+  ruleStrong: 'rgba(255,255,255,0.18)',
+};
+
+// Minimum touch target for anything tappable (Apple 44 pt, Android 48 dp). Use hitSlop where the visual is smaller.
+export const touch = { min: 44, android: 48 };
+
+// Tabular numerals for any figure that sits in a column or changes in place (Scores, counts, times, ratings).
+export const tabularNums = { fontVariant: ['tabular-nums' as const] };
