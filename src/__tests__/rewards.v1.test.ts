@@ -274,10 +274,17 @@ describe('Tremendous gift cards', () => {
     expect(placeOrder).toHaveBeenCalledTimes(1);
   });
   it('a repeat of the same key never orders twice', async () => {
-    tables = { rewards_catalogue: [giftRow] };
+    tables = { rewards_catalogue: [giftRow], reward_redemptions: [{ id: 'red1', reward_id: 'g1', status: 'fulfilled' }] };
     rpcImpl = () => ({ data: { ok: true, repeat: true, redemption_id: 'red1', creds_spent: 950, balance: 50, status: 'fulfilled' } });
     const out = await redeemGiftCard('u1', 'g1', 'idem-0000-0001');
     expect(out).toMatchObject({ ok: true, repeat: true });
+    expect(placeOrder).not.toHaveBeenCalled();
+  });
+  it('a key that belongs to a different reward is not treated as this gift card', async () => {
+    tables = { rewards_catalogue: [giftRow], reward_redemptions: [{ id: 'red-other', reward_id: 'g-other', status: 'fulfilled' }] };
+    rpcImpl = () => ({ data: { ok: true, repeat: true, redemption_id: 'red-other', creds_spent: 500, balance: 50, status: 'fulfilled' } });
+    const out = await redeemGiftCard('u1', 'g1', 'idem-0000-0001');
+    expect(out).toMatchObject({ ok: false, status: 409, code: 'idempotency_conflict' });
     expect(placeOrder).not.toHaveBeenCalled();
   });
   it('without a key configured: a calm 503, no Scores spent, no call to the database', async () => {
