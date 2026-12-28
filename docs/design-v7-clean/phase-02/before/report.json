@@ -1,0 +1,62 @@
+{
+ "320": {
+  "fonts_ok": [
+   true,
+   true
+  ],
+  "scrollWidth": 320,
+  "innerWidth": 320,
+  "overflow": false,
+  "console_errors": []
+ },
+ "390": {
+  "fonts_ok": [
+   true,
+   true
+  ],
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "overflow": false,
+  "console_errors": []
+ },
+ "768": {
+  "fonts_ok": [
+   true,
+   true
+  ],
+  "scrollWidth": 768,
+  "innerWidth": 768,
+  "overflow": false,
+  "console_errors": []
+ },
+ "1024": {
+  "fonts_ok": [
+   true,
+   true
+  ],
+  "scrollWidth": 1024,
+  "innerWidth": 1024,
+  "overflow": false,
+  "console_errors": []
+ },
+ "1440": {
+  "fonts_ok": [
+   true,
+   true
+  ],
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "overflow": false,
+  "console_errors": []
+ },
+ "1920": {
+  "fonts_ok": [
+   true,
+   true
+  ],
+  "scrollWidth": 1920,
+  "innerWidth": 1920,
+  "overflow": false,
+  "console_errors": []
+ }
+}
