@@ -14,16 +14,42 @@ Real Postgres (`src/__tests__/sql/junior-wellness-boundary.sql`, run inside `vie
 ## Results
 See the PR description for the CI run on the final commit.
 
-## Remaining data-layer concerns (documented, not changed)
-1. **Own-only RLS applies to every age.** `wellness_readiness`, `wellness_checklist_ticks`, routine, recovery and `wellness_share_consent` allow a signed-in person to read and write their own rows directly through the database API. A junior holding a valid session could still do that outside the application. The application no longer serves or accepts it. A database-level restriction would need a migration (for example a policy using the same junior test as the lock) and owner approval; none is included here and nothing was applied to any database.
-2. **Coach AI conversation tables** (`ai_conversations` and messages) have the same own-only pattern. Same recommendation.
-3. **Existing junior records are kept, as instructed.** They are not deleted, and the application no longer reads them back to the junior. Coach summaries already exclude juniors.
+## Access-path closure (second pass)
 
-## Broader findings (separate, not changed here)
-- **Club wellbeing check-in** (`src/lib/actions/wellbeing.ts`: `submitCheckin`, `getMyCheckins`, `getThisWeeksCheckin`) is a different feature from Wellness. It checks the account lock only, not age. Needs its own policy decision.
-- **Presentation links:** Home's "Daily check-in" card (`lib/home/cards.ts`), the pillar fact line (`lib/nav/pillar-facts.ts`) and a Coach AI link on the development page can send a junior to a page that now shows the restricted screen. Cosmetic; hide them for under-18s in a follow-up.
+### Club wellbeing check-in
+Decision: it is part of Wellness for this policy (physical and mental ratings, weekly). `submitCheckin`, `getMyCheckins` and `getThisWeeksCheckin` now refuse an ineligible person after the lock check and before any database read. The coach and admin aggregate (`get_wellbeing_aggregate`, counts only) is unchanged, so existing historical responses still appear in the aggregate. The `CheckinForm` component is not mounted by any page today and `/wellbeing` is only an alias to `/wellness` in the native app map, so the server action was the only live entry point. The Scores weekly challenge list (`scores-engine.ts`) still contains "Do your wellbeing check-in" for everyone; I did not touch Scores logic. It now leads a junior to the restricted screen. **Finding for the owner.**
+
+### Direct database access: confirmed gap, correction authored
+Test result (real Postgres, all migrations applied, migration `20261228000001` withheld): a junior's own signed-in session reads their own historical `wellness_readiness` rows directly (2 rows returned). With the migration applied, reads return nothing, and creates, changes and deletes are refused, for a consented junior, an under-18 whose club has not marked them, a club-marked junior with an adult date of birth, and a person with no date of birth, across all seven tables. The adult keeps full own-row access, cannot reach anyone else's rows, and the coach summary is unchanged. Historical rows are counted afterwards and none is lost.
+
+**Grants caveat.** In the test database, `authenticated` holds only SELECT on these tables because the harness has no Supabase default privileges. The test grants write privileges explicitly to mimic Supabase's defaults, and revokes them afterwards. No migration revokes writes on these seven tables, so on production a junior with a valid token can probably write directly as well. The owner should confirm with this read-only query before applying anything:
+`select table_name, string_agg(privilege_type, ',') from information_schema.role_table_grants where grantee = 'authenticated' and table_schema = 'public' and table_name in ('wellness_readiness','wellness_checklist_ticks','wellness_routines','wellness_recovery','wellness_share_consent','wellbeing_checkins','ai_conversations') group by 1;`
+
+The migration is narrow: one function and seven restrictive policies. It is not applied to any database. Rollback: `supabase/rollbacks/20261228000001_junior_feature_data_boundary.down.sql` (tested to run). Administrative and safeguarding access: the service role and `SECURITY DEFINER` functions are not subject to these policies. Any staff tool that reads these tables through an ordinary user session would stop seeing junior rows; I found none, but the owner should confirm.
+
+### Unknown date of birth
+Question: can club membership show an unknown-DOB person is an adult? No. `club_members.is_junior` is `NOT NULL DEFAULT FALSE`, so a false value is also what every unmarked membership holds. Wellness and Coach AI therefore require a known date of birth of 18 or over. This is stricter than the account lock, which lets a club-marked adult without a date of birth continue; the lock is unchanged. Effect: an adult with no date of birth sees the "add your date of birth" message until they add one. **Residual risk, not fixable in code:** the date of birth is self-declared (set once at sign-up or later, then protected from change). A minor who enters an adult date of birth would be treated as an adult. The platform holds no independent proof of age; closing that needs a verification process (decision for the owner).
+
+### Alternate entry points reviewed
+| Entry point | Result |
+|---|---|
+| Pages, APIs, server actions | Guarded (first pass) |
+| Club wellbeing check-in actions | Guarded now |
+| Direct database API | Migration authored, not applied |
+| Native app tabs and web views | Use the same APIs and pages; guarded. Native code unchanged. Its rewards goals still list "Ask Coach AI" and "Warm-Up" (`lib/mobile/rewards-logic.ts`): **finding**, Scores area, not changed |
+| `/api/ai/earning-nudges` | Not Coach AI; it suggests Scores earning actions and its prompt text includes the `/companion` link. **Finding**, AI prompt, not changed |
+| `components/layout/Sidebar.tsx` `NAV_LINKS` (contains Coach AI) | Exported but unused by any page; left as is. **Finding** |
+| Menu, tabs, Home check-in card, Home Wellness pillar card and fact, Home "Ask Coach AI" row, Development page prompt | Hidden for ineligible people (this pass) |
+
+A snapshot test lists every source file that links to `/wellness` or `/companion`, so a new link is noticed in review.
+
+### Other findings
 - **Rate-limit and AI cost:** an ineligible request is refused before the rate limiter and before billable AI work.
-- **Edge case:** if the club-membership lookup alone fails while the date of birth shows 18 or over, a club-marked junior would be treated by date only. The lookups are not transactional; failure of the profile lookup refuses.
+- **Edge case (unchanged):** the lookups are not transactional; failure of any lookup refuses.
+- **Scores copy:** the score card text on Home still says "Check in or finish a lesson to start your week". Copy only; not changed.
+
+## Tests added in the second pass
+`src/__tests__/safeguarding.access-paths.test.ts`: check-in actions refused for a consented junior, an independent junior with no club, and unknown age; adult reaches the data layer; menu, tabs and bar; `getAudience` marks independent juniors and unknown age as blocked while an adult is not; Home cards omit the check-in for the three ineligible cases and keep it for an adult; the pillar fact reads no wellness data when closed; Home Today row and Development page source guards; link inventory snapshot. The pure rule test now asserts that a club adult mark does not make an unknown age eligible. The real-Postgres file `junior-wellness-boundary.sql` covers direct reads, creates, changes and deletes on all seven tables for five people, adult access, and preservation of historical rows. Without the migration the same file fails (verified).
 
 ## Not verified
 No authenticated browser run (environment blocked). No physical device or native app run. Page behaviour is verified by source-order test and by the shared rule, not by a rendered session.

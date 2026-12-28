@@ -12,13 +12,13 @@ import { useViewedRole } from '@/lib/nav/viewed-role';
 import { usePressed } from '@/lib/nav/pending';
 import type { PageRole } from '@/lib/nav/role-pages';
 
-export function SectionTabs({ role, junior, viewed }: { role: HubRole; junior: boolean; viewed: PageRole | null }) {
+export function SectionTabs({ role, junior, featuresBlocked = false, viewed }: { role: HubRole; junior: boolean; featuresBlocked?: boolean; viewed: PageRole | null }) {
   const pathname = usePathname();
   const search = useSearchParams();
   const shown = useViewedRole(viewed);
   const active: HubRole = shown && shown !== 'volunteer' ? shown : role;
   const { pressedHref, press } = usePressed(pathname);
-  const found = locate(active, pathname, search.toString(), { junior });
+  const found = locate(active, pathname, search.toString(), { junior, featuresBlocked });
   const coachMenu = active === 'coach';
   // A player's Home draws its own instant Today / Progress / Schedule, so the bar is not drawn twice
   if (pathname === '/dashboard' && active === 'player') return null;

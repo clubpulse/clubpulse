@@ -7,9 +7,11 @@
 // these two features. Both run; neither replaces the other.
 //
 // Who counts as under 18 is the same rule the account lock uses (lockStatus): a date of birth under 18, or any
-// active club membership marked junior (one junior mark wins). An unknown date of birth is treated as not
-// eligible unless a club has marked every membership adult, which is the account lock's own policy for
-// unknown age. Any lookup failure refuses.
+// active club membership marked junior (one junior mark wins). An unknown date of birth is NOT eligible, whatever
+// the club marks say: club_members.is_junior defaults to false, so "false" cannot tell "marked adult" from "never
+// marked" and is not evidence of age. (The account lock still lets a club-marked adult without a date of birth
+// carry on; that is its own policy and is unchanged. These two features need a known date of birth.)
+// Any lookup failure refuses. The database enforces the same rule: public.is_adult_for_features().
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { lockStatus, loadLockInput, type LockInput } from '@/lib/account/lock';
@@ -23,11 +25,11 @@ export const ADULT_FEATURE_MESSAGES: Record<AdultFeatureDenial, string> = {
   check_failed: 'We could not check whether this feature is available to you. Please try again shortly.',
 };
 
-/** Pure. The same junior test as the account lock; unknown age is not eligible unless a club has marked the person an adult. */
+/** Pure. The same junior test as the account lock; an unknown date of birth is never eligible. */
 export function adultFeatureDecision(input: LockInput, today: Date = new Date()): AdultFeatureDecision {
   const state = lockStatus(input, today);
   if (state.junior) return { eligible: false, reason: 'under_18' };
-  if (!input.dob && !input.clubAdult) return { eligible: false, reason: 'age_unknown' };
+  if (!input.dob) return { eligible: false, reason: 'age_unknown' };
   return { eligible: true };
 }
 

@@ -81,9 +81,10 @@ describe('feature age rule (pure)', () => {
     expect(adultFeatureDecision({ ...base, dob: '2008-12-29' }, today).eligible).toBe(false);
     expect(adultFeatureDecision({ ...base, dob: '2008-12-28' }, today).eligible).toBe(true);
   });
-  it('treats an unknown date of birth as not eligible unless a club has marked the person an adult', () => {
+  it('treats an unknown date of birth as not eligible, even when every club membership says not-junior', () => {
+    // club_members.is_junior defaults to false, so "false" cannot tell "marked adult" from "never marked"
     expect(adultFeatureDecision({ ...base, dob: null }, today)).toEqual({ eligible: false, reason: 'age_unknown' });
-    expect(adultFeatureDecision({ ...base, dob: null, clubAdult: true }, today).eligible).toBe(true);
+    expect(adultFeatureDecision({ ...base, dob: null, clubAdult: true }, today)).toEqual({ eligible: false, reason: 'age_unknown' });
     expect(adultFeatureDecision({ ...base, dob: null, clubJunior: true }, today)).toEqual({ eligible: false, reason: 'under_18' });
   });
   it('permits an adult', () => { expect(adultFeatureDecision(base, today)).toEqual({ eligible: true }); });

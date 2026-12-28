@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { requireUser } from '@/lib/auth/server';
 import { lockedAction } from '@/lib/account/lock';
+import { adultFeatureAction } from '@/lib/safeguarding/adult-features';
 import type { WellbeingCheckin, WellbeingAggregate } from '@/lib/types/wellbeing';
 
 function thisWeekDate(): string {
@@ -23,6 +24,9 @@ export async function submitCheckin(
   const user = await requireUser();
   const denied = await lockedAction(user.id);
   if (denied) return denied;
+  // Under-18 accounts do not use wellbeing check-ins (same rule as Wellness)
+  const notAdult = await adultFeatureAction(user.id);
+  if (notAdult) return notAdult;
   const supabase = await createClient();
 
   const check_week = thisWeekDate();
@@ -47,6 +51,8 @@ export async function submitCheckin(
 
 export async function getMyCheckins(clubId: string, weeks = 8) {
   const user = await requireUser();
+  const notAdult = await adultFeatureAction(user.id);
+  if (notAdult) return notAdult;
   const supabase = await createClient();
 
   const since = new Date();
@@ -67,6 +73,8 @@ export async function getMyCheckins(clubId: string, weeks = 8) {
 
 export async function getThisWeeksCheckin(clubId: string) {
   const user = await requireUser();
+  const notAdult = await adultFeatureAction(user.id);
+  if (notAdult) return notAdult;
   const supabase = await createClient();
 
   const check_week = thisWeekDate();

@@ -1,3 +1,4 @@
+import { adultFeatureAccess } from '@/lib/safeguarding/adult-features';
 import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -19,6 +20,8 @@ type Row = { created_at: string; coaching_paragraph: string | null; result_json:
  * Next up. Reads fail open, so a missing table only makes a number smaller.
  */
 export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }: { userId: string; firstName: string; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null }) {
+  // Coach AI is not for under-18 accounts or an unknown age; the page refuses them, so the row is not offered either
+  const coachAiOpen = (await adultFeatureAccess(userId)).eligible;
   const admin = createAdminClient();
   const weekAgo = daysAgoIso(7);
   const { data } = await admin.from('analysis_results').select('created_at, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30);
@@ -76,14 +79,16 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
       </div>
 
       <div className="bc-rows today-actions">
-        <Link href="/companion" data-today-row="coach-ai" className="bc-row today-action">
-          <span className="bc-ico" style={{ color: '#C6FF1A' }}><AppIcon name="chat" size={22} stroke={1.9} /></span>
-          <span className="bc-row-main">
-            <strong>Ask Coach AI</strong>
-            <span className="bc-sub">Ask anything about your game</span>
-          </span>
-          <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
-        </Link>
+        {coachAiOpen && (
+          <Link href="/companion" data-today-row="coach-ai" className="bc-row today-action">
+            <span className="bc-ico" style={{ color: '#C6FF1A' }}><AppIcon name="chat" size={22} stroke={1.9} /></span>
+            <span className="bc-row-main">
+              <strong>Ask Coach AI</strong>
+              <span className="bc-sub">Ask anything about your game</span>
+            </span>
+            <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+          </Link>
+        )}
         <Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="bc-row today-action">
           <span className="bc-ico" style={{ color: '#2DD4BF' }}><AppIcon name="cal" size={22} stroke={1.9} /></span>
           <span className="bc-row-main">
