@@ -1,6 +1,6 @@
 # SHIFTUP V7 Media Asset Register
 
-Maintained on `design/shiftup-v7-clean`. Updated in Phase 04 (date of entry: 28 December 2026).
+Maintained on `design/shiftup-v7-clean`. Updated in Phase 04 and Phase 04B (28 December 2026).
 
 ## Summary of position
 
@@ -52,3 +52,11 @@ Not usable, noted so they are not picked up later: Adobe Stock results (paid, an
 4. A grassroots club ground image with no identifiable juniors for Community and Clubs.
 5. Written confirmation of the provenance of every file in section A, or replacement.
 6. A decision on whether CC BY-SA assets are acceptable.
+
+## D. Phase 04B changes to this register
+
+- No new image file was added, downloaded or approved in Phase 04B. Hosts for Unsplash, Pexels, Pixabay, Wikimedia Commons and Openverse remain refused by the network allowlist, and they were not retried.
+- Restored product showcases on Players, Coaches and Parents render the existing app screens and phone mock-up (HTML/CSS product UI, no photograph). The Parents showcase still uses `photos/13.webp` to `15.webp` on its session-plan screens (already listed in section A).
+- Safeguarding keeps `photos/12.webp` as its hero placeholder (listed in section A). Pricing, Scores, FAQ, About, Our story and Contact use no photography.
+- `/for-clubs`, `/for-players`, `/features/scores`, `/features/ai-coach` and `/players/*` are permanently redirected in `next.config.*` to the redesigned pages, so they render the media already listed above.
+- Nothing in this register is approved for production.
