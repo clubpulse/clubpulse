@@ -1,0 +1,54 @@
+# SHIFTUP V7 Media Asset Register
+
+Maintained on `design/shiftup-v7-clean`. Updated in Phase 04 (date of entry: 28 December 2026).
+
+## Summary of position
+
+**No asset in this register is approved for production.**
+
+The Phase 04 workspace cannot download from Unsplash, Pexels, Pixabay, Wikimedia Commons or Openverse. Every request to those hosts was refused by the network allowlist (HTTP 403 from the agent proxy), and I did not try to get round that. Web search results could be read, so candidate assets were identified and their licence wording noted from search snippets only. Nothing has been downloaded, so there are no new files in the repository and no download dates to record.
+
+A licence must be confirmed on each asset's own page, and the file downloaded by a person with access, before any candidate below moves from "Candidate" to "Approved".
+
+## A. Existing repository assets (unverified provenance, temporary placeholders)
+
+The repository holds no licence, source, photographer or model-release record for any of these files. They have no EXIF data. By visual inspection the `photos/` set looks stylised or synthetic (night scenes, uniform grading, no identifiable venue), so they should be treated as AI-generated until the owner shows otherwise. Under the Phase 04 policy they stay as clearly documented placeholders and are not production-approved.
+
+| File | Source URL | Creator | Licence / commercial use | Download date | Attribution | Model/property permissions | Current placement | Status |
+|---|---|---|---|---|---|---|---|---|
+| `public/site/photos/01.webp` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown | Players hero (via site-content data) | Placeholder, unverified |
+| `photos/02.webp` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown | Analysis hero; Coaches screen data | Placeholder, unverified |
+| `photos/03.webp` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown | Academy hero | Placeholder, unverified |
+| `photos/04.webp` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown | Wellness hero | Placeholder, unverified |
+| `photos/05.webp` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown (shows several people) | Community hero | Placeholder, unverified |
+| `photos/06.webp` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown | **Homepage template**, Analysis, Community | Placeholder, unverified. Homepage use is animation-dependent and is not replaced |
+| `photos/12.webp` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown | Safeguarding, Subpage, Community, Parents data | Placeholder, unverified |
+| `photos/13.webp`, `14.webp`, `15.webp` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown | Academy, Parents session plan screens | Placeholder, unverified |
+| `photos/16.webp`, `18.webp` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown | Academy band, Analysis | Placeholder, unverified |
+| `public/site/media/coaches-hero.jpg` | Unknown | Unknown | Unverified | Unknown | Unknown | Unknown; shows a coach and a young player | Coaches hero | Placeholder. **Junior imagery: do not approve without a model release** |
+| `media/how-to-film.png` | ShiftUp render | ShiftUp (presumed) | Presumed owned, unconfirmed | Unknown | None | None needed (illustration) | Analysis stage, home | Illustration, owner to confirm |
+| `media/3d-front-on.jpg` | ShiftUp 3D replay render | ShiftUp (presumed) | Presumed owned, unconfirmed | Unknown | None | None needed (rendered figure) | Analysis stage | Product render, owner to confirm |
+| `media/net-clip-pose.png` | ShiftUp app capture | ShiftUp | Owned, but the stumps show a real club name | n/a | n/a | **Club name permission required** | Unused | Not used |
+
+## B. Candidate assets (identified, NOT downloaded, NOT verified)
+
+All candidates are on Wikimedia Commons. The Highgate, Abridge and Cockfosters files are by the uploader "Acabashi" and the descriptions state **CC BY-SA 4.0** (search snippet only). CC BY-SA allows commercial use but requires attribution and that adaptations be shared under the same licence. That share-alike condition needs an owner or legal decision before any cropped or graded version is used on a commercial site.
+
+| Candidate | Source page | Creator | Licence (per snippet) | Attribution | Permissions | Intended placement | Status |
+|---|---|---|---|---|---|---|---|
+| Cricket gloves at Highgate Cricket Club, Crouch End | commons.wikimedia.org File:Cricket gloves at Highgate Cricket Club, Crouch End, London.jpg | Acabashi | CC BY-SA 4.0 | "Image by Acabashi, CC BY-SA" with link | Club ground, no faces. No model release needed unless people appear | Wellness (kit and preparation detail) | Candidate. Confirm licence on file page, download, decide on share-alike |
+| Cricket kit bag at Abridge Cricket Club, Essex | File:Cricket kit bag at Abridge Cricket Club, Essex, England.jpg | Acabashi | CC BY-SA 4.0 | As above | As above | Community (grassroots club detail) | Candidate |
+| Highgate Cricket Club wicket, Crouch End (02) | File:Highgate Cricket Club wicket at Crouch End, Haringey, London, England 02.jpg | Acabashi | Not stated in snippet | To be confirmed | Club ground | Community or Analysis | Candidate, licence not seen |
+| Cockfosters Cricket Club blue helmet | File:Cockfosters Cricket Club blue cricket helmet at Cockfosters, London, England.jpg | Acabashi | CC BY-SA 4.0 | As above | Club ground | Analysis or Wellness | Candidate |
+| Benalla District Cricket players practise | commons.wikimedia.org Category:Cricketers listing | Not seen | Not seen | Unknown | Identifiable players, possibly juniors | Academy | Candidate, licence and age of people unknown |
+
+Not usable, noted so they are not picked up later: Adobe Stock results (paid, and the first is labelled AI-generated); wallpapers.com ("rights-cleared" is an unverified claim and many images show named professional players, which would imply endorsement); any ICC, cricket.com.au, Getty or broadcaster image.
+
+## C. Remaining media requirements
+
+1. A licensed daytime coaching photograph, ideally of adults, for Coaches and Academy.
+2. Real net-practice footage or stills (a bowler or batter at nets) for the Analysis hero.
+3. Warm-up and recovery photography for Wellness.
+4. A grassroots club ground image with no identifiable juniors for Community and Clubs.
+5. Written confirmation of the provenance of every file in section A, or replacement.
+6. A decision on whether CC BY-SA assets are acceptable.

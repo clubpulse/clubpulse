@@ -1,0 +1,92 @@
+{
+ "roles/players-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "roles/players-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "roles/players-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "roles/players-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "roles/players-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "roles/players-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "roles/coaches-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "roles/coaches-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "roles/coaches-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "roles/coaches-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "roles/coaches-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "roles/coaches-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "roles/parents-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "roles/parents-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "roles/parents-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "roles/parents-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "roles/parents-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "roles/parents-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ }
+}

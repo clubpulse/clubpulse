@@ -1,0 +1,36 @@
+{
+ "roles/players": {
+  "hidden": 0,
+  "live": false,
+  "links": [
+   "/auth/sign-up",
+   "#week",
+   "/auth/sign-up",
+   "/pricing"
+  ],
+  "h1": "Your daily training companion.",
+  "imgsBroken": 0
+ },
+ "roles/coaches": {
+  "hidden": 0,
+  "live": false,
+  "links": [
+   "/auth/sign-up",
+   "/auth/sign-up",
+   "/pricing"
+  ],
+  "h1": "Coach the fix, not the spreadsheet.",
+  "imgsBroken": 0
+ },
+ "roles/parents": {
+  "hidden": 0,
+  "live": false,
+  "links": [
+   "/auth/sign-up",
+   "/auth/sign-up",
+   "/pricing"
+  ],
+  "h1": "Peace of mind, by default.",
+  "imgsBroken": 0
+ }
+}
