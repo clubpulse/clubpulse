@@ -4,7 +4,7 @@ import { adultFeatureDecision } from '@/lib/safeguarding/adult-features';
 import { isRestrictedRoute, recommendationAllowed, filterRecommendations } from '@/lib/safeguarding/restricted-recommendations';
 import { earningPathsFor, sanitizeNudges, EARNING_PATHS } from '@/lib/ai/earning-paths';
 import { dailyPool, weeklyPool, monthlyPool, type Facts } from '@/lib/mobile/rewards-logic';
-import { challengesFor } from '@/lib/actions/scores-engine';
+import { challengesFor } from '@/lib/scores/challenges';
 import fs from 'fs';
 import path from 'path';
 
@@ -120,5 +120,16 @@ describe('Home Scores copy', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'lib/home/cards.ts'), 'utf8');
     expect(src).not.toContain("'Check in or finish a lesson");
     expect(src).toContain('daily Scores check-in');
+  });
+});
+
+describe('server action modules', () => {
+  it("a 'use server' file this change touches exports only async functions (the production build rejects anything else)", () => {
+    for (const f of ['lib/actions/scores-engine.ts']) {
+      const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+      expect(src.startsWith("'use server'")).toBe(true);
+      expect(src).not.toMatch(/^export (function|const|let|var|class) /m);
+      expect(src).not.toMatch(/^export \{/m);
+    }
   });
 });

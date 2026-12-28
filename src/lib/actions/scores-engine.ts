@@ -15,25 +15,12 @@ import { launchScoresEnabled, juniorsOrUnknown } from '@/lib/scores/launch';
 import { v1Label } from '@/lib/scores/v1';
 import { lockedAction } from '@/lib/account/lock';
 import { adultFeatureAccess } from '@/lib/safeguarding/adult-features';
-import { isRestrictedRoute } from '@/lib/safeguarding/restricted-recommendations';
+import { CHALLENGES, challengesFor } from '@/lib/scores/challenges';
 import {
   AWARD_ERRORS, awardScores, getPrimaryClubId, isAdultPlayer, monthStartIso, ukToday, weekStartIso,
 } from '@/lib/scores/context';
 
 type Admin = ReturnType<typeof createAdminClient>;
-
-const CHALLENGES: Array<Omit<Challenge, 'done' | 'claimed'>> = [
-  { key: 'availability', icon: 'calendar', title: 'Set your availability', detail: 'Reply to a fixture this week', href: '/availability' },
-  { key: 'coaching',     icon: 'movie-camera', title: 'Record an AI coaching session', detail: 'Analyse a batting clip this week', href: '/analyse' },
-  { key: 'gut_feeling',  icon: 'crystal-ball', title: 'Call a result on Gut Feeling', detail: 'Make a prediction this week', href: '/gut-feeling' },
-  { key: 'pitch',        icon: 'cyclone', title: 'Predict the pitch', detail: 'Vote on Curse the Pitch this week', href: '/curse-the-pitch' },
-  { key: 'wellbeing',    icon: 'green-heart', title: 'Do your wellbeing check-in', detail: 'A private check-in, once a week', href: '/wellbeing' },
-];
-
-/** The weekly challenges this person may be offered. The wellbeing check-in is a Wellness feature: it is left out for under-18 and unknown-age accounts. */
-export function challengesFor(adultFeaturesOpen: boolean): typeof CHALLENGES {
-  return CHALLENGES.filter((c) => adultFeaturesOpen || !isRestrictedRoute(c.href));
-}
 
 const OTHER_LABEL = 'Match, steps and club earnings';
 
