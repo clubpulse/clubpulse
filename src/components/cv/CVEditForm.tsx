@@ -3,6 +3,7 @@
 import { Glyph } from '@/components/icons/Glyph';
 import { useState, useTransition } from 'react';
 import '@/components/phase09c/p9c.css';
+import '@/components/phase10c/p10c.css';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
@@ -245,18 +246,8 @@ export function CVEditForm({ cv, onSaved }: Props) {
               onChange={(e) => handleProfileChange('personal_statement', e.target.value.slice(0, 500))}
               placeholder="A short intro about you as a cricketer…"
               rows={4}
-              style={{
-                width: '100%',
-                background: '#0A1024',
-                border: '1px solid #374151',
-                borderRadius: '8px',
-                color: '#f9fafb',
-                fontSize: '13px',
-                padding: '9px 12px',
-                fontFamily: 'inherit',
-                resize: 'vertical',
-                boxSizing: 'border-box',
-              }}
+              className="p10c-field"
+              aria-label="Personal statement"
             />
           </Field>
         </div>
@@ -435,7 +426,7 @@ export function CVEditForm({ cv, onSaved }: Props) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '5px' }}>
+      <label className="p10c-label" style={{ marginBottom: 5 }}>
         {label}
       </label>
       {children}
@@ -453,22 +444,7 @@ function Select({
   options: { value: string; label: string }[];
 }) {
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      style={{
-        width: '100%',
-        background: '#0A1024',
-        border: '1px solid #374151',
-        borderRadius: '8px',
-        color: value ? '#f9fafb' : '#6b7280',
-        fontSize: '13px',
-        padding: '9px 12px',
-        fontFamily: 'inherit',
-        appearance: 'none',
-        cursor: 'pointer',
-      }}
-    >
+    <select className="p10c-field" value={value} onChange={(e) => onChange(e.target.value)}>
       {options.map((o) => (
         <option key={o.value} value={o.value} style={{ background: '#111827' }}>
           {o.label}
