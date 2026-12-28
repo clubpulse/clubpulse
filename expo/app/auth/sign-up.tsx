@@ -89,7 +89,7 @@ export default function SignUpScreen() {
 
           {needsCaptcha ? <Turnstile ref={captcha} onToken={setToken} /> : null}
 
-          <Pressable onPress={submit} disabled={loading || (needsCaptcha && !token)} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
+          <Pressable onPress={submit} disabled={loading || (needsCaptcha && !token)} style={({ pressed }) => [styles.button, (loading || (needsCaptcha && !token)) && { opacity: 0.55 }, pressed && { opacity: 0.8 }]}>
             {loading ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.buttonText}>Create account</Text>}
           </Pressable>
 
@@ -117,9 +117,9 @@ const styles = StyleSheet.create({
   logo: { width: 260, height: 66, alignSelf: 'center', marginBottom: spacing.sm },
   input: {
     backgroundColor: colors.navyLight, color: colors.white, borderRadius: radius.md, borderWidth: 1,
-    borderColor: colors.navyBorder, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, fontSize: 16,
+    borderColor: colors.navyBorder, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, fontSize: 16, minHeight: 52,
   },
-  button: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: spacing.lg, alignItems: 'center', marginTop: spacing.sm },
+  button: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: spacing.lg, alignItems: 'center', justifyContent: 'center', minHeight: 52, marginTop: spacing.sm },
   buttonText: { color: colors.navy, fontWeight: '700', fontSize: 16 },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.lg },
 });

@@ -7,7 +7,7 @@ import { api } from '../lib/api';
 import { BONES, HEAD, project, segment, type P3 } from '../lib/replay3d';
 import { Screen } from '../components/Screen';
 import { GlowCard } from '../components/Magic';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, fonts, radius, spacing, tabularNums, v7 } from '../constants/theme';
 
 // A cricket ground behind the figure: sky, striped outfield, the square, a pitch with creases and stumps. Never an empty void.
 function Ground({ size, yaw }: { size: number; yaw: number }) {
@@ -15,7 +15,7 @@ function Ground({ size, yaw }: { size: number; yaw: number }) {
   const turn = Math.sin(yaw) * size * 0.08;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: size, height: size }}>
-      <View style={{ position: 'absolute', left: 0, top: horizon, width: size, height: size - horizon, backgroundColor: '#2F7D32' }} />
+      <View style={{ position: 'absolute', left: 0, top: horizon, width: size, height: size - horizon, backgroundColor: '#1F4A2E' }} />
       {[0, 1, 2, 3, 4].map((i) => (
         <View key={i} style={{ position: 'absolute', left: 0, top: horizon + ((size - horizon) / 5) * i, width: size, height: (size - horizon) / 10, backgroundColor: 'rgba(255,255,255,0.06)' }} />
       ))}
@@ -67,27 +67,27 @@ export default function ReplayScreen() {
   return (
     <Screen title="3D replay" intro="Drag to turn the figure. Play to step through your clip." onRefresh={load}>
       {!data && !error && <ActivityIndicator size="large" color={colors.white} />}
-      {!!error && <Text style={fonts.small}>{error}</Text>}
-      {data?.empty && <GlowCard tint="#38BDF8"><Text style={fonts.title}>No replay yet</Text><Text style={[fonts.small, { marginTop: 4 }]}>Film a new clip to get a replay you can turn. Clips filmed before this update do not have one.</Text></GlowCard>}
+      {!!error && <Text style={fonts.small} accessibilityRole="alert">{error}</Text>}
+      {data?.empty && <GlowCard tint="#C6FF1A"><Text style={fonts.title}>No replay yet</Text><Text style={[fonts.small, { marginTop: 4 }]}>Film a new clip to get a replay you can turn. Clips filmed before this update do not have one.</Text></GlowCard>}
       {pts && (
         <>
-          <View {...pan.panHandlers} accessibilityLabel="3D figure. Drag sideways to turn it." style={{ width: SIZE, height: SIZE, alignSelf: 'center', backgroundColor: '#9CC8F0', borderRadius: radius.lg, overflow: 'hidden' }}>
+          <View {...pan.panHandlers} accessibilityLabel="3D figure. Drag sideways to turn it." style={{ width: SIZE, height: SIZE, alignSelf: 'center', backgroundColor: '#18222B', borderWidth: 1, borderColor: v7.rule, borderRadius: radius.md, overflow: 'hidden' }}>
             <Ground size={SIZE} yaw={yaw} />
             {BONES.map(([a, b], i) => {
               const s = segment(pts[a], pts[b], scale);
-              return <View key={i} style={{ position: 'absolute', left: at(s.cx) - s.length / 2, top: at(s.cy) + SIZE * 0.05 - 1.5, width: s.length, height: 3, borderRadius: 2, backgroundColor: '#38BDF8', transform: [{ rotate: `${s.angle}rad` }] }} />;
+              return <View key={i} style={{ position: 'absolute', left: at(s.cx) - s.length / 2, top: at(s.cy) + SIZE * 0.05 - 1.5, width: s.length, height: 3, borderRadius: 2, backgroundColor: '#C6FF1A', transform: [{ rotate: `${s.angle}rad` }] }} />;
             })}
-            <View style={{ position: 'absolute', left: at(pts[HEAD].x * scale) - 9, top: at(pts[HEAD].y * scale) + SIZE * 0.05 - 9, width: 18, height: 18, borderRadius: 9, backgroundColor: '#F472B6' }} />
+            <View style={{ position: 'absolute', left: at(pts[HEAD].x * scale) - 9, top: at(pts[HEAD].y * scale) + SIZE * 0.05 - 9, width: 18, height: 18, borderRadius: 9, backgroundColor: v7.ivory }} />
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' }}>
-            <Pressable onPress={() => setPlaying((p) => !p)} accessibilityRole="button" style={{ backgroundColor: '#38BDF8', borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12 }}>
+            <Pressable onPress={() => setPlaying((p) => !p)} accessibilityRole="button" style={{ backgroundColor: '#C6FF1A', borderRadius: radius.md, paddingHorizontal: 24, minHeight: 48, justifyContent: 'center' }}>
               <Text style={{ fontWeight: '800', color: '#0A1024' }}>{playing ? 'Pause' : 'Play'}</Text>
             </Pressable>
-            <Pressable onPress={() => { setPlaying(false); setFrame(0); setYaw(0.5); }} accessibilityRole="button" style={{ borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.72)' }}>
+            <Pressable onPress={() => { setPlaying(false); setFrame(0); setYaw(0.5); }} accessibilityRole="button" style={{ borderRadius: radius.md, paddingHorizontal: 24, minHeight: 48, justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.72)' }}>
               <Text style={{ fontWeight: '700', color: colors.white }}>Reset</Text>
             </Pressable>
           </View>
-          <Text style={[fonts.small, { textAlign: 'center' }]}>Frame {Math.min(frame, count - 1) + 1} of {count}</Text>
+          <Text style={[fonts.small, tabularNums, { textAlign: 'center' }]}>Frame {Math.min(frame, count - 1) + 1} of {count}</Text>
         </>
       )}
     </Screen>

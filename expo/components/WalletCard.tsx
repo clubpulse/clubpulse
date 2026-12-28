@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from './LogoLoader';
 import { Card } from './Card';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, fonts, radius, spacing, tabularNums } from '../constants/theme';
 import type { Wallet } from '../lib/api';
 
 const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
@@ -19,16 +19,16 @@ export function WalletCard({ wallet, loading }: { wallet: Wallet | null; loading
         <ActivityIndicator size="large" color={colors.gold} style={{ alignSelf: 'flex-start' }} />
       ) : (
         <>
-          <Text style={fonts.big}>{total.toLocaleString('en-GB')}</Text>
+          <Text style={[fonts.big, tabularNums]}>{total.toLocaleString('en-GB')}</Text>
           <Text style={fonts.small}>≈ {scoresToGbp(total)} · 100 Scores = £1</Text>
           <View style={styles.row}>
             <View style={styles.tile}>
               <Text style={styles.tileLabel}>Flexi</Text>
-              <Text style={fonts.title}>{flexi.toLocaleString('en-GB')}</Text>
+              <Text style={[fonts.title, tabularNums]}>{flexi.toLocaleString('en-GB')}</Text>
             </View>
             <View style={styles.tile}>
               <Text style={styles.tileLabel}>Reward</Text>
-              <Text style={fonts.title}>{reward.toLocaleString('en-GB')}</Text>
+              <Text style={[fonts.title, tabularNums]}>{reward.toLocaleString('en-GB')}</Text>
             </View>
           </View>
         </>
