@@ -75,3 +75,38 @@ These are fidelity gaps: the test database is close to, not identical to, produc
 ## 9. What was and was not verified
 
 Verified: guard logic, migration file checks, seed and reset against real Postgres, TypeScript, lint. **Not verified:** Supabase CLI start-up and `config.template.toml` (written from memory of the CLI, unverified), the auth admin calls in `seed.mjs`, any Playwright run, any authenticated page render, 1440px and 390px captures, physical phone, Firefox, WebKit, screen reader. No visual approval or accessibility claim is made.
+
+## 10. Hosted staging: approval gate, sanitised schema export, and fidelity checklist
+
+Nothing in this section has been run. The hosted project `shiftup-v7-staging` is **not provisioned**: it needs explicit account-owner approval first.
+
+### 10.1 Approval and cost gate (before anything is created)
+- Owner approves creation of a separate free-tier Supabase project named `shiftup-v7-staging`, in writing.
+- Confirm zero expenditure: free tier, no paid add-ons, no compute upgrade, no overage-capable plan, spend cap on.
+- Synthetic data only (seed from `TEST_FIXTURE_SPECIFICATION.md`). Never copy production customer records.
+- Production guards stay on (`test-env.guard`). Real notifications, payments and billable AI are disabled in the staging environment variables. Keys are provided by the owner outside the repository; no credentials are committed.
+- Nothing in production is changed to match staging.
+
+### 10.2 Sanitised schema-only export (owner or authorised person runs it against production, read-only)
+Schema only, no rows:
+1. `pg_dump --schema-only --no-owner --no-privileges --schema=public` for the public schema (tables, constraints, indexes, functions, triggers, views, RLS enable/force flags, policies).
+2. Separately capture grants: `pg_dump --schema-only --schema=public` with privileges retained, or the existing grants query from `PRODUCTION_GRANTS_VERIFICATION.md`, saved as text.
+3. Capture extensions: `select extname, extversion from pg_extension order by 1;`
+4. Capture enum and type definitions: `select n.nspname, t.typname, e.enumlabel from pg_type t join pg_enum e on e.enumtypid=t.oid join pg_namespace n on n.oid=t.typnamespace order by 1,2,e.enumsortorder;`
+5. Capture `club_members.role` as it really is: `select data_type, udt_name from information_schema.columns where table_name='club_members' and column_name='role';` (resolves the enum vs text discrepancy).
+6. Capture the real `profiles` definition (columns, constraints, triggers on `auth.users`).
+
+Exclude: any table data (`--schema-only` guarantees this), `auth` schema records, `storage` object contents, secrets and vault contents, service-role and database credentials, `pg_dump` output of `auth`/`storage` internals. Review the file by search for `COPY` and `INSERT` (expect none) and for key-like strings before it leaves the owner's machine. Do not paste it into chat.
+
+### 10.3 Discrepancies to resolve from that export
+| Item | Resolution step |
+|---|---|
+| `profiles` shape | Compare export with `docs/.../baseline.sql`; update the baseline to match production, not the reverse |
+| `club_members.role` enum or text | Use the query in 10.2 step 5; align the baseline |
+| Default grants on new tables | Compare `pg_default_acl` and the grants query; staging must grant what production grants |
+| Required extensions | From 10.2 step 3; install on the free tier only if available |
+| Migration ordering | Apply `supabase/migrations` in filename order on an empty staging DB; any failure is recorded in `MIGRATION_FIDELITY_REPORT.md` |
+| RLS compatibility | Run `junior-wellness-boundary.sql` and the permission specs with real authenticated sessions |
+
+### 10.4 Run order once approved
+Validate environment guard, apply schema and migrations, seed, reset and reseed, run Playwright with real authenticated sessions (adult, junior, unknown-age, club roles), verify permission boundaries, then document remaining fidelity gaps. The Phase 4.2 baseline screenshots come from this run and nothing earlier.
