@@ -2,6 +2,13 @@
 
 Status: **prepared, not run.** This workspace has no container runtime and cannot reach the Supabase registry, so the local stack was never started and no authenticated browser session was captured. What is verified is stated in section 9.
 
+## 0. Status (Mon 2026-12-28)
+
+- **Not running.** This workspace has the Docker client but no Docker daemon, and the Supabase image registry and CLI download hosts are outside the network allowlist, so Option A cannot start here. Nothing was provisioned.
+- **Option B is not created.** Recommended: a dedicated free-tier hosted Supabase project named `shiftup-v7-staging`, separate from production. Creating it needs explicit account-owner approval, so it has not been created. On approval the checks in section 3 and the fidelity gaps in `MIGRATION_FIDELITY_REPORT.md` are done first.
+- **Not executed:** environment validation against a live stack, migration application on Supabase, account creation, seeding, reset, Playwright authentication, adult/junior boundary run, authenticated screenshots. The scripts, specs and guards exist and are tested only as far as section 8 states.
+- No production parity is claimed.
+
 ## 1. Rules
 
 - Never connects to production (project `nzdejcuvqpebmcqahups`, www.shiftup.club). `scripts/test-env/guard.cjs` rejects the production ref in any variable, URL, or JWT `ref` claim, and rejects the production host.

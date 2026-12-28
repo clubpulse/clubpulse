@@ -244,3 +244,6 @@ Documentation only. Nothing here is implemented. It describes what exists, so Ph
 ## Not verified
 
 Authenticated rendering, 1440px and 390px layouts, physical phone, Firefox, WebKit, screen reader. Items marked **to confirm** need a source check before 4.2 starts.
+
+## Implementation status
+Not started. Phase 4.2 implementation is blocked until the authenticated environment can render the existing Analysis experience (baseline screenshots at 1440 and 390 are required first). See AUTHENTICATED_TEST_ENVIRONMENT.md section 0. The "to confirm" items in this specification remain open and must be resolved before any visual work.

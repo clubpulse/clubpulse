@@ -17,12 +17,15 @@ IDs refer to `../phase-4/ISSUE_REGISTER.md`.
 | P4-14 junior Wellness and Coach AI | **Fix in separate PR #383** | Server-side enforcement from main; not merged; see JUNIOR_ACCESS_POLICY.md |
 | P4-22 five nav definitions | Specified | No change |
 | Environment | **Prepared, not run** | AUTHENTICATED_TEST_ENVIRONMENT.md; hosted project needs owner approval |
-| P4-10 Net Lab pace presentation | **Open, owner approval** | NET_LAB_MEASUREMENT_REVIEW.md: label as estimate, show range and confidence |
+| P4-10 Net Lab pace presentation | **Approved; fixed in draft PR #384 (base main)** | "Estimated pace", contest value labelled first detection and withheld at low confidence; range and confidence need a tracker-contract and storage change (open) |
+| P4-59 closure of safeguarding access paths | **Fixed in PR #383 (second pass)** | Check-in, nav, Home, Development links; restrictive RLS migration authored, NOT applied |
+| P4-60 authenticated environment | **Blocked** | No container daemon here; hosted project needs owner approval; see MIGRATION_FIDELITY_REPORT.md |
+| Phase 4.2 Analysis redesign | **Not started (stop condition)** | Requires a working authenticated environment to baseline the existing Analysis experience |
 | P4-11 note wording | Fixed | Matches the rules-based method |
 
 ## Merge sequence
 
-1. #383 safeguarding (base main). Independent of the design stack; may merge first.
+1. #383 safeguarding (base main) and #384 Net Lab pace presentation (base main). Both independent of the design stack; may merge first.
 2. Design stack in order: #378, #379, #380, #381, #382. #377 is independent.
 3. Nothing is merged or deployed by this work.
 
