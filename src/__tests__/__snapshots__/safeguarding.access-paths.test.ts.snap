@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`every link to Wellness or Coach AI is either guarded or on a page that is lists the places that link to them, so a new one is noticed 1`] = `
+[
+  "src/app/(dashboard)/development/page.tsx",
+  "src/app/(dashboard)/wellness/skills/[skillId]/page.tsx",
+  "src/app/(dashboard)/wellness/skills/page.tsx",
+  "src/app/api/ai/earning-nudges/route.ts",
+  "src/components/home/TodayPlayer.tsx",
+  "src/components/layout/Sidebar.tsx",
+  "src/components/wellness/v1/WellnessFrame.tsx",
+  "src/lib/nav/menu.ts",
+  "src/lib/nav/pillars.ts",
+  "src/lib/wellness/v1.ts",
+]
+`;

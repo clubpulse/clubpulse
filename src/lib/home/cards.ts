@@ -3,6 +3,7 @@
 // real data when there is some and an honest empty state when there is not: nothing here invents a number.
 //
 // The builders are pure so they can be tested. The loaders (below) read for the signed-in person only.
+import { adultFeatureAccess } from '@/lib/safeguarding/adult-features';
 import { oneFixOf } from '@/lib/coach/simple-read';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ukToday } from '@/lib/utils/uk-date';
@@ -228,7 +229,12 @@ export async function getParentChildren(userId: string): Promise<ParentChild[]> 
 export async function getHomeCards(role: HomeRole, userId: string, options: { child?: string | null } = {}): Promise<HomeCard[]> {
   const admin = createAdminClient();
   switch (role) {
-    case 'player': return playerCards(await loadPlayer(admin, userId));
+    case 'player': {
+      // The daily check-in is Wellness. Someone not eligible for Wellness is not offered it (the page refuses them anyway).
+      const [input, access] = await Promise.all([loadPlayer(admin, userId), adultFeatureAccess(userId)]);
+      const cards = playerCards(access.eligible ? input : { ...input, checkedInToday: false });
+      return access.eligible ? cards : cards.filter((c) => c.key !== 'checkin');
+    }
     case 'coach': return coachCards(await loadCoach(admin, userId));
     case 'parent': return parentCards(await loadParent(admin, userId, options.child ?? null));
     case 'admin': return adminCards(await loadAdmin(admin, userId));

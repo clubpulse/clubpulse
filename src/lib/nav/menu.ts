@@ -12,6 +12,8 @@ export type Audience = {
   roles: Role[];
   /** A junior account: nothing that is for adults only. */
   junior: boolean;
+  /** Not eligible for Wellness and Coach AI: under 18 by any test (independent juniors included), or date of birth unknown. Set by getAudience. */
+  featuresBlocked?: boolean;
   /** Runs a club: sees the club tools. The player side only if they also hold a player role. */
   admin: boolean;
   /** True when no role was on record and `player` was filled in so nobody has an empty menu. */
@@ -26,6 +28,8 @@ export type NavLink = {
   for?: Role[];
   /** Hidden from junior accounts. */
   adult?: boolean;
+  /** Wellness and Coach AI: hidden from anyone not eligible for them (see adultFeaturesBlocked). */
+  adultFeature?: boolean;
   /** A sub-heading inside a long group. Links with the same one sit together. */
   section?: string;
   /** One short line under the label on a pillar card. */
@@ -97,12 +101,12 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: 'orange-heart',
     tint: '#F472B6',
     links: [
-      { href: '/wellness', label: 'Overview', icon: 'heart', for: ['player'] },
-      { href: '/wellness/skills', label: 'Mental Skills', icon: 'brain', for: ['player'] },
-      { href: '/wellness/routine', label: 'My Routine', icon: 'repeat', for: ['player'] },
-      { href: '/wellness/recovery', label: 'Recovery and workload', icon: 'moon', for: ['player'] },
-      { href: '/wellness/fitness', label: 'Fitness', icon: 'dumbbell', for: ['player'] },
-      { href: '/wellness/support', label: 'Support', icon: 'support', for: ['player'] },
+      { href: '/wellness', adultFeature: true, label: 'Overview', icon: 'heart', for: ['player'] },
+      { href: '/wellness/skills', adultFeature: true, label: 'Mental Skills', icon: 'brain', for: ['player'] },
+      { href: '/wellness/routine', adultFeature: true, label: 'My Routine', icon: 'repeat', for: ['player'] },
+      { href: '/wellness/recovery', adultFeature: true, label: 'Recovery and workload', icon: 'moon', for: ['player'] },
+      { href: '/wellness/fitness', adultFeature: true, label: 'Fitness', icon: 'dumbbell', for: ['player'] },
+      { href: '/wellness/support', adultFeature: true, label: 'Support', icon: 'support', for: ['player'] },
     ],
   },
   {
@@ -112,7 +116,7 @@ export const NAV_GROUPS: NavGroup[] = [
     tint: '#2DD4BF',
     links: [
       { href: '/academy/plan', label: 'Practice Plan', icon: 'spiral-calendar-pad' },
-      { href: '/companion', label: 'Coach AI', icon: 'brain', hint: 'Ask anything about your game' },
+      { href: '/companion', adultFeature: true, label: 'Coach AI', icon: 'brain', hint: 'Ask anything about your game' },
       { href: '/games', label: 'Games', icon: 'game-die' },
       { href: '/qualifications', label: 'Qualifications', icon: 'military-medal', for: ['player', 'coach', 'volunteer'] },
     ],
@@ -202,7 +206,7 @@ const ROLES: Role[] = ['player', 'coach', 'parent', 'volunteer'];
  * player, so nobody is left with an empty menu. A club coach or volunteer counts as one even if
  * they never ticked it at sign-up.
  */
-export function buildAudience(input: { userRoles: string[]; memberRoles: string[]; junior: boolean; admin: boolean }): Audience {
+export function buildAudience(input: { userRoles: string[]; memberRoles: string[]; junior: boolean; admin: boolean; featuresBlocked?: boolean }): Audience {
   const found = new Set<Role>();
   for (const r of [...input.userRoles, ...input.memberRoles]) {
     if ((ROLES as string[]).includes(r)) found.add(r as Role);
@@ -212,7 +216,7 @@ export function buildAudience(input: { userRoles: string[]; memberRoles: string[
   // they hold the Player role as well.
   const defaulted = found.size === 0 && !input.admin;
   if (defaulted) found.add('player');
-  return { roles: ROLES.filter((r) => found.has(r)), junior: input.junior, admin: input.admin, ...(defaulted ? { defaulted: true } : {}) };
+  return { roles: ROLES.filter((r) => found.has(r)), junior: input.junior, admin: input.admin, ...(input.featuresBlocked ? { featuresBlocked: true } : {}), ...(defaulted ? { defaulted: true } : {}) };
 }
 
 /**
@@ -280,10 +284,16 @@ function shownInMenu(href: string): boolean {
   return !isParked(href);
 }
 
+/** True when Wellness and Coach AI must not be offered. The server refuses them regardless; this only stops showing links that lead to a refusal. */
+export function adultFeaturesBlocked(audience: Pick<Audience, 'junior' | 'featuresBlocked'>): boolean {
+  return audience.junior || audience.featuresBlocked === true;
+}
+
 export function canSee(link: NavLink, audience: Audience): boolean {
   // The player side belongs to people who hold a player-side role, club admins included
   if (!playsCricket(audience)) return false;
   if (link.adult && audience.junior) return false;
+  if (link.adultFeature && adultFeaturesBlocked(audience)) return false;
   return !link.for || link.for.some((r) => audience.roles.includes(r));
 }
 

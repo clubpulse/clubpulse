@@ -1,10 +1,12 @@
 import { requireUser } from '@/lib/auth/server';
+import { restrictedFeatureScreen } from '@/components/safeguarding/RestrictedFeature';
 import { createClient } from '@/lib/supabase/server';
 import { ChatWindow, type DisplayMessage } from '@/components/companion/ChatWindow';
 import { getPaidAccess } from '@/lib/billing/access';
 
 export default async function CompanionPage() {
   const user = await requireUser();
+  { const restricted = await restrictedFeatureScreen(user.id, 'Coach AI'); if (restricted) return restricted; }
   const supabase = await createClient();
 
   // Resume the latest conversation (RLS limits this to the user's own rows)

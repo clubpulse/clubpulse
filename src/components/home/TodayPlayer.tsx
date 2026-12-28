@@ -1,3 +1,4 @@
+import { adultFeatureAccess } from '@/lib/safeguarding/adult-features';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { createClient } from '@/lib/supabase/server';
@@ -31,6 +32,7 @@ export async function TodayPlayer({ userId, firstName, schedule, coachAi, wellne
 }) {
   const [analyses, nets, scores] = await Promise.all([loadAnalyses(userId), loadNetsThisWeek(userId), loadScoresThisWeek(userId)]);
   const rows = analyses.state === 'ok' ? analyses.data.rows : [];
+  const coachAiOpen = (await adultFeatureAccess(userId)).eligible;
   const latest = rows[0]?.result_json as SavedAnalysis | undefined;
   const before = latest ? rows.slice(1).map((r) => r.result_json as SavedAnalysis).find((r) => sameKind(latest, r)) ?? null : null;
   const fix = latest ? pickFix(latest, before) : null;
@@ -125,6 +127,7 @@ export async function TodayPlayer({ userId, firstName, schedule, coachAi, wellne
             <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
           </Link>
         )}
+        {coachAiOpen && (
         <Link href={coachAi === 'open' ? '/companion' : '/plan'} data-today-row="coach-ai" className="bc-row today-action">
           <span className="bc-ico" style={{ color: '#C6FF1A' }}><AppIcon name="chat" size={22} stroke={1.9} /></span>
           <span className="bc-row-main">
@@ -133,6 +136,7 @@ export async function TodayPlayer({ userId, firstName, schedule, coachAi, wellne
           </span>
           <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
         </Link>
+        )}
       </div>
     </section>
   );

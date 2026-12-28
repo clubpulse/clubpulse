@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { restrictedFeatureScreen } from '@/components/safeguarding/RestrictedFeature';
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { W } from '@/lib/wellness/v1';
@@ -7,7 +8,8 @@ import { WellnessFrame, card } from '@/components/wellness/v1/WellnessFrame';
 export const metadata: Metadata = { title: 'Mental Skills | Wellness' };
 
 export default async function SkillsPage() {
-  await requireUser();
+  const user = await requireUser();
+  { const restricted = await restrictedFeatureScreen(user.id, 'Wellness'); if (restricted) return restricted; }
   return (
     <WellnessFrame current="skills">
       <div style={{ display: 'grid', gap: 10 }}>
