@@ -1,6 +1,6 @@
 'use client';
 
-import { Glyph } from '@/components/icons/Glyph';
+import '@/components/phase10c/p10c.css';
 /**
  * /gift-cards
  *
@@ -113,215 +113,136 @@ export default function GiftCardsPage() {
   }
 
   return (
-    <div style={{ maxWidth: 480, margin: '0 auto', padding: '24px 16px', fontFamily: 'system-ui, sans-serif' }}>
-
-      {/* Header */}
-      <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0A1024', margin: 0 }}>Gift Cards</h1>
-        <p style={{ color: '#6b7280', margin: '6px 0 0', fontSize: 14 }}>
+    <div className="p10c p10c-page narrow">
+      <header className="p10c-head">
+        <h1>Gift Cards</h1>
+        <p>
           Redeem your Scores for real gift cards
           {balance !== null && (
-            <> · <strong style={{ color: '#D0112B' }}>{balance.toLocaleString()} Scores available</strong></>
+            <> · <b style={{ color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>{balance.toLocaleString()} Scores available</b></>
           )}
         </p>
-      </div>
+      </header>
 
-      {/* Browse */}
       {step === 'browse' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <ul className="p10c-list">
           {cards.length === 0 && (
-            <p style={{ color: '#6b7280', fontSize: 14 }}>Loading gift cards…</p>
+            <li className="p10c-note p10c-plate" data-kind="loading" role="status">Loading gift cards…</li>
           )}
           {cards.map(card => {
             const canAfford = balance !== null && balance >= card.creds_cost;
             return (
-              <div
-                key={card.id}
-                onClick={() => { if (canAfford) { setSelected(card); setStep('confirm'); } }}
-                style={{
-                  display:       'flex',
-                  alignItems:    'center',
-                  gap:           16,
-                  padding:       '14px 16px',
-                  borderRadius:  12,
-                  border:        `1.5px solid ${canAfford ? '#e5e7eb' : '#f3f4f6'}`,
-                  background:    canAfford ? '#fff' : '#fafafa',
-                  cursor:        canAfford ? 'pointer' : 'default',
-                  opacity:       canAfford ? 1 : 0.5,
-                  transition:    'box-shadow 0.15s',
-                }}
-              >
-                {/* Brand colour swatch */}
-                <div style={{
-                  width: 48, height: 48, borderRadius: 10, flexShrink: 0,
-                  background: cardColour(card.title),
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  <span style={{ fontSize: 20 }}><Glyph e="wrapped-present" /></span>
-                </div>
-                <div style={{ flex: 1 }}>
-                  <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: '#0A1024' }}>{card.title}</p>
-                  {card.description && (
-                    <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6b7280' }}>{card.description}</p>
-                  )}
-                </div>
-                <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                  <p style={{ margin: 0, fontWeight: 800, fontSize: 16, color: '#D0112B' }}>
-                    {card.creds_cost.toLocaleString()}
-                  </p>
-                  <p style={{ margin: 0, fontSize: 11, color: '#9ca3af' }}>Scores</p>
-                </div>
-              </div>
+              <li key={card.id}>
+                <button
+                  type="button"
+                  className="p10c-row-btn p10c-plate"
+                  disabled={!canAfford}
+                  onClick={() => { if (canAfford) { setSelected(card); setStep('confirm'); } }}
+                  style={{ width: '100%', padding: '12px 14px', opacity: canAfford ? 1 : 0.6, borderLeft: `4px solid ${cardColour(card.title)}`, textAlign: 'left' }}
+                >
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontWeight: 700, fontSize: 15, color: '#fff' }}>{card.title}</span>
+                    {card.description && <span className="p10c-muted" style={{ display: 'block' }}>{card.description}</span>}
+                  </span>
+                  <span style={{ textAlign: 'right', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
+                    <b style={{ display: 'block', fontSize: 18, color: '#C6FF1A' }}>{card.creds_cost.toLocaleString()}</b>
+                    <small className="p10c-muted">Scores</small>
+                  </span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
-      {/* Confirm */}
       {step === 'confirm' && selected && (
-        <div>
-          <div style={{
-            background:   cardColour(selected.title),
-            borderRadius: 16, padding: '28px 24px', marginBottom: 20,
-            textAlign:    'center', color: cardColour(selected.title) === '#C6FF1A' ? '#0A1024' : '#fff',
-          }}>
-            <p style={{ margin: '0 0 8px', fontSize: 36 }}><Glyph e="wrapped-present" /></p>
-            <p style={{ margin: '0 0 4px', fontSize: 22, fontWeight: 800 }}>{selected.title}</p>
-            <p style={{ margin: 0, fontSize: 14, opacity: 0.85 }}>£{selected.tango_amount_gbp?.toFixed(2)} gift card</p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="p10c-head" style={{ ['--k' as string]: cardColour(selected.title) }}>
+            <h2>{selected.title}</h2>
+            <p>£{selected.tango_amount_gbp?.toFixed(2)} gift card</p>
           </div>
 
-          <div style={{ background: '#f9fafb', borderRadius: 12, padding: '14px 16px', marginBottom: 20, border: '1.5px solid #e5e7eb' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ fontSize: 14, color: '#374151' }}>Cost</span>
-              <span style={{ fontWeight: 700, color: '#D0112B' }}>{selected.creds_cost.toLocaleString()} Scores</span>
+          <div className="p10c-plate p10c-pad">
+            <div className="p10c-row" style={{ ['--k' as string]: '#C6FF1A' }}>
+              <span>Cost</span>
+              <b style={{ fontVariantNumeric: 'tabular-nums' }}>{selected.creds_cost.toLocaleString()} Scores</b>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 14, color: '#374151' }}>Balance after</span>
-              <span style={{ fontWeight: 700, color: '#0A1024' }}>{((balance ?? 0) - selected.creds_cost).toLocaleString()} Scores</span>
+            <div className="p10c-row" style={{ ['--k' as string]: 'rgba(255,255,255,0.3)' }}>
+              <span>Balance after</span>
+              <b style={{ fontVariantNumeric: 'tabular-nums' }}>{((balance ?? 0) - selected.creds_cost).toLocaleString()} Scores</b>
             </div>
           </div>
 
-          <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 20 }}>
+          <p className="p10c-muted">
             Your gift card code will appear immediately and also be emailed to you. This action cannot be undone.
           </p>
 
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              onClick={handleRedeem}
-              disabled={loading}
-              style={{
-                flex: 1, padding: '13px', borderRadius: 10, border: 'none',
-                background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 15,
-                cursor: 'pointer', opacity: loading ? 0.6 : 1,
-              }}
-            >
+          <div className="p10c-actions">
+            <button type="button" onClick={handleRedeem} disabled={loading} className="p10c-btn primary" style={{ flex: 1 }}>
               Confirm Redemption
             </button>
-            <button
-              onClick={() => { setSelected(null); setStep('browse'); }}
-              style={{
-                padding: '13px 16px', borderRadius: 10, border: '1.5px solid #d1d5db',
-                background: '#f9fafb', color: '#374151', fontWeight: 600, fontSize: 15, cursor: 'pointer',
-              }}
-            >
+            <button type="button" onClick={() => { setSelected(null); setStep('browse'); }} className="p10c-btn">
               Back
             </button>
           </div>
         </div>
       )}
 
-      {/* Processing */}
       {step === 'processing' && (
-        <div style={{ textAlign: 'center', padding: '48px 0' }}>
-          <p style={{ fontSize: 36, margin: '0 0 16px' }}><Glyph e="hourglass-with-flowing-sand" /></p>
-          <p style={{ color: '#6b7280', fontSize: 15 }}>Issuing your gift card…</p>
-        </div>
+        <p className="p10c-note p10c-plate" data-kind="loading" role="status">Issuing your gift card…</p>
       )}
 
-      {/* Voucher */}
       {step === 'voucher' && voucher && (
-        <div>
-          <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <p style={{ fontSize: 48, margin: '0 0 8px' }}><Glyph e="party-popper" /></p>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#0A1024', margin: '0 0 4px' }}>
-              {voucher.manual ? 'Gift card ordered!' : 'Gift card issued!'}
-            </h2>
-            <p style={{ color: '#6b7280', fontSize: 14 }}>{voucher.scores_spent.toLocaleString()} Scores spent</p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="p10c-head" style={{ ['--k' as string]: '#4ade80' }}>
+            <h2>{voucher.manual ? 'Gift card ordered!' : 'Gift card issued!'}</h2>
+            <p>{voucher.scores_spent.toLocaleString()} Scores spent</p>
           </div>
 
           {voucher.manual && (
-            <div style={{ background: '#F7FFE0', border: '1px solid #F1FFC4', borderRadius: 14, padding: '16px 18px', marginBottom: 16, textAlign: 'center' }}>
-              <p style={{ margin: 0, fontSize: 14, color: '#2A3A08' }}>
-                {voucher.message ?? 'We will email your gift card to you within 2 working days.'}
-              </p>
-            </div>
+            <p className="p10c-note p10c-plate" data-kind="lime" role="status">
+              {voucher.message ?? 'We will email your gift card to you within 2 working days.'}
+            </p>
           )}
 
           {voucher.voucher.token && (
-            <div style={{
-              background: '#0A1024', borderRadius: 14, padding: '20px 20px',
-              marginBottom: 16, textAlign: 'center',
-            }}>
-              <p style={{ margin: '0 0 8px', fontSize: 12, color: 'rgba(255,255,255,0.72)', letterSpacing: 1, textTransform: 'uppercase' }}>Your code</p>
-              <p style={{ margin: '0 0 16px', fontSize: 24, fontWeight: 800, color: '#fff', letterSpacing: 3, fontFamily: 'monospace' }}>
-                {voucher.voucher.token}
-              </p>
-              <button
-                onClick={() => copyToken(voucher.voucher.token!)}
-                style={{
-                  padding: '8px 20px', borderRadius: 8, border: 'none',
-                  background: copied ? '#16a34a' : '#C6FF1A',
-                  color: '#0A1024', fontWeight: 700, fontSize: 13, cursor: 'pointer',
-                }}
-              >
-                {copied ? '✓ Copied' : 'Copy code'}
-              </button>
+            <div className="p10c-plate p10c-pad" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span className="p10c-label">Your code</span>
+              <p className="p10c-code">{voucher.voucher.token}</p>
+              <div>
+                <button type="button" onClick={() => copyToken(voucher.voucher.token!)} className="p10c-btn sm primary">
+                  {copied ? 'Copied' : 'Copy code'}
+                </button>
+              </div>
             </div>
           )}
 
           {voucher.voucher.redemption_instructions && (
-            <div style={{ background: '#f9fafb', borderRadius: 10, padding: '12px 14px', marginBottom: 16, border: '1px solid #e5e7eb' }}>
-              <p style={{ margin: '0 0 4px', fontSize: 12, fontWeight: 600, color: '#374151', textTransform: 'uppercase', letterSpacing: 0.5 }}>How to use</p>
-              <p style={{ margin: 0, fontSize: 13, color: '#6b7280', lineHeight: 1.5 }}>
-                {voucher.voucher.redemption_instructions}
-              </p>
+            <div className="p10c-plate p10c-pad">
+              <span className="p10c-label">How to use</span>
+              <p className="p10c-muted" style={{ marginTop: 4 }}>{voucher.voucher.redemption_instructions}</p>
             </div>
           )}
 
           {voucher.voucher.expiry && (
-            <p style={{ fontSize: 12, color: '#9ca3af', textAlign: 'center', margin: '0 0 20px' }}>
+            <p className="p10c-muted" style={{ textAlign: 'center' }}>
               Expires: {new Date(voucher.voucher.expiry).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
             </p>
           )}
 
-          <p style={{ fontSize: 13, color: '#6b7280', textAlign: 'center', marginBottom: 20 }}>
-            A copy has also been sent to your email address.
-          </p>
+          <p className="p10c-muted" style={{ textAlign: 'center' }}>A copy has also been sent to your email address.</p>
 
-          <button
-            onClick={() => { setStep('browse'); setVoucher(null); setSelected(null); }}
-            style={{
-              width: '100%', padding: '12px', borderRadius: 10, border: 'none',
-              background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 15, cursor: 'pointer',
-            }}
-          >
+          <button type="button" onClick={() => { setStep('browse'); setVoucher(null); setSelected(null); }} className="p10c-btn primary block">
             Redeem another
           </button>
         </div>
       )}
 
-      {/* Error */}
       {step === 'error' && (
-        <div style={{ textAlign: 'center', padding: '32px 0' }}>
-          <p style={{ fontSize: 48, margin: '0 0 16px' }}><Glyph e="warning-sign" /></p>
-          <p style={{ color: '#374151', fontSize: 15, marginBottom: 24 }}>{error}</p>
-          <button
-            onClick={() => { setStep('browse'); setError(''); setSelected(null); }}
-            style={{
-              padding: '12px 32px', borderRadius: 10, border: 'none',
-              background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 16, cursor: 'pointer',
-            }}
-          >
+        <div className="p10c-plate p10c-pad" style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }} role="alert">
+          <span className="p10c-tag" data-kind="err">Could not complete</span>
+          <p className="p10c-muted">{error}</p>
+          <button type="button" onClick={() => { setStep('browse'); setError(''); setSelected(null); }} className="p10c-btn primary">
             Back to gift cards
           </button>
         </div>

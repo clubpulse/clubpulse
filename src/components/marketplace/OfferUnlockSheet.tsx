@@ -10,23 +10,23 @@ import { usageForOffer } from '@/lib/rewards/offerUsage';
 import type { MemberOfferView } from '@/lib/awin/promotions';
 
 const H2: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff' };
-const HEADLINE: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '36px', lineHeight: 1.05, letterSpacing: '-0.03em', color: '#C6FF1A' };
+const HEADLINE: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '36px', lineHeight: 1.05, letterSpacing: 0, color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' };
 const P: React.CSSProperties = { margin: 0, fontSize: '14px', lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' };
 const NOTE: React.CSSProperties = { margin: 0, fontSize: '12px', lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' };
 const BUTTON: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', padding: '0 16px', borderRadius: '999px',
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', padding: '0 18px', borderRadius: '8px',
   border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: '14px', cursor: 'pointer', textDecoration: 'none',
 };
 const QUIET: React.CSSProperties = { ...BUTTON, background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,0.24)' };
 const CODE: React.CSSProperties = {
   margin: 0, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '18px', fontWeight: 700, letterSpacing: '0.06em',
-  color: '#fff', background: '#0A1024', border: '1px solid rgba(255,255,255,0.24)', borderRadius: '12px', padding: '12px', textAlign: 'center',
+  color: '#fff', background: '#0A1024', border: '1px solid rgba(255,255,255,0.24)', borderRadius: '8px', padding: '12px', textAlign: 'center', fontVariantNumeric: 'tabular-nums',
   userSelect: 'all',
 };
 const USAGE: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', minHeight: '22px', padding: '0 8px',
-  borderRadius: '999px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.02em',
-  background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.78)',
+  borderRadius: '4px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em',
+  background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.28)', color: 'rgba(255,255,255,0.86)',
 };
 
 export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {

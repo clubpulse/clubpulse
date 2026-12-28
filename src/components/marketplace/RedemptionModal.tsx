@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/Button';
+import '@/components/phase10c/p10c.css';
 import { Modal } from '@/components/ui/Modal';
 import { formatScores } from '@/lib/utils/format';
 import type { Reward } from '@/lib/types/reward';
@@ -39,9 +39,9 @@ export function RedemptionModal({ reward, balance }: { reward: Reward; balance: 
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} disabled={outOfStock || shortfall > 0} className="w-full sm:w-auto">
+      <button type="button" onClick={() => setOpen(true)} disabled={outOfStock || shortfall > 0} className="p10c p10c-btn primary">
         {outOfStock ? 'Out of stock' : shortfall > 0 ? `${formatScores(shortfall)} more Scores needed` : 'Redeem'}
-      </Button>
+      </button>
 
       <Modal open={open} onClose={() => !loading && setOpen(false)} title={done ? 'Redeemed!' : 'Confirm redemption'}>
         {done ? (
@@ -50,7 +50,7 @@ export function RedemptionModal({ reward, balance }: { reward: Reward; balance: 
               You&apos;ve redeemed <span className="font-semibold text-white">{reward.title}</span>. We&apos;ll be in touch with
               fulfilment details.
             </p>
-            <Button className="mt-6 w-full" onClick={() => router.push('/marketplace')}>Back to marketplace</Button>
+            <button type="button" className="p10c p10c-btn primary block" style={{ marginTop: 24 }} onClick={() => router.push('/marketplace')}>Back to marketplace</button>
           </>
         ) : (
           <>
@@ -60,8 +60,8 @@ export function RedemptionModal({ reward, balance }: { reward: Reward; balance: 
               have {formatScores(balance - reward.creds_cost)} left.
             </p>
             <div className="mt-6 flex gap-3">
-              <Button variant="secondary" className="flex-1" onClick={() => setOpen(false)} disabled={loading}>Cancel</Button>
-              <Button className="flex-1" onClick={redeem} loading={loading}>Confirm</Button>
+              <button type="button" className="p10c p10c-btn" style={{ flex: 1 }} onClick={() => setOpen(false)} disabled={loading}>Cancel</button>
+              <button type="button" className="p10c p10c-btn primary" style={{ flex: 1 }} onClick={redeem} disabled={loading}>{loading ? 'Working' : 'Confirm'}</button>
             </div>
           </>
         )}
