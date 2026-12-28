@@ -80,3 +80,7 @@ Assets: `public/brand` (horizontal and stacked logos on dark and on light, symbo
 - No new features, removed features, schema changes, API contract changes or permission changes.
 - Copy: British English, cricket terminology, zero emojis in system-authored content (`npm run lint:emoji` passes).
 - Functional concerns are recorded separately and not fixed without your approval.
+
+
+## K. Authenticated-screen preview (added after creative review)
+See `PREVIEW_ENVIRONMENT.md`: development-only `/dev-preview` route rendering existing components with synthetic fixtures; 54 screenshots and 2 recordings; limits listed there (server-data pages, loaded-clip states and fonts are not captured).
