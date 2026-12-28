@@ -25,7 +25,7 @@ export function generateStaticParams() { return (Object.keys(PILLARS) as PillarK
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  return isPillar(slug) ? { title: PILLARS[slug].meta.title, description: PILLARS[slug].meta.description } : {};
+  return isPillar(slug) ? { title: { absolute: PILLARS[slug].meta.title }, description: PILLARS[slug].meta.description } : {};
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

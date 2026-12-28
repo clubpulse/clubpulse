@@ -1,0 +1,76 @@
+/** Parents page copy (Phase 3). Registered in docs/design-v7/phase-3/PRODUCT_CLAIMS_REGISTER.md. */
+export const PARENTS = {
+  metaTitle: 'Supporting Junior Cricket Development | ShiftUp',
+  metaDescription: 'Stay involved in your child’s cricket development, manage account approvals and understand the progress information available to you.',
+  hero: {
+    eyebrow: 'For parents',
+    title: 'Support their development.',
+    lede: 'Stay involved in your child’s cricket development, manage account approvals and understand the progress information available to you.',
+    primary: 'Get started as a parent',
+    secondary: 'See what you can do',
+    photo: '/site/photos/03.webp',
+    photoAlt: 'A cricket ball on the grass beside a row of teal training cones at dusk.',
+  },
+  role: {
+    eyebrow: 'Your role',
+    title: 'Understand your role.',
+    intro: 'Under-18 players need a parent or guardian to approve their account. You stay in charge of that approval.',
+    items: [
+      { title: 'Link your child', text: 'Add your child to your account. A club admin confirms each new link.' },
+      { title: 'Give or withdraw consent', text: 'You can give consent, and you can pause or withdraw it, which stops your child’s account.' },
+      { title: 'Stay informed', text: 'Follow your child’s technique clips and marks from your own account.' },
+    ],
+  },
+  follow: {
+    eyebrow: 'Progress',
+    title: 'Follow their cricket development.',
+    intro: 'The Progress page in your parent account shows your child’s technique clips and marks, so you can see what they are working on.',
+    points: ['Technique clips and marks for each linked child.', 'A calendar for sessions and fixtures.'],
+  },
+  approvals: {
+    eyebrow: 'Approvals',
+    title: 'Manage account approvals.',
+    intro: 'Nothing involving your child goes ahead without a decision from you.',
+    points: [
+      'Approve or decline requests from adults who want to contact your child.',
+      'See the people and coaches you have approved.',
+      'End an approval at any time.',
+    ],
+  },
+  shared: {
+    eyebrow: 'Information',
+    title: 'Understand what information is shared.',
+    intro: 'This is what a parent account can and cannot see.',
+    seeTitle: 'Visible to you',
+    see: ['Your child’s technique clips and marks', 'Consent status for each linked child', 'Approvals and contact requests'],
+    privateTitle: 'Private to your child',
+    private: ['Wellness check-ins and recovery responses', 'Personal notes'],
+    note: 'Junior players’ wellness responses are not shared with parents or coaches.',
+  },
+  safeguarding: {
+    eyebrow: 'Safeguarding',
+    title: 'Safeguarding at every level of cricket.',
+    intro: 'Consent, approvals and Report a Concern are available to every parent and do not need a paid membership.',
+    points: [
+      'Under-18 accounts need parent approval.',
+      'Coaches need a valid DBS check on record before they can work with under-18 players.',
+      'Community is for adult players. It is not open to under-18s.',
+      'You can report a concern at any time. If a child is in immediate danger, call 999.',
+    ],
+    link: 'Read about safeguarding',
+  },
+  membership: {
+    eyebrow: 'Memberships',
+    title: 'Parent memberships.',
+    intro: 'Every parent account is free. Parent Pass is an optional monthly membership.',
+    freeName: 'Free for every parent',
+    freeText: 'Link your child, manage consent, approve or decline requests and report a concern.',
+    passName: 'Parent Pass',
+    passText: 'Billed month on month and separate from your child’s player membership.',
+    button: 'See parent memberships',
+  },
+  cta: {
+    title: 'Support their next step in cricket.',
+    text: 'Create a free parent account to link your child and manage approvals.',
+  },
+} as const;

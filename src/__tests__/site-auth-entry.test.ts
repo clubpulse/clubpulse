@@ -26,11 +26,11 @@ describe('v6 sign-in entry', () => {
 
   it('renders pricing on the server instead of an empty suspense fallback', () => {
     const page = read('../app/pricing/page.tsx');
-    const view = read('../components/v6/PagesV6.tsx');
+    const view = read('../components/public/pricing/PricingPage.tsx');
     expect(page).not.toContain('fallback={null}');
     expect(page).not.toContain("from 'next/navigation'");
     expect(view).not.toContain('useSearchParams');
-    expect(page).toContain('initialTop');
+    expect(page).toContain('initialRole');
     expect(page).toContain("tab === 'clubs'");
   });
 });

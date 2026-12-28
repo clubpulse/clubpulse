@@ -34,3 +34,17 @@ Status: V verified in source; P partly; U unverified or not found by code search
 | O1 | Footer | "Values shown on this site are illustrative." | P | conflicts with real prices |
 
 Phase 2 pillar wording stays as shipped except W1, which the owner should confirm.
+
+## Phase 3 resolution
+
+| ID | Resolution |
+|---|---|
+| W1 | Public wording now "Your individual wellness check-ins and personal notes remain private." Adult-share sentence held: `get_consented_readiness` exists in SQL but no app or web code opts adults in or calls it. |
+| W3, W4 | Not published as live; coaches page states averages sharing is not yet available in the app |
+| P1 | Parent Pass £2.99 |
+| P3, P4 | Removed from all public copy |
+| Coach AI, 3D, 118.4 km/h, "Live now" | Removed |
+| Community future access | Removed |
+| Founder pull quote | Removed pending confirmation |
+| "Respond within 2 working days", "In development" status | Removed |
+| Coach messaging | Not claimed; delivery notes (`api/balls/[ballId]/notes`) shown instead, production presence unverified |

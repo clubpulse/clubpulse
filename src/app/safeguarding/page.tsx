@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
-import { SafeguardingV6 } from '@/components/v6/PagesV6';
+import { PublicShell } from '@/components/public/PublicShell';
+import { SafeguardingPage } from '@/components/public/safeguarding/SafeguardingPage';
+import { SAFEGUARDING } from '@/components/public/safeguarding/copy';
 
-export const metadata: Metadata = { title: 'Safeguarding', description: 'Built for juniors first. Safeguarding is on by default and always free for parents and clubs.' };
+export const metadata: Metadata = { title: { absolute: SAFEGUARDING.metaTitle }, description: SAFEGUARDING.metaDescription };
 
 export default function Page() {
-  return <SafeguardingV6 />;
+  return <PublicShell page="safeguarding" current="safeguarding" accent="#F0E2BE"><SafeguardingPage /></PublicShell>;
 }

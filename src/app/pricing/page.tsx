@@ -1,13 +1,19 @@
 import type { Metadata } from 'next';
-import { PricingV6 } from '@/components/v6/PagesV6';
+import { PublicShell } from '@/components/public/PublicShell';
+import { PricingPage } from '@/components/public/pricing/PricingPage';
+import { PRICING } from '@/components/public/pricing/copy';
 
-export const metadata: Metadata = {
-  title: 'Pricing',
-  description: 'Start at £0. Players, Coaches and Parents plans, paid month on month and taken securely on the web through Square. Club Plans from £29.99 a month, coming soon.',
-};
+export const metadata: Metadata = { title: { absolute: PRICING.metaTitle }, description: PRICING.metaDescription };
 
-// The tab is read here so the first server render includes the pricing content.
-export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab } = await searchParams;
-  return <PricingV6 initialTop={tab === 'clubs' ? 'clubs' : 'individuals'} />;
+const ROLES = ['players', 'coaches', 'parents'] as const;
+
+// The query is read here so the first server render shows the right role and order.
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string; role?: string }> }) {
+  const { tab, role } = await searchParams;
+  const initialRole = (ROLES as readonly string[]).includes(role ?? '') ? (role as (typeof ROLES)[number]) : 'players';
+  return (
+    <PublicShell page="pricing" current="pricing" accent="#C6FF1A">
+      <PricingPage initialRole={initialRole} clubsFirst={tab === 'clubs'} />
+    </PublicShell>
+  );
 }

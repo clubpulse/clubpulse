@@ -10,9 +10,9 @@ export type TabItem = { id: string; label: string; panel: ReactNode };
  * arrow keys, Home and End move between tabs, and only the selected tab is in the Tab order.
  * Panels are real content, so screen-reader users get the same information as everyone else.
  */
-export function Tabs({ label, tabs, orientation = 'horizontal' }: { label: string; tabs: TabItem[]; orientation?: 'horizontal' | 'vertical' }) {
+export function Tabs({ label, tabs, orientation = 'horizontal', initial = 0 }: { label: string; tabs: TabItem[]; orientation?: 'horizontal' | 'vertical'; initial?: number }) {
   const uid = useId();
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(initial);
   return (
     <div className="pl-tabs">
       <div role="tablist" aria-label={label} aria-orientation={orientation} className="pl-tablist" onKeyDown={(e: KeyboardEvent<HTMLElement>) => tabKeys(e)}>

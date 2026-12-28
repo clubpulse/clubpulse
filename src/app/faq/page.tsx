@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
-import { FaqV6 } from '@/components/v6/PagesV6';
+import { PublicShell } from '@/components/public/PublicShell';
+import { FaqPage } from '@/components/public/faq/FaqPage';
+import { FAQ } from '@/components/public/faq/copy';
 
-export const metadata: Metadata = { title: 'FAQ', description: 'Answers on sign-up, filming and 3D analysis, safeguarding, pricing, Club 20% savings, Scores and coaching.' };
+export const metadata: Metadata = { title: { absolute: FAQ.metaTitle }, description: FAQ.metaDescription };
 
 export default function Page() {
-  return <FaqV6 />;
+  return <PublicShell page="faq" current="faq" accent="#C6FF1A"><FaqPage /></PublicShell>;
 }

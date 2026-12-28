@@ -1,0 +1,91 @@
+/** Coaches page copy (Phase 3). Registered in docs/design-v7/phase-3/PRODUCT_CLAIMS_REGISTER.md. */
+export const COACHES = {
+  metaTitle: 'Cricket Coaching Tools & Player Development | ShiftUp',
+  metaDescription: 'Review player technique, give focused feedback and support development beyond the coaching session.',
+  hero: {
+    eyebrow: 'For coaches',
+    title: 'Make every session count.',
+    lede: 'Review player technique, provide focused feedback and support development beyond the coaching session.',
+    primary: 'Get started as a coach',
+    secondary: 'See the workspace',
+    photo: '/site/photos/15.webp',
+    photoAlt: 'A phone on a tripod in a net, framing the pitch.',
+  },
+  observe: {
+    eyebrow: 'Workflow',
+    title: 'From observation to development.',
+    intro: 'The coaching workspace follows what you already do: watch the technique, give one clear point, then see whether it carries into practice.',
+    sample: 'Illustrative layout. The rows below are examples, not real players or results.',
+    nav: ['Players', 'Sessions', 'Prices'],
+    rows: [
+      { title: 'Batting clip, side-on view', meta: 'Technical observations ready to review', tag: 'Review' },
+      { title: 'Bowling clip, front-on view', meta: 'Add a written or voice note to a delivery', tag: 'Note' },
+      { title: 'Follow-up clip', meta: 'Compare with the earlier session', tag: 'Compare' },
+    ],
+  },
+  feedback: {
+    eyebrow: 'Feedback',
+    title: 'Provide feedback that players can use.',
+    intro: 'Attach a note to the delivery it is about, so the player knows exactly which ball you mean.',
+    points: [
+      'Write a note of up to 500 characters, or record a voice note of up to 60 seconds.',
+      'Notes are pinned to one delivery, rather than sent as a general message.',
+      'You can add notes for players you are linked with at your club.',
+    ],
+    rule: 'Notes on under-18 players need a valid DBS check on record.',
+  },
+  progress: {
+    eyebrow: 'Players',
+    title: 'Follow your players’ progress.',
+    intro: 'See the players you work with and read their analyses.',
+    points: [
+      'Your players list is made up of people with a session booked with you.',
+      'A player’s analyses open once there is a confirmed or completed booking.',
+      'Progress summaries show how each player is developing across sessions.',
+    ],
+    wellnessTitle: 'Wellness and privacy',
+  },
+  sessions: {
+    eyebrow: 'Sessions',
+    title: 'Organise your coaching sessions.',
+    intro: 'Manage your bookings and set your own prices.',
+    points: [
+      'See your upcoming and past bookings in one list.',
+      'Keep two price sheets: one for Analysis reviews and one for one-to-one coaching.',
+      'Prices start at £10. The coach chooses the price within that minimum.',
+      'A 5% ShiftUp fee applies. By default the coach pays it, and you can change the setting for each price sheet.',
+      'Small-group sessions are available as fixed-price listings.',
+    ],
+  },
+  focused: {
+    eyebrow: 'Communication',
+    title: 'Keep coaching conversations focused.',
+    intro: 'Feedback stays with the clip it relates to. This example shows a note on one delivery.',
+    exampleLabel: 'Illustrative example: a note from a coach to an adult senior squad player, a spin bowler.',
+    noteHead: 'Note on one delivery',
+    note: 'Good rhythm through the crease. On the next set, keep your head still through release.',
+    after: 'Voice notes can be up to 60 seconds. Written notes can be up to 500 characters.',
+  },
+  responsibilities: {
+    eyebrow: 'Responsibilities',
+    title: 'Professional coaching responsibilities.',
+    intro: 'ShiftUp applies checks before coaches work with under-18 players.',
+    items: [
+      { title: 'DBS check', text: 'A valid, in-date DBS check on record gives full access. Without one, access is limited: no under-18 students, and under-18 players appear by first name only.' },
+      { title: 'Qualifications log', text: 'You can record your qualifications on your profile. A listing is your own entry and is not an endorsement or accreditation by ShiftUp.' },
+      { title: 'Reporting concerns', text: 'Any member can report a concern from their account. Reports go to the club’s safeguarding queue.' },
+    ],
+    link: 'Read about safeguarding',
+  },
+  membership: {
+    eyebrow: 'Memberships',
+    title: 'Memberships for cricket coaches.',
+    intro: 'Coach memberships are billed month on month.',
+    button: 'Compare coach memberships',
+    note: 'Prices come from the checkout plan table. The pricing page lists what each membership includes.',
+  },
+  cta: {
+    title: 'Bring ShiftUp to your coaching.',
+    text: 'Create a free account to set up your coach profile.',
+  },
+} as const;
