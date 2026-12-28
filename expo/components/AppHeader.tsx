@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background, paddingHorizontal: 12, paddingBottom: 10,
     borderBottomWidth: 1, borderBottomColor: colors.border as string,
   },
-  back: { flexDirection: 'row', alignItems: 'center', gap: 2, width: 84, paddingVertical: 6 },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, width: 84, minHeight: 44 },
   backText: { color: colors.white, fontSize: 16, fontWeight: '600' },
   title: { flex: 1, textAlign: 'center', color: colors.white, fontFamily: display.bold, fontSize: 16 },
   side: { width: 84 },

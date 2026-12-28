@@ -1,9 +1,17 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { radius, spacing } from '../constants/theme';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { radius, spacing, v7 } from '../constants/theme';
 
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+export function Card({ children, style, onPress, accessibilityLabel }: {
+  children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string;
+}) {
+  if (!onPress) return <View style={[styles.card, style]}>{children}</View>;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [styles.card, style, pressed && { backgroundColor: '#17214A' }]}>
+      {children}
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -11,7 +19,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#111936',
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: v7.rule,
     padding: spacing.lg,
   },
 });

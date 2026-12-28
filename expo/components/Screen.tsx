@@ -9,7 +9,7 @@ export function Screen({ title, intro, onRefresh, children }: { title: string; i
   const [refreshing, setRefreshing] = useState(false);
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} tintColor={colors.white} onRefresh={async () => { setRefreshing(true); await onRefresh(); setRefreshing(false); }} /> : undefined}>
         <Text style={styles.title} accessibilityRole="header">{title}</Text>
         {!!intro && <Text style={[fonts.small, { lineHeight: 19 }]}>{intro}</Text>}

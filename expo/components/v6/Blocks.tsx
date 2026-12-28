@@ -49,7 +49,7 @@ export function Section({ title, action, onAction }: { title: string; action?: s
   return (
     <View style={s.sectionRow}>
       <Text style={s.sectionText} accessibilityRole="header">{title}</Text>
-      {!!action && <Pressable onPress={onAction} accessibilityRole="button" hitSlop={10}><Text style={s.sectionAction}>{action}</Text></Pressable>}
+      {!!action && <Pressable onPress={onAction} accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 10, right: 10 }}><Text style={s.sectionAction}>{action}</Text></Pressable>}
     </View>
   );
 }
@@ -60,14 +60,14 @@ export function LimeCard({ label, title, body, cta, onPress }: { label: string; 
       <Text style={s.limeLabel}>{label}</Text>
       <Text style={s.limeTitle}>{title}</Text>
       {!!body && <Text style={s.limeBody}>{body}</Text>}
-      {!!cta && <Pressable onPress={onPress} accessibilityRole="button" style={s.limeCta}><Text style={s.limeCtaText}>{cta}</Text></Pressable>}
+      {!!cta && <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [s.limeCta, pressed && { opacity: 0.8 }]}><Text style={s.limeCtaText}>{cta}</Text></Pressable>}
     </View>
   );
 }
 
 export function Prompt({ text, onPress }: { text: string; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text} style={s.prompt}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text} style={({ pressed }) => [s.prompt, pressed && { opacity: 0.8 }]}>
       <Ionicons name="chatbubble-ellipses-outline" size={18} color={C.lime} />
       <Text style={s.promptText}>{text}</Text>
       <View style={s.promptGo}><Ionicons name="arrow-up" size={16} color={C.ink} /></View>
@@ -139,7 +139,7 @@ export function Seg<K extends string>({ items, value, onChange }: { items: Array
   return (
     <View style={s.seg} accessibilityRole="tablist">
       {items.map(([k, label]) => (
-        <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" accessibilityState={{ selected: value === k }} style={[s.segItem, value === k && { backgroundColor: C.lime }]}>
+        <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" accessibilityState={{ selected: value === k }} style={({ pressed }) => [s.segItem, value === k && { backgroundColor: C.lime }, pressed && value !== k && { opacity: 0.7 }]}>
           <Text style={[s.segText, { color: value === k ? C.ink : 'rgba(255,255,255,0.8)' }]}>{label}</Text>
         </Pressable>
       ))}
@@ -153,7 +153,7 @@ export function Chips<K extends string>({ items, value, onChange }: { items: Arr
       {items.map(([k, label]) => {
         const on = value === k;
         return (
-          <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[s.chip, on && { backgroundColor: C.lime, borderColor: C.lime }]}>
+          <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="button" accessibilityState={{ selected: on }} style={({ pressed }) => [s.chip, on && { backgroundColor: C.lime, borderColor: C.lime }, pressed && !on && { opacity: 0.7 }]}>
             <Text style={[s.chipText, { color: on ? C.ink : 'rgba(255,255,255,0.85)' }]}>{label}</Text>
           </Pressable>
         );
@@ -191,14 +191,14 @@ export function CreamCard({ label, title, body, cta, onPress }: { label: string;
       <Text style={s.creamLabel}>{label}</Text>
       <Text style={s.creamTitle}>{title}</Text>
       <Text style={s.creamBody}>{body}</Text>
-      {!!cta && <Pressable onPress={onPress} accessibilityRole="button" style={s.creamCta}><Text style={s.creamCtaText}>{cta}</Text></Pressable>}
+      {!!cta && <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [s.creamCta, pressed && { opacity: 0.8 }]}><Text style={s.creamCtaText}>{cta}</Text></Pressable>}
     </View>
   );
 }
 
 export function Button({ text, primary, onPress, disabled }: { text: string; primary?: boolean; onPress?: () => void; disabled?: boolean }) {
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={[s.btn, primary ? { backgroundColor: C.lime, borderColor: C.lime } : { borderColor: 'rgba(255,255,255,0.4)' }]}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={({ pressed }) => [s.btn, primary ? { backgroundColor: C.lime, borderColor: C.lime } : { borderColor: 'rgba(255,255,255,0.4)' }, disabled && { opacity: 0.45 }, pressed && !disabled && { opacity: 0.8 }]}>
       <Text style={[s.btnText, { color: primary ? C.ink : '#FFFFFF' }]}>{text}</Text>
     </Pressable>
   );
@@ -246,10 +246,10 @@ const s = StyleSheet.create({
   rowSub: { fontSize: 13, lineHeight: 18, color: C.w, marginTop: 2 },
   rowTag: { fontSize: 13, fontWeight: '700' },
   seg: { flexDirection: 'row', padding: 4, borderRadius: 8, backgroundColor: C.card },
-  segItem: { flex: 1, minHeight: 42, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  segItem: { flex: 1, minHeight: 44, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   segText: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.8, textTransform: 'uppercase' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', justifyContent: 'center' },
+  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', justifyContent: 'center' },
   chipText: { fontSize: 13, fontWeight: '600' },
   cal: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: HAIR },
   calDay: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.7, textTransform: 'uppercase' },

@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Tabs, useRouter, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,6 +36,14 @@ function RoleTabBar({ state, navigation }: { state: { index: number; routes: Arr
   const tabs = tabsFor(role, { junior: isJunior });
   const waiting = juniors.filter((j) => j.link_status === 'pending' || !j.consent_given).length;
   const focused = state.routes[state.index]?.name;
+  // On Android the bar would ride up above the keyboard and cover the field being typed in
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const show = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
 
   const badge = (name: string) => {
     if (role === 'parent' && name === 'children') return waiting;
@@ -45,8 +53,10 @@ function RoleTabBar({ state, navigation }: { state: { index: number; routes: Arr
     return 0;
   };
 
+  if (typing) return null;
+
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 6) }]}>
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 6), paddingLeft: insets.left, paddingRight: insets.right }]}>
       {tabs.map((tab) => {
         const on = focused === tab.name;
         const n = badge(tab.name);
@@ -57,7 +67,7 @@ function RoleTabBar({ state, navigation }: { state: { index: number; routes: Arr
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             accessibilityLabel={n > 0 ? `${tab.title}, ${n} waiting` : tab.title}
-            style={styles.item}
+            style={({ pressed }) => [styles.item, pressed && { opacity: 0.6 }]}
           >
             <View>
               <Ionicons name={ICONS[tab.icon]} color={on ? ACTIVE : (colors.textMuted as string)} size={22} />
@@ -136,7 +146,7 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row', backgroundColor: '#0A1024', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)',
+    flexDirection: 'row', backgroundColor: '#0A1024', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.10)',
     paddingTop: 6,
   },
   item: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 2 },
@@ -145,5 +155,5 @@ const styles = StyleSheet.create({
     position: 'absolute', top: -4, right: -10, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3,
     backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center',
   },
-  badgeText: { color: '#fff', fontSize: 9, fontWeight: '700' },
+  badgeText: { color: '#fff', fontSize: 10, fontWeight: '700', fontVariant: ['tabular-nums'] },
 });

@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   pills: { paddingVertical: 8, paddingRight: 24 },
   seg: { flexDirection: 'row', padding: 4, borderRadius: 8, backgroundColor: '#111936' },
-  pill: { minHeight: 40, paddingHorizontal: 11, borderRadius: 6, justifyContent: 'center' },
+  pill: { minHeight: 44, paddingHorizontal: 11, borderRadius: 6, justifyContent: 'center' },
   pillText: { fontFamily: display.bold, color: 'rgba(255,255,255,0.8)', fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
   fade: { alignSelf: 'stretch', width: 20, marginLeft: -20, backgroundColor: 'rgba(10,16,36,0.55)' },
   fallback: { flex: 1, padding: spacing.lg, justifyContent: 'center' },

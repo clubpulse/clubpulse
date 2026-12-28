@@ -24,6 +24,6 @@ export function BackBar() {
 }
 
 const styles = StyleSheet.create({
-  back: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingHorizontal: 12, paddingTop: 6, paddingBottom: 2 },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingHorizontal: 12, paddingTop: 6, paddingBottom: 2, minHeight: 44 },
   text: { color: colors.brandSky, fontSize: 16, fontWeight: '600' },
 });
