@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
-import { card, cardTitle, input, primaryBtn } from '@/components/play/ui';
-import { Glyph } from '@/components/icons/Glyph';
+import { useState } from 'react';
+import '@/components/phase09c/p9c.css';
 
 type ClubProfileFormProps = {
   clubId: string;
@@ -14,19 +13,6 @@ type ClubProfileFormProps = {
     ground_lng: number | null;
     [k: string]: unknown;
   };
-};
-
-const label: CSSProperties = {
-  fontSize: '12px',
-  fontWeight: 600,
-  color: 'rgba(255,255,255,0.72)',
-  marginBottom: '4px',
-};
-
-const fieldGroup: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4px',
 };
 
 export function ClubProfileForm({ clubId, club }: ClubProfileFormProps) {
@@ -79,192 +65,67 @@ export function ClubProfileForm({ clubId, club }: ClubProfileFormProps) {
   }
 
   return (
-    <div style={card}>
-      <p style={cardTitle}><Glyph e="cricket-bat-and-ball" size={16} /> Club profile</p>
-      <p
-        style={{
-          fontSize: '12px',
-          color: 'rgba(255,255,255,0.72)',
-          margin: '0 0 16px',
-        }}
-      >
-        Basic info, location, and club colours
-      </p>
+    <section className="p9c-plate p9c-pad p9c" style={{ display: 'grid', gap: 16 }}>
+      <div>
+        <h2 className="p9c-h2">Club profile</h2>
+        <p className="p9c-muted">Basic info, location, and club colours</p>
+      </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '14px',
-        }}
-      >
-        <div style={fieldGroup}>
-          <span style={label}>Club name</span>
-          <input
-            style={input}
-            value={form.name}
-            onChange={(e) => set('name', e.target.value)}
-            placeholder="e.g. Fairwick CC"
-          />
+      <div className="p9c-form">
+        <div>
+          <label className="p9c-label" htmlFor="cp-name">Club name</label>
+          <input id="cp-name" className="p9c-field" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. Fairwick CC" />
         </div>
-
-        <div style={fieldGroup}>
-          <span style={label}>Short name</span>
-          <input
-            style={input}
-            value={form.short_name}
-            onChange={(e) => set('short_name', e.target.value)}
-            placeholder="e.g. HCC"
-            maxLength={20}
-          />
+        <div>
+          <label className="p9c-label" htmlFor="cp-short_name">Short name</label>
+          <input id="cp-short_name" className="p9c-field" value={form.short_name} onChange={(e) => set('short_name', e.target.value)} placeholder="e.g. HCC" maxLength={20} />
         </div>
-
-        <div style={fieldGroup}>
-          <span style={label}>Sport</span>
-          <input
-            style={input}
-            value={form.sport}
-            onChange={(e) => set('sport', e.target.value)}
-            placeholder="Cricket"
-          />
+        <div>
+          <label className="p9c-label" htmlFor="cp-sport">Sport</label>
+          <input id="cp-sport" className="p9c-field" value={form.sport} onChange={(e) => set('sport', e.target.value)} placeholder="Cricket" />
         </div>
-
-        <div style={fieldGroup}>
-          <span style={label}>Address</span>
-          <input
-            style={input}
-            value={form.location_address}
-            onChange={(e) => set('location_address', e.target.value)}
-            placeholder="123 Pitch Lane"
-          />
+        <div>
+          <label className="p9c-label" htmlFor="cp-location_address">Address</label>
+          <input id="cp-location_address" className="p9c-field" value={form.location_address} onChange={(e) => set('location_address', e.target.value)} placeholder="123 Pitch Lane" />
         </div>
-
-        <div style={fieldGroup}>
-          <span style={label}>City</span>
-          <input
-            style={input}
-            value={form.location_city}
-            onChange={(e) => set('location_city', e.target.value)}
-            placeholder="Manchester"
-          />
+        <div>
+          <label className="p9c-label" htmlFor="cp-location_city">City</label>
+          <input id="cp-location_city" className="p9c-field" value={form.location_city} onChange={(e) => set('location_city', e.target.value)} placeholder="Manchester" />
         </div>
-
-        <div style={fieldGroup}>
-          <span style={label}>Postcode</span>
-          <input
-            style={input}
-            value={form.location_postcode}
-            onChange={(e) => set('location_postcode', e.target.value)}
-            placeholder="M1 2AB"
-            maxLength={10}
-          />
+        <div>
+          <label className="p9c-label" htmlFor="cp-location_postcode">Postcode</label>
+          <input id="cp-location_postcode" className="p9c-field" value={form.location_postcode} onChange={(e) => set('location_postcode', e.target.value)} placeholder="M1 2AB" maxLength={10} />
         </div>
-
-        <div style={fieldGroup}>
-          <span style={label}>Ground latitude</span>
-          <input
-            style={input}
-            value={form.ground_lat}
-            onChange={(e) => set('ground_lat', e.target.value)}
-            placeholder="53.4808"
-            type="number"
-            step="any"
-          />
+        <div>
+          <label className="p9c-label" htmlFor="cp-ground_lat">Ground latitude</label>
+          <input id="cp-ground_lat" className="p9c-field" value={form.ground_lat} onChange={(e) => set('ground_lat', e.target.value)} placeholder="53.4808" type="number" step="any" />
         </div>
-
-        <div style={fieldGroup}>
-          <span style={label}>Ground longitude</span>
-          <input
-            style={input}
-            value={form.ground_lng}
-            onChange={(e) => set('ground_lng', e.target.value)}
-            placeholder="-2.2426"
-            type="number"
-            step="any"
-          />
+        <div>
+          <label className="p9c-label" htmlFor="cp-ground_lng">Ground longitude</label>
+          <input id="cp-ground_lng" className="p9c-field" value={form.ground_lng} onChange={(e) => set('ground_lng', e.target.value)} placeholder="-2.2426" type="number" step="any" />
         </div>
-
-        <div style={fieldGroup}>
-          <span style={label}>Primary colour</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <input
-              type="color"
-              value={form.primary_colour}
-              onChange={(e) => set('primary_colour', e.target.value)}
-              style={{
-                width: '36px',
-                height: '36px',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                background: 'transparent',
-              }}
-            />
-            <input
-              style={{ ...input, flex: 1 }}
-              value={form.primary_colour}
-              onChange={(e) => set('primary_colour', e.target.value)}
-              maxLength={7}
-            />
+        <div>
+          <label className="p9c-label" htmlFor="cp-primary_colour">Primary colour</label>
+          <div className="p9c-colour">
+            <input type="color" aria-label="Primary colour picker" value={form.primary_colour} onChange={(e) => set('primary_colour', e.target.value)} />
+            <input id="cp-primary_colour" className="p9c-field" value={form.primary_colour} onChange={(e) => set('primary_colour', e.target.value)} maxLength={7} />
           </div>
         </div>
-
-        <div style={fieldGroup}>
-          <span style={label}>Secondary colour</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <input
-              type="color"
-              value={form.secondary_colour}
-              onChange={(e) => set('secondary_colour', e.target.value)}
-              style={{
-                width: '36px',
-                height: '36px',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                background: 'transparent',
-              }}
-            />
-            <input
-              style={{ ...input, flex: 1 }}
-              value={form.secondary_colour}
-              onChange={(e) => set('secondary_colour', e.target.value)}
-              maxLength={7}
-            />
+        <div>
+          <label className="p9c-label" htmlFor="cp-secondary_colour">Secondary colour</label>
+          <div className="p9c-colour">
+            <input type="color" aria-label="Secondary colour picker" value={form.secondary_colour} onChange={(e) => set('secondary_colour', e.target.value)} />
+            <input id="cp-secondary_colour" className="p9c-field" value={form.secondary_colour} onChange={(e) => set('secondary_colour', e.target.value)} maxLength={7} />
           </div>
         </div>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          marginTop: '16px',
-        }}
-      >
-        <button
-          style={{
-            ...primaryBtn,
-            opacity: saving ? 0.6 : 1,
-          }}
-          disabled={saving}
-          onClick={handleSave}
-        >
+      <div className="p9c-actions">
+        <button type="button" className="p9c-btn primary" disabled={saving} onClick={handleSave}>
           {saving ? 'Saving…' : 'Save profile'}
         </button>
-
-        {message && (
-          <span
-            style={{
-              fontSize: '12px',
-              color: message.ok ? '#22C55E' : '#f87171',
-            }}
-          >
-            {message.text}
-          </span>
-        )}
+        {message && <p className="p9c-status" data-kind={message.ok ? 'ok' : 'err'} role="status">{message.text}</p>}
       </div>
-    </div>
+    </section>
   );
 }

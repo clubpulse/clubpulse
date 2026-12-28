@@ -1,10 +1,9 @@
 'use client';
 
-import { Glyph } from '@/components/icons/Glyph';
 import { useState, useCallback } from 'react';
 import type { ShiftWithSignups, ShiftRole } from '@/lib/types/volunteer-shifts';
 import { SHIFT_ROLE_LABELS, SIGNUP_STATUS_LABELS, formatTime, shiftDurationHours } from '@/lib/types/volunteer-shifts';
-import { card, cardTitle, muted, primaryBtn, input as inputStyle } from '@/components/play/ui';
+import '@/components/phase09c/p9c.css';
 
 interface Props {
   initialShifts: ShiftWithSignups[];
@@ -94,106 +93,105 @@ export default function ShiftScheduler({ initialShifts }: Props) {
   const past = shifts.filter(s => s.shift_date < today);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {/* Create button */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <button style={primaryBtn} onClick={() => setShowForm(!showForm)}>
-          {showForm ? 'Cancel' : '+ New Shift'}
+    <section className="p9c">
+      <div className="p9c-actions end">
+        <button type="button" className="p9c-btn primary" aria-expanded={showForm} onClick={() => setShowForm(!showForm)}>
+          {showForm ? 'Cancel' : 'New shift'}
         </button>
       </div>
 
-      {/* Create form */}
       {showForm && (
-        <div style={card}>
-          <h3 style={cardTitle}>Create Shift</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-            <div style={{ gridColumn: '1 / -1' }}>
-              <label style={muted}>Title</label>
-              <input style={inputStyle} value={title} onChange={e => setTitle(e.target.value)} placeholder="Match Day Scoring" />
+        <div className="p9c-plate p9c-pad" style={{ display: 'grid', gap: 14 }}>
+          <h3 className="p9c-h2" style={{ margin: 0 }}>Create shift</h3>
+          <div className="p9c-form">
+            <div className="wide">
+              <label className="p9c-label" htmlFor="sh-title">Title</label>
+              <input id="sh-title" className="p9c-field" value={title} onChange={e => setTitle(e.target.value)} placeholder="Match Day Scoring" />
             </div>
             <div>
-              <label style={muted}>Role</label>
-              <select style={inputStyle} value={role} onChange={e => setRole(e.target.value as ShiftRole)}>
+              <label className="p9c-label" htmlFor="sh-role">Role</label>
+              <select id="sh-role" className="p9c-field" value={role} onChange={e => setRole(e.target.value as ShiftRole)}>
                 {Object.entries(SHIFT_ROLE_LABELS).map(([k, v]) => (
                   <option key={k} value={k}>{v}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label style={muted}>Date</label>
-              <input style={inputStyle} type="date" value={shiftDate} onChange={e => setShiftDate(e.target.value)} />
+              <label className="p9c-label" htmlFor="sh-date">Date</label>
+              <input id="sh-date" className="p9c-field" type="date" value={shiftDate} onChange={e => setShiftDate(e.target.value)} />
             </div>
             <div>
-              <label style={muted}>Start Time</label>
-              <input style={inputStyle} type="time" value={startTime} onChange={e => setStartTime(e.target.value)} />
+              <label className="p9c-label" htmlFor="sh-start">Start time</label>
+              <input id="sh-start" className="p9c-field" type="time" value={startTime} onChange={e => setStartTime(e.target.value)} />
             </div>
             <div>
-              <label style={muted}>End Time</label>
-              <input style={inputStyle} type="time" value={endTime} onChange={e => setEndTime(e.target.value)} />
+              <label className="p9c-label" htmlFor="sh-end">End time</label>
+              <input id="sh-end" className="p9c-field" type="time" value={endTime} onChange={e => setEndTime(e.target.value)} />
             </div>
             <div>
-              <label style={muted}>Location</label>
-              <input style={inputStyle} value={location} onChange={e => setLocation(e.target.value)} placeholder="Main Ground" />
+              <label className="p9c-label" htmlFor="sh-loc">Location</label>
+              <input id="sh-loc" className="p9c-field" value={location} onChange={e => setLocation(e.target.value)} placeholder="Main Ground" />
             </div>
             <div>
-              <label style={muted}>Max Volunteers</label>
-              <input style={inputStyle} type="number" min={1} value={maxVol} onChange={e => setMaxVol(Number(e.target.value))} />
+              <label className="p9c-label" htmlFor="sh-max">Max volunteers</label>
+              <input id="sh-max" className="p9c-field" type="number" min={1} value={maxVol} onChange={e => setMaxVol(Number(e.target.value))} />
             </div>
             <div>
-              <label style={muted}>Bonus Scores</label>
-              <input style={inputStyle} type="number" min={0} step={50} value={bonus} onChange={e => setBonus(Number(e.target.value))} />
+              <label className="p9c-label" htmlFor="sh-bonus">Bonus Scores</label>
+              <input id="sh-bonus" className="p9c-field" type="number" min={0} step={50} value={bonus} onChange={e => setBonus(Number(e.target.value))} />
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <input type="checkbox" checked={critical} onChange={e => setCritical(e.target.checked)} />
-              <label style={muted}>Critical shift</label>
+            <div>
+              <label className="p9c-check"><input type="checkbox" checked={critical} onChange={e => setCritical(e.target.checked)} /> Critical shift</label>
             </div>
-            <div style={{ gridColumn: '1 / -1' }}>
-              <label style={muted}>Description</label>
-              <textarea style={{ ...inputStyle, minHeight: '3rem' }} value={desc} onChange={e => setDesc(e.target.value)} placeholder="Optional details..." />
+            <div className="wide">
+              <label className="p9c-label" htmlFor="sh-desc">Description</label>
+              <textarea id="sh-desc" className="p9c-field" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Optional details..." />
             </div>
           </div>
-          <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'flex-end' }}>
-            <button style={primaryBtn} onClick={handleCreate} disabled={saving || !title || !shiftDate}>
-              {saving ? 'Creating...' : 'Create Shift'}
+          <div className="p9c-actions end">
+            <button type="button" className="p9c-btn primary" onClick={handleCreate} disabled={saving || !title || !shiftDate}>
+              {saving ? 'Creating...' : 'Create shift'}
             </button>
           </div>
         </div>
       )}
 
-      {/* Upcoming Shifts */}
-      <h3 style={{ ...cardTitle, marginTop: '0.5rem' }}>Upcoming Shifts ({upcoming.length})</h3>
-      {upcoming.length === 0 && <p style={muted}>No upcoming shifts scheduled.</p>}
-      {upcoming.map(shift => (
-        <ShiftCard
-          key={shift.id}
-          shift={shift}
-          expanded={expanded === shift.id}
-          onToggle={() => setExpanded(expanded === shift.id ? null : shift.id)}
-          onAction={handleSignupAction}
-          onDelete={handleDelete}
-          acting={acting}
-        />
-      ))}
+      <h3 className="p9c-h2" style={{ margin: 0 }}>Upcoming shifts ({upcoming.length})</h3>
+      {upcoming.length === 0 && <p className="p9c-plate p9c-note">No upcoming shifts scheduled.</p>}
+      <ul className="p9c-list">
+        {upcoming.map(shift => (
+          <ShiftCard
+            key={shift.id}
+            shift={shift}
+            expanded={expanded === shift.id}
+            onToggle={() => setExpanded(expanded === shift.id ? null : shift.id)}
+            onAction={handleSignupAction}
+            onDelete={handleDelete}
+            acting={acting}
+          />
+        ))}
+      </ul>
 
-      {/* Past Shifts */}
       {past.length > 0 && (
         <>
-          <h3 style={{ ...cardTitle, marginTop: '1rem' }}>Past Shifts ({past.length})</h3>
-          {past.map(shift => (
-            <ShiftCard
-              key={shift.id}
-              shift={shift}
-              expanded={expanded === shift.id}
-              onToggle={() => setExpanded(expanded === shift.id ? null : shift.id)}
-              onAction={handleSignupAction}
-              onDelete={handleDelete}
-              acting={acting}
-              isPast
-            />
-          ))}
+          <h3 className="p9c-h2" style={{ margin: 0 }}>Past shifts ({past.length})</h3>
+          <ul className="p9c-list">
+            {past.map(shift => (
+              <ShiftCard
+                key={shift.id}
+                shift={shift}
+                expanded={expanded === shift.id}
+                onToggle={() => setExpanded(expanded === shift.id ? null : shift.id)}
+                onAction={handleSignupAction}
+                onDelete={handleDelete}
+                acting={acting}
+                isPast
+              />
+            ))}
+          </ul>
         </>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -212,123 +210,84 @@ function ShiftCard({
   const fillPercent = shift.max_volunteers > 0
     ? Math.round((shift.signup_count / shift.max_volunteers) * 100)
     : 0;
-  const fillColor = fillPercent >= 100 ? '#00C853' : fillPercent >= 50 ? '#C6FF1A' : '#ff5252';
+  const fillColor = fillPercent >= 100 ? '#4ade80' : fillPercent >= 50 ? '#C6FF1A' : '#f87171';
 
   return (
-    <div style={card}>
-      <div
-        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
-        onClick={onToggle}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          {shift.is_critical && <span title="Critical"><Glyph e="large-red-circle" /></span>}
-          <div>
-            <div style={{ fontWeight: 600, color: '#fff' }}>{shift.title}</div>
-            <div style={muted}>
-              {SHIFT_ROLE_LABELS[shift.role]} · {shift.shift_date} · {formatTime(shift.start_time)}–{formatTime(shift.end_time)} ({duration}h)
-              {shift.location ? ` · ${shift.location}` : ''}
-            </div>
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          {shift.scores_bonus > 0 && (
-            <span style={{ color: '#C6FF1A', fontSize: '0.85rem' }}>+{shift.scores_bonus} </span>
-          )}
-          <div style={{ textAlign: 'right' }}>
-            <span style={{ color: fillColor, fontWeight: 600 }}>
-              {shift.signup_count}/{shift.max_volunteers}
-            </span>
-            <div style={muted}>{shift.spots_remaining} spot{shift.spots_remaining !== 1 ? 's' : ''} left</div>
-          </div>
-          <span style={{ color: 'rgba(255,255,255,0.72)' }}>{expanded ? '▲' : '▼'}</span>
-        </div>
-      </div>
+    <li className="p9c-row" style={{ ['--k' as string]: shift.is_critical ? '#f87171' : 'rgba(255,255,255,0.3)', ['--p9c-fill' as string]: fillColor }}>
+      <button type="button" className="p9c-row-btn" aria-expanded={expanded} onClick={onToggle}>
+        <span>
+          <b>
+            {shift.title}
+            {shift.is_critical && <span className="p9c-tag" data-k="bad" style={{ marginLeft: 8 }}>Critical</span>}
+          </b>
+          <small>
+            {SHIFT_ROLE_LABELS[shift.role]} · {shift.shift_date} · {formatTime(shift.start_time)}–{formatTime(shift.end_time)} ({duration}h)
+            {shift.location ? ` · ${shift.location}` : ''}
+            {shift.scores_bonus > 0 ? ` · +${shift.scores_bonus} Scores` : ''}
+          </small>
+        </span>
+        <span className="side">
+          <b>{shift.signup_count}/{shift.max_volunteers}</b>
+          {shift.spots_remaining} spot{shift.spots_remaining !== 1 ? 's' : ''} left
+        </span>
+      </button>
 
       {expanded && (
-        <div style={{ marginTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '0.75rem' }}>
-          {shift.description && <p style={{ ...muted, marginBottom: '0.5rem' }}>{shift.description}</p>}
+        <div className="p9c-row-body">
+          {shift.description && <p>{shift.description}</p>}
 
           {shift.signups.length === 0 ? (
-            <p style={muted}>No sign-ups yet.</p>
+            <p className="p9c-muted">No sign-ups yet.</p>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                  <th style={{ textAlign: 'left', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Volunteer</th>
-                  <th style={{ textAlign: 'left', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Status</th>
-                  <th style={{ textAlign: 'right', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Hours</th>
-                  <th style={{ textAlign: 'right', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Scores</th>
-                  <th style={{ textAlign: 'right', padding: '0.4rem 0', color: 'rgba(255,255,255,0.72)' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shift.signups.map(su => {
-                  const canCheckout = ['signed_up', 'confirmed', 'checked_in'].includes(su.status);
-                  const canNoShow = ['signed_up', 'confirmed'].includes(su.status);
-                  const isActing = acting === su.id;
-                  return (
-                    <tr key={su.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
-                      <td style={{ padding: '0.4rem 0', color: '#fff' }}>{su.user_name}</td>
-                      <td style={{ padding: '0.4rem 0' }}>
-                        <span style={{
-                          padding: '2px 8px', borderRadius: 4, fontSize: '0.8rem',
-                          background: su.status === 'completed' ? 'rgba(0,200,83,0.15)' :
-                            su.status === 'no_show' ? 'rgba(255,82,82,0.15)' : 'rgba(255,255,255,0.08)',
-                          color: su.status === 'completed' ? '#00C853' :
-                            su.status === 'no_show' ? '#ff5252' : 'rgba(255,255,255,0.7)',
-                        }}>
-                          {SIGNUP_STATUS_LABELS[su.status]}
-                        </span>
-                      </td>
-                      <td style={{ padding: '0.4rem 0', textAlign: 'right', color: 'rgba(255,255,255,0.7)' }}>
-                        {su.hours_logged != null ? `${su.hours_logged}h` : '—'}
-                      </td>
-                      <td style={{ padding: '0.4rem 0', textAlign: 'right', color: '#C6FF1A' }}>
-                        {su.scores_earned > 0 ? `+${su.scores_earned}` : '—'}
-                      </td>
-                      <td style={{ padding: '0.4rem 0', textAlign: 'right' }}>
-                        {canCheckout && (
-                          <button
-                            style={{ ...smallBtn, background: 'rgba(0,200,83,0.15)', color: '#00C853' }}
-                            disabled={isActing}
-                            onClick={() => onAction(su.id, 'checkout')}
-                          >✓ Complete</button>
-                        )}
-                        {canNoShow && (
-                          <button
-                            style={{ ...smallBtn, background: 'rgba(255,82,82,0.15)', color: '#ff5252', marginLeft: 4 }}
-                            disabled={isActing}
-                            onClick={() => onAction(su.id, 'no_show')}
-                          >✗ No Show</button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="p9c-table-wrap">
+              <table className="p9c-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Volunteer</th><th scope="col">Status</th>
+                    <th scope="col" className="num">Hours</th><th scope="col" className="num">Scores</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shift.signups.map(su => {
+                    const canCheckout = ['signed_up', 'confirmed', 'checked_in'].includes(su.status);
+                    const canNoShow = ['signed_up', 'confirmed'].includes(su.status);
+                    const isActing = acting === su.id;
+                    return (
+                      <tr key={su.id}>
+                        <td className="name">{su.user_name}</td>
+                        <td>
+                          <span className="p9c-tag" data-k={su.status === 'completed' ? 'ok' : su.status === 'no_show' ? 'bad' : 'neutral'}>
+                            {SIGNUP_STATUS_LABELS[su.status]}
+                          </span>
+                        </td>
+                        <td className="num">{su.hours_logged != null ? `${su.hours_logged}h` : '—'}</td>
+                        <td className="num">{su.scores_earned > 0 ? `+${su.scores_earned}` : '—'}</td>
+                        <td>
+                          <div className="p9c-actions">
+                            {canCheckout && (
+                              <button type="button" className="p9c-btn sm ok" disabled={isActing} onClick={() => onAction(su.id, 'checkout')}>Complete</button>
+                            )}
+                            {canNoShow && (
+                              <button type="button" className="p9c-btn sm danger" disabled={isActing} onClick={() => onAction(su.id, 'no_show')}>No show</button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
 
           {!isPast && (
-            <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'flex-end' }}>
-              <button
-                style={{ ...smallBtn, background: 'rgba(255,82,82,0.15)', color: '#ff5252' }}
-                disabled={acting === shift.id}
-                onClick={() => onDelete(shift.id)}
-              >Delete Shift</button>
+            <div className="p9c-actions end">
+              <button type="button" className="p9c-btn sm danger" disabled={acting === shift.id} onClick={() => onDelete(shift.id)}>Delete shift</button>
             </div>
           )}
         </div>
       )}
-    </div>
+    </li>
   );
 }
-
-const smallBtn: React.CSSProperties = {
-  padding: '4px 10px',
-  borderRadius: 4,
-  border: 'none',
-  cursor: 'pointer',
-  fontSize: '0.8rem',
-  fontWeight: 500,
-};

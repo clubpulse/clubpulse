@@ -2,7 +2,7 @@
 
 import '@/components/phase08/p8.css';
 
-import { AppIcon } from '@/components/app/AppIcon';
+import '@/components/phase09c/p9c.css';
 // For a coach: the players they work with, and each one's technique progress. Opening a player
 // shows, for each kind of analysis they have saved, the latest against the one before and the
 // run across their recent sessions.
@@ -11,22 +11,23 @@ import { useEffect, useState } from 'react';
 import { ComparisonPanel } from '@/components/analyse/ComparisonPanel';
 import type { Progress } from '@/lib/analysis/compare';
 
-type Player = { id: string; name: string; sessions: number };
-type Loaded = { state: 'loading' } | { state: 'ready'; progress: Progress[] } | { state: 'error'; message: string };
+export type Player = { id: string; name: string; sessions: number };
+export type Loaded = { state: 'loading' } | { state: 'ready'; progress: Progress[] } | { state: 'error'; message: string };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 export function PlayersProgress({ embedded = false, only }: { embedded?: boolean; only?: string } = {}) {
   const [players, setPlayers] = useState<Player[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
 
   useEffect(() => {
     if (only) return; // one student's own progress: opened below, no roster needed
     fetch('/api/analysis/player-progress')
-      .then((r) => (r.ok ? r.json() : { players: [] }))
+      .then((r) => { if (!r.ok) throw new Error('unavailable'); return r.json(); })
       .then((d: { players?: Player[] }) => setPlayers(d.players ?? []))
-      .catch(() => setPlayers([]));
+      .catch(() => { setFailed(true); setPlayers([]); });
   }, [only]);
 
   const toggle = (id: string) => {
@@ -55,76 +56,84 @@ export function PlayersProgress({ embedded = false, only }: { embedded?: boolean
       .catch((e: Error) => setLoaded((l) => ({ ...l, [only]: { state: 'error', message: e.message } })));
   }, [only]);
 
+  return (
+    <PlayersProgressView
+      only={only}
+      embedded={embedded}
+      players={players}
+      failed={failed}
+      open={open}
+      loaded={loaded}
+      onToggle={toggle}
+    />
+  );
+}
+
+const Progress9c = ({ g }: { g: Progress }) => (
+  <div className="p9c-progress-kind" style={{ marginTop: 6 }}>
+    <p style={{ margin: '10px 0 -12px', fontSize: 14, fontWeight: 700, color: '#fff' }}>
+      {g.kind}
+      <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.78)', fontVariantNumeric: 'tabular-nums' }}>
+        {' '}· latest {g.overall}/100{g.when ? ` on ${day(g.when)}` : ''} · {g.sessions} saved
+      </span>
+    </p>
+    <ComparisonPanel comparison={g.comparison} trend={g.trend} title={g.comparison ? `Latest against the one before${g.comparison.when ? ` · ${day(g.comparison.when)}` : ''}` : 'Only one saved so far'} />
+  </div>
+);
+
+function Detail({ state, who }: { state: Loaded | undefined; who: string }) {
+  if (!state || state.state === 'loading') return <p className="p9c-note" data-kind="loading" role="status">Loading progress…</p>;
+  if (state.state === 'error') return <p className="p9c-note" role="alert">{state.message}</p>;
+  if (state.progress.length === 0) return <p className="p9c-note">{who} has not saved a technique analysis yet.</p>;
+  return <>{state.progress.map((g) => <Progress9c key={g.kind} g={g} />)}</>;
+}
+
+/** Presentation only: every state arrives as a prop so loading, empty and unavailable can be reviewed on their own. */
+export function PlayersProgressView({ only, embedded = false, players, failed = false, open, loaded, onToggle }: {
+  only?: string; embedded?: boolean; players: Player[] | null; failed?: boolean; open: string | null; loaded: Record<string, Loaded>; onToggle: (id: string) => void;
+}) {
   if (only) {
-    const state = loaded[only];
     return (
-      <section className="p8-coach" style={{ fontFamily: "'Inter', sans-serif" }}>
-        {(!state || state.state === 'loading') && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>Loading…</p>}
-        {state?.state === 'error' && <p style={{ fontSize: '13px', color: '#F87171' }}>{state.message}</p>}
-        {state?.state === 'ready' && state.progress.length === 0 && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>This student has not saved a technique analysis yet.</p>}
-        {state?.state === 'ready' && state.progress.map((g) => (
-          <div key={g.kind} style={{ marginTop: '6px' }}>
-            <p style={{ margin: '10px 0 -12px', fontSize: '14px', fontWeight: 600, color: '#fff' }}>
-              {g.kind}
-              <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}>{' '}· latest {g.overall}/100{g.when ? ` on ${day(g.when)}` : ''} · {g.sessions} saved</span>
-            </p>
-            <ComparisonPanel comparison={g.comparison} trend={g.trend} title={g.comparison ? `Latest against the one before${g.comparison.when ? ` · ${day(g.comparison.when)}` : ''}` : 'Only one saved so far'} />
-          </div>
-        ))}
+      <section className="p8-coach p9c" data-tone="coach">
+        <Detail state={loaded[only]} who="This student" />
       </section>
     );
   }
-
   return (
-    <section className="p8-coach" style={{ marginTop: embedded ? 0 : '28px', fontFamily: "'Inter', sans-serif" }}>
-      {!embedded && <h3 style={{ margin: '0 0 4px', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '15px', color: '#fff' }}>Players&apos; progress</h3>}
-      {!embedded && <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-        Technique analyses saved by players you have a confirmed or completed session with.
-      </p>}
-
-      {players === null && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>Loading…</p>}
-      {players?.length === 0 && (
-        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>No players yet. A player appears here once you confirm a session with them.</p>
+    <section className="p8-coach p9c" data-tone="coach" style={{ marginTop: embedded ? 0 : 28 }}>
+      {!embedded && (
+        <header className="p9c-head">
+          <h2>Players&apos; progress</h2>
+          <p>Technique analyses saved by players you have a confirmed or completed session with.</p>
+        </header>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      {players === null && (
+        <div className="p9c-plate p9c-note" data-kind="loading" role="status" aria-live="polite">
+          <b>Loading your players</b>
+          <span className="p9c-skel" style={{ width: '70%' }} /><span className="p9c-skel" style={{ width: '50%' }} />
+        </div>
+      )}
+      {players?.length === 0 && failed && (
+        <p className="p9c-plate p9c-note" role="alert"><b>Players could not be loaded</b>Your players are not shown because the list did not load. Refresh the page to try again.</p>
+      )}
+      {players?.length === 0 && !failed && (
+        <p className="p9c-plate p9c-note"><b>No players yet</b>A player appears here once you confirm a session with them.</p>
+      )}
+
+      <div className="p9c-list">
         {players?.map((p) => {
-          const state = loaded[p.id];
           const isOpen = open === p.id;
           return (
-            <div key={p.id} style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '4px 12px' }}>
-              <button type="button" onClick={() => toggle(p.id)} aria-expanded={isOpen}
-                style={{ width: '100%', minHeight: '48px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', background: 'none', border: 'none', color: '#fff', cursor: 'pointer', textAlign: 'left', padding: 0 }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                  <span style={{ flex: 'none', width: 38, height: 38, borderRadius: 11, background: 'rgba(198,255,26,0.1)', display: 'grid', placeItems: 'center', color: '#C6FF1A' }}><AppIcon name="user" size={18} stroke={1.8} draw={false} /></span>
-                  <span style={{ minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>{p.name}</span>
-                    <span style={{ display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{p.sessions} {p.sessions === 1 ? 'session' : 'sessions'}</span>
-                  </span>
+            <div key={p.id} className="p9c-player">
+              <button type="button" className="p9c-row-btn" onClick={() => onToggle(p.id)} aria-expanded={isOpen}>
+                <span>
+                  <b>{p.name}</b>
+                  <small>{p.sessions} {p.sessions === 1 ? 'session' : 'sessions'}</small>
                 </span>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#C6FF1A' }}>{isOpen ? 'Hide' : 'Open'}</span>
+                <span className="side" style={{ color: '#C6FF1A', fontWeight: 700 }}>{isOpen ? 'Hide' : 'Open'}</span>
               </button>
-
-              {isOpen && (
-                <div style={{ paddingBottom: '14px' }}>
-                  {state?.state === 'loading' && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>Loading…</p>}
-                  {state?.state === 'error' && <p style={{ fontSize: '13px', color: '#F87171' }}>{state.message}</p>}
-                  {state?.state === 'ready' && state.progress.length === 0 && (
-                    <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>{p.name} has not saved a technique analysis yet.</p>
-                  )}
-                  {state?.state === 'ready' && state.progress.map((g) => (
-                    <div key={g.kind} style={{ marginTop: '6px' }}>
-                      <p style={{ margin: '10px 0 -12px', fontSize: '14px', fontWeight: 600, color: '#fff' }}>
-                        {g.kind}
-                        <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}>
-                          {' '}· latest {g.overall}/100{g.when ? ` on ${day(g.when)}` : ''} · {g.sessions} saved
-                        </span>
-                      </p>
-                      <ComparisonPanel comparison={g.comparison} trend={g.trend} title={g.comparison ? `Latest against the one before${g.comparison.when ? ` · ${day(g.comparison.when)}` : ''}` : 'Only one saved so far'} />
-                    </div>
-                  ))}
-                </div>
-              )}
+              {isOpen && <div className="p9c-row-body"><Detail state={loaded[p.id]} who={p.name} /></div>}
             </div>
           );
         })}

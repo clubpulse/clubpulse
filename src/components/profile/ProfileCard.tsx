@@ -1,11 +1,16 @@
 import Link from 'next/link';
-import { Avatar } from '@/components/ui/Avatar';
-import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
 import { formatScores } from '@/lib/utils/format';
 import type { ScoresWallet } from '@/lib/types/scores';
 import type { UserProfile } from '@/lib/types/user';
+import '@/components/phase09c/p9c.css';
 
+function initials(name: string): string {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}
+
+/** Presentation only: identity plate with the same three figures as before. */
 export function ProfileCard({
   profile,
   wallet,
@@ -16,41 +21,38 @@ export function ProfileCard({
   roles: string[];
 }) {
   return (
-    <Card>
-      <div className="flex items-center gap-4">
-        <Avatar name={profile.full_name} size="lg" />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold text-white">{profile.full_name}</h1>
-          <p className="truncate text-sm text-neutral-400">{profile.email}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {roles.map((role) => (
-              <Badge key={role} tone="gold">{role.replace(/_/g, ' ')}</Badge>
-            ))}
-            {!profile.is_active && <Badge tone="red">inactive</Badge>}
-          </div>
+    <section className="p9c" data-tone="player">
+      <div className="p9c-plate p9c-id" style={{ borderTop: '3px solid #C6FF1A' }}>
+        <div className="photo" aria-hidden="true">{initials(profile.full_name)}</div>
+        <div style={{ minWidth: 0 }}>
+          <h1>{profile.full_name}</h1>
+          <p>{profile.email}</p>
+          {(roles.length > 0 || !profile.is_active) && (
+            <div className="tags">
+              {roles.map((role) => (
+                <span key={role} className="p9c-tag" data-k="neutral">{role.replace(/_/g, ' ')}</span>
+              ))}
+              {!profile.is_active && <span className="p9c-tag" data-k="bad">inactive</span>}
+            </div>
+          )}
         </div>
-        <Link
-          href="/profile/edit"
-          className="rounded-lg border border-neutral-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-800"
-        >
-          Edit
-        </Link>
+        <Link href="/profile/edit" className="p9c-btn">Edit</Link>
       </div>
 
-      <dl className="mt-6 grid grid-cols-3 gap-3 text-center">
-        <div className="rounded-xl bg-neutral-900/60 p-3">
-          <dt className="text-xs text-neutral-500">Lifetime earned</dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums text-white">{formatScores(wallet?.lifetime_earned ?? 0)}</dd>
+      <div className="p9c-figures">
+        <div className="p9c-figure" style={{ ['--k' as string]: '#C6FF1A' }}>
+          <span>Lifetime earned</span>
+          <b>{formatScores(wallet?.lifetime_earned ?? 0)}</b>
         </div>
-        <div className="rounded-xl bg-neutral-900/60 p-3">
-          <dt className="text-xs text-neutral-500">Sport</dt>
-          <dd className="mt-1 text-lg font-semibold capitalize text-white">{profile.primary_sport}</dd>
+        <div className="p9c-figure">
+          <span>Sport</span>
+          <b style={{ textTransform: 'capitalize' }}>{profile.primary_sport}</b>
         </div>
-        <div className="rounded-xl bg-neutral-900/60 p-3">
-          <dt className="text-xs text-neutral-500">Display name</dt>
-          <dd className="mt-1 truncate text-lg font-semibold text-white">{profile.display_name}</dd>
+        <div className="p9c-figure">
+          <span>Display name</span>
+          <b style={{ fontSize: 'clamp(20px, 4vw, 28px)' }}>{profile.display_name}</b>
         </div>
-      </dl>
-    </Card>
+      </div>
+    </section>
   );
 }

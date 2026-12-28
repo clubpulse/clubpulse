@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import '@/components/phase09c/p9c.css';
 
 export function JoinWithCode() {
   const [code, setCode] = useState('');
@@ -15,11 +16,11 @@ export function JoinWithCode() {
     setMsg(res.ok ? { ok: true, text: 'You are in. Your club saving now applies at checkout.' } : { ok: false, text: j.error ?? 'That code is not valid.' });
   }
   return (
-    <form onSubmit={submit} style={{ marginTop: 20, display: 'grid', gap: 12 }}>
-      <label htmlFor="code" style={{ fontWeight: 700 }}>Club join code</label>
-      <input id="code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" required style={{ minHeight: 48, borderRadius: 12, padding: '0 14px', fontSize: 20, letterSpacing: '.12em', fontFamily: 'ui-monospace, monospace', background: 'rgba(255,255,255,.08)', color: '#fff', border: '1px solid rgba(255,255,255,.2)' }} />
-      <button type="submit" disabled={busy || code.length < 4} style={{ minHeight: 48, borderRadius: 12, border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 800 }}>{busy ? 'Checking' : 'Join'}</button>
-      {msg ? <p role={msg.ok ? 'status' : 'alert'} style={{ margin: 0, color: msg.ok ? '#C6FF1A' : '#fca5a5' }}>{msg.text}</p> : null}
+    <form onSubmit={submit} className="p9c p9c-plate p9c-pad" style={{ marginTop: 20, gap: 12 }}>
+      <label className="p9c-label" htmlFor="code">Club join code</label>
+      <input id="code" className="p9c-field" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" required style={{ fontSize: 20, letterSpacing: '.12em', fontFamily: 'ui-monospace, monospace', minHeight: 52 }} />
+      <button type="submit" className="p9c-btn primary" disabled={busy || code.length < 4}>{busy ? 'Checking' : 'Join'}</button>
+      {msg ? <p className="p9c-status" data-kind={msg.ok ? 'ok' : 'err'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p> : null}
     </form>
   );
 }

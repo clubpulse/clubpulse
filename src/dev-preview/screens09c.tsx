@@ -1,3 +1,39 @@
 // Phase 09 stream c preview registry. Only this stream edits this file.
 import type { Screen } from './screens';
-export const SCREENS_09C: Screen[] = [];
+import { CvPreview, CvEditPreview, ProfilePreview, ProgressPreview, ClubPreview } from './phase09c';
+
+export const SCREENS_09C: Screen[] = [
+  { id: 'p9c-cv-populated', priority: 1, title: 'Cricket CV, populated', component: 'CricketCVCard', state: 'populated', render: () => <CvPreview state="populated" /> },
+  { id: 'p9c-cv-empty', priority: 1, title: 'Cricket CV, empty', component: 'CricketCVCard', state: 'empty', render: () => <CvPreview state="empty" /> },
+  { id: 'p9c-cv-hidden', priority: 1, title: 'Cricket CV, hidden', component: 'CricketCVCard', state: 'hidden', render: () => <CvPreview state="hidden" /> },
+  { id: 'p9c-cv-public', priority: 1, title: 'Cricket CV, public', component: 'CricketCVCard', state: 'public', render: () => <CvPreview state="public" /> },
+  { id: 'p9c-cv-unavailable', priority: 1, title: 'Cricket CV, unavailable', component: 'CricketCVCard', state: 'unavailable', render: () => <CvPreview state="unavailable" /> },
+  { id: 'p9c-cv-not-found', priority: 1, title: 'Cricket CV, not-found', component: 'CricketCVCard', state: 'not-found', render: () => <CvPreview state="not-found" /> },
+  { id: 'p9c-cv-edit', priority: 1, title: 'Cricket CV editor', component: 'CVTabs', state: 'populated', render: () => <CvEditPreview /> },
+  { id: 'p9c-profile-populated', priority: 1, title: 'Profile card, populated', component: 'ProfileCard', state: 'populated', render: () => <ProfilePreview state="populated" /> },
+  { id: 'p9c-profile-sparse', priority: 1, title: 'Profile card, sparse', component: 'ProfileCard', state: 'sparse', render: () => <ProfilePreview state="sparse" /> },
+  { id: 'p9c-progress-populated', priority: 1, title: 'Players progress, populated', component: 'PlayersProgressView', state: 'populated', render: () => <ProgressPreview state="populated" /> },
+  { id: 'p9c-progress-loading', priority: 1, title: 'Players progress, loading', component: 'PlayersProgressView', state: 'loading', render: () => <ProgressPreview state="loading" /> },
+  { id: 'p9c-progress-empty', priority: 1, title: 'Players progress, empty', component: 'PlayersProgressView', state: 'empty', render: () => <ProgressPreview state="empty" /> },
+  { id: 'p9c-progress-unavailable', priority: 1, title: 'Players progress, unavailable', component: 'PlayersProgressView', state: 'unavailable', render: () => <ProgressPreview state="unavailable" /> },
+  { id: 'p9c-add-entry', priority: 1, title: 'Finance add entry form', component: 'AddEntryForm', state: 'populated', render: () => <ClubPreview part="add-entry" /> },
+  { id: 'p9c-club-profile', priority: 1, title: 'Club profile form', component: 'ClubProfileForm', state: 'populated', render: () => <ClubPreview part="profile" /> },
+  { id: 'p9c-dbs', priority: 1, title: 'DBS checks', component: 'DbsCheckList', state: 'populated', render: () => <ClubPreview part="dbs" /> },
+  { id: 'p9c-dbs-empty', priority: 2, title: 'DBS checks, empty', component: 'DbsCheckList', state: 'empty', render: () => <ClubPreview part="dbs" state="empty" /> },
+  { id: 'p9c-incidents', priority: 1, title: 'Safeguarding incidents', component: 'IncidentList', state: 'populated', render: () => <ClubPreview part="incidents" /> },
+  { id: 'p9c-incidents-empty', priority: 2, title: 'Safeguarding incidents, empty', component: 'IncidentList', state: 'empty', render: () => <ClubPreview part="incidents" state="empty" /> },
+  { id: 'p9c-shifts', priority: 1, title: 'Volunteer shifts', component: 'ShiftScheduler', state: 'populated', render: () => <ClubPreview part="shifts" /> },
+  { id: 'p9c-shifts-empty', priority: 2, title: 'Volunteer shifts, empty', component: 'ShiftScheduler', state: 'empty', render: () => <ClubPreview part="shifts" state="empty" /> },
+  { id: 'p9c-volunteers', priority: 1, title: 'Volunteer leaderboard', component: 'VolunteerRoster', state: 'populated', render: () => <ClubPreview part="volunteers" /> },
+  { id: 'p9c-volunteers-empty', priority: 2, title: 'Volunteer leaderboard, empty', component: 'VolunteerRoster', state: 'empty', render: () => <ClubPreview part="volunteers" state="empty" /> },
+  { id: 'p9c-plan', priority: 1, title: 'Club plan card', component: 'ClubPlanCard', state: 'populated', render: () => <ClubPreview part="plan" /> },
+  { id: 'p9c-plan-empty', priority: 2, title: 'Club plan card, empty', component: 'ClubPlanCard', state: 'empty', render: () => <ClubPreview part="plan" state="empty" /> },
+  { id: 'p9c-stripe', priority: 1, title: 'Stripe card', component: 'StripeConnectCard', state: 'populated', render: () => <ClubPreview part="stripe" /> },
+  { id: 'p9c-stripe-empty', priority: 2, title: 'Stripe card, empty', component: 'StripeConnectCard', state: 'empty', render: () => <ClubPreview part="stripe" state="empty" /> },
+  { id: 'p9c-subscription', priority: 1, title: 'Subscription card', component: 'SubscriptionCard', state: 'populated', render: () => <ClubPreview part="subscription" /> },
+  { id: 'p9c-subscription-empty', priority: 2, title: 'Subscription card, empty', component: 'SubscriptionCard', state: 'empty', render: () => <ClubPreview part="subscription" state="empty" /> },
+  { id: 'p9c-dob', priority: 1, title: 'Date of birth confirmation', component: 'DobConfirmList', state: 'populated', render: () => <ClubPreview part="dob" /> },
+  { id: 'p9c-dob-empty', priority: 2, title: 'Date of birth confirmation, empty', component: 'DobConfirmList', state: 'empty', render: () => <ClubPreview part="dob" state="empty" /> },
+  { id: 'p9c-onboarding', priority: 2, title: 'Getting started checklist', component: 'OnboardingChecklist', state: 'populated', render: () => <ClubPreview part="onboarding" /> },
+  { id: 'p9c-join', priority: 2, title: 'Join with code', component: 'JoinWithCode', state: 'populated', render: () => <ClubPreview part="join" /> },
+];

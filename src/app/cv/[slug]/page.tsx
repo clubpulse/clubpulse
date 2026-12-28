@@ -1,4 +1,3 @@
-import { Glyph } from '@/components/icons/Glyph';
 import { APP_URL } from '@/lib/share-urls';
 import type { Metadata } from 'next';
 import { getPublicCV } from '@/lib/actions/cricket-cv';
@@ -66,13 +65,13 @@ export default async function PublicCVPage({ params }: Props) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#030712',
+          background: '#0A1024',
           fontFamily: "'Inter', sans-serif",
           padding: '24px 16px',
         }}
       >
         <div style={{ textAlign: 'center', maxWidth: '400px' }}>
-          <div style={{ fontSize: '48px', marginBottom: '16px' }}><Glyph e="cricket-bat-and-ball" /></div>
+          
           <h1 style={{ color: '#f9fafb', fontSize: '20px', fontWeight: 700, margin: '0 0 8px' }}>
             CV not found
           </h1>
@@ -87,9 +86,9 @@ export default async function PublicCVPage({ params }: Props) {
               gap: '6px',
               padding: '10px 20px',
               background: '#C6FF1A',
-              border: '1px solid #991b1b',
+              border: '1px solid #C6FF1A',
               borderRadius: '8px',
-              color: '#fca5a5',
+              color: '#0A1024',
               textDecoration: 'none',
               fontSize: '13px',
               fontWeight: 600,
@@ -108,7 +107,7 @@ export default async function PublicCVPage({ params }: Props) {
     <main
       style={{
         minHeight: '100vh',
-        background: '#030712',
+        background: '#0A1024',
         fontFamily: "'Inter', sans-serif",
         padding: '32px 16px 64px',
       }}
@@ -116,7 +115,7 @@ export default async function PublicCVPage({ params }: Props) {
       {/* Top bar */}
       <div
         style={{
-          maxWidth: '680px',
+          maxWidth: '760px',
           margin: '0 auto 24px',
           display: 'flex',
           alignItems: 'center',
@@ -136,7 +135,6 @@ export default async function PublicCVPage({ params }: Props) {
             fontWeight: 600,
           }}
         >
-          <span style={{ fontSize: '20px' }}><Glyph e="cricket-bat-and-ball" /></span>
           SHIFTUP
         </a>
         <a
@@ -147,20 +145,20 @@ export default async function PublicCVPage({ params }: Props) {
             gap: '6px',
             padding: '6px 14px',
             background: '#C6FF1A',
-            border: '1px solid #991b1b',
+            border: '1px solid #C6FF1A',
             borderRadius: '8px',
-            color: '#fca5a5',
+            color: '#0A1024',
             textDecoration: 'none',
             fontSize: '12px',
             fontWeight: 600,
           }}
         >
-          Create your Cricket CV →
+          Create your Cricket CV
         </a>
       </div>
 
       {/* CV card */}
-      <div style={{ maxWidth: '680px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '760px', margin: '0 auto' }}>
         <CricketCVCard cv={cv} />
       </div>
     </main>
