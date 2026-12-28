@@ -18,7 +18,7 @@ export function LeaderboardTable({
   if (entries.length === 0) {
     return (
       <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '14px', textAlign: 'center', padding: '24px 0' }}>
-        No Scores earned yet — be the first on the board!
+        No Scores earned yet. Be the first on the board!
       </p>
     );
   }

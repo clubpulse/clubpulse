@@ -128,7 +128,7 @@ export function NoticeboardAdminClient({ clubId, notices }: Props) {
             style={inputStyle}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. AGM — Saturday 15 November"
+            placeholder="e.g. AGM: Saturday 15 November"
             maxLength={200}
           />
         </div>

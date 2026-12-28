@@ -216,7 +216,7 @@ export function InfamyPageClient({
                         fontStyle: 'italic',
                       }}
                     >
-                      No nominations yet — be the first to call someone out.
+                      No nominations yet. Be the first to call someone out.
                     </p>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

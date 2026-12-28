@@ -14,7 +14,7 @@ export default async function MultipliersPage() {
           Dynamic Scores
         </h1>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>
-          Multipliers boost the Scores paid for volunteer shifts while active — useful when you&apos;re short of volunteers.
+          Multipliers boost the Scores paid for volunteer shifts while active, useful when you&apos;re short of volunteers.
         </p>
       </div>
 

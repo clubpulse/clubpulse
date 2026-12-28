@@ -225,7 +225,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
               style={{ width: '16px', height: '16px', accentColor: '#C6FF1A', cursor: 'pointer' }}
             />
             <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', fontFamily: "'Inter', sans-serif" }}>
-              Mandatory — members must acknowledge they have read this
+              Mandatory: members must acknowledge they have read this
             </span>
           </label>
 

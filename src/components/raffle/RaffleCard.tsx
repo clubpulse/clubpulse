@@ -205,12 +205,12 @@ export function DrawnRaffleCard({ raffle, winners }: DrawnRaffleCardProps) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           {winners.map((w) => (
             <p key={w.prize_rank} style={{ margin: 0, fontSize: '13px', color: '#fff' }}>
-               {ordinal(w.prize_rank)} place — <span style={{ fontWeight: 600 }}>{w.profile?.full_name ?? 'Member'}</span>
+               {ordinal(w.prize_rank)} place: <span style={{ fontWeight: 600 }}>{w.profile?.full_name ?? 'Member'}</span>
             </p>
           ))}
         </div>
       ) : (
-        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>No entries — draw voided.</p>
+        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>No entries. Draw voided.</p>
       )}
     </div>
   );

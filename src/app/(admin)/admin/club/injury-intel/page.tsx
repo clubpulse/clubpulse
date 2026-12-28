@@ -53,7 +53,7 @@ export default async function AdminInjuryIntelPage() {
             Individual injury details are never shown to coaches or admins
           </p>
           <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.5 }}>
-            This page shows only anonymised aggregate statistics. Groups with fewer than 2 players are hidden entirely (k-anonymity). No names, descriptions, or individual records are accessible here — by design, not policy.
+            This page shows only anonymised aggregate statistics. Groups with fewer than 2 players are hidden entirely (k-anonymity). No names, descriptions, or individual records are accessible here. By design, not policy.
           </p>
         </div>
       </div>
@@ -73,7 +73,7 @@ export default async function AdminInjuryIntelPage() {
           textAlign: 'center',
         }}>
           <p style={{ margin: 0, fontSize: '16px', color: 'rgba(255,255,255,0.5)' }}>
-            No aggregate data available — team looking fit! 
+            No aggregate data available. Team looking fit! 
           </p>
           <p style={{ margin: '8px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>
             Data appears here only when 2 or more players share an injury type.
@@ -105,7 +105,7 @@ export default async function AdminInjuryIntelPage() {
                 </div>
                 <div>
                   <p style={{ margin: '0 0 2px', fontSize: '15px', fontWeight: 700, color: '#fff' }}>
-                    {BODY_PART_LABELS[row.body_part]} — <SeverityDot severity={row.severity} />
+                    {BODY_PART_LABELS[row.body_part]}: <SeverityDot severity={row.severity} />
                   </p>
                   <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
                     {row.affected_count} {row.affected_count === 1 ? 'player' : 'players'} · avg {row.avg_days_out} days out

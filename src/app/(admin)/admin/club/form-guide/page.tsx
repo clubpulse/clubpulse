@@ -80,7 +80,7 @@ export default async function FormGuidePage() {
           Form Guide
         </h1>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>
-          Live form ratings for every player — sorted by recent performance. Top 11 marked for selection.
+          Live form ratings for every player, sorted by recent performance. Top 11 marked for selection.
         </p>
       </div>
 

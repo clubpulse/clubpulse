@@ -146,7 +146,7 @@ export default async function DocumentsPage() {
           letterSpacing: '-0.3px',
         }}>Club Documents</h1>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-          Official club documents — constitutions, policies and meeting minutes.
+          Official club documents: constitutions, policies and meeting minutes.
         </p>
       </div>
 

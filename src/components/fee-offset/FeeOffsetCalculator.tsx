@@ -64,7 +64,7 @@ export function FeeOffsetCalculator({ summary, clubId }: Props) {
           <strong style={{ color: '#4ade80' }}>£{result.pounds_offset.toFixed(2)} discount</strong>.
         </p>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
-          Pending admin approval — you&apos;ll be notified when confirmed.
+          Pending admin approval. You&apos;ll be notified when confirmed.
         </p>
       </div>
     );

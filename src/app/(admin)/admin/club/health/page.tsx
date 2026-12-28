@@ -17,7 +17,7 @@ const alerts = [
     color: '#e74c3c',
     bg: 'rgba(231,76,60,0.08)',
     border: 'rgba(231,76,60,0.18)',
-    title: 'Retention risk — Dev Sharma',
+    title: 'Retention risk: Dev Sharma',
     detail: 'No activity in 28 days. Last match: Fairwick CC (26 Sep). Risk: churn before season end.',
     action: 'Send nudge',
   },
@@ -27,7 +27,7 @@ const alerts = [
     color: '#9b59b6',
     bg: 'rgba(155,89,182,0.08)',
     border: 'rgba(155,89,182,0.18)',
-    title: 'Fee overdue prediction — Sam Okonkwo',
+    title: 'Fee overdue prediction: Sam Okonkwo',
     detail: 'Model predicts non-payment within 6 days based on payment history patterns.',
     action: 'Send reminder',
   },
@@ -132,7 +132,7 @@ export default async function ClubHealthPage() {
         <div>
           <p style={{ fontSize: '14px', fontWeight: 600, color: '#f97316', marginBottom: '4px' }}>Full smart alerts on the roadmap</p>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5, margin: 0 }}>
-            The alerts and trend data above are a preview of what&apos;s coming. The AI club health score (bottom-left) is live now — it analyses your real club data via GPT-4o. Full predictive alerts, fee risk signals, and retention nudges will be available in the next release. The current club overview is at{' '}
+            The alerts and trend data above are a preview of what&apos;s coming. The AI club health score (bottom-left) is live now. It analyses your real club data via GPT-4o. Full predictive alerts, fee risk signals, and retention nudges will be available in the next release. The current club overview is at{' '}
             <Link href="/admin/club" style={{ color: '#f97316', textDecoration: 'none' }}>admin/club</Link>.
           </p>
         </div>

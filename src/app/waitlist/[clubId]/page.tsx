@@ -182,7 +182,7 @@ export default async function WaitlistJoinPage({ params }: PageProps) {
           color: 'rgba(255,255,255,0.2)',
           marginTop: '24px',
         }}>
-          Powered by SHIFTUP — the cricket club platform
+          Powered by SHIFTUP, the cricket club platform
         </p>
       </div>
     </main>

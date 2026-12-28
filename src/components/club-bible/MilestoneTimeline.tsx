@@ -19,7 +19,7 @@ export function MilestoneTimeline({ milestones }: Props) {
   if (sorted.length === 0) {
     return (
       <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif", textAlign: 'center', padding: '32px 0' }}>
-        No milestones yet — admins can add them via the Club Admin panel.
+        No milestones yet. Admins can add them via the Club Admin panel.
       </p>
     );
   }

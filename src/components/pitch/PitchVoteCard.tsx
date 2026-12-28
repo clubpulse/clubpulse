@@ -162,7 +162,7 @@ export function PitchVoteCard({
 
       {selected && !resolvedCondition && (
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>
-          Vote locked in — result revealed after the match <Glyph e="lock" size={16} />
+          Vote locked in. Result revealed after the match <Glyph e="lock" size={16} />
         </p>
       )}
     </div>

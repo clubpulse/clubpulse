@@ -77,7 +77,7 @@ export function TeamSelectionForm({ clubId, members, onSuccess }: TeamSelectionF
   if (success) {
     return (
       <div style={{ padding: '16px', background: 'rgba(34,197,94,0.08)', borderRadius: '10px', border: '1px solid rgba(34,197,94,0.2)', fontSize: '13px', color: '#4ade80' }}>
-        Team selection published — players can now see they&apos;ve been picked.{' '}
+        Team selection published. Players can now see they&apos;ve been picked.{' '}
         <button onClick={() => setSuccess(false)} style={{ background: 'none', border: 'none', color: '#4ade80', textDecoration: 'underline', cursor: 'pointer', fontSize: '13px' }}>
           Select another team
         </button>

@@ -57,7 +57,7 @@ export default async function TravelPage() {
              Travel &amp; Touring Points
           </h1>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
-            Earn Scores for every away trip — the further you travel, the more you earn.
+            Earn Scores for every away trip. The further you travel, the more you earn.
           </p>
         </div>
         <LogTravelButton clubId={clubId} />
@@ -186,7 +186,7 @@ export default async function TravelPage() {
             textAlign: 'center',
           }}>
             <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
-              No trips logged yet — use the button above to log your first away trip.
+              No trips logged yet. Use the button above to log your first away trip.
             </p>
           </div>
         ) : (

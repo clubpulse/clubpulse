@@ -123,7 +123,7 @@ export default async function FeeOffsetPage() {
                 {card(
                   <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
                     Conversion rate: <strong style={{ color: '#C6FF1A' }}>{settings.scores_per_pound.toLocaleString()} Scores = £1.00 off</strong>
-                    {' '}— max offset is {settings.max_offset_percent}% of your {annualFee} fee
+                    {'. '}Max offset is {settings.max_offset_percent}% of your {annualFee} fee
                     {' '}({formatPounds(Math.floor(settings.annual_fee_pence * settings.max_offset_percent / 100))}).
                     You can apply up to <strong style={{ color: '#fff' }}>{maxScoresAllowed.toLocaleString()} Scores</strong>.
                   </p>

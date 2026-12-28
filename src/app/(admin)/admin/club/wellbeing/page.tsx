@@ -48,7 +48,7 @@ function ConcernAlert({ week }: { week: WellbeingAggregate }) {
       marginTop: '8px',
     }}>
       <p style={{ margin: 0, fontSize: '12px', color: '#f87171', fontWeight: 600 }}>
-         Squad concern — {formatWeek(week.check_week)}
+         Squad concern: {formatWeek(week.check_week)}
       </p>
       {concerns.map((c) => (
         <p key={c} style={{ margin: '3px 0 0', fontSize: '12px', color: 'rgba(248,113,113,0.8)' }}>• {c} (over 20% of respondents)</p>
@@ -76,7 +76,7 @@ export default async function AdminWellbeingPage() {
           Squad Wellbeing
         </h1>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
-          Anonymous group averages — last 4 weeks
+          Anonymous group averages: last 4 weeks
         </p>
       </div>
 
@@ -94,7 +94,7 @@ export default async function AdminWellbeingPage() {
         <span style={{ fontSize: '16px', flexShrink: 0 }}><Glyph e="lock" /></span>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.6 }}>
           <strong style={{ color: 'rgba(255,255,255,0.7)' }}>These are anonymous group averages.</strong>{' '}
-          No individual data is shown. Player responses are strictly private and cannot be attributed to any individual — only aggregated counts and averages are visible here.
+          No individual data is shown. Player responses are strictly private and cannot be attributed to any individual, only aggregated counts and averages are visible here.
         </p>
       </div>
 

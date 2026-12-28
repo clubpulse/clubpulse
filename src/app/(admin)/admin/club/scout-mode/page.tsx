@@ -38,7 +38,7 @@ export default async function ScoutModePage({ searchParams }: Props) {
            Scout Mode
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
-          Generate anonymous performance reports — players become Alpha, Beta, Gamma…
+          Generate anonymous performance reports: players become Alpha, Beta, Gamma…
         </p>
       </div>
 
@@ -140,7 +140,7 @@ export default async function ScoutModePage({ searchParams }: Props) {
           {sessionData.success ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '15px', color: '#fff', margin: 0 }}>
-                Anonymous performance — {sessionData.session.session_name}
+                Anonymous performance: {sessionData.session.session_name}
               </h2>
               <ScoutDataTable
                 stats={sessionData.data}

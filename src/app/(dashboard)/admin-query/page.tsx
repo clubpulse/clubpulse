@@ -139,7 +139,7 @@ export default function AdminQueryPage() {
               Ask your data a question
             </p>
             <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-              Statistics, form, availability, performance trends — all in plain English.
+              Statistics, form, availability, performance trends: all in plain English.
             </p>
           </div>
         ) : (

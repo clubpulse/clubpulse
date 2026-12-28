@@ -12,7 +12,7 @@ export function NemesisWidget({ nemesis }: { nemesis: NemesisPair | null }) {
           <span style={{ fontSize: '20px' }} aria-hidden><Glyph e="japanese-ogre" size={16} /></span>
           <span style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' }}>Your Nemesis</span>
         </div>
-        <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>No nemesis yet — keep playing</p>
+        <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>No nemesis yet. Keep playing</p>
       </div>
     );
   }

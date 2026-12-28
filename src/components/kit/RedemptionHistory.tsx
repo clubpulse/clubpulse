@@ -15,7 +15,7 @@ export function RedemptionHistory({ redemptions }: { redemptions: KitRedemption[
     return (
       <div style={{ padding: '32px 24px', textAlign: 'center', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.12)', background: '#121A36' }}>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-          No kit redemptions yet — redeem a deal above to get started.
+          No kit redemptions yet. Redeem a deal above to get started.
         </p>
       </div>
     );

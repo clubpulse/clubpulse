@@ -88,7 +88,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
       {/* Distance */}
       <div>
         <label style={labelStyle}>
-          Round-trip distance — <strong style={{ color: '#fff' }}>{distance} miles</strong>
+          Round-trip distance: <strong style={{ color: '#fff' }}>{distance} miles</strong>
         </label>
         <input
           type="range"

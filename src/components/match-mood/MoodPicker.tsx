@@ -51,7 +51,7 @@ export function MoodPicker({ fixtureId, initialMood, opponent, matchDate }: Mood
       fontFamily: "'Inter', sans-serif",
     }}>
       <div style={{ marginBottom: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-        Next Match — {date}
+        Next Match: {date}
       </div>
       <div style={{ fontSize: '18px', fontWeight: 700, color: '#fff', marginBottom: '20px' }}>
         vs {opponent}

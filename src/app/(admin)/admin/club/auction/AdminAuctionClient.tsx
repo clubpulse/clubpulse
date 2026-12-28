@@ -311,7 +311,7 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
 
       {auctions.length === 0 && (
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', textAlign: 'center', marginTop: '20px' }}>
-          No auctions yet — create one above.
+          No auctions yet. Create one above.
         </p>
       )}
     </div>

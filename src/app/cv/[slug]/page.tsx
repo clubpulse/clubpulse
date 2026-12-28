@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = profile.display_name ?? 'Cricket Player';
   const role = profile.primary_role ? PRIMARY_ROLE_LABELS[profile.primary_role] : '';
   const description = profile.personal_statement
-    ?? (profile.tagline ?? `${name}${role ? ` · ${role}` : ''} — Cricket CV on SHIFTUP`);
+    ?? (profile.tagline ?? `${name}${role ? ` · ${role}` : ''}: Cricket CV on SHIFTUP`);
   const title = `${name} · Cricket CV`;
   const shareTitle = `${title} | SHIFTUP`;
 

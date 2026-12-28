@@ -241,7 +241,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
 
         {prizes.length === 0 && (
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', marginBottom: '16px' }}>
-            No prizes configured yet — add your first prize below.
+            No prizes configured yet. Add your first prize below.
           </p>
         )}
 

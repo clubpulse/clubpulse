@@ -101,7 +101,7 @@ export default async function SchoolPage() {
           </>
         ) : (
           <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
-            No age group assigned yet — ask your coach.
+            No age group assigned yet. Ask your coach.
           </span>
         )}
       </div>

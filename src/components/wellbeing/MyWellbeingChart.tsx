@@ -46,7 +46,7 @@ export function MyWellbeingChart({ checkins, weeks = 8 }: Props) {
   if (checkins.length === 0) {
     return (
       <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
-        No history yet — submit your first check-in above.
+        No history yet. Submit your first check-in above.
       </p>
     );
   }
@@ -120,7 +120,7 @@ export function MyWellbeingChart({ checkins, weeks = 8 }: Props) {
         {[1,2,3,4,5].map((r) => (
           <div key={r} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
             <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: ratingColor(r), flexShrink: 0 }} />
-            <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)' }}>{r} — {RATING_LABELS[r].label}</span>
+            <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)' }}>{r}: {RATING_LABELS[r].label}</span>
           </div>
         ))}
       </div>

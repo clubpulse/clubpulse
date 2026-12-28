@@ -21,7 +21,7 @@ export default async function TransferWindowPage() {
         <div>
           <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>Transfer Window</h1>
           <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-            Request a move between clubs — both clubs must approve
+            Request a move between clubs: both clubs must approve
           </p>
         </div>
         <span style={{ padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600, background: 'rgba(198,255,26,0.22)', color: '#f87171' }}>

@@ -42,7 +42,7 @@ export function AdminResolvePanel({ fixtureId }: AdminResolvePanelProps) {
         color: '#4ade80',
         fontWeight: 600,
       }}>
-         Resolved — {resolved.correctCount} player{resolved.correctCount !== 1 ? 's' : ''} earned {resolved.creds} Scores each
+         Resolved: {resolved.correctCount} player{resolved.correctCount !== 1 ? 's' : ''} earned {resolved.creds} Scores each
       </div>
     );
   }
@@ -88,7 +88,7 @@ export function AdminResolvePanel({ fixtureId }: AdminResolvePanelProps) {
       <textarea
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        placeholder='Optional notes — e.g. "Good length area had grass, played seam early"'
+        placeholder='Optional notes: e.g. "Good length area had grass, played seam early"'
         rows={2}
         style={{
           background: 'rgba(255,255,255,0.04)',

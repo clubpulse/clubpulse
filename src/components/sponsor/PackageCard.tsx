@@ -217,7 +217,7 @@ export function PackageCard({ pkg, juniorSlots, walletBalance, onSuccess }: Pack
                     opacity: isPending ? 0.6 : 1,
                   }}
                 >
-                  {isPending ? 'Confirming…' : `Confirm — ${pkg.scores_cost.toLocaleString()} Scores`}
+                  {isPending ? 'Confirming…' : `Confirm: ${pkg.scores_cost.toLocaleString()} Scores`}
                 </button>
               </div>
             </div>

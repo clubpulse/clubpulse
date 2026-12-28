@@ -57,7 +57,7 @@ export default async function SponsorAKidPage() {
           color: '#fff', margin: '0 0 8px', letterSpacing: '-0.3px',
         }}>Sponsor a Kid</h1>
         <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 4px', lineHeight: 1.6 }}>
-          Your Scores help young players access cricket — covering membership, kit, and coaching.
+          Your Scores help young players access cricket, covering membership, kit, and coaching.
           Every contribution is fulfilled by your club admin.
         </p>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
@@ -86,7 +86,7 @@ export default async function SponsorAKidPage() {
             Young players awaiting support
           </h2>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '0 0 14px' }}>
-            Labels only — no personal details are shared to protect privacy.
+            Labels only. No personal details are shared to protect privacy.
           </p>
           <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
             {slots.map(slot => (

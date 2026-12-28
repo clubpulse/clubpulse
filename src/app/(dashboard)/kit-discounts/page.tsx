@@ -36,7 +36,7 @@ export default async function KitDiscountsPage() {
         <h2 className="p10c-h2">Available Deals</h2>
         {rewards.length === 0 ? (
           <div className="p10c-plate p10c-note" style={{ textAlign: 'center', padding: '40px 24px' }}>
-            <b>No kit deals available right now — check back soon</b>
+            <b>No kit deals available right now. Check back soon</b>
             We&apos;re negotiating new deals with kit suppliers for club members.
           </div>
         ) : (

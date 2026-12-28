@@ -21,7 +21,7 @@ export function WaitlistAdminTable({ entries: initial }: WaitlistAdminTableProps
       setEntries((prev) =>
         prev.map((e) => (e.id === id ? { ...e, status: 'approved', joining_bonus_awarded: result.data.joining_bonus } : e))
       );
-      setFlash({ id, message: `Approved — +${result.data.joining_bonus} Scores joining bonus sent`, ok: true });
+      setFlash({ id, message: `Approved: +${result.data.joining_bonus} Scores joining bonus sent`, ok: true });
     } else {
       setFlash({ id, message: result.error, ok: false });
     }

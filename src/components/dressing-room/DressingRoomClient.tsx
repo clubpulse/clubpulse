@@ -181,7 +181,7 @@ export function DressingRoomClient({
         {activeTab === 'chat' && (
           <>
             {chatPosts.length === 0 && (
-              <EmptyState icon="speech-balloon" message="No messages yet — say hello!" />
+              <EmptyState icon="speech-balloon" message="No messages yet. Say hello!" />
             )}
             {chatPosts.map((p) => (
               <PostBubble key={p.id} post={p} isOwn={p.user_id === currentUserId} />

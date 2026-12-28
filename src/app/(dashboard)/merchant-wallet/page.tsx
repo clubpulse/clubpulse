@@ -142,7 +142,7 @@ export default function MerchantWalletPage() {
     const data = await r.json();
     setLoading(false);
     if (data.ok) {
-      setCashoutMsg(`Queued ${amount.toLocaleString()} Scores — £${(data.gbp_pence / 100).toFixed(2)} arriving within 3 business days`);
+      setCashoutMsg(`Queued ${amount.toLocaleString()} Scores, £${(data.gbp_pence / 100).toFixed(2)} arriving within 3 business days`);
       setCashout('');
       await fetchWallet();
     } else {

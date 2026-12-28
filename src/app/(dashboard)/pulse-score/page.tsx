@@ -93,13 +93,13 @@ function ImprovementTips({ components }: { components: PulseScoreComponents }) {
   const tips: string[] = [];
 
   if ((components.availability / COMPONENT_CONFIG.availability.maxScore) < 0.6)
-    tips.push('Encourage players to submit fixture availability early — it\'s worth up to 25 points.');
+    tips.push('Encourage players to submit fixture availability early. It\'s worth up to 25 points.');
   if ((components.scores_activity / COMPONENT_CONFIG.scores_activity.maxScore) < 0.5)
     tips.push('Get more members earning and spending Scores to boost the activity component.');
   if ((components.mentor / COMPONENT_CONFIG.mentor.maxScore) < 0.5)
-    tips.push('Set up mentoring pairs — each session adds 3 points to Mentoring.');
+    tips.push('Set up mentoring pairs. Each session adds 3 points to Mentoring.');
   if ((components.volunteer / COMPONENT_CONFIG.volunteer.maxScore) < 0.5)
-    tips.push('Log volunteer sessions regularly — coaching, grounds, admin all count.');
+    tips.push('Log volunteer sessions regularly. Coaching, grounds, admin all count.');
   if ((components.community / COMPONENT_CONFIG.community.maxScore) < 0.5)
     tips.push('Use the Community Pot or Raffle features to drive community engagement points.');
   if ((components.fixture / COMPONENT_CONFIG.fixture.maxScore) < 0.7)

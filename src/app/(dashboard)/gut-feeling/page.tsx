@@ -114,7 +114,7 @@ export default async function GutFeelingPage() {
       {upcoming.length > 0 && (
         <div>
           <p style={{ margin: '0 0 12px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
-            Upcoming — make your call
+            Upcoming: make your call
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {upcoming.map((fixture) => (

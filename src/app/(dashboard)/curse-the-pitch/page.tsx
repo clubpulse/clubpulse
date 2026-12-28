@@ -82,7 +82,7 @@ export default async function CurseThePitchPage() {
           letterSpacing: '-0.3px',
         }}>Curse the Pitch</h1>
         <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
-          Think you know what the surface will do? Predict right — earn 75 Scores.
+          Think you know what the surface will do? Predict right, earn 75 Scores.
         </p>
       </div>
 

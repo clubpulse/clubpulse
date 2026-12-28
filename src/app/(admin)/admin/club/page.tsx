@@ -166,7 +166,7 @@ export default async function ClubOverviewPage() {
           background: 'rgba(234,179,8,0.06)', border: '1px solid rgba(234,179,8,0.2)',
           borderRadius: '12px', padding: '14px', fontSize: '13px', color: '#fde047',
         }}>
-          No ground location set — volunteers can&apos;t check in. Add ground_lat and ground_lng to the clubs table.
+          No ground location set. Volunteers can&apos;t check in. Add ground_lat and ground_lng to the clubs table.
         </div>
       )}
 
@@ -176,7 +176,7 @@ export default async function ClubOverviewPage() {
           fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px',
           color: '#fff', margin: '0 0 20px', letterSpacing: '-0.2px',
         }}>
-          All {totalFeatures} admin features — tap any to explore
+          All {totalFeatures} admin features, tap any to explore
         </h2>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>

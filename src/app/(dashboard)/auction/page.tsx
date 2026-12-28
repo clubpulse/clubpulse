@@ -56,7 +56,7 @@ export default async function AuctionPage() {
         <div>
           <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '24px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>The Auction</h1>
           <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-            Bid Scores on your club-mates — earn big when they perform
+            Bid Scores on your club-mates, earn big when they perform
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -101,7 +101,7 @@ export default async function AuctionPage() {
                 {upcomingAuction.name}
               </p>
               <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-                {upcomingAuction.status === 'closed' ? 'Bidding is closed — awaiting settlement.' : 'Auction settled for this season.'}
+                {upcomingAuction.status === 'closed' ? 'Bidding is closed. Awaiting settlement.' : 'Auction settled for this season.'}
               </p>
             </>
           ) : (

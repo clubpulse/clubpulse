@@ -52,7 +52,7 @@ export function ScorecardUpload() {
       setState('success');
       router.refresh();
     } catch {
-      setErrorMsg('Upload failed — please try again');
+      setErrorMsg('Upload failed. Please try again');
       setState('error');
     }
   }

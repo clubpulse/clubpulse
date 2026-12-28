@@ -197,7 +197,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
           color: '#22c55e',
           fontWeight: 600,
         }}>
-           Resolved — {correctCount} {correctCount === 1 ? 'player' : 'players'} earned 100 Scores
+           Resolved: {correctCount} {correctCount === 1 ? 'player' : 'players'} earned 100 Scores
         </div>
       )}
     </div>

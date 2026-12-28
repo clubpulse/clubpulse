@@ -185,7 +185,7 @@ export function AdminSchoolTabs({
       {activeTab === 'Age Groups' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-            Assign each member to an age group for the current academic year. No personal data is stored — this links their account to a group only.
+            Assign each member to an age group for the current academic year. No personal data is stored. This links their account to a group only.
           </p>
           {members.length === 0 ? (
             <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>No members to assign.</p>

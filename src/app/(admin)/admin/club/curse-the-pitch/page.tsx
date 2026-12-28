@@ -34,7 +34,7 @@ export default async function AdminCurseThePitchPage() {
       {/* Header */}
       <div>
         <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: '0 0 2px', letterSpacing: '-0.3px' }}>
-           Curse the Pitch — Admin
+           Curse the Pitch: Admin
         </h1>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
           Resolve pitch conditions after each match to award Scores to correct predictors.

@@ -171,7 +171,7 @@ export function LegacyForm({
           <input style={inputStyle} value={form.career_highlight} onChange={(e) => set('career_highlight', e.target.value)} placeholder="e.g. Match-winning century in the 2023 cup final" />
         </Field>
         <Field label="Best season">
-          <input style={inputStyle} value={form.best_season} onChange={(e) => set('best_season', e.target.value)} placeholder="e.g. 2022 — 847 runs at 56 avg" />
+          <input style={inputStyle} value={form.best_season} onChange={(e) => set('best_season', e.target.value)} placeholder="e.g. 2022: 847 runs at 56 avg" />
         </Field>
       </div>
 

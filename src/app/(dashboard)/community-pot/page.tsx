@@ -54,7 +54,7 @@ export default async function CommunityPotPage() {
           letterSpacing: '-0.3px',
         }}>Community Pot</h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
-          Pool Scores together to fund club initiatives — voted on by members.
+          Pool Scores together to fund club initiatives, voted on by members.
         </p>
       </div>
 
