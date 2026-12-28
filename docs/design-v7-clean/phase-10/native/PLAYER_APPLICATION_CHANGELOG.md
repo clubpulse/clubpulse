@@ -27,3 +27,13 @@ Presentation-only second pass on native secondary screens. No handlers, fetching
 - Accessibility semantics added: roles, labels and disabled state on send, new chat, delete account and reward rows; error notes use the alert role.
 - Left unchanged on purpose: "100 Scores = £1" copy in WalletCard (recorded in the commercial register), Alert dialogs for sign-out and delete.
 - Not covered: messages, games, companion, warmup, lesson, knowledge, quiz, development, analyse and net-lab screens beyond the sheets listed; HomeCards, RoleDashboard, SportingSoulCard, PillarScreen, HubLanding.
+
+## Pass 3 (Phase 10A3)
+
+Presentation only, in `expo/`. Not verified on a physical phone, simulator, Firefox, WebKit or a screen reader.
+
+- Loading, empty and error states now use `StateNotice`: Messages, Sessions, Clips, Juniors, Quick quiz, Development, Net Challenges, `HomeCards`, `RoleDashboard`, `FindAPartner`, `MyPartnerships`. Retry buttons call the existing loaders.
+- Games, Daily Scores, Quick quiz, Sporting Soul, `SportingSoulCard`, `DailyThought`, `CompanionChat`, Net Lab cards and Diagrams: 8pt flat panels, rule borders, 44pt minimum targets, button roles and labels, tabular figures.
+- `LowerThird`: carbon band, hairline rule, tabular Barlow numerals. Values and the omit-when-no-reading rule are unchanged.
+- Development: headline figures in heavy Barlow with tabular numerals.
+- Removed the arrow glyph from the "Read my story" button.

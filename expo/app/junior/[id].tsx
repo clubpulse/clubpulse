@@ -71,7 +71,7 @@ export default function JuniorScreen() {
   const initials = junior?.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase() ?? '?';
 
   return (
-    <WsPage onRefresh={junior ? load : undefined}>
+    <WsPage onRefresh={load}>
       <Stack.Screen
         options={{
           title: junior?.full_name ?? 'Junior',
