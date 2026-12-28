@@ -6,6 +6,18 @@ Hosted staging already exists: project **`shiftup-v7-staging`**, ref **`ahuntxoi
 
 Use the combined baseline branch from PR #387 (`stack-check/safeguarding-into-design`, with the corrections in this change merged in). Do not merge any PR.
 
+## Quick path (Mac, Terminal)
+```
+git fetch origin && git checkout stack-check/safeguarding-into-design && git pull
+brew install libpq && brew link --force libpq      # psql; skip if installed
+scripts/test-env/staging-run.sh init               # hidden prompts; writes .env.test.local mode 600
+scripts/test-env/staging-run.sh check              # isolation + proves the database URL is staging
+scripts/test-env/staging-run.sh migrate
+scripts/test-env/staging-run.sh seed               # seed, reset, reseed
+scripts/test-env/staging-run.sh test               # Playwright 1440 and 390; screenshots in e2e/test-results
+```
+Use the **session pooler** string (Connect > Session pooler) if the direct host does not resolve on your network. The script accepts only `db.<staging ref>.supabase.co` or a pooler host with user `postgres.<staging ref>` and refuses anything mentioning production. The sections below are the same steps by hand.
+
 ## 0. Once
 ```
 git fetch origin && git checkout stack-check/safeguarding-into-design && git pull
