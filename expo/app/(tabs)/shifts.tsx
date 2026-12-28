@@ -4,14 +4,13 @@ import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Card } from '../../components/Card';
 import { useAuth } from '../../hooks/useAuth';
 import { useRoles } from '../../hooks/useRoles';
 import { api, ApiError } from '../../lib/api';
-import { colors, fonts, radius, spacing } from '../../constants/theme';
+import { colors, display, fonts, radius, spacing, tabularNums, touch, v7 } from '../../constants/theme';
+import { Btn, EmptyState, LoadingState } from '../../components/workspaces/Kit';
 import { BackBar } from '../../components/BackBar';
 
-import { Glyph } from '../../components/Glyph';
 type Shift = {
   id: string;
   title: string;
@@ -97,11 +96,11 @@ export default function ShiftsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandSky} />}
         ListHeaderComponent={
           <View style={{ gap: spacing.md, marginBottom: spacing.lg }}>
-            <Text style={fonts.heading}>Volunteer shifts</Text>
+            <Text style={styles.h1} accessibilityRole="header">Volunteer shifts</Text>
 
             {isAdmin && (
               <Pressable onPress={() => router.push('/post-shift')} accessibilityRole="button"
-                style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, alignSelf: 'flex-start' }, pressed && { opacity: 0.7 }]}>
+                style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, alignSelf: 'flex-start', minHeight: touch.min }, pressed && { opacity: 0.7 }]}>
                 <Ionicons name="add-circle" size={18} color={colors.success} />
                 <Text style={{ color: colors.success, fontWeight: '700' }}>Post a shift</Text>
               </Pressable>
@@ -112,12 +111,16 @@ export default function ShiftsScreen() {
               <Pressable
                 style={[styles.tabBtn, tab === 'available' && styles.tabActive]}
                 onPress={() => setTab('available')}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: tab === 'available' }}
               >
                 <Text style={[styles.tabText, tab === 'available' && styles.tabTextActive]}>Available</Text>
               </Pressable>
               <Pressable
                 style={[styles.tabBtn, tab === 'my' && styles.tabActive]}
                 onPress={() => setTab('my')}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: tab === 'my' }}
               >
                 <Text style={[styles.tabText, tab === 'my' && styles.tabTextActive]}>My shifts</Text>
               </Pressable>
@@ -126,22 +129,15 @@ export default function ShiftsScreen() {
         }
         ListEmptyComponent={
           loading ? (
-            <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
+            <LoadingState label="Loading shifts" />
           ) : (
-            <Card>
-              <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-                <Glyph e="clipboard" size={36} />
-                <Text style={fonts.title}>
-                  {tab === 'available' ? 'No Shifts Available' : 'No Upcoming Shifts'}
-                </Text>
-                <Text style={[fonts.small, { textAlign: 'center' }]}>
-                  {error ??
-                    (tab === 'available'
-                      ? 'Check back later. Your club admin will post shifts here.'
-                      : "You haven't signed up for any shifts yet.")}
-                </Text>
-              </View>
-            </Card>
+            <EmptyState
+              title={tab === 'available' ? 'No shifts available' : 'No upcoming shifts'}
+              body={error ??
+                (tab === 'available'
+                  ? 'Check back later. Your club admin will post shifts here.'
+                  : "You haven't signed up for any shifts yet.")}
+            />
           )
         }
         renderItem={({ item }) => (
@@ -210,23 +206,11 @@ function ShiftCard({
         <View style={{ flex: 1 }} />
 
         {tab === 'available' && !shift.signed_up && !full && (
-          <Pressable style={styles.btn} onPress={onSignUp} disabled={busy}>
-            {busy ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text style={styles.btnText}>Sign up</Text>
-            )}
-          </Pressable>
+          <Btn label="Sign up" onPress={onSignUp} busy={busy} a11yLabel={`Sign up for ${shift.title}`} />
         )}
 
         {shift.signed_up && (
-          <Pressable style={[styles.btn, styles.btnOutline]} onPress={onCancel} disabled={busy}>
-            {busy ? (
-              <ActivityIndicator size="small" color={colors.brandSky} />
-            ) : (
-              <Text style={[styles.btnText, { color: colors.brandSky }]}>Cancel</Text>
-            )}
-          </Pressable>
+          <Btn label="Cancel" kind="secondary" onPress={onCancel} busy={busy} a11yLabel={`Cancel ${shift.title}`} />
         )}
       </View>
     </View>
@@ -238,12 +222,13 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   content: { padding: spacing.lg },
   card: {
-    backgroundColor: colors.surface1,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border as string,
+    backgroundColor: v7.carbon,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: v7.ruleStrong,
     padding: spacing.md,
   },
+  h1: { fontFamily: display.heavy, fontSize: 28, color: colors.white },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   scoreBadge: {
     alignItems: 'center',
@@ -254,7 +239,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  scoreText: { color: colors.gold, fontWeight: '800', fontSize: 16 },
+  scoreText: { color: colors.gold, fontWeight: '800', fontSize: 16, ...tabularNums },
   tabBar: {
     flexDirection: 'row',
     backgroundColor: colors.surface1,
@@ -264,7 +249,9 @@ const styles = StyleSheet.create({
   tabBtn: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: 12,
+    minHeight: touch.min,
+    justifyContent: 'center',
     borderRadius: radius.sm,
   },
   tabActive: { backgroundColor: colors.brandPrimary },

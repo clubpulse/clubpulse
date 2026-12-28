@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   goldBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.md },
   goldBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
   tabs: { flexDirection: 'row', backgroundColor: colors.surface1, borderRadius: radius.md, padding: 4, gap: 4 },
-  tab: { flex: 1, paddingVertical: 9, borderRadius: radius.sm, alignItems: 'center' },
+  tab: { flex: 1, paddingVertical: 12, minHeight: 44, borderRadius: radius.sm, alignItems: 'center' },
   tabOn: { backgroundColor: colors.brandPrimary },
   tabText: { color: colors.textMuted as string, fontSize: 13, fontWeight: '700' },
   pickRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },

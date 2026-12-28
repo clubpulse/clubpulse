@@ -7,7 +7,7 @@ import { ActivityIndicator } from '../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { api, ApiError } from '../lib/api';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, display, fonts, radius, spacing, tabularNums, touch, v7 } from '../constants/theme';
 
 import { Glyph } from '../components/Glyph';
 const ROLES = [
@@ -86,12 +86,12 @@ export default function PostShiftScreen() {
       <SafeAreaView style={styles.safe} edges={['bottom']}>
         <View style={styles.done}>
           <Glyph e="white-heavy-check-mark" size={44} />
-          <Text style={[fonts.heading, { textAlign: 'center' }]}>Shift posted</Text>
+          <Text style={[styles.h1, { textAlign: 'center' }]} accessibilityRole="header">Shift posted</Text>
           <Text style={[fonts.small, { textAlign: 'center' }]}>Members can now see it on the Shifts tab and sign up.</Text>
-          <Pressable style={styles.primary} onPress={() => { setPosted(false); setTitle(''); setStart(''); setEnd(''); }}>
+          <Pressable style={styles.primary} accessibilityRole="button" onPress={() => { setPosted(false); setTitle(''); setStart(''); setEnd(''); }}>
             <Text style={styles.primaryText}>Post another</Text>
           </Pressable>
-          <Pressable onPress={() => router.back()} style={{ padding: spacing.md }}>
+          <Pressable onPress={() => router.back()} accessibilityRole="button" style={{ minHeight: touch.min, justifyContent: 'center', paddingHorizontal: spacing.md }}>
             <Text style={{ color: colors.brandSky, fontWeight: '600' }}>Done</Text>
           </Pressable>
         </View>
@@ -104,7 +104,7 @@ export default function PostShiftScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={styles.label}>What needs doing</Text>
-          <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="Scorer for the 2nd XI" placeholderTextColor={colors.textSubtle} maxLength={80} />
+          <TextInput style={styles.input} accessibilityLabel="What needs doing" value={title} onChangeText={setTitle} placeholder="Scorer for the 2nd XI" placeholderTextColor={colors.textSubtle} maxLength={80} />
 
           <Text style={styles.label}>Kind of shift</Text>
           <View style={styles.chips}>
@@ -130,18 +130,18 @@ export default function PostShiftScreen() {
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>Starts</Text>
-              <TextInput style={styles.input} value={start} onChangeText={setStart} onBlur={() => setStart((v) => tidyTime(v) ?? v)}
+              <TextInput style={styles.input} accessibilityLabel="Start time" value={start} onChangeText={setStart} onBlur={() => setStart((v) => tidyTime(v) ?? v)}
                 placeholder="09:30" placeholderTextColor={colors.textSubtle} keyboardType="numbers-and-punctuation" maxLength={5} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>Ends</Text>
-              <TextInput style={styles.input} value={end} onChangeText={setEnd} onBlur={() => setEnd((v) => tidyTime(v) ?? v)}
+              <TextInput style={styles.input} accessibilityLabel="End time" value={end} onChangeText={setEnd} onBlur={() => setEnd((v) => tidyTime(v) ?? v)}
                 placeholder="13:00" placeholderTextColor={colors.textSubtle} keyboardType="numbers-and-punctuation" maxLength={5} />
             </View>
           </View>
 
           <Text style={styles.label}>Where (optional)</Text>
-          <TextInput style={styles.input} value={location} onChangeText={setLocation} placeholder="Main ground, scorebox" placeholderTextColor={colors.textSubtle} maxLength={120} />
+          <TextInput style={styles.input} accessibilityLabel="Location, optional" value={location} onChangeText={setLocation} placeholder="Main ground, scorebox" placeholderTextColor={colors.textSubtle} maxLength={120} />
 
           <Text style={styles.label}>Volunteers needed</Text>
           <View style={styles.stepper}>
@@ -154,9 +154,9 @@ export default function PostShiftScreen() {
             </Pressable>
           </View>
 
-          {!!error && <Text style={styles.error}>{error}</Text>}
+          {!!error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
 
-          <Pressable style={[styles.primary, saving && { opacity: 0.6 }]} onPress={submit} disabled={saving}>
+          <Pressable style={[styles.primary, saving && { opacity: 0.6 }]} onPress={submit} disabled={saving} accessibilityRole="button" accessibilityLabel="Post shift" accessibilityState={{ disabled: saving, busy: saving }}>
             {saving ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.primaryText}>Post shift</Text>}
           </Pressable>
         </ScrollView>
@@ -170,24 +170,25 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   label: { color: colors.textMuted as string, fontSize: 13, fontWeight: '600', marginTop: spacing.lg, marginBottom: spacing.sm },
   input: {
-    backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.navyBorder, borderRadius: radius.md,
-    paddingHorizontal: spacing.md, paddingVertical: 12, color: colors.white, fontSize: 16,
+    backgroundColor: v7.carbon, borderWidth: StyleSheet.hairlineWidth, borderColor: v7.ruleStrong, borderRadius: radius.md,
+    paddingHorizontal: spacing.md, paddingVertical: 12, minHeight: touch.min, color: colors.white, fontSize: 16,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.navyBorder, backgroundColor: colors.surface1 },
+  chip: { paddingHorizontal: 14, paddingVertical: 11, minHeight: touch.min, justifyContent: 'center', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: v7.ruleStrong, backgroundColor: v7.carbon },
   chipOn: { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary },
   chipText: { color: colors.textMuted as string, fontWeight: '600', fontSize: 14 },
   chipTextOn: { color: colors.ink },
-  day: { alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, backgroundColor: colors.surface1, minWidth: 64 },
+  day: { alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, minHeight: touch.min, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: v7.ruleStrong, backgroundColor: v7.carbon, minWidth: 64 },
   dayTop: { color: colors.textMuted as string, fontSize: 12, fontWeight: '600' },
   dayBottom: { color: colors.white, fontSize: 14, fontWeight: '700', marginTop: 2 },
   row: { flexDirection: 'row', gap: spacing.md },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  stepBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.navyBorder, alignItems: 'center', justifyContent: 'center' },
+  stepBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: v7.carbon, borderWidth: StyleSheet.hairlineWidth, borderColor: v7.ruleStrong, alignItems: 'center', justifyContent: 'center' },
   stepText: { color: colors.white, fontSize: 22, fontWeight: '700' },
-  stepValue: { color: colors.white, fontSize: 22, fontWeight: '800', minWidth: 30, textAlign: 'center' },
+  stepValue: { color: colors.white, fontSize: 22, fontWeight: '800', minWidth: 30, textAlign: 'center', ...tabularNums },
   error: { color: colors.danger, marginTop: spacing.lg, fontSize: 14 },
-  primary: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.xl, alignSelf: 'stretch' },
-  primaryText: { color: colors.navy, fontWeight: '800', fontSize: 16 },
+  primary: { backgroundColor: colors.brandPrimary, borderRadius: radius.md, paddingVertical: 14, minHeight: touch.min, alignItems: 'center', marginTop: spacing.xl, alignSelf: 'stretch' },
+  primaryText: { color: v7.carbon, fontWeight: '800', fontSize: 16 },
+  h1: { fontFamily: display.heavy, fontSize: 28, color: colors.white },
   done: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
 });

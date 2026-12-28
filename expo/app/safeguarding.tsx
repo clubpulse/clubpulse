@@ -124,6 +124,7 @@ export default function SafeguardingScreen() {
                   <View style={styles.row}>
                     <Text style={[fonts.title, { flex: 1 }]}>Linked juniors</Text>
                     <Pressable
+                      accessibilityRole="button"
                       onPress={() => router.push('/register-child')}
                       style={({ pressed }) => [styles.addChildBtn, pressed && { opacity: 0.7 }]}
                     >
@@ -149,6 +150,7 @@ export default function SafeguardingScreen() {
 
                       return (
                         <Pressable
+                          accessibilityRole="button"
                           key={j.id}
                           style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}
                           onPress={() => router.push({ pathname: '/junior/[id]', params: { id: j.junior_id } })}
