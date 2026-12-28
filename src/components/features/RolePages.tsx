@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { SUSite } from '@/components/v6/site-content';
 import { FeatureShell, type FxMotion } from './FeatureShell';
 import { Arrow, Eyebrow } from './parts';
+import { RoleDemo } from './RoleDemo';
 
 type Step = { n: string; t: string; b: string };
 type Benefit = { tag: string; t: string; b: string };
@@ -56,6 +57,7 @@ export function PlayersPage() {
           ))}
         </ol>
       </section>
+      <div className="fx-dark fx-demo" id="app"><RoleDemo page="players" part="showcase" /></div>
       <section className="fx-s fx-ivory" data-in-view="0.4">
         <Eyebrow>What you get</Eyebrow>
         <h2 className="fx-h2" data-a-h="">{p.benefitsTitle}</h2>
@@ -63,6 +65,7 @@ export function PlayersPage() {
           {p.benefits.map((b) => (<article className="pl-ben" key={b.t}><span className="fx-note">{b.tag}</span><h3 className="fx-h3">{b.t}</h3><p className="fx-body">{b.b}</p></article>))}
         </div>
       </section>
+      <div className="fx-dark fx-demo" id="plans"><RoleDemo page="players" part="plans" /></div>
       <section className="fx-s fx-dark" data-in-view="0.5"><Close title={p.ctaTitle} price={p.priceTitle} /></section>
     </FeatureShell>
   );
@@ -103,6 +106,7 @@ export function CoachesPage() {
           ))}
         </div>
       </section>
+      <div className="fx-dark fx-demo" id="app"><RoleDemo page="coaches" part="showcase" /></div>
       <section className="fx-s fx-ivory" data-in-view="0.4">
         <div className="co-split">
           <div><Eyebrow>A week with SHIFTUP</Eyebrow><h2 className="fx-h2" data-a-h="">{p.bandTitle}</h2></div>
@@ -118,6 +122,7 @@ export function CoachesPage() {
           {p.benefits.map((b) => (<article className="co-ben" key={b.t}><span className="fx-note">{b.tag}</span><h3 className="fx-h3">{b.t}</h3><p className="fx-body">{b.b}</p></article>))}
         </div>
       </section>
+      <div className="fx-dark fx-demo" id="plans"><RoleDemo page="coaches" part="plans" /></div>
       <section className="fx-s fx-dark" data-in-view="0.5"><Close title={p.ctaTitle} price={p.priceTitle} /></section>
     </FeatureShell>
   );
@@ -165,12 +170,8 @@ export function ParentsPage() {
           {p.steps.map((s, i) => (<li className="pa-step" key={s.n}><span className="num" aria-hidden="true">{i + 1}</span><div><span className="fx-note">{s.n}</span><h3 className="fx-h3">{s.t}</h3><p className="fx-body">{s.b}</p></div></li>))}
         </ol>
       </section>
-      <section className="fx-s fx-forest" data-in-view="0.4">
-        <Eyebrow>{p.appTitle}</Eyebrow>
-        <div className="pa-bens">
-          {p.screens.map((s) => (<article className="pa-ben" key={s.label}><h3 className="fx-h3">{s.label}</h3><p className="fx-body">{s.desc}</p></article>))}
-        </div>
-      </section>
+      <div className="fx-forest fx-demo" id="app"><RoleDemo page="parents" part="showcase" /></div>
+      <div className="fx-dark fx-demo" id="plans"><RoleDemo page="parents" part="plans" /></div>
       <section className="fx-s fx-ivory" data-in-view="0.5"><Close title={p.ctaTitle} price={p.priceTitle} /></section>
     </FeatureShell>
   );

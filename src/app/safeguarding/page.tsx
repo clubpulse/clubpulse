@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { SafeguardingV6 } from '@/components/v6/PagesV6';
+import { SafeguardingPage } from '@/components/features/SupportPages';
 
 export const metadata: Metadata = { title: 'Safeguarding', description: 'Built for juniors first. Safeguarding is on by default and always free for parents and clubs.' };
 
 export default function Page() {
-  return <SafeguardingV6 />;
+  return <SafeguardingPage />;
 }

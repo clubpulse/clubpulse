@@ -3,21 +3,14 @@ import Link from 'next/link';
 import { FeatureShell, type FxMotion } from './FeatureShell';
 import { Arrow, Cta, Eyebrow, Roles } from './parts';
 
-const motion: FxMotion = ({ root, gsap }) => {
+const motion: FxMotion = ({ gsap }) => {
   gsap.fromTo('.cm-hero .bg img', { scale: 1.15 }, { scale: 1, duration: 2.6, ease: 'power3.out' });
   gsap.to('.cm-hero .bg img', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.cm-hero', start: 'top top', end: 'bottom top', scrub: true } });
   gsap.from('.cm-post', { y: 40, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.cm-feed', start: 'top 72%' } });
   gsap.fromTo('.cm-post .pic img', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.cm-feed', start: 'top 68%' } });
-  // Signature: the age-banded lanes. The U-18 lane starts off; a parent's switch turns it on, and the two lanes stay separate throughout.
-  const sw = root.querySelector<HTMLElement>('.cm-switch'); const state = root.querySelector<HTMLElement>('.cm-u18-state'); const glow = '.cm-lane[data-lane="u18"] .glow';
+    // The U-18 lane stays in its off state: the demonstration does not animate it into an available state.
   gsap.from('.cm-lane', { opacity: 0, y: 30, duration: 0.9, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.cm-lanes', start: 'top 78%' } });
   gsap.from('.cm-bar', { opacity: 0, duration: 0.8, delay: 0.5, scrollTrigger: { trigger: '.cm-lanes', start: 'top 78%' } });
-  if (sw && state) {
-    sw.dataset.on = '0'; state.textContent = 'Off by default';
-    gsap.timeline({ scrollTrigger: { trigger: '.cm-lanes', start: 'top 55%' }, delay: 0.6 })
-      .call(() => { sw.dataset.on = '1'; state.textContent = 'On, switched by a verified parent'; }, [], 1.1)
-      .to(glow, { opacity: 1, duration: 0.9, ease: 'power2.out' }, 1.1);
-  }
   gsap.from('.cm-people li', { opacity: 0, x: -20, duration: 0.7, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.cm-people ul', start: 'top 82%' } });
   gsap.fromTo('.cm-people figure img', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.cm-people', start: 'top bottom', end: 'bottom top', scrub: true } });
 };
@@ -65,7 +58,7 @@ export default function CommunityPage() {
             <div style={{ position: 'relative' }}><span className="state">U-18 spaces</span><h3 className="fx-h3" style={{ marginTop: 8 }}>Age-banded</h3></div>
             <div style={{ position: 'relative' }}>
               <div className="cm-switch" data-on="0"><span className="trk" aria-hidden="true"><span className="knob" /></span><span className="cm-u18-state">Off by default</span></div>
-              <p className="fx-body" style={{ marginTop: 14 }}>Off until a verified parent switches it on. A parent can switch it on or off again at any time.</p>
+              <p className="fx-body" style={{ marginTop: 14 }}>Off by default. A verified parent can switch it on or off at any time. Illustration of the parent control; the switch is shown in its default state.</p>
             </div>
           </div>
           <div className="cm-bar">No direct adult-to-child messaging</div>

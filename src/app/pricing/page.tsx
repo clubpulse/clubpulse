@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PricingV6 } from '@/components/v6/PagesV6';
+import { PricingPage } from '@/components/features/SupportPages';
 
 export const metadata: Metadata = {
   title: 'Pricing',
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 // The tab is read here so the first server render includes the pricing content.
 export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;
-  return <PricingV6 initialTop={tab === 'clubs' ? 'clubs' : 'individuals'} />;
+  return <PricingPage initialTop={tab === 'clubs' ? 'clubs' : 'individuals'} />;
 }
