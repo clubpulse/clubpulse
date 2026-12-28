@@ -1,40 +1,46 @@
 import Link from 'next/link';
-import { createAdminClient } from '@/lib/supabase/admin';
+import type { ReactNode } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { sameKind, type SavedAnalysis } from '@/lib/analysis/compare';
 import { pickFix } from '@/lib/launch/fix';
-import { daysAgoIso } from '@/lib/utils/dates';
 import { quoteFor } from '@/lib/home/today';
-import { lastSessionVideo, netsSessionsThisWeek } from '@/lib/home/nets';
+import { lastSessionVideo } from '@/lib/home/nets';
+import { lessonIdForMark } from '@/lib/academy/fixit-map';
+import { LESSONS } from '@/lib/academy/content';
+import { loadAnalyses, loadNetsThisWeek, loadScoresThisWeek } from '@/lib/home/player-home.server';
+import { analysisCountText, formatDay, type Loaded, type ScheduleItem } from '@/lib/home/player-home';
+import { TECHNIQUE_ASSESSMENT_NAME, TECHNIQUE_ASSESSMENT_NOTE } from '@/lib/analysis/terminology';
 import { AppIcon } from '@/components/app/AppIcon';
 import { OneFixCard } from '@/components/home/OneFixCard';
 import { LastSessionThumb } from '@/components/home/LastSessionThumb';
 import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
+import { ActionLink, EmptyState, ErrorState, MeasurementNote, Panel, SectionHeading, StatList, StatRow, StatusLabel } from '@/components/app/kit';
 
-type Row = { created_at: string; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
-
+/** A number that may not have loaded: the value, or the word "Unavailable". A failed read is never shown as 0. */
+function figure(l: Loaded<number>): ReactNode {
+  return l.state === 'ok' ? l.data : l.state === 'empty' ? 0 : <StatusLabel tone="attention">Unavailable</StatusLabel>;
+}
 
 /**
- * Home > Today for a player: greeting and one quiet cricket thought, the lime One Fix, this week at nets, then Ask Coach AI and
- * Next up. Reads fail open, so a missing table only makes a number smaller.
+ * Home > Today for a player. Order: technical focus (or first-analysis guidance), training continuation, upcoming sessions,
+ * progress summary, wellness check-in where available, Coach AI. Every figure is read for this player and says when it could
+ * not be read. Nothing is estimated or invented.
  */
-export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }: { userId: string; firstName: string; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null }) {
-  const admin = createAdminClient();
-  const weekAgo = daysAgoIso(7);
-  const { data } = await admin.from('analysis_results').select('created_at, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30);
-  const rows = ((data ?? []) as Row[]).filter((r) => r.result_json && typeof r.result_json.mode === 'string' && typeof r.result_json.overall === 'number' && Array.isArray(r.result_json.metrics));
+export async function TodayPlayer({ userId, firstName, schedule, coachAi, wellnessOpen }: {
+  userId: string; firstName: string; schedule: Loaded<ScheduleItem[]>; coachAi: 'open' | 'plan'; wellnessOpen: boolean;
+}) {
+  const [analyses, nets, scores] = await Promise.all([loadAnalyses(userId), loadNetsThisWeek(userId), loadScoresThisWeek(userId)]);
+  const rows = analyses.state === 'ok' ? analyses.data.rows : [];
   const latest = rows[0]?.result_json as SavedAnalysis | undefined;
   const before = latest ? rows.slice(1).map((r) => r.result_json as SavedAnalysis).find((r) => sameKind(latest, r)) ?? null : null;
   const fix = latest ? pickFix(latest, before) : null;
   const now = new Date();
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(now);
   const weekday = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long' }).format(now);
-
-  // Read as the signed-in player so row and storage policies apply
-  const [sessions, thumb] = await Promise.all([
-    netsSessionsThisWeek(admin, userId, weekAgo).catch(() => 0),
-    createClient().then((db) => lastSessionVideo(db, rows)).catch(() => null),
-  ]);
+  const thumb = await createClient().then((db) => lastSessionVideo(db, rows)).catch(() => null);
+  const lessonId = fix?.fixKey && latest ? lessonIdForMark(fix.fixKey, latest.mode as 'batting' | 'bowling') : null;
+  const lesson = lessonId ? LESSONS.find((l) => l.id === lessonId) ?? null : null;
+  const upcoming = schedule.state === 'ok' ? schedule.data.slice(0, 3) : [];
 
   return (
     <section aria-label="Today" className="bc-stack">
@@ -46,49 +52,84 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
         <p data-cricket-thought className="bc-thought">{quoteFor(today)}</p>
       </header>
 
-      {fix?.fixLabel ? (() => {
+      {/* 1. Technical focus, or guidance for a first analysis */}
+      {analyses.state === 'error' ? (
+        <Panel accent="#FBBF24" label="Technical focus">
+          <ErrorState title="We could not load your latest analysis" action={<ActionLink href="/dashboard" variant="secondary">Try again</ActionLink>}>
+            Your analyses are safe. This is a problem loading them just now.
+          </ErrorState>
+        </Panel>
+      ) : fix?.fixLabel ? (() => {
         // The card shows a validated short answer, never the paragraph. Older clips with no answer get the safe default.
         const card = oneFixFor((rows[0]?.result_json as { oneFix?: unknown } | undefined)?.oneFix, fix.fixLabel);
         const delta = fix.before != null ? fix.mark - fix.before : null;
-        const chips = [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])];
+        const chips = [`Assessment ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])];
         return <OneFixCard fix={card} bullets={whyBullets(card, null)} chips={chips} thumb={thumb} />;
       })() : (
         <div className="hero-strip one-fix-card">
           <div className="one-fix-body">
             <LastSessionThumb src={thumb} />
             <div className="one-fix-copy">
-              <h2 className="hero-kicker">Your one fix</h2>
-              <p className="hero-title">Film one clip to get one clear fix.</p>
+              <h2 className="hero-kicker">Technical focus</h2>
+              <p className="hero-title">Film one clip to get your first technical focus.</p>
+              <p className="bc-sub">Film from the side with your whole body in frame.</p>
             </div>
           </div>
-          <span className="one-fix-ctas">
-            <Link href="/analyse" className="app-lime-btn">Film a clip</Link>
-          </span>
+          <span className="one-fix-ctas"><Link href="/analyse" className="app-lime-btn">Film a clip</Link></span>
         </div>
       )}
 
-      <div className="bc-section">
-        <h3 className="bc-section-head">This week at nets</h3>
-        <div className="bc-rows">
-          <div className="bc-row"><span className="bc-row-main">Nets sessions</span><span className="stat-num bc-row-num">{sessions}</span></div>
-          <Link href="/launch-scores" aria-label="Scores earned this week. Open Scores and rewards" className="bc-row"><span className="bc-row-main">Scores earned</span><span className="stat-num bc-row-num" style={{ color: '#C6FF1A' }}>{scoresThisWeek}</span></Link>
-        </div>
-      </div>
+      {/* 2. Training continuation: the Academy lesson that matches the technical focus */}
+      {lesson && (
+        <Panel accent="#2DD4BF" label="Training">
+          <SectionHeading level={3} note="Matched to your technical focus">Continue training</SectionHeading>
+          <StatList><StatRow href={`/academy/lessons/${lesson.id}`} label={lesson.title} sub={`${lesson.minutes} minute lesson`} value="Open" /></StatList>
+        </Panel>
+      )}
 
+      {/* 3. Upcoming sessions */}
+      <Panel label="Upcoming sessions">
+        <SectionHeading level={3}>Upcoming sessions</SectionHeading>
+        {schedule.state === 'error' ? (
+          <ErrorState title="We could not load your sessions" action={<ActionLink href="/dashboard?seg=schedule" variant="secondary">Try again</ActionLink>} />
+        ) : upcoming.length === 0 ? (
+          <EmptyState title="Nothing booked yet" action={<ActionLink href="/coaching" variant="secondary">Find a coach</ActionLink>}>Coaching sessions you book will appear here.</EmptyState>
+        ) : (
+          <StatList>
+            {upcoming.map((s) => <StatRow key={s.key} href={s.href} label={s.title} sub={`${formatDay(s.date)}${s.time ? ` at ${s.time}` : ''}`} value={s.status ? <StatusLabel tone={s.status.tone}>{s.status.label}</StatusLabel> : undefined} />)}
+          </StatList>
+        )}
+      </Panel>
+
+      {/* 4. Progress summary */}
+      <Panel label="Progress summary">
+        <SectionHeading level={3} note="Last 7 days">This week at nets</SectionHeading>
+        <StatList>
+          <StatRow label="Nets sessions" value={figure(nets)} />
+          <StatRow label="Scores earned" value={figure(scores)} href="/launch-scores" />
+          <StatRow
+            label="Clips analysed" href="/development"
+            sub={analyses.state === 'ok' ? analysisCountText(analyses.data.total, rows.length).sub : undefined}
+            value={analyses.state === 'ok' ? analyses.data.total : analyses.state === 'empty' ? 0 : <StatusLabel tone="attention">Unavailable</StatusLabel>}
+          />
+        </StatList>
+        {fix && <MeasurementNote title={`About the ${TECHNIQUE_ASSESSMENT_NAME.toLowerCase()}`}>{TECHNIQUE_ASSESSMENT_NOTE}</MeasurementNote>}
+      </Panel>
+
+      {/* 5 and 6. Wellness and Coach AI, where they are available */}
       <div className="bc-rows today-actions">
-        <Link href="/companion" data-today-row="coach-ai" className="bc-row today-action">
+        {wellnessOpen && (
+          <Link href="/wellness" data-today-row="wellness" className="bc-row today-action">
+            <span className="bc-ico" style={{ color: '#F472B6' }}><AppIcon name="chat" size={22} stroke={1.9} /></span>
+            <span className="bc-row-main"><strong>Daily check-in</strong><span className="bc-sub">Four quick questions about sleep, mood, soreness and stress</span></span>
+            <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+          </Link>
+        )}
+        <Link href={coachAi === 'open' ? '/companion' : '/plan'} data-today-row="coach-ai" className="bc-row today-action">
           <span className="bc-ico" style={{ color: '#C6FF1A' }}><AppIcon name="chat" size={22} stroke={1.9} /></span>
           <span className="bc-row-main">
-            <strong>Ask Coach AI</strong>
-            <span className="bc-sub">Ask anything about your game</span>
-          </span>
-          <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
-        </Link>
-        <Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="bc-row today-action">
-          <span className="bc-ico" style={{ color: '#2DD4BF' }}><AppIcon name="cal" size={22} stroke={1.9} /></span>
-          <span className="bc-row-main">
-            <strong>Next up: {nextUp?.title ?? 'Film a clip'}</strong>
-            <span className="bc-sub">{nextUp?.detail || 'Your next session'}</span>
+            <strong>Coach AI</strong>
+            <span className="bc-sub">{coachAi === 'open' ? 'An AI assistant for your game. Not medical advice.' : 'An AI assistant. Part of a paid plan: see My plan.'}</span>
           </span>
           <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
         </Link>

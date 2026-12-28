@@ -324,12 +324,13 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
 
   return (
     <div style={{ width: '100%' }}>
-      <div ref={host} role="img" aria-label="3D replay of your clip on a cricket ground. Drag to turn the view." style={{ width: '100%', minHeight: 320, aspectRatio: '1 / 0.62', borderRadius: 18, overflow: 'hidden', background: '#9cd0f0', touchAction: 'none' }} />
+      <h2 style={{ margin: '0 0 8px', fontSize: 18, fontWeight: 700, color: '#F5F4EF' }}>3D movement visualisation</h2>
+      <div ref={host} role="img" aria-label="3D movement visualisation of your clip on a cricket ground. Drag to turn the view." style={{ width: '100%', minHeight: 320, aspectRatio: '1 / 0.62', borderRadius: 18, overflow: 'hidden', background: '#9cd0f0', touchAction: 'none' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
         <button type="button" onClick={() => setPlaying((p) => !p)} style={{ minHeight: 44, minWidth: 84, padding: '0 22px', borderRadius: 999, border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 800, cursor: 'pointer' }}>{playing ? 'Pause' : 'Play'}</button>
         <input aria-label="Position in the clip" type="range" min={0} max={1000} value={Math.round(position * 1000)} onChange={(e) => seek(Number(e.target.value) / 1000)} style={{ flex: 1, accentColor: '#C6FF1A' }} />
       </div>
-      <p style={{ margin: '8px 0 0', fontSize: 13, color: 'rgba(240,226,190,.7)' }}>Drag to turn, pinch or scroll to zoom.</p>
+      <p style={{ margin: '8px 0 0', fontSize: 13, color: 'rgba(240,226,190,.7)' }}>Drag to turn, pinch or scroll to zoom. A figure drawn from the body points found in your clip, scaled to an assumed height, on a drawn ground. Depth is not measured. It is a visual aid, not a measurement, and it is not your recorded footage.</p>
     </div>
   );
 }

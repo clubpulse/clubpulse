@@ -1,30 +1,26 @@
-import { ListRow } from '@/components/app/blocks';
+import { formatDay, BOOKINGS_HREF, type Loaded, type ScheduleItem } from '@/lib/home/player-home';
+import { ActionLink, EmptyState, ErrorState, Panel, SectionHeading, StatList, StatRow, StatusLabel } from '@/components/app/kit';
 
-type Fixture = { id?: string; opponent?: string | null; match_date?: string | null; start_time?: string | null; my_status?: string | null };
-const day = (d: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(`${d}T12:00:00Z`));
-
-/** Home > Schedule for a player: club nets and fixtures from the availability list, and the way to find a coach. */
-export function PlayerSchedule({ fixtures }: { fixtures: Fixture[] }) {
+/**
+ * Home > Schedule for a player: verified coaching bookings first, and fixtures only when the fixtures feature is open.
+ * Nothing else is listed because nothing else is scheduled anywhere the app can read. A failed read says so.
+ */
+export function PlayerSchedule({ schedule }: { schedule: Loaded<ScheduleItem[]> }) {
   return (
     <section aria-label="Schedule" className="bc-stack">
-      <div className="bc-section">
-      <h3 className="bc-section-head">Club nets and fixtures</h3>
-      <div className="bc-rows">
-      {fixtures.length === 0 ? (
-        <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,.72)' }}>No fixtures listed yet.</p>
-      ) : fixtures.slice(0, 5).map((f, i) => (
-        <ListRow key={f.id ?? i} href="/availability" icon="cal" color="#2DD4BF"
-          title={`Fixture · ${f.opponent ?? 'TBC'}`} sub={f.match_date ? `${day(f.match_date)}${f.start_time ? ` · ${f.start_time.slice(0, 5)}` : ''}` : undefined}
-          tag={f.my_status === 'available' ? 'Going' : 'Confirm'} />
-      ))}
-      </div>
-      </div>
-      <div className="bc-section">
-      <h3 className="bc-section-head">Coaching</h3>
-      <div className="bc-rows">
-      <ListRow href="/community/partnerships?view=find&want=coach&role=coach" icon="user" color="#FBBF24" title="Book a session" sub="DBS-verified coaches · 1-to-1 and clip reviews" tag="Find" />
-      </div>
-      </div>
+      <Panel label="Upcoming sessions">
+        <SectionHeading level={3} note="Soonest first">Upcoming sessions</SectionHeading>
+        {schedule.state === 'error' ? (
+          <ErrorState title="We could not load your sessions" action={<ActionLink href="/dashboard?seg=schedule" variant="secondary">Try again</ActionLink>}>Your bookings are safe. This is a problem loading them just now.</ErrorState>
+        ) : schedule.state !== 'ok' ? (
+          <EmptyState title="Nothing booked yet" action={<ActionLink href="/coaching">Find a coach</ActionLink>}>Coaching sessions you book will appear here, with the date and whether your coach has confirmed.</EmptyState>
+        ) : (
+          <StatList>
+            {schedule.data.map((s) => <StatRow key={s.key} href={s.href} label={s.title} sub={`${formatDay(s.date)}${s.time ? ` at ${s.time}` : ''}`} value={s.status ? <StatusLabel tone={s.status.tone}>{s.status.label}</StatusLabel> : undefined} />)}
+          </StatList>
+        )}
+      </Panel>
+      <ActionLink href={BOOKINGS_HREF} variant="secondary">All bookings</ActionLink>
     </section>
   );
 }

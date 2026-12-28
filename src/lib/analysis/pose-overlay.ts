@@ -117,7 +117,7 @@ export type OverlayHighlight = {
 };
 
 const STRENGTH: Record<string, string> = {
-  armStraightness: 'Bowling arm is straight',
+  armStraightness: 'Bowling elbow angle is wide through release',
   frontElbow: 'Front elbow is high',
   frontFootLine: 'Front foot lands under the hips',
   frontKnee: 'Front knee is braced',
@@ -135,7 +135,7 @@ const WORK_ON: Record<string, string> = {
   headOverKnee: 'Head position — get the head over the front knee',
   headOverFront: 'Head position — get the head over the front foot',
   trunkTilt: 'Forward lean at release',
-  armStraightness: 'Bowling arm — keep it straighter through release',
+  armStraightness: 'Bowling elbow — keep the arm long through release',
   frontElbow: 'Front elbow — lead with it higher',
   backElbow: 'Back elbow — keep it up through the shot',
   frontKnee: 'Front knee — brace it as the front foot lands',

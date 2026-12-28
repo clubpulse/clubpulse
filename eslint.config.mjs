@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Separate Expo app with its own package.json (also excluded in tsconfig.json)
     "expo/**",
+    // Authenticated Playwright project for the isolated test environment (its own package)
+    "e2e/**",
   ]),
 ]);
 

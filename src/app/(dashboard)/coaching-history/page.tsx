@@ -71,10 +71,9 @@ export default async function MyProgressPage() {
         </div>
       ) : (
         <>
-          {(report.marks.length >= 2 || report.speeds.length >= 2) && (
+          {report.marks.length >= 2 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-              <Series label="Technique mark" values={report.marks} unit="/100" color="#22C55E" delta={report.markDelta} />
-              <Series label="Delivery speed" values={report.speeds} unit="km/h" color="#C6FF1A" delta={report.speedDelta} />
+              <Series label="Technique assessment" values={report.marks} unit="/100" color="#22C55E" delta={report.markDelta} />
             </div>
           )}
           <section style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '8px 18px 4px' }}>

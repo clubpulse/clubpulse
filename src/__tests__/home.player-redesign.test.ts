@@ -109,16 +109,24 @@ describe('Today view', () => {
     expect(today).not.toContain('Open my last clip');
     expect(today).not.toContain('app-cream');
   });
-  it('shows nets sessions and scores earned, then Ask Coach AI and Next up', () => {
-    for (const t of ['This week at nets', 'Nets sessions', 'Scores earned', 'href="/launch-scores"', 'Ask Coach AI', 'Ask anything about your game', 'Next up: ', 'Your next session', 'href="/companion"']) expect(today).toContain(t);
-    expect(today.indexOf('This week at nets')).toBeLessThan(today.indexOf('data-today-row="coach-ai"'));
-    expect(today.indexOf('data-today-row="coach-ai"')).toBeLessThan(today.indexOf('data-today-row="next-up"'));
+  it('orders Home: technical focus, training, upcoming sessions, progress, then wellness and Coach AI', () => {
+    for (const t of ['This week at nets', 'Nets sessions', 'Scores earned', 'href="/launch-scores"', 'Upcoming sessions', 'Continue training', 'Film one clip to get your first technical focus', 'data-today-row="coach-ai"', "'/companion'"]) expect(today).toContain(t);
+    const at = (t: string) => today.indexOf(t);
+    expect(at('Continue training')).toBeLessThan(at('Upcoming sessions'));
+    expect(at('Upcoming sessions')).toBeLessThan(at('This week at nets'));
+    expect(at('This week at nets')).toBeLessThan(at('data-today-row="wellness"'));
+    expect(at('data-today-row="wellness"')).toBeLessThan(at('data-today-row="coach-ai"'));
     expect(today).toContain('bc-rows');
     expect(today).toContain('today-actions');
     expect(read('src/components/layout/app-v6.css')).toMatch(/@media \(min-width: 768px\)[\s\S]*\.app-v6 \.today-actions \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   });
+  it('never links Home to a parked page or shows a failed request as zero', () => {
+    expect(today).not.toContain('href="/availability"');
+    expect(today).toContain("analyses.state === 'ok'");
+    expect(today).toContain('Unavailable');
+  });
   it('has the compact One Fix card with the same Why sheet', () => {
-    for (const t of ['Your one fix', 'Say to yourself', 'Practise this in nets', 'Why?', 'hero-strip', 'stat-num', 'role="dialog"']) expect(fix).toContain(t);
+    for (const t of ['Technical focus', 'Say to yourself', 'Practise this in nets', 'Why?', 'hero-strip', 'stat-num', 'role="dialog"']) expect(fix).toContain(t);
     expect(fix).not.toContain('{fix.why}');
     expect(fix).toContain('href="/academy/plan"');
   });

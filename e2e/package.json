@@ -1,0 +1,13 @@
+{
+  "name": "shiftup-e2e",
+  "private": true,
+  "description": "Authenticated browser tests for the isolated test environment only. Separate package so the app lockfile is untouched.",
+  "scripts": {
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=desktop",
+    "test:mobile": "playwright test --project=mobile"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

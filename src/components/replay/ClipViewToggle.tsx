@@ -13,8 +13,8 @@ export function ClipViewToggle({ active, onSelect, onIntent }: { active: ClipVie
   );
   return (
     <div role="tablist" aria-label="Clip view" style={{ display: 'inline-flex', gap: 4, padding: 4, borderRadius: 999, border: '1px solid rgba(240,226,190,.14)', background: '#0A1024', marginBottom: 16 }}>
-      {tab('2d', '2D')}
-      {tab('3d', '3D')}
+      {tab('2d', '2D view')}
+      {tab('3d', '3D view')}
     </div>
   );
 }

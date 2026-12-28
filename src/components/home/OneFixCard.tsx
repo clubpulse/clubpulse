@@ -31,7 +31,7 @@ export function OneFixCard({ fix, bullets, chips, thumb }: { fix: OneFix; bullet
       <div className="one-fix-body">
         <LastSessionThumb src={thumb} />
         <div className="one-fix-copy">
-          <h2 className="hero-kicker">Your one fix</h2>
+          <h2 className="hero-kicker">Technical focus</h2>
           <p className="hero-title">{fix.title}</p>
           {mark && (
             <p className="hero-numbers">

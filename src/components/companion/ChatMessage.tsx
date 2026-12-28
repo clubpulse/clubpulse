@@ -2,7 +2,8 @@ export function ChatMessage({ role, content }: { role: 'user' | 'assistant'; con
   const isUser = role === 'user';
 
   return (
-    <div style={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: isUser ? 'flex-end' : 'flex-start', gap: 4 }}>
+      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(255,255,255,0.72)' }}>{isUser ? 'You' : 'Coach AI (AI assistant)'}</span>
       <div style={{
         maxWidth: '88%',
         whiteSpace: 'pre-wrap',
