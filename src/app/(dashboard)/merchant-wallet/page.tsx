@@ -281,18 +281,18 @@ export default function MerchantWalletPage() {
       {payments.length > 0 && (
         <section>
           <h2 className="p10c-h2">Recent Payments</h2>
-          <ul className="p10c-ledger">
+          <ul className="p10c-list">
             {payments.slice(0, 10).map(p => (
-              <li key={p.id}>
+              <li key={p.id} className="p10c-row" style={{ ['--k' as string]: '#4ade80' }}>
                 <div>
-                  <b style={{ display: 'block', fontSize: 14 }}>{p.description ?? 'Purchase'}</b>
-                  <span className="when">
+                  <b>{p.description ?? 'Purchase'}</b>
+                  <small>
                     {new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                  </span>
+                  </small>
                 </div>
                 <div style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                  <b className="amt" style={{ display: 'block' }}>+{p.net_scores.toLocaleString()}</b>
-                  <span className="when">{p.fee_scores} fee</span>
+                  <b style={{ display: 'block', color: '#C6FF1A' }}>+{p.net_scores.toLocaleString()}</b>
+                  <small>{p.fee_scores} fee</small>
                 </div>
               </li>
             ))}
