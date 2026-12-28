@@ -1,6 +1,6 @@
 'use client';
 
-import { Glyph } from '@/components/icons/Glyph';
+import '@/components/phase10c/p10c.css';
 /**
  * /merchant-wallet
  *
@@ -153,226 +153,151 @@ export default function MerchantWalletPage() {
   const gbpAvailable = wallet ? (wallet.available_gbp_pence / 100).toFixed(2) : '0.00';
 
   return (
-    <div style={{ maxWidth: 480, margin: '0 auto', padding: '24px 16px', fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0A1024', marginBottom: 4 }}>Merchant Wallet</h1>
-      <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 24 }}>Accept Scores payments and cash out to your bank</p>
+    <div className="p10c p10c-page narrow">
+      <header className="p10c-head">
+        <h1>Merchant Wallet</h1>
+        <p>Accept Scores payments and cash out to your bank</p>
+      </header>
 
-      {/* Balance card */}
       {wallet && (
-        <div style={{
-          background: 'linear-gradient(135deg, #0A1024 0%, #182349 100%)',
-          borderRadius: 16, padding: '20px 24px', color: '#fff', marginBottom: 24,
-        }}>
-          <p style={{ margin: '0 0 4px', fontSize: 13, opacity: 0.7 }}>Available Scores</p>
-          <p style={{ margin: '0 0 16px', fontSize: 32, fontWeight: 800 }}>
+        <section className="p10c-plate p10c-pad" aria-label="Wallet balance">
+          <span className="p10c-label">Available Scores</span>
+          <p style={{ margin: '4px 0 14px', fontFamily: 'var(--p10c-display)', fontWeight: 800, fontSize: 40, lineHeight: 1, color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>
             {wallet.scores_balance.toLocaleString()}
           </p>
-          <div style={{ display: 'flex', gap: 24 }}>
-            <div>
-              <p style={{ margin: 0, fontSize: 12, opacity: 0.6 }}>≈ GBP value</p>
-              <p style={{ margin: 0, fontWeight: 700, fontSize: 16 }}>£{gbpAvailable}</p>
-            </div>
-            <div>
-              <p style={{ margin: 0, fontSize: 12, opacity: 0.6 }}>Pending cashout</p>
-              <p style={{ margin: 0, fontWeight: 700, fontSize: 16 }}>{wallet.pending_cashout.toLocaleString()} pts</p>
-            </div>
-            <div>
-              <p style={{ margin: 0, fontSize: 12, opacity: 0.6 }}>Lifetime received</p>
-              <p style={{ margin: 0, fontWeight: 700, fontSize: 16 }}>{wallet.lifetime_received.toLocaleString()} pts</p>
-            </div>
+          <div className="p10c-figures">
+            <div className="p10c-figure"><span>≈ GBP value</span><b>£{gbpAvailable}</b></div>
+            <div className="p10c-figure"><span>Pending cashout</span><b>{wallet.pending_cashout.toLocaleString()} pts</b></div>
+            <div className="p10c-figure"><span>Lifetime received</span><b>{wallet.lifetime_received.toLocaleString()} pts</b></div>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Accept payment */}
-      <div style={{ background: '#f9fafb', borderRadius: 14, padding: 20, marginBottom: 20, border: '1.5px solid #e5e7eb' }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 16px', color: '#0A1024' }}>Accept a Payment</h2>
+      <section className="p10c-plate p10c-pad" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <h2 className="p10c-h2" style={{ margin: 0 }}>Accept a Payment</h2>
 
         {scanStep === 'idle' && (
-          <button
-            onClick={handlePasteQR}
-            style={{
-              width: '100%', padding: '12px', borderRadius: 10,
-              background: '#C6FF1A', color: '#0A1024', fontWeight: 700,
-              fontSize: 15, border: 'none', cursor: 'pointer',
-            }}
-          >
-            <Glyph e="camera" size={16} /> Scan Player QR
+          <button type="button" onClick={handlePasteQR} className="p10c-btn primary block">
+            Scan Player QR
           </button>
         )}
 
         {scanStep === 'scanning' && (
-          <div>
-            <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <p className="p10c-muted">
               Scan the player&apos;s QR code with your camera, then paste the result below:
             </p>
             <textarea
               ref={textareaRef}
+              className="p10c-field"
               rows={3}
+              aria-label="QR data"
               placeholder='Paste QR data here…'
               onChange={e => { if (e.target.value.includes('{')) handleQrInput(e.target.value); }}
-              style={{
-                width: '100%', borderRadius: 8, border: '1.5px solid #d1d5db',
-                padding: '10px 12px', fontSize: 13, boxSizing: 'border-box',
-              }}
             />
-            {scanError && <p style={{ color: '#ef4444', fontSize: 13, marginTop: 6 }}>{scanError}</p>}
-            <button onClick={() => setScanStep('idle')} style={{ marginTop: 8, color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer', fontSize: 13 }}>Cancel</button>
+            {scanError && <p className="p10c-status" data-kind="err" role="alert">{scanError}</p>}
+            <div><button type="button" onClick={() => setScanStep('idle')} className="p10c-btn sm">Cancel</button></div>
           </div>
         )}
 
         {scanStep === 'confirm' && scanned && (
-          <div>
-            <div style={{ background: '#F7FFE0', borderRadius: 10, padding: '12px 16px', marginBottom: 12 }}>
-              <p style={{ margin: 0, fontWeight: 700, fontSize: 20, color: '#D0112B' }}>
-                {scanned.scores_amount.toLocaleString()} Scores
-              </p>
-              <p style={{ margin: '4px 0 0', color: '#6b7280', fontSize: 13 }}>
-                ≈ £{(scoresToPence(scanned.scores_amount) / 100).toFixed(2)}
-              </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="p10c-figure">
+              <b style={{ color: '#C6FF1A' }}>{scanned.scores_amount.toLocaleString()} Scores</b>
+              <small>≈ £{(scoresToPence(scanned.scores_amount) / 100).toFixed(2)}</small>
             </div>
             <input
+              className="p10c-field"
+              aria-label="Description"
               placeholder="Description (e.g. 2× Cokes)"
               value={scanDesc}
               onChange={e => setScanDesc(e.target.value)}
-              style={{
-                width: '100%', padding: '10px 12px', borderRadius: 8,
-                border: '1.5px solid #d1d5db', fontSize: 14, marginBottom: 12,
-                boxSizing: 'border-box',
-              }}
             />
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                onClick={handleConfirmPayment}
-                style={{
-                  flex: 1, padding: '12px', borderRadius: 10,
-                  background: '#16a34a', color: '#fff', fontWeight: 700,
-                  fontSize: 15, border: 'none', cursor: 'pointer',
-                }}
-              >
-                Confirm Payment
-              </button>
-              <button
-                onClick={() => { setScanStep('idle'); setScanned(null); }}
-                style={{
-                  padding: '12px 16px', borderRadius: 10,
-                  background: '#f9fafb', color: '#374151', fontWeight: 600,
-                  fontSize: 15, border: '1.5px solid #d1d5db', cursor: 'pointer',
-                }}
-              >
-                Cancel
-              </button>
+            <div className="p10c-actions">
+              <button type="button" onClick={handleConfirmPayment} className="p10c-btn ok" style={{ flex: 1 }}>Confirm Payment</button>
+              <button type="button" onClick={() => { setScanStep('idle'); setScanned(null); }} className="p10c-btn">Cancel</button>
             </div>
           </div>
         )}
 
         {scanStep === 'processing' && (
-          <p style={{ textAlign: 'center', color: '#6b7280', padding: '16px 0' }}>Processing payment…</p>
+          <p className="p10c-muted" role="status" style={{ textAlign: 'center', padding: '12px 0' }}>Processing payment…</p>
         )}
 
         {scanStep === 'done' && (
-          <div style={{ textAlign: 'center' }}>
-            <p style={{ fontSize: 32, margin: '0 0 8px' }}><Glyph e="white-heavy-check-mark" /></p>
-            <p style={{ fontWeight: 700, color: '#16a34a', marginBottom: 12 }}>Payment received!</p>
-            <button
-              onClick={() => { setScanStep('idle'); setScanned(null); setScanDesc(''); }}
-              style={{
-                padding: '10px 24px', borderRadius: 10, border: 'none',
-                background: '#C6FF1A', color: '#0A1024', fontWeight: 700, cursor: 'pointer',
-              }}
-            >
+          <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }} role="status">
+            <span className="p10c-tag" data-kind="ok">Received</span>
+            <p className="p10c-status" data-kind="ok" style={{ fontSize: 15 }}>Payment received!</p>
+            <button type="button" onClick={() => { setScanStep('idle'); setScanned(null); setScanDesc(''); }} className="p10c-btn primary">
               Accept another
             </button>
           </div>
         )}
 
         {scanStep === 'error' && (
-          <div style={{ textAlign: 'center' }}>
-            <p style={{ color: '#ef4444', marginBottom: 12 }}>{scanError}</p>
-            <button
-              onClick={() => { setScanStep('idle'); setScanError(''); }}
-              style={{
-                padding: '10px 24px', borderRadius: 10, border: 'none',
-                background: '#C6FF1A', color: '#0A1024', fontWeight: 700, cursor: 'pointer',
-              }}
-            >
+          <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }} role="alert">
+            <p className="p10c-status" data-kind="err">{scanError}</p>
+            <button type="button" onClick={() => { setScanStep('idle'); setScanError(''); }} className="p10c-btn primary">
               Try again
             </button>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Cashout */}
-      <div style={{ background: '#f9fafb', borderRadius: 14, padding: 20, marginBottom: 20, border: '1.5px solid #e5e7eb' }}>
-        <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px', color: '#0A1024' }}>Cash Out</h2>
-        <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 14px' }}>
+      <section className="p10c-plate p10c-pad" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <h2 className="p10c-h2" style={{ margin: 0 }}>Cash Out</h2>
+        <p className="p10c-muted">
           {SCORES_PER_GBP} Scores = £{(cashoutPence(SCORES_PER_GBP) / 100).toFixed(2)} · Minimum {MIN_CASHOUT_SCORES} Scores · 3 business days
         </p>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+        <div className="p10c-actions">
           <input
+            className="p10c-field"
             type="number"
             min={MIN_CASHOUT_SCORES}
             max={wallet?.scores_balance ?? 0}
             value={cashoutAmt}
             onChange={e => setCashout(e.target.value)}
+            aria-label="Scores to cash out"
             placeholder="Scores to cash out"
-            style={{
-              flex: 1, padding: '10px 12px', borderRadius: 8,
-              border: '1.5px solid #d1d5db', fontSize: 15,
-            }}
+            style={{ flex: 1, width: 'auto', fontVariantNumeric: 'tabular-nums' }}
           />
           <button
+            type="button"
             onClick={handleCashout}
             disabled={loading || !cashoutAmt || parseInt(cashoutAmt) < MIN_CASHOUT_SCORES}
-            style={{
-              padding: '10px 20px', borderRadius: 8, border: 'none',
-              background: '#C6FF1A', color: '#0A1024', fontWeight: 700,
-              fontSize: 15, cursor: 'pointer',
-              opacity: loading || !cashoutAmt ? 0.6 : 1,
-            }}
+            className="p10c-btn primary"
           >
             Request
           </button>
         </div>
         {cashoutAmt && parseInt(cashoutAmt) >= 100 && (
-          <p style={{ fontSize: 13, color: '#6b7280', margin: '0 0 8px' }}>
+          <p className="p10c-muted">
             You&apos;ll receive ≈ £{(cashoutPence(parseInt(cashoutAmt)) / 100).toFixed(2)}
           </p>
         )}
-        {cashoutMsg && <p style={{ fontSize: 13, margin: 0 }}>{cashoutMsg}</p>}
-      </div>
+        {cashoutMsg && <p className="p10c-muted" role="status" style={{ color: '#fff' }}>{cashoutMsg}</p>}
+      </section>
 
-      {/* Recent payments */}
       {payments.length > 0 && (
-        <div>
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 12px', color: '#0A1024' }}>Recent Payments</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <section>
+          <h2 className="p10c-h2">Recent Payments</h2>
+          <ul className="p10c-ledger">
             {payments.slice(0, 10).map(p => (
-              <div key={p.id} style={{
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                background: '#f9fafb', borderRadius: 10, padding: '10px 14px',
-                border: '1px solid #e5e7eb',
-              }}>
+              <li key={p.id}>
                 <div>
-                  <p style={{ margin: 0, fontWeight: 600, fontSize: 14, color: '#0A1024' }}>
-                    {p.description ?? 'Purchase'}
-                  </p>
-                  <p style={{ margin: 0, fontSize: 12, color: '#6b7280' }}>
+                  <b style={{ display: 'block', fontSize: 14 }}>{p.description ?? 'Purchase'}</b>
+                  <span className="when">
                     {new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                  </p>
+                  </span>
                 </div>
-                <div style={{ textAlign: 'right' }}>
-                  <p style={{ margin: 0, fontWeight: 700, color: '#16a34a', fontSize: 15 }}>
-                    +{p.net_scores.toLocaleString()}
-                  </p>
-                  <p style={{ margin: 0, fontSize: 11, color: '#9ca3af' }}>
-                    {p.fee_scores} fee
-                  </p>
+                <div style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                  <b className="amt" style={{ display: 'block' }}>+{p.net_scores.toLocaleString()}</b>
+                  <span className="when">{p.fee_scores} fee</span>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
     </div>
   );
