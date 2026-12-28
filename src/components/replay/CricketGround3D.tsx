@@ -1,7 +1,7 @@
 'use client';
 
 // The 3D replay: the player's clip as a figure standing in a cricket ground (outfield with mowing stripes, the
-// square, pitch, creases, stumps, rope, pavilion, stands and a sky), never an empty void. Drag to turn, scroll to zoom.
+// square, pitch, creases, stumps, rope and a graded horizon), never an empty void. Drag to turn, scroll to zoom.
 
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import * as THREE from 'three';
@@ -33,7 +33,7 @@ function skyTexture(): THREE.CanvasTexture {
   c.width = 4; c.height = 256;
   const g = c.getContext('2d')!;
   const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#5C8DB8'); grad.addColorStop(0.7, '#B7D3E6'); grad.addColorStop(1, '#E6EEF2');
+  grad.addColorStop(0, '#0E1412'); grad.addColorStop(0.62, '#1B2823'); grad.addColorStop(1, '#2A3A33');
   g.fillStyle = grad; g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -89,36 +89,7 @@ function buildGround(): THREE.Group {
   const rope = new THREE.Mesh(new THREE.TorusGeometry(GROUND.boundaryRadius, 0.05, 8, 160), mat('#f4f4f4', 0.7));
   rope.rotation.x = Math.PI / 2; rope.position.y = 0.05; g.add(rope);
 
-  // Pavilion with a roof and windows, and stepped stands curving round behind it.
-  const p = GROUND.pavilion;
-  const pav = new THREE.Group(); pav.position.set(0, 0, p.z);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(p.width, p.height, p.depth), mat('#efe6cf')); body.position.y = p.height / 2; body.castShadow = true; pav.add(body);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(p.width + 3, 0.8, p.depth + 3), mat('#5E2A2A')); roof.position.y = p.height + 0.4; roof.castShadow = true; pav.add(roof);
-  const glass = mat('#2d4a63', 0.3);
-  for (let i = -6; i <= 6; i++) { const w = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.8, 0.1), glass); w.position.set(i * 2.6, 4.4, p.depth / 2 + 0.06); pav.add(w); }
-  const balcony = new THREE.Mesh(new THREE.BoxGeometry(p.width, 0.3, 2.4), mat('#d9cfb6')); balcony.position.set(0, 2.6, p.depth / 2 + 1.2); pav.add(balcony);
-  g.add(pav);
-
-  const stand = mat('#56626D', 0.85), seat = mat('#7A2F2F', 0.85);
-  for (let i = 0; i < 18; i++) {
-    const a = Math.PI * (0.18 + (i / 17) * 0.64) + Math.PI; // behind the bowler's end, round both sides
-    const r = GROUND.boundaryRadius + 6;
-    for (let tier = 0; tier < 3; tier++) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(11, 1.2, 4), tier === 1 ? seat : stand);
-      b.position.set(Math.cos(a) * (r + tier * 4), 0.6 + tier * 1.2, Math.sin(a) * (r + tier * 4));
-      b.rotation.y = -a + Math.PI / 2; b.castShadow = true; g.add(b);
-    }
-  }
-  const screen = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 0.4), mat('#f6f6f2')); screen.position.set(0, 3, GROUND.boundaryRadius + 3); g.add(screen);
-
-  const leaf = mat('#274F2B'), trunk = mat('#4B3626');
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2, r = GROUND.boundaryRadius + 40 + (i % 3) * 6;
-    const t = new THREE.Group(); t.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 4, 8), trunk); tr.position.y = 2; t.add(tr);
-    const cr = new THREE.Mesh(new THREE.SphereGeometry(4 + (i % 4), 12, 10), leaf); cr.position.y = 7; t.add(cr);
-    g.add(t);
-  }
+  // No pavilion, stands, sight screen or trees: a practice and sports-science view keeps only the turf, the pitch and its markings.
   return g;
 }
 
@@ -155,7 +126,7 @@ function buildBody() {
     limbs.push({ mesh, a, b, ends: [ball(ra, m), ball(rb, m)] });
   };
   for (const [hip, knee, ankle, heel, toe] of [[23, 25, 27, 29, 31], [24, 26, 28, 30, 32]]) {
-    limb(hip, knee, 0.085, 0.066, whites); limb(knee, ankle, 0.062, 0.05, pads); limb(ankle, toe, 0.05, 0.042, shoe); limb(ankle, heel, 0.05, 0.045, shoe);
+    limb(hip, knee, 0.085, 0.066, whites); limb(knee, ankle, 0.078, 0.062, pads); limb(ankle, toe, 0.05, 0.042, shoe); limb(ankle, heel, 0.05, 0.045, shoe);
   }
   for (const [sh, el, wr] of [[11, 13, 15], [12, 14, 16]]) { limb(sh, el, 0.05, 0.043, whites); limb(el, wr, 0.042, 0.034, skin); }
 
@@ -165,6 +136,7 @@ function buildBody() {
   const head = ball(0.105, skin);
   const helmet = add(new THREE.Mesh(new THREE.SphereGeometry(0.122, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), ink)) as THREE.Mesh;
   const peak = add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.09), ink)) as THREE.Mesh;
+  const grille = [0.02, 0.0, -0.02].map(() => add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.006, 0.006), std('#9AA3AD', 0.35))) as THREE.Mesh);
   const gloves = [ball(0.055, cherry), ball(0.055, cherry)];
 
   const bat = new THREE.Group();
@@ -209,6 +181,7 @@ function buildBody() {
     const face = v(p[0]).sub(v(ears)); face.y = 0; if (face.lengthSq() < 1e-6) face.set(0, 0, 1); face.normalize();
     peak.position.copy(v(headC)).addScaledVector(face, 0.115).add(new THREE.Vector3(0, 0.025, 0));
     peak.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), face);
+    grille.forEach((bar, k) => { bar.position.copy(v(headC)).addScaledVector(face, 0.118).add(new THREE.Vector3(0, -0.01 - k * 0.032, 0)); bar.quaternion.copy(peak.quaternion); });
     gloves[0].position.copy(v(mid(p[15], p[19]))); gloves[1].position.copy(v(mid(p[16], p[20])));
     const { shoulder: h, toe } = batFor(p);
     const dir = v(toe).sub(v(h)).normalize();
@@ -263,9 +236,9 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
 
     const scene = new THREE.Scene();
     scene.background = skyTexture();
-    scene.fog = new THREE.Fog('#D4E1E8', 100, 240);
-    scene.add(new THREE.HemisphereLight('#D8E6F2', '#46703F', 0.8));
-    const sun = new THREE.DirectionalLight('#FFF1D2', 1.9);
+    scene.fog = new THREE.Fog('#2A3A33', 24, 95);
+    scene.add(new THREE.HemisphereLight('#E4ECF2', '#3C5E38', 0.85));
+    const sun = new THREE.DirectionalLight('#FFF6E4', 1.8);
     sun.position.set(-24, 40, 18); sun.castShadow = true;
     sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
     sun.shadow.radius = 4;

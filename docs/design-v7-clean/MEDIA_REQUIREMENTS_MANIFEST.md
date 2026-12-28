@@ -40,3 +40,10 @@ Requirements only. Nothing was sourced, bought or generated. Every item needs a 
 | Analysis entry and guides | Licensed filming-guidance stills or short clips (tripod position, side-on and front-on) | Photo or 2 to 4 s clips | Adults only unless written parental consent |
 | Ball tracking, Net Lab | Real net-practice footage for documentation screens | Short clips with release | Preview currently uses clearly labelled synthetic fixtures |
 | Public Analysis demo | Same footage as above, for a separately approved homepage brief | n/a | No homepage change proposed or made in Phase 06 |
+
+## Phase 06B and 07 additions
+
+- Written confirmation of SMPL and SMPL-X commercial terms and the GVHMR licence version (see register section G).
+- Owner decision on whether the AI-assisted CC0 Grab3D model may be used in the replay viewer.
+- A licensed, rigged human mesh and kit set (or the confirmed SMPL mesh) mapped to the existing 33-point pose, with a documented retargeting spec, before the replay viewer figure can move beyond primitives.
+- Authentic, cleared cricket photography and footage for Academy instructional media and Community editorial imagery, adults only unless written parental consent.

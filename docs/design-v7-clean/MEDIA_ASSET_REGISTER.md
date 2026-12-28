@@ -72,3 +72,17 @@ Not usable, noted so they are not picked up later: Adobe Stock results (paid, an
 - The Net Lab pitch map, wagon wheel, ball-tracking pitch map, pose figure and comparison panel are vector or canvas drawings made in code. No licensed asset is involved.
 - The 3D figure, stumps, bails and ground furniture remain the existing primitive geometry. No realistic player, bat, pad or helmet model was introduced.
 - Nothing in this register is approved for production.
+
+## G. Phase 06B and 07 technical asset register (human representation)
+
+Inspected in the repository and workspace on 28 December 2026.
+
+| Item | What was found | Licence as recorded | Deployment conditions and gaps |
+| --- | --- | --- | --- |
+| GVHMR (zju3dv) | Not installed in this workspace. No checkout, no checkpoints (`*.ckpt` search empty), no outputs. Integration code exists: `netlab/netlab/gvhmr.py` (server-side wrapper, env `NETLAB_GVHMR_DIR`, `NETLAB_GVHMR_PYTHON`), `src/lib/net-lab/contest/body.ts`, `bodyspec.ts` and `src/components/net-lab-contest/scene3d/*` (SMPL motion to rig, `SMPL_HEIGHT_M`). Feature-flagged by `NETLAB_GVHMR_ENABLED` and `NETLAB_GVHMR_USER_IDS`. | Owner confirmed commercial licensing on 28 December 2026. The licence text, version and date were not supplied and cannot be verified from here. | Runs only on a server with GPU, never on the phone. No code, weights or outputs are committed. Failures fall back to pose-based placement. |
+| SMPL / SMPL-X body models | None present in the repository or workspace. GVHMR's SMPL output assumes the SMPL body model files, which are licensed separately by their publisher. | Not confirmed. The GVHMR confirmation does not by itself establish a commercial licence for SMPL or SMPL-X, or for AMASS-trained checkpoints. | Owner to confirm in writing that SMPL (and any SMPL-X, checkpoints or training-data terms GVHMR depends on) are covered for commercial deployment, and record version and conditions here. Until then no SMPL mesh is bundled or rendered. |
+| Man Base Character (rigged), Grab3D | `public/net-lab/models/batter_grab3d_man_base_web.glb`, licence file alongside, notice in `THIRD_PARTY_NOTICES.md`. Used by the Net Lab contest scene rig only. | CC0 1.0. Commercial use allowed, no attribution required. | The source discloses the base mesh and textures are AI-assisted (Meshy). It is a 3D model, not a photographic asset, but the owner should confirm it is acceptable under the "no AI-generated assets" policy. 44,999 triangles after decimation, 2.7 MB. |
+| Replay viewer figure (`CricketGround3D`) | Primitive tapered limbs, torso, helmet with grille, pads, gloves and bat generated in code from the existing 33-point pose. | Own code. | Presentation only, not motion capture. |
+| Textures | Grass, clay and sky are procedural canvas textures built from fixed constants. | Own code. | No photographic textures. |
+
+Phase 06B changes: pavilion, stands, sight screen and trees removed from the replay ground; background is a graded dark horizon with matching fog. No asset was added, downloaded or bought.
