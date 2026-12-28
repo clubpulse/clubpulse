@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import SubpageV6 from '@/components/v6/SubpageV6';
+import AnalysisPage from '@/components/features/AnalysisPage';
+import AcademyPage from '@/components/features/AcademyPage';
+import WellnessPage from '@/components/features/WellnessPage';
+import CommunityPage from '@/components/features/CommunityPage';
 import { SUSite } from '@/components/v6/site-content';
 
 const SLUGS = ['analysis', 'academy', 'wellness', 'community'];
@@ -16,5 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!SLUGS.includes(slug) || !SUSite.pages[slug]) notFound();
-  return <SubpageV6 page={slug} />;
+  if (slug === 'analysis') return <AnalysisPage />;
+  if (slug === 'academy') return <AcademyPage />;
+  if (slug === 'wellness') return <WellnessPage />;
+  return <CommunityPage />;
 }
