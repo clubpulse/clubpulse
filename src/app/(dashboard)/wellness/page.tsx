@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { restrictedFeatureScreen } from '@/components/safeguarding/RestrictedFeature';
 import { requireUser } from '@/lib/auth/server';
 import { getReadinessTrend, getWellnessToday } from '@/lib/actions/wellness';
 import { TrendChart } from '@/components/wellness/TrendChart';
@@ -10,7 +11,8 @@ import { ukToday } from '@/lib/utils/uk-date';
 export const metadata: Metadata = { title: 'Wellness' };
 
 export default async function WellnessOverview() {
-  await requireUser();
+  const user = await requireUser();
+  { const restricted = await restrictedFeatureScreen(user.id, 'Wellness'); if (restricted) return restricted; }
   const [today, trend] = await Promise.all([getWellnessToday(), getReadinessTrend()]);
   const r = today.success ? today.data.readiness : null;
   return (

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { restrictedFeatureScreen } from '@/components/safeguarding/RestrictedFeature';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
 import { W } from '@/lib/wellness/v1';
@@ -7,7 +8,8 @@ import { WellnessFrame, card, eyebrow } from '@/components/wellness/v1/WellnessF
 export const metadata: Metadata = { title: 'Mental Skills | Wellness' };
 
 export default async function SkillPage({ params }: { params: Promise<{ skillId: string }> }) {
-  await requireUser();
+  const user = await requireUser();
+  { const restricted = await restrictedFeatureScreen(user.id, 'Wellness'); if (restricted) return restricted; }
   const { skillId } = await params;
   const m = W.mental.find((x) => x.id === `wellness.mental.${skillId}`);
   if (!m) notFound();

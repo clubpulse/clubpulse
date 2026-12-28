@@ -1,4 +1,10 @@
 jest.mock('@/lib/supabase/request-auth', () => ({ getRequestAuth: async (req: { headers: Headers }) => ({ user: req.headers.get('x-test-user') ? { id: req.headers.get('x-test-user') } : null }) }));
+// The age rule has its own tests (safeguarding.adult-features.test.ts). Here the person is an eligible adult.
+jest.mock('@/lib/safeguarding/adult-features', () => ({
+  ...jest.requireActual('@/lib/safeguarding/adult-features'),
+  refuseIfAdultFeatureDenied: async () => null,
+  adultFeatureAction: async () => null,
+}));
 jest.mock('@/lib/wellness/service', () => ({
   readinessToday: jest.fn(async () => ({ success: true, data: { date: '2026-11-22', readiness: null } })),
   readinessTrendFor: jest.fn(async () => ({ success: true, data: { days: [], rows: [] } })),

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { restrictedFeatureScreen } from '@/components/safeguarding/RestrictedFeature';
 import { requireUser } from '@/lib/auth/server';
 import { getAgeInfo } from '@/lib/academy-v1/age';
 import { adultGuidanceLabel, buildUpColumn, ecbRowForAge, isUnder13 } from '@/lib/academy-v1/rules';
@@ -14,6 +15,7 @@ const td = { padding: 6, borderTop: '1px solid rgba(255,255,255,0.1)' } as const
 
 export default async function RecoveryPage() {
   const user = await requireUser();
+  { const restricted = await restrictedFeatureScreen(user.id, 'Wellness'); if (restricted) return restricted; }
   const { age } = await getAgeInfo(user.id);
   const r = W.recovery;
   const w = r.workload;

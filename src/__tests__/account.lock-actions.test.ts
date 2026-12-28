@@ -10,6 +10,12 @@ jest.mock('@/lib/account/lock', () => {
     lockedAction: async (id: string) => (await isLocked(id) ? { success: false as const, error: actual.LOCKED_ACTION_ERROR } : null),
   };
 });
+// The age rule has its own tests (safeguarding.adult-features.test.ts). Here the person is an eligible adult.
+jest.mock('@/lib/safeguarding/adult-features', () => ({
+  ...jest.requireActual('@/lib/safeguarding/adult-features'),
+  refuseIfAdultFeatureDenied: async () => null,
+  adultFeatureAction: async () => null,
+}));
 jest.mock('@/lib/auth/server', () => ({ requireUser: async () => ({ id: 'kid' }) }));
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }));
 jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => { throw new Error('db'); } }));
