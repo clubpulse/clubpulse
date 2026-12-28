@@ -59,7 +59,7 @@ export function playerCards(i: PlayerInput): HomeCard[] {
   return [
     card('next', 'Next step', step.title, step.detail, step.href, 'Start'),
     card('score', 'My score this week', i.weekly > 0 ? `${i.weekly}` : 'Nothing yet',
-      i.weekly > 0 ? `${i.isPersonalBest ? 'A personal best week. ' : ''}Best week so far: ${i.personalBest}. Season total: ${i.season}.` : 'Check in or finish a lesson to start your week. It resets every Monday.',
+      i.weekly > 0 ? `${i.isPersonalBest ? 'A personal best week. ' : ''}Best week so far: ${i.personalBest}. Season total: ${i.season}.` : 'Do your daily Scores check-in or finish a lesson to start your week. It resets every Monday.',
       '/launch-scores', 'See my Scores', i.weekly === 0),
     card('fix', 'Latest fix', i.latestMark !== null ? `${i.latestMark}/100` : 'No clip yet',
       i.latestFix ? sentence(i.latestFix) : i.latestMark !== null ? 'Your last clip was marked.' : 'Film a shot or a delivery to get your first fix.',

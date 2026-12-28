@@ -13,7 +13,7 @@ const VALUES: Values = {
 const TODAY = '2026-11-18';
 const empty = (over: Partial<Facts> = {}): Facts => ({
   today: TODAY, steps: [], checkins: [], auctions: [], coachAi: [], questions: [], lessonAttempts: [], lessonPasses: [],
-  plansMade: [], warmupOn: true, warmups: [], mindWeeks: [], analyses: [], clubActionThisWeek: false, shiftsDoneThisMonth: 0, trainingsThisMonth: 0, earnedThisWeek: 0,
+  plansMade: [], warmupOn: true, adultFeatures: true, warmups: [], mindWeeks: [], analyses: [], clubActionThisWeek: false, shiftsDoneThisMonth: 0, trainingsThisMonth: 0, earnedThisWeek: 0,
   earnedThisMonth: 0, redemptionsThisMonth: 0, claimed: [], ...over,
 });
 const day = (date: string, count: number, streak = 1) => ({ date, count, streak });

@@ -1,3 +1,4 @@
+import { isRestrictedRoute } from '@/lib/safeguarding/restricted-recommendations';
 // Daily, weekly and monthly rewards: the rules, with no database access so they can be tested.
 //
 // The tasks are dynamic:
@@ -95,6 +96,8 @@ export type Facts = {
    * on an older build is drawn a task they cannot do.
    */
   warmupOn: boolean;
+  /** Whether Wellness and Coach AI are open to this person (adult with a known date of birth). Fail closed: false hides tasks that lead to them. */
+  adultFeatures: boolean;
   /** Days on which a Warm-Up session was finished. Which session is not recorded. */
   warmups: string[];
   /** Days on which a week of the Mind Nets programme was finished. */
@@ -246,7 +249,7 @@ function activeDays(facts: Facts, from: string): number {
   return [...days].filter((d) => d >= from && d <= facts.today).length;
 }
 
-export function dailyPool(facts: Facts): Goal[] {
+function dailyPoolAll(facts: Facts): Goal[] {
   const { today } = facts;
   const yesterday = addDays(today, -1);
   const target = stepTarget(usualSteps(facts, today));
@@ -274,7 +277,7 @@ export function dailyPool(facts: Facts): Goal[] {
   ];
 }
 
-export function weeklyPool(facts: Facts): Goal[] {
+function weeklyPoolAll(facts: Facts): Goal[] {
   const { today } = facts;
   const week = weekStart(today);
   const inWeek = (d: string) => d >= week && d <= today;
@@ -314,7 +317,7 @@ export function weeklyPool(facts: Facts): Goal[] {
   ];
 }
 
-export function monthlyPool(facts: Facts): Goal[] {
+function monthlyPoolAll(facts: Facts): Goal[] {
   const { today } = facts;
   const month = monthStart(today);
   const inMonth = (d: string) => d >= month && d <= today;
@@ -354,6 +357,21 @@ export function monthlyPool(facts: Facts): Goal[] {
 // ── Putting it together ──────────────────────────────────────────────────────
 
 const PERIOD_KINDS: readonly Kind[] = ['move', 'learn', 'play', 'club', 'grow'];
+
+
+/**
+ * Suggestions that lead to Wellness or Coach AI are dropped for under-18 and unknown-age accounts, before the draw. This only
+ * filters what is offered: no amount, rule or threshold changes, nothing already earned is touched, and nothing is paid for a
+ * task that was not on offer.
+ */
+const RESTRICTED_GOAL_KEYS = new Set(['coach', 'coach-days', 'plan', 'warmup', 'warmups', 'mind-week', 'mind-weeks']);
+export function openGoals(facts: Facts, goals: Goal[]): Goal[] {
+  if (facts.adultFeatures) return goals;
+  return goals.filter((g) => !RESTRICTED_GOAL_KEYS.has(g.key) && !isRestrictedRoute(g.route));
+}
+export const dailyPool = (facts: Facts): Goal[] => openGoals(facts, dailyPoolAll(facts));
+export const weeklyPool = (facts: Facts): Goal[] => openGoals(facts, weeklyPoolAll(facts));
+export const monthlyPool = (facts: Facts): Goal[] => openGoals(facts, monthlyPoolAll(facts));
 
 /** `who` makes the draw different for each person. It only needs to be stable, such as the user id. */
 export function buildRewards(facts: Facts, values: Values, who: string): Rewards {

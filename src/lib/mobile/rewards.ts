@@ -1,6 +1,7 @@
 // Server-only. Loads what the reward rules need for one person, and pays claims.
 // Every claim is re-checked here against the database; the app only ever sends a reward id.
 
+import { adultFeatureAccess } from '@/lib/safeguarding/adult-features';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { AWARD_ERRORS, awardScores, getPrimaryClubId, ukToday } from '@/lib/scores/context';
 import { QUIZ_BANK, dailyQuestionIndex } from '@/lib/scores/quiz-bank';
@@ -98,6 +99,7 @@ async function loadFacts(admin: Admin, userId: string, clubId: string, today: st
     lessonPasses: (lessons.data ?? []).filter((r) => r.first_passed_at).map((r) => ukDay(r.first_passed_at)),
     plansMade: (plans.data ?? []).map((r) => ukDay(r.created_at)),
     warmupOn: process.env.WARMUP_REWARDS_ENABLED === 'true',
+    adultFeatures: (await adultFeatureAccess(userId)).eligible,
     warmups: acts.filter((a) => a.kind === 'warmup').map((a) => a.activity_date as string),
     mindWeeks: acts.filter((a) => a.kind === 'mind_week').map((a) => a.activity_date as string),
     analyses: (analyses.data ?? []).map((r) => ukDay(r.created_at)),

@@ -14,6 +14,8 @@ import {
 import { launchScoresEnabled, juniorsOrUnknown } from '@/lib/scores/launch';
 import { v1Label } from '@/lib/scores/v1';
 import { lockedAction } from '@/lib/account/lock';
+import { adultFeatureAccess } from '@/lib/safeguarding/adult-features';
+import { isRestrictedRoute } from '@/lib/safeguarding/restricted-recommendations';
 import {
   AWARD_ERRORS, awardScores, getPrimaryClubId, isAdultPlayer, monthStartIso, ukToday, weekStartIso,
 } from '@/lib/scores/context';
@@ -27,6 +29,11 @@ const CHALLENGES: Array<Omit<Challenge, 'done' | 'claimed'>> = [
   { key: 'pitch',        icon: 'cyclone', title: 'Predict the pitch', detail: 'Vote on Curse the Pitch this week', href: '/curse-the-pitch' },
   { key: 'wellbeing',    icon: 'green-heart', title: 'Do your wellbeing check-in', detail: 'A private check-in, once a week', href: '/wellbeing' },
 ];
+
+/** The weekly challenges this person may be offered. The wellbeing check-in is a Wellness feature: it is left out for under-18 and unknown-age accounts. */
+export function challengesFor(adultFeaturesOpen: boolean): typeof CHALLENGES {
+  return CHALLENGES.filter((c) => adultFeaturesOpen || !isRestrictedRoute(c.href));
+}
 
 const OTHER_LABEL = 'Match, steps and club earnings';
 
@@ -131,7 +138,8 @@ export async function getPlaySummary(): Promise<ActionResult<PlaySummary>> {
 
   // Challenges
   const claimedRefs = new Set(weekRows.filter((r) => r.source === 'weekly_challenge').map((r) => r.reference as string));
-  const list: Challenge[] = CHALLENGES.map((c) => ({
+  const wellnessOpen = (await adultFeatureAccess(user.id)).eligible;
+  const list: Challenge[] = challengesFor(wellnessOpen).map((c) => ({
     ...c,
     done: progress[c.key],
     claimed: claimedRefs.has(`${weekKey}:${c.key}`),
@@ -228,6 +236,8 @@ export async function claimChallenge(key: ChallengeKey): Promise<ActionResult<{ 
   const denied = await lockedAction(user.id);
   if (denied) return denied;
   if (!CHALLENGES.some((c) => c.key === key)) return { success: false, error: 'Unknown challenge.' };
+  // Never pay for an activity this account cannot do. Scores already earned are not touched.
+  if (!challengesFor((await adultFeatureAccess(user.id)).eligible).some((c) => c.key === key)) return { success: false, error: 'This challenge is not available on your account.' };
   const clubId = await getPrimaryClubId(user.id);
   if (!clubId) return { success: false, error: AWARD_ERRORS.not_member };
 
