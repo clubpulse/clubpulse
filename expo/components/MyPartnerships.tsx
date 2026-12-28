@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { fontSize: 15, fontWeight: '700', color: colors.white },
-  btn: { flex: 1, minHeight: 46, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 46, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
   btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 15 },

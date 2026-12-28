@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   close: { width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   note: { fontSize: 12, lineHeight: 17, color: colors.textMuted as string },
   usagePill: {
-    alignSelf: 'flex-start', minHeight: 22, paddingHorizontal: 8, borderRadius: 999,
+    alignSelf: 'flex-start', minHeight: 22, paddingHorizontal: 8, borderRadius: 4,
     backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center',
   },
   usageText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.78)' },
@@ -164,9 +164,9 @@ const styles = StyleSheet.create({
   termsMeta: { fontSize: 12, lineHeight: 17, color: 'rgba(255,255,255,0.62)' },
   code: { fontFamily: 'monospace', fontSize: 18, fontWeight: '700', letterSpacing: 1, color: colors.white, backgroundColor: colors.background, borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 12, textAlign: 'center' },
   actions: { flexDirection: 'column', gap: spacing.sm },
-  cta: { flex: 1, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
+  cta: { flex: 1, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   ctaWide: { alignSelf: 'stretch' },
   ctaText: { color: colors.ink, fontWeight: '700', fontSize: 14, fontFamily: display.bold },
-  quiet: { flex: 1, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
+  quiet: { flex: 1, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   quietText: { color: colors.white, fontWeight: '700', fontSize: 14 },
 });

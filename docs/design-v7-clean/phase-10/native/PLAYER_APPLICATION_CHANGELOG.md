@@ -13,3 +13,17 @@ Most player destinations (Home, Analysis, Academy, Wellness, Scores, Community, 
 ## Observations (not changed)
 - `WalletCard` shows "100 Scores = £1" copy. The documented rate and the web differ; this is logged for the commercial register (Stream C), not edited here.
 - The notification response listener is registered but its handler is commented out; taps do not navigate. Logged as a functional concern.
+
+## Pass 2 (Phase 10A2)
+
+Presentation-only second pass on native secondary screens. No handlers, fetching, permission requests, flags, AI models, prompts, limits or commercial figures were changed.
+
+- Loading, empty and error states moved to the shared `StateNotice` on launch-scores, my-progress, ask-coach, coach-chat and profile (retry wired to the existing loaders).
+- Touch targets raised to 44pt (Android 48pt guidance noted): TopBar close, check-in pills, community chips, marketplace tabs, badges and academy-plan chips, clear-fix and coach-chat send buttons, CompanionChat New chat and Send, profile role pills.
+- Tabular numerals on Scores, progress, reward-cost, offer-pill and lifetime-earned figures.
+- Panels and buttons squared to 8pt radius; offer tiles 16 to 8; pills 999 to 4 where they carry figures.
+- Assistant chat bubble uses graphite with a hairline rule.
+- Contrast fix: "Analyse a clip" button text on lime changed from white to ink.
+- Accessibility semantics added: roles, labels and disabled state on send, new chat, delete account and reward rows; error notes use the alert role.
+- Left unchanged on purpose: "100 Scores = £1" copy in WalletCard (recorded in the commercial register), Alert dialogs for sign-out and delete.
+- Not covered: messages, games, companion, warmup, lesson, knowledge, quiz, development, analyse and net-lab screens beyond the sheets listed; HomeCards, RoleDashboard, SportingSoulCard, PillarScreen, HubLanding.

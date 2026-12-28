@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   heroCount: { fontFamily: display.heavy, fontSize: 40, color: colors.white },
   heroText: { fontSize: 14, lineHeight: 20, color: colors.text, textAlign: 'center' },
   filter: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' },
-  chip: { borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 8 },
+  chip: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 8 },
   chipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
   chipText: { fontSize: 13, fontWeight: '800', color: colors.text },
   groupHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },

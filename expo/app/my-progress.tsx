@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ActivityIndicator } from '../components/LogoLoader';
+import { StateNotice } from '../components/StateNotice';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';
@@ -28,8 +28,8 @@ function Series({ label, values, unit, color, delta }: { label: string; values: 
   return (
     <GlowCard tint={color}>
       <Text style={fonts.small}>{label}</Text>
-      <Text style={[fonts.title, { fontSize: 26, marginTop: 2 }]}>{whole ? String(Math.round(latest)) : latest.toFixed(1)} <Text style={fonts.small}>{unit}</Text></Text>
-      <Text style={{ color: change >= 0 ? colors.success : colors.danger, fontWeight: '700', marginTop: 2 }}>{change >= 0 ? '+' : ''}{whole ? String(Math.round(change)) : change.toFixed(1)} since the first</Text>
+      <Text style={[fonts.title, { fontSize: 26, marginTop: 2, fontVariant: ['tabular-nums'] }]}>{whole ? String(Math.round(latest)) : latest.toFixed(1)} <Text style={fonts.small}>{unit}</Text></Text>
+      <Text style={{ color: change >= 0 ? colors.success : colors.danger, fontWeight: '700', marginTop: 2, fontVariant: ['tabular-nums'] }}>{change >= 0 ? '+' : ''}{whole ? String(Math.round(change)) : change.toFixed(1)} since the first</Text>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 36, marginTop: 10, overflow: 'hidden' }} accessibilityElementsHidden>
         {values.map((v, i) => <View key={i} style={{ flex: 1, minWidth: 0, height: h(v), borderRadius: 3, backgroundColor: i === values.length - 1 ? color : `${color}66` }} />)}
       </View>
@@ -54,15 +54,15 @@ export default function MyProgressScreen() {
 
   return (
     <Screen title="My Progress" intro={intro} onRefresh={load}>
-      {!report && !error && <ActivityIndicator size="large" color={colors.gold} />}
-      {!!error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+      {!report && !error && <StateNotice kind="loading" title="Loading your progress" />}
+      {!!error && !report && <StateNotice kind="error" title="Progress could not be loaded" body={error} onRetry={load} />}
       {report?.count === 0 && (
         <GlowCard tint={colors.brandSky}>
           <Feather name="bar-chart-2" size={28} color={colors.brandSky} />
           <Text style={[fonts.title, { marginTop: 10 }]}>Nothing saved yet</Text>
           <Text style={[fonts.small, { marginTop: 4 }]}>Film a shot or a delivery. Each mark lands here, newest first.</Text>
           <Pressable onPress={() => router.push('/analyse')} accessibilityRole="button" accessibilityLabel="Analyse a clip" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.brandPrimary }}>
-            <Text style={{ color: colors.white, fontWeight: '700' }}>Analyse a clip</Text>
+            <Text style={{ color: colors.ink, fontWeight: '700' }}>Analyse a clip</Text>
           </Pressable>
         </GlowCard>
       )}
@@ -78,7 +78,7 @@ export default function MyProgressScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <Feather name={s.kind === 'ball' ? 'target' : 'activity'} size={18} color={s.kind === 'ball' ? colors.brandSky : colors.success} />
                 <Text style={[fonts.regular, { fontWeight: '700' }]}>{day(s.at)}</Text>
-                <View style={{ backgroundColor: '#C6FF1A', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 }}>
+                <View style={{ backgroundColor: '#C6FF1A', borderRadius: 4, paddingHorizontal: 10, paddingVertical: 2 }}>
                   <Text style={{ color: '#0A1024', fontWeight: '700', fontSize: 12 }}>{s.ballCount} {s.ballCount === 1 ? 'ball' : 'balls'}</Text>
                 </View>
                 <Text style={{ color: s.kind === 'ball' ? colors.brandSky : colors.success, fontWeight: '700' }}>{s.kind === 'ball' ? s.headline : s.avgMark !== null ? `${s.avgMark} avg` : s.headline}</Text>

@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   chips: { gap: spacing.sm, paddingRight: spacing.lg },
   dobBox: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)' },
   dobTitle: { fontSize: 18, fontWeight: '800', color: colors.white },
-  chip: { paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)' },
+  chip: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)' },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
   stopped: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(248,113,113,0.4)', backgroundColor: 'rgba(248,113,113,0.10)' },
   stoppedText: { flex: 1, fontSize: 13.5, lineHeight: 19, color: colors.text },

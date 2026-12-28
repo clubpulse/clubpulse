@@ -35,16 +35,16 @@ export function OfferCard({ offer, onOpen }: {
 
 const styles = StyleSheet.create({
   tile: {
-    minHeight: 168, width: '100%', gap: 8, padding: 14, borderRadius: 16,
+    minHeight: 168, width: '100%', gap: 8, padding: 14, borderRadius: 8,
     backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border,
   },
   tileOn: { borderColor: 'rgba(198,255,26,0.55)' },
   tileRedeemed: { borderColor: 'rgba(255,255,255,0.08)', backgroundColor: '#10182F' },
   pill: {
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4,
-    minHeight: 22, paddingHorizontal: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.06)',
+    minHeight: 22, paddingHorizontal: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.06)',
   },
-  pillText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.78)' },
+  pillText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.78)', fontVariant: ['tabular-nums'] },
   headline: { fontFamily: display.heavy, fontSize: 26, lineHeight: 28, letterSpacing: -0.6, color: colors.brandPrimary },
   headlineRedeemed: { color: 'rgba(198,255,26,0.72)' },
   brand: { fontFamily: display.heavy, fontSize: 14, lineHeight: 18, color: colors.white },

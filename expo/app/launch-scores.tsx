@@ -4,13 +4,13 @@
 import { CLUB_ADMIN_NOTE } from '../lib/rewardsV1';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from '../components/LogoLoader';
+import { StateNotice } from '../components/StateNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
 import { C } from '../components/v6/colors';
-import { colors, display, fonts, spacing } from '../constants/theme';
+import { colors, display, fonts, spacing, v7 } from '../constants/theme';
 
 type ScoresData = {
   weekly: number; best: number; season: number; isPersonalBest: boolean; weeklyMax: number; resets: string; balance: number;
@@ -41,14 +41,14 @@ export default function LaunchScoresScreen() {
         <View style={styles.hero}>
           <Text style={styles.eyebrow}>READY TO SPEND</Text>
           <View style={styles.big}>
-            <Ionicons name="star-outline" size={28} color={C.lime} />
+            <Ionicons name="star-outline" size={26} color={C.lime} accessible={false} />
             <Text style={styles.bigNum} accessibilityLabel={`${num(data?.balance ?? 0)} spendable Scores`}>{num(data?.balance ?? 0)}</Text>
           </View>
           <Text style={styles.reset}>Spendable Scores in your wallet</Text>
         </View>
 
-        {!data && !error && <ActivityIndicator size="large" color={C.lime} style={{ marginTop: spacing.lg }} />}
-        {!!error && !data && <Text style={fonts.small}>{error}</Text>}
+        {!data && !error && <StateNotice kind="loading" title="Loading your Scores" />}
+        {!!error && !data && <StateNotice kind="error" title="Scores could not be loaded" body={error} onRetry={load} />}
 
         {data && (
           <>
@@ -99,25 +99,25 @@ export default function LaunchScoresScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  hero: { backgroundColor: C.card, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  hero: { backgroundColor: v7.graphite, borderRadius: 8, padding: 20, borderWidth: 1, borderColor: v7.rule },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: 'rgba(255,255,255,0.72)' },
   big: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
   bigNum: { fontFamily: display.heavy, fontSize: 44, color: colors.white, letterSpacing: -1, fontVariant: ['tabular-nums'] },
   reset: { fontSize: 13, color: 'rgba(255,255,255,0.72)', marginTop: 8 },
   row: { flexDirection: 'row', gap: spacing.md },
   third: { flex: 1, minWidth: 0 },
-  card: { backgroundColor: C.card, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  card: { backgroundColor: C.card, borderRadius: 8, padding: 16, borderWidth: 1, borderColor: v7.rule },
   label: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.72)' },
-  value: { fontFamily: display.heavy, fontSize: 26, color: colors.white, marginTop: 6 },
+  value: { fontFamily: display.heavy, fontSize: 26, color: colors.white, marginTop: 6, fontVariant: ['tabular-nums'] },
   weekLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  flag: { borderColor: 'rgba(198,255,26,0.45)', borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  flag: { alignSelf: 'flex-start', marginTop: 6, borderColor: 'rgba(198,255,26,0.45)', borderWidth: 1, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 },
   flagText: { fontSize: 11, fontWeight: '800', color: C.lime },
   hint: { fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 6 },
   copy: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.86)' },
-  cta: { marginTop: 14, minHeight: 48, borderRadius: 999, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
+  cta: { marginTop: 14, minHeight: 48, borderRadius: 8, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   ctaText: { fontSize: 15, fontWeight: '800', color: C.ink },
   kit: { marginTop: 8, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
   kitTitle: { fontSize: 15, fontWeight: '700', color: colors.white },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  pts: { fontFamily: display.heavy, fontSize: 16, color: C.lime },
+  pts: { fontFamily: display.heavy, fontSize: 16, color: C.lime, fontVariant: ['tabular-nums'] },
 });

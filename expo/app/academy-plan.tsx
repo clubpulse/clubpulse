@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   },
   label: { color: colors.textMuted as string, fontSize: 13, fontWeight: '700', marginTop: spacing.lg },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
-  chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.navyBorder, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { minHeight: 44, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.navyBorder, paddingHorizontal: 14, paddingVertical: 8 },
   chipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
   chipText: { color: colors.text, fontSize: 14, fontWeight: '700' },
   ideaChip: { borderRadius: radius.pill, backgroundColor: colors.surface2, paddingHorizontal: 12, paddingVertical: 6 },

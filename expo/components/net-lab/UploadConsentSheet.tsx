@@ -129,7 +129,7 @@ function UploadConsentSheet({ surface, open, onClose, onConsented }: { surface: 
               </View>
             )}
             <Pressable accessibilityRole="button" accessibilityState={{ disabled: !ready || busy }} disabled={!ready || busy} onPress={submit}
-              style={{ minHeight: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandPrimary, opacity: ready && !busy ? 1 : 0.4 }}>
+              style={{ minHeight: 48, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandPrimary, opacity: ready && !busy ? 1 : 0.4 }}>
               <Text style={{ color: colors.ink, fontWeight: '800' }}>{busy ? 'Saving' : 'Continue to upload'}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={onClose} style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>

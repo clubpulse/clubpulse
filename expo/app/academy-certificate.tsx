@@ -53,6 +53,6 @@ const styles = StyleSheet.create({
   small: { ...fonts.small, textAlign: 'center' },
   name: { fontFamily: display.heavy, fontSize: 28, color: colors.white, textAlign: 'center' },
   title: { fontFamily: display.bold, fontSize: 22, color: colors.gold, textAlign: 'center' },
-  btn: { backgroundColor: colors.gold, borderRadius: radius.pill, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  btn: { backgroundColor: colors.gold, borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: colors.background, fontWeight: '800', fontSize: 15 },
 });

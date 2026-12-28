@@ -53,5 +53,5 @@ export default function ClearFix() {
     </Screen>
   );
 }
-const btn = (bg: string) => ({ alignSelf: 'flex-start' as const, backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.md });
+const btn = (bg: string) => ({ alignSelf: 'flex-start' as const, backgroundColor: bg, borderRadius: radius.md, minHeight: 44, justifyContent: 'center' as const, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.md });
 const btnText = { fontSize: 14, fontWeight: '800' as const, color: '#0A1024' };

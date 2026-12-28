@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ActivityIndicator } from './LogoLoader';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, fonts, radius, spacing, v7 } from '../constants/theme';
 import type { CompanionMessage } from '../hooks/useCompanion';
 
 type Props = {
@@ -27,7 +27,7 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
       <View style={styles.header}>
         <Text style={fonts.heading}>Coach AI</Text>
         {messages.length > 0 && (
-          <Pressable onPress={onReset} disabled={sending}><Text style={{ color: colors.gold }}>New chat</Text></Pressable>
+          <Pressable onPress={onReset} disabled={sending} accessibilityRole="button" accessibilityLabel="Start a new chat" hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.gold }}>New chat</Text></Pressable>
         )}
       </View>
 
@@ -50,7 +50,7 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
         ListFooterComponent={sending ? <ActivityIndicator color={colors.gold} style={{ alignSelf: 'flex-start', margin: spacing.sm }} /> : null}
       />
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
 
       <View style={styles.inputRow}>
         <TextInput
@@ -63,7 +63,7 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
           maxLength={2000}
           editable={!sending}
         />
-        <Pressable onPress={submit} disabled={sending || !text.trim()} style={[styles.send, (sending || !text.trim()) && { opacity: 0.4 }]}>
+        <Pressable onPress={submit} disabled={sending || !text.trim()} accessibilityRole="button" accessibilityLabel="Send message" accessibilityState={{ disabled: sending || !text.trim() }} style={[styles.send, (sending || !text.trim()) && { opacity: 0.4 }]}>
           <Text style={{ color: colors.navy, fontWeight: '700' }}>Send</Text>
         </Pressable>
       </View>
@@ -75,12 +75,12 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   bubble: { maxWidth: '85%', padding: spacing.md, borderRadius: radius.lg },
   user: { alignSelf: 'flex-end', backgroundColor: colors.red },
-  assistant: { alignSelf: 'flex-start', backgroundColor: colors.navyLight, borderWidth: 1, borderColor: colors.navyBorder },
+  assistant: { alignSelf: 'flex-start', backgroundColor: v7.graphite, borderWidth: 1, borderColor: v7.rule },
   error: { color: colors.danger, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.navyBorder },
   input: {
     flex: 1, maxHeight: 120, backgroundColor: colors.navyLight, color: colors.white, borderRadius: radius.lg,
     paddingHorizontal: spacing.md, paddingVertical: spacing.md, borderWidth: 1, borderColor: colors.navyBorder,
   },
-  send: { backgroundColor: colors.gold, borderRadius: radius.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  send: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.gold, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
 });

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StateNotice } from '../../components/StateNotice';
 import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
@@ -14,7 +15,7 @@ import { api, ApiError, type Profile, type Wallet } from '../../lib/api';
 import { PRIVACY_URL, TERMS_URL } from '../../constants/features';
 import { useViewRole } from '../../hooks/useViewRole';
 import { ROLE_NAME } from '../../lib/homeCards';
-import { colors, fonts, radius, spacing } from '../../constants/theme';
+import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
 export default function ProfileScreen() {
@@ -86,9 +87,9 @@ export default function ProfileScreen() {
         <Text style={fonts.heading}>Profile</Text>
 
         {error ? (
-          <Text style={{ color: colors.danger }}>{error}</Text>
+          <StateNotice kind="error" title="Your profile could not be loaded" body={error} onRetry={load} />
         ) : !data ? (
-          <ActivityIndicator size="large" color={colors.gold} />
+          <StateNotice kind="loading" title="Loading your profile" />
         ) : (
           <>
             <Card style={{ alignItems: 'center', gap: spacing.sm }}>
@@ -143,7 +144,7 @@ export default function ProfileScreen() {
                     const on = r === view.role;
                     return (
                       <Pressable key={r} onPress={() => view.setRole(r)} accessibilityRole="button" accessibilityState={{ selected: on }}
-                        style={[styles.roleBadge, { backgroundColor: on ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: on ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.12)' }]}>
+                        style={[styles.roleBadge, { minHeight: 44, justifyContent: 'center', backgroundColor: on ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: on ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.12)' }]}>
                         <Text style={[styles.roleBadgeText, { color: on ? colors.white : (colors.textMuted as string) }]}>{ROLE_NAME[r]}</Text>
                       </Pressable>
                     );
@@ -158,7 +159,7 @@ export default function ProfileScreen() {
 
             <Card>
               <Text style={fonts.small}>LIFETIME SCORES EARNED</Text>
-              <Text style={[fonts.title, { fontSize: 28, marginTop: spacing.xs }]}>
+              <Text style={[fonts.title, { fontFamily: display.heavy, fontSize: 32, marginTop: spacing.xs, fontVariant: ['tabular-nums'] }]}>
                 {(data.wallet?.lifetime_earned ?? 0).toLocaleString('en-GB')}
               </Text>
             </Card>
@@ -177,13 +178,15 @@ export default function ProfileScreen() {
           {TERMS_URL && <ProfileLink label="Terms of use" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL!)} />}
         </View>
 
-        <Pressable onPress={confirmSignOut} style={({ pressed }) => [styles.signOut, pressed && { opacity: 0.7 }]}>
+        <Pressable onPress={confirmSignOut} accessibilityRole="button" style={({ pressed }) => [styles.signOut, pressed && { opacity: 0.7 }]}>
           <Text style={{ color: colors.danger, fontWeight: '600' }}>Sign out</Text>
         </Pressable>
 
         <Pressable
           onPress={confirmDeleteAccount}
           disabled={deleting}
+          accessibilityRole="button"
+          accessibilityLabel="Delete account"
           style={({ pressed }) => [styles.deleteAccount, pressed && { opacity: 0.7 }]}
         >
           {deleting ? (
