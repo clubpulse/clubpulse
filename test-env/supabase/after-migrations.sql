@@ -12,11 +12,10 @@ END $$;
 -- Their functions are created by the repository migrations (update_updated_at: 20260928000001; create_wallet_for_new_user: 20261122000011).
 DROP TRIGGER IF EXISTS profiles_updated_at ON public.profiles;
 CREATE TRIGGER profiles_updated_at BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.update_updated_at();
--- on_profile_created writes to public.creds_wallets, a table production holds outside the repository migrations. Until its definition is
--- captured (FIDELITY GAP, MIGRATION_FIDELITY_REPORT.md), the trigger is attached only if a stand-in or the real table exists.
+-- on_profile_created (create_wallet_for_new_user writes public.creds_wallets, defined in baseline.sql from the production catalogue).
 DROP TRIGGER IF EXISTS on_profile_created ON public.profiles;
-DO $$ BEGIN
-  IF to_regclass('public.creds_wallets') IS NOT NULL THEN
-    CREATE TRIGGER on_profile_created AFTER INSERT ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.create_wallet_for_new_user();
-  END IF;
-END $$;
+CREATE TRIGGER on_profile_created AFTER INSERT ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.create_wallet_for_new_user();
+
+-- Production attaches create_wallet_for_user to auth.users twice (on_auth_user_created and on_auth_user_created_wallet); the repository creates the second.
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_wallet_for_user();

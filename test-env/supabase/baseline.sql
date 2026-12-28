@@ -99,3 +99,28 @@ CREATE TABLE IF NOT EXISTS public.club_members (
   CONSTRAINT club_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE,
   CONSTRAINT club_members_club_id_user_id_role_key UNIQUE (club_id, user_id, role)
 );
+
+-- public.creds_wallets: held by production outside the repository migrations. Definition read from the production catalogue on 2026-12-28
+-- (columns, defaults, generated column, five constraints, three indexes, RLS on, one SELECT policy, default grants). Structure only.
+CREATE TABLE IF NOT EXISTS public.creds_wallets (
+  id uuid NOT NULL DEFAULT extensions.uuid_generate_v4(),
+  user_id uuid NOT NULL,
+  flexi_creds_balance integer NOT NULL DEFAULT 0,
+  reward_creds_balance integer NOT NULL DEFAULT 0,
+  total_creds_balance integer GENERATED ALWAYS AS (flexi_creds_balance + reward_creds_balance) STORED,
+  lifetime_creds_earned integer NOT NULL DEFAULT 0,
+  lifetime_creds_redeemed integer NOT NULL DEFAULT 0,
+  last_activity_at timestamptz NOT NULL DEFAULT now(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT creds_wallets_pkey PRIMARY KEY (id),
+  CONSTRAINT creds_wallets_user_id_key UNIQUE (user_id),
+  CONSTRAINT creds_wallets_flexi_creds_balance_check CHECK (flexi_creds_balance >= 0),
+  CONSTRAINT creds_wallets_reward_creds_balance_check CHECK (reward_creds_balance >= 0),
+  CONSTRAINT creds_wallets_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_creds_wallets_user_id ON public.creds_wallets USING btree (user_id);
+ALTER TABLE public.creds_wallets ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users can view own wallet" ON public.creds_wallets;
+CREATE POLICY "Users can view own wallet" ON public.creds_wallets FOR SELECT USING (auth.uid() = user_id);
+GRANT ALL ON public.creds_wallets TO anon, authenticated, service_role;
