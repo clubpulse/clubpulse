@@ -1,0 +1,179 @@
+{
+ "scores-launch-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 2,
+  "errors": []
+ },
+ "scores-launch-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 2,
+  "errors": []
+ },
+ "scores-launch-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 3,
+  "errors": []
+ },
+ "scores-launch-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-club-admin-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-club-admin-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-club-admin-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-club-admin-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-launch-club-admin-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 2,
+  "errors": []
+ },
+ "scores-launch-club-admin-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-empty-768": {
+  "failed": true
+ },
+ "scores-history-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "scores-history-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ }
+}

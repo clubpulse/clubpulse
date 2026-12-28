@@ -5,6 +5,7 @@ import { fetchWallet } from '@/lib/profile/service';
 import { totalBalance } from '@/lib/types/scores';
 import { getCoachingListings, getMyBookings, getMyCoachingRequests } from '@/lib/actions/coaching';
 import { COACHING_TYPE_CONFIG, type CoachingType } from '@/lib/types/coaching';
+import { CoachingBrowseView } from '@/components/phase09b/CoachingBrowseView';
 import { CoachingCard } from '@/components/coaching/CoachingCard';
 import { CreateListingForm } from '@/components/coaching/CreateListingForm';
 import { CoachDashboard } from '@/components/coaching/CoachDashboard';
@@ -103,32 +104,20 @@ export default async function CoachingPage({
 
       {/* Browse tab */}
       {activeTab === 'browse' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Type filters */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-            <a href="/coaching?tab=browse" style={filterChip(!filterType)}>All</a>
-            {(Object.keys(COACHING_TYPE_CONFIG) as CoachingType[]).map((t) => (
-              <a key={t} href={`/coaching?tab=browse&type=${t}`} style={filterChip(filterType === t)}>
-                {COACHING_TYPE_CONFIG[t].label}
-              </a>
-            ))}
-          </div>
-
-          {/* Listings grid */}
-          {filteredListings.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '48px 0', color: 'rgba(255,255,255,0.72)', fontSize: '14px' }}>
-              {clubId
-                ? 'No coaching sessions available yet. Be the first to list one!'
-                : 'Join a club to see coaching sessions.'}
-            </div>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '14px' }}>
-              {filteredListings.map((listing) => (
-                <CoachingCard key={listing.id} listing={listing} userBalance={balance} />
-              ))}
-            </div>
-          )}
-        </div>
+        <CoachingBrowseView
+          hasClub={!!clubId}
+          count={filteredListings.length}
+          chips={[
+            { href: '/coaching?tab=browse', label: 'All', active: !filterType },
+            ...(Object.keys(COACHING_TYPE_CONFIG) as CoachingType[]).map((t) => ({
+              href: `/coaching?tab=browse&type=${t}`, label: COACHING_TYPE_CONFIG[t].label, active: filterType === t,
+            })),
+          ]}
+        >
+          {filteredListings.map((listing) => (
+            <CoachingCard key={listing.id} listing={listing} userBalance={balance} />
+          ))}
+        </CoachingBrowseView>
       )}
 
       {/* My Bookings tab */}
@@ -221,21 +210,4 @@ export default async function CoachingPage({
 
     </div>
   );
-}
-
-function filterChip(active: boolean): React.CSSProperties {
-  return {
-    padding: '5px 12px',
-    borderRadius: '20px',
-    border: `1px solid ${active ? '#C6FF1A' : 'rgba(255,255,255,0.1)'}`,
-    background: active ? 'rgba(198,255,26,0.22)' : 'rgba(255,255,255,0.04)',
-    color: active ? '#fff' : 'rgba(255,255,255,0.78)',
-    fontSize: '13px',
-    fontWeight: 600,
-    textDecoration: 'none',
-    cursor: 'pointer',
-    display: 'inline-flex',
-    alignItems: 'center',
-    minHeight: 40,
-  };
 }
