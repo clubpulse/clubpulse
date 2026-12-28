@@ -2,6 +2,8 @@
 // A delivery is one recorded ball. Runs on the card are the player's, when they have set them,
 // otherwise the tracker's projected runs. Nothing here talks to the database.
 
+import { parsePace, type PaceEstimate } from './pace';
+
 export const NET_LAB_BUCKET = 'net-lab-clips';
 export const OPEN_MINUTES = 30;
 export const OPEN_BALL_CAP = 60;
@@ -80,6 +82,8 @@ export type NetLabBall = {
   state: AnalysisState;
   clipUrl: string | null;
   ballSpeedKph: number | null;
+  /** The stored pace range with its confidence and provenance. Null for balls read before it was recorded: no range is made for them. */
+  pace: PaceEstimate | null;
   shotSpeedKph: number | null;
   line: Line | null;
   length: Length | null;
@@ -289,6 +293,8 @@ export type BallRow = {
   ball_index: number;
   analysis_state: string;
   ball_speed_kph: number | string | null;
+  /** jsonb, present only after the pace migration and when NET_LAB_PACE_STORED is on. Read through parsePace, never trusted. */
+  ball_pace?: unknown;
   shot_speed_kph: number | string | null;
   line: string | null;
   length: string | null;
@@ -320,6 +326,7 @@ export function toBall(row: BallRow, hand: Hand, clipUrl: string | null): NetLab
     state: isAnalysisState(row.analysis_state) ? row.analysis_state : 'pending',
     clipUrl,
     ballSpeedKph: speed(row.ball_speed_kph),
+    pace: parsePace(row.ball_pace),
     shotSpeedKph: speed(row.shot_speed_kph),
     line,
     length,

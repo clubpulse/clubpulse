@@ -274,10 +274,10 @@ function DeliverySummary({ result }: { result: TrackResult }) {
     ? 'Straight'
     : result.swing_px > 0 ? 'Away swing' : 'In-swing';
 
-  const calNote = 'Release speed is a rough estimate. It is closest when filmed side-on with the whole pitch in the picture.';
+  const calNote = 'Estimated pace depends on video tracking and the scale of the picture, and is not validated against radar measurements. It is closest when filmed side-on with the whole pitch in the picture.';
 
   const rows: [string, string][] = [
-    ['Release speed', result.speed_kph != null ? `${result.speed_kph} kph` : '—'],
+    ['Estimated pace', result.speed_kph != null ? `${result.speed_kph} kph` : '—'],
     ['Shape',      swingDir],
     ['Swing',      Math.abs(result.swing_px) < 5 ? '—' : `${Math.abs(result.swing_px).toFixed(0)} px lateral`],
     ['Bounce',     result.bounce_frame != null ? `Frame ${result.bounce_frame}` : 'Not detected'],

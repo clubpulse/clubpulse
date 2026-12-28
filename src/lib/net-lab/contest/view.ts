@@ -52,7 +52,7 @@ export function callFacts(call: Pick<BallCall, 'evidence'>) {
 }
 
 /** Shown with any pace figure. Pace is an estimate from the pitch calibration and the video tracking; it has not been checked against radar. */
-export const PACE_ESTIMATE_NOTE = 'Estimated from the pitch calibration and the video tracking. Not radar-validated.';
+export const PACE_ESTIMATE_NOTE = 'The estimate depends on video tracking and pitch calibration. Not validated against radar measurements.';
 
 /**
  * The pace tile for the contest card. The contest fit measures speed at the FIRST DETECTION of the ball, not at release, so it is

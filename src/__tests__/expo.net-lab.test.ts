@@ -44,7 +44,14 @@ describe('Net Lab on the phone', () => {
     expect(lab).toContain('WagonWheel');
     expect(diagrams).toContain('Simulated / projected');
     expect(lab).toContain('<LowerThird releaseKph={current.ballSpeedKph}');
-    expect(fs.readFileSync(path.join(__dirname, '..', '..', 'expo/components/net-lab/LowerThird.tsx'), 'utf8')).toContain('Release speed');
+    const nativeThird = fs.readFileSync(path.join(__dirname, '..', '..', 'expo/components/net-lab/LowerThird.tsx'), 'utf8');
+    const webThird = fs.readFileSync(path.join(__dirname, '..', '..', 'src/components/analyse/LowerThird.tsx'), 'utf8');
+    // web and native say the same thing: an estimate, never "release speed"
+    for (const src of [nativeThird, webThird]) {
+      expect(src).toContain('Estimated pace');
+      expect(src).not.toMatch(/>Release speed</);
+      expect(src).not.toContain('Release speed');
+    }
     expect(lab).toContain('Shot speed');
     expect(lab).toContain('Projected runs');
     expect(lab).toContain('Mark wicket');

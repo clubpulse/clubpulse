@@ -9,6 +9,7 @@ import {
   type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionSummary,
 } from '@/lib/net-lab/model';
 import { PitchMap, WagonWheel } from '@/components/analyse/NetLabDiagrams';
+import { paceView, PACE_LABEL_UNSPECIFIED } from '@/lib/net-lab/pace';
 
 type Step = 'setup' | 'record' | 'review';
 
@@ -297,9 +298,8 @@ export function NetLabClient() {
               <div style={{ display: 'grid', gap: 10 }}>
                 {current.clipUrl && <a href={`/net-lab-replay/${current.id}`} style={{ ...primary, textDecoration: 'none' }}>Replay</a>}
                 <p style={quiet}>{current.note ?? stateCopy(current.state)}</p>
-                {current.ballSpeedKph !== null && <p style={quiet}>Estimated from the pitch calibration and the video tracking. Not radar-validated. A range and confidence are not stored for this ball.</p>}
                 <dl style={facts}>
-                  <Fact label="Estimated pace" value={speed(current.ballSpeedKph)} num />
+                  <PaceFact ball={current} />
                   <Fact label="Shot speed" value={speed(current.shotSpeedKph)} num />
                   <Fact label="Line" value={current.lineLabel ?? 'Not yet'} />
                   <Fact label="Length" value={current.lengthLabel ?? 'Not yet'} />
@@ -343,6 +343,19 @@ function stateCopy(state: NetLabBall['state']) {
   if (state === 'processing') return 'Reading this ball.';
   if (state === 'manual') return 'Set the runs for this ball. Speed, line and length appear when the tracker has read it.';
   return 'Simulated / projected.';
+}
+
+function PaceFact({ ball }: { ball: NetLabBall }) {
+  const view = paceView(ball.pace, ball.ballSpeedKph);
+  if (!view) return <Fact label={PACE_LABEL_UNSPECIFIED} value="Not yet" />;
+  return (
+    <div style={{ gridColumn: '1 / -1' }}>
+      <dt style={kicker}>{view.label}</dt>
+      <dd className="stat-num" style={{ margin: 0, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 22 }}>{view.value}</dd>
+      {view.confidence && <dd style={{ ...quiet, margin: 0 }}>{view.confidence}</dd>}
+      {view.notes.map((n) => <dd key={n} style={{ ...quiet, margin: 0 }}>{n}</dd>)}
+    </div>
+  );
 }
 
 function speed(value: number | null) {

@@ -34,12 +34,30 @@ class PitchPoint(BaseModel):
         return self
 
 
+PACE_METHOD_VERSION = "net_lab_pace.v1"
+
+
+class PaceCalibration(BaseModel):
+    """What the pitch calibration behind a pace range looked like. Recorded, never used to change the range."""
+
+    points: int
+    rms_m: float | None = None  # None with only four points: nothing to check against
+    camera_end: str | None = None
+
+
 class PaceRange(BaseModel):
     low: int
     high: int
     confidence: Literal["low", "medium", "high"]
     low_mph: int | None = None
     high_mph: int | None = None
+    # Added in net_lab_pace.v1. All optional, so older stories and readers are unaffected.
+    mid: float | None = None  # the central estimate the range was built around
+    kind: Literal["release"] = "release"  # speed at an ASSUMED release point, from first detection to bounce
+    reference: str = "assumed_release_point"
+    calibration: PaceCalibration | None = None
+    validation: Literal["not_validated", "radar_validated"] = "not_validated"
+    method_version: str = PACE_METHOD_VERSION
 
     @model_validator(mode="after")
     def fill_mph(self):
@@ -269,4 +287,26 @@ def to_net_lab_ball(story: BallStory) -> dict:
         "track": [p.model_dump() for p in story.track],
         "exit_track": [p.model_dump() for p in story.exit_track],
         "detector": story.detector,
+    }
+
+
+def tracker_pace(story: BallStory) -> dict | None:
+    """The `pace` object of the website's tracker contract (v2), from a ball story. camelCase, as the website reads it.
+
+    None when the story has no pace range. Nothing is computed here: every value is copied from the range the estimator already made.
+    """
+    p = story.delivery.pace_kmh
+    if p is None:
+        return None
+    cal = p.calibration
+    return {
+        "kind": p.kind,
+        "lowKph": p.low,
+        "highKph": p.high,
+        "midKph": p.mid,
+        "confidence": p.confidence,
+        "reference": p.reference,
+        "calibration": None if cal is None else {"points": cal.points, "rmsM": cal.rms_m, "cameraEnd": cal.camera_end},
+        "validation": p.validation,
+        "methodVersion": p.method_version,
     }

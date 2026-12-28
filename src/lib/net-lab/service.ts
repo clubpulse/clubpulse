@@ -13,6 +13,7 @@ import {
 import { gvhmrAllowed, type BodyMotion, type KeyPose } from './contest/bodyspec';
 import { POSE_BUCKET, posePathFor } from './replay/clip-pose';
 import { startPoseJob } from './replay/pose-job';
+import { paceStorageOn } from './pace';
 import { trackerFromEnv, type BallShotTracker, type TrackerReading } from './tracker';
 
 type Db = SupabaseClient;
@@ -76,7 +77,7 @@ async function ownedSession(db: Db, userId: string, sessionId: string): Promise<
 }
 
 async function ballRows(db: Db, sessionId: string): Promise<{ rows: BallRow[] } | ApiFail> {
-  const { data, error } = await db.from('net_lab_balls').select('id, session_id, ball_index, analysis_state, ball_speed_kph, shot_speed_kph, line, length, projected_runs, runs, is_wicket, wagon_deg, tracker_note, uploaded_at, storage_path').eq('session_id', sessionId).order('ball_index');
+  const { data, error } = await db.from('net_lab_balls').select(ballColumns()).eq('session_id', sessionId).order('ball_index');
   const blocked = problem(error);
   if (blocked) return blocked;
   return { rows: (data ?? []) as BallRow[] };
@@ -234,7 +235,7 @@ export async function prepareBall(db: Db, userId: string, sessionId: string, con
 type StoredBall = BallRow & { storage_path: string | null; user_id?: string; session_id: string };
 
 async function ownedBall(db: Db, userId: string, ballId: string): Promise<{ ball: StoredBall; session: SessionRow } | ApiFail> {
-  const { data, error } = await db.from('net_lab_balls').select('id, session_id, ball_index, analysis_state, ball_speed_kph, shot_speed_kph, line, length, projected_runs, runs, is_wicket, wagon_deg, tracker_note, uploaded_at, storage_path').eq('id', ballId).eq('user_id', userId).maybeSingle();
+  const { data, error } = await db.from('net_lab_balls').select(ballColumns()).eq('id', ballId).eq('user_id', userId).maybeSingle();
   const blocked = problem(error);
   if (blocked) return blocked;
   if (!data) return fail(404, 'Ball not found.');
@@ -256,8 +257,20 @@ async function fileReady(db: Db, path: string): Promise<boolean> {
   return !!file;
 }
 
-function readingPatch(reading: TrackerReading) {
+const BALL_COLUMNS = 'id, session_id, ball_index, analysis_state, ball_speed_kph, shot_speed_kph, line, length, projected_runs, runs, is_wicket, wagon_deg, tracker_note, uploaded_at, storage_path';
+
+/**
+ * The ball pace range is stored in `ball_pace` (separate migration, applied by the owner). Until NET_LAB_PACE_STORED is "true" the
+ * column is neither read nor written, so the app works before and after the migration and old rows are untouched.
+ */
+export function ballColumns(): typeof BALL_COLUMNS {
+  // typed as the base list so the row type still infers; `ball_pace` is optional on BallRow and read through parsePace
+  return (paceStorageOn() ? `${BALL_COLUMNS}, ball_pace` : BALL_COLUMNS) as typeof BALL_COLUMNS;
+}
+
+export function readingPatch(reading: TrackerReading) {
   return {
+    ...(paceStorageOn() && reading.pace ? { ball_pace: reading.pace } : {}),
     analysis_state: reading.state,
     ball_speed_kph: reading.ballSpeedKph,
     shot_speed_kph: reading.shotSpeedKph,
@@ -290,7 +303,7 @@ export async function analyseBall(db: Db, userId: string, ballId: string, tracke
   });
   // the body is read as a background job (minutes, not seconds); this never waits for it and never fails the ball
   if (owned.ball.storage_path) await startPoseJob(db as never, { id: owned.ball.id, storage_path: owned.ball.storage_path }).catch(() => undefined);
-  const { data, error } = await db.from('net_lab_balls').update(readingPatch(reading)).eq('id', ballId).eq('user_id', userId).select('id, session_id, ball_index, analysis_state, ball_speed_kph, shot_speed_kph, line, length, projected_runs, runs, is_wicket, wagon_deg, tracker_note, uploaded_at, storage_path').single();
+  const { data, error } = await db.from('net_lab_balls').update(readingPatch(reading)).eq('id', ballId).eq('user_id', userId).select(ballColumns()).single();
   const blocked = problem(error);
   if (blocked) return blocked;
   const ball = toBall(data as BallRow, owned.session.handedness as Hand, playbackUrl);
@@ -310,7 +323,7 @@ export async function updateBall(db: Db, userId: string, ballId: string, patch: 
   const update: { runs?: RunValue | null; is_wicket?: boolean } = {};
   if ('runs' in patch) update.runs = patch.runs ?? null;
   if ('wicket' in patch) update.is_wicket = patch.wicket === true;
-  const { data, error } = await db.from('net_lab_balls').update(update).eq('id', ballId).eq('user_id', userId).select('id, session_id, ball_index, analysis_state, ball_speed_kph, shot_speed_kph, line, length, projected_runs, runs, is_wicket, wagon_deg, tracker_note, uploaded_at, storage_path').single();
+  const { data, error } = await db.from('net_lab_balls').update(update).eq('id', ballId).eq('user_id', userId).select(ballColumns()).single();
   const blocked = problem(error);
   if (blocked) return blocked;
   const playbackUrl = await signClip(db, owned.ball.storage_path);
