@@ -2,7 +2,9 @@
 
 Status: **plan only. Nothing here is built, enabled or deployed.** Direct reconstruction is a separate deferred technical workstream. It is not live and must not be described as live or production-ready. Revised in Phase 09 (see 'Corrections applied in Phase 09' at the end). Production feature-flag verification (`NETLAB_GVHMR_ENABLED`, `NETLAB_GVHMR_USER_IDS`) is recorded as outstanding until independently confirmed; this repository cannot confirm it.
 
-## 0. Restrictions that apply until the SMPL / SMPL-X commercial licence grant is formal
+## 0. Restrictions that remain in force
+
+Phase 10 update: the owner states the formal SMPL / SMPL-X commercial licence grant is now held. Its conditions (deployment, generated outputs, model distribution, client-side redistribution) are not yet recorded in the repository, and the Phase 10 brief still forbids processing ShiftUp footage, activating the wrapper, building direct reconstruction and provisioning GPUs. The restrictions below therefore stay until the owner releases the work.
 
 - Do not process any ShiftUp footage through GVHMR, including development and test footage.
 - Do not bundle, upload to GitHub or other external infrastructure, ship or deploy GVHMR, SMPL or SMPL-X files, or anything generated from them.

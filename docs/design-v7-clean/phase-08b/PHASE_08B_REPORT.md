@@ -49,7 +49,7 @@ Direct reconstruction would need a GPU host, the GVHMR checkout and checkpoints,
 
 ## 7. Exact remaining technical requirements
 
-Superseded by the later status update: remaining blockers are the formal SMPL / SMPL-X grant and production GPU infrastructure (section H of `MEDIA_ASSET_REGISTER.md`). The Grab3D model is approved for development and prototyping only, not final production use.
+Superseded by the later status update: remaining blockers are the recording of the SMPL / SMPL-X grant conditions (grant stated as held in Phase 10) and production GPU infrastructure (section H of `MEDIA_ASSET_REGISTER.md`). The Grab3D model is approved for development and prototyping only, not final production use.
 
 ## 8. Evidence
 

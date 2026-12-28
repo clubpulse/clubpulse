@@ -1,6 +1,6 @@
 # GPU hosting and cost plan (comparison only)
 
-Status: **no infrastructure provisioned, no account opened, no money spent.** Direct reconstruction is not live and processing of ShiftUp footage through GVHMR stays blocked until the SMPL / SMPL-X commercial licence is formally granted.
+Status: **no infrastructure provisioned, no account opened, no money spent.** Direct reconstruction is not live and processing of ShiftUp footage through GVHMR stays blocked by the owner's instruction. The SMPL / SMPL-X grant is now stated as held (28 December 2026); its conditions are not yet recorded and no work is released.
 
 ## 0. Measured versus assumed
 

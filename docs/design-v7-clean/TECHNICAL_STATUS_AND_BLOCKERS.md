@@ -16,11 +16,11 @@ As of 28 December 2026, updated for Phase 09 (owner status update, later than an
 
 | # | Blocker | Type | Owner | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Formal SMPL / SMPL-X commercial licence grant | External | Owner | Pending. Licensing is available, grant not formal. Supersedes the earlier statement that both licences were obtained |
+| 1 | Formal SMPL / SMPL-X commercial licence grant | External | Owner | Held (owner statement, 28 December 2026, Phase 10 brief). Supersedes the earlier "pending" entry. The grant document is not in the workspace |
 | 2 | Production GPU infrastructure | External | Owner decision | Not provisioned; options costed in `GPU_HOSTING_AND_COST_PLAN.md`; needs a spend decision |
-| 3 | Read deployment, generated-output, model-distribution and client-side redistribution conditions of the grant | Legal | Owner | After #1 |
-| 4 | Cricket-specific validation | Engineering | Claude / owner | Protocol written; blocked from running by #1 |
-| 5 | Output conversion `hmr4d_results.pt` to the playback contract | Engineering | Claude | Designed; blocked from building by #1 |
+| 3 | Record deployment, generated-output, model-distribution and client-side redistribution conditions of the grant | Legal | Owner | Open: conditions not yet recorded |
+| 4 | Cricket-specific validation | Engineering | Claude / owner | Protocol written; not released by the owner (Phase 10 forbids running it); needs #3 |
+| 5 | Output conversion `hmr4d_results.pt` to the playback contract | Engineering | Claude | Designed; not released by the owner (Phase 10 forbids building direct reconstruction) |
 | 6 | Production integration, privacy review, DPIA, junior safeguards | Engineering / governance | Owner / Claude | After #1, #2, #4 |
 | 7 | Production feature-flag verification: confirm `NETLAB_GVHMR_ENABLED` and `NETLAB_GVHMR_USER_IDS` are unset in production | Verification | Owner | **Outstanding until independently confirmed.** Cannot be checked from this workspace; the existing wrapper is not activated |
 | 9 | Replace `weights_only=False` in the existing wrapper and validate worker outputs before deserialisation | Engineering | Claude | Designed in the integration plan; deferred, wrapper stays inactive |

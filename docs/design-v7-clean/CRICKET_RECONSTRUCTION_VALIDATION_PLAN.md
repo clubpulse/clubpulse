@@ -1,6 +1,6 @@
 # Cricket reconstruction validation plan (protocol only)
 
-Status: **protocol only. No cricket footage is to be processed through GVHMR until the SMPL / SMPL-X commercial licence is formally granted.** Nothing here has been run. Cricket footage has not been tested.
+Status: **protocol only. No cricket footage is to be processed through GVHMR until the owner releases the work.** The SMPL / SMPL-X grant is stated as held (28 December 2026) but its conditions are not yet recorded. Nothing here has been run. Cricket footage has not been tested.
 
 ## 1. Purpose
 
@@ -8,7 +8,7 @@ Decide, with evidence, whether direct body reconstruction is good enough for cri
 
 ## 2. Preconditions
 
-- Formal licence grant recorded in the asset register.
+- Conditions of the formal licence grant recorded in the asset register, and the owner's release.
 - Written, informed consent from every person filmed. No junior footage in the first round. For juniors later: parent or guardian consent, safeguarding lead sign-off, club agreement, and the retention rules in the hosting plan.
 - Footage stored and processed in an approved location, kept out of the repository.
 - A pre-registered analysis plan (this document) fixed before the data is looked at.
