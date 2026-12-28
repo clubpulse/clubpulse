@@ -1,6 +1,6 @@
 # 3D reconstruction: technical status and blocker register
 
-As of 28 December 2026 (owner status update, later than and superseding all earlier GVHMR, SMPL and SMPL-X installation assumptions). Branch `design/shiftup-v7-clean`. Not merged, not deployed.
+As of 28 December 2026, updated for Phase 09 (owner status update, later than and superseding all earlier GVHMR, SMPL and SMPL-X installation assumptions). Branch `design/shiftup-v7-clean`. Not merged, not deployed.
 
 ## Status
 
@@ -22,7 +22,8 @@ As of 28 December 2026 (owner status update, later than and superseding all earl
 | 4 | Cricket-specific validation | Engineering | Claude / owner | Protocol written; blocked from running by #1 |
 | 5 | Output conversion `hmr4d_results.pt` to the playback contract | Engineering | Claude | Designed; blocked from building by #1 |
 | 6 | Production integration, privacy review, DPIA, junior safeguards | Engineering / governance | Owner / Claude | After #1, #2, #4 |
-| 7 | Confirm `NETLAB_GVHMR_ENABLED` and `NETLAB_GVHMR_USER_IDS` are unset in production | Verification | Owner | Cannot be checked from this workspace |
+| 7 | Production feature-flag verification: confirm `NETLAB_GVHMR_ENABLED` and `NETLAB_GVHMR_USER_IDS` are unset in production | Verification | Owner | **Outstanding until independently confirmed.** Cannot be checked from this workspace; the existing wrapper is not activated |
+| 9 | Replace `weights_only=False` in the existing wrapper and validate worker outputs before deserialisation | Engineering | Claude | Designed in the integration plan; deferred, wrapper stays inactive |
 | 8 | Production use of the AI-assisted Grab3D model | Approval | Owner | Approved for development and prototyping only |
 
 Removed from blockers: GVHMR installation, checkpoint acquisition, model acquisition, GPU for local testing (CPU works). Do not request installation or model files again.
