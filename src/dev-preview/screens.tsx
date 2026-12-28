@@ -17,6 +17,10 @@ import { RolePreview, RoleNotHeldPreview, MyJuniorsPreview, JuniorRecordPreview,
 import { FinancePreview, JoinPreview, FixturesPreview, SquadPreview } from './phase08c';
 import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, WellnessOverviewPreview, CommunityFeedPreview, CommunityClosedPreview } from './phase07';
 
+import { SCREENS_09A } from './screens09a';
+import { SCREENS_09B } from './screens09b';
+import { SCREENS_09C } from './screens09c';
+
 export type Screen = { id: string; priority: 1 | 2 | 3; title: string; component: string; state: string; render: () => ReactNode };
 
 const Label = ({ children }: { children: ReactNode }) => (
@@ -27,6 +31,7 @@ const Box = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 export const SCREENS: Screen[] = [
+  ...SCREENS_09A, ...SCREENS_09B, ...SCREENS_09C,
   { id: 'academy-home', priority: 1, title: 'Academy home (levels, Cricket IQ, continue)', component: 'AcademyHomeView', state: 'populated', render: () => <AcademyHomePreview state="started" /> },
   { id: 'academy-home-new', priority: 1, title: 'Academy home, nothing started', component: 'AcademyHomeView', state: 'empty', render: () => <AcademyHomePreview state="new" /> },
   { id: 'academy-home-iq-done', priority: 2, title: 'Academy home, Cricket IQ done', component: 'AcademyHomeView', state: 'populated', render: () => <AcademyHomePreview state="iq-done" /> },
