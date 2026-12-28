@@ -91,7 +91,7 @@ describe('Profile reloads when it comes into focus', () => {
     expect(profile).toContain('<DobEntry onSaved={load} />');
   });
   it('keeps what is shown on a refocus: the spinner only shows with no data, and a failed refresh leaves the screen alone', () => {
-    expect(profile).toMatch(/!data \? \(\s*<ActivityIndicator/);
+    expect(profile).toMatch(/!data \? \(\s*<StateNotice kind="loading"/);
     expect(profile).toMatch(/if \(!shown\.current\) setError/);
     expect(profile).toMatch(/setData\(d\); setError\(null\)/);
   });
