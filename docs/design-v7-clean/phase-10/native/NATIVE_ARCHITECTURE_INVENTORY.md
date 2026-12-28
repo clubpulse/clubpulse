@@ -69,7 +69,7 @@ Supabase JS client (`lib/supabase.ts`) with AsyncStorage persistence, `hooks/use
 
 ## 6. Deep links
 
-Scheme `clubpulse://` from `app.json`; expo-router maps URL paths to the files in `app/`. There is no custom `linking` configuration and no universal-link or associated-domain entry in `app.json`. Notification taps are handled in `hooks/usePushNotifications.ts`.
+Scheme `clubpulse://` from `app.json`; expo-router maps URL paths to the files in `app/`. There is no custom `linking` configuration and no universal-link or associated-domain entry in `app.json`. Notification taps do not navigate: the response listener in `hooks/usePushNotifications.ts` is registered but its handler body is commented out (`_response` unused).
 
 ## 7. Permissions (as declared and as requested)
 
