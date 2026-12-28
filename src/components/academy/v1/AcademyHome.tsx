@@ -60,7 +60,7 @@ export function AcademyHomeView({ band, levels, next, nextLabel, started, iqToda
         return (
           <Link key={lv.key} href={`/academy/level/${lv.key}`} data-academy-level={lv.key} data-level-unlocked={lv.unlocked ? 'true' : 'false'}
             style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: '#fff', borderLeftColor: highlight ? '#C6FF1A' : 'rgba(255,255,255,0.2)' }}>
-            <Ring value={lv.total ? lv.passed / lv.total : 0} size={72} centre={`${lv.passed}`} label={`${lv.passed} of ${lv.total} lessons passed`} />
+            <Ring value={lv.total ? lv.passed / lv.total : 0} size={72} centre={`${lv.passed}`} sub={`of ${lv.total}`} label={`${lv.passed} of ${lv.total} lessons passed`} />
             <div style={{ flex: 1, display: 'grid', gap: 2 }}>
               <strong style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{level.title}</strong>
               <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>

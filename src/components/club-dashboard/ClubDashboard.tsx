@@ -18,8 +18,8 @@ const BLURB: Record<DashboardRole, string> = {
 export function ClubDashboard({ view, allowed, showSwitcher }: { view: DashboardView; allowed: DashboardRole[]; showSwitcher: boolean }) {
   const role = view.role;
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 text-foreground" data-role={role}>
-      <header className="rounded-3xl border border-white/10 bg-gradient-to-br from-brand-primary-dark via-surface-1 to-background p-5 sm:p-7">
+    <div className="p8-club mx-auto flex w-full max-w-6xl flex-col gap-4 text-foreground" data-role={role}>
+      <header className="p8-club-head rounded-3xl border border-white/10 bg-gradient-to-br from-brand-primary-dark via-surface-1 to-background p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="m-0 text-xs font-bold uppercase tracking-[0.14em] text-brand-sky">{view.clubName}</p>

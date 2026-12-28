@@ -72,7 +72,7 @@
 .app-v6 .feed-layout .p7-post .feed-body { font-size: 16px; line-height: 1.55; max-width: 62ch; }
 .app-v6 .feed-layout .p7-post .feed-action { color: rgba(255,255,255,0.8); }
 .app-v6 .feed-layout .p7-post .feed-action[aria-pressed='true'] { color: #93C5FD; }
-.app-v6 .feed-layout .feed-rail .feed-card { background: var(--p7-ivory); color: #0A1024; border-left: 3px solid #60A5FA; border-radius: 10px; }
+.app-v6 .feed-layout .feed-rail .feed-card { background: var(--p7-ivory); color: #0A1024; border-radius: 10px; }
 .app-v6 .feed-layout .feed-rail .feed-card h2 { color: #0A1024; }
 .app-v6 .feed-layout .feed-rail .feed-card .inbox-empty { color: #3B4256; }
 .app-v6 .feed-layout .inbox-empty { padding: 14px 0; }

@@ -20,14 +20,15 @@ export function AcademyFrame({ title, back, children, screen }: { title: string;
 }
 
 /** A progress ring that draws itself in. value 0-1. */
-export function Ring({ value, size = 64, label, centre }: { value: number; size?: number; label?: string; centre?: string }) {
+export function Ring({ value, size = 64, label, centre, sub }: { value: number; size?: number; label?: string; centre?: string; sub?: string }) {
   const r = (size - 10) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label ?? `${Math.round(v * 100)} percent`}>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={6} />
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#C6FF1A" strokeWidth={6} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)}
         transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ animation: 'academy-ring 900ms ease-out both', ['--ring-from' as string]: c }} />
-      {centre && <text x={size / 2} y={size / 2 + 6} textAnchor="middle" fill="#fff" fontSize="18" fontWeight="800" style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>{centre}</text>}
+      {centre && <text x={size / 2} y={size / 2 + (sub ? 3 : 6)} textAnchor="middle" fill="#fff" fontSize="20" fontWeight="800" style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontVariantNumeric: 'tabular-nums' }}>{centre}</text>}
+      {centre && sub && <text x={size / 2} y={size / 2 + 16} textAnchor="middle" fill="rgba(255,255,255,0.78)" fontSize="10" fontWeight="600" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '0.04em' }}>{sub}</text>}
       <style>{`@keyframes academy-ring { from { stroke-dashoffset: var(--ring-from); } } @media (prefers-reduced-motion: reduce) { circle { animation: none !important; } }`}</style>
     </svg>
   );

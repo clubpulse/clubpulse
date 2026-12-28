@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import '@/components/phase08/p8.css';
 import { registerJuniorAction, setJuniorConsentAction } from '@/lib/actions/juniors';
 
 const DETAILS: Record<string, { label: string; detail: string }> = {
@@ -38,17 +39,17 @@ export function JuniorConsents({ childId, initial }: { childId: string; initial:
   };
 
   return (
-    <div style={{ display: 'grid', gap: 10 }}>
+    <div className="p8-parent p8-consents" style={{ display: 'grid', gap: 10 }}>
       {CONSENT_TYPES.map((type) => {
         const on = consents[type] === 'granted';
         const copy = DETAILS[type];
         return (
-          <div key={type} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', padding: '8px 0', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+          <div key={type} className="p8-consent-row" data-state={on ? 'granted' : 'none'} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', padding: '8px 0', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
             <div>
               <div style={{ fontWeight: 700 }}>{copy?.label ?? type}</div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>{copy?.detail}</div>
             </div>
-            <button type="button" disabled={pending} onClick={() => set(type, !on)} style={{ ...btn, background: on ? 'transparent' : '#C6FF1A', color: on ? '#fff' : '#0A1024', border: on ? '1px solid rgba(255,255,255,0.25)' : 0 }}>
+            <button type="button" disabled={pending} aria-pressed={on} onClick={() => set(type, !on)} style={{ ...btn, background: on ? 'transparent' : '#C6FF1A', color: on ? '#fff' : '#0A1024', border: on ? '1px solid rgba(255,255,255,0.25)' : 0 }}>
               {on ? 'Granted' : 'Not granted'}
             </button>
           </div>

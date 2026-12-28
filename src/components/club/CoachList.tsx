@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { card, cardTitle, muted } from '@/components/play/ui';
+import '@/components/phase08/p8.css';
 import type { CoachWithProfile } from '@/lib/admin/coach-service';
 import { CERT_LABELS } from '@/lib/types/coach';
 
@@ -46,7 +47,7 @@ export function CoachList({ clubId, coaches: initial }: Props) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="p8-club p8-coachlist" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Pending approval */}
       {pending.length > 0 && (
         <div style={card}>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { ChildWithConsents, ConsentType } from '@/lib/types/parent';
 import { CONSENT_LABELS, computeAge } from '@/lib/types/parent';
 import { card, cardTitle, muted, primaryBtn } from '@/components/play/ui';
+import '@/components/phase08/p8.css';
 import { linkChildAccountAction, unlinkChildAccountAction } from '@/lib/actions/child-link';
 
 interface Props {
@@ -47,7 +48,7 @@ export default function ChildrenList({ initialChildren }: Props) {
   };
 
   return (
-    <div>
+    <div className="p8-parent p8-children">
       <h3 style={cardTitle}>Registered Children ({children.length})</h3>
       {children.length === 0 && <p style={muted}>No children registered yet.</p>}
 
@@ -58,10 +59,12 @@ export default function ChildrenList({ initialChildren }: Props) {
         const isExpanded = expanded === child.id;
 
         return (
-          <div key={child.id} style={{ ...card, marginBottom: '0.5rem' }}>
+          <div key={child.id} className="p8-child" style={{ ...card, marginBottom: '0.5rem' }}>
             <div
+              className="p8-child-head" role="button" tabIndex={0} aria-expanded={isExpanded}
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
               onClick={() => setExpanded(isExpanded ? null : child.id)}
+              onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setExpanded(isExpanded ? null : child.id); } }}
             >
               <div>
                 <div style={{ fontWeight: 600, color: '#fff' }}>
@@ -132,8 +135,9 @@ export default function ChildrenList({ initialChildren }: Props) {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '0.25rem' }}>
                     {ALL_CONSENT_TYPES.map(ct => {
                       const state = consentMap.get(ct);
+                      const stateLabel = state === 'granted' ? 'Granted' : state === 'withdrawn' ? 'Withdrawn' : 'Not recorded';
                       return (
-                        <div key={ct} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <div key={ct} className="p8-consent" data-state={state ?? 'none'} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                           <span style={{
                             width: 8, height: 8, borderRadius: '50%',
                             background: state === 'granted' ? '#00C853' : state === 'withdrawn' ? '#ff5252' : 'rgba(255,255,255,0.2)',
@@ -142,6 +146,7 @@ export default function ChildrenList({ initialChildren }: Props) {
                           <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem' }}>
                             {CONSENT_LABELS[ct]}
                           </span>
+                          <span className="p8-consent-state">{stateLabel}</span>
                         </div>
                       );
                     })}

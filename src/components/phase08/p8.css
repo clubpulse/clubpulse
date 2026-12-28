@@ -1,0 +1,136 @@
+/* SHIFTUP V7 Phase 08A: Coach, Parent and Club administrator workspaces. Presentation only.
+   Scoped to .p8-role (role page), .p8-coach, .p8-parent, .p8-club and .p8-nav. No global rewrite.
+   Tokens: Carbon #101211 (media), Ivory #F5F4EF (editorial, parent only, selectively), Forest #10251E (community),
+   Graphite #252925 (technical controls), navy panels as the principal background. */
+
+.p8-role, .p8-coach, .p8-parent, .p8-club {
+  --p8-carbon: #101211; --p8-ivory: #F5F4EF; --p8-forest: #10251E; --p8-graphite: #252925;
+  --p8-navy: #0A1024; --p8-panel: #111936; --p8-hair: rgba(255,255,255,0.12);
+  --p8-display: var(--font-syne), 'Barlow Condensed', sans-serif;
+  --p8-coach: #F97316; --p8-parent: #A78BFA; --p8-admin: #F87171;
+}
+.p8-role[data-role='coach'] { --p8-rule: var(--p8-coach); }
+.p8-role[data-role='parent'] { --p8-rule: var(--p8-parent); }
+.p8-role[data-role='admin'] { --p8-rule: var(--p8-admin); }
+.p8-role { --p8-rule: #C6FF1A; }
+
+@keyframes p8-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .p8-role *, .p8-coach *, .p8-parent *, .p8-club * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Role page: calm header, no meteors, beam or glow ---------- */
+.p8-role .p8-hero { border-radius: 10px; background: var(--p8-panel); border: 1px solid var(--p8-hair); border-top: 3px solid var(--p8-rule); box-shadow: none; }
+.p8-role .p8-hero::before, .p8-role .p8-hero::after, .p8-role .p8-hero .mg-dots, .p8-role .p8-hero .mg-beam, .p8-role .p8-hero .mg-meteor, .p8-role .p8-hero .mg-live { display: none !important; }
+.p8-role .p8-hero > div[aria-hidden] { display: none; }
+.p8-role .p8-title { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #fff !important; animation: none !important;
+  font-family: var(--p8-display) !important; font-weight: 800 !important; letter-spacing: 0 !important; text-transform: uppercase; font-size: clamp(32px, 5.4vw, 52px) !important; }
+.p8-role .p8-glyph { display: none !important; }
+.p8-role .p8-hero .mg-btn { border-radius: 8px; background: #C6FF1A; color: #0A1024; box-shadow: none; }
+.p8-role .p8-hero .mg-btn::after { display: none; }
+.p8-role .p8-hero .mg-btn:hover { transform: none; box-shadow: none; filter: brightness(1.06); }
+.p8-role .p8-pages { margin-top: 20px !important; gap: 0 !important; border-bottom: 1px solid var(--p8-hair); }
+.p8-role .p8-pages .mg-pill { border-radius: 0; background: transparent; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; margin-bottom: -1px; color: rgba(255,255,255,0.74); }
+.p8-role .p8-pages .mg-pill[aria-current='page'] { color: #fff; border-bottom-color: var(--p8-rule); background: transparent; }
+.p8-role .p8-pages .mg-pill:hover { background: rgba(255,255,255,0.06); border-bottom-color: rgba(255,255,255,0.3); }
+
+/* ---------- Figures: Graphite plates with tabular Barlow numerals ---------- */
+.p8-role .mg-card { border-radius: 10px; backdrop-filter: none; background: var(--p8-panel); border: 1px solid var(--p8-hair); }
+.p8-role .mg-card::before { display: none; }
+.p8-role a.mg-card:hover, .p8-role a.mg-card:focus-visible { transform: none; box-shadow: none; border-color: rgba(255,255,255,0.4); }
+.p8-role .p8-stat { background: var(--p8-graphite); border-top: 3px solid var(--p8-rule); }
+.p8-role .p8-stat p:first-child { font-size: 12px !important; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.78) !important; }
+.p8-role .p8-stat p:nth-child(2) { font-family: var(--p8-display) !important; letter-spacing: 0 !important; font-variant-numeric: tabular-nums; }
+.p8-role .p8-stat p:nth-child(2) span { font-family: 'Inter', sans-serif; }
+.p8-role .p8-stat p:last-child { color: rgba(255,255,255,0.78) !important; }
+
+/* ---------- What is next, and the list ---------- */
+.p8-role .p8-next .mg-beam { display: none; }
+.p8-role .p8-next { border-left: 3px solid var(--p8-rule); }
+.p8-role .p8-next h2 { font-family: var(--p8-display) !important; letter-spacing: 0 !important; text-transform: uppercase; }
+.p8-role .p8-list h2 { font-size: 12px !important; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.78) !important; }
+.p8-role .p8-row { border-radius: 8px !important; background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--p8-hair) !important; padding: 12px 4px !important; }
+.p8-role .p8-rows { gap: 0 !important; }
+.p8-role a.p8-row:hover { background: rgba(255,255,255,0.05) !important; }
+.p8-role .p8-badge { border-radius: 4px !important; letter-spacing: 0.02em; }
+
+/* The Parent next panel is the one editorial surface: Ivory, used once */
+.p8-role[data-role='parent'] .p8-next { background: var(--p8-ivory); border: 1px solid var(--p8-ivory); border-left: 3px solid var(--p8-parent); }
+.p8-role[data-role='parent'] .p8-next p, .p8-role[data-role='parent'] .p8-next h2 { color: #0A1024 !important; }
+.p8-role[data-role='parent'] .p8-next p:first-of-type { color: #5B21B6 !important; }
+.p8-role[data-role='parent'] .p8-next .app-cta { color: #5B21B6 !important; }
+
+/* ---------- Tools ---------- */
+.p8-role .p8-tools .app-tile { border-radius: 10px; animation: none; background: var(--p8-panel); border: 1px solid var(--p8-hair); border-left: 3px solid var(--tile, var(--p8-rule)); min-height: 64px; }
+.p8-role .p8-tools .app-tile:hover, .p8-role .p8-tools .app-tile:focus-visible { transform: none; background: #16204A; border-color: rgba(255,255,255,0.4); border-left-color: var(--tile, var(--p8-rule)); }
+.p8-role .p8-tools .app-ico { border-radius: 8px !important; }
+.p8-role .p8-tools h2.app-section { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.78); }
+.p8-role[data-home='true'] .app-cream { border-radius: 10px; }
+
+/* ---------- Coach workspace (roster, sessions, progress) ---------- */
+.p8-coach { --p8-rule: var(--p8-coach); }
+.p8-coach [style*="border-radius: 14px"], .p8-coach [style*="border-radius: 14px;"] { border-radius: 8px !important; }
+.p8-coach button[aria-pressed] { border-radius: 6px !important; min-height: 44px !important; letter-spacing: 0.01em; }
+.p8-coach button[aria-pressed='true'] { box-shadow: inset 0 -3px 0 rgba(10,16,36,0.35); }
+.p8-coach [role='group'][aria-label] { gap: 0 !important; border: 1px solid var(--p8-hair); border-radius: 8px; width: fit-content; max-width: 100%; overflow: hidden; }
+.p8-coach [role='group'][aria-label] > button { border: 0 !important; border-right: 1px solid var(--p8-hair) !important; }
+.p8-coach [role='group'][aria-label] > button:last-child { border-right: 0 !important; }
+.p8-coach [style*="font-size: 22px"][style*="font-weight: 800"] { font-family: var(--p8-display); font-size: 30px !important; letter-spacing: 0; }
+.p8-coach h1 { font-family: var(--p8-display); text-transform: uppercase; letter-spacing: 0; }
+.p8-coach [style*="width: 38px"][style*="border-radius: 11px"] { border-radius: 6px !important; background: var(--p8-graphite) !important; }
+.p8-coach > div[style*="border-radius"], .p8-coach > div > div[style*="border-radius"] { box-shadow: none; }
+
+/* ---------- Parent workspace (My Juniors, consent) ---------- */
+.p8-parent { --p8-rule: var(--p8-parent); }
+.p8-parent .p8-child { border-radius: 8px !important; background: var(--p8-panel) !important; border: 1px solid var(--p8-hair) !important; border-left: 3px solid var(--p8-parent) !important; padding: 14px 16px !important; }
+.p8-parent .p8-child-head { min-height: 44px; }
+.p8-parent .p8-child-head:focus-visible { outline-offset: 4px; }
+.p8-parent .p8-consent { gap: 8px !important; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.p8-parent .p8-consent > span:nth-child(2) { flex: 1; color: rgba(255,255,255,0.86) !important; }
+.p8-parent .p8-consent-state { flex: none; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; color: rgba(255,255,255,0.72); }
+.p8-parent .p8-consent[data-state='granted'] .p8-consent-state { color: #7CE6A1; }
+.p8-parent .p8-consent[data-state='withdrawn'] .p8-consent-state { color: #FF9A9A; }
+.p8-parent button { min-height: 36px; border-radius: 6px !important; }
+
+/* ---------- Club administrator workspace ---------- */
+.p8-club { --p8-rule: var(--p8-admin); }
+.p8-club .p8-club-head { border-radius: 10px; background: var(--p8-panel); border-top: 3px solid var(--p8-admin); box-shadow: none; }
+.p8-club .p8-club-head h1 { font-family: var(--p8-display); text-transform: uppercase; letter-spacing: 0; }
+.p8-club .p8-club-head [role='status'] { border-radius: 4px; }
+.p8-club .p8-panel { border-radius: 10px; background: var(--p8-panel); }
+.p8-club .p8-panel > div:first-child h2 { font-size: 12px; letter-spacing: 0.08em; color: rgba(255,255,255,0.86); border-left: 3px solid var(--p8-admin); padding-left: 8px; }
+.p8-club .p8-panel > div:first-child p { color: rgba(255,255,255,0.7); }
+.p8-club .p8-kpi { border-radius: 10px; background: var(--p8-graphite); border-top: 3px solid var(--p8-admin); }
+.p8-club .p8-kpi p:first-child { color: rgba(255,255,255,0.78); }
+.p8-club .p8-kpi p:nth-child(2) { font-family: var(--p8-display); font-weight: 800; font-size: 34px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.p8-club .p8-kpi p:last-child:not(:nth-child(2)) { color: rgba(255,255,255,0.72); }
+.p8-club .p8-chip { border-radius: 4px; }
+.p8-club .p8-table th { color: rgba(255,255,255,0.74); border-bottom-color: rgba(255,255,255,0.22); }
+.p8-club .p8-table tbody tr:nth-child(even) td { background: rgba(255,255,255,0.025); }
+.p8-club .p8-table td { font-variant-numeric: tabular-nums; }
+.p8-club.p8-coachlist button { min-height: 40px; border-radius: 6px; }
+
+/* ---------- Role navigation: clearer selected state (destinations, order and visibility untouched) ---------- */
+.app-v6 .app-sidebar .cp-nav-row { border-radius: 8px !important; position: relative; }
+.app-v6 .app-sidebar .cp-nav-row[aria-current='page'] { background: rgba(198,255,26,0.12) !important; color: #C6FF1A !important; font-weight: 700 !important; box-shadow: inset 3px 0 0 #C6FF1A; }
+.app-v6 .app-sidebar .cp-nav-row[aria-current='page']::after { content: ''; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #C6FF1A; }
+
+/* My Juniors and the junior record */
+.p8-juniors h1 { font-family: var(--p8-display) !important; text-transform: uppercase; letter-spacing: 0 !important; }
+.p8-junior-list { display: flex; flex-direction: column; border-top: 1px solid var(--p8-hair); }
+.p8-junior { border-bottom: 1px solid var(--p8-hair); }
+.p8-junior-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 8px; color: #fff; text-decoration: none; border-left: 3px solid transparent; }
+.p8-junior[data-linked='true'] .p8-junior-row { border-left-color: var(--p8-parent); }
+a.p8-junior-row:hover { background: rgba(255,255,255,0.05); }
+.p8-junior-mark { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 6px; background: var(--p8-graphite); color: #C4B5FD; }
+.p8-junior-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.p8-junior-name { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.p8-junior-sub { font-size: 13px; color: rgba(255,255,255,0.78); margin-top: 2px; }
+.p8-junior-status { flex: none; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.3); color: #fff; }
+.p8-junior-status[data-state='granted'] { color: #7CE6A1; border-color: rgba(124,230,161,0.5); }
+.p8-junior-status[data-state='needed'] { color: #FBBF24; border-color: rgba(251,191,36,0.55); }
+.p8-junior-go { flex: none; color: rgba(255,255,255,0.78); display: inline-flex; }
+@media (max-width: 520px) { .p8-junior-row { flex-wrap: wrap; } .p8-junior-main { flex: 1 1 calc(100% - 96px); } .p8-junior-status { margin-left: 48px; } .p8-junior-go { margin-left: auto; } }
+.p8-consent-row { border-top: 1px solid var(--p8-hair) !important; }
+.p8-consents button[aria-pressed] { border-radius: 6px !important; min-height: 44px; min-width: 112px; font-weight: 700 !important; }
+.p8-consents button[aria-pressed='true']::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #7CE6A1; }

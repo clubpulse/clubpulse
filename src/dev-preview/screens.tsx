@@ -13,6 +13,7 @@ import { ListRow, PageTitle } from '@/components/app/blocks';
 import { batMetrics, comparison, sidePose, trajectory, trend, SIZE } from './fixtures';
 import { TodayPreview, ProgressPreview, SchedulePreview, HomePreview, StatesPreview } from './playerHome';
 import { Replay, EmptyReplay, NetLabDiagramsPreview } from './clients';
+import { RolePreview, RoleNotHeldPreview, MyJuniorsPreview, JuniorRecordPreview, ConsentPreview, CoachListPreview, CoachScreen, ClubPreview, StatesPreview as RoleStatesPreview } from './phase08';
 import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, WellnessOverviewPreview, CommunityFeedPreview, CommunityClosedPreview } from './phase07';
 
 export type Screen = { id: string; priority: 1 | 2 | 3; title: string; component: string; state: string; render: () => ReactNode };
@@ -58,6 +59,28 @@ export const SCREENS: Screen[] = [
   { id: 'replay-3d-empty', priority: 1, title: '3D replay, nothing to show', component: 'ReplayEmpty', state: 'empty', render: () => <EmptyReplay /> },
   { id: 'performance', priority: 1, title: 'Performance and progress', component: 'StreakCard, ComparisonPanel', state: 'populated', render: () => (
     <Box label="invented streak and trend"><StreakCard info={{ streakDay: 12, loggedToday: true, protectedToday: false, atRisk: false }} /><ComparisonPanel comparison={comparison} trend={trend} /></Box>) },
+  { id: 'coach-home', priority: 1, title: 'Coach Home', component: 'RolePageView', state: 'populated', render: () => <RolePreview role="coach" state="populated" /> },
+  { id: 'coach-home-empty', priority: 1, title: 'Coach Home, nothing booked', component: 'RolePageView', state: 'empty', render: () => <RolePreview role="coach" state="empty" /> },
+  { id: 'coach-roster', priority: 1, title: 'Coach roster (My Students)', component: 'CoachRoster', state: 'populated', render: () => <CoachScreen kind="students" /> },
+  { id: 'coach-reviews', priority: 1, title: 'Coach analysis review queue', component: 'CoachRoster (reviews)', state: 'populated', render: () => <CoachScreen kind="reviews" /> },
+  { id: 'coach-sessions', priority: 1, title: 'Coaching operations (My Sessions)', component: 'CoachDashboard', state: 'populated', render: () => <CoachScreen kind="sessions" /> },
+  { id: 'coach-progress', priority: 2, title: 'Coach players progress', component: 'PlayersProgress', state: 'populated', render: () => <CoachScreen kind="progress" /> },
+  { id: 'coach-not-held', priority: 2, title: 'Coach page without the role', component: 'RoleNotHeld', state: 'unavailable', render: () => <RoleNotHeldPreview /> },
+  { id: 'parent-home', priority: 1, title: 'Parent Home', component: 'RolePageView', state: 'populated', render: () => <RolePreview role="parent" state="populated" /> },
+  { id: 'parent-home-empty', priority: 1, title: 'Parent Home, no juniors', component: 'RolePageView', state: 'empty', render: () => <RolePreview role="parent" state="empty" /> },
+  { id: 'my-juniors', priority: 1, title: 'My Juniors', component: 'MyJuniorsView', state: 'populated', render: () => <MyJuniorsPreview state="populated" /> },
+  { id: 'my-juniors-empty', priority: 1, title: 'My Juniors, none linked', component: 'MyJuniorsView', state: 'empty', render: () => <MyJuniorsPreview state="empty" /> },
+  { id: 'junior-record', priority: 1, title: 'Junior record and consent choices', component: 'JuniorConsents', state: 'populated', render: () => <JuniorRecordPreview /> },
+  { id: 'consent-list', priority: 1, title: 'Consent and safeguarding presentation', component: 'ChildrenList', state: 'populated', render: () => <ConsentPreview state="populated" /> },
+  { id: 'consent-list-empty', priority: 2, title: 'Consent list, none registered', component: 'ChildrenList', state: 'empty', render: () => <ConsentPreview state="empty" /> },
+  { id: 'club-home', priority: 1, title: 'Club Admin Home', component: 'RolePageView', state: 'populated', render: () => <RolePreview role="admin" state="populated" /> },
+  { id: 'club-home-empty', priority: 1, title: 'Club Admin Home, nothing waiting', component: 'RolePageView', state: 'empty', render: () => <RolePreview role="admin" state="empty" /> },
+  { id: 'club-dashboard', priority: 1, title: 'Club management dashboard (admin)', component: 'ClubDashboard', state: 'populated', render: () => <ClubPreview role="admin" /> },
+  { id: 'club-dashboard-head', priority: 2, title: 'Club dashboard, head coach', component: 'ClubDashboard', state: 'populated', render: () => <ClubPreview role="head_coach" /> },
+  { id: 'club-dashboard-welfare', priority: 2, title: 'Club dashboard, welfare officer', component: 'ClubDashboard', state: 'populated', render: () => <ClubPreview role="welfare_officer" /> },
+  { id: 'club-coaches', priority: 1, title: 'Club coaches (approvals)', component: 'CoachList', state: 'populated', render: () => <CoachListPreview state="populated" /> },
+  { id: 'club-coaches-empty', priority: 2, title: 'Club coaches, none yet', component: 'CoachList', state: 'empty', render: () => <CoachListPreview state="empty" /> },
+  { id: 'role-states', priority: 2, title: 'Loading presentation', component: 'AppRouteSkeleton', state: 'loading', render: () => <RoleStatesPreview /> },
   { id: 'nav-only', priority: 2, title: 'Navigation chrome only', component: 'Sidebar, Navbar, SectionTabs, BottomNav', state: 'populated', render: () => (
     <Box label="navigation for the chosen audience"><PageTitle>Navigation preview</PageTitle><ListRow icon="cal" title="Row component" sub="Existing ListRow" tag="Tag" /></Box>) },
 ];

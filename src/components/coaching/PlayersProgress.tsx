@@ -1,5 +1,7 @@
 'use client';
 
+import '@/components/phase08/p8.css';
+
 import { AppIcon } from '@/components/app/AppIcon';
 // For a coach: the players they work with, and each one's technique progress. Opening a player
 // shows, for each kind of analysis they have saved, the latest against the one before and the
@@ -56,7 +58,7 @@ export function PlayersProgress({ embedded = false, only }: { embedded?: boolean
   if (only) {
     const state = loaded[only];
     return (
-      <section style={{ fontFamily: "'Inter', sans-serif" }}>
+      <section className="p8-coach" style={{ fontFamily: "'Inter', sans-serif" }}>
         {(!state || state.state === 'loading') && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>Loading…</p>}
         {state?.state === 'error' && <p style={{ fontSize: '13px', color: '#F87171' }}>{state.message}</p>}
         {state?.state === 'ready' && state.progress.length === 0 && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>This student has not saved a technique analysis yet.</p>}
@@ -74,7 +76,7 @@ export function PlayersProgress({ embedded = false, only }: { embedded?: boolean
   }
 
   return (
-    <section style={{ marginTop: embedded ? 0 : '28px', fontFamily: "'Inter', sans-serif" }}>
+    <section className="p8-coach" style={{ marginTop: embedded ? 0 : '28px', fontFamily: "'Inter', sans-serif" }}>
       {!embedded && <h3 style={{ margin: '0 0 4px', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '15px', color: '#fff' }}>Players&apos; progress</h3>}
       {!embedded && <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
         Technique analyses saved by players you have a confirmed or completed session with.

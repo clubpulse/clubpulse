@@ -10,6 +10,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AppIcon } from '@/components/app/AppIcon';
 import { PageTitle, Note } from '@/components/app/blocks';
+import '@/components/phase08/p8.css';
 
 type Student = { id: string; name: string; junior: boolean; sessions: number; lastSession: string; mark: number | null; fix: string | null; blocked: boolean };
 type Data = { access: 'full' | 'limited'; students: Student[] };
@@ -127,7 +128,7 @@ export function CoachRoster({ mode }: { mode: 'students' | 'reviews' }) {
     const done = visible.filter((s) => s.mark !== null);
     const shown = view === 'pending' ? pending : done;
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "'Inter', sans-serif" }}>
+      <div className="p8-coach" style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "'Inter', sans-serif" }}>
         <PageTitle tag={data ? `${pending.length} PENDING` : undefined}>Student Clips</PageTitle>
         {loading}
         {notACoach && setUp}
@@ -159,7 +160,7 @@ export function CoachRoster({ mode }: { mode: 'students' | 'reviews' }) {
 
   const shown = students.filter((s) => filter === 'all' || (filter === 'adult' ? !s.junior : s.junior));
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "'Inter', sans-serif" }}>
+    <div className="p8-coach" style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "'Inter', sans-serif" }}>
       <div>
         <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>{data ? `Active roster · ${plural(students.length, 'player')}` : 'Active roster'}</div>
         <PageTitle>My Students</PageTitle>

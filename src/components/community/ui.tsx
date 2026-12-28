@@ -3,7 +3,9 @@
 import { useState, useTransition, type ReactNode } from 'react';
 import { BATTING_STYLE_LABELS, BOWLING_STYLE_LABELS, PRIMARY_ROLE_LABELS } from '@/lib/types/cricket-cv';
 
-export const cardStyle = { background: '#111936', border: '1px solid rgba(255,255,255,0.1)', borderLeft: '3px solid #60A5FA', borderRadius: 10, padding: 20 } as const;
+export const cardStyle = { background: '#111936', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, padding: 20 } as const;
+/** A status or selection card: the blue rule marks what needs attention or is selected, never every card. */
+export const statusCardStyle = { ...cardStyle, borderLeft: '3px solid #60A5FA' } as const;
 const btn = { background: '#C6FF1A', color: '#0A1024', border: 0, borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer' } as const;
 const ghost = { ...btn, background: 'transparent', color: 'inherit', border: '1px solid rgba(255,255,255,0.25)' } as const;
 
@@ -30,7 +32,7 @@ export function ReportButton({ run }: { run: (reason: string) => Promise<R> }) {
 
 export function ClosedNotice({ children }: { children?: ReactNode }) {
   return (
-    <div style={cardStyle}>
+    <div style={statusCardStyle}>
       <h2 style={{ marginTop: 0 }}>The Community is not open yet</h2>
       <p>We are finishing the safeguarding checks before people can connect across clubs. {children}</p>
     </div>

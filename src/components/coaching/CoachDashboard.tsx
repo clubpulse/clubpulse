@@ -8,6 +8,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { AppIcon } from '@/components/app/AppIcon';
+import '@/components/phase08/p8.css';
 import { PageTitle, Note } from '@/components/app/blocks';
 import { completeSession, updateBookingStatus } from '@/lib/actions/coaching';
 import { formatScores } from '@/lib/utils/format';
@@ -87,7 +88,7 @@ export function CoachDashboard() {
   const notACoach = error === NOT_A_COACH;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "'Inter', sans-serif" }}>
+    <div className="p8-coach" style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "'Inter', sans-serif" }}>
       <PageTitle tag={data ? `${upcoming.length} UPCOMING` : undefined}>My Sessions</PageTitle>
       {!data && !error && <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>Loading…</p>}
       {notACoach && (
