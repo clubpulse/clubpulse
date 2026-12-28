@@ -1,6 +1,7 @@
 import { requireUser } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
 import { ChatWindow, type DisplayMessage } from '@/components/companion/ChatWindow';
+import { getPaidAccess } from '@/lib/billing/access';
 
 export default async function CompanionPage() {
   const user = await requireUser();
@@ -19,5 +20,7 @@ export default async function CompanionPage() {
     ? (data.messages as { role: 'user' | 'assistant'; content: string }[]).map((m) => ({ role: m.role, content: m.content }))
     : [];
 
-  return <ChatWindow initialMessages={messages} initialConversationId={data?.id ?? null} />;
+  // The same check the route makes. If it cannot be read the chat stays open and the route decides.
+  const access = await getPaidAccess(user.id, user.email).catch(() => null);
+  return <ChatWindow initialMessages={messages} initialConversationId={data?.id ?? null} access={access && !access.allowed ? 'plan' : 'open'} />;
 }

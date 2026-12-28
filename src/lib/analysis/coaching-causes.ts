@@ -59,7 +59,7 @@ const RULES: Record<string, CauseRule> = {
     },
   },
   armStraightness: {
-    problem: () => 'Bowling arm is bending',
+    problem: () => 'Bowling elbow angle is closing',
     picks: [
       {
         when: (valueOf) => (valueOf('armUpright') ?? 0) > 25 || (valueOf('trunkTilt') ?? 0) > 30 || (valueOf('sideBend') ?? 0) > 30,

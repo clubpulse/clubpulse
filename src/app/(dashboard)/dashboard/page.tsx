@@ -15,7 +15,7 @@ import { getMyFixtures } from '@/lib/actions/availability';
 import { formatScores } from '@/lib/utils/format';
 import { NextMatchCard } from '@/components/dashboard/NextMatchCard';
 import { getAudience } from '@/lib/nav/audience';
-import { asAdmin, playsCricket } from '@/lib/nav/menu';
+import { asAdmin, isParked, playsCricket } from '@/lib/nav/menu';
 import { getAdminClubIds } from '@/lib/mobile/club-data';
 import { PILLARS, pillarCounts } from '@/lib/nav/pillars';
 import { getPillarFacts } from '@/lib/nav/pillar-facts';
@@ -28,8 +28,9 @@ import { TodayPlayer } from '@/components/home/TodayPlayer';
 import { HomeTabs } from '@/components/home/HomeTabs';
 import { PlayerProgress } from '@/components/home/PlayerProgress';
 import { PlayerSchedule } from '@/components/home/PlayerSchedule';
-import { nextStep } from '@/lib/home/cards';
-import { daysAgoIso } from '@/lib/utils/dates';
+import { getPaidAccess } from '@/lib/billing/access';
+import { loadBookings } from '@/lib/home/player-home.server';
+import { empty, failed, fixtureItems, mergeSchedule, ok, upcomingBookingItems, type FixtureRow, type Loaded, type ScheduleItem } from '@/lib/home/player-home';
 
 const SYNE = "var(--font-syne), 'Barlow Condensed', sans-serif";
 const hint: CSSProperties = { fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' };
@@ -86,13 +87,27 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ? play.data.recent.slice(0, 5).map((r) => ({ id: r.id, title: r.label, amount: r.amount }))
     : activity.map((a) => ({ id: a.id, title: a.title, amount: a.amount }));
 
+  // Player Home: verified bookings, and fixtures only while the fixtures feature is open. Never a link to a parked page.
+  let schedule: Loaded<ScheduleItem[]> = empty();
+  let coachAi: 'open' | 'plan' = 'open';
+  if (playerHome) {
+    const todayUk = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+    const [bookings, access] = await Promise.all([loadBookings(supabase, user.id), getPaidAccess(user.id, user.email).catch(() => null)]);
+    const items = mergeSchedule(bookings.state === 'ok' ? upcomingBookingItems(bookings.data, todayUk) : [], fixtureItems(fixtures as FixtureRow[], !isParked('/availability')));
+    schedule = bookings.state === 'error' ? failed() : items.length ? ok(items) : empty();
+    // The same paid-access check the Coach AI route makes. If it cannot be read, the row stays open and the route decides.
+    coachAi = access && !access.allowed ? 'plan' : 'open';
+  }
+  const wellnessOpen = !audience.junior && !isParked('/wellness');
+
   // Home > Today for a player (laid out above the role cards, as in the design)
   const todayCards = page?.role === 'player' ? (
     <TodayPlayer
       userId={user.id}
       firstName={profile.success ? (profile.data.display_name || profile.data.full_name || '').trim().split(/\s+/)[0] : ''}
-      scoresThisWeek={play.success ? play.data.recent.filter((r) => r.created_at >= daysAgoIso(7)).reduce((n, r) => n + Math.max(0, r.amount), 0) : 0}
-      nextUp={fixtures[0] ? { title: `Next match v ${(fixtures[0] as { opponent?: string | null }).opponent ?? 'TBC'}`, detail: String((fixtures[0] as { match_date?: string }).match_date ?? ''), href: '/availability' } : (() => { const n = nextStep({ clipToday: false }); return { title: n.title, detail: n.detail, href: n.href }; })()}
+      schedule={schedule}
+      coachAi={coachAi}
+      wellnessOpen={wellnessOpen}
     />
   ) : null;
 
@@ -108,7 +123,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               initial={segParam === 'progress' || segParam === 'schedule' ? segParam : 'today'}
               today={todayCards}
               progress={<PlayerProgress userId={user.id} />}
-              schedule={<PlayerSchedule fixtures={fixtures as never[]} />}
+              schedule={<PlayerSchedule schedule={schedule} />}
             />
           ) : roleData ? (
             <>

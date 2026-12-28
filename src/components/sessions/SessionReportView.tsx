@@ -123,13 +123,13 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
             </div>
           )}
 
-          {(detail.speedKph !== null || detail.line || detail.length) && (
+          {(detail.line || detail.length) && (
             <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>
-              {[detail.speedKph !== null ? `${detail.speedKph} km/h` : null, detail.line, detail.length].filter(Boolean).join(' · ')}
+              {[detail.line, detail.length].filter(Boolean).join(' · ')}
             </p>
           )}
 
-          <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}><span style={{ fontWeight: 700, color: CREAM }}>One fix: </span>{detail.fix ?? 'No fix saved for this ball.'}</p>
+          <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}><span style={{ fontWeight: 700, color: CREAM }}>Technical focus: </span>{detail.fix ?? 'No technical focus saved for this ball.'}</p>
 
           <CoachNotes notes={notes[detail.id] ?? []} ballId={detail.id} viewer={viewer} />
           {viewer === 'coach' && <NoteComposer key={detail.id} ballId={detail.id} ballNumber={detail.n} />}

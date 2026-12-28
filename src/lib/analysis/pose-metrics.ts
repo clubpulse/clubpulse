@@ -198,8 +198,8 @@ const METRICS: Record<Mode, MetricDef[]> = {
     { key: 'frontKnee', label: 'Front knee brace', unit: '°', ideal: [130, 180], best: 150, tolerance: 25,
       tip: 'Land on a firm front leg, around 150° at the knee, to transfer momentum into the ball.' },
     // About 10° of what looks like a bend is pose-estimation error, so 159° is still a straight arm.
-    { key: 'armStraightness', label: 'Bowling arm straightness', unit: '°', ideal: [150, 180], best: 170, tolerance: 20,
-      tip: 'Keep the bowling arm as straight as possible from shoulder height to release.' },
+    { key: 'armStraightness', label: 'Bowling elbow angle', unit: '°', ideal: [150, 180], best: 170, tolerance: 20,
+      tip: 'Keep the bowling arm long from shoulder height to release. This is the elbow angle seen from one camera, so treat it as an estimate.' },
     { key: 'armUpright', label: 'Arm position at release', unit: '°', ideal: [0, 20], best: 5, tolerance: 35,
       tip: 'Release with the arm at the top of its arc, close to vertical from the side. Letting go early or late costs bounce and accuracy.' },
     { key: 'trunkTilt', label: 'Forward lean at release', unit: '°', ideal: [5, 25], tolerance: 20,

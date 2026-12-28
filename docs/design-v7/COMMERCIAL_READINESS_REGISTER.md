@@ -51,3 +51,6 @@ Extend the existing switch pattern rather than building new payment logic:
 
 ## 5. Owner decision list
 1. Benefits per paid tier (players, coaches, parent pass). 2. Single or split billing provider. 3. Scores rate and gift-card tiers. 4. Whether the verified-club 20% saving is public. 5. Club plan launch terms. 6. Whether earning is on at launch. 7. Whether to adopt the release safeguard above.
+
+## Phase 4.1 note
+No entitlement, paid-plan switch, Scores conversion, gift-card, earning/redemption or payment change was made. Coach AI now shows its paid-plan requirement before sending, using the existing `getPaidAccess` check. The 500-per-pound benchmark remains a proposal subject to commercial approval and migration planning. The Coach AI prompt conflict is logged in `phase-4-1/PHASE_7_EDITORIAL_REGISTER.md`.

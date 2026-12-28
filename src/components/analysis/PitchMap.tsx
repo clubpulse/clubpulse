@@ -294,10 +294,6 @@ export default function PitchMap({
       {/* Stats row */}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
         <StatPill
-          label="Release speed"
-          value={speedKph != null ? `${speedKph} kph` : '—'}
-        />
-        <StatPill
           label="Swing"
           value={swingAmt}
         />

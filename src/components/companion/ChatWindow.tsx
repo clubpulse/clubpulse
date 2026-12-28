@@ -6,21 +6,25 @@ import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { ChatInput } from '@/components/companion/ChatInput';
 import { ChatMessage } from '@/components/companion/ChatMessage';
+import { ActionLink, UnavailableState } from '@/components/app/kit';
 
 export type DisplayMessage = { role: 'user' | 'assistant'; content: string };
 
 const STARTERS = [
   'How can I score more runs this season?',
   'Give me a 20-minute net session for bowlers',
-  'What should I eat before a match?',
+  'How should I warm up before a match?',
 ];
 
 export function ChatWindow({
   initialMessages,
   initialConversationId,
+  access = 'open',
 }: {
   initialMessages: DisplayMessage[];
   initialConversationId: string | null;
+  /** 'plan' when the paid-access check says this account needs a plan. The server still makes the final decision. */
+  access?: 'open' | 'plan';
 }) {
   const [messages, setMessages] = useState<DisplayMessage[]>(initialMessages);
   const [conversationId, setConversationId] = useState<string | null>(initialConversationId);
@@ -78,11 +82,11 @@ export function ChatWindow({
         padding: '14px 18px',
       }}>
         <div>
-          <p style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '22px', letterSpacing: '-0.02em', color: '#fff' }}>
+          <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '22px', letterSpacing: '-0.02em', color: '#fff' }}>
             Coach AI
-          </p>
+          </h1>
           <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-            Personal cricket coaching based on your stats
+            AI assistant. Answers use your recent activity and analyses.
           </p>
         </div>
         {messages.length > 0 && (
@@ -90,9 +94,18 @@ export function ChatWindow({
         )}
       </div>
 
+      <p style={{ margin: 0, padding: '8px 18px', fontSize: '12px', lineHeight: 1.45, color: 'rgba(255,255,255,0.78)', borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
+        You are talking to an AI assistant, not a person. It is not medical advice: for an injury or pain, see a physio or your GP.
+      </p>
+
       {/* Messages */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        {messages.length === 0 && (
+      <div role="log" aria-label="Conversation with Coach AI" aria-live="polite" style={{ flex: 1, overflowY: 'auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {access === 'plan' && (
+          <UnavailableState title="Coach AI is part of a paid plan" action={<ActionLink href="/plan">See My plan</ActionLink>}>
+            Your account does not include it at the moment. Nothing you type here will be sent.
+          </UnavailableState>
+        )}
+        {access === 'open' && messages.length === 0 && (
           <div style={{ marginTop: '24px', textAlign: 'center' }}>
             <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '0 0 16px' }}>
               Ask anything about your game, fitness or Scores.
@@ -133,7 +146,7 @@ export function ChatWindow({
         <div ref={bottomRef} />
       </div>
 
-      <ChatInput onSend={send} disabled={sending} />
+      <ChatInput onSend={send} disabled={sending || access === 'plan'} />
     </div>
   );
 }

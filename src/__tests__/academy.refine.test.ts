@@ -17,7 +17,7 @@ describe('fix-it drills', () => {
   });
 
   it('points a low bowling arm at the bowling action', () => {
-    expect(fixForMark('armStraightness', 'bowling', 'Bowling arm straightness', 50).lessonId).toBe('skills-bowling-action');
+    expect(fixForMark('armStraightness', 'bowling', 'Bowling elbow angle', 50).lessonId).toBe('skills-bowling-action');
   });
 });
 

@@ -200,8 +200,9 @@ function poseHeadline(json: SessionJson | null): string {
 }
 
 function ballHeadline(json: SessionJson | null): string {
-  const speed = num(json?.speed_kph);
-  return speed != null ? `${speed.toFixed(1)} km/h` : 'Ball track';
+  // Ball-track speed assumes the frame is one pitch wide and has no calibration, so it is never shown as a measurement.
+  void json;
+  return 'Ball track';
 }
 
 /** `rows` in any order. Development reads them oldest first. */
@@ -228,7 +229,6 @@ export function summariseDevelopment(rows: AnalysisRow[]): DevelopmentReport {
   }
 
   const metrics = [
-    metricOf('speed', 'bowling', 'Delivery speed', speeds, ' km/h', true, 0, 300),
     metricOf('swing', 'bowling', 'Swing', swings, ' px', true, 0, 500),
     metricOf('overall', 'technique', 'Overall technique', overall, '/100', true, 0, 100),
     ...poseOrder.map((key) => {

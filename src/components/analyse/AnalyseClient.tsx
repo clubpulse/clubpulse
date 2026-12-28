@@ -2067,7 +2067,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                             <li key={row.key} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm"
                               style={{ background: 'rgba(240,226,190,0.06)', border: isFix ? '1px solid rgba(198,255,26,0.5)' : '1px solid transparent' }}>
                               <span className="min-w-0 flex-1 truncate text-neutral-200">{row.label}</span>
-                              {isFix && <span className="text-xs font-semibold text-[#C6FF1A]">One fix</span>}
+                              {isFix && <span className="text-xs font-semibold text-[#C6FF1A]">Technical focus</span>}
                               <span className="w-8 text-right font-semibold tabular-nums" style={{ color: scoreColour(row.score) }}>{row.score}</span>
                             </li>
                           );
@@ -2093,7 +2093,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 )}
                 {!hidden && fix && (
                   <p className="mt-2 text-sm leading-relaxed text-white">
-                    <span className="text-[#BEBEC4]">One fix. </span>{fix.fix}
+                    <span className="text-[#BEBEC4]">Technical focus. </span>{fix.fix}
                   </p>
                 )}
                 {!hidden && weak && (
@@ -2184,7 +2184,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               ) : coaching.summary ? (
                 <dl className="mt-2 space-y-2 text-sm leading-snug text-neutral-100">
                   <div><dt className="text-xs uppercase tracking-wide text-neutral-400">Went well</dt><dd>{coaching.summary.wentWell}</dd></div>
-                  <div><dt className="text-xs uppercase tracking-wide text-neutral-400">One fix</dt><dd className="font-medium text-white">{coaching.summary.oneFix}</dd></div>
+                  <div><dt className="text-xs uppercase tracking-wide text-neutral-400">Technical focus</dt><dd className="font-medium text-white">{coaching.summary.oneFix}</dd></div>
                   <div><dt className="text-xs uppercase tracking-wide text-neutral-400">Next drill</dt><dd>{coaching.summary.nextDrill}</dd></div>
                   {coaching.summary.progress && <div><dt className="text-xs uppercase tracking-wide text-neutral-400">Progress</dt><dd>{coaching.summary.progress}</dd></div>}
                 </dl>
@@ -2340,11 +2340,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             const over = extension !== null && extension > ELBOW_EXTENSION_LIMIT;
             return (
               <div className="mt-6 rounded-lg border px-4 py-3"
-                style={{ borderColor: over ? 'rgba(245,158,11,0.45)' : 'rgba(255,255,255,0.1)', background: over ? 'rgba(245,158,11,0.07)' : 'rgba(255,255,255,0.02)' }}>
+                style={{ borderColor: 'rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.02)' }}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-sm font-medium text-white">Bowling arm reference check</p>
-                  <p className="whitespace-nowrap text-sm font-semibold" style={{ color: extension === null ? 'rgba(255,255,255,0.5)' : over ? '#f59e0b' : GOLD }}>
-                    {extension === null ? 'No reading' : `Extension ${Math.round(extension)}° of ${ELBOW_EXTENSION_LIMIT}°`}
+                  <p className="text-sm font-medium text-white">Elbow extension estimate</p>
+                  <p className="whitespace-nowrap text-sm font-semibold" style={{ color: extension === null ? 'rgba(255,255,255,0.5)' : GOLD }}>
+                    {extension === null ? 'No reading' : `About ${Math.round(extension)}° estimated`}
                   </p>
                 </div>
                 {kind && (
@@ -2359,7 +2359,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 )}
                 {extension !== null && (
                   <div className="relative mt-3 h-2 rounded-full bg-neutral-800">
-                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, (extension / 30) * 100)}%`, background: over ? '#f59e0b' : GOLD }} />
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, (extension / 30) * 100)}%`, background: GOLD }} />
                     {/* The 15 degree reference line */}
                     <div className="absolute -top-1 h-4 w-0.5 bg-white/70" style={{ left: '50%' }} aria-hidden />
                   </div>
@@ -2368,16 +2368,16 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   {extension === null
                     ? 'The arm could not be read reliably from horizontal to release in this clip, so no figure is given. Film side-on in slow motion (120 or 240 frames a second) so that part of the action covers more frames.'
                     : over
-                      ? `The elbow appeared to straighten by about ${Math.round(extension)}° between the arm reaching horizontal and release (from ${Math.round(mostBent ?? 0)}° to ${Math.round(atRelease ?? 0)}°). That is above the ${ELBOW_EXTENSION_LIMIT}° reference in the Laws, so further testing is recommended: film it again side-on and from behind in slow motion, and have a qualified coach look at it.`
-                      : `The elbow appeared to straighten by about ${Math.round(extension)}° between the arm reaching horizontal and release, inside the ${ELBOW_EXTENSION_LIMIT}° reference in the Laws.`}
+                      ? `The elbow appeared to straighten by about ${Math.round(extension)}° between the arm reaching horizontal and release (from ${Math.round(mostBent ?? 0)}° to ${Math.round(atRelease ?? 0)}°). A single camera can be out by several degrees, so film it again side-on and from behind in slow motion and show a qualified coach.`
+                      : `The elbow appeared to straighten by about ${Math.round(extension)}° between the arm reaching horizontal and release (from ${Math.round(mostBent ?? 0)}° to ${Math.round(atRelease ?? 0)}°). This is an estimate from one camera.`}
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-neutral-400">
                   Extension is counted only when the elbow bends after the arm passes horizontal and then straightens before release.
                   An arm that stays straight all the way up reads zero.
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-neutral-500">
-                  Reference only, from {seen} frame{seen === 1 ? '' : 's'} of one camera. It is not a ruling on whether an action is legal
-                  and it does not count towards the score. Only a multi-camera laboratory assessment can decide that.
+                  Estimate from {seen} frame{seen === 1 ? '' : 's'} of one camera. SHIFTUP does not judge whether a bowling action is legal
+                  and this figure does not count towards the technique assessment. Only an official multi-camera laboratory assessment can decide that.
                 </p>
               </div>
             );

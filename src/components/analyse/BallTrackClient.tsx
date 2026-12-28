@@ -274,10 +274,9 @@ function DeliverySummary({ result }: { result: TrackResult }) {
     ? 'Straight'
     : result.swing_px > 0 ? 'Away swing' : 'In-swing';
 
-  const calNote = 'Release speed is a rough estimate. It is closest when filmed side-on with the whole pitch in the picture.';
+  const calNote = 'Ball speed is not shown. This clip has no pitch calibration, so a speed would not be a reliable measurement. Path, shape and bounce are estimates from one camera.';
 
   const rows: [string, string][] = [
-    ['Release speed', result.speed_kph != null ? `${result.speed_kph} kph` : '—'],
     ['Shape',      swingDir],
     ['Swing',      Math.abs(result.swing_px) < 5 ? '—' : `${Math.abs(result.swing_px).toFixed(0)} px lateral`],
     ['Bounce',     result.bounce_frame != null ? `Frame ${result.bounce_frame}` : 'Not detected'],
@@ -594,7 +593,7 @@ export function BallTrackClient() {
                 ballPositions={result.ball_positions}
                 fps={result.fps}
                 bounceFrame={result.bounce_frame}
-                releaseKph={result.speed_kph}
+                releaseKph={null}
               />
               <DeliverySummary result={result} />
 
@@ -622,7 +621,7 @@ export function BallTrackClient() {
                   pitchMap={result.pitch_map}
                   trajectory={result.trajectory}
                   resolution={result.resolution}
-                  speedKph={result.speed_kph}
+                  speedKph={null}
                   swingPx={result.swing_px}
                   bounceFrame={result.bounce_frame}
                 />

@@ -9,7 +9,7 @@ export function ClipViewToggle({ active, onSelect, onIntent }: { active: ClipVie
     background: on ? '#C6FF1A' : 'transparent', color: on ? '#0A1024' : 'rgba(240,226,190,.8)',
   }) as const;
   const tab = (view: ClipView, label: string) => (
-    <button type="button" role="tab" aria-selected={active === view} onClick={() => onSelect(view)} onPointerEnter={() => onIntent?.(view)} onFocus={() => onIntent?.(view)} style={item(active === view)}>{label}</button>
+    <button type="button" role="tab" aria-label={view === '3d' ? '3D movement visualisation' : 'Recorded footage'} aria-selected={active === view} onClick={() => onSelect(view)} onPointerEnter={() => onIntent?.(view)} onFocus={() => onIntent?.(view)} style={item(active === view)}>{label}</button>
   );
   return (
     <div role="tablist" aria-label="Clip view" style={{ display: 'inline-flex', gap: 4, padding: 4, borderRadius: 999, border: '1px solid rgba(240,226,190,.14)', background: '#0A1024', marginBottom: 16 }}>
