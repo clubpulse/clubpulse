@@ -7,6 +7,8 @@ import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { createClient } from '@/lib/supabase/server';
 import { fail, unauthorized } from '@/lib/utils/http';
 import Anthropic from '@anthropic-ai/sdk';
+import { adultFeatureAccess } from '@/lib/safeguarding/adult-features';
+import { earningPathsFor, sanitizeNudges } from '@/lib/ai/earning-paths';
 
 const client = new Anthropic();
 
@@ -26,6 +28,9 @@ export async function POST(req: NextRequest) {
   const limited = rateLimitResponse(user.id, 'earning-nudges');
   if (limited) return limited;
 
+  // Which suggestions this account may be offered is decided in code below, not by the prompt (the prompt is unchanged)
+  const adultOpen = (await adultFeatureAccess(user.id)).eligible;
+  const paths = earningPathsFor(adultOpen);
   const supabase = await createClient();
 
   // Check what they've done recently to avoid nudging things they already do
@@ -93,12 +98,14 @@ Only suggest paths they haven't used recently. Keep it motivating and specific.`
     if (!jsonMatch) throw new Error('No JSON');
 
     const parsed = JSON.parse(jsonMatch[0]) as { nudges: Nudge[] };
-    return NextResponse.json({ nudges: parsed.nudges.slice(0, 3) });
+    const allowed = sanitizeNudges(parsed.nudges ?? [], adultOpen).slice(0, 3);
+    if (allowed.length === 0) throw new Error('No allowed nudges');
+    return NextResponse.json({ nudges: allowed });
   } catch {
     // Sensible fallbacks
     const fallbacks: Nudge[] = [];
 
-    if (!hasLogged) {
+    if (!hasLogged && paths.some((p) => p.id === 'log_performance')) {
       fallbacks.push({
         id: 'log_performance',
         emoji: 'cricket-bat-and-ball',
@@ -110,7 +117,7 @@ Only suggest paths they haven't used recently. Keep it motivating and specific.`
       });
     }
 
-    if (!hasVolunteered) {
+    if (!hasVolunteered && paths.some((p) => p.id === 'volunteer')) {
       fallbacks.push({
         id: 'volunteer',
         emoji: 'happy-person-raising-one-hand',
@@ -132,6 +139,6 @@ Only suggest paths they haven't used recently. Keep it motivating and specific.`
       cta: 'Share invite link',
     });
 
-    return NextResponse.json({ nudges: fallbacks.slice(0, 3) });
+    return NextResponse.json({ nudges: sanitizeNudges(fallbacks, adultOpen).slice(0, 3) });
   }
 }

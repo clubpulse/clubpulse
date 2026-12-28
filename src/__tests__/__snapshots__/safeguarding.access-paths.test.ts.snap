@@ -9,6 +9,7 @@ exports[`every link to Wellness or Coach AI is either guarded or on a page that 
   "src/components/home/TodayPlayer.tsx",
   "src/components/layout/Sidebar.tsx",
   "src/components/wellness/v1/WellnessFrame.tsx",
+  "src/lib/ai/earning-paths.ts",
   "src/lib/nav/menu.ts",
   "src/lib/nav/pillars.ts",
   "src/lib/wellness/v1.ts",
