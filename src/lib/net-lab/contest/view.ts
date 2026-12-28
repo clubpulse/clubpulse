@@ -1,7 +1,7 @@
 // Pure. What the screens show from a call: the words for pace, line and length, the format choices, and the two cameras
 // the drawings use (the tilted ground for shots, the broadcast view for the DRS). No React here so it can be tested.
 
-import { IMPACT_FALLBACK_M, LENGTH_PACE_M, LENGTH_SPIN_M, SPIN_BELOW_KMH, WIDE_LEG_M, WIDE_LEG_TEST_M, WIDE_OFF_M, WIDE_OFF_TEST_M, PITCH_LENGTH, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT } from './constants';
+import { LOW_CONFIDENCE, IMPACT_FALLBACK_M, LENGTH_PACE_M, LENGTH_SPIN_M, SPIN_BELOW_KMH, WIDE_LEG_M, WIDE_LEG_TEST_M, WIDE_OFF_M, WIDE_OFF_TEST_M, PITCH_LENGTH, STUMPS_Y_BATTER, STUMPS_Y_BOWLER, STUMP_HALF_WIDTH, STUMP_HEIGHT } from './constants';
 import type { BallCall, Format } from './types';
 
 // ── Format choices ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -49,6 +49,19 @@ export function lengthZone(bounceY: number | null | undefined, paceMs?: number |
 export function callFacts(call: Pick<BallCall, 'evidence'>) {
   const ev = call.evidence;
   return { pace: paceKmh(ev.track?.paceMs), line: lineLabel(ev.bounce?.x ?? ev.track?.atBatter?.x), length: lengthZone(ev.bounce?.y, ev.track?.paceMs) };
+}
+
+/** Shown with any pace figure. Pace is an estimate from the pitch calibration and the video tracking; it has not been checked against radar. */
+export const PACE_ESTIMATE_NOTE = 'Estimated from the pitch calibration and the video tracking. Not radar-validated.';
+
+/**
+ * The pace tile for the contest card. The contest fit measures speed at the FIRST DETECTION of the ball, not at release, so it is
+ * named that way and is never presented as the release estimate. Below the existing call confidence threshold it is withheld.
+ */
+export function paceTile(call: Pick<BallCall, 'evidence' | 'confidence'>): { label: string; value: string } | null {
+  const kmh = paceKmh(call.evidence.track?.paceMs);
+  if (kmh == null || call.confidence < LOW_CONFIDENCE) return null;
+  return { label: 'Estimated pace at first detection', value: `${kmh} km/h` };
 }
 
 /** The wording of the foot margin: "3 cm over" or "2 cm behind", null when not read. */
