@@ -45,11 +45,11 @@ The rig is a single adult male-presenting base mesh. Skin tone, build and gender
 
 ## 6. Proposal: direct GVHMR/SMPL reconstruction (needs owner approval)
 
-Direct reconstruction would need a GPU host, the GVHMR checkout and checkpoints, stored body parameters per recording, and a way to deliver a skinned mesh to the browser. That is new infrastructure, storage and possibly an API, so it is not started. Licensing for GVHMR (PRL v1.0), SMPL and SMPL-X is recorded as confirmed in `MEDIA_ASSET_REGISTER.md`; the conditions for deployment, generated output and client-side redistribution still need to be read against the exact use before release.
+Direct reconstruction would need a GPU host, the GVHMR checkout and checkpoints, stored body parameters per recording, and a way to deliver a skinned mesh to the browser. That is new infrastructure, storage and possibly an API, so it is not started. Correction (28 December 2026, later instruction): SMPL and SMPL-X commercial licensing is available but the formal grant is pending, which supersedes the earlier wording here and in the first Phase 08 summary that said both licences had been obtained. GVHMR is installed and working locally on the owner's machine, so installation, checkpoints and model files are no longer blockers. See `GVHMR_INTEGRATION_PLAN.md`.
 
 ## 7. Exact remaining technical requirements
 
-See section H of `docs/design-v7-clean/MEDIA_ASSET_REGISTER.md`: checkpoint and model file names and paths, GPU host, conversion to skinned glTF, and owner approval for production use of the AI-assisted Grab3D base mesh.
+Superseded by the later status update: remaining blockers are the formal SMPL / SMPL-X grant and production GPU infrastructure (section H of `MEDIA_ASSET_REGISTER.md`). The Grab3D model is approved for development and prototyping only, not final production use.
 
 ## 8. Evidence
 

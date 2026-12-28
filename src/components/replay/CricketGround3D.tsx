@@ -7,7 +7,8 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GROUND, creaseLines, stumpPositions, type P3, type V3 } from '@/lib/replay/ground';
-import { batFor, figureSequence, type Pose } from '@/lib/replay/figure';
+import { batFor, type Pose } from '@/lib/replay/figure';
+import { playbackSeconds, pose33Clip } from '@/lib/replay/motion-source';
 import { landmarkError, retargetPose } from '@/lib/replay/retarget';
 import type { ReplayData } from '@/lib/replay/clip';
 
@@ -221,14 +222,15 @@ function wantRealistic(): boolean {
 
 export function CricketGround3D({ data, positionRef, visible }: { data: ReplayData; positionRef: MutableRefObject<number>; visible: boolean }) {
   const host = useRef<HTMLDivElement>(null);
-  const poses = useMemo(() => figureSequence(data.world as unknown as P3[][], { world: true, hand: data.hand }), [data.world, data.hand]);
+  const clip = useMemo(() => pose33Clip(data), [data.world, data.hand, data.span]);
+  const poses = useMemo(() => clip.frames.map((f) => f.joints as Pose), [clip]);
   const state = useRef<{ playing: boolean; visible: boolean; wake: () => void; draw?: (p: number) => void }>({ playing: false, visible, wake: () => {} });
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
   const [wasVisible, setWasVisible] = useState(visible);
   // Leaving the 3D view pauses it; coming back, it waits to be played again.
   if (wasVisible !== visible) { setWasVisible(visible); if (!visible) setPlaying(false); }
-  const seconds = Math.min(8, Math.max(2, (data.span ? data.span[1] - data.span[0] : poses.length * 0.16) * 2));
+  const seconds = playbackSeconds(clip);
 
   useEffect(() => {
     const el = host.current;

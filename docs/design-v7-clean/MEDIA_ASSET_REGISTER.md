@@ -79,8 +79,8 @@ Inspected in the repository and workspace on 28 December 2026.
 
 | Item | What was found | Licence as recorded | Deployment conditions and gaps |
 | --- | --- | --- | --- |
-| GVHMR (zju3dv) | Not installed in this workspace. No checkout, no checkpoints (`*.ckpt` search empty), no outputs. Integration code exists: `netlab/netlab/gvhmr.py` (server-side wrapper, env `NETLAB_GVHMR_DIR`, `NETLAB_GVHMR_PYTHON`), `src/lib/net-lab/contest/body.ts`, `bodyspec.ts` and `src/components/net-lab-contest/scene3d/*` (SMPL motion to rig, `SMPL_HEIGHT_M`). Feature-flagged by `NETLAB_GVHMR_ENABLED` and `NETLAB_GVHMR_USER_IDS`. | Owner confirmed on 28 December 2026 (Phase 08): project registration complete; registered organisation Cricket Gratitude Shakti Ltd; registered product ShiftUp; Project Registration License (PRL) v1.0, copyright 2026 ZJU3DV Group, Zhejiang University. Recorded as confirmed; not re-opened. | Runs only on a server with GPU, never on the phone. No code, weights or outputs are committed. Failures fall back to pose-based placement. |
-| SMPL / SMPL-X body models | None present in the repository or workspace. GVHMR's SMPL output assumes the SMPL body model files, which are licensed separately by their publisher. | Owner confirmed on 28 December 2026 (Phase 08): SMPL commercial licence obtained; SMPL-X commercial licence obtained. Recorded as confirmed; not re-opened. | The model files themselves are still not in the workspace. Before release, verify the deployment, generated-output, model-distribution and client-side redistribution conditions of each licence; do not assume the licences allow shipping the source model files to browsers. No SMPL mesh is bundled or rendered. |
+| GVHMR (zju3dv) | Installed and working on the owner's Apple Silicon iMac at `~/Code/GVHMR`, patched for CPU inference, with weights, SMPL and SMPL-X files present locally (owner statement, 28 December 2026 status update; not verified from this workspace). Not in this repository, not in any commit, not in any archive. Integration code (server-side wrapper, off by default) exists: `netlab/netlab/gvhmr.py`, `src/lib/net-lab/contest/body.ts`, `bodyspec.ts`; flags `NETLAB_GVHMR_ENABLED`, `NETLAB_GVHMR_USER_IDS`. | GVHMR project registration complete (registered organisation Cricket Gratitude Shakti Ltd; registered product ShiftUp; Project Registration License v1.0, copyright 2026 ZJU3DV Group, Zhejiang University). An Ultralytics Enterprise Licence is held. | Local use only. No ShiftUp footage may be processed until the SMPL / SMPL-X grant is formal. Not deployed and not live. Owner to confirm the two flags are unset in production. |
+| SMPL / SMPL-X body models | Present locally on the owner's machine only (owner statement). None in the repository or workspace. | **Commercial licensing is available but the formal commercial licence grant is pending.** This supersedes the earlier 28 December entry that said both licences had been obtained. | Do not bundle, upload, ship, deploy or use any file or output derived from them for ShiftUp footage until the grant is formal and its deployment, generated-output, model-distribution and client-side redistribution conditions are recorded here. |
 | Man Base Character (rigged), Grab3D | `public/net-lab/models/batter_grab3d_man_base_web.glb`, licence file alongside, notice in `THIRD_PARTY_NOTICES.md`. Used by the Net Lab contest scene rig only. | CC0 1.0. Commercial use allowed, no attribution required. | The source discloses the base mesh and textures are AI-assisted (Meshy). It is a 3D model, not a photographic asset, but the owner should confirm it is acceptable under the "no AI-generated assets" policy. 44,999 triangles after decimation, 2.7 MB. |
 | Replay viewer figure (`CricketGround3D`) | Primitive tapered limbs, torso, helmet with grille, pads, gloves and bat generated in code from the existing 33-point pose. | Own code. | Presentation only, not motion capture. |
 | Textures | Grass, clay and sky are procedural canvas textures built from fixed constants. | Own code. | No photographic textures. |
@@ -90,24 +90,16 @@ Phase 06B changes: pavilion, stands, sight screen and trees removed from the rep
 
 ## H. Phase 08B technical asset and licensing register (realistic 3D)
 
-Checked in the workspace on 28 December 2026. Licensing for GVHMR (PRL v1.0), SMPL and SMPL-X is recorded as confirmed in section G and is not repeated as an open question. What remains is technical.
+Checked in the workspace on 28 December 2026. Licensing is recorded in section G: GVHMR registration complete; Ultralytics Enterprise Licence held; SMPL and SMPL-X commercial grant pending. Installation, checkpoints and model files are no longer blockers (they exist locally on the owner's machine) and are not requested again.
 
 | Item | State | What the replay viewer uses now |
 | --- | --- | --- |
-| GVHMR checkout and checkpoints | Absent here (no checkout, no `.ckpt`, `.pth`, `.npz`). | Not used. |
-| SMPL / SMPL-X model files | Absent here. | Not used. |
-| GPU | Absent (no `nvidia-smi`). Only software WebGL (SwiftShader) is available for rendering tests. | Not applicable. |
+| GVHMR checkout, checkpoints, SMPL and SMPL-X files | Present on the owner's iMac only; not in this workspace or repository. Not requested again. | Not used. |
+| Production GPU infrastructure | Not provisioned. Options costed in `GPU_HOSTING_AND_COST_PLAN.md`. | Not applicable. |
+| GPU in this workspace | Absent. Only software WebGL (SwiftShader) is available for rendering tests. | Not applicable. |
 | Man Base Character (Grab3D, CC0, AI-assisted base mesh) | Present in the repository. Rigged GLB, 44,999 triangles, 2.7 MB. | Realistic figure in the replay viewer, driven by the existing 33-point pose through `src/lib/replay/retarget.ts`. Owner approval for production use of an AI-assisted base mesh is still required. |
 | Primitive figure | Present (code). | Lightweight fallback: used when the model cannot load or the device reports under 3 GB of memory. |
 
-Files the owner needs to supply for SMPL-based meshes or a direct GVHMR run (names as in the GVHMR README; confirm against the checkout used):
+Remaining external blockers: the formal SMPL / SMPL-X commercial licence grant, and suitable production GPU infrastructure. Cricket-specific validation, output conversion and production integration are outstanding engineering work and are planned in `CRICKET_RECONSTRUCTION_VALIDATION_PLAN.md`, `GVHMR_INTEGRATION_PLAN.md` and `GPU_HOSTING_AND_COST_PLAN.md`.
 
-- `inputs/checkpoints/gvhmr/gvhmr_siga24_release.ckpt`
-- `inputs/checkpoints/vitpose/vitpose-h-multi-coco.pth`
-- `inputs/checkpoints/hmr2/epoch=10-step=25000.ckpt`
-- `inputs/checkpoints/dpvo/dpvo.pth` (only for moving cameras)
-- `inputs/checkpoints/body_models/smplx/SMPLX_NEUTRAL.npz`, `SMPLX_MALE.npz`, `SMPLX_FEMALE.npz`
-- `inputs/checkpoints/body_models/smpl/SMPL_NEUTRAL.pkl`, `SMPL_MALE.pkl`, `SMPL_FEMALE.pkl`
-- a CUDA-capable GPU host with the GVHMR Python environment (`NETLAB_GVHMR_DIR`, `NETLAB_GVHMR_PYTHON`)
-
-To show an SMPL or SMPL-X mesh in the browser the model must be converted to a skinned glTF (decimated, with a neutral texture). That conversion, and any decision to ship it to clients, depends on the redistribution conditions above.
+The Grab3D model remains approved for development and prototyping only, not for final production use. The replay motion source is the existing 33-point pose through `src/lib/replay/motion-source.ts`; no restricted file or generated output is used anywhere in the repository.
