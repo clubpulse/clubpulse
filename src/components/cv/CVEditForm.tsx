@@ -353,7 +353,7 @@ export function CVEditForm({ cv, onSaved }: Props) {
         )}
 
         {seasonStats.length === 0 ? (
-          <p style={{ fontSize: '13px', color: '#6b7280', textAlign: 'center', padding: '24px 0' }}>
+          <p style={{ fontSize: '13px', color: '#B6BDCB', textAlign: 'center', padding: '24px 0' }}>
             No seasons added yet. Add your first season above.
           </p>
         ) : (
@@ -367,7 +367,7 @@ export function CVEditForm({ cv, onSaved }: Props) {
                       style={{
                         textAlign: i <= 1 ? 'left' : 'right',
                         padding: '6px 8px',
-                        color: '#6b7280',
+                        color: '#B6BDCB',
                         fontWeight: 600,
                         fontSize: '12px',
                         textTransform: 'uppercase',
@@ -400,7 +400,7 @@ export function CVEditForm({ cv, onSaved }: Props) {
                           background: 'none',
                           border: 'none',
                           cursor: 'pointer',
-                          color: '#6b7280',
+                          color: '#B6BDCB',
                           fontSize: '14px',
                           padding: '2px 4px',
                           borderRadius: '4px',

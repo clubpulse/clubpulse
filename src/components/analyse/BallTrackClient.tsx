@@ -79,7 +79,7 @@ function DropZone({ onFile, disabled, gate }: DropZoneProps) {
       <p style={{ fontSize: '15px', fontWeight: 600, color: '#f0ece4', marginBottom: '6px' }}>
         Drop a bowling video here
       </p>
-      <p style={{ fontSize: '12px', color: 'rgba(240,236,228,0.45)', lineHeight: 1.5 }}>
+      <p style={{ fontSize: '12px', color: 'rgba(240,236,228,0.72)', lineHeight: 1.5 }}>
         MP4 · MOV · AVI · WebM &nbsp;·&nbsp; max {MAX_MB} MB<br />
         Side-on camera angle gives the best results
       </p>

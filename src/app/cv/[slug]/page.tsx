@@ -75,7 +75,7 @@ export default async function PublicCVPage({ params }: Props) {
           <h1 style={{ color: '#f9fafb', fontSize: '20px', fontWeight: 700, margin: '0 0 8px' }}>
             CV not found
           </h1>
-          <p style={{ color: '#6b7280', fontSize: '14px', margin: '0 0 24px' }}>
+          <p style={{ color: '#B6BDCB', fontSize: '14px', margin: '0 0 24px' }}>
             This Cricket CV is not public or doesn&apos;t exist. The player may have made it private, or the link may be incorrect.
           </p>
           <a

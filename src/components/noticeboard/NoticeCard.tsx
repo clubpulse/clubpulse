@@ -52,7 +52,7 @@ export function NoticeCard({ notice }: NoticeCardProps) {
           <span style={{
             fontSize: '12px',
             fontWeight: 600,
-            color: '#6b7280',
+            color: '#B6BDCB',
             display: 'flex',
             alignItems: 'center',
             gap: '3px',

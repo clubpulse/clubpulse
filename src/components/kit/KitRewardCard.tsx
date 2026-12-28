@@ -146,12 +146,13 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
               borderRadius: '10px',
               border: 'none',
               cursor: isPending || !canAfford || outOfStock ? 'not-allowed' : 'pointer',
-              fontWeight: 600,
-              fontSize: '13px',
+              fontWeight: 700,
+              fontSize: '14px',
+              minHeight: '44px',
               fontFamily: "'Inter', sans-serif",
               transition: 'background 0.15s, opacity 0.15s',
               background: canAfford && !outOfStock ? '#C6FF1A' : 'rgba(255,255,255,0.07)',
-              color: canAfford && !outOfStock ? '#fff' : 'rgba(255,255,255,0.35)',
+              color: canAfford && !outOfStock ? '#0A1024' : 'rgba(255,255,255,0.72)',
               opacity: isPending ? 0.7 : 1,
             }}
           >
