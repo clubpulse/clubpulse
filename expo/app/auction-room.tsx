@@ -790,7 +790,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, minWidth: 68,
   },
   ratingNum: { color: colors.white, fontFamily: display.heavy, fontSize: 26 },
-  ratingLabel: { color: colors.textMuted as string, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
+  ratingLabel: { color: colors.textMuted as string, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   bidBox: { alignItems: 'center', marginTop: spacing.lg, minHeight: 104 },
   callRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 4, minHeight: 26 },
   bidPrice: { color: colors.gold, fontFamily: display.heavy, fontSize: 34 },
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
     width: '18%', height: 46, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.navyBorder, borderStyle: 'dashed',
     alignItems: 'center', justifyContent: 'center',
   },
-  slotRole: { fontSize: 10, fontWeight: '800' },
+  slotRole: { fontSize: 12, fontWeight: '800' },
   slotRating: { color: colors.white, fontSize: 15, fontWeight: '800' },
   slotEmpty: { color: colors.textSubtle, fontSize: 18 },
 

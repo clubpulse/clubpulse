@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityIndicator } from '../LogoLoader';
-import { colors, display, radius, spacing, tabularNums, touch, v7 } from '../../constants/theme';
+import { colors, display, radius, spacing, tabularNums, touch, ui, v7 } from '../../constants/theme';
 
 export type Tone = 'neutral' | 'good' | 'warn' | 'bad' | 'info';
 const TONE: Record<Tone, string> = {
@@ -224,40 +224,40 @@ export function Wrap({ children }: { children: ReactNode }) {
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   page: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl + spacing.lg },
-  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
+  eyebrow: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
   title: { fontFamily: display.heavy, fontSize: 30, lineHeight: 34, color: colors.white, letterSpacing: -0.4 },
   intro: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.78)' },
-  sectionLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)', marginBottom: -6 },
+  sectionLabel: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)', marginBottom: -6 },
   panel: { flexDirection: 'row', backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, overflow: 'hidden' },
   accent: { width: 3 },
   panelBody: { flex: 1, padding: spacing.lg, gap: spacing.sm },
   pressed: { backgroundColor: 'rgba(255,255,255,0.06)' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  tagText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
+  tagText: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.3 },
   list: { backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, overflow: 'hidden' },
   row: { minHeight: 56, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, justifyContent: 'center', gap: spacing.sm },
   rowRule: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: v7.ruleStrong },
   rowMain: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  rowTitle: { fontSize: 16, fontWeight: '600', color: colors.white },
+  rowTitle: { fontSize: 16, fontFamily: ui.semi, color: colors.white },
   rowSub: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.72)', marginTop: 2, ...tabularNums },
   btn: { minHeight: touch.min + 4, paddingHorizontal: 18, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  btnText: { fontSize: 15, fontWeight: '700' },
+  btnText: { fontSize: 15, fontFamily: ui.bold },
   chip: { minHeight: touch.min, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: v7.ruleStrong, alignItems: 'center', justifyContent: 'center' },
-  chipText: { fontSize: 14, fontWeight: '700', color: colors.white },
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
+  chipText: { fontSize: 14, fontFamily: ui.bold, color: colors.white },
+  fieldLabel: { fontSize: 13, fontFamily: ui.semi, color: 'rgba(255,255,255,0.85)' },
   input: { minHeight: touch.min + 4, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.white, backgroundColor: v7.carbon },
   hint: { fontSize: 12, color: 'rgba(255,255,255,0.72)' },
   notice: { borderLeftWidth: 3, backgroundColor: v7.graphite, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
-  noticeTitle: { fontSize: 14, fontWeight: '700', color: colors.white },
+  noticeTitle: { fontSize: 14, fontFamily: ui.bold, color: colors.white },
   noticeText: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.85)' },
   state: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
   stateText: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.78)', textAlign: 'center' },
   empty: { gap: spacing.sm, alignItems: 'flex-start', padding: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, backgroundColor: v7.carbon },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: colors.white },
+  emptyTitle: { fontSize: 16, fontFamily: ui.bold, color: colors.white },
   figureRow: { flexDirection: 'row', borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, backgroundColor: v7.carbon, overflow: 'hidden' },
   figure: { flex: 1, paddingVertical: spacing.md, paddingHorizontal: spacing.md, gap: 2, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: v7.ruleStrong },
   figureValue: { fontFamily: display.heavy, fontSize: 30, lineHeight: 32, color: colors.white, fontVariant: ['tabular-nums'] },
-  figureLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
+  figureLabel: { fontSize: 11, fontFamily: ui.bold, letterSpacing: 0.5, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { ActivityIndicator } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { api } from '../../lib/api';
@@ -58,7 +59,7 @@ export default function ProfileScreen() {
   };
 
   if (error) return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={{ padding: spacing.lg }}><CommunityError message={error} onSaved={load} /></ScrollView></SafeAreaView>;
-  if (!profile) return <SafeAreaView style={styles.safe}><ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xxl }} /></SafeAreaView>;
+  if (!profile) return <SafeAreaView style={styles.safe}><StateNotice kind="loading" title="Loading the profile" /></SafeAreaView>;
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
   name: { fontFamily: display.heavy, fontSize: 22, color: colors.white },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.08)' },
-  pick: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14 },
+  pick: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
   tagText: { fontSize: 13, fontWeight: '600', color: colors.text },
   label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, color: BLUE, textTransform: 'uppercase' },
   value: { fontSize: 15, lineHeight: 22, color: colors.text },

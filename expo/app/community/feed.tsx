@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ActivityIndicator } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -75,7 +76,7 @@ function LiveFeed() {
         {tell && <Stopped tell={tell} onClose={() => setTell(null)} />}
 
         {error && <CommunityError message={error} onSaved={load} />}
-        {!feed && !error && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!feed && !error && <StateNotice kind="loading" title="Loading the feed" />}
         {feed && feed.posts.length === 0 && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>Nothing here yet. Be the first to post.</Text>}
 
         {feed?.posts.map((p) => (
@@ -174,7 +175,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 15, fontWeight: '700', color: colors.white },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   actions: { flexDirection: 'row', gap: spacing.xl },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
   replies: { borderTopWidth: 1, borderTopColor: HAIR, paddingTop: spacing.md, gap: spacing.sm },
   reply: { fontSize: 14, lineHeight: 20, color: colors.text },
   replyInput: { flex: 1, backgroundColor: colors.background, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: HAIR },

@@ -127,6 +127,6 @@ const st = StyleSheet.create({
   markLine: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
   detailFix: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.85)' },
   actions: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  pill: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
+  pill: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontSize: 13, fontWeight: '800', color: '#FFFFFF' },
 });

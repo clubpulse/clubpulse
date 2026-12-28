@@ -61,15 +61,19 @@ export const display = { semi: 'BarlowCondensed_600SemiBold', bold: 'BarlowConde
 // Kept as a separate name for the pillar pages. It is the same face as `display`.
 export const pillarDisplay = { semi: 'BarlowCondensed_600SemiBold', bold: 'BarlowCondensed_700Bold', heavy: 'BarlowCondensed_800ExtraBold' };
 
+// The interface face, Inter, bundled with the app. One family name per weight: on Android a custom family ignores
+// `fontWeight`, so weight is chosen by name. Until it has loaded, or if it fails, text shows in the phone's own font.
+export const ui = { regular: 'Inter_400Regular', medium: 'Inter_500Medium', semi: 'Inter_600SemiBold', bold: 'Inter_700Bold' };
+
 // Scoreboard numbers: Mark, ball speed, Scores balance, session counts, ratings, streaks.
 export const statNum = { fontFamily: display.heavy, fontVariant: ['tabular-nums' as const], letterSpacing: -0.5 };
 
 export const fonts = {
-  regular: { fontSize: 15, color: colors.text },
-  small:   { fontSize: 13, color: colors.textMuted as string },
+  regular: { fontFamily: ui.regular, fontSize: 15, color: colors.text },
+  small:   { fontFamily: ui.regular, fontSize: 13, color: colors.textMuted as string },
   // Headings are set in Barlow Condensed (a condensed face reads smaller, so sizes run a step up).
   heading: { fontFamily: display.bold, fontSize: 24, color: colors.white },
-  title:   { fontSize: 16, fontWeight: '600' as const, color: colors.white },
+  title:   { fontFamily: ui.semi, fontSize: 16, color: colors.white },
   big:     { fontFamily: display.heavy, fontSize: 44, color: colors.white },
 };
 

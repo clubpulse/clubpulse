@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   chipText: { color: colors.text, fontSize: 14, fontWeight: '700' },
   ideaChip: { borderRadius: radius.pill, backgroundColor: colors.surface2, paddingHorizontal: 12, paddingVertical: 6 },
   ideaChipText: { color: colors.brandSky, fontSize: 13, fontWeight: '600' },
-  dayLabel: { color: colors.gold, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  dayLabel: { color: colors.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   lessonLink: {
     flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md, paddingTop: spacing.md,
     borderTopWidth: 1, borderTopColor: colors.border,

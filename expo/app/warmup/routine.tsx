@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: display.heavy, fontSize: 26, color: colors.white },
   para: { fontSize: 15, lineHeight: 23, color: colors.text },
   summary: { borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(244,114,182,0.45)', backgroundColor: 'rgba(244,114,182,0.10)', padding: spacing.lg, gap: 6 },
-  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: PINK },
+  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, color: PINK },
   line: { fontFamily: display.bold, fontSize: 16, lineHeight: 23, color: colors.white },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
   partTitle: { fontFamily: display.bold, fontSize: 17, color: colors.white },

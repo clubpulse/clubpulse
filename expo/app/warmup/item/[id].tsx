@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   summary: { fontSize: 15, lineHeight: 22, color: colors.textMuted as string },
   para: { fontSize: 16, lineHeight: 25, color: colors.text },
   box: { borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(244,114,182,0.4)', backgroundColor: 'rgba(244,114,182,0.08)', padding: spacing.lg, gap: spacing.sm },
-  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: PINK },
+  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, color: PINK },
   point: { flexDirection: 'row', gap: spacing.sm },
   dot: { color: PINK, fontSize: 16, lineHeight: 22, minWidth: 14 },
   drillTitle: { fontFamily: display.bold, fontSize: 17, color: colors.white },

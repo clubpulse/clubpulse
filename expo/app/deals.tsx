@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.sm,
   },
-  discountText: { color: '#22C55E', fontSize: 11, fontWeight: '800' },
+  discountText: { color: '#22C55E', fontSize: 12, fontWeight: '800' },
   dealFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   codeBadge: {
     backgroundColor: colors.surface2,
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border as string,
   },
-  codeText: { color: colors.gold, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
+  codeText: { color: colors.gold, fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
 
   retryBtn: {
     marginTop: spacing.md,

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -69,7 +70,7 @@ export default function LessonScreen() {
               </Pressable>
             </View>
           ) : (
-            <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />
+            <StateNotice kind="loading" title="Loading the lesson" />
           )}
         </View>
       </SafeAreaView>

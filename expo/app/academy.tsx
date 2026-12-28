@@ -4,6 +4,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../components/LogoLoader';
+import { StateNotice } from '../components/StateNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -57,7 +58,7 @@ export default function AcademyScreen() {
         <View style={styles.head}>
           <Text accessibilityRole="header" style={styles.title}>Academy</Text>
         </View>
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!data && !error && <StateNotice kind="loading" title="Loading the Academy" />}
         {error && (
           <View style={styles.card}>
             <Text style={fonts.regular}>{error}</Text>
