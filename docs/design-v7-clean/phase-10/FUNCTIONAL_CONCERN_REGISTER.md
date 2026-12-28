@@ -79,3 +79,13 @@ Repository defaults are not evidence of production state. `UNDER_18_LOCK_ENABLED
 | Inline-styled legacy screens | Gift cards, kit discounts, merchant wallet, Scores Pay, plan, club lists | Restyled in Phase 10C where listed in the Phase 10C report; remaining screens named there |
 | Light-theme pages on a navy product | `merchant-wallet`, `scores-pay` (white and grey surfaces) | See the Phase 10C report |
 | Shared em-dash and copy | B4 | Left as found |
+
+## Phase 11C verification notes
+
+Recorded 2026-12-28. Detail in `docs/design-v7-clean/phase-11/functional/FUNCTIONAL_CORRECTION_PROPOSALS.md` and `docs/design-v7-clean/phase-11/safeguarding/SAFEGUARDING_ELIGIBILITY_DECISION.md`.
+
+- A1, A2 confirmed at current line numbers. A2 uses one `role="status"` element with `data-kind="ok"` for failure.
+- Dialogs: eight `window.confirm` and five `window.prompt` call sites; WebView behaviour unverified.
+- Junior Wellness is contradictory across hub tabs (hidden), web sidebar (shown) and routes and APIs (reachable when consented).
+- `adult: true` menu items are hidden from juniors only in the menu; routes use `requireUser()` only.
+- `/features/players` redirects through two permanent hops.

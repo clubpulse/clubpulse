@@ -146,3 +146,13 @@ This register reconciles and extends `docs/design-v7-clean/phase-04b/COMMERCIAL_
 ## Limits
 
 Repository read only. No production database, Stripe, Square or Tango account was queried. Production feature-flag state remains unverified, so statements about what is live are conditional.
+
+## Phase 11C corrections of fact
+
+Recorded 2026-12-28. Detail in `docs/design-v7-clean/phase-11/commercial/COMMERCIAL_CORRECTION_PLAN.md`.
+
+- SQL Scores Pay and cash-out already run at 500 Scores = £1 (migration `20261111000001`), while TypeScript and UI display use 100 since commit `3b9ca459`. Preview and payout disagree if that migration is applied (production state unverified).
+- Charity and fee-offset 100-rate fallbacks are display or form-prefill only; the RPCs refuse transactions without a settings row.
+- `WalletSummary.tsx` has no importer; it is not a live 100-rate consumer.
+- Rewards V1 gift tiers (about 100 Scores = £1) conflict with the 500 Scores = £1 standard and fail safely when face value is missing.
+- Queued cash-outs store no GBP amount, so historical value is not recoverable from the database.
