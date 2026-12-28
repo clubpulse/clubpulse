@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GROUND, creaseLines, stumpPositions, type P3, type V3 } from '@/lib/replay/ground';
 import { batFor, figureSequence, type Pose } from '@/lib/replay/figure';
+import { landmarkError, retargetPose } from '@/lib/replay/retarget';
 import type { ReplayData } from '@/lib/replay/clip';
 
 // Ink, Cream and Cherry are from the V6 palette; the kit is cricket whites.
@@ -206,6 +207,18 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
  * The 3D replay. `positionRef` is how far through the clip we are (0..1); it is kept in a ref by the page so the 2D
  * and 3D views stay at the same moment without re-rendering anything. The scene stays built while `visible` is false.
  */
+
+/** Realistic figure unless the device says it cannot carry it (low memory) or it is asked for lite. Lite is the primitive body, kept as the fallback. */
+function wantRealistic(): boolean {
+  try {
+    const asked = process.env.NODE_ENV !== 'production' ? new URLSearchParams(window.location.search).get('figure') : null;
+    if (asked === 'lite') return false;
+    if (asked === 'realistic') return true;
+    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    return !(typeof mem === 'number' && mem < 3);
+  } catch { return true; }
+}
+
 export function CricketGround3D({ data, positionRef, visible }: { data: ReplayData; positionRef: MutableRefObject<number>; visible: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const poses = useMemo(() => figureSequence(data.world as unknown as P3[][], { world: true, hand: data.hand }), [data.world, data.hand]);
@@ -257,11 +270,51 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     const shadow = blobShadow();
     stand.add(shadow);
 
+    // The realistic human (the rigged model already in the repository) is a presentation layer over the same pose: `retargetPose` only reads it.
+    // The primitive body stays built and is the fallback while the model loads, if it fails, or on a device that asks for lite.
+    type RigFig = import('@/components/net-lab-contest/scene3d/rig').Figure;
+    let figure: RigFig | null = null, alive = true, worstMm = 0;
+    const loadStart = performance.now();
+    const w3 = (p: V3) => new THREE.Vector3(p.x, p.y, p.z).applyMatrix4(stand.matrixWorld);
+    const d3 = (p: V3) => new THREE.Vector3(p.x, p.y, p.z).transformDirection(stand.matrixWorld);
+    const dev = process.env.NODE_ENV !== 'production';
+    let current: Pose = poses[0];
+    const drawFigure = (pose: Pose) => {
+      if (!figure) return;
+      const t = retargetPose(pose);
+      figure.pose({
+        pelvis: w3(t.pelvis).setY(t.pelvis.y - figure.hipOffset.l.y), pelvisFwd: d3(t.pelvisFwd), chestFwd: d3(t.chestFwd), lean: t.lean, headDir: d3(t.headDir),
+        footL: { p: w3(t.footL.p), dir: d3(t.footL.dir) }, footR: { p: w3(t.footR.p), dir: d3(t.footR.dir) }, handL: w3(t.handL), handR: w3(t.handR),
+        kneeL: w3(t.kneeL), kneeR: w3(t.kneeR), elbowL: w3(t.elbowL), elbowR: w3(t.elbowR),
+      });
+      figure.setBat(w3(t.bat.grip), w3(t.bat.toe), d3(t.bat.face));
+      if (dev) {
+        // how far the rigged joints sit from the supported landmarks they follow (a check on the presentation, never an input to anything)
+        const e = landmarkError([[figure.joint('wristL'), w3(t.handL)], [figure.joint('wristR'), w3(t.handR)], [figure.joint('ankleL'), w3(t.footL.p)], [figure.joint('ankleR'), w3(t.footR.p)]].map(([a, b]) => [{ x: a.x, y: a.y, z: a.z }, { x: b.x, y: b.y, z: b.z }] as [V3, V3]));
+        worstMm = Math.max(worstMm, Math.round(e.max * 1000));
+        el.dataset.landmarkErrMm = String(worstMm);
+      }
+    };
     const draw = (p: number) => {
       const f = clamp01(p) * (poses.length - 1);
       const i = Math.min(Math.floor(f), poses.length - 1), j = Math.min(i + 1, poses.length - 1);
-      body.update(i === j ? poses[i] : blend(poses[i], poses[j], f - i));
+      current = i === j ? poses[i] : blend(poses[i], poses[j], f - i);
+      body.update(current);
+      drawFigure(current);
     };
+    if (wantRealistic()) {
+      void import('@/components/net-lab-contest/scene3d/rig').then(async (rig) => {
+        const tpl = await rig.loadRig();
+        if (!alive) return;
+        const h = Math.min(1.95, Math.max(1.3, retargetPose(poses[0]).height));
+        figure = rig.createFigure(tpl, { skin: SKIN, cap: 0x1b2a5c, kind: 'batter', scale: h / 1.8, boot: 0x1b2238 });
+        stand.updateMatrixWorld(true);
+        scene.add(figure.root);
+        body.group.visible = false;
+        if (dev) el.dataset.figure = `realistic:${Math.round(performance.now() - loadStart)}ms`;
+        drawFigure(current);
+      }).catch(() => { if (dev) el.dataset.figure = 'lite:model-unavailable'; });
+    } else if (dev) el.dataset.figure = 'lite';
     draw(clamp01(positionRef.current));
 
     const camera = new THREE.PerspectiveCamera(38, width() / height(), 0.1, 400);
@@ -288,6 +341,7 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
       last = now;
       controls.update();
       renderer.render(scene, camera);
+      if (dev) el.dataset.renderInfo = `${renderer.info.render.triangles}t/${renderer.info.render.calls}c`;
     };
     s0.draw = draw;
     s0.wake = () => {
@@ -298,6 +352,7 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     if (s0.visible) s0.wake();
 
     return () => {
+      alive = false; figure?.dispose();
       cancelAnimationFrame(raf);
       s0.wake = () => {}; s0.draw = undefined;
       window.removeEventListener('resize', onResize);
