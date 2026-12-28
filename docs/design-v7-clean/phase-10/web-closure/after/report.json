@@ -1,0 +1,1367 @@
+{
+ "plan-states-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-states-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 714.84375,
+   "clear": true
+  }
+ },
+ "plan-states-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-states-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-states-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-states-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-options-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-options-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 732.171875,
+   "clear": true
+  }
+ },
+ "plan-options-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-options-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-options-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-options-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-addon-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-addon-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 549.890625,
+   "clear": true
+  }
+ },
+ "plan-addon-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-addon-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-addon-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-addon-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 368.84375,
+   "clear": true
+  }
+ },
+ "plan-needed-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-app-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-app-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 383.34375,
+   "clear": true
+  }
+ },
+ "plan-needed-app-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-app-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-app-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "plan-needed-app-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 703.953125,
+   "clear": true
+  }
+ },
+ "packs-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-empty-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-empty-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 245.390625,
+   "clear": true
+  }
+ },
+ "packs-empty-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-empty-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-empty-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "packs-empty-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-tiles-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-tiles-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 718,
+   "clear": true
+  }
+ },
+ "offer-tiles-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-tiles-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-tiles-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-tiles-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 823,
+   "clear": false
+  }
+ },
+ "offer-sheet-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-short-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-short-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 823,
+   "clear": false
+  }
+ },
+ "offer-sheet-short-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-short-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-short-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-short-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-unlocked-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-unlocked-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 806.3333740234375,
+   "clear": false
+  }
+ },
+ "offer-sheet-unlocked-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-unlocked-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-unlocked-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "offer-sheet-unlocked-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "redeem-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "redeem-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 280,
+   "clear": true
+  }
+ },
+ "redeem-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "redeem-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "redeem-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "redeem-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 702.28125,
+   "clear": true
+  }
+ },
+ "bookings-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-empty-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-empty-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 184.5,
+   "clear": true
+  }
+ },
+ "bookings-empty-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-empty-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-empty-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "bookings-empty-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "rate-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "rate-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 356,
+   "clear": true
+  }
+ },
+ "rate-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "rate-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "rate-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "rate-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "create-listing-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "create-listing-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 168,
+   "clear": true
+  }
+ },
+ "create-listing-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "create-listing-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "create-listing-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "create-listing-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 521.1875,
+   "clear": true
+  }
+ },
+ "gift-cards-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-empty-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-empty-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 352.6875,
+   "clear": true
+  }
+ },
+ "gift-cards-empty-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-empty-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-empty-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "gift-cards-empty-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "merchant-wallet-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "merchant-wallet-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 686.859375,
+   "clear": true
+  }
+ },
+ "merchant-wallet-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "merchant-wallet-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "merchant-wallet-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "merchant-wallet-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "merchant-wallet-unavailable-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "Invalid or unexpected token"
+  ],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "merchant-wallet-unavailable-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 570.96875,
+   "clear": true
+  }
+ },
+ "merchant-wallet-unavailable-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2
+ },
+ "merchant-wallet-unavailable-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2
+ },
+ "merchant-wallet-unavailable-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2
+ },
+ "merchant-wallet-unavailable-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2
+ },
+ "scores-pay-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "scores-pay-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 529.1875,
+   "clear": true
+  }
+ },
+ "scores-pay-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "scores-pay-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "scores-pay-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "scores-pay-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 731.609375,
+   "clear": true
+  }
+ },
+ "coach-sessions-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-empty-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-empty-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 732.109375,
+   "clear": true
+  }
+ },
+ "coach-sessions-empty-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-empty-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-empty-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-empty-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "coach-sessions-unavailable-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2
+ },
+ "coach-sessions-unavailable-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 230.1875,
+   "clear": true
+  }
+ },
+ "coach-sessions-unavailable-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2
+ },
+ "coach-sessions-unavailable-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2
+ },
+ "coach-sessions-unavailable-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2
+ },
+ "coach-sessions-unavailable-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 2
+ },
+ "club-coaches-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "club-coaches-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 607.28125,
+   "clear": true
+  }
+ },
+ "club-coaches-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "club-coaches-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "club-coaches-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "club-coaches-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "club-coaches-empty-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "club-coaches-empty-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 176.890625,
+   "clear": true
+  }
+ },
+ "club-coaches-empty-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "club-coaches-empty-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "club-coaches-empty-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "club-coaches-empty-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 317.640625,
+   "clear": true
+  }
+ },
+ "consent-list-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-empty-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-empty-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 223.890625,
+   "clear": true
+  }
+ },
+ "consent-list-empty-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-empty-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-empty-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "consent-list-empty-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "cv-edit-320": {
+  "ok": true,
+  "overflow": false,
+  "sw": 320,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "cv-edit-390": {
+  "ok": true,
+  "overflow": false,
+  "sw": 390,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0,
+  "nav_clearance": {
+   "navTop": 771,
+   "contentBottom": 710.171875,
+   "clear": true
+  }
+ },
+ "cv-edit-768": {
+  "ok": true,
+  "overflow": false,
+  "sw": 768,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "cv-edit-1024": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1024,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "cv-edit-1440": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1440,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ },
+ "cv-edit-1920": {
+  "ok": true,
+  "overflow": false,
+  "sw": 1920,
+  "errors": [],
+  "resource_errors_expected_for_error_mocks": 0
+ }
+}
