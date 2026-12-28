@@ -9,6 +9,7 @@ import { PAGE, PHOTO } from './paths';
 import { renderHome } from './home.template';
 import { initMotion } from './motion';
 import './v6.css';
+import './phase02.css';
 
 const C_ICONS = { home: 'M4 10.5L12 4l8 6.5V20h-5v-6h-6v6H4z', scan: 'M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10', cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5', pulse: 'M2 12h4l2.5-6 4 12 2.5-6H22', chat: 'M4 5h16v11H9l-5 4zM8 10h8M8 13h5', users: 'M9 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 19c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M17 11a2.5 2.5 0 1 0 0-5M16.5 13.9c2.4.2 4 1.8 4.5 4.6', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-9.5', cal: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4', star: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z', clip: 'M4 6h12v12H4zM16 10l4-2v8l-4-2' };
 

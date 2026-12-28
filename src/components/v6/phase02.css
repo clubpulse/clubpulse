@@ -1,0 +1,19 @@
+/* Phase 02 homepage refinement. Additive and presentational only: colour, border and corner radius.
+   It sets no width, height, padding, margin, position, transform, opacity or transition, so the motion engine,
+   ScrollTrigger measurements and card choreography are unaffected. Scoped to the home sections by id. */
+
+/* Supporting tokens. Navy and lime stay the identity; these are not replacement brand colours. */
+.v6{--su-carbon:#101211;--su-ivory:#F5F4EF;--su-forest:#10251E;--su-graphite:#252925;}
+
+/* 03 What you get: an editorial ivory section with square-cornered white cards. */
+.v6 #features{background:var(--su-ivory) !important;}
+.v6 #features h2{color:var(--su-ink);}
+.v6 #features [data-a-t]{color:var(--su-graphite) !important;}
+.v6 #features [data-a-l]{background:rgba(16,18,17,.2) !important;}
+.v6 #features [data-card]{background:#fff !important;border-radius:6px !important;box-shadow:inset 0 0 0 1px rgba(16,18,17,.12);}
+.v6 #features [data-mini-inset]{border-radius:8px !important;}
+.v6 #features [data-card] h3{color:var(--su-ink);}
+
+/* Final call to action: Forest for the grassroots close. The lime button is unchanged. */
+.v6 #start{background:var(--su-forest) !important;}
+.v6 #start [data-a-l]{background:rgba(245,244,239,.22) !important;}

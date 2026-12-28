@@ -93,7 +93,7 @@ export function renderHome(v: any, C: any) {
                 <div data-a-l="" style={css(`flex:none;height:1px;background:var(--hairline-dark);margin-top:clamp(20px,min(3vw,4vh),56px)`)}></div>
                 <div style={css(`flex:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px clamp(16px,1.0416666667vw,40px);padding-top:clamp(20px,1.6vw,32px);align-items:end`)}>
                   <p data-a-p="" data-indent="0px" style={css(`grid-column:${heroPCol};margin:0;font-size:max(14px,.9375vw);line-height:1.55;text-transform:uppercase;color:rgba(255,255,255,.88);max-width:${redMax};text-wrap:pretty`)}>
-                    Every athlete has a journey. Make yours count. SHIFTUP brings analysis, learning, wellbeing and community together in one connected platform.
+                    Every cricketer has a journey. Make yours count. SHIFTUP brings analysis, learning, wellbeing and community together in one connected platform.
                   </p>
                   <div style={css(`grid-column:${heroCtaCol};display:flex;flex-direction:column;gap:16px;align-items:${heroCtaAlign}`)}>
                     <span style={css(`display:inline-block;overflow:hidden;padding:4px`)}>
