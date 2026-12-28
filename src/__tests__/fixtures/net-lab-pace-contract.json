@@ -1,0 +1,15 @@
+{
+  "kind": "release",
+  "lowKph": 118,
+  "highKph": 124,
+  "midKph": 121.0,
+  "confidence": "medium",
+  "reference": "assumed_release_point",
+  "calibration": {
+    "points": 6,
+    "rmsM": 0.0312,
+    "cameraEnd": "behind_bowler"
+  },
+  "validation": "not_validated",
+  "methodVersion": "net_lab_pace.v1"
+}

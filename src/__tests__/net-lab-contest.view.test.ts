@@ -83,6 +83,7 @@ describe('estimated pace presentation', () => {
     expect(paceTile(call(null, 0.9))).toBeNull();
   });
   it('states that the estimate is not radar-validated', () => {
-    expect(PACE_ESTIMATE_NOTE).toMatch(/Not radar-validated/);
+    expect(PACE_ESTIMATE_NOTE).toMatch(/Not validated against radar measurements/);
+    expect(PACE_ESTIMATE_NOTE).toMatch(/video tracking and pitch calibration/);
   });
 });

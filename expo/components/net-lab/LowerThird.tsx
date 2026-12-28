@@ -1,5 +1,5 @@
 // The native lower-third scoreboard strip: a flat dark band with a hairline top rule and a 3px Amber bar, the numbers in the
-// scoreboard face. Release speed is the instantaneous speed at release, never an average. Anything with no reading is left out.
+// scoreboard face. The pace shown is an estimate, not a radar reading. Anything with no reading is left out.
 
 import { StyleSheet, Text, View } from 'react-native';
 import { display, statNum } from '../../constants/theme';
@@ -9,10 +9,10 @@ export function LowerThird({ releaseKph, mark }: { releaseKph?: number | null; m
   const hasMark = typeof mark === 'number' && Number.isFinite(mark);
   if (!hasSpeed && !hasMark) return null;
   return (
-    <View style={styles.band} accessibilityRole="summary" accessibilityLabel={hasSpeed ? `Release speed ${Math.round(releaseKph as number)} kilometres per hour` : 'Scoreboard'}>
+    <View style={styles.band} accessibilityRole="summary" accessibilityLabel={hasSpeed ? `Estimated pace ${Math.round(releaseKph as number)} kilometres per hour` : 'Scoreboard'}>
       {hasSpeed && (
         <View style={styles.stat}>
-          <Text style={styles.label}>Release speed</Text>
+          <Text style={styles.label}>Estimated pace</Text>
           <Text style={styles.value}><Text style={[statNum, styles.num]}>{Math.round(releaseKph as number)}</Text><Text style={styles.unit}> km/h</Text></Text>
         </View>
       )}

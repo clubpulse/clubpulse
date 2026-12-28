@@ -25,7 +25,7 @@ from .detect import BlobDetector, BrightBlobDetector, Detector, RtmDetDetector, 
 from .metrics import estimate_pace, ground_y_of_pixel, length_band, line_band, line_name
 from .shot import Contact, ExitEstimate, estimate_exit, find_contact, project_runs
 from .static import drop_static
-from .story import BallStory, PixelSample, build_story, speed_range, to_net_lab_ball, with_shot
+from .story import BallStory, PaceCalibration, PixelSample, build_story, speed_range, to_net_lab_ball, with_shot
 from .synth import Camera, camera_from_mapping
 from .track import Track, Tracker
 from .tuning import Tuning
@@ -275,6 +275,14 @@ def interpret(track: Track | None, cal: Calibration, fps: float, warnings: list[
         None if pitch_point is None else line_band(pitch_point[0], left_handed), pace_tuple,
         session_id, index, bounce_confidence=None if bounce is None else bounce.confidence, confidence_reasons=reasons, notes=notes,
     )
+    if story.delivery.pace_kmh is not None and pace_mid is not None:
+        # Describe the range that was already computed. Nothing here feeds back into it.
+        detail = story.delivery.pace_kmh.model_copy(update={
+            "mid": round(pace_mid, 1),
+            "calibration": PaceCalibration(points=len(cal.image_points), rms_m=None if cal.rms_m is None else round(cal.rms_m, 4), camera_end=cal.camera_end),
+            "validation": "radar_validated" if pace_cfg.allow_high_confidence else "not_validated",
+        })
+        story = story.model_copy(update={"delivery": story.delivery.model_copy(update={"pace_kmh": detail})})
     story = story.model_copy(update={
         "track": _samples(track),
         "detector": detector_name,

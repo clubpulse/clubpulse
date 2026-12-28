@@ -34,7 +34,8 @@ describe('Lower-third scoreboard', () => {
     expect(block).not.toMatch(/box-shadow|gradient/);
     const web = read('src/components/analyse/LowerThird.tsx');
     expect(web).toContain('stat-num');
-    expect(web).toContain('Release speed');
+    expect(web).toContain('Estimated pace');
+    expect(web).not.toContain('>Release speed<');
   });
   it('is wired into batting analysis, ball tracking, Net Lab replay and the phone Net Lab', () => {
     expect(read('src/components/analyse/AnalyseClient.tsx')).toContain('<LowerThird mark=');

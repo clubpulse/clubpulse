@@ -1,6 +1,6 @@
 // The broadcast lower-third that sits over the bottom of an analysed clip: an Amber bar, then the numbers that matter in the
 // scoreboard face, then small phase stills. A flat dark band with a hairline top rule. No glow, no pills.
-// Release speed is the instantaneous speed at release, never an average. A stat with no reading is left out.
+// The pace shown is an estimate (see lib/net-lab/pace.ts), not a radar reading. A stat with no reading is left out.
 
 export type LowerThirdStill = { key: string; label: string; src: string };
 
@@ -14,7 +14,7 @@ export function LowerThird({ releaseKph, mark, stills, lift = 0 }: { releaseKph?
       <div className="lower-third-stats">
         {hasSpeed && (
           <div className="lower-third-stat" data-stat="release-speed">
-            <span className="lower-third-label">Release speed</span>
+            <span className="lower-third-label">Estimated pace</span>
             <span><span className="stat-num lower-third-num">{Math.round(releaseKph as number)}</span><span className="lower-third-unit">km/h</span></span>
           </div>
         )}
