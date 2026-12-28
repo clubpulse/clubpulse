@@ -17,6 +17,7 @@ import { createClient } from '@/lib/supabase/client';
 import { HIGHLIGHT_UPLOAD_ENABLED, HIGHLIGHTS_BUCKET, MAX_CLIPS, SEGMENT_SECONDS } from '@/lib/highlights';
 import { seedDemoHighlights } from '@/app/analyse/actions';
 import { NetLabClient } from '@/components/analyse/NetLabClient';
+import './workspace.css';
 import { PoseFigure } from '@/components/analyse/PoseFigure';
 import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib/analysis/reference';
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
@@ -1673,7 +1674,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   };
 
   return (
-    <div className="space-y-6">
+    <div className="aw space-y-6">
       {consent.gate}
       {tab === 'pose' && (
         <p className="text-sm text-neutral-400">Film or upload a clip to see your technique. Clips stay on this phone.</p>
@@ -1765,11 +1766,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         </div>
       )}
 
-      <Card>
+      <Card data-aw="stage">
         {/* With the skeleton showing, the clean clip is always on the left and the skeleton on the right, at every width, with one shared shape so the two heights match */}
         <div className={`mx-auto grid w-full items-stretch ${showSkeleton ? (portrait ? 'grid-cols-2 gap-2 sm:gap-3' : 'grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3') : 'gap-3'}`}
           style={{ maxWidth: showSkeleton ? `calc(2 * 70vh * ${panelAspect} + 0.75rem)` : `calc(70vh * ${aspect})` }}>
-        <div className={`relative w-full rounded-xl bg-black ${idleView ? 'min-h-[20rem] overflow-visible' : `overflow-hidden ${showSkeleton ? panelCap : 'max-h-[70vh]'}`}`}
+        <div data-aw="media" className={`relative w-full rounded-[10px] bg-[#101211] ring-1 ring-white/10 ${idleView ? 'min-h-[20rem] overflow-visible' : `overflow-hidden ${showSkeleton ? panelCap : 'max-h-[70vh]'}`}`}
           style={idleView ? undefined : { aspectRatio: String(showSkeleton ? panelAspect : aspect) }}>
           {/* Mirrored so it behaves like a mirror; landmarks are computed on the unmirrored frame. The picture is never drawn on: the skeleton has its own panel. */}
           {/* Nothing to show yet: the video stays out of sight so iOS Safari and the Expo web view cannot draw their native play button over the instructions. The ref is kept so a camera or an upload can attach to it. */}
@@ -1838,7 +1839,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         </div>
 
         {fileShown && phase === 'done' && frameAt && frameAt.total > 1 && (
-          <div className="mt-2 sm:mt-4">
+          <div className="mt-2 sm:mt-4 rounded-[10px] bg-[#252925] p-2 sm:p-3">
             <div className="flex items-center gap-2">
               <Button variant="secondary" className="min-h-[44px] min-w-[44px] shrink-0 !px-2 sm:!px-4" onClick={() => showFrame((frameAt.index ?? frameAt.key) - 1)}
                 disabled={frameAt.index === 0} aria-label="Previous frame"><ChevronLeft aria-hidden size={20} className="inline sm:mr-1" /><span className="hidden sm:inline">Frame</span></Button>
@@ -1862,7 +1863,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               </span>
             </div>
             {zoomBox && (
-              <div role="radiogroup" aria-label="Clean clip framing" className="mt-3 inline-flex rounded-full border border-white/15 bg-[#121A36] p-1">
+              <div role="radiogroup" aria-label="Clean clip framing" className="mt-3 inline-flex rounded-full border border-white/15 bg-[#101211] p-1">
                 {([['full', 'Full frame'], ['zoom', 'Zoom on batter']] as const).map(([value, label]) => {
                   const active = (value === 'zoom') === zoomOn;
                   return (
@@ -1961,7 +1962,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       </Card>
 
       {shots && phase === 'done' && liveResult && (
-        <Card title="Your session">
+        <Card title="Your session" data-aw="side">
           <FilmBalls
             selected={shotPick + 1}
             onPick={(n) => { const entry = shots[n - 1]; if (entry) pickShot(entry, n - 1); }}
@@ -1975,7 +1976,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       )}
 
       {shots && phase === 'done' && !liveResult && (
-          <Card title={mode === 'bowling' ? 'Deliveries in this clip' : 'Shots in this clip'}
+          <Card data-aw="side" title={mode === 'bowling' ? 'Deliveries in this clip' : 'Shots in this clip'}
             description={`We found ${shots.length} ${mode === 'bowling' ? (shots.length === 1 ? 'delivery' : 'deliveries') : (shots.length === 1 ? 'shot' : 'shots')} and marked each one. Tap one to see it in full.`}>
             {pick && (
               <p className="mb-4 text-sm leading-relaxed text-neutral-300">
@@ -2021,6 +2022,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
       {results && overall !== null && detail && (
         <Card
+          data-aw="side" data-aw-results=""
           title={shots ? `${mode === 'bowling' ? 'Ball' : 'Shot'} ${shotPick + 1} of ${shots.length}` : `${mode === 'bowling' ? 'Bowling' : 'Batting'} analysis`}
         >
           {(() => {

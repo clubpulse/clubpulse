@@ -40,6 +40,8 @@ export function ProgressView({ fixture, mark, clipCount, sessions }: ProgressVie
   return (
     <section aria-label="Progress" className="bc-stack">
       {fixture && <p className="pa-fixture-note">Illustrative fixture data for the development preview. These are not real measurements.</p>}
+      <div className="pa-two">
+      <div className="pa-col">
       <div className="pa-mark-panel">
         <div className="pa-mark-body">
           <h2 className="pa-mark-kicker">Technique Mark</h2>
@@ -65,6 +67,8 @@ export function ProgressView({ fixture, mark, clipCount, sessions }: ProgressVie
         <span className="pa-num">{clipCount}</span>
         <span className="pa-go"><AppIcon name="chevron" size={16} stroke={2} draw={false} /></span>
       </Link>
+      </div>
+      <div className="pa-col">
       {sessions.length > 0 && (
         <div className="bc-section">
           <h3 className="bc-section-head">Recent sessions</h3>
@@ -81,6 +85,8 @@ export function ProgressView({ fixture, mark, clipCount, sessions }: ProgressVie
           </div>
         </div>
       )}
+      </div>
+      </div>
     </section>
   );
 }

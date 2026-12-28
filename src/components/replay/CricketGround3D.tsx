@@ -17,8 +17,11 @@ function stripedGrass(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 256;
   const g = c.getContext('2d')!;
-  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#3f8f3a' : '#4aa043'; g.fillRect(0, i * 32, 256, 32); }
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#2F6A33' : '#377537'; g.fillRect(0, i * 32, 256, 32); }
+  // Fine grain so the turf reads as grass rather than flat colour (a fixed pattern, not derived from any data)
+  for (let n = 0; n < 2600; n++) { const x = (n * 73) % 256, y = (n * 151) % 256; g.fillStyle = n % 2 ? 'rgba(20,60,25,0.16)' : 'rgba(120,170,90,0.10)'; g.fillRect(x, y, 1, 3); }
   const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(5, 5);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -30,10 +33,25 @@ function skyTexture(): THREE.CanvasTexture {
   c.width = 4; c.height = 256;
   const g = c.getContext('2d')!;
   const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#3b82c4'); grad.addColorStop(0.7, '#9cd0f0'); grad.addColorStop(1, '#e8f3fb');
+  grad.addColorStop(0, '#5C8DB8'); grad.addColorStop(0.7, '#B7D3E6'); grad.addColorStop(1, '#E6EEF2');
   g.fillStyle = grad; g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Dry clay with a slightly darker, worn centre line. A fixed procedural pattern: it carries no measurement. */
+function pitchTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 512;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#BFAE86'; g.fillRect(0, 0, 128, 512);
+  const wear = g.createLinearGradient(0, 0, 128, 0);
+  wear.addColorStop(0, 'rgba(120,100,70,0)'); wear.addColorStop(0.5, 'rgba(120,100,70,0.28)'); wear.addColorStop(1, 'rgba(120,100,70,0)');
+  g.fillStyle = wear; g.fillRect(0, 0, 128, 512);
+  for (let n = 0; n < 1800; n++) { g.fillStyle = n % 2 ? 'rgba(90,75,50,0.10)' : 'rgba(235,225,200,0.10)'; g.fillRect((n * 37) % 128, (n * 91) % 512, 2, 1); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 
@@ -44,10 +62,10 @@ function buildGround(): THREE.Group {
   const outfield = new THREE.Mesh(new THREE.CircleGeometry(GROUND.boundaryRadius + 30, 96), new THREE.MeshStandardMaterial({ map: stripedGrass(), roughness: 1 }));
   outfield.rotation.x = -Math.PI / 2; outfield.receiveShadow = true; g.add(outfield);
 
-  const square = new THREE.Mesh(new THREE.PlaneGeometry(GROUND.squareSize, GROUND.squareSize), mat('#5aae50'));
+  const square = new THREE.Mesh(new THREE.PlaneGeometry(GROUND.squareSize, GROUND.squareSize), mat('#3E8440'));
   square.rotation.x = -Math.PI / 2; square.position.y = 0.004; square.receiveShadow = true; g.add(square);
 
-  const pitch = new THREE.Mesh(new THREE.PlaneGeometry(GROUND.pitchWidth, GROUND.pitchLength + 2.4), mat('#c9b27c', 1));
+  const pitch = new THREE.Mesh(new THREE.PlaneGeometry(GROUND.pitchWidth, GROUND.pitchLength + 2.4), new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 1 }));
   pitch.rotation.x = -Math.PI / 2; pitch.position.y = 0.008; pitch.receiveShadow = true; g.add(pitch);
 
   const white = mat('#ffffff', 0.6);
@@ -68,20 +86,20 @@ function buildGround(): THREE.Group {
     bail.rotation.z = Math.PI / 2; bail.position.set(dx, GROUND.stumpHeight + 0.01, z); g.add(bail);
   }
 
-  const rope = new THREE.Mesh(new THREE.TorusGeometry(GROUND.boundaryRadius, 0.14, 8, 160), mat('#f4f4f4', 0.7));
-  rope.rotation.x = Math.PI / 2; rope.position.y = 0.14; g.add(rope);
+  const rope = new THREE.Mesh(new THREE.TorusGeometry(GROUND.boundaryRadius, 0.05, 8, 160), mat('#f4f4f4', 0.7));
+  rope.rotation.x = Math.PI / 2; rope.position.y = 0.05; g.add(rope);
 
   // Pavilion with a roof and windows, and stepped stands curving round behind it.
   const p = GROUND.pavilion;
   const pav = new THREE.Group(); pav.position.set(0, 0, p.z);
   const body = new THREE.Mesh(new THREE.BoxGeometry(p.width, p.height, p.depth), mat('#efe6cf')); body.position.y = p.height / 2; body.castShadow = true; pav.add(body);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(p.width + 3, 0.8, p.depth + 3), mat('#7a2b2b')); roof.position.y = p.height + 0.4; roof.castShadow = true; pav.add(roof);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(p.width + 3, 0.8, p.depth + 3), mat('#5E2A2A')); roof.position.y = p.height + 0.4; roof.castShadow = true; pav.add(roof);
   const glass = mat('#2d4a63', 0.3);
   for (let i = -6; i <= 6; i++) { const w = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.8, 0.1), glass); w.position.set(i * 2.6, 4.4, p.depth / 2 + 0.06); pav.add(w); }
   const balcony = new THREE.Mesh(new THREE.BoxGeometry(p.width, 0.3, 2.4), mat('#d9cfb6')); balcony.position.set(0, 2.6, p.depth / 2 + 1.2); pav.add(balcony);
   g.add(pav);
 
-  const stand = mat('#5b6b7a', 0.8), seat = mat('#c0392b', 0.8);
+  const stand = mat('#56626D', 0.85), seat = mat('#7A2F2F', 0.85);
   for (let i = 0; i < 18; i++) {
     const a = Math.PI * (0.18 + (i / 17) * 0.64) + Math.PI; // behind the bowler's end, round both sides
     const r = GROUND.boundaryRadius + 6;
@@ -93,7 +111,7 @@ function buildGround(): THREE.Group {
   }
   const screen = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 0.4), mat('#f6f6f2')); screen.position.set(0, 3, GROUND.boundaryRadius + 3); g.add(screen);
 
-  const leaf = mat('#2e6b34'), trunk = mat('#5a3d27');
+  const leaf = mat('#274F2B'), trunk = mat('#4B3626');
   for (let i = 0; i < 36; i++) {
     const a = (i / 36) * Math.PI * 2, r = GROUND.boundaryRadius + 40 + (i % 3) * 6;
     const t = new THREE.Group(); t.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
@@ -233,7 +251,11 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     const width = () => el.clientWidth || 640;
     const height = () => Math.max(320, Math.round(width() * 0.62));
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Ordinary phones: a lower pixel ratio and shadow map keep the replay smooth
+    const small = window.innerWidth < 600;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
     renderer.setSize(width(), height());
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -241,11 +263,11 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
 
     const scene = new THREE.Scene();
     scene.background = skyTexture();
-    scene.fog = new THREE.Fog('#cfe6f5', 90, 230);
-    scene.add(new THREE.HemisphereLight('#cfe6ff', '#4a7a40', 0.85));
-    const sun = new THREE.DirectionalLight('#fff4d6', 1.6);
+    scene.fog = new THREE.Fog('#D4E1E8', 100, 240);
+    scene.add(new THREE.HemisphereLight('#D8E6F2', '#46703F', 0.8));
+    const sun = new THREE.DirectionalLight('#FFF1D2', 1.9);
     sun.position.set(-24, 40, 18); sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
     sun.shadow.radius = 4;
     Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 120 });
     scene.add(sun);
@@ -269,7 +291,7 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     };
     draw(clamp01(positionRef.current));
 
-    const camera = new THREE.PerspectiveCamera(45, width() / height(), 0.1, 400);
+    const camera = new THREE.PerspectiveCamera(38, width() / height(), 0.1, 400);
     camera.position.set(4.6, 1.7, crease + 4.2);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 0.95, crease);
@@ -324,12 +346,12 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
 
   return (
     <div style={{ width: '100%' }}>
-      <div ref={host} role="img" aria-label="3D replay of your clip on a cricket ground. Drag to turn the view." style={{ width: '100%', minHeight: 320, aspectRatio: '1 / 0.62', borderRadius: 18, overflow: 'hidden', background: '#9cd0f0', touchAction: 'none' }} />
+      <div ref={host} role="img" aria-label="3D replay of your clip on a cricket ground. Drag to turn the view." style={{ width: '100%', minHeight: 320, aspectRatio: '1 / 0.62', borderRadius: 10, overflow: 'hidden', background: '#101211', touchAction: 'none' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
         <button type="button" onClick={() => setPlaying((p) => !p)} style={{ minHeight: 44, minWidth: 84, padding: '0 22px', borderRadius: 999, border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 800, cursor: 'pointer' }}>{playing ? 'Pause' : 'Play'}</button>
         <input aria-label="Position in the clip" type="range" min={0} max={1000} value={Math.round(position * 1000)} onChange={(e) => seek(Number(e.target.value) / 1000)} style={{ flex: 1, accentColor: '#C6FF1A' }} />
       </div>
-      <p style={{ margin: '8px 0 0', fontSize: 13, color: 'rgba(240,226,190,.7)' }}>Drag to turn, pinch or scroll to zoom.</p>
+      <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(245,244,239,0.7)' }}>Drag to turn, pinch or scroll to zoom. This 3D view is estimated from your video. It is not motion capture, and the ground and kit are for context only.</p>
     </div>
   );
 }

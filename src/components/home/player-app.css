@@ -3,11 +3,16 @@
    Nothing here changes a destination, a calculation or a data read. Tokens reuse the existing palette. */
 
 .app-v6 .pa, .app-v6 .pa-identity, .app-v6 .pa-bottomnav, .app-v6 .pa-skel {
-  --pa-navy: #0A1024;        /* principal app background */
-  --pa-panel: #111936;       /* supporting panels */
-  --pa-carbon: #080C1A;      /* media and performance workspaces */
-  --pa-graphite: #1A2240;    /* technical controls */
-  --pa-ivory: #F3F0E6;       /* editorial and learning, used sparingly */
+  /* Approved supporting colours */
+  --pa-carbon: #101211;      /* media and performance workspaces */
+  --pa-ivory: #F5F4EF;       /* editorial and learning, used sparingly */
+  --pa-forest: #10251E;      /* grass and pitch surfaces, empty-footage fallback */
+  --pa-graphite: #252925;    /* technical controls */
+  /* Navy surfaces (application shell, named as surfaces, not supporting colours) */
+  --pa-navy: #0A1024;        /* application background */
+  --pa-navy-panel: #111936;  /* supporting panels */
+  --pa-navy-raised: #1A2240; /* hover and raised navy surfaces */
+  --pa-panel: var(--pa-navy-panel);
   --pa-lime: #C6FF1A;        /* primary action */
   --pa-rule: rgba(255,255,255,0.10);
   --pa-rule-strong: rgba(255,255,255,0.18);
@@ -77,12 +82,12 @@
 .app-v6 .pa .pa-stats .bc-row { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; gap: 6px; min-height: 0; padding: 16px; border: 0; background: var(--pa-panel); }
 .app-v6 .pa .pa-stats .bc-row-main { flex: none; font: 700 11px/1 'Inter', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pa-text-2); }
 .app-v6 .pa .pa-stats .bc-row-num { font-size: 48px; line-height: 0.95; font-variant-numeric: tabular-nums; }
-.app-v6 .pa .pa-stats a.bc-row:hover { background: var(--pa-graphite); }
+.app-v6 .pa .pa-stats a.bc-row:hover { background: var(--pa-navy-raised); }
 
 /* Coach AI and Next up: one panel each */
 .app-v6 .pa .today-actions { gap: 10px; }
 .app-v6 .pa .today-actions .bc-row { padding: 14px 16px; min-height: 64px; border: 1px solid var(--pa-rule); border-radius: var(--pa-r); background: var(--pa-panel); transition: border-color var(--pa-fast) var(--pa-ease), background var(--pa-fast) var(--pa-ease); }
-.app-v6 .pa .today-actions a.bc-row:hover { background: var(--pa-graphite); border-color: var(--pa-rule-strong); }
+.app-v6 .pa .today-actions a.bc-row:hover { background: var(--pa-navy-raised); border-color: var(--pa-rule-strong); }
 .app-v6 .pa .today-actions .bc-row:focus-visible, .app-v6 .pa .pa-row:focus-visible { outline: 2px solid var(--pa-lime); outline-offset: 2px; }
 .app-v6 .pa .today-actions .bc-ico { width: 36px; height: 36px; border-radius: 8px; background: var(--pa-graphite); }
 @media (min-width: 1024px) {
@@ -92,7 +97,7 @@
 
 /* ---------- Shared rows (Progress history, Schedule) ---------- */
 .app-v6 .pa .pa-row { display: grid; align-items: center; column-gap: 14px; min-height: 60px; padding: 10px 16px; color: #fff; text-decoration: none; background: var(--pa-panel); border-bottom: 1px solid var(--pa-rule); transition: background var(--pa-fast) var(--pa-ease); }
-.app-v6 .pa a.pa-row:hover { background: var(--pa-graphite); }
+.app-v6 .pa a.pa-row:hover { background: var(--pa-navy-raised); }
 .app-v6 .pa .pa-list { display: flex; flex-direction: column; border: 1px solid var(--pa-rule); border-radius: var(--pa-r); overflow: hidden; }
 .app-v6 .pa .pa-list > :last-child { border-bottom: 0; }
 .app-v6 .pa .pa-go { display: inline-flex; color: var(--pa-text-2); transform: rotate(-90deg); }
@@ -151,3 +156,25 @@
 .app-v6 .pa .pa-today-grid { display: flex; flex-direction: column; gap: 22px; }
 .app-v6 .pa .pa-today-side .today-actions { display: flex; flex-direction: column; }
 @media (min-width: 1024px) { .app-v6 .pa .pa-today-grid { display: grid; } }
+
+/* ---------- Phase 06 closure refinements ---------- */
+/* Compact fallback when there is no footage: a short forest strip instead of an empty 16:9 tile */
+.app-v6 .pa .hero-strip .one-fix-thumb[data-last-session="fallback"] { aspect-ratio: auto; min-height: 0; height: 52px; background: var(--pa-forest); }
+.app-v6 .pa .hero-strip .one-fix-thumb[data-last-session="fallback"] > span:first-child { place-items: center start !important; padding: 0 0 0 16px !important; }
+.app-v6 .pa .hero-strip .one-fix-thumb[data-last-session="fallback"] > span:last-child { left: 52px; right: auto; bottom: 50%; transform: translateY(50%); padding: 0 !important; background: none !important; font-size: 12px !important; letter-spacing: 0.08em; text-transform: uppercase; }
+@media (min-width: 768px) {
+  .app-v6 .pa .hero-strip .one-fix-body:has([data-last-session="fallback"]) { grid-template-columns: minmax(0, 1fr); }
+  .app-v6 .pa .hero-strip .one-fix-thumb[data-last-session="fallback"] { min-height: 0; height: 52px; }
+}
+/* Desktop: use the width without adding modules. Progress and Schedule sit in two columns. */
+@media (min-width: 1200px) {
+  .app-v6 .app-content:has(.pa) { max-width: 1280px; }
+  .app-v6 .pa .pa-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; align-items: start; }
+  .app-v6 .pa .pa-two > .pa-col { display: flex; flex-direction: column; gap: 22px; }
+  .app-v6 .pa .pa-tabs { max-width: 560px; }
+}
+.app-v6 .pa .pa-col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.app-v6 .pa .pa-two { display: flex; flex-direction: column; gap: 22px; }
+@media (min-width: 1200px) { .app-v6 .pa .pa-two { display: grid; } }
+/* Nothing actionable may sit under the fixed phone navigation */
+@media (max-width: 767px) { .app-v6 .pa { padding-bottom: calc(24px + env(safe-area-inset-bottom)); } }

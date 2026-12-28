@@ -52,11 +52,12 @@ const GOOD_LENGTH_BOT = 0.50;
 // ── Colour tokens (dark-first to match SHIFTUP palette) ────────────────────
 
 const C = {
-  pitch:       '#c8a96e',
-  pitchDark:   '#a07840',
-  grass:       '#1a3a1a',
+  pitch:       '#B9A57B',
+  pitchDark:   '#A8946B',
+  grass:       '#1B3A2C',
+  grassAlt:    '#17342A',
   crease:      'rgba(255,255,255,0.85)',
-  stump:       '#f0ece4',
+  stump:       '#EFE6CF',
   goodLength:  'rgba(46,204,113,0.15)',
   goodLenBdr:  'rgba(46,204,113,0.4)',
   trajectory:  'rgba(201,165,76,0.7)',
@@ -85,8 +86,11 @@ function drawPitch(
   ctx.clearRect(0, 0, W, H);
 
   // ── Background (grass) ──
-  ctx.fillStyle = C.grass;
-  ctx.fillRect(0, 0, W, H);
+  const bands = 10;
+  for (let i = 0; i < bands; i++) {
+    ctx.fillStyle = i % 2 ? C.grassAlt : C.grass;
+    ctx.fillRect(0, (H / bands) * i, W, H / bands + 1);
+  }
 
   // ── Pitch surface ──
   const pitchL = px(STUMP_LEFT  - 0.08);
@@ -94,14 +98,14 @@ function drawPitch(
   const pitchT = py(CREASE_TOP);
   const pitchB = py(CREASE_BOTTOM);
 
-  const grad = ctx.createLinearGradient(pitchL, pitchT, pitchR, pitchB);
-  grad.addColorStop(0,   C.pitchDark);
-  grad.addColorStop(0.5, C.pitch);
-  grad.addColorStop(1,   C.pitchDark);
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.roundRect(pitchL, pitchT, pitchR - pitchL, pitchB - pitchT, 4);
-  ctx.fill();
+  ctx.fillStyle = C.pitch;
+  ctx.fillRect(pitchL, pitchT, pitchR - pitchL, pitchB - pitchT);
+  const wear = ctx.createLinearGradient(pitchL, 0, pitchR, 0);
+  wear.addColorStop(0, 'rgba(168,148,107,0)');
+  wear.addColorStop(0.5, 'rgba(168,148,107,0.55)');
+  wear.addColorStop(1, 'rgba(168,148,107,0)');
+  ctx.fillStyle = wear;
+  ctx.fillRect(pitchL, pitchT, pitchR - pitchL, pitchB - pitchT);
 
   // ── Good length zone ──
   ctx.fillStyle = C.goodLength;
@@ -120,7 +124,7 @@ function drawPitch(
 
   // ── Crease lines ──
   ctx.strokeStyle = C.crease;
-  ctx.lineWidth   = 1.5;
+  ctx.lineWidth   = 1.2;
 
   for (const yRel of [CREASE_TOP, POPPING_TOP, POPPING_BOT, CREASE_BOTTOM]) {
     const y = py(yRel);
@@ -143,6 +147,23 @@ function drawPitch(
       ctx.stroke();
     }
   }
+
+  // Bails across the top of each set of stumps
+  ctx.lineWidth = 1.2;
+  for (const syRel of [CREASE_TOP, CREASE_BOTTOM]) {
+    const by = py(syRel) + (syRel < 0.5 ? 1 : -1);
+    ctx.beginPath();
+    ctx.moveTo(px(STUMP_LEFT) + stumpGap * 0.5, by);
+    ctx.lineTo(px(STUMP_LEFT) + stumpGap * 2.5, by);
+    ctx.stroke();
+  }
+
+  // End labels
+  ctx.fillStyle = 'rgba(245,244,239,0.55)';
+  ctx.font = `${Math.max(9, W * 0.04)}px Inter, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('Bowler', px(0.5), py(CREASE_TOP) - 6);
+  ctx.fillText('Batter', px(0.5), py(CREASE_BOTTOM) + 14);
 
   // ── Ball trajectory ──
   if (props.trajectory && props.trajectory.length > 1 && props.resolution) {
@@ -284,12 +305,19 @@ export default function PitchMap({
           width:        '100%',
           maxWidth:     '240px',
           height:       'auto',
-          borderRadius: '12px',
+          borderRadius: '10px',
           border:       '1px solid rgba(255,255,255,0.12)',
           display:      'block',
         }}
         aria-label="Cricket pitch map showing ball trajectory and bounce point"
       />
+
+      {/* Legend */}
+      <ul aria-label="Pitch map key" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', justifyContent: 'center', margin: 0, padding: 0, listStyle: 'none', fontSize: '11px', color: 'rgba(245,244,239,0.7)' }}>
+        <li style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span aria-hidden style={{ width: 9, height: 9, borderRadius: 9, background: C.bounceFill, border: `1px solid ${C.bounceRing}` }} />Bounce point</li>
+        <li style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span aria-hidden style={{ width: 16, height: 0, borderTop: `2px dashed ${C.trajectory}` }} />Ball path</li>
+        <li style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span aria-hidden style={{ width: 16, height: 0, borderTop: `2px solid ${C.swingArrow}` }} />Swing</li>
+      </ul>
 
       {/* Stats row */}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -310,6 +338,7 @@ export default function PitchMap({
           value={bounceFrame != null ? `fr ${bounceFrame}` : '—'}
         />
       </div>
+      <p style={{ margin: 0, fontSize: '11px', color: 'rgba(245,244,239,0.55)', textAlign: 'center' }}>Swing is shown in video pixels, not metres.</p>
     </div>
   );
 }

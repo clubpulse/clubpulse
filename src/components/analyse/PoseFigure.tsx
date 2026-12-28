@@ -54,7 +54,7 @@ export function PoseFigure({ pose, width, height, metrics, mode, hand, view = 's
 
     // Ground line under the lower foot
     const ground = Math.max(...body.map((i) => at(i).y)) + 6;
-    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+    ctx.strokeStyle = 'rgba(245,244,239,0.22)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(16, ground);
@@ -88,6 +88,6 @@ export function PoseFigure({ pose, width, height, metrics, mode, hand, view = 's
 
   return (
     <canvas ref={ref} role="img" aria-label={label ?? 'Diagram of your body position with the measured joint angles marked'}
-      className="mx-auto block rounded-xl" style={{ width: size, maxWidth: '100%', aspectRatio: '1', background: '#0B0B0B' }} />
+      className="mx-auto block rounded-[10px]" style={{ width: size, maxWidth: '100%', aspectRatio: '1', background: '#101211', border: '1px solid rgba(255,255,255,0.1)' }} />
   );
 }

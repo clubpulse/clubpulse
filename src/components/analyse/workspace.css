@@ -1,0 +1,25 @@
+/* SHIFTUP V7 Phase 06: video analysis workspace presentation.
+   Scoped to .aw (the Analyse client root). Presentation only: no playback, measurement or state behaviour is touched.
+   Carbon media stage, navy technical panels, graphite controls, the existing amber analysis accent. */
+
+.aw [data-aw="media"] { border-radius: 10px; }
+.aw [data-aw="stage"] { background: #101211; border-color: rgba(255,255,255,0.1); border-radius: 10px; padding: 14px; }
+.aw [data-aw="side"] { border-radius: 10px; border-color: rgba(255,255,255,0.1); }
+.aw [data-aw-results] { border-top: 3px solid #FBBF24; font-variant-numeric: tabular-nums; }
+.aw [data-aw] h2 { font-size: 11px; letter-spacing: 0.14em; }
+
+/* Phone: footage first, essential controls close, nothing under the fixed navigation */
+@media (max-width: 767px) {
+  .aw { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .aw [data-aw="stage"] { padding: 10px; }
+}
+
+/* Desktop: footage on the left and held in view, technical panels beside it. Without a result the page keeps its single column. */
+@media (min-width: 1200px) {
+  .aw:has([data-aw="side"]) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr); column-gap: 24px; row-gap: 0; align-items: start; }
+  .aw:has([data-aw="side"]) > * { grid-column: 1 / -1; margin: 0 0 24px; }
+  .aw:has([data-aw="side"]) > [data-aw="stage"] { grid-column: 1; grid-row: span 24; position: sticky; top: 16px; align-self: start; }
+  .aw:has([data-aw="side"]) > [data-aw="side"] { grid-column: 2; }
+  .aw:has([data-aw="side"]) > [data-aw="stage"] [data-aw="media"] { max-height: calc(100vh - 220px); }
+}
+@media (min-width: 1200px) { .app-v6 .app-content:has(.aw) { max-width: 1360px; } }

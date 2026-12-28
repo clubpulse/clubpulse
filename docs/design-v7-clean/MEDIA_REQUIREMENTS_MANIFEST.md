@@ -26,3 +26,17 @@ Sourcing order once access exists: ShiftUp-owned shoot, CC0 or public domain, Un
 ## Phase 05 additions
 
 - Player Home Today lead panel: a real, licensed or player-owned cricket frame at 16:9 (mobile) and roughly 5:6 (desktop) would improve the footage-first layout in the preview. Until supplied, the existing icon tile fallback remains. Requirement only; nothing was sourced or bought.
+
+## Phase 06 additions (analysis workspace and visualisation)
+
+Requirements only. Nothing was sourced, bought or generated. Every item needs a verifiable commercial-use licence on file before it is added to the register; no AI-generated photographic assets; no unlicensed broadcast footage; no identifiable juniors without written parental consent.
+
+| Where | Need | Format | Notes |
+| --- | --- | --- | --- |
+| 3D replay, sky | Licensed outdoor HDRI or sky panorama (overcast and clear) | 2k to 4k equirectangular, compressed | Replaces the procedural sky gradient; must be usable commercially and redistributable inside a web app |
+| 3D replay, ground | Photographic outfield grass and worn clay pitch textures (tileable, albedo and roughness) | 1k to 2k, compressed (KTX2 or WebP) | Replaces procedural stripes and clay; keep under a mobile texture budget |
+| 3D replay, figure | Rigged human model compatible with the existing joint set, plus bat, pads, gloves, helmet | glTF or GLB, under 2 MB, with licence text | Must map to the existing pose joints without altering tracked positions; not motion capture |
+| 3D replay, ground | Stumps, bails, boundary rope, sight screen | glTF or GLB | Current primitives are acceptable until replaced |
+| Analysis entry and guides | Licensed filming-guidance stills or short clips (tripod position, side-on and front-on) | Photo or 2 to 4 s clips | Adults only unless written parental consent |
+| Ball tracking, Net Lab | Real net-practice footage for documentation screens | Short clips with release | Preview currently uses clearly labelled synthetic fixtures |
+| Public Analysis demo | Same footage as above, for a separately approved homepage brief | n/a | No homepage change proposed or made in Phase 06 |

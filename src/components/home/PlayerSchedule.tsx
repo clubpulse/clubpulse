@@ -11,7 +11,8 @@ const part = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeForm
 export function PlayerSchedule({ fixtures }: { fixtures: Fixture[] }) {
   return (
     <section aria-label="Schedule" className="bc-stack">
-      <div className="bc-section">
+      <div className="pa-two">
+      <div className="bc-section pa-col">
       <h3 className="bc-section-head">Club nets and fixtures</h3>
       {fixtures.length === 0 ? (
         <div className="pa-state" data-kind="empty">
@@ -39,10 +40,11 @@ export function PlayerSchedule({ fixtures }: { fixtures: Fixture[] }) {
         </div>
       )}
       </div>
-      <div className="bc-section">
+      <div className="bc-section pa-col">
       <h3 className="bc-section-head">Coaching</h3>
       <div className="bc-rows">
       <ListRow href="/community/partnerships?view=find&want=coach&role=coach" icon="user" color="#FBBF24" title="Book a session" sub="DBS-verified coaches · 1-to-1 and clip reviews" tag="Find" />
+      </div>
       </div>
       </div>
     </section>

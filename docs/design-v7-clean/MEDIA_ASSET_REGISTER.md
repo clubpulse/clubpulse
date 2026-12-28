@@ -64,3 +64,11 @@ Not usable, noted so they are not picked up later: Adobe Stock results (paid, an
 ## E. Phase 05 changes to this register
 
 - No image or video file was added, downloaded or approved. The footage-first Today panel uses only the player's own existing latest-session clip when one exists; in the preview there is no clip, so the existing tile fallback shows. No stock footage or AI-generated photography was introduced.
+
+## F. Phase 06 changes to this register
+
+- No image, video, 3D model, HDRI or texture file was added, downloaded, purchased or approved. Network hosts for stock and Wikimedia sources remained refused and were not retried.
+- The 3D replay ground now uses code-generated procedural textures only: mown grass stripes with fixed grain, a worn clay pitch strip and a sky gradient. They are drawn on a canvas at load from fixed constants, contain no photograph, no third-party pixels and no data. They are placeholders for licensed photographic textures and are not claimed to be photographic.
+- The Net Lab pitch map, wagon wheel, ball-tracking pitch map, pose figure and comparison panel are vector or canvas drawings made in code. No licensed asset is involved.
+- The 3D figure, stumps, bails and ground furniture remain the existing primitive geometry. No realistic player, bat, pad or helmet model was introduced.
+- Nothing in this register is approved for production.
