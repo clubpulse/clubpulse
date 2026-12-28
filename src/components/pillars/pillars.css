@@ -43,7 +43,7 @@
 .v6.pl-analysis .pl-hero{background:linear-gradient(180deg,#0A1024,#101211)}
 .v6.pl-analysis .pl-hero-grid{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
 .v6.pl-academy .pl-hero-grid{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
-.v6.pl-wellness .pl-hero{background:var(--pl-ivory);color:#0A1024}
+.v6.pl-wellness .pl-hero{background:linear-gradient(180deg,#0A1024 0,#0A1024 104px,var(--pl-ivory) 104px);color:#0A1024;padding-top:clamp(152px,15vw,200px)}
 .v6.pl-wellness .pl-hero .pl-eyebrow{color:#0A1024}
 .v6.pl-wellness .pl-hero .pl-eyebrow::before{background:var(--accent)}
 .v6.pl-wellness .pl-hero-grid{grid-template-columns:minmax(0,6fr) minmax(0,4fr)}
@@ -71,7 +71,7 @@
 .v6.pl .pl-rail-step{padding:28px 24px 8px 0;border-right:1px solid rgba(255,255,255,.12);position:relative}
 .v6.pl .pl-rail-step:last-child{border-right:0}
 .v6.pl .pl-rail-step p,.v6.pl .pl-three p,.v6.pl .pl-two p{margin:0;opacity:.85;line-height:1.5}
-.v6.pl .pl-rail-num{position:absolute;top:14px;right:24px;font-family:var(--font-display);font-size:40px;opacity:.18}
+.v6.pl .pl-rail-num{position:absolute;top:14px;right:24px;font-family:var(--font-display);font-size:40px;color:rgba(255,255,255,.6)}
 .v6.pl .pl-rail-icon{display:inline-flex;width:48px;height:48px;border-radius:12px;align-items:center;justify-content:center;background:rgba(255,255,255,.08);color:var(--accent)}
 .v6.pl .pl-ivory .pl-rail-icon{background:var(--accent);color:#0A1024}
 .v6.pl .pl-listlead{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}

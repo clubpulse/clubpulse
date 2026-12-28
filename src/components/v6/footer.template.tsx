@@ -52,8 +52,10 @@ export function renderFooter(v: any, C: any) {
             <span>
               © 2026 SHIFTUP · shiftup.club
             </span>
-            <span>
-              Values shown on this site are illustrative.
+            <span style={css('display:inline-flex;flex-wrap:wrap;gap:6px 20px')}>
+              <a href="/privacy" style={css('color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:32px')}>Privacy</a>
+              <a href="/terms" style={css('color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:32px')}>Terms</a>
+              <a href="/contact" style={css('color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:32px')}>Contact</a>
             </span>
           </div>
         </div>

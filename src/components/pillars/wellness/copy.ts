@@ -16,7 +16,7 @@ export const WELLNESS = {
     intro: 'A short check-in before training helps you notice how you feel. It is for you to reflect on, not a score or a verdict.',
     native: {
       id: 'app', label: 'In the app',
-      lead: 'Three taps, private to you.',
+      lead: 'Three taps, and private.',
       rows: [
         { label: 'Sleep', options: ['Great', 'OK', 'Poor'] },
         { label: 'Mood', options: ['Good', 'OK', 'Low'] },
@@ -52,8 +52,8 @@ export const WELLNESS = {
     eyebrow: 'Privacy',
     title: 'Your wellbeing. Your privacy.',
     lines: [
-      'Your personal wellness check-ins remain private to you.',
-      'Junior players’ personal wellness responses are not shared through the parent progress view.',
+      'Your individual wellness check-ins and personal notes remain private.',
+      'Junior players’ wellness responses are not shared with parents or coaches.',
     ],
     disclaimer: 'General preparation guidance, not medical advice.',
   },

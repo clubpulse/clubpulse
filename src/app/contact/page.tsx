@@ -1,8 +1,9 @@
 'use client';
 
 import { Glyph } from '@/components/icons/Glyph';
-import MarketingNav from '@/components/marketing/MarketingNav';
-import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { V6Nav } from '@/components/v6/V6Nav';
+import { V6Footer } from '@/components/v6/V6Footer';
+import '@/components/v6/v6.css';
 import { ScrollReveal } from '@/components/site/ScrollReveal';
 import '@/components/site/site.css';
 import { useState } from 'react';
@@ -51,7 +52,7 @@ export default function ContactPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0A1024', color: '#FFFFFF', fontFamily: "'Inter', sans-serif", overflowX: 'hidden' }}>
+    <div className="v6" style={{ minHeight: '100vh', background: '#0A1024', color: '#FFFFFF', fontFamily: "'Inter', sans-serif", overflowX: 'hidden' }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
@@ -149,20 +150,16 @@ export default function ContactPage() {
         .footer-links a { font-size: 13px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.15s }
         .footer-links a:hover { color: rgba(255,255,255,0.88) }
       `}</style>
-
-      {/* ── Nav ── */}
-      <header style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(8,8,8,0.94)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-        <MarketingNav />
-      </header>
+      <V6Nav current="contact" />
 
       {/* ── Main content ── */}
-      <div className="page-wrap">
+      <main id="main" className="page-wrap" style={{ paddingTop: 120 }}>
 
         {/* Left — info */}
         <div>
           <p className="section-tag">Get in touch</p>
           <h1 className="page-h su-zoom d1">Bring SHIFTUP<br />to your club</h1>
-          <p className="page-sub su-zoom d2">Club plans from £29.99 a month, set up under an agreement rather than bought online. Tell us what your club needs, we confirm the plan and a fixed term with you, and we set the platform up to match.</p>
+          <p className="page-sub su-zoom d2">Tell us what your club needs, we confirm the plan and a fixed term with you, and we set the platform up to match.</p>
 
           <div className="contact-method">
             <div className="method-icon" aria-hidden="true">
@@ -171,16 +168,7 @@ export default function ContactPage() {
             <div>
               <p className="method-label">Email</p>
               <p className="method-val">hello@shiftup.club</p>
-              <p className="method-note">We respond within 2 working days</p>
-            </div>
-          </div>
-
-          <div className="contact-method">
-            <div className="method-icon"><Glyph e="cricket-bat-and-ball" /></div>
-            <div>
-              <p className="method-label">Status</p>
-              <p className="method-val">In development</p>
-              <p className="method-note">Now starting to contact clubs</p>
+              <p className="method-note">We will reply by email</p>
             </div>
           </div>
 
@@ -210,7 +198,7 @@ export default function ContactPage() {
             <div className="success-state">
               <div className="success-icon"><Glyph e="party-popper" /></div>
               <h2 className="success-h">We&apos;ve got your message</h2>
-              <p className="success-p">Thanks for getting in touch. We&apos;ll reply within 2 working days to arrange a call and confirm what your club needs.</p>
+              <p className="success-p">Thanks for getting in touch. We&apos;ll reply by email to arrange a call and confirm what your club needs.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit}>
@@ -314,10 +302,9 @@ export default function ContactPage() {
             </form>
           )}
         </div>
-      </div>
+      </main>
 
-      {/* ── Footer ── */}
-        <MarketingFooter />
+      <V6Footer />
         <ScrollReveal selector=".contact-method, .form-card, .onboarding-steps, .su-foot" />
     </div>
   );

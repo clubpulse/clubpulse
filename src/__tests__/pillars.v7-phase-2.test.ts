@@ -53,8 +53,8 @@ describe('Academy', () => {
 
 describe('Wellness', () => {
   it('states the privacy wording and avoids parent-view and medical claims', () => {
-    expect(WELLNESS.privacy.lines).toContain('Your personal wellness check-ins remain private to you.');
-    expect(WELLNESS.privacy.lines).toContain('Junior players’ personal wellness responses are not shared through the parent progress view.');
+    expect(WELLNESS.privacy.lines).toContain('Your individual wellness check-ins and personal notes remain private.');
+    expect(WELLNESS.privacy.lines).toContain('Junior players’ wellness responses are not shared with parents or coaches.');
     expect(WELLNESS.privacy.disclaimer).toBe('General preparation guidance, not medical advice.');
     const t = pageText(WELLNESS);
     expect(t).not.toMatch(/energy|parents? (can|may) (see|view)/i);

@@ -22,7 +22,7 @@ export function AuthShell({ title, subtitle, planLabel, children, footer }: {
         .auth-page *, .auth-page *::before, .auth-page *::after { box-sizing: border-box; }
         .auth-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.85); text-decoration: none; }
         .auth-back:hover { color: #C6FF1A; }
-        .auth-main { flex: 1; display: grid; place-items: center; padding: 24px 0; }
+        .auth-main { flex: 1; display: grid; place-items: center; align-content: center; gap: 16px; padding: 24px 0; }
         .auth-card { width: 100%; max-width: 460px; padding: clamp(24px,4vw,40px); border-radius: 28px; background: #121A36; border: 1px solid rgba(255,255,255,.12); display: flex; flex-direction: column; gap: 22px; animation: auth-rise .5s cubic-bezier(.16,1,.3,1) both; }
         .auth-head { display: flex; flex-direction: column; gap: 8px; }
         .auth-title { margin: 0; font-family: var(--font-syne), 'Barlow Condensed', system-ui, sans-serif; font-weight: 800; font-size: clamp(30px,4vw,38px); line-height: 1; letter-spacing: -.02em; color: #fff; }
@@ -60,13 +60,15 @@ export function AuthShell({ title, subtitle, planLabel, children, footer }: {
         @keyframes auth-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { .auth-card { animation: none; } .auth-card * { transition: none !important; } }
       `}</style>
+      <nav aria-label="Back to website" style={{ alignSelf: 'flex-start' }}>
       <Link href="/" className="auth-back">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
         Back to website
       </Link>
+      </nav>
       <main className="auth-main">
         <div className="auth-card">
-          <Link href="/" aria-label="SHIFTUP home" style={{ alignSelf: 'flex-start', display: 'inline-flex' }}>
+          <Link href="/" aria-label="SHIFTUP home" style={{ alignSelf: 'flex-start', display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>
             <BrandLogo variant="horizontal" height={40} />
           </Link>
           <div className="auth-head">
@@ -79,8 +81,8 @@ export function AuthShell({ title, subtitle, planLabel, children, footer }: {
           {children}
           {footer ? <p className="auth-footer">{footer}</p> : null}
         </div>
+        <p className="auth-note">Free to start. Paid plans are month on month, cancel anytime.</p>
       </main>
-      <p className="auth-note">Free to start. Paid plans are month on month, cancel anytime.</p>
     </div>
   );
 }

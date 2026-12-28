@@ -50,9 +50,9 @@ export function renderHome(v: any, C: any) {
         <C.SiteNav onHome={true} />
         {mobile ? (
           <>
-          <Link href="/auth/sign-up" data-sticky-cta="" style={css(`position:fixed;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px));z-index:55;transform:translate(-50%,140%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;background:rgba(10,16,36,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--hairline-dark);color:var(--su-lime);font-size:13px;font-weight:600;letter-spacing:.08em;white-space:nowrap`)}>
+          <nav aria-label="Quick start"><Link href="/auth/sign-up" data-sticky-cta="" style={css(`position:fixed;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px));z-index:55;transform:translate(-50%,140%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;background:rgba(10,16,36,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--hairline-dark);color:var(--su-lime);font-size:13px;font-weight:600;letter-spacing:.08em;white-space:nowrap`)}>
             Start for free
-          </Link>
+          </Link></nav>
           </>
         ) : null}
         <div data-scrollbar="" aria-hidden="true" style={css(`position:fixed;top:0;right:0;width:12px;height:100vh;z-index:60;display:flex;justify-content:flex-end`)}>

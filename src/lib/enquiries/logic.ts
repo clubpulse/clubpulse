@@ -1,8 +1,8 @@
 // What the contact form can send, and the checks on it. No database here, so it can be tested.
 
 export const NEEDS = [
-  { value: 'juniors', label: 'Community and juniors' },
-  { value: 'coaching', label: 'Player Analysis and Coach AI' },
+  { value: 'juniors', label: 'Safeguarding and junior accounts' },
+  { value: 'coaching', label: 'Player Analysis' },
   { value: 'rewards', label: 'Scores for our players' },
   { value: 'wellness', label: 'Wellness' },
   { value: 'academy', label: 'Academy' },
