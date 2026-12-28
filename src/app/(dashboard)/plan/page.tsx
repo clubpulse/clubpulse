@@ -3,7 +3,8 @@ import { requireUser } from '@/lib/auth/server';
 import { getPlayerPlan } from '@/lib/billing/player';
 import { PLAYER_PLANS, pounds } from '@/lib/billing/player-plans';
 import { ManagePlanButton, PlanOptions } from '@/components/plan/PlanOptions';
-import { card, cardTitle, h1, muted } from '@/components/play/ui';
+import { PlanStatusPanel } from '@/components/phase10c/PlanStatusPanel';
+import '@/components/phase10c/p10c.css';
 import { formatDate } from '@/lib/utils/format';
 
 export const metadata = { title: 'My plan' };
@@ -14,56 +15,50 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   const [{ paid }, view] = await Promise.all([searchParams, getPlayerPlan(user.id)]);
   const { current, offer } = view;
 
+  const state = current?.status === 'past_due' ? 'warn' : undefined;
   return (
-    <div style={{ maxWidth: '760px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px', fontFamily: "'Inter', sans-serif" }}>
-      <div>
-        <h1 style={{ ...h1, fontSize: '22px', marginBottom: '2px' }}>My plan</h1>
-        <p style={muted}>
+    <div className="p10c p10c-page">
+      <header className="p10c-head">
+        <h1>My plan</h1>
+        <p>
           {view.verifiedClubMember ? 'You are a verified club member, so 20% comes off every plan below.' : 'Choose a plan for yourself. You can cancel it at any time.'}
         </p>
-      </div>
+      </header>
 
       {paid && !current && (
-        <div style={card}>
-          <p style={cardTitle}>Thank you</p>
-          <p style={muted}>Your payment is being confirmed. This usually takes a few seconds: refresh this page shortly.</p>
-        </div>
+        <PlanStatusPanel title="Thank you">
+          Your payment is being confirmed. This usually takes a few seconds: refresh this page shortly.
+        </PlanStatusPanel>
       )}
 
       {current ? (
-        <div style={{ ...card, borderColor: '#C6FF1A' }}>
-          <p style={cardTitle}>
-            {PLAYER_PLANS[current.plan].label}{current.kind === 'club_addon' ? ' member add-on' : ''}
-            {current.pence ? ` · ${pounds(current.pence)} a month` : ''}
-          </p>
-          <p style={{ ...muted, marginBottom: '12px' }}>
-            {current.status === 'past_due'
-              ? 'Your last payment did not go through. Update your card to keep your plan.'
-              : current.endsAtPeriodEnd
-                ? `Cancelled. You keep your plan until ${current.renews ? formatDate(current.renews) : 'the end of the month you have paid for'}.`
-                : current.renews ? `Renews on ${formatDate(current.renews)}.` : 'Active.'}
-          </p>
-          <ManagePlanButton />
-        </div>
+        <PlanStatusPanel
+          active
+          tone={state}
+          title={`${PLAYER_PLANS[current.plan].label}${current.kind === 'club_addon' ? ' member add-on' : ''}${current.pence ? ` · ${pounds(current.pence)} a month` : ''}`}
+          action={<div><ManagePlanButton /></div>}
+        >
+          {current.status === 'past_due'
+            ? 'Your last payment did not go through. Update your card to keep your plan.'
+            : current.endsAtPeriodEnd
+              ? `Cancelled. You keep your plan until ${current.renews ? formatDate(current.renews) : 'the end of the month you have paid for'}.`
+              : current.renews ? `Renews on ${formatDate(current.renews)}.` : 'Active.'}
+        </PlanStatusPanel>
       ) : view.junior ? (
-        <div style={card}>
-          <p style={cardTitle}>Junior account</p>
-          <p style={muted}>A parent or guardian needs to choose and pay for a plan. Ask them to sign in to their own account.</p>
-        </div>
+        <PlanStatusPanel title="Junior account">
+          A parent or guardian needs to choose and pay for a plan. Ask them to sign in to their own account.
+        </PlanStatusPanel>
       ) : view.enabled ? (
         <PlanOptions offer={offer} verifiedClubMember={view.verifiedClubMember} />
       ) : (
-        <div style={card}>
-          <p style={cardTitle}>Online payment opens soon</p>
-          <p style={muted}>
-            Until then, <Link href="/contact" style={{ color: '#C6FF1A' }}>tell us which plan you would like</Link> and we will set it up for you.
-          </p>
-        </div>
+        <PlanStatusPanel title="Online payment opens soon">
+          Until then, <Link href="/contact" className="p10c-link">tell us which plan you would like</Link> and we will set it up for you.
+        </PlanStatusPanel>
       )}
 
-      <p style={muted}>
-        Individual players can ask for a refund within 14 days: see our <Link href="/refunds" style={{ color: '#C6FF1A' }}>refund policy</Link>.
-        Clubs do not pay here. <Link href="/contact" style={{ color: '#C6FF1A' }}>Contact us</Link> about a club plan.
+      <p className="p10c-muted">
+        Individual players can ask for a refund within 14 days: see our <Link href="/refunds" className="p10c-link">refund policy</Link>.
+        Clubs do not pay here. <Link href="/contact" className="p10c-link">Contact us</Link> about a club plan.
       </p>
     </div>
   );
