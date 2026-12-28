@@ -13,8 +13,8 @@ export function SportingSoulCard() {
       <Text style={[fonts.small, { marginTop: spacing.xs }]}>
         An AI-written story of your season, built from your real stats.
       </Text>
-      <Pressable onPress={() => router.push('/sporting-soul')} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
-        <Text style={styles.buttonText}>Read my story →</Text>
+      <Pressable onPress={() => router.push('/sporting-soul')} accessibilityRole="button" accessibilityLabel="Read my Sporting Soul story" style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
+        <Text style={styles.buttonText}>Read my story</Text>
       </Pressable>
     </Card>
   );
@@ -23,6 +23,6 @@ export function SportingSoulCard() {
 const styles = StyleSheet.create({
   card: { borderColor: colors.gold },
   label: { ...fonts.small, letterSpacing: 1, color: colors.gold, marginBottom: spacing.sm },
-  button: { marginTop: spacing.lg, backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center' },
+  button: { marginTop: spacing.lg, backgroundColor: colors.gold, borderRadius: 8, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   buttonText: { color: colors.navy, fontWeight: '700' },
 });

@@ -101,7 +101,7 @@ export function WagonWheel({ balls, hand, selected, onSelect }: {
   );
 }
 
-const card = { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 8 } as const;
+const card = { backgroundColor: colors.surface1, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 8 } as const;
 const heading = { fontFamily: 'BarlowCondensed_700Bold', color: colors.white, fontSize: 15 } as const;
 const pitch = { height: 260, borderRadius: 8, backgroundColor: 'rgba(198,255,26,0.08)', borderWidth: 1, borderColor: colors.border, overflow: 'hidden' as const };
 const stripTop = { position: 'absolute' as const, left: 0, right: 0, top: 36, height: 1, backgroundColor: colors.border };

@@ -3,13 +3,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ActivityIndicator } from '../components/LogoLoader';
+import { StateNotice } from '../components/StateNotice';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';
 import { GlowCard } from '../components/Magic';
 import { Glyph } from '../components/Glyph';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, display, fonts, spacing, tabularNums } from '../constants/theme';
 
 type Word = 'Improving' | 'Steady' | 'Slipping';
 type Metric = {
@@ -32,8 +32,8 @@ function Bars({ values, projected, color }: { values: number[]; projected: numbe
   const h = (v: number) => (hi === lo ? 18 : 8 + (28 * (v - lo)) / (hi - lo));
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 36, marginTop: 10 }} accessibilityElementsHidden>
-      {values.map((v, i) => <View key={i} style={{ width: 8, height: h(v), borderRadius: 3, backgroundColor: i === values.length - 1 ? color : `${color}66` }} />)}
-      <View style={{ width: 8, height: h(projected), borderRadius: 3, borderWidth: 1.5, borderColor: color, borderStyle: 'dashed' }} />
+      {values.map((v, i) => <View key={i} style={{ width: 8, height: h(v), borderRadius: 2, backgroundColor: i === values.length - 1 ? color : `${color}66` }} />)}
+      <View style={{ width: 8, height: h(projected), borderRadius: 2, borderWidth: 1.5, borderColor: color, borderStyle: 'dashed' }} />
     </View>
   );
 }
@@ -52,14 +52,14 @@ export default function DevelopmentScreen() {
 
   return (
     <Screen title="Development" intro="Where each mark is heading over your next 5 sessions." onRefresh={load}>
-      {!report && !error && <ActivityIndicator size="large" color={colors.gold} />}
-      {!!error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+      {!report && !error && <StateNotice kind="loading" title="Loading your development" />}
+      {!!error && <StateNotice kind="error" title="Your development did not load" body={error} onRetry={load} />}
       {report?.sessionCount === 0 && (
         <GlowCard tint={colors.brandSky}>
           <Glyph e="chart-with-upwards-trend" size={28} />
           <Text style={[fonts.title, { marginTop: 10 }]}>No sessions yet</Text>
           <Text style={[fonts.small, { marginTop: 4 }]}>Analyse a shot or a delivery twice, and the trend shows up here.</Text>
-          <Pressable onPress={film} accessibilityRole="button" accessibilityLabel="Start analysing" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.brandPrimary }}>
+          <Pressable onPress={film} accessibilityRole="button" accessibilityLabel="Start analysing" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 8, backgroundColor: colors.brandPrimary }}>
             <Text style={{ color: colors.white, fontWeight: '700' }}>Start analysing</Text>
           </Pressable>
         </GlowCard>
@@ -79,10 +79,10 @@ export default function DevelopmentScreen() {
               return (
                 <GlowCard key={m.id} index={i} tint={color}>
                   <Text style={fonts.small}>{m.label}</Text>
-                  <Text style={[fonts.title, { fontSize: 26, marginTop: 2 }]}>{m.current.toFixed(1)}{m.unit}</Text>
-                  <Text style={{ color: TONE[m.word], fontWeight: '700', marginTop: 2 }}>{m.word} · {delta >= 0 ? '+' : ''}{delta.toFixed(1)}{m.unit} in 5</Text>
+                  <Text style={[fonts.title, tabularNums, { fontFamily: display.heavy, fontSize: 30, marginTop: 2 }]}>{m.current.toFixed(1)}{m.unit}</Text>
+                  <Text style={[tabularNums, { color: TONE[m.word], fontWeight: '700', marginTop: 2 }]}>{m.word} · {delta >= 0 ? '+' : ''}{delta.toFixed(1)}{m.unit} in 5</Text>
                   <Bars values={m.values} projected={m.projected} color={color} />
-                  <Text style={[fonts.small, { marginTop: 8 }]}>{m.values.length} sessions · {m.fit}% fit · next {m.projected.toFixed(1)}{m.unit}</Text>
+                  <Text style={[fonts.small, tabularNums, { marginTop: 8 }]}>{m.values.length} sessions · {m.fit}% fit · next {m.projected.toFixed(1)}{m.unit}</Text>
                 </GlowCard>
               );
             })}
@@ -105,14 +105,14 @@ export default function DevelopmentScreen() {
             <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
               <Glyph e={s.kind === 'ball' ? 'direct-hit' : 'cricket-bat-and-ball'} size={18} />
               <Text style={[fonts.regular, { flex: 1 }]}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</Text>
-              <Text style={fonts.small}>{day(s.at)}</Text>
-              <Text style={{ color: s.kind === 'ball' ? colors.brandSky : colors.success, fontWeight: '700' }}>{s.summary}</Text>
+              <Text style={[fonts.small, tabularNums]}>{day(s.at)}</Text>
+              <Text style={[tabularNums, { color: s.kind === 'ball' ? colors.brandSky : colors.success, fontWeight: '700' }]}>{s.summary}</Text>
             </View>
           ))}
         </View>
       )}
       {report && report.sessionCount > 0 && (
-        <Pressable onPress={() => router.push('/companion')} accessibilityRole="button" accessibilityLabel="Ask Coach AI" style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRadius: radius.md, backgroundColor: colors.brandPrimary }}>
+        <Pressable onPress={() => router.push('/companion')} accessibilityRole="button" accessibilityLabel="Ask Coach AI" style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRadius: 8, backgroundColor: colors.brandPrimary }}>
           <Text style={{ color: colors.white, fontWeight: '700' }}>Ask Coach AI</Text>
         </Pressable>
       )}

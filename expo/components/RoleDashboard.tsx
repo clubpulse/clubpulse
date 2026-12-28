@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from './LogoLoader';
+import { StateNotice } from './StateNotice';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { ROLE_PAGES, type PageRole, type Target } from '../lib/rolePages';
@@ -141,7 +141,7 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
 
       {nextSlot}
 
-      {!cards ? <ActivityIndicator color={C.lime} style={{ marginTop: spacing.lg }} /> : (
+      {!cards ? <StateNotice kind="loading" title="Loading your dashboard" /> : (
         <>
           {lead && <LimeCard label={lead.title.toUpperCase()} title={lead.headline} body={lead.detail || undefined} cta={leadTarget ? lead.cta : undefined} onPress={leadTarget ? () => go(leadTarget) : undefined} />}
           {role === 'player' && <Prompt text="Ask Coach AI about your last clip" onPress={() => router.navigate('/(tabs)/companion' as never)} />}

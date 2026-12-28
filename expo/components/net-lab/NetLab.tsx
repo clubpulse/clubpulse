@@ -272,7 +272,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return <View style={{ flex: 1 }}><Text style={kicker}>{label}</Text><Text style={{ fontFamily: pillarDisplay.heavy, color: colors.white, fontSize: 20 }}>{value}</Text></View>;
 }
 
-const card = { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm } as const;
+const card = { backgroundColor: colors.surface1, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm } as const;
 const kicker = { color: colors.textSubtle, fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase' as const };
 const titleSm = { fontFamily: pillarDisplay.bold, color: colors.white, fontSize: 18 };
 const primary = { minHeight: 44, borderRadius: radius.md, backgroundColor: colors.brandSky, alignItems: 'center' as const, justifyContent: 'center' as const, flexDirection: 'row' as const, gap: 8, paddingHorizontal: 16 };

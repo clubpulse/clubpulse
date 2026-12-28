@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError } from '../lib/api';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, fonts, spacing, tabularNums } from '../constants/theme';
 
 type State = { games: Record<string, { played: boolean; locked: string | null; amount: number }> };
 type Quiz = { questions: Array<{ q: string; options: string[] }> };
@@ -42,34 +42,34 @@ export default function ScoresGamesScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
-        <Text style={fonts.heading}>Daily Scores</Text>
+        <Text style={fonts.heading} accessibilityRole="header">Daily Scores</Text>
         <Text style={fonts.small}>One go at each game today. Nothing is staked.</Text>
-        {error && <Text style={{ color: colors.danger }}>{error}</Text>}
-        {notice && <Text style={{ color: colors.success }}>{notice}</Text>}
+        {error && <Text style={{ color: colors.danger }} accessibilityLiveRegion="polite">{error}</Text>}
+        {notice && <Text style={[tabularNums, { color: colors.success }]} accessibilityLiveRegion="polite">{notice}</Text>}
         {line('spin', 'Spin')}
-        <Pressable onPress={() => act('spin')} style={styles.btn}><Text style={styles.btnText}>Spin</Text></Pressable>
+        <Pressable onPress={() => act('spin')} accessibilityRole="button" style={styles.btn}><Text style={styles.btnText}>Spin</Text></Pressable>
         {line('quiz', 'Quiz')}
-        {!quiz && <Pressable onPress={() => act('quiz')} style={styles.btn}><Text style={styles.btnText}>Open the quiz</Text></Pressable>}
+        {!quiz && <Pressable onPress={() => act('quiz')} accessibilityRole="button" style={styles.btn}><Text style={styles.btnText}>Open the quiz</Text></Pressable>}
         {quiz?.questions.map((q, qi) => (
           <View key={q.q}>
             <Text style={fonts.regular}>{q.q}</Text>
             {q.options.map((o, oi) => (
-              <Pressable key={o} onPress={() => setAnswers((a) => { const n = [...a]; n[qi] = oi; return n; })}>
-                <Text style={{ color: answers[qi] === oi ? colors.gold : colors.text, marginTop: 4 }}>{o}</Text>
+              <Pressable key={o} onPress={() => setAnswers((a) => { const n = [...a]; n[qi] = oi; return n; })} accessibilityRole="button" accessibilityState={{ selected: answers[qi] === oi }} style={{ minHeight: 44, justifyContent: 'center' }}>
+                <Text style={{ color: answers[qi] === oi ? colors.gold : colors.text }}>{o}</Text>
               </Pressable>
             ))}
           </View>
         ))}
-        {quiz && <Pressable onPress={() => act('quiz-submit', { answers })} style={styles.btn}><Text style={styles.btnText}>Submit quiz</Text></Pressable>}
+        {quiz && <Pressable onPress={() => act('quiz-submit', { answers })} accessibilityRole="button" style={styles.btn}><Text style={styles.btnText}>Submit quiz</Text></Pressable>}
         {line('timing', 'Middle It')}
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {[0, 1, 2, 3].map((n) => <Pressable key={n} onPress={() => act('timing', { middled: n })} style={styles.btn}><Text style={styles.btnText}>{n} middled</Text></Pressable>)}
+          {[0, 1, 2, 3].map((n) => <Pressable key={n} onPress={() => act('timing', { middled: n })} accessibilityRole="button" style={styles.btn}><Text style={[styles.btnText, tabularNums]}>{n} middled</Text></Pressable>)}
         </View>
         {line('hilo', 'Higher or lower')}
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Pressable onPress={() => act('hilo')} style={styles.btn}><Text style={styles.btnText}>Start</Text></Pressable>
-          <Pressable onPress={() => act('hilo-pick', { higher: true })} style={styles.btn}><Text style={styles.btnText}>Higher</Text></Pressable>
-          <Pressable onPress={() => act('hilo-pick', { higher: false })} style={styles.btn}><Text style={styles.btnText}>Lower</Text></Pressable>
+          <Pressable onPress={() => act('hilo')} accessibilityRole="button" style={styles.btn}><Text style={styles.btnText}>Start</Text></Pressable>
+          <Pressable onPress={() => act('hilo-pick', { higher: true })} accessibilityRole="button" style={styles.btn}><Text style={styles.btnText}>Higher</Text></Pressable>
+          <Pressable onPress={() => act('hilo-pick', { higher: false })} accessibilityRole="button" style={styles.btn}><Text style={styles.btnText}>Lower</Text></Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -77,6 +77,6 @@ export default function ScoresGamesScreen() {
 }
 
 const styles = {
-  btn: { backgroundColor: colors.gold, borderRadius: radius.md, padding: 12, alignItems: 'center' as const },
+  btn: { backgroundColor: colors.gold, borderRadius: 8, minHeight: 44, paddingHorizontal: 14, justifyContent: 'center' as const, alignItems: 'center' as const },
   btnText: { color: colors.background, fontWeight: '800' as const },
 };

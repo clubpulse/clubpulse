@@ -4,9 +4,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
 import { api } from '../../lib/api';
-import { LogoLoader } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { C, Button, Calendar, InfoCard, Note, Page, Section, Seg, Stats, Tiles, Title, type CalRow } from '../../components/v6/Blocks';
 
 type Booking = { id: string; date: string; time: string | null; status: string; paid: number; title: string; player: string; junior: boolean };
@@ -46,7 +45,7 @@ export default function Sessions() {
   return (
     <Page bar top onRefresh={load}>
       <Title title="My Sessions" tag={data ? `${upcoming.length} UPCOMING` : undefined} />
-      {!data && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
+      {!data && !error && <StateNotice kind="loading" title="Loading your sessions" />}
       {error === NOT_A_COACH && (
         <>
           <InfoCard label="ONE STEP LEFT" text="Finish your coach profile" sub="Your sessions appear here once your profile is set up and someone books you." color={C.lime} />
@@ -54,10 +53,7 @@ export default function Sessions() {
         </>
       )}
       {!!error && error !== NOT_A_COACH && (
-        <>
-          <InfoCard label="COULD NOT LOAD" text="Your sessions did not load." sub={error} color={C.pinkB} />
-          <Button text="Try again" onPress={load} />
-        </>
+        <StateNotice kind="error" title="Your sessions did not load" body={error} onRetry={load} />
       )}
       {data && (
         <>

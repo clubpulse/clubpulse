@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { ActivityIndicator } from '../components/LogoLoader';
+import { StateNotice } from '../components/StateNotice';
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';
 import { GlowCard } from '../components/Magic';
 import { CommunitySoon } from '../components/CommunitySoon';
 import { COMMUNITY_ENABLED } from '../constants/features';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, fonts, spacing, tabularNums, v7 } from '../constants/theme';
 
 type Challenge = { id: string; title: string; detail: string | null; unit: string; mine: number | null; rank: number | null; entries: number; top: number[] };
 
@@ -49,18 +49,18 @@ function LiveChallenges() {
 
   return (
     <Screen title="Net Challenges" intro="Set your best score in the nets. New challenges every week. For senior players." onRefresh={load}>
-      {!list && !error && <ActivityIndicator size="large" color={colors.white} />}
-      {!!error && <Text style={fonts.small}>{error}</Text>}
-      {list?.length === 0 && <Text style={fonts.small}>No challenge is open this week. Check back on Monday.</Text>}
+      {!list && !error && <StateNotice kind="loading" title="Loading this week's challenges" />}
+      {!!error && <StateNotice kind="error" title="Challenges did not load" body={error} onRetry={load} />}
+      {list?.length === 0 && <StateNotice kind="empty" title="No challenge is open this week" body="Check back on Monday." />}
       {list?.map((c) => (
         <GlowCard key={c.id} tint="#A78BFA">
           <Text style={fonts.title}>{c.title}</Text>
           {!!c.detail && <Text style={[fonts.small, { marginTop: 4, lineHeight: 19 }]}>{c.detail}</Text>}
-          <Text style={[fonts.regular, { marginTop: spacing.sm }]}>{c.mine !== null ? `Your best: ${c.mine} ${c.unit}${c.rank ? ` · #${c.rank} of ${c.entries}` : ''}` : `${c.entries} entered so far`}</Text>
+          <Text style={[fonts.regular, tabularNums, { marginTop: spacing.sm }]}>{c.mine !== null ? `Your best: ${c.mine} ${c.unit}${c.rank ? ` · #${c.rank} of ${c.entries}` : ''}` : `${c.entries} entered so far`}</Text>
           <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md }}>
-            <TextInput value={score[c.id] ?? ''} onChangeText={(v) => setScore((s) => ({ ...s, [c.id]: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder={c.unit} placeholderTextColor="rgba(255,255,255,0.72)"
-              style={{ flex: 1, color: colors.white, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: radius.md, padding: 12 }} />
-            <Pressable onPress={() => enter(c.id)} disabled={!score[c.id]} accessibilityRole="button" style={{ backgroundColor: '#A78BFA', borderRadius: radius.md, paddingHorizontal: 16, justifyContent: 'center', opacity: score[c.id] ? 1 : 0.5 }}>
+            <TextInput value={score[c.id] ?? ''} onChangeText={(v) => setScore((s) => ({ ...s, [c.id]: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder={c.unit} placeholderTextColor="rgba(255,255,255,0.72)" accessibilityLabel={`Your score for ${c.title}`}
+              style={[tabularNums, { flex: 1, minHeight: 44, color: colors.white, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: 8, paddingHorizontal: 12 }]} />
+            <Pressable onPress={() => enter(c.id)} disabled={!score[c.id]} accessibilityRole="button" accessibilityLabel={`Enter score for ${c.title}`} accessibilityState={{ disabled: !score[c.id] }} style={{ backgroundColor: '#A78BFA', borderRadius: 8, minHeight: 44, minWidth: 64, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', opacity: score[c.id] ? 1 : 0.5 }}>
               <Text style={{ fontWeight: '800', color: '#0A1024' }}>Enter</Text>
             </Pressable>
           </View>

@@ -25,7 +25,7 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <View style={styles.header}>
-        <Text style={fonts.heading}>Coach AI</Text>
+        <Text style={fonts.heading} accessibilityRole="header">Coach AI</Text>
         {messages.length > 0 && (
           <Pressable onPress={onReset} disabled={sending} accessibilityRole="button" accessibilityLabel="Start a new chat" hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.gold }}>New chat</Text></Pressable>
         )}
@@ -56,7 +56,7 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder="Ask your coach…"
+          placeholder="Ask your coach…" accessibilityLabel="Message to Coach AI"
           placeholderTextColor={colors.textMuted}
           style={styles.input}
           multiline
@@ -73,13 +73,13 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
-  bubble: { maxWidth: '85%', padding: spacing.md, borderRadius: radius.lg },
+  bubble: { maxWidth: '85%', padding: spacing.md, borderRadius: 8 },
   user: { alignSelf: 'flex-end', backgroundColor: colors.red },
   assistant: { alignSelf: 'flex-start', backgroundColor: v7.graphite, borderWidth: 1, borderColor: v7.rule },
   error: { color: colors.danger, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.navyBorder },
   input: {
-    flex: 1, maxHeight: 120, backgroundColor: colors.navyLight, color: colors.white, borderRadius: radius.lg,
+    flex: 1, maxHeight: 120, backgroundColor: colors.navyLight, color: colors.white, borderRadius: 8, minHeight: 44,
     paddingHorizontal: spacing.md, paddingVertical: spacing.md, borderWidth: 1, borderColor: colors.navyBorder,
   },
   send: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.gold, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },

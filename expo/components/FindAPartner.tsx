@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from './LogoLoader';
+import { StateNotice } from './StateNotice';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
@@ -76,7 +76,7 @@ export function FindAPartner({ focus }: { focus?: 'coach' }) {
 
         {note && <Text style={styles.note} accessibilityRole="alert">{note}</Text>}
         {error && <CommunityError message={error} onSaved={load} />}
-        {!people && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!people && !error && <StateNotice kind="loading" title="Finding players near you" />}
 
         {people && !person && (
           <View style={styles.empty}>
@@ -122,8 +122,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   note: { fontSize: 14, lineHeight: 20, color: colors.white, backgroundColor: 'rgba(198,255,26,0.14)', borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(198,255,26,0.4)', padding: spacing.md },
-  card: { backgroundColor: colors.navyLight, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
-  photo: { height: 200, borderRadius: radius.lg, backgroundColor: '#1A2410', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  card: { backgroundColor: colors.navyLight, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
+  photo: { height: 200, borderRadius: 8, backgroundColor: '#1A2410', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
   name: { fontFamily: display.heavy, fontSize: 24, color: colors.white },
   headline: { fontSize: 15, lineHeight: 22, color: colors.text },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
