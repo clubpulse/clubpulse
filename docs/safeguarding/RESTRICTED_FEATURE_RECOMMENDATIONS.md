@@ -41,3 +41,14 @@ The link-inventory snapshot gained `lib/ai/earning-paths.ts`: it is the allowlis
 `src/__tests__/safeguarding.recommendations.test.ts`: adult, consented junior, independent junior, unknown age and unknown-age club adult; restricted-route detection; challenge list and claim ordering; native pools (restricted tasks gone, everything else identical); nudge allowlist; source guards that the route applies the filter and the prompt is unchanged; Home copy.
 
 Not verified on a physical phone, Firefox, WebKit or a screen reader.
+
+## Proposed commercial decision (NOT implemented): eligibility-adjusted full-house bonus
+
+Today the full-house bonus needs every weekly challenge claimed (`CHALLENGES.length`, currently 5). A junior or unknown-age account is never offered the wellbeing check-in, so it can reach at most 4 and can never earn the bonus.
+
+Proposal for owner decision: the bonus is earned when every challenge **offered to that person** is claimed (4 for restricted accounts, 5 for eligible adults), with the bonus amount unchanged. No Scores are awarded for unavailable activities and none are removed.
+
+Status: recorded only. No code change, no change to earning amounts, conversion or redemption. Needs owner approval as a commercial decision before implementation.
+
+## Standing policy (unchanged)
+Self-declared date of birth stays the baseline and unknown age stays fail-closed. No identity verification or onboarding change is introduced (see `AGE_ASSURANCE_SPECIFICATION.md`).
