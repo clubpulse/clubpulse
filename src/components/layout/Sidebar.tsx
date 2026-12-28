@@ -65,7 +65,7 @@ export function Sidebar({ audience, isPlatformAdmin, viewed = null }: { audience
   const tabs = bottomLinksFor(audience, role);
   const hubRole: HubRole = role === 'volunteer' ? 'player' : (role as HubRole);
   const { pressedHref, press } = usePressed(pathname);
-  const here = pressedHref ?? locate(hubRole, pathname, '', { junior: audience.junior })?.tab.web ?? null;
+  const here = pressedHref ?? locate(hubRole, pathname, '', { junior: audience.junior, featuresBlocked: audience.featuresBlocked })?.tab.web ?? null;
   const bottom: NavLink[] = [
     ...(audience.admin ? [{ href: '/admin/club', label: 'Club admin', icon: 'shield' }] : []),
     ...(isPlatformAdmin ? [{ href: '/admin', label: 'Admin', icon: 'gear' }] : []),

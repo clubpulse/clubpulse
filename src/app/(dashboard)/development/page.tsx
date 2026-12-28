@@ -1,3 +1,4 @@
+import { adultFeatureAccess } from '@/lib/safeguarding/adult-features';
 import { Glyph } from '@/components/icons/Glyph';
 /**
  * Development: where each technique mark is heading over the next 5 sessions.
@@ -89,6 +90,8 @@ export default async function DevelopmentPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/auth/sign-in');
+  // The Coach AI entry below is only offered to someone who may use it (the page refuses everyone else)
+  const coachAiOpen = (await adultFeatureAccess(user.id)).eligible;
 
   const { data: rows } = await supabase
     .from('analysis_results')
@@ -165,13 +168,15 @@ export default async function DevelopmentPage() {
             </section>
           )}
 
-          <div style={{ background: 'rgba(198,255,26,0.08)', border: '1px solid rgba(198,255,26,0.18)', borderRadius: '14px', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-            <div>
-              <p style={{ fontSize: '14px', fontWeight: 700, color: '#C6FF1A', margin: '0 0 4px' }}>Want a plain explanation of this trend?</p>
-              <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Coach AI can say what to work on next.</p>
+          {coachAiOpen && (
+            <div style={{ background: 'rgba(198,255,26,0.08)', border: '1px solid rgba(198,255,26,0.18)', borderRadius: '14px', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+              <div>
+                <p style={{ fontSize: '14px', fontWeight: 700, color: '#C6FF1A', margin: '0 0 4px' }}>Want a plain explanation of this trend?</p>
+                <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Coach AI can say what to work on next.</p>
+              </div>
+              <Link href="/companion" style={{ padding: '10px 20px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Ask Coach AI</Link>
             </div>
-            <Link href="/companion" style={{ padding: '10px 20px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>Ask Coach AI</Link>
-          </div>
+          )}
         </>
       )}
     </div>

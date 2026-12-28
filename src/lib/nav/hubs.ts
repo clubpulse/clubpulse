@@ -29,6 +29,8 @@ export type HubTab = {
   owns?: string[];
   /** Never shown to an under-18 account. */
   hideForJunior?: boolean;
+  /** Wellness: hidden for anyone not eligible for it, including an independent junior or an unknown date of birth. */
+  adultFeature?: boolean;
 };
 
 const seg = (key: string, label: string, web: string, owns?: string[]): Segment => ({ key, label, web, owns });
@@ -39,7 +41,7 @@ const PLAYER: HubTab[] = [
     segments: [seg('clip', 'Clip', '/analyse', ['/analyse/replay']), seg('net-lab', 'Net Lab', '/analyse?tab=netlab'), seg('history', 'History', '/coaching-history', ['/highlights'])] },
   { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/community', hideForJunior: true,
     segments: [seg('feed', 'Feed', '/community/feed', ['/community/challenges']), seg('play', 'Play Near You', '/community/near', ['/community/match']), seg('coaches', 'Coaches', '/coaching'), seg('inbox', 'Inbox', '/community/notifications', ['/community/messages'])] },
-  { key: 'wellness', label: 'Wellness', icon: 'orange-heart', color: '#F472B6', web: '/wellness', hideForJunior: true,
+  { key: 'wellness', label: 'Wellness', icon: 'orange-heart', color: '#F472B6', web: '/wellness', hideForJunior: true, adultFeature: true,
     segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery and workload', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('support', 'Support', '/wellness/support')] },
   { key: 'academy', label: 'Academy', icon: 'books', color: '#2DD4BF', web: '/academy', owns: ['/games'],
     segments: [seg('levels', 'Levels', '/academy', ['/academy/level', '/academy/lesson', '/academy/lessons', '/academy/pathways', '/academy/tracks', '/academy/progress', '/academy/certificate']), seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('cricket-iq', 'Cricket IQ', '/academy/iq'), seg('coach-ai', 'Coach AI', '/companion')] },
@@ -78,9 +80,9 @@ export const COACH_MENU: { key: string; label: string; web: string }[] = [
   { key: 'form-guide', label: 'Form Guide', web: '/form-guide' },
 ];
 
-export function tabsFor(role: HubRole, opts: { junior?: boolean } = {}): HubTab[] {
+export function tabsFor(role: HubRole, opts: { junior?: boolean; featuresBlocked?: boolean } = {}): HubTab[] {
   const all = role === 'coach' ? COACH : role === 'parent' ? PARENT : role === 'admin' ? ADMIN : PLAYER;
-  return all.filter((t) => !(opts.junior && t.hideForJunior));
+  return all.filter((t) => !(opts.junior && t.hideForJunior) && !((opts.junior || opts.featuresBlocked) && t.adultFeature));
 }
 
 /** Where a role lands after signing in: their first tab, as on the phone. Players and club admins keep the Home page. */
@@ -91,7 +93,7 @@ export function landingPath(role: HubRole): string {
 const pathOf = (web: string) => web.split('?')[0];
 
 /** The tab a page belongs to, with the segment that is open. Null when the page is on no tab. */
-export function locate(role: HubRole, pathname: string, search: string, opts: { junior?: boolean } = {}): { tab: HubTab; segment: Segment | null } | null {
+export function locate(role: HubRole, pathname: string, search: string, opts: { junior?: boolean; featuresBlocked?: boolean } = {}): { tab: HubTab; segment: Segment | null } | null {
   const tabs = tabsFor(role, opts);
   const query = new URLSearchParams(search);
   let best: { tab: HubTab; segment: Segment | null; len: number } | null = null;
@@ -117,6 +119,6 @@ export function locate(role: HubRole, pathname: string, search: string, opts: { 
 }
 
 /** The tabs as the phone bar on the website shows them. */
-export function barFor(role: HubRole, opts: { junior?: boolean } = {}): { href: string; label: string; icon: string; color: string }[] {
+export function barFor(role: HubRole, opts: { junior?: boolean; featuresBlocked?: boolean } = {}): { href: string; label: string; icon: string; color: string }[] {
   return tabsFor(role, opts).map((t) => ({ href: t.web, label: t.label, icon: t.icon, color: t.color }));
 }

@@ -90,7 +90,7 @@ const ADMIN_TOOLS: RoleTool[] = NAV_GROUPS.find((g) => g.key === 'club')!.links
  */
 export function roleTools(role: PageRole, audience: Audience): RoleTool[] {
   if (role === 'admin') return ADMIN_TOOLS;
-  const as: Audience = { roles: [role], junior: audience.junior, admin: false };
+  const as: Audience = { roles: [role], junior: audience.junior, featuresBlocked: audience.featuresBlocked, admin: false };
   return FEATURED[role].flatMap((href) => {
     const link = ALL_LINKS.find((l) => l.href === href);
     return link && !isParked(link.href) && canSee(link, as) ? [{ ...link, tint: TINT.get(href) ?? '#C6FF1A' }] : [];

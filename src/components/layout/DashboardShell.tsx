@@ -100,7 +100,7 @@ export async function DashboardShell({ user, children }: { user: User; children:
           <Navbar name={name} balance={balance} showAdmin={adminCtx.adminClubIds.length > 0} pages={rolePagesFor(audience)} roleTitle={roleTitle} allPages={menuFor(audience, { showSchool, community: communityOpen() }).map((g) => ({ label: g.label, links: g.links.map((l) => ({ href: l.href, label: l.label })) }))} />
           <main className="min-w-0 flex-1">
             <div className="app-content pb-24 md:pb-10">
-              {lock?.locked ? null : <Suspense fallback={null}><SectionTabs role={sectionRole(audience)} junior={audience.junior} viewed={home?.role ?? null} /></Suspense>}
+              {lock?.locked ? null : <Suspense fallback={null}><SectionTabs role={sectionRole(audience)} junior={audience.junior} featuresBlocked={audience.featuresBlocked} viewed={home?.role ?? null} /></Suspense>}
               {body}
             </div>
           </main>

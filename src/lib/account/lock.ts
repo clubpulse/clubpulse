@@ -64,8 +64,8 @@ export function lockStatus(i: LockInput, today: Date = new Date()): LockState {
   return { locked: false, reason: null, junior: true, message: null };
 }
 
-/** Looks the person up. Not cached across requests: a parent's yes or withdrawal must take effect at once. */
-export async function accountLockFor(admin: Admin, userId: string): Promise<LockState> {
+/** Reads what the lock rules need. Not cached across requests: a parent's yes or withdrawal must take effect at once. */
+export async function loadLockInput(admin: Admin, userId: string): Promise<LockInput> {
   const [{ data: rows }, { data: profileRows }, parents, { data: consent }, { data: children }] = await Promise.all([
     admin.from('club_members').select('is_junior').eq('user_id', userId).eq('is_active', true),
     admin.from('profiles').select('date_of_birth').eq('id', userId).limit(1),
@@ -82,14 +82,19 @@ export async function accountLockFor(admin: Admin, userId: string): Promise<Lock
     const action = sorted[0]?.action;
     latest = action === 'withdrawn' ? 'withdrawn' : action === 'granted' ? 'granted' : null;
   }
-  return lockStatus({
+  return {
     clubJunior: mine.some((m) => m.is_junior === true),
     clubAdult: mine.length > 0 && mine.every((m) => m.is_junior === false),
     dob: ((profileRows ?? [])[0] as { date_of_birth?: string | null } | undefined)?.date_of_birth ?? null,
     hasVerifiedParent: parents.length > 0,
     guardianConfirmed: !!(consent as { confirmed_at?: string | null } | null)?.confirmed_at,
     latestParentDecision: latest,
-  });
+  };
+}
+
+/** Looks the person up. Not cached across requests: a parent's yes or withdrawal must take effect at once. */
+export async function accountLockFor(admin: Admin, userId: string): Promise<LockState> {
+  return lockStatus(await loadLockInput(admin, userId));
 }
 
 /** Whether this person is locked out right now. False, with no query, while the flag is off. */
