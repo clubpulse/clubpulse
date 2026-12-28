@@ -48,7 +48,7 @@ BEGIN
 
   -- Club membership. The junior mark is the same flag a club sets.
   INSERT INTO public.club_members (club_id, user_id, role, is_active, is_junior)
-  SELECT club, v.uid, v.role, true, v.junior FROM (VALUES
+  SELECT club, v.uid, v.role::public.user_role, true, v.junior FROM (VALUES
     (u_new, 'player', false), (u_est, 'player', false), (u_off, 'player', false),
     (u_jc, 'player', true), (u_jp, 'player', true), (u_coach, 'coach', false), (u_parent, 'player', false)
   ) AS v(uid, role, junior)

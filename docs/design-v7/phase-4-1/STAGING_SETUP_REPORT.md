@@ -1,6 +1,6 @@
 # Staging setup report (Mon 2026-12-28)
 
-## Status: not provisioned. Blocked on account structure and network, not on approval.
+## Status (updated Mon 2026-12-28, after owner approval): provisioned, empty. Seeding and tests blocked on network.
 
 Authorised: a separate free-tier Supabase project `shiftup-v7-staging`, zero additional expenditure, synthetic data only.
 
@@ -23,3 +23,12 @@ None were requested or handled. No password, token or key was typed into chat, a
 
 ### Schema-only export
 Not taken. The procedure in `AUTHENTICATED_TEST_ENVIRONMENT.md` section 10.2 stands. The SQL editor and `pg_dump` route both need either the allowed hosts or the owner's computer. Catalogue facts already verified are in `MIGRATION_FIDELITY_REPORT.md`.
+
+
+## Update: provisioned
+- Organisation **ShiftUp Staging** created on the **Free** plan (id `styyknqipffmsdgfrkai`). Billing page: Free Plan, spend cap enabled, no invoices, no payment method used. The Clubpulse Pro organisation, its subscription and the production project were not modified.
+- Project **`shiftup-v7-staging`** created, ref **`ahuntxoielnymgiazwkz`** (different from production `nzdejcuvqpebmcqahups`), region Europe (the dashboard's general Europe region; the exact city was not shown). The create form for the free organisation offers no compute size or price line.
+- Confirmed additional expenditure: **zero** (free plan, spend cap on).
+- Database password generated in the dashboard; not read, not copied, not stored anywhere by Claude.
+- Network: a single connection test to the staging host was refused by the workspace allowlist (HTTP 403 from the proxy). Allowed domains are set by you on claude.ai (Settings > Capabilities); Claude cannot change them. No retries and no workaround were attempted. Allow `*.supabase.co` and `api.supabase.com` to let Claude run the workflow here, or follow `LOCAL_EXECUTION_GUIDE.md` on your computer.
+- Production was queried read-only in the browser pane (catalogue metadata only) and the SQL editor tab was closed afterwards.

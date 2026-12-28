@@ -19,7 +19,8 @@ describe('synthetic test-environment scenarios (real Postgres)', () => {
   beforeAll(() => {
     run('postgres', ['-c', `DROP DATABASE IF EXISTS ${db} WITH (FORCE)`]);
     run('postgres', ['-c', `CREATE DATABASE ${db}`]);
-    run(db, [], file('src/__tests__/sql/view-rls-bootstrap.sql'));
+    run(db, [], file('src/__tests__/sql/auth-storage-stub.sql'));
+    run(db, [], file('test-env/supabase/baseline.sql'));
     const dir = path.join(root, 'supabase/migrations');
     for (const name of fs.readdirSync(dir).filter((n) => n.endsWith('.sql')).sort()) run(db, [], fs.readFileSync(path.join(dir, name), 'utf8'));
     run(db, [], file('test-env/supabase/after-migrations.sql'));

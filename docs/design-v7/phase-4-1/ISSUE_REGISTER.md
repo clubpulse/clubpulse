@@ -26,8 +26,8 @@ IDs refer to `../phase-4/ISSUE_REGISTER.md`.
 | P4-64 safeguarding release docs | **Added to PR #383** | `SAFEGUARDING_RELEASE_CHECKLIST.md`, `PRODUCTION_GRANTS_VERIFICATION.md`, `AGE_ASSURANCE_SPECIFICATION.md` |
 | P4-65 stacked-branch overwrite risk (#383 vs #382) | **Mitigated, owner action** | Conflicts in dashboard page and TodayPlayer; resolution proven on branch `stack-check/safeguarding-into-design` (not a PR) |
 | P4-66 production read-only safeguarding verification | **Done** | Real findings in PRODUCTION_GRANTS_VERIFICATION.md section 8; migration still NOT applied |
-| P4-67 fidelity gaps (profiles, role enum, grants, extensions, ordering) | **Verified from production, baseline not yet corrected** | See MIGRATION_FIDELITY_REPORT.md; baseline.sql grants and policy on profiles are wrong |
-| P4-68 hosted staging | **Blocked** | Pro org bills for a new project; a free project needs a free organisation; workspace cannot reach Supabase hosts. See STAGING_SETUP_REPORT.md |
+| P4-67 fidelity gaps (profiles, role enum, grants, extensions, ordering) | **Baseline corrected and tested** | Remaining gaps: `creds_wallets`, one duplicate auth trigger, full schema dump |
+| P4-68 hosted staging | **Provisioned (free, $0), empty** | Org ShiftUp Staging, project ref ahuntxoielnymgiazwkz. Seeding and Playwright blocked: workspace cannot reach Supabase hosts. See LOCAL_EXECUTION_GUIDE.md |
 | Phase 4.2 Analysis redesign | **Not started (stop condition)** | Requires a working authenticated environment to baseline the existing Analysis experience |
 | P4-11 note wording | Fixed | Matches the rules-based method |
 
