@@ -81,3 +81,26 @@ An adult with an unknown date of birth is treated as not eligible, in the app an
 ## 7. Rollback compatibility
 - `supabase/rollbacks/20261228000001_junior_feature_data_boundary.down.sql` drops only the seven `"<table>: adults only"` policies and the helper function, and touches no rows.
 - Confirm after applying: re-running section 2 shows the original policies unchanged plus the seven new ones; after rollback, only the originals.
+
+## 8. Actual production findings (Mon 2026-12-28, project `nzdejcuvqpebmcqahups`, "shiftup-platform")
+
+Run read-only in the Supabase SQL editor by Claude through the owner's signed-in browser, under the owner's written authorisation. Only catalogue queries and aggregate counts were run. No customer row was read, and nothing was changed. These are **real production results**, not the synthetic database results used in earlier tests.
+
+| Check | Finding |
+|---|---|
+| 1. Grants | On all seven tables, `anon`, `authenticated` and `service_role` each hold DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE (Supabase defaults). `anon` is blocked only by RLS and by policies being `TO authenticated`. |
+| 2. RLS | RLS on for all seven, **not forced** on any. Exactly one policy per table, `PERMISSIVE ALL TO authenticated`, `USING` and `WITH CHECK` both `auth.uid() = user_id`. No coach, parent, admin or safeguarding session policy exists. |
+| 3. Helper | `public.is_adult_for_features` does **not** exist, so the migration will create it. |
+| 3. SECURITY DEFINER readers | `get_consented_readiness(p_club_id uuid, p_days integer)` and `get_wellbeing_aggregate(p_club_id uuid, p_weeks integer)`, both owned by `postgres`. Not forced RLS and `postgres` bypasses RLS, so the new restrictive policies do not affect them. |
+| 4. Roles | `service_role` and `postgres` have `bypassrls = true`; `anon` and `authenticated` do not. Server-side admin-client reads are unaffected. |
+| 5. Historical rows (counts) | `wellness_readiness` 2; `wellness_checklist_ticks`, `wellness_routines`, `wellness_recovery`, `wellness_share_consent`, `wellbeing_checkins`, `ai_conversations` all 0. Record again after any apply; they must match. |
+| 6. Profiles by DOB | unknown 1, under 18 by DOB 0, adult by DOB 2 (3 profiles in total). |
+| Extensions | `pg_stat_statements 1.11`, `pgcrypto 1.3`, `plpgsql 1.0`, `supabase_vault 0.3.1`, `uuid-ossp 1.1`. |
+
+### Conclusions
+- The migration's assumptions hold: only own-row policies exist, no non-adult session path depends on these tables, and the two aggregate functions are unaffected.
+- A junior's own `authenticated` token can currently write directly to all seven tables, so the boundary migration is still needed.
+- Blast radius today is very small: no under-18 profile, one unknown-DOB profile (which would lose direct session access, as designed), and 2 existing readiness rows.
+- Section 7's rollback and the post-apply checks are unchanged. Not applied: the migration is **not** applied to production.
+
+Not run: row-content queries, and any statement that changes data, grants, policies or functions.
