@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border as string,
   },
-  quickText: { fontSize: 11, fontWeight: '600' },
+  quickText: { fontSize: 12, fontWeight: '600', color: colors.white },
 
   alertCard: {
     flexDirection: 'row',
