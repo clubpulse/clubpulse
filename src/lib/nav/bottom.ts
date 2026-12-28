@@ -21,5 +21,5 @@ function infer(audience: Audience): PageRole {
 
 export function bottomLinksFor(audience: Audience, viewed?: PageRole | null): BottomLink[] {
   const role = !viewed || viewed === 'volunteer' ? infer(audience) : viewed;
-  return barFor(role === 'volunteer' ? 'player' : role, { junior: audience.junior });
+  return barFor(role === 'volunteer' ? 'player' : role, { junior: audience.junior, featuresBlocked: audience.featuresBlocked });
 }

@@ -13,6 +13,7 @@ const storageAssertions = path.join(__dirname, 'sql/storage-rls.sql');
 const hardeningAssertions = path.join(__dirname, 'sql/rls-hardening.sql');
 const launchScoresAssertions = path.join(__dirname, 'sql/launch-scores.sql');
 const academyAssertions = path.join(__dirname, 'sql/academy-wellness-v1.sql');
+const juniorWellnessAssertions = path.join(__dirname, 'sql/junior-wellness-boundary.sql');
 const linkedCoachAssertions = path.join(__dirname, 'sql/linked-coach-forge.sql');
 const contestWriteAssertions = path.join(__dirname, 'sql/netlab-contest-writes.sql');
 const definerExecuteAssertions = path.join(__dirname, 'sql/definer-execute.sql');
@@ -77,6 +78,7 @@ describe('view RLS against local Postgres', () => {
     psql(db, ['-f', roleAndPaymentsAssertions]);
     psql(db, ['-f', academyAssertions]);
     psql(db, ['-f', linkedCoachAssertions]);
+    psql(db, ['-f', juniorWellnessAssertions]);
     psql(db, ['-f', contestWriteAssertions]);
     await assertClipLimitSerialises(db);
     await assertLastSpotSerialises(db);

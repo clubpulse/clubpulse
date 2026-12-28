@@ -15,7 +15,7 @@ import { getMyFixtures } from '@/lib/actions/availability';
 import { formatScores } from '@/lib/utils/format';
 import { NextMatchCard } from '@/components/dashboard/NextMatchCard';
 import { getAudience } from '@/lib/nav/audience';
-import { asAdmin, isParked, playsCricket } from '@/lib/nav/menu';
+import { adultFeaturesBlocked, asAdmin, isParked, playsCricket } from '@/lib/nav/menu';
 import { getAdminClubIds } from '@/lib/mobile/club-data';
 import { PILLARS, pillarCounts } from '@/lib/nav/pillars';
 import { getPillarFacts } from '@/lib/nav/pillar-facts';
@@ -71,7 +71,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // also a player gets the club side only.
   const playerSide = playsCricket(audience);
   // One live fact per pillar, only on the player side of Home when the older pillar cards are shown
-  const facts = playerSide && !playerHome && !cards ? await getPillarFacts(user.id).catch(() => null) : null;
+  const facts = playerSide && !playerHome && !cards ? await getPillarFacts(user.id, { wellness: !adultFeaturesBlocked(audience) }).catch(() => null) : null;
 
   const name = profile.success
     ? (profile.data.display_name || profile.data.full_name || 'You').split(' ')[0]
@@ -98,7 +98,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     // The same paid-access check the Coach AI route makes. If it cannot be read, the row stays open and the route decides.
     coachAi = access && !access.allowed ? 'plan' : 'open';
   }
-  const wellnessOpen = !audience.junior && !isParked('/wellness');
+  const wellnessOpen = !adultFeaturesBlocked(audience) && !isParked('/wellness');
 
   // Home > Today for a player (laid out above the role cards, as in the design)
   const todayCards = page?.role === 'player' ? (
@@ -145,7 +145,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {playerSide && !playerHome && !cards && (<>
       <h2 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '20px', color: '#fff', margin: '8px 0 -4px', letterSpacing: '-0.01em' }}>Explore SHIFTUP</h2>
       <section aria-label="The four pillars" className="mg-bento mg-two">
-        {PILLARS.map((p, i) => (
+        {PILLARS.filter((p) => p.key !== 'wellness' || !adultFeaturesBlocked(audience)).map((p, i) => (
           <MagicCard key={p.key} href={p.href} tint={p.from} index={i} style={{ padding: '18px', '--mg-from': p.from, '--mg-to': p.to } as CSSProperties}>
             <span aria-hidden style={{ fontSize: '26px', lineHeight: 1 }}><Glyph e={p.icon} /></span>
             <p className="mg-shine" style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '20px', letterSpacing: '-0.02em', margin: '10px 0 4px' }}>{p.title}</p>

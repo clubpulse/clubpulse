@@ -11,6 +11,7 @@ const ALL_CHECKLIST_ITEM_IDS: ReadonlySet<string> = new Set(ROUTINE_BLOCKS.map((
 import type { ActionResult } from '@/lib/types/action';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { lockedAction } from '@/lib/account/lock';
+import { adultFeatureAction } from '@/lib/safeguarding/adult-features';
 import { cleanRoutine, type ReadinessDay } from '@/lib/wellness/trend';
 import {
   deleteRecoveryFor, friendly, readinessTrendFor, recoveryLogFor, saveReadinessFor, saveRecoveryFor,
@@ -25,6 +26,7 @@ export type WellnessToday = {
 
 export async function getWellnessToday(): Promise<ActionResult<WellnessToday>> {
   const user = await requireUser();
+  { const restricted = await adultFeatureAction(user.id); if (restricted) return restricted; }
   const supabase = await createClient();
   const date = ukToday();
   const [r, t] = await Promise.all([
@@ -40,6 +42,7 @@ export async function saveReadiness(input: unknown): Promise<ActionResult<null>>
   const user = await requireUser();
   const denied = await lockedAction(user.id);
   if (denied) return denied;
+  { const restricted = await adultFeatureAction(user.id); if (restricted) return restricted; }
   const r = await saveReadinessFor(user.id, input);
   if (r.success) revalidatePath('/wellness');
   return r;
@@ -49,6 +52,7 @@ export async function setChecklistTick(itemId: string, ticked: boolean): Promise
   const user = await requireUser();
   const denied = await lockedAction(user.id);
   if (denied) return denied;
+  { const restricted = await adultFeatureAction(user.id); if (restricted) return restricted; }
   if (!ALL_CHECKLIST_ITEM_IDS.has(itemId)) return { success: false, error: 'Unknown checklist item.' };
   const supabase = await createClient();
   const date = ukToday();
@@ -64,11 +68,13 @@ export async function setChecklistTick(itemId: string, ticked: boolean): Promise
 
 export async function getReadinessTrend(): Promise<ActionResult<{ days: string[]; rows: ReadinessDay[] }>> {
   const user = await requireUser();
+  { const restricted = await adultFeatureAction(user.id); if (restricted) return restricted; }
   return readinessTrendFor(user.id);
 }
 
 export async function getMyRoutine(): Promise<ActionResult<{ itemIds: string[]; ticks: string[] }>> {
   const user = await requireUser();
+  { const restricted = await adultFeatureAction(user.id); if (restricted) return restricted; }
   const supabase = await createClient();
   const [r, t] = await Promise.all([
     supabase.from('wellness_routines').select('item_ids').eq('user_id', user.id).maybeSingle(),
@@ -83,6 +89,7 @@ export async function saveMyRoutine(ids: unknown): Promise<ActionResult<null>> {
   const user = await requireUser();
   const denied = await lockedAction(user.id);
   if (denied) return denied;
+  { const restricted = await adultFeatureAction(user.id); if (restricted) return restricted; }
   const clean = cleanRoutine(ids, ALL_CHECKLIST_ITEM_IDS);
   const supabase = await createClient();
   const { error } = await supabase.from('wellness_routines').upsert({ user_id: user.id, item_ids: clean, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
@@ -95,6 +102,7 @@ export type RecoveryRow = Recovery;
 
 export async function getRecoveryLog(): Promise<ActionResult<RecoveryRow[]>> {
   const user = await requireUser();
+  { const restricted = await adultFeatureAction(user.id); if (restricted) return restricted; }
   return recoveryLogFor(user.id);
 }
 
@@ -102,6 +110,7 @@ export async function saveRecovery(input: unknown): Promise<ActionResult<null>> 
   const user = await requireUser();
   const denied = await lockedAction(user.id);
   if (denied) return denied;
+  { const restricted = await adultFeatureAction(user.id); if (restricted) return restricted; }
   const r = await saveRecoveryFor(user.id, input);
   if (r.success) revalidatePath('/wellness/recovery');
   return r;
@@ -111,6 +120,7 @@ export async function deleteRecovery(id: string): Promise<ActionResult<null>> {
   const user = await requireUser();
   const denied = await lockedAction(user.id);
   if (denied) return denied;
+  { const restricted = await adultFeatureAction(user.id); if (restricted) return restricted; }
   const r = await deleteRecoveryFor(user.id, id);
   if (r.success) revalidatePath('/wellness/recovery');
   return r;

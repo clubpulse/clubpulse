@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { restrictedFeatureScreen } from '@/components/safeguarding/RestrictedFeature';
 import { requireUser } from '@/lib/auth/server';
 import { getAgeInfo } from '@/lib/academy-v1/age';
 import { isUnder13 } from '@/lib/academy-v1/rules';
@@ -11,6 +12,7 @@ const tel = (how: string): string | null => { const m = /^Call ([\d ]+)$/.exec(h
 
 export default async function SupportPage() {
   const user = await requireUser();
+  { const restricted = await restrictedFeatureScreen(user.id, 'Wellness'); if (restricted) return restricted; }
   const { age } = await getAgeInfo(user.id);
   const s = W.support;
   const rows = isUnder13(age) ? [...s.rows].sort((a, b) => Number(/Childline|welfare/i.test(b.who)) - Number(/Childline|welfare/i.test(a.who))) : s.rows;

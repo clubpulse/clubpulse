@@ -19,13 +19,15 @@ export function daysAgoLabel(then: string, now: Date = new Date()): string {
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export async function getPillarFacts(userId: string): Promise<PillarFacts> {
+export async function getPillarFacts(userId: string, options: { wellness?: boolean } = {}): Promise<PillarFacts> {
   const admin = createAdminClient();
   const today = ukToday();
   const open = communityOpen();
+  const wellnessOn = options.wellness !== false;
   const [analysis, readiness, academy, requests] = await Promise.all([
     admin.from('analysis_results').select('created_at', { count: 'exact' }).eq('user_id', userId).order('created_at', { ascending: false }).limit(1),
-    admin.from('wellness_readiness').select('check_date').eq('user_id', userId).eq('check_date', today).maybeSingle(),
+    // Not read at all for someone who is not eligible for Wellness
+    wellnessOn ? admin.from('wellness_readiness').select('check_date').eq('user_id', userId).eq('check_date', today).maybeSingle() : Promise.resolve({ data: null, error: null }),
     admin.from('academy_progress').select('lesson_id, first_passed_at').eq('user_id', userId).eq('passed', true),
     open ? admin.from('community_connections').select('id', { count: 'exact', head: true }).eq('addressee_id', userId).eq('status', 'pending') : Promise.resolve({ count: 0, error: null }),
   ]);
@@ -33,7 +35,7 @@ export async function getPillarFacts(userId: string): Promise<PillarFacts> {
   const last = (analysis.data ?? [])[0]?.created_at as string | undefined;
   const technique = analysis.error || !last ? 'Film a session to get your first analysis' : `Last analysed ${daysAgoLabel(last)} · ${plural(analysis.count ?? 1, 'analysis', 'analyses')} saved`;
 
-  const wellness = readiness.error ? 'Check in before your next match' : readiness.data ? 'Today’s readiness check-in is done' : 'Today’s readiness check-in is not done yet';
+  const wellness = !wellnessOn ? 'Not available on under-18 accounts' : readiness.error ? 'Check in before your next match' : readiness.data ? 'Today’s readiness check-in is done' : 'Today’s readiness check-in is not done yet';
 
   const week = weekStartIso();
   const passed = academy.data ?? [];
