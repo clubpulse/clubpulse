@@ -32,7 +32,7 @@ export function PlanBadges({ status, coachName, fromAi, madeByCoach }: { status:
         {status === 'verified' && <ShieldCheck aria-hidden size={14} />}
         {pill.label}
       </span>
-      <span style={{ ...base, background: 'rgba(255,255,255,0.08)', color: '#fff' }}>{madeByCoach ? 'Made by your coach' : fromAi ? 'AI plan' : 'Library plan'}</span>
+      <span style={{ ...base, background: '#ffffff', color: '#101211' }}>{madeByCoach ? 'Made by your coach' : fromAi ? 'AI plan' : 'Library plan'}</span>
     </div>
   );
 }
@@ -58,7 +58,7 @@ export function PlanVerification({ planId, status, coachName, verifiedAt, coachN
       <PlanBadges status={status} coachName={coachName} fromAi={fromAi} madeByCoach={madeByCoach} />
       {pill.detail && <p style={note}>{pill.detail}{status === 'verified' && dateText(verifiedAt) ? ` on ${dateText(verifiedAt)}` : ''}.</p>}
       {coachNotes && status !== 'draft' && (
-        <p style={{ ...note, color: '#fff', borderLeft: '3px solid #2DD4BF', paddingLeft: 12 }}>{coachNotes}</p>
+        <p style={{ ...note, color: '#101211', borderLeft: '3px solid #2DD4BF', paddingLeft: 12 }}>{coachNotes}</p>
       )}
       {status === 'changes_requested' && <p style={note}>Adjust your plan, or make a new one, then send it again.</p>}
       {status === 'pending_review' && <p style={note}>Your coach will look at it soon. You can keep using it in the meantime.</p>}
@@ -73,9 +73,9 @@ export function PlanVerification({ planId, status, coachName, verifiedAt, coachN
       )}
       {askable && coaches.length > 1 && (
         <div style={{ display: 'grid', gap: 10 }}>
-          <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.8)' }}>
+          <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 700, color: '#3d4440' }}>
             Choose a coach
-            <select value={pick} onChange={(e) => setPick(e.target.value)} style={{ minHeight: 48, borderRadius: 12, border: '1px solid rgba(255,255,255,0.35)', background: '#0A1024', color: '#fff', fontSize: 16, padding: '0 14px' }}>
+            <select value={pick} onChange={(e) => setPick(e.target.value)} style={{ minHeight: 48, borderRadius: 4, border: '1px solid rgba(16,18,17,0.18)', background: '#ffffff', color: '#101211', fontSize: 16, padding: '0 14px' }}>
               {coaches.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>

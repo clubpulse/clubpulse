@@ -74,14 +74,14 @@ export default function MyProgressScreen() {
           {report.sessions.map((s) => (
             <Pressable key={s.param} onPress={() => router.push({ pathname: '/web', params: { path: `/sessions/${s.param}`, title: 'Session report' } } as never)}
               accessibilityRole="button" accessibilityLabel={`Open session from ${day(s.at)}, ${s.ballCount} ${s.ballCount === 1 ? 'ball' : 'balls'}`}
-              style={{ minHeight: 44, gap: 4, paddingVertical: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
+              style={{ minHeight: 44, gap: 4, paddingVertical: 8, borderTopWidth: 1, borderTopColor: 'rgba(16,18,17,0.12)' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <Feather name={s.kind === 'ball' ? 'target' : 'activity'} size={18} color={s.kind === 'ball' ? colors.brandSky : colors.success} />
+                <Feather name={s.kind === 'ball' ? 'target' : 'activity'} size={18} color={s.kind === 'ball' ? colors.forest : colors.success} />
                 <Text style={[fonts.regular, { fontWeight: '700' }]}>{day(s.at)}</Text>
                 <View style={{ backgroundColor: '#C6FF1A', borderRadius: 4, paddingHorizontal: 10, paddingVertical: 2 }}>
                   <Text style={{ color: '#0A1024', fontWeight: '700', fontSize: 12 }}>{s.ballCount} {s.ballCount === 1 ? 'ball' : 'balls'}</Text>
                 </View>
-                <Text style={{ color: s.kind === 'ball' ? colors.brandSky : colors.success, fontWeight: '700' }}>{s.kind === 'ball' ? s.headline : s.avgMark !== null ? `${s.avgMark} avg` : s.headline}</Text>
+                <Text style={{ color: s.kind === 'ball' ? colors.forest : colors.success, fontWeight: '700' }}>{s.kind === 'ball' ? s.headline : s.avgMark !== null ? `${s.avgMark} avg` : s.headline}</Text>
               </View>
               {!!s.note && <Text style={[fonts.small, { color: colors.text, lineHeight: 20 }]}>{s.note}</Text>}
             </Pressable>

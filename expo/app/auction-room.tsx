@@ -57,8 +57,8 @@ type Payout =
 
 const ROLE_SHORT: Record<Role, string> = { BAT: 'BAT', WK: 'WK', AR: 'A-R', PACE: 'PACE', SPIN: 'SPIN' };
 const ROLE_COLOR: Record<Role, string> = {
-  BAT: colors.brandSky,
-  WK: colors.gold,
+  BAT: colors.forest,
+  WK: '#B45309',
   AR: colors.success,
   PACE: colors.orange,
   SPIN: '#C084FC',
@@ -377,7 +377,7 @@ function Lobby(props: {
         {startError && <Text style={[fonts.small, { color: colors.danger, marginTop: spacing.sm }]}>{startError}</Text>}
         {canPlayDaily && (
           <Pressable onPress={props.onDaily} disabled={starting} style={[styles.primaryBtn, starting && { opacity: 0.6 }]}>
-            {starting ? <ActivityIndicator color={colors.background} /> : <Text style={styles.primaryBtnText}>Play today&apos;s auction</Text>}
+            {starting ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.primaryBtnText}>Play today&apos;s auction</Text>}
           </Pressable>
         )}
       </View>
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
   primaryBtn: {
     backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.md,
   },
-  primaryBtnText: { color: colors.background, fontSize: 16, fontWeight: '800' },
+  primaryBtnText: { color: colors.ink, fontSize: 16, fontWeight: '800' },
   secondaryBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 13, alignItems: 'center',
     marginTop: spacing.sm,
@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
   },
   passBtnText: { color: colors.text, fontSize: 16, fontWeight: '700' },
   bidBtn: { flex: 2, borderRadius: radius.md, backgroundColor: colors.gold, paddingVertical: 16, alignItems: 'center' },
-  bidBtnText: { color: colors.background, fontSize: 18, fontWeight: '800' },
+  bidBtnText: { color: colors.ink, fontSize: 18, fontWeight: '800' },
 
   tableRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
   tablePlace: { color: colors.textMuted as string, fontSize: 15, fontWeight: '800', width: 20 },

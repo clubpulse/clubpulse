@@ -19,18 +19,18 @@ export function ConsentForm({ onDone, notNowHref }: { onDone: () => void; notNow
     if (!res.ok) return setError(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? 'Could not save that.');
     onDone();
   }
-  const input = { minHeight: 48, borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: '#0A1024', color: '#fff', padding: '0 14px', fontSize: 16 } as const;
+  const input = { minHeight: 48, borderRadius: 4, border: '1px solid rgba(16,18,17,0.18)', background: '#ffffff', color: '#101211', padding: '0 14px', fontSize: 16 } as const;
   return (
-    <section aria-label="A grown-up needs to say yes" data-academy-screen="A0b" style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16, display: 'grid', gap: 12 }}>
+    <section aria-label="A grown-up needs to say yes" data-academy-screen="A0b" style={{ background: '#ffffff', border: '1px solid rgba(16,18,17,0.18)', borderRadius: 0, padding: 16, display: 'grid', gap: 12 }}>
       <Glyph e="shield" size={32} />
       <h2 style={{ margin: 0, fontSize: 20 }}>A grown-up needs to say yes before you film.</h2>
-      <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'rgba(255,255,255,0.85)' }}>
+      <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: '#3d4440' }}>
         Your clips stay private. Only you and your linked coach can see them. A parent or guardian only has to say yes once.
       </p>
       {!open ? (
         <div style={{ display: 'grid', gap: 8 }}>
-          <button type="button" onClick={() => setOpen(true)} style={{ minHeight: 48, borderRadius: 12, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Ask a grown-up</button>
-          <Link href={notNowHref} style={{ minHeight: 48, display: 'grid', placeItems: 'center', borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', color: '#fff', textDecoration: 'none', fontWeight: 700 }}>Not now</Link>
+          <button type="button" onClick={() => setOpen(true)} style={{ minHeight: 48, borderRadius: 4, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Ask a grown-up</button>
+          <Link href={notNowHref} style={{ minHeight: 48, display: 'grid', placeItems: 'center', borderRadius: 4, border: '1px solid rgba(16,18,17,0.18)', color: '#101211', textDecoration: 'none', fontWeight: 700 }}>Not now</Link>
         </div>
       ) : (
         <div style={{ display: 'grid', gap: 10 }}>
@@ -44,7 +44,7 @@ export function ConsentForm({ onDone, notNowHref }: { onDone: () => void; notNow
           </label>
           {error && <p role="alert" style={{ margin: 0, color: '#F8509A' }}>{error}</p>}
           <button type="button" disabled={busy || !agree || name.trim().length < 2 || contact.trim().length < 3} onClick={save}
-            style={{ minHeight: 48, borderRadius: 12, border: 0, background: agree ? '#C6FF1A' : 'rgba(255,255,255,0.2)', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Say yes</button>
+            style={{ minHeight: 48, borderRadius: 4, border: 0, background: agree ? '#C6FF1A' : 'rgba(16,18,17,0.18)', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Say yes</button>
         </div>
       )}
     </section>

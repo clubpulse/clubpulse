@@ -30,7 +30,7 @@ type PlayResult = { report: Report; amount: number; bonus: number; capped: boole
 const TEAM = 11;
 const MIN_BOWLERS = 5;
 const ROLE: Record<Role, { label: string; color: string }> = {
-  bat: { label: 'Batter', color: '#C6FF1A' },
+  bat: { label: 'Batter', color: '#10251E' },
   bowl: { label: 'Bowler', color: '#F97316' },
   all: { label: 'All-rounder', color: '#A78BFA' },
   keep: { label: 'Keeper', color: '#22C55E' },
@@ -135,7 +135,7 @@ export default function SeasonManagerScreen() {
             )}
             {status.canStart && (
               <Pressable onPress={start} disabled={busy} style={styles.goldBtn} accessibilityRole="button">
-                {busy ? <ActivityIndicator color={colors.background} /> : <Text style={styles.goldBtnText}>Start a season</Text>}
+                {busy ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.goldBtnText}>Start a season</Text>}
               </Pressable>
             )}
           </View>
@@ -177,7 +177,7 @@ export default function SeasonManagerScreen() {
 
             {season.over && status?.canStart && (
               <Pressable onPress={start} disabled={busy} style={styles.goldBtn} accessibilityRole="button">
-                {busy ? <ActivityIndicator color={colors.background} /> : <Text style={styles.goldBtnText}>Start a new season</Text>}
+                {busy ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.goldBtnText}>Start a new season</Text>}
               </Pressable>
             )}
 
@@ -216,7 +216,7 @@ export default function SeasonManagerScreen() {
                       accessibilityLabel={`${p.name}, ${ROLE[p.role].label}, ${formText(p.form)}, ${p.fatigue >= 60 ? 'tired' : p.fatigue >= 30 ? 'a bit tired' : 'fresh'}`}
                       style={[styles.player, on && canPick && styles.playerOn]}
                     >
-                      {canPick && <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? colors.brandSky : colors.textSubtle} />}
+                      {canPick && <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? colors.forest : colors.textSubtle} />}
                       <View style={{ flex: 1 }}>
                         <Text style={styles.playerName}>{p.name}</Text>
                         <Text style={[styles.role, { color: ROLE[p.role].color }]}>
@@ -237,7 +237,7 @@ export default function SeasonManagerScreen() {
                     <Text style={[fonts.title, { marginTop: spacing.sm }]}>Game plan</Text>
                     {PLANS.map((pl) => (
                       <Pressable key={pl.key} onPress={() => setPlan(pl.key)} style={[styles.plan, plan === pl.key && styles.playerOn]} accessibilityRole="radio" accessibilityState={{ selected: plan === pl.key }}>
-                        <Ionicons name={plan === pl.key ? 'radio-button-on' : 'radio-button-off'} size={20} color={plan === pl.key ? colors.brandSky : colors.textSubtle} />
+                        <Ionicons name={plan === pl.key ? 'radio-button-on' : 'radio-button-off'} size={20} color={plan === pl.key ? colors.forest : colors.textSubtle} />
                         <View style={{ flex: 1 }}>
                           <Text style={styles.playerName}>{pl.label}</Text>
                           <Text style={fonts.small}>{pl.detail}</Text>
@@ -246,7 +246,7 @@ export default function SeasonManagerScreen() {
                     ))}
                     {problem && <Text style={[fonts.small, { color: colors.forest }]}>{problem}</Text>}
                     <Pressable onPress={play} disabled={!!problem || busy} style={[styles.goldBtn, !!problem && { opacity: 0.4 }]} accessibilityRole="button">
-                      {busy ? <ActivityIndicator color={colors.background} /> : <Text style={styles.goldBtnText}>Play match {season.match}</Text>}
+                      {busy ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.goldBtnText}>Play match {season.match}</Text>}
                     </Pressable>
                   </>
                 )}
@@ -301,11 +301,11 @@ const styles = StyleSheet.create({
   h1: { color: colors.text, fontFamily: display.heavy, fontSize: 20 },
   scoreline: { color: colors.text, fontSize: 16, fontWeight: '700', marginVertical: 6 },
   hero: { backgroundColor: '#C6FF1A', borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(198,255,26,0.45)', padding: spacing.xl },
-  heroEyebrow: { color: '#F1FFC4', fontSize: 13, fontWeight: '600' },
-  heroTitle: { color: colors.text, fontFamily: display.heavy, fontSize: 20, letterSpacing: -0.5, marginTop: 4 },
-  heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 4 },
+  heroEyebrow: { color: '#0A1024', fontSize: 13, fontWeight: '600' },
+  heroTitle: { color: colors.ink, fontFamily: display.heavy, fontSize: 20, letterSpacing: -0.5, marginTop: 4 },
+  heroSub: { color: '#0A1024', fontSize: 14, marginTop: 4 },
   goldBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.md },
-  goldBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
+  goldBtnText: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   tabs: { flexDirection: 'row', backgroundColor: colors.surface1, borderRadius: radius.md, padding: 4, gap: 4 },
   tab: { flex: 1, paddingVertical: 12, minHeight: 44, borderRadius: radius.sm, alignItems: 'center' },
   tabOn: { backgroundColor: colors.brandPrimary },
@@ -313,11 +313,11 @@ const styles = StyleSheet.create({
   pickRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
   link: { color: colors.forest, fontSize: 13, fontWeight: '700' },
   player: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border as string, padding: spacing.md },
-  playerOn: { borderColor: colors.brandSky, backgroundColor: colors.brandPrimaryDim },
+  playerOn: { borderColor: colors.forest, backgroundColor: colors.brandPrimaryDim },
   playerName: { color: colors.text, fontSize: 15, fontWeight: '700' },
   role: { fontSize: 12, fontWeight: '600', marginTop: 1 },
   fatigueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 6 },
-  fatigueTrack: { flex: 1, height: 5, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' },
+  fatigueTrack: { flex: 1, height: 5, backgroundColor: 'rgba(16,18,17,0.12)', borderRadius: 3, overflow: 'hidden' },
   fatigueFill: { height: 5, borderRadius: 3 },
   fatigueText: { fontSize: 11, fontWeight: '700', width: 72 },
   form: { fontSize: 11, fontWeight: '700', width: 82, textAlign: 'right' },

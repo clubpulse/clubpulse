@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   content: { padding: spacing.lg },
   card: {
-    backgroundColor: v7.carbon,
+    backgroundColor: colors.surface1,
     borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: v7.ruleStrong,

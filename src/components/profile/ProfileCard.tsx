@@ -27,6 +27,7 @@ export function ProfileCard({
           <p className="v8-eyebrow">Player profile</p>
           <h1 className="v8-h1">{profile.full_name}</h1>
           <p className="v8-thought">{profile.email}</p>
+          <p className="v8-lede">Spendable Scores stay in one wallet. 100 Scores = £1.</p>
         </div>
         <Link href="/profile/edit" className="v8-btn" data-variant="ghost">Edit</Link>
       </header>
@@ -61,6 +62,21 @@ export function ProfileCard({
           <b>{profile.is_active ? 'Active' : 'Inactive'}</b>
         </div>
       </div>
+
+      <nav className="v8-profile-links" aria-label="Account">
+        <Link href="/cricket-cv" className="v8-row">
+          <span><strong>Cricket CV</strong><small>Your sporting portfolio</small></span>
+        </Link>
+        <Link href="/launch-scores" className="v8-row">
+          <span><strong>Scores wallet</strong><small>Balance, earning and 100 Scores = £1</small></span>
+        </Link>
+        <Link href="/marketplace" className="v8-row">
+          <span><strong>Rewards</strong><small>Offers, cashback and gift cards</small></span>
+        </Link>
+        <Link href="/profile/edit" className="v8-row">
+          <span><strong>Account details</strong><small>Name and how others see you</small></span>
+        </Link>
+      </nav>
     </section>
   );
 }

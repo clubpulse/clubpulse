@@ -93,7 +93,7 @@ function UploadConsentSheet({ surface, open, onClose, onConsented }: { surface: 
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(10,16,36,0.7)' }}>
         <View style={{ maxHeight: '90%', backgroundColor: colors.surface1, borderTopLeftRadius: radius.lg ?? 20, borderTopRightRadius: radius.lg ?? 20, padding: spacing.lg }}>
           <ScrollView contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.lg }}>
-            <Text style={{ fontFamily: pillarDisplay.heavy, fontSize: 22, color: colors.white }}>Before you upload</Text>
+            <Text style={{ fontFamily: pillarDisplay.heavy, fontSize: 22, color: colors.text }}>Before you upload</Text>
             <Text style={fonts.small}>Tick each box to confirm. This is recorded against your account and is needed for every clip.</Text>
             {!info && !error && <ActivityIndicator size="large" color={colors.gold} />}
             {!!error && <Text style={{ color: colors.danger }}>{error}</Text>}
@@ -104,7 +104,7 @@ function UploadConsentSheet({ surface, open, onClose, onConsented }: { surface: 
                 {info.roles.map((r) => (
                   <Pressable key={r} accessibilityRole="button" accessibilityState={{ selected: role === r }} onPress={() => choose(r)}
                     style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: role === r ? colors.gold : colors.border, justifyContent: 'center' }}>
-                    <Text style={{ color: colors.white, fontWeight: '700' }}>{ROLE_LABELS[r]}</Text>
+                    <Text style={{ color: colors.text, fontWeight: '700' }}>{ROLE_LABELS[r]}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -123,9 +123,9 @@ function UploadConsentSheet({ surface, open, onClose, onConsented }: { surface: 
             })}
             {!!role && (
               <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
-                <Pressable accessibilityRole="link" onPress={() => openPage('/safeguarding', 'Safeguarding')}><Text style={{ color: colors.brandSky, fontWeight: '700' }}>Safeguarding Policy</Text></Pressable>
-                <Pressable accessibilityRole="link" onPress={() => openPage('/privacy', 'Privacy')}><Text style={{ color: colors.brandSky, fontWeight: '700' }}>Privacy Policy</Text></Pressable>
-                <Pressable accessibilityRole="link" onPress={() => openPage('/safeguarding/upload-consent', 'Why we ask')}><Text style={{ color: colors.brandSky, fontWeight: '700' }}>Why we ask</Text></Pressable>
+                <Pressable accessibilityRole="link" onPress={() => openPage('/safeguarding', 'Safeguarding')}><Text style={{ color: colors.forest, fontWeight: '700' }}>Safeguarding Policy</Text></Pressable>
+                <Pressable accessibilityRole="link" onPress={() => openPage('/privacy', 'Privacy')}><Text style={{ color: colors.forest, fontWeight: '700' }}>Privacy Policy</Text></Pressable>
+                <Pressable accessibilityRole="link" onPress={() => openPage('/safeguarding/upload-consent', 'Why we ask')}><Text style={{ color: colors.forest, fontWeight: '700' }}>Why we ask</Text></Pressable>
               </View>
             )}
             <Pressable accessibilityRole="button" accessibilityState={{ disabled: !ready || busy }} disabled={!ready || busy} onPress={submit}

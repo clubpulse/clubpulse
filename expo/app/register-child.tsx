@@ -227,10 +227,10 @@ function Choices<T extends string>({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl + spacing.lg },
-  sectionLabel: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.72)', letterSpacing: 0.8, marginTop: spacing.lg },
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
+  sectionLabel: { fontSize: 12, fontWeight: '700', color: '#3d4440', letterSpacing: 0.8, marginTop: spacing.lg },
+  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#3d4440' },
   input: {
-    backgroundColor: v7.carbon, color: colors.text, borderRadius: radius.md, borderWidth: 1,
+    backgroundColor: colors.surface1, color: colors.text, borderRadius: radius.md, borderWidth: 1,
     borderColor: v7.ruleStrong, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 16, minHeight: touch.min + 4,
   },
   row: { flexDirection: 'row', gap: spacing.sm },
@@ -240,13 +240,13 @@ const styles = StyleSheet.create({
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   choice: {
     minHeight: touch.min, paddingHorizontal: spacing.lg, justifyContent: 'center', borderRadius: radius.pill,
-    backgroundColor: v7.carbon, borderWidth: 1, borderColor: v7.ruleStrong,
+    backgroundColor: colors.surface1, borderWidth: 1, borderColor: v7.ruleStrong,
   },
   choiceSelected: { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary },
   choiceText: { color: colors.text, fontSize: 14, fontWeight: '600' },
   choiceTextSelected: { color: v7.carbon, fontWeight: '700' },
   card: {
-    backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1,
+    backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1,
     borderColor: v7.rule, paddingHorizontal: spacing.md,
   },
   consentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, minHeight: 56 },

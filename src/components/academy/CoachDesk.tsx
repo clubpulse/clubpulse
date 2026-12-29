@@ -24,12 +24,12 @@ async function post(body: object) {
   return json;
 }
 
-const card: CSSProperties = { background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 };
-const label: CSSProperties = { display: 'grid', gap: 6, fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.8)' };
-const field: CSSProperties = { width: '100%', minHeight: 48, boxSizing: 'border-box', borderRadius: 12, border: '1px solid rgba(255,255,255,0.35)', background: '#0A1024', color: '#fff', fontSize: 16, padding: '0 14px', font: 'inherit' };
-const primary: CSSProperties = { minHeight: 48, borderRadius: 12, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16, padding: '0 20px', cursor: 'pointer' };
-const quiet: CSSProperties = { minHeight: 48, borderRadius: 12, border: '1px solid rgba(255,255,255,0.35)', background: 'transparent', color: '#fff', fontWeight: 700, fontSize: 16, padding: '0 20px', cursor: 'pointer' };
-const note: CSSProperties = { margin: 0, fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.75)' };
+const card: CSSProperties = { background: '#ffffff', border: '1px solid rgba(16,18,17,0.18)', borderRadius: 0, padding: 16 };
+const label: CSSProperties = { display: 'grid', gap: 6, fontSize: 13, fontWeight: 700, color: '#3d4440' };
+const field: CSSProperties = { width: '100%', minHeight: 48, boxSizing: 'border-box', borderRadius: 4, border: '1px solid rgba(16,18,17,0.18)', background: '#ffffff', color: '#101211', fontSize: 16, padding: '0 14px', font: 'inherit' };
+const primary: CSSProperties = { minHeight: 48, borderRadius: 4, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16, padding: '0 20px', cursor: 'pointer' };
+const quiet: CSSProperties = { minHeight: 48, borderRadius: 4, border: '1px solid rgba(16,18,17,0.18)', background: 'transparent', color: '#101211', fontWeight: 700, fontSize: 16, padding: '0 20px', cursor: 'pointer' };
+const note: CSSProperties = { margin: 0, fontSize: 14, lineHeight: 1.5, color: '#3d4440' };
 
 /** A select that is clearly a select on dark Ink: visible border, Lime chevron on the right. */
 function Pick({ text, value, onChange, children }: { text: string; value: string; onChange: (v: string) => void; children: ReactNode }) {
@@ -77,18 +77,18 @@ export function CoachDesk() {
   }
 
   if (!desk && !error) return <p style={note}>Loading the coach desk...</p>;
-  if (!desk) return <p role="alert" style={{ ...card, color: '#F0E2BE', margin: 0 }}>{error}</p>;
+  if (!desk) return <p role="alert" style={{ ...card, color: '#9D174D', margin: 0 }}>{error}</p>;
   const steps = desk.pathways.find((p) => p.key === pathway)?.steps ?? [];
   const empty = desk.players.length === 0;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <p style={{ ...note, fontSize: 15 }}>Pick one player, or a squad, then do one thing.</p>
-      {error && <p role="alert" style={{ ...card, margin: 0, display: 'flex', gap: 10, alignItems: 'center', borderColor: '#F8509A', color: '#fff' }}><CircleAlert aria-hidden size={20} color="#F8509A" />{error}</p>}
-      {notice && <p role="status" style={{ ...card, margin: 0, display: 'flex', gap: 10, alignItems: 'center', borderColor: '#C6FF1A', color: '#fff' }}><Check aria-hidden size={20} color="#C6FF1A" />{notice}</p>}
+      {error && <p role="alert" style={{ ...card, margin: 0, display: 'flex', gap: 10, alignItems: 'center', borderColor: '#F8509A', color: '#101211' }}><CircleAlert aria-hidden size={20} color="#F8509A" />{error}</p>}
+      {notice && <p role="status" style={{ ...card, margin: 0, display: 'flex', gap: 10, alignItems: 'center', borderColor: '#C6FF1A', color: '#101211' }}><Check aria-hidden size={20} color="#C6FF1A" />{notice}</p>}
 
       {empty ? (
         <div style={{ ...card, display: 'grid', justifyItems: 'center', gap: 8, textAlign: 'center', padding: 24 }}>
-          <span aria-hidden style={{ width: 48, height: 48, borderRadius: 14, display: 'grid', placeItems: 'center', background: 'rgba(198,255,26,0.12)' }}><UsersRound size={26} color="#C6FF1A" /></span>
+          <span aria-hidden style={{ width: 48, height: 48, borderRadius: 0, display: 'grid', placeItems: 'center', background: 'rgba(198,255,26,0.12)' }}><UsersRound size={26} color="#C6FF1A" /></span>
           <strong style={{ fontSize: 17 }}>No players yet</strong>
           <p style={{ ...note, maxWidth: 360 }}>A player needs to be in your club, or to have a confirmed session with you.</p>
         </div>

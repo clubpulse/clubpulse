@@ -16,7 +16,7 @@ export default async function RoutinePage() {
   const r = await getMyRoutine();
   return (
     <WellnessFrame current="routine">
-      <p style={{ margin: 0, color: 'rgba(255,255,255,0.8)' }}>{W.routine.intro}</p>
+      <p style={{ margin: 0, color: '#3d4440' }}>{W.routine.intro}</p>
       {r.success ? <RoutineBuilder initialIds={r.data.itemIds} initialTicks={r.data.ticks} /> : <p role="alert">{r.error}</p>}
     </WellnessFrame>
   );

@@ -16,9 +16,9 @@ export default async function SkillsPage() {
     <WellnessFrame current="skills">
       <div style={{ display: 'grid', gap: 10 }}>
         {W.mental.map((m, i) => (
-          <Link key={m.id} href={`/wellness/skills/${i + 1}`} data-wellness-row={m.id} style={{ ...card, textDecoration: 'none', color: '#fff', display: 'grid', gap: 4 }}>
+          <Link key={m.id} href={`/wellness/skills/${i + 1}`} data-wellness-row={m.id} style={{ ...card, textDecoration: 'none', color: '#101211', display: 'grid', gap: 4 }}>
             <strong style={{ fontSize: 17 }}>{m.title}</strong>
-            <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)' }}>{m.what}</span>
+            <span style={{ fontSize: 14, color: '#3d4440' }}>{m.what}</span>
           </Link>
         ))}
       </div>

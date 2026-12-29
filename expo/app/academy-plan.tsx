@@ -138,7 +138,7 @@ export default function AcademyPlanScreen() {
               disabled={creating || focus.trim().length < 3 || plansLeft <= 0}
               style={[styles.primaryBtn, (creating || focus.trim().length < 3 || plansLeft <= 0) && { opacity: 0.4 }]}
             >
-              {creating ? <ActivityIndicator color={colors.background} /> : <Text style={styles.primaryBtnText}>Make my plan</Text>}
+              {creating ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.primaryBtnText}>Make my plan</Text>}
             </Pressable>
             <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.sm }]}>
               {creating
@@ -199,7 +199,7 @@ export default function AcademyPlanScreen() {
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.chip, on && styles.chipOn]}>
-      <Text style={[styles.chipText, on && { color: colors.background }]}>{label}</Text>
+      <Text style={[styles.chipText, on && { color: colors.ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   lessonLinkText: { color: colors.forest, fontSize: 14, fontWeight: '700', flex: 1 },
   primaryBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 13, alignItems: 'center', marginTop: spacing.lg },
-  primaryBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
+  primaryBtnText: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   outlineBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md,
   },

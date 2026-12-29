@@ -16,19 +16,19 @@ export type Loaded = { state: 'loading' } | { state: 'ready'; progress: Progress
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-export function PlayersProgress({ embedded = false, only }: { embedded?: boolean; only?: string } = {}) {
-  const [players, setPlayers] = useState<Player[] | null>(null);
+export function PlayersProgress({ embedded = false, only, fixture }: { embedded?: boolean; only?: string; fixture?: Player[] } = {}) {
+  const [players, setPlayers] = useState<Player[] | null>(fixture ?? null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
 
   useEffect(() => {
-    if (only) return; // one student's own progress: opened below, no roster needed
+    if (only || fixture) return; // one student's own progress: opened below, no roster needed
     fetch('/api/analysis/player-progress')
       .then((r) => { if (!r.ok) throw new Error('unavailable'); return r.json(); })
       .then((d: { players?: Player[] }) => setPlayers(d.players ?? []))
       .catch(() => { setFailed(true); setPlayers([]); });
-  }, [only]);
+  }, [only, fixture]);
 
   const toggle = (id: string) => {
     if (open === id) return setOpen(null);
@@ -71,9 +71,9 @@ export function PlayersProgress({ embedded = false, only }: { embedded?: boolean
 
 const Progress9c = ({ g }: { g: Progress }) => (
   <div className="p9c-progress-kind" style={{ marginTop: 6 }}>
-    <p style={{ margin: '10px 0 -12px', fontSize: 14, fontWeight: 700, color: '#fff' }}>
+    <p style={{ margin: '10px 0 -12px', fontSize: 14, fontWeight: 700, color: '#101211' }}>
       {g.kind}
-      <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.78)', fontVariantNumeric: 'tabular-nums' }}>
+      <span style={{ fontWeight: 400, color: '#3d4440', fontVariantNumeric: 'tabular-nums' }}>
         {' '}· latest {g.overall}/100{g.when ? ` on ${day(g.when)}` : ''} · {g.sessions} saved
       </span>
     </p>
@@ -131,7 +131,7 @@ export function PlayersProgressView({ only, embedded = false, players, failed = 
                   <b>{p.name}</b>
                   <small>{p.sessions} {p.sessions === 1 ? 'session' : 'sessions'}</small>
                 </span>
-                <span className="side" style={{ color: '#C6FF1A', fontWeight: 700 }}>{isOpen ? 'Hide' : 'Open'}</span>
+                <span className="side" style={{ color: '#10251E', fontWeight: 700 }}>{isOpen ? 'Hide' : 'Open'}</span>
               </button>
               {isOpen && <div className="p9c-row-body"><Detail state={loaded[p.id]} who={p.name} /></div>}
             </div>

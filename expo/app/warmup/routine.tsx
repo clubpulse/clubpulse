@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   partTitle: { fontFamily: display.bold, fontSize: 17, color: colors.text },
   input: { color: colors.text, fontSize: 15, minHeight: 46, backgroundColor: colors.background, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12 },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  idea: { paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)' },
+  idea: { paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)', backgroundColor: '#FFFFFF' },
   ideaText: { fontSize: 13, fontWeight: '600', color: colors.text },
   btn: { backgroundColor: PINK, borderRadius: radius.pill, minHeight: 52, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },

@@ -57,14 +57,14 @@ export default function Sessions() {
       )}
       {data && (
         <>
-          <Stats items={[{ l: 'Upcoming', v: upcoming.length }, { l: 'Past', v: past.length }, { l: 'Scores earned', v: earned, c: C.lime }]} />
+          <Stats items={[{ l: 'Upcoming', v: upcoming.length }, { l: 'Past', v: past.length }, { l: 'Scores earned', v: earned, c: '#10251E' }]} />
           <Seg<Which> value={which} onChange={setWhich} items={[['upcoming', 'Upcoming'], ['past', 'Past']]} />
           {cal.length > 0 ? <Calendar items={cal} /> : (
             <InfoCard label={which === 'upcoming' ? 'NOTHING BOOKED' : 'NO PAST SESSIONS'} text={which === 'upcoming' ? 'New bookings appear here.' : 'Finished sessions appear here.'} color={C.lime} bg={C.card} border={C.line} />
           )}
           <Section title="Manage" />
           <Tiles items={[
-            { label: 'LISTINGS', title: 'My sessions', sub: 'Create and edit', color: C.lime, icon: 'calendar-outline', onPress: () => web('/coaching?tab=coach', 'My sessions') },
+            { label: 'LISTINGS', title: 'My sessions', sub: 'Create and edit', color: '#10251E', icon: 'calendar-outline', onPress: () => web('/coaching?tab=coach', 'My sessions') },
             { label: 'GROUPS', title: 'Small-Group Sessions', sub: 'Up to six players', color: C.teal, icon: 'people-outline', onPress: () => web('/small-group', 'Small-Group Sessions') },
             { label: 'PAYOUTS', title: 'Prices and earnings', sub: 'Your two price sheets', color: C.cream, icon: 'wallet-outline', onPress: () => web('/coach/payouts', 'Payouts & Pricing') },
           ]} />

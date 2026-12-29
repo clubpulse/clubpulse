@@ -2,21 +2,21 @@ import Link from 'next/link';
 import { AppIcon } from '@/components/app/AppIcon';
 import type { AcademyResponse } from '@/lib/academy/service';
 
-const TEAL = '#2DD4BF';
-const panel = { padding: 16, borderRadius: 16, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)' } as const;
+const TEAL = '#0B5E57';
+const panel = { padding: 16, borderRadius: 0, background: '#ffffff', border: '1px solid rgba(16,18,17,0.18)' } as const;
 const eyebrow = { fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' } as const;
 
 // One list row, as in the App Dashboard design: a tinted 38px icon, title and sub, a tag, a chevron.
 function Row({ href, icon, title, sub, tag }: { href: string; icon: string; title: string; sub?: string; tag?: string }) {
   return (
-    <Link href={href} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', color: '#fff', textDecoration: 'none', minHeight: 44 }}>
+    <Link href={href} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 0, background: '#ffffff', border: '1px solid rgba(16,18,17,0.18)', color: '#101211', textDecoration: 'none', minHeight: 44 }}>
       <span style={{ flex: 'none', width: 38, height: 38, borderRadius: 11, background: 'rgba(45,212,191,0.14)', display: 'grid', placeItems: 'center', color: TEAL }}><AppIcon name={icon} size={18} stroke={1.8} draw={false} /></span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{title}</span>
-        {sub && <span style={{ display: 'block', fontSize: 12, lineHeight: 1.4, color: 'rgba(255,255,255,0.72)', marginTop: 2 }}>{sub}</span>}
+        {sub && <span style={{ display: 'block', fontSize: 12, lineHeight: 1.4, color: '#3d4440', marginTop: 2 }}>{sub}</span>}
       </span>
       {tag && <span style={{ flex: 'none', fontSize: 12, fontWeight: 700, color: TEAL, fontVariantNumeric: 'tabular-nums' }}>{tag}</span>}
-      <span style={{ flex: 'none', color: 'rgba(255,255,255,0.72)', display: 'inline-flex' }}><AppIcon name="chevron" size={16} stroke={2} draw={false} /></span>
+      <span style={{ flex: 'none', color: '#3d4440', display: 'inline-flex' }}><AppIcon name="chevron" size={16} stroke={2} draw={false} /></span>
     </Link>
   );
 }
@@ -40,7 +40,7 @@ export function Catalogue({ academy }: { academy: AcademyResponse }) {
       <div style={{ ...panel, background: 'rgba(45,212,191,0.1)', border: '1px solid rgba(45,212,191,0.45)' }}>
         <div style={{ ...eyebrow, color: TEAL }}>{next.kicker}</div>
         <h2 style={{ margin: '6px 0 0', fontSize: 15, fontWeight: 600, lineHeight: 1.4, fontFamily: 'inherit' }}>{next.title}</h2>
-        <p style={{ margin: '4px 0 12px', fontSize: 13, lineHeight: 1.45, color: 'rgba(255,255,255,0.75)' }}>{next.detail}</p>
+        <p style={{ margin: '4px 0 12px', fontSize: 13, lineHeight: 1.45, color: '#3d4440' }}>{next.detail}</p>
         <Link href={next.href} className="app-ink-pill" style={{ background: TEAL, color: '#0A1024', marginTop: 0 }}>{next.button}</Link>
       </div>
 
@@ -56,7 +56,7 @@ export function Catalogue({ academy }: { academy: AcademyResponse }) {
       )}
 
       <div style={{ ...panel, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 14, fontWeight: 600 }}>{academy.level.title} <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}>· {academy.level.passed} of {academy.level.total} lessons passed</span></span>
+        <span style={{ fontSize: 14, fontWeight: 600 }}>{academy.level.title} <span style={{ fontWeight: 400, color: '#3d4440' }}>· {academy.level.passed} of {academy.level.total} lessons passed</span></span>
         <Link href="/academy/progress" className="app-arrow-link" style={{ margin: 0 }}>Your progress</Link>
       </div>
 

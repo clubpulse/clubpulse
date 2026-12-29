@@ -36,7 +36,7 @@ export default function Quiz() {
             {q.options.map((o, oi) => {
               const chosen = picks[qi] === oi;
               const right = result ? result.right[qi] === oi : false;
-              const bg = result ? (right ? '#34D399' : chosen ? '#F87171' : 'rgba(255,255,255,0.08)') : chosen ? '#A78BFA' : 'rgba(255,255,255,0.08)';
+              const bg = result ? (right ? '#34D399' : chosen ? '#F87171' : '#FFFFFF') : chosen ? '#A78BFA' : '#FFFFFF';
               return (
                 <Pressable key={oi} onPress={() => pick(qi, oi)} accessibilityRole="button" accessibilityState={{ selected: chosen }} style={({ pressed }) => ({ backgroundColor: bg, borderRadius: 8, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10, opacity: pressed ? 0.85 : 1 })}>
                   <Text style={{ color: bg.startsWith('rgba') ? colors.text : '#0A1024', fontWeight: '600' }}>{o}</Text>

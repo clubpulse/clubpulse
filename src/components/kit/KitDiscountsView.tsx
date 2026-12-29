@@ -15,7 +15,7 @@ export function KitDiscountsView({ rewards, redemptions, balance }: { rewards: K
           </div>
           <div className="p10c-figure" style={{ minWidth: 160 }}>
             <span>Your balance</span>
-            <b style={{ color: '#C6FF1A' }}>{balance.toLocaleString('en-GB')} Scores</b>
+            <b style={{ color: '#10251E' }}>{balance.toLocaleString('en-GB')} Scores</b>
           </div>
         </div>
       </section>

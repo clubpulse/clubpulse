@@ -31,8 +31,9 @@ describe('Community fantasy page', () => {
     expect(embed).toContain('Loading The XI Fantasy');
     expect(embed).toContain('Open in new tab');
     expect(embed).toContain('ExternalLink');
-    expect(embed).toContain('#0A1024');
-    expect(embed).toContain('#121A36');
+    expect(embed).toContain('#ffffff');
+    expect(embed).toContain('rgba(16,18,17,0.18)');
+    expect(embed).not.toContain('#121A36');
     expect(embed).toContain('/api/xi/launch');
     expect(embed).toContain('href="/community"');
     expect(embed).not.toMatch(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2B50]/u);

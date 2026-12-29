@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { fontFamily: display.heavy, fontSize: 22, color: colors.text },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.08)' },
+  tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(16,18,17,0.06)' },
   pick: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
   tagText: { fontSize: 13, fontWeight: '600', color: colors.text },
   label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, color: BLUE, textTransform: 'uppercase' },
@@ -233,6 +233,6 @@ const styles = StyleSheet.create({
   input: { color: colors.text, fontSize: 15, lineHeight: 21, minHeight: 46, backgroundColor: colors.background, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10 },
   btn: { flex: 1, minHeight: 50, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
-  btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  btnGhost: { borderWidth: 1, borderColor: 'rgba(16,18,17,0.22)' },
   btnGhostText: { color: colors.text, fontWeight: '700', fontSize: 15 },
 });

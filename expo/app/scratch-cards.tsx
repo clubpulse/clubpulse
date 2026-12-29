@@ -161,7 +161,7 @@ export default function ScratchCardsScreen() {
               <Text style={[fonts.regular, { flex: 1 }]}>I confirm that I am 18 or over.</Text>
             </Pressable>
             <Pressable onPress={confirmAge} disabled={!ticked || busy !== null} style={[styles.goldBtn, !ticked && { opacity: 0.4 }]}>
-              {busy === 'age' ? <ActivityIndicator color={colors.background} /> : <Text style={styles.goldBtnText}>Confirm</Text>}
+              {busy === 'age' ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.goldBtnText}>Confirm</Text>}
             </Pressable>
           </View>
         )}
@@ -180,7 +180,7 @@ export default function ScratchCardsScreen() {
                     <Text style={fonts.small}>Earned {day(c.earned_at)}</Text>
                   </View>
                   <Pressable onPress={() => open(c)} disabled={busy !== null} style={styles.goldBtnSmall}>
-                    {busy === c.id ? <ActivityIndicator color={colors.background} /> : <Text style={styles.goldBtnText}>Scratch</Text>}
+                    {busy === c.id ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.goldBtnText}>Scratch</Text>}
                   </Pressable>
                 </View>
               ))
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   tickRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
   goldBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md },
   goldBtnSmall: { backgroundColor: colors.gold, borderRadius: radius.sm, paddingHorizontal: 16, paddingVertical: 9, minWidth: 92, alignItems: 'center' },
-  goldBtnText: { color: colors.background, fontSize: 14, fontWeight: '800' },
+  goldBtnText: { color: colors.ink, fontSize: 14, fontWeight: '800' },
   outlineBtn: { borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 10, paddingHorizontal: 28, marginTop: spacing.md },
   outlineBtnText: { color: colors.text, fontSize: 14, fontWeight: '700' },
   chanceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 6 },

@@ -126,7 +126,7 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
   });
   const pairs: TileItem[][] = [];
   for (let i = 0; i < tiles.length; i += 2) pairs.push(tiles.slice(i, i + 2));
-  const rows: Row[] = more.map((m) => ({ key: m.screen, title: m.label, color: C.lime, icon: MORE_ICON[m.screen] ?? 'chevron-forward-outline', onPress: () => router.push(m.screen as never) }));
+  const rows: Row[] = more.map((m) => ({ key: m.screen, title: m.label, color: '#10251E', icon: MORE_ICON[m.screen] ?? 'chevron-forward-outline', onPress: () => router.push(m.screen as never) }));
 
   return (
     <View style={styles.wrap}>
@@ -152,7 +152,7 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
       {rows.length > 0 && <List items={rows} />}
 
       {error && !data && !cards && (
-        <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: C.lime }]}>Try again</Text></Pressable>
+        <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: '#10251E' }]}>Try again</Text></Pressable>
       )}
 
       {data?.next && <Note text={`COMING UP · ${data.next.title}`} />}

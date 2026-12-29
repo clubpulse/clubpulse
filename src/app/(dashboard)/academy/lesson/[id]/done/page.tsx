@@ -49,7 +49,7 @@ export default async function DonePage({ params }: { params: Promise<{ id: strin
           <div style={{ fontSize: 40, fontWeight: 800 }}>{p.score}<span style={{ fontSize: 18, opacity: 0.7 }}> / 100</span></div>
           <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>You need {PASS_MARK}. {topFault ? <>Your top fix: {topFault}</> : 'Try the drill again.'}</p>
           {!(p.theory_done && p.practical_done) && <p style={{ margin: 0, fontSize: 14, color: '#F0E2BE' }}>Finish both Theory and Practical too. A lesson passes when both are done and the score is {PASS_MARK} or more.</p>}
-          <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>Both parts stay done. Only a new clip is needed. Retries are unlimited.</p>
+          <p style={{ margin: 0, fontSize: 14, color: '#3d4440' }}>Both parts stay done. Only a new clip is needed. Retries are unlimited.</p>
         </section>
         <Link href={`/academy/lesson/${id}/practical`} style={primaryButton}>Do the drill again</Link>
         <Link href={`/academy/lesson/${id}/film`} style={quietButton}>Film a new clip</Link>

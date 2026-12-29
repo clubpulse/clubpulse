@@ -15,6 +15,6 @@ export function DailyQuote() {
 
 const styles = StyleSheet.create({
   wrap: { gap: 4 },
-  text: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.88)' },
-  author: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3, color: 'rgba(255,255,255,0.72)' },
+  text: { fontSize: 14, lineHeight: 20, color: '#3d4440' },
+  author: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3, color: '#3d4440' },
 });

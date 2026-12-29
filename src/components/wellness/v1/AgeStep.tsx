@@ -17,14 +17,14 @@ export function AgeStep({ onSaved }: { onSaved?: () => void }) {
     onSaved ? onSaved() : window.location.reload();
   }
   return (
-    <section aria-label="Your age" style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16, display: 'grid', gap: 12 }}>
+    <section aria-label="Your age" style={{ background: '#ffffff', border: '1px solid rgba(16,18,17,0.18)', borderRadius: 0, padding: 16, display: 'grid', gap: 12 }}>
       <h2 style={{ margin: 0, fontSize: 18 }}>How old are you?</h2>
-      <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.8)' }}>Your age in years. It shows you the right drills and the right bowling limits. You can change it in Profile.</p>
+      <p style={{ margin: 0, fontSize: 14, color: '#3d4440' }}>Your age in years. It shows you the right drills and the right bowling limits. You can change it in Profile.</p>
       <input inputMode="numeric" pattern="[0-9]*" aria-label="Age in years" value={value} onChange={(e) => setValue(e.target.value.replace(/\D/g, '').slice(0, 2))} placeholder={`${MIN_AGE} to ${MAX_AGE}`}
-        style={{ minHeight: 48, borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: '#0A1024', color: '#fff', padding: '0 14px', fontSize: 18 }} />
+        style={{ minHeight: 48, borderRadius: 4, border: '1px solid rgba(16,18,17,0.18)', background: '#ffffff', color: '#101211', padding: '0 14px', fontSize: 18 }} />
       {band && <p style={{ margin: 0, fontSize: 14 }}>Your group: <strong>{BAND_LABELS[band]}</strong></p>}
       {error && <p role="alert" style={{ margin: 0, color: '#F8509A' }}>{error}</p>}
-      <button type="button" disabled={!band || busy} onClick={save} style={{ minHeight: 48, borderRadius: 12, border: 0, background: band ? '#C6FF1A' : 'rgba(255,255,255,0.2)', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Confirm</button>
+      <button type="button" disabled={!band || busy} onClick={save} style={{ minHeight: 48, borderRadius: 4, border: 0, background: band ? '#C6FF1A' : 'rgba(16,18,17,0.18)', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Confirm</button>
     </section>
   );
 }

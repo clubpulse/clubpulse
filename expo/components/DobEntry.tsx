@@ -55,8 +55,8 @@ export function DobEntry({ onSaved }: { onSaved: () => void }) {
 
 const styles = StyleSheet.create({
   input: {
-    backgroundColor: 'rgba(255,255,255,0.08)', color: colors.text, borderRadius: radius.md, borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)', paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, minHeight: 48,
+    backgroundColor: '#FFFFFF', color: colors.text, borderRadius: radius.md, borderWidth: 1,
+    borderColor: 'rgba(16,18,17,0.18)', paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, minHeight: 48,
   },
   btn: { borderRadius: radius.md, minHeight: 48, justifyContent: 'center', paddingHorizontal: 20 },
   btnText: { fontSize: 14, fontWeight: '700' },

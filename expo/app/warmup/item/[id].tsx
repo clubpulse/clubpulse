@@ -225,10 +225,10 @@ const styles = StyleSheet.create({
   circle: { width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(244,114,182,0.18)', borderWidth: 2, borderColor: PINK, alignItems: 'center', justifyContent: 'center', marginVertical: spacing.lg },
   count: { fontFamily: display.heavy, fontSize: 44, color: colors.text },
   say: { fontSize: 18, lineHeight: 26, color: colors.text, textAlign: 'center', minHeight: 78, fontWeight: '600' },
-  track: { alignSelf: 'stretch', height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
+  track: { alignSelf: 'stretch', height: 6, borderRadius: 3, backgroundColor: 'rgba(16,18,17,0.12)', overflow: 'hidden' },
   fill: { height: 6, backgroundColor: PINK },
   controls: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
   primary: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: PINK, borderRadius: radius.pill, paddingHorizontal: 28, minHeight: 52 },
   primaryText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
-  ghost: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  ghost: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)', alignItems: 'center', justifyContent: 'center' },
 });

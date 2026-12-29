@@ -156,7 +156,7 @@ export default function LessonScreen() {
           {submitError && <Text style={[fonts.small, { color: colors.danger, marginTop: spacing.md }]}>{submitError}</Text>}
           {!result && (
             <Pressable onPress={submit} disabled={!allAnswered || submitting} style={[styles.primaryBtn, (!allAnswered || submitting) && { opacity: 0.4 }]}>
-              {submitting ? <ActivityIndicator color={colors.background} /> : <Text style={styles.primaryBtnText}>Check my answers</Text>}
+              {submitting ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.primaryBtnText}>Check my answers</Text>}
             </Pressable>
           )}
         </View>
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   optionText: { color: colors.text, fontSize: 14, lineHeight: 20 },
   resultTitle: { color: colors.text, fontFamily: display.heavy, fontSize: 17 },
   primaryBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 13, alignItems: 'center', marginTop: spacing.lg },
-  primaryBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
+  primaryBtnText: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   outlineBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md,
   },

@@ -27,7 +27,7 @@ export function ShareParentButton() {
       <button type="button" className="mg-btn" onClick={share} disabled={state === 'busy' || state === 'done'} style={state === 'busy' || state === 'done' ? { opacity: 0.6 } : undefined}>
         {state === 'busy' ? 'Sharing…' : 'Share with parent'}
       </button>
-      {note && <p role="status" style={{ margin: '12px 0 0', fontSize: 14, color: state === 'error' ? '#F87171' : 'rgba(255,255,255,0.74)' }}>{note}</p>}
+      {note && <p role="status" style={{ margin: '12px 0 0', fontSize: 14, color: state === 'error' ? '#F87171' : 'rgba(16,18,17,0.18)' }}>{note}</p>}
     </div>
   );
 }

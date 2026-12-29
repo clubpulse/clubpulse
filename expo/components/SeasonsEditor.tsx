@@ -97,6 +97,6 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', gap: spacing.md },
   btn: { flex: 1, minHeight: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
-  ghost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  ghost: { borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)' },
   ghostText: { color: colors.text, fontWeight: '700', fontSize: 15 },
 });

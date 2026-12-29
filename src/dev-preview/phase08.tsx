@@ -157,15 +157,33 @@ export function CoachListPreview({ state }: { state: 'populated' | 'empty' }) {
   return <Box label={`club coaches, ${state}`}><div style={{ maxWidth: 760 }}><CoachList clubId="example" coaches={list} /></div></Box>;
 }
 
+const STUDENTS = {
+  access: 'full' as const,
+  students: [
+    { id: 's1', name: 'Sample Player A', junior: false, sessions: 6, lastSession: '2026-12-20', mark: 72, fix: 'Hold the front arm through contact', blocked: false },
+    { id: 's2', name: 'Sample Player B', junior: true, sessions: 2, lastSession: '2026-12-18', mark: null, fix: null, blocked: false },
+    { id: 's3', name: 'Sample Player C', junior: false, sessions: 3, lastSession: '2026-12-12', mark: 64, fix: 'Watch the ball onto the bat', blocked: false },
+  ],
+};
+
+const SESSIONS = {
+  access: 'full' as const,
+  today: '2026-12-29',
+  sessions: [
+    { id: 'b1', date: '2026-12-30', time: '18:00:00', status: 'confirmed', paid: 0, title: 'One-to-one', player: 'Sample Player A', junior: false },
+    { id: 'b2', date: '2026-12-31', time: '17:00:00', status: 'pending', paid: 0, title: 'One-to-one', player: 'Sample Player B', junior: true },
+    { id: 'b3', date: '2026-12-20', time: '18:00:00', status: 'completed', paid: 40, title: 'One-to-one', player: 'Sample Player C', junior: false },
+  ],
+};
+
 export function CoachScreen({ kind }: { kind: 'students' | 'reviews' | 'sessions' | 'progress' }) {
-  // These client components fetch their data from the app's own routes. The capture script answers those routes with synthetic JSON.
   return (
-    <Box label={`coach ${kind}: the real component, data supplied by the capture script as synthetic JSON`}>
+    <Box label={`coach ${kind}, synthetic roster and sessions`}>
       <div style={{ maxWidth: 760 }}>
-        {kind === 'students' && <CoachRoster mode="students" />}
-        {kind === 'reviews' && <CoachRoster mode="reviews" />}
-        {kind === 'sessions' && <CoachDashboard />}
-        {kind === 'progress' && <PlayersProgress />}
+        {kind === 'students' && <CoachRoster mode="students" fixture={STUDENTS} />}
+        {kind === 'reviews' && <CoachRoster mode="reviews" fixture={STUDENTS} />}
+        {kind === 'sessions' && <CoachDashboard fixture={SESSIONS} />}
+        {kind === 'progress' && <PlayersProgress fixture={[{ id: 's1', name: 'Sample Player A', sessions: 6 }, { id: 's2', name: 'Sample Player B', sessions: 2 }]} />}
       </div>
     </Box>
   );

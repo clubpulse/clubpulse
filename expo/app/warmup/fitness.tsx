@@ -29,7 +29,7 @@ export default function FitnessScreen() {
         <View style={styles.row}>
           {data?.bands.map((b) => (
             <Pressable key={b.key} onPress={() => setBand(b.key)} style={[styles.chip, band === b.key && styles.chipOn]}>
-              <Text style={[styles.chipText, band === b.key && { color: colors.background }]}>{b.label}</Text>
+              <Text style={[styles.chipText, band === b.key && { color: colors.ink }]}>{b.label}</Text>
             </Pressable>
           ))}
         </View>

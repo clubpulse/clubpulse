@@ -22,9 +22,10 @@ describe('Academy V6 clean-up', () => {
     expect(read('src/components/pillars/PillarPageView.tsx')).toContain('sections.length === 0 && !lead');
   });
 
-  it('lays the lesson out as V6 cards', () => {
+  it('lays the lesson out as V8 paper cards', () => {
     const src = read('src/app/(dashboard)/academy/lessons/[id]/page.tsx');
-    for (const t of ['#121A36', 'rgba(255,255,255,0.10)', 'borderRadius: 18', 'Key points', 'Try it', 'Practise in Net Plan', 'Passed', 'From your coach', 'lineHeight: 1.6']) expect(src).toContain(t);
+    for (const t of ['#ffffff', 'rgba(16,18,17,0.18)', 'borderRadius: 0', 'Key points', 'Try it', 'Practise in Net Plan', 'Passed', 'From your coach', 'lineHeight: 1.6']) expect(src).toContain(t);
+    expect(src).not.toContain('#121A36');
   });
 
   it('builds the quiz from V6 option buttons, not browser form controls', () => {

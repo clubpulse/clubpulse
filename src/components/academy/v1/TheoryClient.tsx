@@ -36,20 +36,20 @@ export function TheoryClient({ lessonId, theory, alreadyDone }: { lessonId: stri
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); }}>
       <div role="progressbar" aria-label="Lesson progress" aria-valuetext={`Card ${step + 1} of ${steps}`} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={step + 1} style={{ display: 'flex', gap: 6 }}>
-        {Array.from({ length: steps }, (_, i) => <span key={i} style={{ height: 4, flex: 1, borderRadius: 999, background: i <= step ? '#C6FF1A' : 'rgba(255,255,255,0.15)', transition: 'background .3s' }} />)}
+        {Array.from({ length: steps }, (_, i) => <span key={i} style={{ height: 4, flex: 1, borderRadius: 0, background: i <= step ? '#0B5E57' : 'rgba(16,18,17,0.14)', transition: 'background .3s' }} />)}
       </div>
       {step < cards.length && (
         <article key={cards[step].key} style={{ ...card, display: 'grid', gap: 8, animation: 'academy-fade 300ms ease-out both' }} data-theory-card={cards[step].key}>
           <h2 style={{ margin: 0, fontSize: 20 }}>{cards[step].title}</h2>
           <p style={{ margin: 0, fontSize: 16, lineHeight: 1.55 }}>{cards[step].body}</p>
-          {cards[step].href && <a href={cards[step].href!} target="_blank" rel="noreferrer" style={{ color: '#C6FF1A' }}>Read the Law</a>}
+          {cards[step].href && <a href={cards[step].href!} target="_blank" rel="noreferrer" style={{ color: '#10251E', fontWeight: 700 }}>Read the Law</a>}
         </article>
       )}
       {step === cards.length && <div style={{ animation: 'academy-fade 300ms ease-out both' }}><Illustration brief={theory.illustrationBrief} /></div>}
       {atEnd && (
         <section style={{ display: 'grid', gap: 12, animation: 'academy-fade 300ms ease-out both' }} aria-label="Match scenarios" data-academy-screen="A6">
           <p style={eyebrow}>Match scenarios</p>
-          <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.8)' }}>Think about each one, then check. This does not block you.</p>
+          <p style={{ margin: 0, fontSize: 14, color: '#3d4440' }}>Think about each one, then check. This does not block you.</p>
           {theory.scenarios.map((s, i) => {
             const a = answered[i];
             return (
@@ -58,21 +58,21 @@ export function TheoryClient({ lessonId, theory, alreadyDone }: { lessonId: stri
                 {!a && <button type="button" onClick={() => setAnswered({ ...answered, [i]: 'shown' })} style={quietButton}>Show the answer</button>}
                 {a && (
                   <>
-                    <p style={{ margin: 0, padding: 12, borderRadius: 12, background: 'rgba(198,255,26,0.1)', fontSize: 15, lineHeight: 1.5 }}><strong>Answer.</strong> {s.a}</p>
+                    <p style={{ margin: 0, padding: 12, borderRadius: 0, background: 'rgba(16,37,30,0.06)', fontSize: 15, lineHeight: 1.5 }}><strong>Answer.</strong> {s.a}</p>
                     {a === 'shown' && (
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button type="button" onClick={() => setAnswered({ ...answered, [i]: 'got' })} style={{ ...quietButton, flex: 1 }}>I had that</button>
                         <button type="button" onClick={() => setAnswered({ ...answered, [i]: 'retry' })} style={{ ...quietButton, flex: 1 }}>Not quite</button>
                       </div>
                     )}
-                    {a === 'got' && <span style={{ color: '#C6FF1A', fontSize: 14 }}>Good.</span>}
+                    {a === 'got' && <span style={{ color: '#10251E', fontSize: 14, fontWeight: 700 }}>Good.</span>}
                     {a === 'retry' && <button type="button" onClick={() => { const n = { ...answered }; delete n[i]; setAnswered(n); }} style={quietButton}>Try this one again</button>}
                   </>
                 )}
               </div>
             );
           })}
-          {error && <p role="status" style={{ margin: 0, color: '#F0E2BE' }}>{error}</p>}
+          {error && <p role="status" style={{ margin: 0, color: '#9D174D' }}>{error}</p>}
           <Link href={`/academy/lesson/${lessonId}`} style={primaryButton} data-theory-done={marked ? 'true' : 'false'}>Theory done. Back to the lesson</Link>
         </section>
       )}

@@ -45,7 +45,7 @@ export function CheckIn({ initial }: { initial: Scores | null }) {
             </fieldset>
           ))}
           {error && <p role="alert" style={{ margin: 0, color: '#F8509A' }}>{error}</p>}
-          <button type="button" disabled={pending} onClick={submit} style={{ minHeight: 48, borderRadius: 8, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Save check-in</button>
+          <button type="button" disabled={pending} onClick={submit} style={{ minHeight: 48, borderRadius: 4, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Save check-in</button>
         </>
       ) : saved && (
         <>

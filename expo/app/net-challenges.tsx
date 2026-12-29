@@ -58,7 +58,7 @@ function LiveChallenges() {
           {!!c.detail && <Text style={[fonts.small, { marginTop: 4, lineHeight: 19 }]}>{c.detail}</Text>}
           <Text style={[fonts.regular, tabularNums, { marginTop: spacing.sm }]}>{c.mine !== null ? `Your best: ${c.mine} ${c.unit}${c.rank ? ` · #${c.rank} of ${c.entries}` : ''}` : `${c.entries} entered so far`}</Text>
           <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md }}>
-            <TextInput value={score[c.id] ?? ''} onChangeText={(v) => setScore((s) => ({ ...s, [c.id]: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder={c.unit} placeholderTextColor="rgba(255,255,255,0.72)" accessibilityLabel={`Your score for ${c.title}`}
+            <TextInput value={score[c.id] ?? ''} onChangeText={(v) => setScore((s) => ({ ...s, [c.id]: v.replace(/[^0-9]/g, '') }))} keyboardType="number-pad" placeholder={c.unit} placeholderTextColor={colors.textSubtle} accessibilityLabel={`Your score for ${c.title}`}
               style={[tabularNums, { flex: 1, minHeight: 44, color: colors.text, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: 8, paddingHorizontal: 12 }]} />
             <Pressable onPress={() => enter(c.id)} disabled={!score[c.id]} accessibilityRole="button" accessibilityLabel={`Enter score for ${c.title}`} accessibilityState={{ disabled: !score[c.id] }} style={{ backgroundColor: '#A78BFA', borderRadius: 8, minHeight: 44, minWidth: 64, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', opacity: score[c.id] ? 1 : 0.5 }}>
               <Text style={{ fontWeight: '800', color: '#0A1024' }}>Enter</Text>

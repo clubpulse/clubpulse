@@ -12,7 +12,7 @@ import { WellnessFrame, card, eyebrow } from '@/components/wellness/v1/WellnessF
 export const metadata: Metadata = { title: 'Recovery and workload | Wellness' };
 
 const th = { padding: 6, textAlign: 'left' } as const;
-const td = { padding: 6, borderTop: '1px solid rgba(255,255,255,0.1)' } as const;
+const td = { padding: 6, borderTop: '1px solid rgba(16,18,17,0.12)' } as const;
 
 export default async function RecoveryPage() {
   const user = await requireUser();
@@ -40,7 +40,7 @@ export default async function RecoveryPage() {
         <p style={{ margin: 0 }}>{w.why}</p>
         {age == null || !row ? <AgeStep /> : (
           <>
-            {label && <p style={{ margin: 0, padding: 12, borderRadius: 12, background: '#F0E2BE', color: '#0A1024', fontWeight: 600 }} data-adult-label>{label}</p>}
+            {label && <p style={{ margin: 0, padding: 12, borderRadius: 4, background: '#F0E2BE', color: '#0A1024', fontWeight: 600 }} data-adult-label>{label}</p>}
             <p style={{ margin: 0 }}>Showing the figures for <strong>{row}</strong>{label ? ' (18 and 19 year olds)' : ''}.</p>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
@@ -64,7 +64,7 @@ export default async function RecoveryPage() {
             <p style={{ margin: 0 }}>{w.growth}</p>
             <h3 style={eyebrow}>Overs log</h3>
             {logAccess.allowed ? <OversLog target={weekly?.target ?? '0-0'} /> : <WellnessNotice decision={logAccess} />}
-            {isUnder13(age) && <p style={{ margin: 0, color: 'rgba(255,255,255,0.8)' }}>Ask a grown-up or your coach to check these with you.</p>}
+            {isUnder13(age) && <p style={{ margin: 0, color: '#3d4440' }}>Ask a grown-up or your coach to check these with you.</p>}
           </>
         )}
       </section>

@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: display.bold, color: '#3d4440', fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
   fade: { alignSelf: 'stretch', width: 20, marginLeft: -20, backgroundColor: 'rgba(245,244,239,0.85)' },
   fallback: { flex: 1, padding: spacing.lg, justifyContent: 'center' },
-  fallbackCard: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', padding: spacing.lg },
+  fallbackCard: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)', padding: spacing.lg },
   fallbackTitle: { fontFamily: display.heavy, color: colors.text as string, fontSize: 26, textTransform: 'uppercase' },
   fallbackBtn: { backgroundColor: '#C6FF1A', borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.md },
   fallbackBtnText: { color: '#0A1024', fontSize: 15, fontWeight: '800' },

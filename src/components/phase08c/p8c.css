@@ -89,12 +89,12 @@
 .p8c-squad-head { padding: 12px 16px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--p8c-hair); }
 .p8c-counts { font-size: 12px; color: rgba(255,255,255,0.8); text-align: right; }
 .p8c-counts b { display: block; margin-top: 4px; font-size: 13px; }
-.p8c-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; padding: 12px 16px; }
-.p8c-pick { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); border-left: 3px solid var(--d); background: rgba(255,255,255,0.04); color: #fff; font: 500 13px Inter, sans-serif; text-align: left; cursor: pointer; }
-.p8c-pick[aria-pressed='true'] { background: rgba(198,255,26,0.16); border-color: #C6FF1A; font-weight: 700; }
+.p8c-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; padding: 12px 16px; }
+.p8c-pick { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 0; border: 1px solid rgba(16,18,17,0.16); border-left: 3px solid var(--d); background: #fff; color: #101211; font: 500 13px Inter, sans-serif; text-align: left; cursor: pointer; }
+.p8c-pick[aria-pressed='true'] { background: rgba(198,255,26,0.22); border-color: #10251E; font-weight: 700; }
 .p8c-pick[data-unavail='true'][aria-pressed='false'] { opacity: 0.65; }
-.p8c-pick span.nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.p8c-pick small { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.78); }
+.p8c-pick span.nm { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.p8c-pick small { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #3d4440; }
 .p8c-squad-foot { padding: 0 16px 14px; display: grid; gap: 10px; }
 .p8c-squad-foot label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: rgba(255,255,255,0.8); }
 .p8c-squad-foot input { width: 100%; }

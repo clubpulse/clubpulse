@@ -10,7 +10,7 @@ const LABEL: Record<string, string> = {
   net_partner: 'Net partner', club: 'A club', coach: 'A coach', teammates: 'Teammates',
   weekday_evenings: 'Weekday evenings', weekends: 'Weekends', social: 'Social', league: 'League', county: 'County',
 };
-const pill = { padding: '4px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.08)', fontSize: 13 } as const;
+const pill = { padding: '4px 10px', borderRadius: 999, background: '#ffffff', fontSize: 13 } as const;
 
 /** One person at a time. Connect or Not now, and the next card slides up. */
 export function CardStack({ people }: { people: CardPerson[] }) {
@@ -33,7 +33,7 @@ export function CardStack({ people }: { people: CardPerson[] }) {
     <div>
       {note && <p role="status" style={{ background: 'rgba(198,255,26,0.12)', border: '1px solid rgba(198,255,26,0.4)', borderRadius: 10, padding: 10 }}>{note}</p>}
       {!p ? <p>That is everyone for now. Try a wider area, or add more to <Link href="/community/profile">your profile</Link> so others can find you.</p> : (
-        <div style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 18, padding: 20, background: 'rgba(255,255,255,0.04)' }}>
+        <div style={{ border: '1px solid rgba(16,18,17,0.18)', borderRadius: 0, padding: 20, background: '#ffffff' }}>
           <h2 style={{ margin: 0 }}>{p.name}</h2>
           <p style={{ opacity: 0.75, margin: '4px 0 12px' }}>{[p.roles.map((r) => r[0].toUpperCase() + r.slice(1)).join(' and '), p.club, p.distance].filter(Boolean).join(' · ')}</p>
           {p.headline && <p>{p.headline}</p>}
@@ -45,7 +45,7 @@ export function CardStack({ people }: { people: CardPerson[] }) {
           </div>
           <p><Link href={`/community/people/${p.id}`}>See full profile</Link></p>
           <div style={{ display: 'flex', gap: 12 }}>
-            <button type="button" disabled={pending} onClick={() => answer(false)} style={{ flex: 1, padding: 12, borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent', color: 'inherit', fontWeight: 600 }}>Not now</button>
+            <button type="button" disabled={pending} onClick={() => answer(false)} style={{ flex: 1, padding: 12, borderRadius: 999, border: '1px solid rgba(16,18,17,0.18)', background: 'transparent', color: 'inherit', fontWeight: 600 }}>Not now</button>
             <button type="button" disabled={pending} onClick={() => answer(true)} style={{ flex: 1, padding: 12, borderRadius: 999, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 700 }}>Connect</button>
           </div>
           <p style={{ fontSize: 13, opacity: 0.7, marginBottom: 0 }}>{people.length - index - 1} more after this. Distance is rough and club to club.</p>

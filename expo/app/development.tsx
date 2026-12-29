@@ -22,7 +22,7 @@ type Report = {
   ballNote: string | null; poseNote: string | null; metrics: Metric[]; timeline: Session[];
 };
 
-const TONE: Record<Word, string> = { Improving: colors.success, Steady: 'rgba(255,255,255,0.72)', Slipping: colors.danger };
+const TONE: Record<Word, string> = { Improving: colors.success, Steady: colors.textMuted, Slipping: colors.danger };
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 function Bars({ values, projected, color }: { values: number[]; projected: number; color: string }) {
@@ -69,7 +69,7 @@ export default function DevelopmentScreen() {
         const gap = group === 'bowling' ? report.ballGap : report.poseGap;
         const count = group === 'bowling' ? report.ballCount : report.poseCount;
         if (list.length === 0 && gap === 0) return null;
-        const color = group === 'bowling' ? colors.brandSky : colors.success;
+        const color = group === 'bowling' ? colors.forest : colors.success;
         const note = group === 'bowling' ? report.ballNote : report.poseNote;
         return (
           <View key={group} style={{ gap: spacing.sm }}>
@@ -106,7 +106,7 @@ export default function DevelopmentScreen() {
               <Glyph e={s.kind === 'ball' ? 'direct-hit' : 'cricket-bat-and-ball'} size={18} />
               <Text style={[fonts.regular, { flex: 1 }]}>{s.kind === 'ball' ? 'Ball track' : 'Technique'}</Text>
               <Text style={[fonts.small, tabularNums]}>{day(s.at)}</Text>
-              <Text style={[tabularNums, { color: s.kind === 'ball' ? colors.brandSky : colors.success, fontWeight: '700' }]}>{s.summary}</Text>
+              <Text style={[tabularNums, { color: s.kind === 'ball' ? colors.forest : colors.success, fontWeight: '700' }]}>{s.summary}</Text>
             </View>
           ))}
         </View>

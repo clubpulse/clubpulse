@@ -48,3 +48,15 @@ NOT RUN / UNTESTED (do not treat as passing):
 - Web `tsc --noEmit`: clean. Expo `tsc --noEmit`: clean. Emoji lint: clean. ESLint on `src`: 0 errors. Targeted Jest for Home, Analysis result and role page: passed.
 - Chromium headless: all 161 development-preview screens captured at 1440 and 390. Synthetic fixtures only. Coach review queue stayed on Loading because that preview waits on a capture script.
 - Not verified: Safari, Firefox, devices, signed-in real data, live video, real clip thumbnails, Expo device parity beyond the shared web screens.
+
+## Sections 10 to 16 completion pass (29 December 2026)
+Finished leftover Rewards, kit, consent and native contrast work, then ran the final checks once.
+- Web `npm run typecheck`: clean.
+- Expo `npx tsc --noEmit`: clean after fixing a syntax error introduced in `season-manager.tsx`.
+- `npm run lint:emoji`: clean (2257 files).
+- `npm run lint:stack`: clean (2492 files).
+- `npx eslint src`: 0 errors, 134 warnings.
+- `npm test`: 270 suites passed, 4 skipped, 3 failed. 2952 tests passed, 23 skipped, 13 failed. The 13 failures are the real-Postgres suites, which cannot run here (`sudo: unknown user postgres`). Academy lesson, XI fantasy and content-width tests were updated to the V8 ivory tokens and 128px mobile clearance, then passed.
+- `npm run build` (`next build`): succeeded.
+- Chromium headless captures at 1440 and 390 for Academy, Wellness, Community, Coach, Parent, Club Admin, Scores, Rewards, kit discounts, offer sheet, Profile, Cricket CV, Inbox, onboarding, account details and junior consent. Synthetic fixtures only. No horizontal overflow on those captures.
+- Not verified: Safari, Firefox, devices, Expo simulator, signed-in real data, live video, successful guardian confirmation with a real token, Postgres RLS suites.

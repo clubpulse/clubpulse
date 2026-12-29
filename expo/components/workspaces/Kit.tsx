@@ -15,8 +15,8 @@ import { colors, display, radius, spacing, tabularNums, touch, ui, v7 } from '..
 
 export type Tone = 'neutral' | 'good' | 'warn' | 'bad' | 'info';
 const TONE: Record<Tone, string> = {
-  neutral: 'rgba(255,255,255,0.72)',
-  good: colors.brandPrimary,
+  neutral: '#3d4440',
+  good: '#10251E',
   warn: '#FBBF24',
   bad: colors.danger,
   info: '#60A5FA',
@@ -154,7 +154,7 @@ export function Field({ label, hint, ...input }: { label: string; hint?: string 
     <View style={{ gap: 6 }}>
       <Text style={s.fieldLabel}>{label}</Text>
       <TextInput
-        placeholderTextColor="rgba(255,255,255,0.55)"
+        placeholderTextColor="#5c6560"
         accessibilityLabel={label}
         {...input}
         style={[s.input, input.multiline && { minHeight: 140, textAlignVertical: 'top' }, input.style]}
@@ -224,40 +224,40 @@ export function Wrap({ children }: { children: ReactNode }) {
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   page: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl + spacing.lg },
-  eyebrow: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
+  eyebrow: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.8, textTransform: 'uppercase', color: '#3d4440' },
   title: { fontFamily: display.heavy, fontSize: 30, lineHeight: 34, color: colors.text, letterSpacing: -0.4 },
-  intro: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.78)' },
-  sectionLabel: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)', marginBottom: -6 },
-  panel: { flexDirection: 'row', backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, overflow: 'hidden' },
+  intro: { fontSize: 14, lineHeight: 20, color: '#3d4440' },
+  sectionLabel: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.8, textTransform: 'uppercase', color: '#3d4440', marginBottom: -6 },
+  panel: { flexDirection: 'row', backgroundColor: colors.surface1, borderRadius: 0, borderWidth: 1, borderColor: v7.rule, overflow: 'hidden' },
   accent: { width: 3 },
   panelBody: { flex: 1, padding: spacing.lg, gap: spacing.sm },
-  pressed: { backgroundColor: 'rgba(255,255,255,0.06)' },
+  pressed: { backgroundColor: 'rgba(16,18,17,0.04)' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   tagText: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.3 },
-  list: { backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, overflow: 'hidden' },
+  list: { backgroundColor: colors.surface1, borderRadius: 0, borderWidth: 1, borderColor: v7.rule, overflow: 'hidden' },
   row: { minHeight: 56, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, justifyContent: 'center', gap: spacing.sm },
   rowRule: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: v7.ruleStrong },
   rowMain: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   rowTitle: { fontSize: 16, fontFamily: ui.semi, color: colors.text },
-  rowSub: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.72)', marginTop: 2, ...tabularNums },
+  rowSub: { fontSize: 13, lineHeight: 18, color: '#3d4440', marginTop: 2, ...tabularNums },
   btn: { minHeight: touch.min + 4, paddingHorizontal: 18, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   btnText: { fontSize: 15, fontFamily: ui.bold },
   chip: { minHeight: touch.min, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: v7.ruleStrong, alignItems: 'center', justifyContent: 'center' },
   chipText: { fontSize: 14, fontFamily: ui.bold, color: colors.text },
-  fieldLabel: { fontSize: 13, fontFamily: ui.semi, color: 'rgba(255,255,255,0.85)' },
-  input: { minHeight: touch.min + 4, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.text, backgroundColor: v7.carbon },
-  hint: { fontSize: 12, color: 'rgba(255,255,255,0.72)' },
-  notice: { borderLeftWidth: 3, backgroundColor: v7.graphite, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
+  fieldLabel: { fontSize: 13, fontFamily: ui.semi, color: '#101211' },
+  input: { minHeight: touch.min + 4, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.text, backgroundColor: colors.surface1 },
+  hint: { fontSize: 12, color: '#3d4440' },
+  notice: { borderLeftWidth: 3, backgroundColor: colors.surface2, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
   noticeTitle: { fontSize: 14, fontFamily: ui.bold, color: colors.text },
-  noticeText: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.85)' },
+  noticeText: { fontSize: 13, lineHeight: 19, color: '#3d4440' },
   state: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
-  stateText: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.78)', textAlign: 'center' },
-  empty: { gap: spacing.sm, alignItems: 'flex-start', padding: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, backgroundColor: v7.carbon },
+  stateText: { fontSize: 13, lineHeight: 19, color: '#3d4440', textAlign: 'center' },
+  empty: { gap: spacing.sm, alignItems: 'flex-start', padding: spacing.lg, borderRadius: 0, borderWidth: 1, borderColor: v7.rule, backgroundColor: colors.surface1 },
   emptyTitle: { fontSize: 16, fontFamily: ui.bold, color: colors.text },
-  figureRow: { flexDirection: 'row', borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, backgroundColor: v7.carbon, overflow: 'hidden' },
+  figureRow: { flexDirection: 'row', borderRadius: 0, borderWidth: 1, borderColor: v7.rule, backgroundColor: colors.surface1, overflow: 'hidden' },
   figure: { flex: 1, paddingVertical: spacing.md, paddingHorizontal: spacing.md, gap: 2, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: v7.ruleStrong },
   figureValue: { fontFamily: display.heavy, fontSize: 30, lineHeight: 32, color: colors.text, fontVariant: ['tabular-nums'] },
-  figureLabel: { fontSize: 11, fontFamily: ui.bold, letterSpacing: 0.5, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
+  figureLabel: { fontSize: 11, fontFamily: ui.bold, letterSpacing: 0.5, textTransform: 'uppercase', color: '#3d4440' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

@@ -66,7 +66,7 @@ export default function PlayerReportScreen() {
       {!report && (
         <Panel>
           <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>Get your performance breakdown</Text>
-          <Text style={{ fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.78)' }}>Strengths, what to work on, and one target for next time. Generated when you ask, from matches you have logged.</Text>
+          <Text style={{ fontSize: 14, lineHeight: 20, color: '#3d4440' }}>Strengths, what to work on, and one target for next time. Generated when you ask, from matches you have logged.</Text>
           <Btn kind="primary" label="Generate my report" onPress={generate} busy={loading} />
         </Panel>
       )}
@@ -88,7 +88,7 @@ export default function PlayerReportScreen() {
             </View>
           </FigureRow>
 
-          <Panel><Text style={{ fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.72)', letterSpacing: 0.6 }}>OVERALL</Text><Body>{report.summary}</Body></Panel>
+          <Panel><Text style={{ fontSize: 12, fontWeight: '700', color: '#3d4440', letterSpacing: 0.6 }}>OVERALL</Text><Body>{report.summary}</Body></Panel>
           {!!report.battingAnalysis && <Panel><SectionLabel>Batting</SectionLabel><Body>{report.battingAnalysis}</Body></Panel>}
           {!!report.bowlingAnalysis && <Panel><SectionLabel>Bowling</SectionLabel><Body>{report.bowlingAnalysis}</Body></Panel>}
           <Panel accent="good"><SectionLabel>Strengths</SectionLabel>{report.keyStrengths.map((s) => <Body key={s}>{s}</Body>)}</Panel>

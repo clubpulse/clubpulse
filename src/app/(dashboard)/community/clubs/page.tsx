@@ -26,9 +26,9 @@ const chip = (on: boolean) => ({
   textDecoration: 'none',
   fontWeight: 700,
   fontSize: 14,
-  color: on ? '#0A1024' : '#fff',
+  color: on ? '#0A1024' : '#101211',
   background: on ? '#C6FF1A' : 'transparent',
-  border: '1px solid rgba(255,255,255,0.2)',
+  border: '1px solid rgba(16,18,17,0.22)',
 }) as const;
 
 export default async function ClubPages({ searchParams }: { searchParams: Promise<{ scope?: string; within?: string }> }) {

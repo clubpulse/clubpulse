@@ -10,6 +10,13 @@ import { SupportCard, WellnessFrame } from '@/components/wellness/v1/WellnessFra
 import { TrendChart } from '@/components/wellness/TrendChart';
 import { Feed } from '@/components/community/Feed';
 import { ClosedNotice } from '@/components/community/ui';
+import { JuniorHold } from '@/components/community/JuniorHold';
+import { Chat } from '@/components/community/Chat';
+import { IqHub } from '@/components/academy/iq/IqHub';
+import { IqBiteView } from '@/components/academy/iq/IqBite';
+import { IQ_BITES } from '@/lib/academy/cricket-iq';
+import { RoutineBuilder } from '@/components/wellness/v1/RoutineBuilder';
+import { W } from '@/lib/wellness/v1';
 import type { FeedPost } from '@/lib/community/service';
 
 const Label = ({ children }: { children: ReactNode }) => (
@@ -90,11 +97,66 @@ const posts: FeedPost[] = [
 export function CommunityFeedPreview({ state }: { state: 'populated' | 'empty' }) {
   return (
     <Box label={`Community feed, ${state}`}>
-      <Feed posts={state === 'empty' ? [] : posts} scope="club" canFilter={{ miles: true, league: true, county: false }} viewerName="Sample Member" />
+      <Feed posts={state === 'empty' ? [] : posts} scope="club" canFilter={{ miles: true, league: true, county: true }} viewerName="Sample Member" />
     </Box>
   );
 }
 
 export function CommunityClosedPreview() {
   return <Box label="community unavailable state"><ClosedNotice /></Box>;
+}
+
+export function AcademyIqPreview() {
+  return (
+    <Box label="Cricket IQ hub, synthetic progress">
+      <div style={{ maxWidth: 680, margin: '0 auto', display: 'grid', gap: 14 }}>
+        <h1 className="v8-h1">Cricket IQ</h1>
+        <p style={{ margin: 0, color: '#3d4440' }}>Short reads on how the game works. One rule, one drill, one quick check.</p>
+        <IqHub completed={[IQ_BITES[0].id]} assignments={[{ id: 'a1', biteId: IQ_BITES[1].id, note: 'Read this before Thursday nets.', coachName: 'Sample Coach' }]} />
+      </div>
+    </Box>
+  );
+}
+
+export function AcademyIqBitePreview() {
+  const bite = IQ_BITES[0];
+  return (
+    <Box label="Cricket IQ bite, placeholder layout of the real lesson">
+      <div style={{ maxWidth: 680, margin: '0 auto', display: 'grid', gap: 14 }}>
+        <h1 className="v8-h1">{bite.title}</h1>
+        <IqBiteView bite={bite} alreadyDone={false} />
+      </div>
+    </Box>
+  );
+}
+
+export function WellnessRoutinePreview() {
+  return (
+    <Box label="Wellness routine, empty starter">
+      <WellnessFrame current="routine">
+        <p style={{ margin: 0, color: '#3d4440' }}>{W.routine.intro}</p>
+        <RoutineBuilder initialIds={[]} initialTicks={[]} />
+      </WellnessFrame>
+    </Box>
+  );
+}
+
+export function CommunityJuniorPreview() {
+  return <Box label="junior Community hold"><JuniorHold /></Box>;
+}
+
+export function CommunityChatPreview() {
+  return (
+    <Box label="community conversation, synthetic messages">
+      <Chat
+        connectionId="preview-only"
+        personId="p2"
+        personName="Sample Partner"
+        messages={[
+          { id: 'm1', body: 'Nets at 6 if you are free.', createdAt: '2026-12-29T17:00:00Z', mine: false },
+          { id: 'm2', body: 'Yes. I will bring a spare bat.', createdAt: '2026-12-29T17:04:00Z', mine: true },
+        ]}
+      />
+    </Box>
+  );
 }
