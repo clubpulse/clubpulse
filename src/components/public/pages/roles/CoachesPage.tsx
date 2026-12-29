@@ -1,4 +1,4 @@
-import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, PhotoSlot, Reveal } from '@/components/public';
+import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, Reveal } from '@/components/public';
 import { Shot } from '../pillars/shared';
 import { RolePlans } from './RolePlans';
 import './roles.css';
@@ -42,10 +42,6 @@ export function CoachesPage() {
           </div>
           <Shot shot="coach-home-coach" crop={[0, 0, 1, 0.79]} priority caption="Coach home: roster size, sessions this week, clips to review and the next session" alt="Coach home showing the roster size, sessions this week, clips to review and the next session" />
         </Wrap>
-      </Band>
-
-      <Band tone="carbon" pad="none">
-        <PhotoSlot id="coaches-hero-nets" ratio="21/9" shot="The coach at the net" brief="A club coach at the side of a practice net, watching a batter, with the rest of the squad warming up on the outfield behind. Adult players only, late-afternoon light." spec="Landscape, 3600 px wide minimum, cropped 21:9. Licensed or commissioned; releases for every identifiable adult; no club crests." />
       </Band>
 
       <Band tone="ivory" id="week">

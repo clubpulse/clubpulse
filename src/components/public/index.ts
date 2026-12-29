@@ -3,7 +3,7 @@ export { PublicNav } from './PublicNav';
 export { PublicFooter } from './PublicFooter';
 export { Band, Wrap, Grid, Display, Eyebrow, Lede, Prose, Caption, Stat, Rule, Btn, TextLink } from './primitives';
 export type { Tone, StatKind } from './primitives';
-export { ProductFrame, PhotoSlot } from './media';
+export { ProductFrame, PhotoSlot, CricketFilm } from './media';
 export { Reveal, Parallax, ScrollStory, usePrefersReducedMotion, useGsapContext } from './motion';
 export type { StoryStep } from './motion';
 export { Crease, PitchPlan, WagonWheel, Trajectory, TrajectoryFigure, StumpsMark, useDrawOnView } from './graphics';

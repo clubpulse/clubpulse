@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Band, Wrap, Display, Eyebrow, Lede, Btn, PhotoSlot, Reveal, Crease } from '../..';
+import { Band, Wrap, Display, Eyebrow, Lede, Btn, Reveal, Crease } from '../..';
 import { PILLAR_LINKS } from '@/lib/marketing/routes';
 import './system.css';
 
@@ -52,8 +52,7 @@ export function AboutView() {
       <Band tone="forest">
         <Wrap>
           <div className="pub-grid pub-align-center">
-            <div className="pub-span-7"><PhotoSlot id="about-club-saturday" ratio="16/10" shot="A grassroots club on a Saturday" brief="Adult club cricketers at their own ground: a scorebook, tea on a trestle table, players on the boundary rope. Adults only." spec="Landscape, 3600 px wide minimum. Owner-commissioned or licensed; a written release from every identifiable person; no club crests unless the club agrees." /></div>
-            <div className="pub-span-4 pub-start-9">
+            <div className="pub-span-7">
               <Eyebrow>The four pillars</Eyebrow>
               <Display size="h3" style={{ marginBottom: 12 }}>One account, four ways to get better.</Display>
             </div>
@@ -65,7 +64,7 @@ export function AboutView() {
               ))}
             </ul>
           </Reveal>
-          <p className="pub-caption" style={{ marginTop: 32 }}>Photography credits: photographs on this site come from the Pexels free library, by aksinfo7 universe, Imtiaz Ahmed, Manoj Poosam and Riccardo Parretti. The people and places shown are not ShiftUp members or clubs and do not endorse ShiftUp.</p>
+          <p className="pub-caption" style={{ marginTop: 32 }}>Media credits: photographs on this site come from the Pexels free library, by aksinfo7 universe, Imtiaz Ahmed, Manoj Poosam and Riccardo Parretti. The aerial film is stock footage by Radds, from Pixabay. The people and places shown are not ShiftUp members or clubs and do not endorse ShiftUp.</p>
         </Wrap>
       </Band>
 

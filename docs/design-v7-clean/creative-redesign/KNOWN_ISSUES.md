@@ -12,3 +12,7 @@ Issues found during the redesign work that sit outside its authorised scope. Rec
 
 3. Coach roster, review queue, sessions and players progress fixtures fetch data client-side. Without a backend they render "Loading" or "could not load" states, so they are not captured. Coach Home is captured instead. A later pass with a stubbed data layer could add them.
 4. Community feed, Academy lesson and Academy states fixtures contain placeholder wording ("Placeholder post for layout"). Captures are flagged `caution` in the manifest.
+
+## Final media closure
+5. `src/__tests__/view-rls.postgres.test.ts` needs a local Postgres server and fails here with "connection refused". Environmental, unrelated to this work.
+6. See `FINAL_MEDIA_CLOSURE.md` for the open photography requirements and the items not performed.

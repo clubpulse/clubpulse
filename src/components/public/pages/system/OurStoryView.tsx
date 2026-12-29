@@ -1,4 +1,4 @@
-import { Band, Wrap, Display, Eyebrow, Lede, Btn, Reveal, PhotoSlot } from '../..';
+import { Band, Wrap, Display, Eyebrow, Lede, Btn, Reveal } from '../..';
 import './system.css';
 
 // Chapter copy is the existing Our story copy. The scoring fact is corrected to the live rule: 100 Scores = £1 (RC2 decision R2).
@@ -25,11 +25,6 @@ export function OurStoryView() {
             <Display as="h1" size="l">It started with one club&apos;s Saturdays.</Display>
             <Lede>We set out to fix the admin at our own club. Along the way we noticed the players needed something too. That part became SHIFTUP.</Lede>
           </div>
-        </Wrap>
-      </Band>
-      <Band tone="carbon" pad="s">
-        <Wrap>
-          <PhotoSlot id="our-story-clubhouse" ratio="21/9" shot="The clubhouse after a home fixture" brief="The scorebook, a kettle and a team sheet on a clubhouse table after a home fixture, with the square visible through the window. No people required." spec="Landscape, 4200 px wide minimum. Licensed or commissioned; no club crests or names; no identifiable people unless released." />
         </Wrap>
       </Band>
       <Band tone="ivory">

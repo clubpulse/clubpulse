@@ -82,4 +82,4 @@ export function TextLink({ href, children, className }: { href: string; children
 
 // Convenience re-exports so a page can import every building block from one place.
 export { Reveal, Parallax, ScrollStory } from './motion';
-export { ProductFrame, PhotoSlot } from './media';
+export { ProductFrame, PhotoSlot, CricketFilm } from './media';

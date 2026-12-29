@@ -1,48 +1,48 @@
 {
-  "home-hero-nets": {
-    "alt": "An empty cricket practice net with stumps set at each end, on green artificial turf",
+  "home-hero-match": {
+    "alt": "An adult batter playing a shot at a club match, the ball just ahead of the bat, on a tree-lined ground",
     "position": "50% 50%",
-    "colour": "rgb(135,185,120)",
+    "colour": "rgb(75,89,59)",
     "files": [
       {
-        "src": "/site/photo/home-hero-nets-480.webp",
+        "src": "/site/photo/home-hero-match-480.webp",
         "w": 480,
         "h": 600
       },
       {
-        "src": "/site/photo/home-hero-nets-768.webp",
+        "src": "/site/photo/home-hero-match-768.webp",
         "w": 768,
         "h": 960
       },
       {
-        "src": "/site/photo/home-hero-nets-1200.webp",
+        "src": "/site/photo/home-hero-match-1200.webp",
         "w": 1200,
         "h": 1500
       }
     ]
   },
-  "home-played-green": {
-    "alt": "Two adult cricketers at a club match: a batter playing a shot and a wicketkeeper behind the stumps, with trees behind",
+  "home-played-nets": {
+    "alt": "An empty covered cricket net with stumps set at each end, on green artificial turf",
     "position": "50% 50%",
-    "colour": "rgb(73,86,58)",
+    "colour": "rgb(124,181,118)",
     "files": [
       {
-        "src": "/site/photo/home-played-green-480.webp",
+        "src": "/site/photo/home-played-nets-480.webp",
         "w": 480,
         "h": 320
       },
       {
-        "src": "/site/photo/home-played-green-768.webp",
+        "src": "/site/photo/home-played-nets-768.webp",
         "w": 768,
         "h": 512
       },
       {
-        "src": "/site/photo/home-played-green-1200.webp",
+        "src": "/site/photo/home-played-nets-1200.webp",
         "w": 1200,
         "h": 800
       },
       {
-        "src": "/site/photo/home-played-green-1920.webp",
+        "src": "/site/photo/home-played-nets-1920.webp",
         "w": 1920,
         "h": 1280
       }

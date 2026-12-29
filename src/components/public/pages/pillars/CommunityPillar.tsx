@@ -22,7 +22,7 @@ export default function CommunityPillar() {
               </div>
             </div>
             <div className="pub-span-6">
-              <PhotoSlot id="community-hero" ratio="4/3" shot="The club on a Sunday afternoon" brief="Adult club members at their own ground after a match: a scorebook, tea on a trestle table, a few players sitting on the boundary rope. Adults only; for any junior photograph a parent or guardian must sign a release." spec="Landscape, 3200 px wide minimum. Licensed or commissioned; written releases; no club crests unless the club has agreed." />
+              <PhotoSlot id="community-hero" ratio="4/3" />
             </div>
           </Grid>
         </Wrap>

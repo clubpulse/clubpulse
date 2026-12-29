@@ -50,7 +50,7 @@
   .pub .pp-stages li:nth-child(even){margin-top:56px}
   .pub .pp-stages p{margin-top:12px;font-size:16px}
 }
-.pub .pp-film{width:100%;height:auto;color:var(--band-fg)}
+.pub .pp-film{width:100%;max-width:640px;height:auto;color:var(--band-fg);display:block}
 .pub .pp-notes{display:flex;flex-direction:column;gap:28px;margin-top:clamp(28px,3vw,44px)}
 .pub .pp-notes p,.pub .pp-steps p{margin:8px 0 0;color:var(--band-muted)}
 .pub .pp-steps{display:flex;flex-direction:column;gap:6px;margin:24px 0}

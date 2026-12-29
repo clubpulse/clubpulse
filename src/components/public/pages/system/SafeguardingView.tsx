@@ -67,7 +67,7 @@ export function SafeguardingView() {
         <Wrap>
           <div className="pub-grid pub-align-center">
             <div className="pub-span-6">
-              <PhotoSlot id="safeguarding-nets" ratio="3/2" shot="Club nets, in daylight, with a parent watching" brief="A parent or guardian standing behind a net while a coach works with players. Adults only, or children shown from behind with no face, name or club identifier visible." spec="Landscape, 3600 px wide minimum. Licensed or commissioned. Where any junior is identifiable, a signed parent or guardian release is required; no club crests." />
+              <PhotoSlot id="safeguarding-nets" ratio="3/2" />
             </div>
             <div className="pub-span-5 pub-start-8">
               <Eyebrow>If something worries you</Eyebrow>

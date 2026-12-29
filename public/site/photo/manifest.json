@@ -36,46 +36,11 @@
     }
   },
   "slots": {
-    "home-hero-nets": {
-      "source": "P01",
+    "home-hero-match": {
+      "source": "P11",
       "ratio": "4/5",
       "position": "50% 50%",
-      "alt": "An empty cricket practice net with stumps set at each end, on green artificial turf",
-      "caption": "A practice net with stumps set",
-      "creator": "aksinfo7 universe",
-      "sourceUrl": "https://www.pexels.com/photo/outdoor-cricket-net-practice-area-with-bright-stumps-36676877/",
-      "licence": "Pexels License",
-      "clearance": "CLEARED for protected preview",
-      "pages": [
-        "/"
-      ],
-      "colour": "rgb(135,185,120)",
-      "files": [
-        {
-          "file": "/site/photo/home-hero-nets-480.webp",
-          "width": 480,
-          "height": 600,
-          "bytes": 39830
-        },
-        {
-          "file": "/site/photo/home-hero-nets-768.webp",
-          "width": 768,
-          "height": 960,
-          "bytes": 119350
-        },
-        {
-          "file": "/site/photo/home-hero-nets-1200.webp",
-          "width": 1200,
-          "height": 1500,
-          "bytes": 302162
-        }
-      ]
-    },
-    "home-played-green": {
-      "source": "P11",
-      "ratio": "3/2",
-      "position": "50% 50%",
-      "alt": "Two adult cricketers at a club match: a batter playing a shot and a wicketkeeper behind the stumps, with trees behind",
+      "alt": "An adult batter playing a shot at a club match, the ball just ahead of the bat, on a tree-lined ground",
       "caption": "A club match",
       "creator": "Riccardo Parretti",
       "sourceUrl": "https://www.pexels.com/photo/a-person-in-white-uniform-playing-cricket-on-green-grass-field-10469894/",
@@ -84,31 +49,66 @@
       "pages": [
         "/"
       ],
-      "colour": "rgb(73,86,58)",
+      "colour": "rgb(75,89,59)",
       "files": [
         {
-          "file": "/site/photo/home-played-green-480.webp",
+          "file": "/site/photo/home-hero-match-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 28208
+        },
+        {
+          "file": "/site/photo/home-hero-match-768.webp",
+          "width": 768,
+          "height": 960,
+          "bytes": 65734
+        },
+        {
+          "file": "/site/photo/home-hero-match-1200.webp",
+          "width": 1200,
+          "height": 1500,
+          "bytes": 136872
+        }
+      ]
+    },
+    "home-played-nets": {
+      "source": "P01",
+      "ratio": "3/2",
+      "position": "50% 50%",
+      "alt": "An empty covered cricket net with stumps set at each end, on green artificial turf",
+      "caption": "A practice net with stumps set",
+      "creator": "aksinfo7 universe",
+      "sourceUrl": "https://www.pexels.com/photo/outdoor-cricket-net-practice-area-with-bright-stumps-36676877/",
+      "licence": "Pexels License",
+      "clearance": "CLEARED for protected preview",
+      "pages": [
+        "/"
+      ],
+      "colour": "rgb(124,181,118)",
+      "files": [
+        {
+          "file": "/site/photo/home-played-nets-480.webp",
           "width": 480,
           "height": 320,
-          "bytes": 20750
+          "bytes": 20554
         },
         {
-          "file": "/site/photo/home-played-green-768.webp",
+          "file": "/site/photo/home-played-nets-768.webp",
           "width": 768,
           "height": 512,
-          "bytes": 46102
+          "bytes": 56228
         },
         {
-          "file": "/site/photo/home-played-green-1200.webp",
+          "file": "/site/photo/home-played-nets-1200.webp",
           "width": 1200,
           "height": 800,
-          "bytes": 92744
+          "bytes": 154160
         },
         {
-          "file": "/site/photo/home-played-green-1920.webp",
+          "file": "/site/photo/home-played-nets-1920.webp",
           "width": 1920,
           "height": 1280,
-          "bytes": 205902
+          "bytes": 412508
         }
       ]
     },

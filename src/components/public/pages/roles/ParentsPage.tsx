@@ -27,7 +27,7 @@ export function ParentsPage() {
               <p className="rl-fine">Safeguarding is always free.</p>
             </div>
             <div style={{ paddingBottom: 'clamp(40px,6vw,96px)' }}>
-              <PhotoSlot id="parents-hero-club-nets" ratio="4/5" shot="Saturday morning at the club nets" brief="A club net session seen from behind the netting at the boundary, with kit bags and a parent watching from a distance. Adults or kit only; no identifiable child." spec="Portrait, 2400 px tall minimum. Licensed or commissioned; written release for any identifiable adult; no club crests." />
+              <PhotoSlot id="parents-hero-club-nets" ratio="4/5" />
             </div>
           </div>
         </Wrap>

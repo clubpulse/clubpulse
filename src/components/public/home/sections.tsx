@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { Band, Btn, Display, Eyebrow, Grid, Lede, Prose, Rule, Stat, TextLink, Wrap } from '../primitives';
-import { PhotoSlot, ProductFrame } from '../media';
+import { CricketFilm, PhotoSlot, ProductFrame } from '../media';
 import { StumpsMark } from '../graphics';
 import { Reveal, ScrollStory } from '../motion';
 import { PILLAR_LINKS } from '@/lib/marketing/routes';
 import { DeliveryMap, OutcomeLegend, ShotMap } from './DataGraphics';
+import { Shot } from '../pages/pillars/shared';
 
 /* ------------------------------------------------------------------ 1. Hero (navy). Hooks: [data-hero], #gl, [data-hero-symbol], [data-hero-traj], [data-a-*] */
 export function HomeHero() {
@@ -44,7 +45,7 @@ export function HomeHero() {
               </span>
             </div>
             <div className="pub-hero-media">
-              <PhotoSlot id="home-hero-nets" shot="Bowler at club nets, late afternoon" ratio="4/5" brief="Bowler in the delivery stride at a club net session, late afternoon, pavilion and boundary rope behind, shot from side-on. Adult player or fully release-cleared. No identifiable juniors." />
+              <PhotoSlot id="home-hero-match" ratio="4/5" position="50% 50%" priority />
               <div id="gl" data-a-o="" aria-hidden="true" className="pub-hero-symbol">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img data-hero-symbol="" src="/brand/symbol_colour-on-dark.svg" alt="" style={{ width: '100%', height: 'auto', display: 'block', willChange: 'transform' }} />
@@ -57,7 +58,7 @@ export function HomeHero() {
   );
 }
 
-/* ------------------------------------------------------------------ 2. Cricket as it is played (carbon): editorial photography */
+/* ------------------------------------------------------------------ 2. Cricket as it is played (carbon): editorial photography, then a cinematic film band */
 export function PlayedBand() {
   return (
     <Band tone="carbon" id="played" label="Cricket as it is played" pad="l">
@@ -70,11 +71,26 @@ export function PlayedBand() {
           <div className="pub-span-4 pub-start-9"><Lede>Most cricket is played on a Saturday at a club, by people who never see a broadcast replay. ShiftUp is built for them.</Lede></div>
         </Grid>
         <div className="pub-played">
-          <PhotoSlot id="home-played-green" shot="Village green on match day" ratio="3/2" brief="Village green on a match day, wide, pavilion and sightscreen visible, fielders small in frame. Adults, or no identifiable faces." />
-          <PhotoSlot id="home-played-coaching" shot="Coach and junior at nets" ratio="4/5" brief="A coach and a junior player at nets, shot from behind so no face is identifiable. Needs a parent release and club permission." />
-          <PhotoSlot id="home-played-scorebook" shot="Scorebook at the boundary" ratio="1/1" brief="Hands on a paper scorebook at the boundary edge, tea urn out of focus behind. No identifiable faces." />
+          <PhotoSlot id="home-played-nets" ratio="3/2" />
+          <PhotoSlot id="home-played-scorebook" ratio="15/17" />
         </div>
-        <p className="pub-caption" style={{ marginTop: 16 }}>Photographs from the Pexels free library, not ShiftUp clubs or members. The coaching frame is still to be supplied.</p>
+        <p className="pub-caption" style={{ marginTop: 16 }}>Photographs from the Pexels free library, not ShiftUp clubs or members.</p>
+      </Wrap>
+    </Band>
+  );
+}
+
+export function FilmBand() {
+  return (
+    <Band tone="carbon" id="ground" label="The same game on every ground" pad="none" className="pub-filmband">
+      <CricketFilm name="ground-aerial" label="aerial film of a cricket ground" />
+      <Wrap wide>
+        <div className="pub-filmband-copy">
+          <Eyebrow>Built for the whole game</Eyebrow>
+          <Display as="h2" size="l">The same game on every ground.</Display>
+          <Reveal><Lede style={{ marginTop: 24 }}>Elite cricket has had ball tracking and movement analysis for years. ShiftUp is built to bring that kind of insight to club nets, starting with one phone and one session.</Lede></Reveal>
+          <p className="pub-caption">Stock aerial footage of a cricket ground. Not a ShiftUp club, and no partnership is implied.</p>
+        </div>
       </Wrap>
     </Band>
   );
@@ -94,11 +110,11 @@ export function HowItWorks() {
         </Grid>
         <ScrollStory
           steps={[
-            { label: 'Record footage', title: 'Film one net session.', body: <p>Prop your phone up behind the bowler or the batter and record. One clip is enough to start. Juniors need a parent&rsquo;s approval before anything is uploaded.</p>, visual: <PhotoSlot id="home-story-record" shot="Phone set up behind the bowler" ratio="16/10" brief="A phone on a tripod behind the bowler&rsquo;s arm at club nets, net and run-up in view. No identifiable faces." /> },
+            { label: 'Record footage', title: 'Film one net session.', body: <p>Prop your phone up behind the bowler or the batter and record. One clip is enough to start. Juniors need a parent&rsquo;s approval before anything is uploaded.</p>, visual: <Shot shot="video-analysis-adult-player" crop={[0.2, 0.36, 0.78, 0.5]} alt="The Analysis screen: film or upload a clip, with recommended camera settings and filming tips" caption="Analysis: film or upload a clip" /> },
             { label: 'Review the analysis', title: 'Watch your action from any angle.', body: <p>Your action is read from the clip and rebuilt as a 3D movement replay you can turn and slow down. It is estimated from video, so it shows your pose, not a full capture of your body.</p>, visual: <ProductFrame shot="replay-3d" alt="The 3D movement replay of a batting stance on a pitch" caption="Analysis: 3D movement replay" /> },
-            { label: 'Find the technical priority', title: 'Get one thing to fix first.', body: <p>Each session is boiled down to a technique mark and a single priority in plain language, so a player and a coach are looking at the same fix.</p>, visual: <ProductFrame shot="player-progress" alt="A technique mark of 72 with the priority fix, front foot, and recent sessions" caption="Analysis: technique mark and priority" /> },
-            { label: 'Practise with Academy tools', title: 'Train it with short drills.', body: <p>Academy lessons and drill plans are matched to the fix, with demonstrations to follow at nets or at home. Tick them off as you go.</p>, visual: <ProductFrame shot="academy-home" alt="The Academy home screen with levels, today&rsquo;s Cricket IQ and a continue button" caption="Academy: levels and Cricket IQ" /> },
-            { label: 'Track development', title: 'Film again and see the change.', body: <p>Compare sessions over the weeks. Coaches can follow progress, and parents see their junior&rsquo;s record in the same place.</p>, visual: <ProductFrame shot="player-progress" device="phone" alt="The progress view on a phone" caption="Progress over time" /> },
+            { label: 'Find the technical priority', title: 'Get one thing to fix first.', body: <p>Each session is boiled down to a technique mark and a single priority in plain language, so a player and a coach are looking at the same fix.</p>, visual: <Shot shot="player-progress-adult-player" crop={[0.2, 0.195, 0.775, 0.365]} alt="A technique mark of 72 with the priority fix, front foot, and recent sessions" caption="Analysis: technique mark and priority" /> },
+            { label: 'Practise with Academy tools', title: 'Train it with short drills.', body: <p>Academy lessons and drill plans are matched to the fix, with demonstrations to follow at nets or at home. Tick them off as you go.</p>, visual: <Shot shot="academy-home-adult-player" crop={[0.33, 0.28, 0.51, 0.43]} alt="The Academy home screen with today&rsquo;s Cricket IQ question and the Foundation, Club and Performance levels" caption="Academy: levels and Cricket IQ" /> },
+            { label: 'Track development', title: 'Film again and see the change.', body: <p>Compare sessions over the weeks. Coaches can follow progress, and parents see their junior&rsquo;s record in the same place.</p>, visual: <Shot shot="player-progress-adult-player" device="phone" crop={[0, 0.18, 1, 0.72]} style={{ maxWidth: 300 }} alt="The progress view on a phone: technique mark of 72 and recent sessions" caption="Progress over time" /> },
           ]}
         />
       </Wrap>
@@ -167,7 +183,7 @@ export function AcademyBand() {
               </div>
             </Reveal>
           </div>
-          <div className="pub-span-3 pub-start-10"><ProductFrame shot="academy-home" device="phone" alt="The Academy home screen on a phone" caption="Academy: home" /></div>
+          <div className="pub-span-3 pub-start-10"><Shot shot="academy-home-adult-player" device="phone" crop={[0, 0.31, 1, 0.6]} style={{ maxWidth: 300 }} alt="The Academy home screen on a phone: today&rsquo;s Cricket IQ question and the Foundation, Club and Performance levels" caption="Academy: home" /></div>
         </Grid>
       </Wrap>
     </Band>
@@ -201,7 +217,7 @@ export function CommunityBand() {
     <Band tone="forest" id="community" label="Community" pad="l">
       <Wrap wide>
         <Grid align="center">
-          <div className="pub-span-6"><PhotoSlot id="home-community-tea" shot="Tea at the boundary edge" ratio="3/2" brief="Players and families at the boundary edge during tea at a club ground. Adults, or no identifiable juniors." /></div>
+          <div className="pub-span-7"><Reveal><Shot shot="community-feed-adult-player" crop={[0.24, 0.13, 0.7, 0.34]} alt="The Community feed: tabs for My club, Near me, My league and Everyone, and a box to share something about your cricket" caption="Community: the feed" /></Reveal></div>
           <div className="pub-span-5 pub-start-8">
             <Eyebrow colour="var(--pub-community)">Community</Eyebrow>
             <Display as="h2" size="l">Better together.</Display>
@@ -233,7 +249,7 @@ export function GrassrootsBand() {
             <Eyebrow>For everyone around the game</Eyebrow>
             <Display as="h2" size="l">One place for the whole club.</Display>
             <Reveal><Lede style={{ marginTop: 24 }}>Players, coaches, parents and club officials use the same platform, each with their own view and their own controls.</Lede></Reveal>
-            <div style={{ marginTop: 32 }}><PhotoSlot id="home-grassroots-nets" shot="Club nets at dusk" ratio="4/5" brief="Club net session at dusk, wide, with a coach and several players working at adjacent nets. No identifiable juniors." /></div>
+
           </div>
           <div className="pub-span-6 pub-start-7">
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: '2px solid var(--pub-ink-on-ivory)' }}>

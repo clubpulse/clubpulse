@@ -8,10 +8,10 @@
 .pub .rl-fine{margin:24px 0 0;font-size:14px;color:var(--band-muted);max-width:52ch}
 
 /* Players hero: pitch plan behind a phone, cropped by the band edge */
-.pub .rl-pl-art{position:relative;padding-bottom:40px}
-.pub .rl-pl-art .pub-photo{width:88%}
-.pub .rl-pl-art .pub-product{position:absolute;right:0;top:-28px;width:min(36%,190px)}
-.pub .rl-pl-art .pub-product-img{box-shadow:0 24px 48px -16px rgba(0,0,0,.7)}
+.pub .rl-pl-art{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:clamp(12px,2vw,28px);padding-bottom:40px}
+.pub .rl-pl-art .pp-shot{width:min(46%,260px)}
+.pub .rl-pl-art .pp-shot:last-child{margin-top:clamp(32px,6vw,72px)}
+.pub .rl-pl-art .pp-shot-box{box-shadow:0 24px 48px -16px rgba(0,0,0,.7);border-radius:4px}
 
 /* Section head used on every band */
 .pub .rl-head{display:grid;gap:20px;margin-bottom:clamp(40px,6vw,88px)}
@@ -103,5 +103,11 @@
 }
 
 .pub .rl-phone .pub-photo{width:min(86vw,300px)}
-.pub .rl-pl-art .pub-product figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:600px){.pub .rl-pl-art .pub-product{width:30%}.pub .rl-pl-art .pub-photo-tag{font-size:11px;letter-spacing:.06em}}
+.pub .rl-pl-art .pp-shot figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pub .rl-plate{width:min(86vw,300px);aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,6vw,28px);background:#FBBF24;color:#101211;border-radius:4px}
+.pub .rl-plate b{font-family:var(--pub-display);font-weight:800;font-size:clamp(64px,22vw,96px);line-height:.9;letter-spacing:-.01em}
+.pub .rl-plate ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-weight:600;font-size:17px;line-height:1.3}
+.pub .rl-plate li{padding-top:10px;border-top:2px solid #101211}
+@media (max-width:600px){.pub .rl-pl-art .pp-shot{width:44%}}
+
+.pub .rl-pl-note{flex:0 0 100%;text-align:center;margin:8px 0 0}

@@ -20,8 +20,8 @@ const SOURCES = {
 
 // crop = [left, top, width, height] in source pixels. position = CSS object-position fallback.
 const SLOTS = [
-  { slot: 'home-hero-nets', src: 'P01', crop: [966, 0, 2218, 2772], ratio: '4/5', max: 1200, q: 62, position: '50% 50%', alt: 'An empty cricket practice net with stumps set at each end, on green artificial turf', caption: 'A practice net with stumps set', pages: ['/'] },
-  { slot: 'home-played-green', src: 'P11', crop: [17, 0, 3631, 2421], ratio: '3/2', position: '50% 50%', alt: 'Two adult cricketers at a club match: a batter playing a shot and a wicketkeeper behind the stumps, with trees behind', caption: 'A club match', pages: ['/'] },
+  { slot: 'home-hero-match', src: 'P11', crop: [1450, 0, 1937, 2421], ratio: '4/5', max: 1200, q: 68, position: '50% 50%', alt: 'An adult batter playing a shot at a club match, the ball just ahead of the bat, on a tree-lined ground', caption: 'A club match', pages: ['/'] },
+  { slot: 'home-played-nets', src: 'P01', crop: [0, 0, 4150, 2767], ratio: '3/2', max: 1920, q: 66, position: '50% 50%', alt: 'An empty covered cricket net with stumps set at each end, on green artificial turf', caption: 'A practice net with stumps set', pages: ['/'] },
   { slot: 'home-played-scorebook', src: 'P03', crop: [0, 1500, 4000, 4000], ratio: '1/1', position: '50% 50%', alt: 'A red cricket ball resting on dry ground beside the base of the stumps', caption: 'Ball and stumps', pages: ['/'] },
   { slot: 'academy-drill-nets', src: 'P01', crop: [0, 100, 4150, 2594], ratio: '16/10', max: 1920, q: 64, position: '50% 40%', alt: 'A covered cricket practice net with a bat lying on green artificial turf and stumps at each end', caption: 'A practice net', pages: ['/pillars/academy'] },
   { slot: 'parents-hero-club-nets', src: 'P04', crop: [1200, 0, 3200, 4000], ratio: '4/5', max: 1200, q: 70, position: '50% 50%', alt: 'A navy blue cricket helmet with a steel face guard resting on a wall, with green foliage behind', caption: 'A batter\u2019s helmet', pages: ['/roles/parents'] },

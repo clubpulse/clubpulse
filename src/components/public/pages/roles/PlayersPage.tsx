@@ -1,4 +1,4 @@
-import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, ProductFrame, PhotoSlot, ScrollStory, Reveal } from '@/components/public';
+import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, ProductFrame, ScrollStory, Reveal } from '@/components/public';
 import { Shot } from '../pillars/shared';
 import { scoresVals } from '@/components/v6/pages-logic';
 import { RolePlans } from './RolePlans';
@@ -24,7 +24,10 @@ const STEPS = [
   { label: 'Coaching', title: 'Book a coach when you want one.', day: 'Any day', body: 'Browse DBS-verified coaches and request 1-to-1 sessions or paid clip reviews.', aside: ['Find a coach', 'Parents approve and pay for U-18 bookings.'], v: (
     <div className="rl-phone" style={{ ['--rl-accent' as string]: '#FBBF24' }}>
       <p className="rl-tab">Coaching</p>
-      <PhotoSlot id="players-coaching-nets" ratio="4/5" shot="A club coach and an adult batter at the nets" brief="A club coach and an adult batter in conversation beside a net, bat in hand, kit bags on the grass. Adults only." spec="Portrait, 2400 px tall minimum. Licensed or commissioned; model releases for both people; no club crests." />
+      <div className="rl-plate" role="group" aria-label="Find a coach">
+        <b>1-to-1</b>
+        <ul><li>DBS-verified coaches</li><li>Paid clip reviews</li><li>Parents approve U-18 bookings</li></ul>
+      </div>
     </div>
   ) },
 ];
@@ -49,8 +52,9 @@ export function PlayersPage() {
               <p className="rl-fine">Free to start. Paid plans are month on month, cancel anytime.</p>
             </div>
             <div className="rl-pl-art">
-              <PhotoSlot id="players-hero-nets" ratio="4/5" shot="Club net session, evening" brief="An adult club player batting in a practice net in evening light, shot from behind the bowler's arm. Grassroots ground, no crests." spec="Portrait, 2400 px tall minimum. Licensed or commissioned; model release for the player; no club logos." />
-              <ProductFrame shot="replay-3d" device="phone" priority alt="3D replay of an analysed clip on a phone" caption="3D replay on a phone" />
+              <Shot shot="academy-home-adult-player" device="phone" crop={[0, 0.31, 1, 0.6]} alt="The Academy home screen on a phone: today&rsquo;s Cricket IQ question and the Foundation, Club and Performance levels" caption="Academy: home" />
+              <Shot shot="replay-3d-adult-player" device="phone" crop={[0.0, 0.1, 1, 0.52]} priority alt="3D replay of an analysed clip on a phone" caption="3D replay on a phone" />
+              <p className="rl-fine rl-pl-note">Illustrative screens with synthetic data.</p>
             </div>
           </div>
         </Wrap>

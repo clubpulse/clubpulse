@@ -1,7 +1,6 @@
 'use client';
 
 import { Band, Btn, Caption, Display, Eyebrow, Grid, Lede, Prose, Reveal, TextLink, Wrap } from '../../primitives';
-import { PhotoSlot } from '../../media';
 import { PitchMapChart, WagonWheelChart } from '../../graphics/charts';
 import { PillarClose, RoleRows, Seq, Shot } from './shared';
 
@@ -97,9 +96,8 @@ export default function AnalysisPillar() {
                 <p>For pulls, hooks and cuts, film from the side. For drives, film from the front.</p>
               </Prose>
               <Caption>A phone is the only kit needed to film. You can upload a clip you already have instead.</Caption>
-              <Reveal><FilmingPlan /></Reveal>
             </div>
-            <div className="pub-span-7"><Reveal><PhotoSlot id="analysis-recording-nets" ratio="3/2" shot="A phone on a tripod at a club net" brief="A phone on a small tripod beside a club practice net, level and side on to the bowler's arm, with the bowler mid-delivery in evening light. Adults only." spec="Landscape, 3000 px wide minimum. Licensed or commissioned; model releases for any identifiable adult; no club crests." /></Reveal></div>
+            <div className="pub-span-7"><Reveal><FilmingPlan /><Caption>Plan view, not to scale. Stand the phone beside the pitch, level and side on.</Caption></Reveal></div>
           </Grid>
         </Wrap>
       </Band>

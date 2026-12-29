@@ -89,7 +89,7 @@ export default function AcademyPillar() {
                 <span className="pp-part">Part two</span>
                 <h3 className="pub-display" data-size="h2">Do the drills.</h3>
                 <p>Follow a clear demo at the nets or at home. Every drill has one.</p>
-                <PhotoSlot id="academy-drill-nets" ratio="16/10" shot="A drill, set up at the nets" brief="A club batter working through a drill in a practice net: cones or a target on the pitch, a coach or team-mate looking on. Adults only." spec="Landscape, 2400 px wide minimum. Licensed or commissioned; releases for any identifiable adult; no club crests." className="pp-drill-photo" />
+                <PhotoSlot id="academy-drill-nets" ratio="16/10" className="pp-drill-photo" />
               </li>
               <li data-i="3">
                 <span className="pp-part">Part three</span>
@@ -117,9 +117,6 @@ export default function AcademyPillar() {
             <li><b>Club</b><span>Opens when Foundation is finished.</span></li>
             <li><b>Performance</b><span>Opens when Club is finished. Lessons are being written.</span></li>
           </ol>
-          <div style={{ marginTop: 'clamp(32px,4vw,64px)' }}>
-            <Reveal><PhotoSlot id="academy-pathway-outfield" ratio="21/9" shot="Learning the game at the club" brief="A small group of club players taking part in a coaching session on the outfield, a coach explaining a field setting with a ball in hand. Adults only." spec="Landscape, 3600 px wide minimum, cropped 21:9. Licensed or commissioned; releases for every identifiable person; no club crests." /></Reveal>
-          </div>
         </Wrap>
       </Band>
 
