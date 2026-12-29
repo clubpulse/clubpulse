@@ -40,7 +40,7 @@ export function V6Nav({ onHome = false, current = '' }: Props) {
     { k: 'pillars', label: 'Pillars', items: [
       { id: 'analysis', label: 'Analysis', color: '#FBBF24', desc: 'One clear fix from your clip', href: PAGE.analysis },
       { id: 'academy', label: 'Academy', color: '#2DD4BF', desc: 'Short drills matched to your fix', href: PAGE.academy },
-      { id: 'wellness', label: 'Wellness', color: '#F472B6', desc: 'Ten second readiness check-ins', href: PAGE.wellness },
+      { id: 'wellness', label: 'Wellness', color: '#F472B6', desc: 'Short daily readiness check-ins', href: PAGE.wellness },
       { id: 'community', label: 'Community', color: '#60A5FA', desc: 'Age-banded cricket feed, calm by design', href: PAGE.community }] },
     { k: 'roles', label: 'Roles', items: [
       { id: 'players', label: 'Players', color: '#C6FF1A', desc: 'Your daily training companion', href: PAGE.players },

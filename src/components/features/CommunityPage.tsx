@@ -33,14 +33,14 @@ export default function CommunityPage() {
           <div>
             <Eyebrow>Share progress, not noise</Eyebrow>
             <h2 className="fx-h2" data-a-h="">Back each other.</h2>
-            <p className="fx-body" style={{ marginTop: 24 }}>Post a session or a milestone when you want to. Two simple actions, Respect and Reply. No public scores, no pile-ons.</p>
+            <p className="fx-body" style={{ marginTop: 24 }}>Post a session or a milestone when you want to. Two simple actions, Applaud and Reply. No public scores, no pile-ons.</p>
           </div>
           <div className="cm-post" aria-label="Illustrative post">
             <p className="fx-note" style={{ marginBottom: 12 }}>Illustrative post</p>
             <div className="who"><i aria-hidden="true" /> Seam bowler</div>
             <div className="pic"><img src="/site/photos/06.webp" alt="Bowler in delivery stride in a floodlit net" loading="lazy" /></div>
             <p style={{ margin: '0 0 14px' }}>Posted a progress clip</p>
-            <div className="acts"><span>Respect</span><span>Reply</span></div>
+            <div className="acts"><span>Applaud</span><span>Reply</span></div>
           </div>
         </div>
       </section>
@@ -73,7 +73,7 @@ export default function CommunityPage() {
             <h2 className="fx-h2" data-a-h="">Players you train and play with.</h2>
             <ul>
               <li>Share a clip when you want to, or a milestone worth marking.</li>
-              <li>Respect and Reply keep the feed supportive.</li>
+              <li>Applaud and Reply keep the feed supportive.</li>
               <li>Juniors post progress and earn Scores safely.</li>
             </ul>
           </div>

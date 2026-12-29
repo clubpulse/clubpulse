@@ -2,6 +2,7 @@
 // @ts-nocheck
 /* View-model logic for FAQ, Safeguarding, Scores and Pricing, lifted from the design (renderVals) with state passed in. */
 import { SUSite } from "./site-content";
+import { SCORES_PER_GBP } from "@/lib/types/scores";
 
 export function faqVals(s, set) {
 
@@ -50,7 +51,7 @@ export function scoresVals(s, set) {
       players: [['Film and upload a clip', '+50 per clip', D.clip], ['Finish Academy lessons and Net Lab drills', '+40 per lesson', D.cap], ['Join Net Challenges', '+100 per challenge', D.star], ['Keep a weekly training streak', '+75 per week', D.fire], ['Invite teammates', '+250 per friend', D.user]],
       coaches: [['Complete clip reviews on time', '+100 per review', D.clip], ['Deliver 1-to-1 and small-group sessions', '+80 per session', D.cal], ['Keep DBS and profile up to date', '+150 per renewal', D.shield], ['Refer clubs or players', '+250 per referral', D.user]],
       parents: [['Link junior accounts', '+200 per junior', D.link], ['Stay active in Club and Parents spaces', '+20 per post', D.chat], ['Refer club families', '+250 per family', D.user]] };
-    const base = 1380, f = n => '£' + (n / 500).toFixed(2), c = n => n.toLocaleString('en-GB');
+    const base = 1380, f = n => '£' + (n / SCORES_PER_GBP).toFixed(2), c = n => n.toLocaleString('en-GB');
     const T = [['Free', 1], ['Pro', 2], ['Elite', 3], ['Legend', 4]];
     return {
       roleTabs: [['players', 'Players'], ['coaches', 'Coaches'], ['parents', 'Parents']].map(([k, label]) => { const on = s.role === k; return { label, sel: String(on), go: () => set({ role: k }), bg: on ? '#C6FF1A' : 'transparent', fg: on ? '#0A1024' : 'rgba(255,255,255,.85)' }; }),

@@ -30,14 +30,14 @@ export default function WellnessPage() {
           <div>
             <Eyebrow>Wellness</Eyebrow>
             <h1 className="fx-h1" data-a-h="">Prepare <em>to perform.</em></h1>
-            <p className="fx-lede" style={{ marginTop: 28 }} data-a-p="">A ten second check-in on sleep, soreness and energy helps you train smart and keep workloads sensible. Private by default.</p>
+            <p className="fx-lede" style={{ marginTop: 28 }} data-a-p="">A short daily check-in on sleep, mood, soreness and stress helps you train smart and keep workloads sensible. Private by default.</p>
             <div style={{ marginTop: 32 }}><Link className="fx-btn" href="/auth/sign-up">Check in before you train<Arrow /></Link></div>
           </div>
           <figure><img src="/site/photos/04.webp" alt="Player taping a bat handle beside a water bottle" fetchPriority="high" /></figure>
         </div>
         <div className="wl-stats">
           <div><b>10</b><span>Seconds to check in</span></div>
-          <div><b>3</b><span>Bars: sleep, soreness, energy</span></div>
+          <div><b>4</b><span>Ratings: sleep, mood, soreness, stress</span></div>
           <div><b>5</b><span>Steps on each bar</span></div>
         </div>
       </section>
@@ -46,7 +46,7 @@ export default function WellnessPage() {
         <div className="wl-check">
           <div>
             <Eyebrow>A calm check-in</Eyebrow>
-            <h2 className="fx-h2" data-a-h="">Ten seconds before you train.</h2>
+            <h2 className="fx-h2" data-a-h="">A short check-in before you train.</h2>
             <p className="fx-body" style={{ marginTop: 24 }}>Three quick five-step bars. Check in, see your load, and train smart: gentle prompts when a lighter session makes sense.</p>
           </div>
           <div className="wl-panel">
@@ -95,7 +95,7 @@ export default function WellnessPage() {
       </section>
 
       <section className="fx-s fx-ivory" data-in-view="0.4">
-        <Cta title="Check in before you train." text="Ten seconds, three bars, and you are done." />
+        <Cta title="Check in before you train." text="Four quick ratings, and you are done." />
         <Roles items={[
           ['Players', '/roles/players', 'Check in before nets and train to how you feel.'],
           ['Coaches', '/roles/coaches', 'Support your players with simple, safe guidance.'],
