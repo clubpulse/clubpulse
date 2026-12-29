@@ -11,7 +11,7 @@ import {
 } from '@/lib/net-lab/model';
 
 const INK = 'rgba(245,244,239,0.88)';
-const QUIET = 'rgba(245,244,239,0.52)';
+const QUIET = 'rgba(245,244,239,0.82)';
 const CREASE = 'rgba(245,244,239,0.9)';
 const GRASS_A = '#1B3A2C';
 const GRASS_B = '#17342A';

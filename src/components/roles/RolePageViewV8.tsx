@@ -88,6 +88,7 @@ export function RolePageViewV8({ page, pages, name, data, tools }: Props) {
                   <>
                     <span className={clipList ? 'v8-clip-thumb' : 'v8-row-ico'} aria-hidden>
                       <AppIcon name={clipList ? 'clip' : 'user'} size={clipList ? 18 : 20} stroke={1.9} draw={false} />
+                      {clipList ? <small>No still</small> : null}
                     </span>
                     <span><strong>{r.title}</strong><small>{r.detail}</small></span>
                     {r.badge ? <span className="v8-status" data-state={statusState(r.badge)}>{r.badge}</span> : r.href ? <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span> : <span />}

@@ -933,3 +933,53 @@ body .app-v6 .v8-tabbar {
 .app-v6 .p9a-kind { color: #10251E !important; border-color: rgba(16, 18, 17, 0.28); }
 .app-v6 .p9a-tag[data-kind="trend"],
 .app-v6 .p9a [data-kind="trend"] { color: #10251E !important; }
+
+/* Remaining everyday cards that kept a navy or graphite fill after the ink remap. */
+.app-v6 .offer-tile[data-redeemed='true'],
+.app-v6 .p9c-tier,
+.app-v6 main [style*="background: #252925"],
+.app-v6 main [style*="background:#252925"] {
+  background: #fff !important;
+  color: #101211 !important;
+  border-color: rgba(16, 18, 17, 0.16) !important;
+}
+.app-v6 .offer-tile[data-redeemed='true'] :is(span, .offer-tile-headline),
+.app-v6 .p9c-tier :is(b, span),
+.app-v6 main [style*="background: #252925"] :is(span, div),
+.app-v6 main [style*="background:#252925"] :is(span, div) { color: #101211 !important; }
+.app-v6 .p9c-tier span,
+.app-v6 .offer-tile[data-redeemed='true'] .offer-tile-usage { color: #3d4440 !important; }
+
+.app-v6 .p9c-plan .p9c-muted,
+.app-v6 .p9c-checks li,
+.app-v6 .p9c-checks .mark,
+.app-v6 .p9c-plan .p9c-btn:not(.primary) { color: #101211 !important; }
+.app-v6 .p9c-checks .mark { border-color: rgba(16, 18, 17, 0.28); }
+.app-v6 .p9c-checks li[data-done='true'] .mark,
+.app-v6 .p9c-tag[data-k='ok'] { color: #0f5c52 !important; border-color: #0f5c52; }
+.app-v6 .p9c-plan .p9c-btn:not(.primary) { border-color: rgba(16, 18, 17, 0.28); background: #fff; }
+
+/* Navy drawers and role gates keep light type. */
+.app-v6 .app-sheet,
+.app-v6 .app-sheet :is(h2, h3, p, span, button, a, div) { color: #F5F4EF !important; }
+.app-v6 .app-sheet .offer-terms { background: #121a36; border-color: rgba(245, 244, 239, 0.16); }
+.app-v6 .app-sheet [style*="color: #C6FF1A"],
+.app-v6 .app-sheet [style*="color:#C6FF1A"] { color: #C6FF1A !important; }
+.app-v6 .app-sheet :is(button, a)[style*="background: #C6FF1A"],
+.app-v6 .app-sheet :is(button, a)[style*="background:#C6FF1A"] { color: #0A1024 !important; background: #C6FF1A !important; }
+.app-v6 .mg-hero,
+.app-v6 .mg-hero :is(h1, p, a, span) { color: #F5F4EF !important; }
+.app-v6 .mg-hero p { color: rgba(245, 244, 239, 0.86) !important; }
+.app-v6 .mg-hero .mg-btn,
+.app-v6 .mg-hero .mg-btn span { color: #0A1024 !important; }
+
+.app-v6 .v8-studio .v8-nl-ball[aria-pressed="true"],
+.app-v6 .v8-studio .v8-nl-ball[aria-pressed="true"] :is(strong, span, small) { color: #F5F4EF !important; }
+.app-v6 .v8-nl svg text { fill: #F5F4EF; }
+.app-v6 .v8-nl-player-empty { min-height: 180px; aspect-ratio: auto; background: #161816; }
+.app-v6 .v8-clip-thumb { width: 72px; height: 48px; }
+.app-v6 .v8-clip-thumb small { white-space: nowrap; }
+.app-v6 .v8-acad { gap: 24px; }
+.app-v6 .v8-home-more { display: grid; gap: 0; border-top: 2px solid rgba(16, 18, 17, 0.16); }
+.app-v6 .v8-home-more a { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 4px; border-bottom: 1px solid rgba(16, 18, 17, 0.12); color: #101211; text-decoration: none; font-weight: 700; }
+.app-v6 .v8-home-more small { display: block; font-weight: 500; color: #3d4440; }

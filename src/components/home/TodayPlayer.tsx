@@ -121,6 +121,12 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, footage, po
           </ul>
         </div>
       </div>
+
+      <nav className="v8-home-more" aria-label="Continue">
+        <Link href="/analyse"><span>Film a clip<small>One clear fix from the next analysed clip</small></span><span aria-hidden>Open</span></Link>
+        <Link href="/dashboard?seg=progress"><span>Progress<small>{marks.length >= 3 ? `Latest same-kind mark ${marks[marks.length - 1]}` : 'Marks appear after analysed clips'}</small></span><span aria-hidden>Open</span></Link>
+        <Link href="/launch-scores"><span>Scores<small>{scoresThisWeek} earned this week</small></span><span aria-hidden>Open</span></Link>
+      </nav>
     </section>
   );
 }
