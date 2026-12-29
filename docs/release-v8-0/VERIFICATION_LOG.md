@@ -1,0 +1,20 @@
+# Verification log: release candidate `5d92d6e9` (29 December 2026)
+
+CONFIRMED (run on this exact commit, local, cloud workspace):
+- Web `tsc --noEmit`: clean.
+- ESLint (`src`, errors only): clean after fixing one react-hooks error in the replay viewer (introduced earlier on the V8 branch, fixed and carried to V8).
+- Emoji lint: clean.
+- Full Jest: 268 suites passed, 2 skipped; 2954 tests passed, 2 skipped. No test changed. Includes real-Postgres suites (local Postgres 16).
+- Production build (`next build --webpack`): succeeded, no errors.
+- Vercel protected preview for this commit: READY, deployed SHA equals branch head.
+- 3D replay, local Chromium on the V8 branch: realistic model renders; arms and bat visible with the new camera; WebGL disabled shows the fallback; lost-then-restored context recovers; lost-and-not-restored shows the fallback after 4 s.
+- V7.2 (previous commit set): 10 Back/Forward cycles with no opening overlay and exact scroll and accordion restore, on dev and production builds; production route smoke and fixture-route 404.
+
+NOT RUN / UNTESTED (do not treat as passing):
+- Expo `tsc` (the Expo `node_modules` is not installed in this workspace), native builds, device and simulator checks.
+- Authenticated role-based testing, adult and junior safeguarding walkthroughs, payment and Scores reconciliation against real or production-like data.
+- Safari, Firefox, iOS/Android browsers, screen readers, physical devices.
+- The deployed preview has not been opened in a browser by me; nothing was verified on it beyond the READY state and SHA match. Deployed-build repeat of the animation and Back tests: not done.
+- Production migrations: not compared with the production database.
+- Feature flag values in Vercel: not read.
+- 3D replay on a real GPU or phone, and with real footage.
