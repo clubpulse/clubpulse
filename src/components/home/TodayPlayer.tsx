@@ -8,7 +8,7 @@ import { quoteFor } from '@/lib/home/today';
 import { lastSessionVideo, netsSessionsThisWeek } from '@/lib/home/nets';
 import { AppIcon } from '@/components/app/AppIcon';
 import { OneFixCard } from '@/components/home/OneFixCard';
-import { LastSessionThumb } from '@/components/home/LastSessionThumb';
+import { LastSessionThumb, type FootageState } from '@/components/home/LastSessionThumb';
 import './player-app.css';
 import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
 
@@ -40,17 +40,24 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
   const card = fix?.fixLabel ? oneFixFor((rows[0]?.result_json as { oneFix?: unknown } | undefined)?.oneFix, fix.fixLabel) : null;
   const delta = fix && fix.before != null ? fix.mark - fix.before : null;
   const chips = fix ? [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])] : [];
-  return <TodayView firstName={firstName} weekday={weekday} thought={quoteFor(today)} fix={card ? { card, bullets: whyBullets(card, null), chips } : null} thumb={thumb} sessions={sessions} scoresThisWeek={scoresThisWeek} nextUp={nextUp} />;
+  return <TodayView firstName={firstName} weekday={weekday} thought={quoteFor(today)} fix={card ? { card, bullets: whyBullets(card, null), chips } : null} thumb={thumb} footage={fix ? 'unavailable' : 'none'} sessions={sessions} scoresThisWeek={scoresThisWeek} nextUp={nextUp} />;
 }
 
 export type TodayViewProps = {
   firstName: string; weekday: string; thought: string;
   fix: { card: ReturnType<typeof oneFixFor>; bullets: string[]; chips: string[] } | null;
-  thumb: string | null; sessions: number; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null;
+  thumb: string | null; footage?: FootageState; poster?: string | null; sessions: number; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null;
 };
 
+/** British long date for an ISO date such as 2026-05-02 ("2 May 2026"); anything else is returned unchanged. */
+function britishDate(v: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (!m) return v;
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])));
+}
+
 /** Presentation only: every value arrives as a prop, nothing is read or calculated here. */
-export function TodayView({ firstName, weekday, thought, fix, thumb, sessions, scoresThisWeek, nextUp }: TodayViewProps) {
+export function TodayView({ firstName, weekday, thought, fix, thumb, footage, poster, sessions, scoresThisWeek, nextUp }: TodayViewProps) {
   return (
     <section aria-label="Today" className="v8-today">
       <header className="v8-mast">
@@ -66,15 +73,14 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, sessions, s
       </header>
 
       {fix ? (
-        <OneFixCard fix={fix.card} bullets={fix.bullets} chips={fix.chips} thumb={thumb} />
+        <OneFixCard fix={fix.card} bullets={fix.bullets} chips={fix.chips} thumb={thumb} footage={footage ?? 'unavailable'} poster={poster} />
       ) : (
-        <div className="v8-focus one-fix-card" data-footage="none">
-          <div className="v8-focus-media"><LastSessionThumb src={thumb} /></div>
+        <div className="v8-focus one-fix-card" data-footage="empty">
           <div className="v8-focus-body">
             <div className="v8-focus-empty">
-              <h2 className="v8-eyebrow" data-tone="lime">Your one fix</h2>
-              <p className="v8-focus-title">Film one clip to get one clear fix.</p>
-              <p className="v8-drill">Your fix and Technique Mark appear here once a clip has been analysed.</p>
+              <h2 className="v8-eyebrow" data-tone="lime">Technical focus</h2>
+              <p className="v8-focus-title">Film one clip to get your first technical focus.</p>
+              <p className="v8-drill">Your Technique Mark and focus appear here once a clip has been analysed.</p>
             </div>
             <span className="v8-focus-ctas"><Link href="/analyse" className="v8-btn" data-variant="primary">Film a clip</Link></span>
           </div>
@@ -97,7 +103,7 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, sessions, s
           <ul className="v8-list">
             <li><Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="v8-row">
               <span className="v8-row-ico" style={{ color: '#2DD4BF' }}><AppIcon name="cal" size={20} stroke={1.9} /></span>
-              <span><strong>Next up: {nextUp?.title ?? 'Film a clip'}</strong><small>{nextUp?.detail || 'Your next session'}</small></span>
+              <span><strong>{nextUp?.title ?? 'Film a clip'}</strong><small>{britishDate(nextUp?.detail || '') || 'Your next session'}</small></span>
               <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
             </Link></li>
           </ul>

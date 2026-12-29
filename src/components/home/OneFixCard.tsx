@@ -1,14 +1,14 @@
 'use client';
 
-// "Your one fix" on Home. Label, title, one plain sentence, the cue, the drill, one button. A "Why?" link opens a short
+// "Technical focus" on Home. Label, title, one plain sentence, the cue, the drill, one button. A "Why?" link opens a short
 // sheet. Everything shown is already validated plain text (see lib/coach/one-fix), so no paragraph or markdown can appear.
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { OneFix } from '@/lib/coach/one-fix';
-import { LastSessionThumb } from '@/components/home/LastSessionThumb';
+import { LastSessionThumb, type FootageState } from '@/components/home/LastSessionThumb';
 
-export function OneFixCard({ fix, bullets, chips, thumb }: { fix: OneFix; bullets: string[]; chips: string[]; thumb: string | null }) {
+export function OneFixCard({ fix, bullets, chips, thumb, footage = 'unavailable', poster }: { fix: OneFix; bullets: string[]; chips: string[]; thumb: string | null; footage?: FootageState; poster?: string | null }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -28,9 +28,9 @@ export function OneFixCard({ fix, bullets, chips, thumb }: { fix: OneFix; bullet
   const delta = chips.find((c) => c.startsWith('Up ') || c.startsWith('Down ')) ?? null;
   return (
     <div className="v8-focus one-fix-card" data-footage={thumb ? 'video' : 'none'}>
-      <div className="v8-focus-media"><LastSessionThumb src={thumb} /></div>
+      {thumb && <div className="v8-focus-media"><LastSessionThumb src={thumb} state={footage} poster={poster} /></div>}
       <div className="v8-focus-body">
-        <h2 className="v8-eyebrow" data-tone="lime">Your one fix</h2>
+        <h2 className="v8-eyebrow" data-tone="lime">Technical focus</h2>
         <p className="v8-focus-title">{fix.title}</p>
         {mark && (
           <p className="v8-mark">
@@ -41,6 +41,11 @@ export function OneFixCard({ fix, bullets, chips, thumb }: { fix: OneFix; bullet
         )}
         <p className="v8-cue">Say to yourself: &ldquo;{fix.cue}&rdquo;</p>
         <p className="v8-drill">{fix.drill}</p>
+        {!thumb && (
+          <p className="v8-footage-note" data-state={footage}>
+            {footage === 'pending' ? 'Analysis in progress. Footage will appear here when it is ready.' : footage === 'none' ? 'No footage yet.' : 'Footage unavailable for this analysis.'}
+          </p>
+        )}
         <span className="v8-focus-ctas">
           <Link href="/academy/plan" className="v8-btn" data-variant="primary">Practise this in nets</Link>
           <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="v8-link" style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit', fontWeight: 600, color: '#fff', minHeight: 44 }}>Why?</button>

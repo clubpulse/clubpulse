@@ -110,7 +110,7 @@ describe('Today view', () => {
     expect(today).not.toContain('app-cream');
   });
   it('shows nets sessions and scores earned, then Ask Coach AI and Next up', () => {
-    for (const t of ['This week at nets', 'Nets sessions', 'Scores earned', 'href="/launch-scores"', 'Ask Coach AI', 'Ask anything about your game', 'Next up: ', 'Your next session', 'href="/companion"']) expect(today).toContain(t);
+    for (const t of ['This week at nets', 'Nets sessions', 'Scores earned', 'href="/launch-scores"', 'Ask Coach AI', 'Ask anything about your game', 'Next up', 'Your next session', 'href="/companion"']) expect(today).toContain(t);
     expect(today.indexOf('This week at nets')).toBeLessThan(today.indexOf('data-today-row="coach-ai"'));
     expect(today.indexOf('data-today-row="coach-ai"')).toBeLessThan(today.indexOf('data-today-row="next-up"'));
     // V8: the two actions are ruled list rows in a two-column group, not cards (presentation assertion updated)
@@ -118,7 +118,7 @@ describe('Today view', () => {
     expect(today).toContain('v8-list');
   });
   it('has the compact One Fix card with the same Why sheet', () => {
-    for (const t of ['Your one fix', 'Say to yourself', 'Practise this in nets', 'Why?', 'v8-focus', 'v8-num', 'role="dialog"']) expect(fix).toContain(t);
+    for (const t of ['Technical focus', 'Say to yourself', 'Practise this in nets', 'Why?', 'v8-focus', 'v8-num', 'role="dialog"']) expect(fix).toContain(t);
     expect(fix).not.toContain('{fix.why}');
     expect(fix).toContain('href="/academy/plan"');
   });

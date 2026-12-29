@@ -47,6 +47,7 @@ export const SCREENS: Screen[] = [
   { id: 'player-home', priority: 1, title: 'Player Home (Today, Progress, Schedule)', component: 'HomeTabs, OneFixCard, StreakCard, PlayerSchedule', state: 'populated', render: () => <HomePreview /> },
   { id: 'player-today', priority: 1, title: 'Player Home, Today', component: 'TodayView, OneFixCard', state: 'populated', render: () => <TodayPreview state="populated" /> },
   { id: 'player-today-empty', priority: 1, title: 'Player Home, Today with no clips', component: 'TodayView', state: 'empty', render: () => <TodayPreview state="empty" /> },
+  { id: 'player-today-pending', priority: 1, title: 'Player Home, Today with analysis pending', component: 'TodayView', state: 'populated', render: () => <TodayPreview state="pending" /> },
   { id: 'player-progress', priority: 1, title: 'Player Home, Progress', component: 'ProgressView', state: 'populated', render: () => <ProgressPreview state="populated" /> },
   { id: 'player-progress-empty', priority: 1, title: 'Player Home, Progress with no clips', component: 'ProgressView', state: 'empty', render: () => <ProgressPreview state="empty" /> },
   { id: 'player-schedule', priority: 1, title: 'Player Home, Schedule', component: 'PlayerSchedule', state: 'populated', render: () => <SchedulePreview state="populated" /> },

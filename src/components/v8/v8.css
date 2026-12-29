@@ -256,3 +256,28 @@ a.v8-row:hover { background: rgba(245,244,239,.04); padding-inline: 12px; }
   .app-v6 .v8-level-state { grid-column: 2; }
   .app-v6 .v8-acad-lead .v8-btn { width: 100%; }
 }
+
+/* Player Home footage states. A first-time player has no media column at all, so no empty panel is shown. */
+.app-v6 .v8-focus[data-footage="empty"] { grid-template-columns: 1fr; }
+.app-v6 .v8-focus[data-footage="empty"] .v8-focus-body { border-left: 0; padding: 28px 36px; flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; }
+.app-v6 .v8-focus[data-footage="empty"] .v8-focus-ctas { margin-top: 0; }
+@media (max-width: 760px) { .app-v6 .v8-focus[data-footage="empty"] .v8-focus-body { flex-direction: column; align-items: stretch; padding: 22px 20px; } }
+.app-v6 .v8-thumb-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; opacity: .55; }
+.app-v6 .v8-thumb-empty[data-state] > span { position: relative; z-index: 1; padding: 6px 10px; background: rgba(16,18,17,.82); }
+/* Analysis exists but its footage cannot be opened or is still processing: a short strip, not a tall empty tile. */
+.app-v6 .v8-focus[data-footage="none"] .v8-thumb .v8-thumb-stage { min-height: 96px; }
+/* The footage tile keeps a true 16:9 frame in every state and never stretches to the height of the text column. */
+.app-v6 .v8-focus[data-footage="none"] .v8-focus-media { align-self: start; display: block; }
+.app-v6 .v8-focus[data-footage="none"] .v8-thumb { height: auto; }
+.app-v6 .v8-focus[data-footage="none"] .v8-thumb .v8-thumb-stage { aspect-ratio: 16 / 9; min-height: 0; flex: none; }
+
+/* No video: the card is a single column with a one-line footage note instead of an empty media panel. */
+.app-v6 .v8-focus[data-footage="none"] { grid-template-columns: 1fr; }
+.app-v6 .v8-focus[data-footage="none"] .v8-focus-body { border-left: 0; }
+.app-v6 .v8-footage-note { margin: 0; padding-top: 12px; border-top: 1px solid var(--v8-rule); font: 600 14px/1.4 var(--v8-body); color: var(--v8-text-2); max-width: 52ch; }
+@media (min-width: 900px) {
+  .app-v6 .v8-focus[data-footage="none"] .v8-focus-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 56px; row-gap: 14px; align-content: start; }
+  .app-v6 .v8-focus[data-footage="none"] .v8-focus-body > .v8-eyebrow, .app-v6 .v8-focus[data-footage="none"] .v8-focus-body > .v8-focus-title { grid-column: 1 / -1; }
+  .app-v6 .v8-focus[data-footage="none"] .v8-mark { grid-column: 1; grid-row: 3 / span 4; align-self: center; margin: 0; }
+  .app-v6 .v8-focus[data-footage="none"] .v8-cue, .app-v6 .v8-focus[data-footage="none"] .v8-drill, .app-v6 .v8-focus[data-footage="none"] .v8-footage-note, .app-v6 .v8-focus[data-footage="none"] .v8-focus-ctas { grid-column: 2; margin-top: 0; }
+}

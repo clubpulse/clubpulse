@@ -18,15 +18,27 @@ const Box = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 const card = { ...defaultOneFix('Front foot'), title: 'Land and hold the front foot', cue: 'Land and hold', drill: 'Ten slow shadow drives to a mark.' };
+// One coherent story across Today, Progress and Schedule. Marks are on the real 0 to 100 Technique Mark scale. Three analysed sessions
+// fall in the last seven days (28, 26 and 23 December), the latest mark of 72 is up 3 on the 69 before it, and nine clips are analysed in all.
+// The pose still is cleared product media and stands in for the frame of a clip; it is not a measurement.
+const history = [
+  { id: 'a', date: '28 Dec 2026', mark: 72 },
+  { id: 'b', date: '26 Dec 2026', mark: 69 },
+  { id: 'c', date: '23 Dec 2026', mark: 70 },
+  { id: 'd', date: '16 Dec 2026', mark: 64 },
+];
 const populated = {
-  firstName: 'Sample', weekday: 'Monday', thought: 'Watch the ball, not the bowler.',
+  firstName: 'Sample', weekday: 'Tuesday', thought: 'Watch the ball, not the bowler.',
   fix: { card, bullets: whyBullets(card, null), chips: ['Mark 72', 'Up 3'] },
-  thumb: null, sessions: 3, scoresThisWeek: 120, nextUp: { title: 'Next match v Sample CC', detail: '2026-05-02', href: '/availability' },
+  thumb: null, footage: 'unavailable' as const, poster: '/site/media/net-clip-pose.png',
+  sessions: 3, scoresThisWeek: 120, nextUp: { title: 'Next match v Sample CC', detail: '2027-01-09', href: '/availability' },
 };
-const empty = { ...populated, fix: null, sessions: 0, scoresThisWeek: 0, nextUp: null };
+const pending = { ...populated, footage: 'pending' as const };
+const empty = { ...populated, fix: null, footage: 'none' as const, poster: null, sessions: 0, scoresThisWeek: 0, nextUp: null };
 
-export function TodayPreview({ state }: { state: 'populated' | 'empty' }) {
-  return <Box label={state === 'empty' ? 'no clips yet' : 'invented fix and numbers; no clip, so the tile fallback shows'}><div className="pa"><TodayView {...(state === 'empty' ? empty : populated)} /></div></Box>;
+export function TodayPreview({ state }: { state: 'populated' | 'empty' | 'pending' }) {
+  const label = state === 'empty' ? 'first-time player, no clips yet' : state === 'pending' ? 'synthetic values; analysis still running' : 'synthetic values; analysis complete, footage unavailable';
+  return <Box label={label}><div className="pa"><TodayView {...(state === 'empty' ? empty : state === 'pending' ? pending : populated)} /></div></Box>;
 }
 export function ProgressPreview({ state }: { state: 'populated' | 'empty' }) {
   return (
@@ -35,7 +47,7 @@ export function ProgressPreview({ state }: { state: 'populated' | 'empty' }) {
         <ProgressView fixture
           mark={state === 'empty' ? null : { value: 72, delta: 3, fixLabel: 'Front foot' }}
           clipCount={state === 'empty' ? 0 : 9}
-          sessions={state === 'empty' ? [] : [{ id: 'a', date: '21 Dec', mark: 72 }, { id: 'b', date: '17 Dec', mark: 69 }, { id: 'c', date: '12 Dec', mark: 70 }, { id: 'd', date: '6 Dec', mark: 64 }]} />
+          sessions={state === 'empty' ? [] : history} />
       </div>
     </Box>
   );
@@ -48,7 +60,7 @@ export function HomePreview({ initial = 'today' as HomeSeg }) {
     <Box label="Home with Today, Progress and Schedule fixtures">
       <HomeTabs initial={initial}
         today={<TodayView {...populated} />}
-        progress={<ProgressView fixture mark={{ value: 72, delta: 3, fixLabel: 'Front foot' }} clipCount={9} sessions={[{ id: 'a', date: '21 Dec', mark: 72 }, { id: 'b', date: '17 Dec', mark: 69 }, { id: 'c', date: '12 Dec', mark: 70 }]} />}
+        progress={<ProgressView fixture mark={{ value: 72, delta: 3, fixLabel: 'Front foot' }} clipCount={9} sessions={history} />}
         schedule={<PlayerSchedule fixtures={fixtures} />} />
     </Box>
   );
