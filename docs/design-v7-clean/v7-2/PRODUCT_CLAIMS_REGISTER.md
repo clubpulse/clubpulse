@@ -1,0 +1,3 @@
+# Product claims register
+
+NOT completed. The brief asks for verification of parent visibility of junior Wellness, weekly averages, junior eligibility and consent, Community access, Coach AI, Scores, plan multipliers, Parent Pass pricing, club-funded packs, 3D replay limits, native app availability and Net Lab against the product code. This pass did not do that comparison. The only claim edits made were: 3D replay is described as an estimate and not full-body reconstruction, and the Wellness junior sentence now says visibility depends on parental consent and safeguarding controls (wording already used on the Wellness page, not independently checked against code). Owner or a follow-up pass should treat every row of the brief's list as unverified.
