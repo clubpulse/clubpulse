@@ -44,7 +44,7 @@ function AuthGate() {
   const onProfile = segments[0] === '(tabs)' && (segments as string[])[1] === 'profile';
 
   // Register push notifications once authenticated
-  usePushNotifications(!!session);
+  usePushNotifications(!!session, !!lock);
 
   // Keep steps syncing while the app is closed, for signed-in users only
   useEffect(() => {

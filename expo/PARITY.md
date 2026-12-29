@@ -7,8 +7,8 @@ app has, and what is behind a flag. Nothing in this file turns a flag on.
 
 The app's Community screens are behind `EXPO_PUBLIC_COMMUNITY_ENABLED`. It is read when the app is
 **built**, so changing it in Vercel does nothing for an installed app. Turning it on needs a new Expo
-build (or an OTA update that includes the new value). Any change here needs a new build. Do not set this flag until the website's Community has passed the smoke test in
-`COMMUNITY.md` and moderation is staffed. The website flag is separate: `COMMUNITY_ENABLED` (Vercel).
+build (or an OTA update that includes the new value). Any change here needs a new build. It is now set to `true` in every `eas.json` build profile (owner approved, RC1). The website's Community must have passed the smoke test in
+`COMMUNITY.md` and moderation must be staffed before a build is submitted; the website flag `COMMUNITY_ENABLED` is checked separately and its production value is unverified. The website flag is separate: `COMMUNITY_ENABLED` (Vercel).
 
 ## Launch tab bar (December 2026)
 
@@ -41,7 +41,7 @@ either side; the Community pages and API refuse them as well. Flags: `NEXT_PUBLI
 | Pillar | On the website | In the app | Still different |
 | --- | --- | --- | --- |
 | Analysis | Video analysis, progress, Coach AI, Cricket CV | Same, plus recording | None to note |
-| Community | Feed, Net Challenges, Partnerships, Find a Coach, Looking for players, Nets and Games, My Player Card, Club Pages, Notifications and Messages, Parent approvals, and My Juniors for a parent. The network stays behind `COMMUNITY_ENABLED` (off). My Juniors is live for a parent either way | The same list, behind `EXPO_PUBLIC_COMMUNITY_ENABLED` (off), including Find a Coach. My Juniors stays for a parent while the flag is off. Clubhouse and the Points Table stay with the Club tab | Under-18s still see the locked screen on both. The app has no session hosting |
+| Community | Feed, Net Challenges, Partnerships, Find a Coach, Looking for players, Nets and Games, My Player Card, Club Pages, Notifications and Messages, Parent approvals, and My Juniors for a parent. The network stays behind `COMMUNITY_ENABLED` (production value unverified). My Juniors is live for a parent either way | The same list, behind `EXPO_PUBLIC_COMMUNITY_ENABLED` (on in every build profile), including Find a Coach. My Juniors stays for a parent while the flag is off. Clubhouse and the Points Table stay with the Club tab | Under-18s still see the locked screen on both. The app has no session hosting |
 | Wellness | Readiness check-in and trend, match-day checklists and routine, mental-skills guides, recovery log, consented coach averages, support page | Warm-Up with guided breathing circle, Mind Nets, match-day checklists, My Routine, Talk to Someone, plus now **Readiness check-in with a four-week trend, Recovery Log and Sharing** (saved to your account) | The app's My Routine is the pre-ball routine and stays on the phone; the website's routine is the match-day checklist. The coach's team-averages page is website only. The website has no animated breathing circle |
 | Academy | Catalogue, lessons marked on the server, progress, practice plan, track and graduate certificates, badges, daily games | Lesson player, practice plan, daily games, and now **certificates** for each finished track and for graduating | Coach-authored courses are not built anywhere |
 
@@ -57,7 +57,7 @@ own lesson and daily-check-in earning is unchanged.
 
 ## Building and submitting
 
-See `expo/RELEASE.md`. No Expo flag is on in `eas.json`; Community stays off. Build 13's pull request runs no build.
+See `expo/RELEASE.md`. The only Expo flag switched on in `eas.json` is `EXPO_PUBLIC_COMMUNITY_ENABLED`, in all three build profiles (owner approved, RC1, subject to safeguarding verification); every other flag stays off. No build is run by this repository change.
 
 ## Community since build 11 (website and app)
 
@@ -76,3 +76,7 @@ See `expo/RELEASE.md`. No Expo flag is on in `eas.json`; Community stays off. Bu
 | Messages (inside a Partnership) | Yes | Yes |
 | Adult-to-junior contact, parent first (own flag) | Yes | No |
 | Held private messages in the staff queue | Yes | n/a (staff use the website) |
+
+## Notification taps (RC1)
+
+Tapping a push opens `/community/notifications` when the payload carries one of the known id keys, the person is signed in, Community is on and the account is not locked. The payload never chooses a destination. Logic: `expo/lib/notificationRoute.ts`; wiring: `expo/hooks/usePushNotifications.ts`. Not yet run on a device.
