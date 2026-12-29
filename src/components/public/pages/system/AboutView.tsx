@@ -65,6 +65,7 @@ export function AboutView() {
               ))}
             </ul>
           </Reveal>
+          <p className="pub-caption" style={{ marginTop: 32 }}>Photography credits: photographs on this site come from the Pexels free library, by aksinfo7 universe, Imtiaz Ahmed, Manoj Poosam and Riccardo Parretti. The people and places shown are not ShiftUp members or clubs and do not endorse ShiftUp.</p>
         </Wrap>
       </Band>
 
