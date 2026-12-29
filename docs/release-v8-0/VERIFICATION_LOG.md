@@ -24,3 +24,9 @@ NOT RUN / UNTESTED (do not treat as passing):
 - On the head before the Scores/Wellness commit: tsc clean, ESLint 0 errors, emoji lint clean, full Jest 275 suites passed (2985 tests, 2 skipped), `next build --webpack` exit 0.
 - Chromium preview screenshots at 1440 and 390: no horizontal overflow on role, Scores, Wellness and Community previews.
 - Not verified: live video wiring with real footage, Safari/Firefox, devices, authenticated or staging runs, native.
+
+## Composition pass (commits after 5ac5c7a5)
+- Web: tsc clean, ESLint 0 errors, emoji lint clean, full Jest 275 suites / 2985 tests passed (2 skipped) before the final CSS-only tweaks, `next build --webpack` exit 0 at final head.
+- Native: `npm ci --ignore-scripts` then `npx tsc --noEmit -p .` in `expo/` clean (first time it has run in this workspace). No simulator or device run.
+- Screenshots: `docs/release-v8-0/screens/before` (state at 5ac5c7a5, not the original pre-V8 design) and `after`, 160 dev-preview screens each at 1440 (`-d`) and 390 (`-m`), Chromium only, synthetic fixtures. Contact sheets were inspected by eye; widths 320, 768, 1024, 1920 were not captured in this pass.
+- Not verified: Safari, Firefox, devices, screen readers, signed-in real data, ivory surfaces (prototype file unavailable).

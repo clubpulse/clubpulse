@@ -477,7 +477,7 @@ a.v8-row:hover { background: rgba(245,244,239,.04); padding-inline: 12px; }
    Page heads become mastheads, boxed panels become ruled sections, figures become tabular statistics. */
 .app-v6 .p9a-head, .app-v6 .p9b-head, .app-v6 .p9c-head, .app-v6 .p10c-head, .app-v6 .p11a-head {
   background: transparent; border: 0; border-radius: 0; border-bottom: 1px solid var(--v8-rule-strong); padding: 8px 0 22px; position: relative; }
-.app-v6 .p9a-head { flex-wrap: wrap; }
+.app-v6 .p9a-head, .app-v6 .p8c-head, .app-v6 .p9c-head { display: block; text-align: left; }
 .app-v6 .p9a-head::before, .app-v6 .p9b-head::before, .app-v6 .p9c-head::before, .app-v6 .p10c-head::before, .app-v6 .p11a-head::before { content: ''; display: block; width: 56px; height: 4px; background: var(--k, var(--v8-lime)); margin-bottom: 16px; }
 .app-v6 .p9a-head h1, .app-v6 .p9a-head h2, .app-v6 .p9b-head h1, .app-v6 .p9c-head h1, .app-v6 .p9c-head h2, .app-v6 .p10c-head h1, .app-v6 .p10c-head h2, .app-v6 .p11a-head h1 {
   font: 800 clamp(38px, 4.6vw, 60px)/.96 var(--v8-display); letter-spacing: -.01em; text-transform: uppercase; text-wrap: balance; }
@@ -530,3 +530,16 @@ a.v8-row:hover { background: rgba(245,244,239,.04); padding-inline: 12px; }
   .app-v6 .p8c-fixture-head { display: flex; }
   .app-v6 .p8c-fixture .p8c-when { order: 0; }
 }
+
+/* ---------- Club dashboard and account forms ---------- */
+.app-v6 .p8-club .p8-club-head { border-radius: 0; background: transparent; border: 0; border-bottom: 1px solid var(--v8-rule-strong); padding: 8px 0 22px; }
+.app-v6 .p8-club .p8-club-head::before { content: ''; display: block; width: 56px; height: 4px; background: var(--v8-lime); margin-bottom: 16px; }
+.app-v6 .p8-club .p8-club-head h1 { font: 800 clamp(38px, 4.6vw, 60px)/.96 var(--v8-display); text-transform: uppercase; }
+.app-v6 .p8-club .p8-panel { border-radius: 0; background: var(--v8-carbon); border-top: 2px solid var(--v8-rule-strong); }
+.app-v6 .p8-club .p8-kpi { border-radius: 0; background: transparent; border-top: 3px solid var(--v8-lime); }
+.app-v6 .p8-club .p8-kpi p:nth-child(2) { font-size: clamp(32px, 3vw, 48px); white-space: nowrap; }
+.app-v6 .p9a-form { max-width: 720px; gap: 32px; }
+.app-v6 .p9a-group { border: 0; border-radius: 0; background: transparent; border-top: 2px solid var(--v8-rule-strong); }
+.app-v6 .p9a-group-h { padding: 14px 0; color: var(--v8-text-2); border-bottom: 1px solid var(--v8-rule); letter-spacing: .14em; }
+.app-v6 .p9a-group-b { padding: 16px 0; }
+.app-v6 .p9a-primary, .app-v6 .p9a-secondary { border-radius: 4px; }
