@@ -18,3 +18,9 @@ NOT RUN / UNTESTED (do not treat as passing):
 - Production migrations: not compared with the production database.
 - Feature flag values in Vercel: not read.
 - 3D replay on a real GPU or phone, and with real footage.
+
+## Tue 2026-12-29 (later): Analysis integration, role workspaces, Scores, Wellness
+- Features committed: `68510f07` (Analysis result wiring; Coach/Parent/Club Admin V8) and the Scores and Wellness commit after it.
+- On the head before the Scores/Wellness commit: tsc clean, ESLint 0 errors, emoji lint clean, full Jest 275 suites passed (2985 tests, 2 skipped), `next build --webpack` exit 0.
+- Chromium preview screenshots at 1440 and 390: no horizontal overflow on role, Scores, Wellness and Community previews.
+- Not verified: live video wiring with real footage, Safari/Firefox, devices, authenticated or staging runs, native.
