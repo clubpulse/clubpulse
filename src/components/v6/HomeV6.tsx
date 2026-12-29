@@ -121,7 +121,7 @@ export default function HomeV6() {
       { n: 'Step 01', title: 'Film', body: 'Prop your phone up at the nets and record one session.' },
       { n: 'Step 02', title: 'Analyse', body: 'See your action and ball path, boiled down to one priority fix.' },
       { n: 'Step 03', title: 'Improve', body: 'Work the fix with short drills and quick wellness check-ins.' },
-      { n: 'Step 04', title: 'Earn Scores', body: 'Every role earns and redeems Scores. 100 Scores = £1 at the standard conversion rate.' },
+      { n: 'Step 04', title: 'Earn Scores', body: 'Every role earns Scores. 100 Scores = £1 at the standard conversion rate.' },
     ],
     pillars: [
       PILLAR(PAGE.analysis, 'Analysis', 'var(--su-pillar-analysis)', '02', 'Bowler at release in a floodlit net', 'Understand more. Improve more.', 'Turn performance information into one clear fix.', 'M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10'),

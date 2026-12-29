@@ -11,7 +11,7 @@ const PINK = '#F472B6';
 
 type Service = { name: string; who: string; how: string; action: string; url: string; icon: 'call' | 'chatbubble' };
 const SERVICES: Service[] = [
-  { name: 'Childline', who: 'For anyone under 19', how: 'Free to call, any time, day or night.', action: 'Call 0800 1111', url: 'tel:08001111', icon: 'call' },
+  { name: 'Childline', who: 'For children and young people', how: 'Free to call, any time, day or night.', action: 'Call 0800 1111', url: 'tel:08001111', icon: 'call' },
   { name: 'Samaritans', who: 'For anyone, any age', how: 'Free to call from any phone, any time, day or night.', action: 'Call 116 123', url: 'tel:116123', icon: 'call' },
   { name: 'Shout', who: 'For anyone who would rather text', how: 'Text the word SHOUT. Free from the main UK mobile networks, any time.', action: 'Text SHOUT to 85258', url: 'sms:85258', icon: 'chatbubble' },
 ];
