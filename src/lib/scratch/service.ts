@@ -7,6 +7,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isTangoApiConfigured, placeTangoOrder } from '@/lib/tango/client';
+import { parseFaceValueGbp } from '@/lib/rewards/face-value';
 import { AGE_GATE_MESSAGE, getPrimaryClubId, isAdultPlayer } from '@/lib/scores/context';
 import type { ActionResult } from '@/lib/types/action';
 import type { ScratchPrize } from '@/lib/actions/scratch-cards';
@@ -52,7 +53,10 @@ export async function fulfilGiftCardPrize(
     .select('tango_utid, tango_amount_gbp')
     .eq('id', rewardId)
     .maybeSingle();
-  if (!reward?.tango_utid || !reward.tango_amount_gbp) return fail('Prize is not linked to a gift card in the rewards catalogue');
+  if (!reward?.tango_utid) return fail('Prize is not linked to a gift card in the rewards catalogue');
+  // Explicit catalogue face value only (RC1 owner decision, applied to every gift-card path): reject before any order.
+  const faceValueGbp = parseFaceValueGbp(reward.tango_amount_gbp);
+  if (faceValueGbp === null) return fail('Prize has no valid gift card face value in the rewards catalogue');
 
   const { data: userData } = await admin.auth.admin.getUserById(userId);
   const email = userData?.user?.email;
@@ -60,7 +64,7 @@ export async function fulfilGiftCardPrize(
 
   try {
     // cardId is the external reference, so the provider treats a repeat as the same order
-    const order = await placeTangoOrder(reward.tango_utid as string, Number(reward.tango_amount_gbp), email, cardId);
+    const order = await placeTangoOrder(reward.tango_utid as string, faceValueGbp, email, cardId);
     if (!order.ok) return fail(order.error ?? 'Gift card provider declined the order');
 
     const voucher = {

@@ -172,3 +172,25 @@ Recorded 2026-12-28. Detail in `docs/design-v7-clean/phase-11/commercial/COMMERC
 | New: charity and fee-offset | Retained by decision, discrepancy documented | SQL default 500 vs TypeScript fallback 100. |
 
 Details: `docs/design-v7-clean/rc1/commercial/`.
+
+---
+
+## RC2-A status update (29 December 2026)
+
+Statuses use the RC2 classification. "Implemented and verified" means unit tests plus a throwaway local Postgres; nothing was applied to or read from any real database, Stripe account or provider. Details in `docs/design-v7-clean/rc2/commercial/`.
+
+| # | Issue | RC2 status | Notes |
+| --- | --- | --- | --- |
+| 1 | Two Scores rates | **Implemented and verified** (RC1, extended RC2) | Standard 100 = GBP 1 across TypeScript and (local) SQL; production database not yet migrated: **Requires owner action** to apply and to decide queued cash-outs |
+| 2 | Gift-card fallback | **Implemented and verified** | RC1 removed the fallback on the Tremendous and legacy Tango routes; RC2 found and fixed the scratch-card gift prize path (`src/lib/scratch/service.ts`) which had no face-value validation; route-level tests added |
+| 3 | Charity and fee-offset fallbacks | **Implemented and verified** (defaults) / **Requires owner action** (existing rows) | Fallback and column defaults now 100; existing rows untouched because the database cannot tell inherited from explicit; owner reconciliation list prepared |
+| 4 | Scores packs sold to clubs against public copy | **Requires owner action** | Pack price decided (GBP 5 per 500). `scores_pool_balance` has no consumer in the repository; public wording and the product promise need an owner decision |
+| 5 | Cash-out margin disclosure | **Implemented and verified** (RC1) | Gross, margin and net disclosed; 20% retained; queued requests unvalued, owner review |
+| 6 | Joining bonus 500 hard-coded | Deferred enhancement | Not in RC2-A scope |
+| 7 | Square versus Stripe wording | Deferred enhancement | Not in RC2-A scope |
+| 8 | "Annual (save 2mo)" | Deferred enhancement | Not in RC2-A scope |
+| 9 | Junior Wellness enforcement | See RC2-B documents | Not in RC2-A scope |
+| 10 | Hard-coded 500 in club pool face value | **Implemented and verified** (RC1) | Uses `SCORES_PER_GBP` |
+| new | Pack price GBP 5 per 500, server authoritative | **Implemented and verified** locally | Not deployed; Stripe unchanged (inline price data) |
+| new | Pack webhook accepted any paid amount | **Implemented and verified** | Mismatches are not credited and go to `review` |
+| new | Pack pool Scores have no award path | **Requires owner action** (product gap; a blocker only if self-checkout is switched on) | Pool is credited but never debited; keep self-checkout off until decided |

@@ -45,9 +45,8 @@ export type ClubStripeAccount = {
 
 // ── Scores Packs ─────────────────────────────────────────────────────────────
 
-/** Club-funded Scores packs: the club pays a markup per SCORES_PER_PACK_UNIT Scores. Pack prices are unchanged by RC1; see docs/design-v7-clean/rc1/commercial for the sustainability note against the 100 Scores = £1 standard. */
-export const SCORES_PACK_MARKUP = 1.5; // 50% markup
-export const SCORES_PER_PACK_UNIT = 500;
+/** Club-funded Scores packs are priced in src/lib/scores/pack-pricing.ts (RC2: GBP 5 per 500 Scores, server-derived). */
+export { SCORES_PER_PACK_UNIT, PACK_PRICE_PENCE_PER_UNIT } from '@/lib/scores/pack-pricing';
 
 export type ScoresPack = {
   id: string;
@@ -70,7 +69,7 @@ export type ScoresPackPurchase = {
   price_pence: number;
   stripe_payment_intent: string | null;
   stripe_checkout_id: string | null;
-  payment_status: 'pending' | 'succeeded' | 'failed';
+  payment_status: 'pending' | 'succeeded' | 'failed' | 'review';
   credited_to_club: boolean;
   credited_at: string | null;
   created_at: string;

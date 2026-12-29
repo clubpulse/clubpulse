@@ -3,7 +3,9 @@
 import { createClient } from '@/lib/supabase/server';
 import { requireUser } from '@/lib/auth/server';
 import type { ActionResult } from '@/lib/types/action';
+import { SCORES_PER_GBP } from '@/lib/types/scores';
 import type { ClubCharity, CharityDonation, CharitySettings, CharityDonationBatch } from '@/lib/types/charity';
+import { adultServiceDeniedAction } from '@/lib/safeguarding/adult-services-server';
 
 export async function getClubCharities(clubId: string): Promise<ActionResult<ClubCharity[]>> {
   const supabase = await createClient();
@@ -45,14 +47,15 @@ export async function getCharitySettings(clubId: string): Promise<ActionResult<C
   const { data, error } = await supabase
     .from('charity_settings').select('scores_per_pound, is_enabled').eq('club_id', clubId).maybeSingle();
   if (error) return { success: false, error: error.message };
-  return { success: true, data: data ?? { scores_per_pound: 1000, is_enabled: true } };
+  return { success: true, data: data ?? { scores_per_pound: SCORES_PER_GBP, is_enabled: true } };
 }
 
 export async function donateToCharity(
   charityId: string, scores: number, message?: string
 ): Promise<ActionResult<{ scores_donated: number; pence_value: number; pounds: number }>> {
   const supabase = await createClient();
-  await requireUser();
+  const donor = await requireUser();
+  { const denied = await adultServiceDeniedAction(donor.id); if (denied) return denied; }
   const { data, error } = await supabase.rpc('donate_to_charity', {
     p_charity_id: charityId, p_scores: scores, p_message: message ?? null,
   });
