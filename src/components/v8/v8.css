@@ -404,3 +404,5 @@ a.v8-row:hover { background: rgba(245,244,239,.04); padding-inline: 12px; }
 .app-v6 .v8-role-cta { margin: 12px 0 0; }
 .app-v6 .v8-role-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
 @media (max-width: 1023px) { .app-v6 .v8-role-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .app-v6 .v8-role-stats > div:nth-child(3) { border-left: 0; padding-left: 0; } .app-v6 .v8-role-tools { grid-template-columns: 1fr; } }
+.app-v6 .v8-scores-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1023px) { .app-v6 .v8-scores-stats { grid-template-columns: 1fr; } .app-v6 .v8-scores-stats > div { border-left: 0; padding-left: 0; border-top: 1px solid var(--v8-rule); } .app-v6 .v8-scores-stats > div:first-child { border-top: 0; } }

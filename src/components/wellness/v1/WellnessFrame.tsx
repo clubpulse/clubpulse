@@ -4,16 +4,19 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SECTIONS, W, type SectionKey } from '@/lib/wellness/v1';
 import '@/components/phase07/p7.css';
+import '@/components/v8/v8.css';
 
-export const card = { background: '#111936', borderLeft: '3px solid #F472B6', borderRadius: 10, padding: 16, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)' } as const;
-export const eyebrow = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 20, fontWeight: 800, letterSpacing: '0.02em', textTransform: 'uppercase', color: '#fff' } as const;
+// V8: carbon surface, square corners, a single pink rule on top (Wellness colour), no inset outline
+export const card = { background: '#101211', borderTop: '3px solid #F472B6', borderRadius: 0, padding: 20 } as const;
+export const eyebrow = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 14, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(245,244,239,.74)' } as const;
 
 export function WellnessFrame({ current, children, back }: { current: SectionKey; children: ReactNode; back?: { href: string; label: string } }) {
   const active = SECTIONS.find((s) => s.key === current)!;
   return (
     <div className="wellness-page p7-wellness">
       {back && <Link href={back.href} className="app-arrow-link" style={{ color: '#fff' }}>{back.label}</Link>}
-      <h1 className="p7-title">{active.title}</h1>
+      <p className="v8-eyebrow" data-tone="lime">Wellness</p>
+      <h1 className="v8-h1">{active.title}</h1>
       {children}
     </div>
   );
@@ -23,10 +26,10 @@ export function WellnessFrame({ current, children, back }: { current: SectionKey
 export function SupportCard() {
   const c = W.overview.cream;
   return (
-    <aside className="app-card app-cream" style={{ borderRadius: 8, padding: 16, background: '#F0E2BE', color: '#0A1024', display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <span style={{ ...eyebrow, color: '#0A1024', fontSize: 20 }}>{c.title}</span>
+    <aside className="app-card app-cream" style={{ borderRadius: 0, padding: 20, background: '#F5F4EF', color: '#101211', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <span style={{ ...eyebrow, color: '#101211', fontSize: 14 }}>{c.title}</span>
       <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>{c.body}</p>
-      <Link href="/wellness/support" style={{ color: '#0A1024', fontWeight: 700, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>{c.button}</Link>
+      <Link href="/wellness/support" style={{ color: '#101211', fontWeight: 700, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>{c.button}</Link>
     </aside>
   );
 }
