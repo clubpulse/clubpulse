@@ -1,0 +1,35 @@
+# Template for the throwaway local Supabase stack. `scripts/test-env/prepare.mjs` copies it to test-env/supabase/config.toml.
+# NOT RUN in the authoring workspace (no container runtime). Check field names against your installed `supabase` CLI.
+project_id = "shiftup-local-test"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+
+[db]
+port = 54322
+# Match the major version of the real project before relying on results.
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+# Local mail catcher: every email the stack sends stays here and never leaves the machine.
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3100"
+additional_redirect_urls = ["http://127.0.0.1:3100", "http://localhost:3100"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
