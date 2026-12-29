@@ -226,6 +226,7 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
   const poses = useMemo(() => clip.frames.map((f) => f.joints as Pose), [clip]);
   const state = useRef<{ playing: boolean; visible: boolean; wake: () => void; draw?: (p: number) => void }>({ playing: false, visible, wake: () => {} });
   const [playing, setPlaying] = useState(false);
+  const [unavailable, setUnavailable] = useState<null | 'webgl' | 'context'>(null);
   const [position, setPosition] = useState(0);
   const [wasVisible, setWasVisible] = useState(visible);
   // Leaving the 3D view pauses it; coming back, it waits to be played again.
@@ -238,7 +239,12 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     if (!el || !poses.length) return;
     const width = () => el.clientWidth || 640;
     const height = () => Math.max(320, Math.round(width() * 0.62));
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    // No WebGL (hardware acceleration off, a blocked graphics driver, too many open contexts) must not crash the page or leave a
+    // loading skeleton for ever: the viewer says so and the 2D view beside it carries on. Nothing about the scene changes.
+    let renderer: THREE.WebGLRenderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setUnavailable('webgl'); return; }
+    const onContextLost = (e: Event) => { e.preventDefault(); setUnavailable('context'); };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     // Ordinary phones: a lower pixel ratio and shadow map keep the replay smooth
     const small = window.innerWidth < 600;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 2));
@@ -360,6 +366,7 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
       window.removeEventListener('resize', onResize);
       controls.dispose();
       scene.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mt = m.material as THREE.Material | THREE.Material[] | undefined; if (mt) (Array.isArray(mt) ? mt : [mt]).forEach((x) => x.dispose()); });
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.dispose();
       renderer.domElement.remove();
     };
@@ -373,6 +380,17 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
   useEffect(() => { state.current.playing = playing; }, [playing]);
 
   const seek = (n: number) => { positionRef.current = n; setPosition(n); state.current.draw?.(n); };
+
+  if (unavailable) {
+    return (
+      <div role="status" data-replay-unavailable={unavailable} style={{ width: '100%', minHeight: 200, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8, padding: '24px 20px', borderRadius: 10, background: '#101211', color: '#F5F4EF' }}>
+        <strong style={{ fontSize: 16 }}>3D replay unavailable on this device</strong>
+        <span style={{ fontSize: 14, lineHeight: 1.5, color: 'rgba(245,244,239,0.75)' }}>
+          {unavailable === 'context' ? 'The graphics context was lost, often because the browser ran short of memory.' : 'This browser cannot start WebGL, which the 3D view needs.'} Your analysis and the 2D view are not affected. Try another browser, turn on hardware acceleration, or reload the page.
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div style={{ width: '100%' }}>
