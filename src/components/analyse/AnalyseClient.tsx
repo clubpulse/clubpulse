@@ -2056,28 +2056,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                     <span className="text-[#BEBEC4]">What does this score mean? </span>{scoreMeaning(overall)}
                   </p>
                 )}
-                {!hidden && (() => {
-                  const breakdown = scoreBreakdown(results);
-                  if (breakdown.counted.length === 0) return null;
-                  return (
-                    <div className="mt-3" data-testid="score-breakdown">
-                      <p className="text-sm font-medium text-white">{breakdown.line}</p>
-                      <ul className="mt-2 grid gap-1">
-                        {breakdown.counted.map((row) => {
-                          const isFix = !!fix && weak?.key === row.key;
-                          return (
-                            <li key={row.key} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm"
-                              style={{ background: 'rgba(240,226,190,0.06)', border: isFix ? '1px solid rgba(198,255,26,0.5)' : '1px solid transparent' }}>
-                              <span className="min-w-0 flex-1 truncate text-neutral-200">{row.label}</span>
-                              {isFix && <span className="text-xs font-semibold text-[#C6FF1A]">One fix</span>}
-                              <span className="w-8 text-right font-semibold tabular-nums" style={{ color: scoreColour(row.score) }}>{row.score}</span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  );
-                })()}
                 {retakeText && (
                   <div className="mt-4 rounded-lg border border-amber-900/80 bg-amber-950/40 px-3 py-3">
                     <p className="text-sm font-medium text-white">Retake recommended</p>
@@ -2110,6 +2088,28 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                     <span className="text-[#BEBEC4]">{weak.score >= ON_TARGET ? 'Keep an eye on' : 'Work on'}. </span>{workOnPhrase(weak)}
                   </p>
                 )}
+                {!hidden && (() => {
+                  const breakdown = scoreBreakdown(results);
+                  if (breakdown.counted.length === 0) return null;
+                  return (
+                    <div className="mt-3" data-testid="score-breakdown">
+                      <p className="text-sm font-medium text-white">{breakdown.line}</p>
+                      <ul className="mt-2 grid gap-1">
+                        {breakdown.counted.map((row) => {
+                          const isFix = !!fix && weak?.key === row.key;
+                          return (
+                            <li key={row.key} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm"
+                              style={{ background: 'rgba(240,226,190,0.06)', border: isFix ? '1px solid rgba(198,255,26,0.5)' : '1px solid transparent' }}>
+                              <span className="min-w-0 flex-1 truncate text-neutral-200">{row.label}</span>
+                              {isFix && <span className="text-xs font-semibold text-[#C6FF1A]">One fix</span>}
+                              <span className="w-8 text-right font-semibold tabular-nums" style={{ color: scoreColour(row.score) }}>{row.score}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  );
+                })()}
                 {(() => {
                   const skipped = [eyesFar && 'eyes level', batNotClear && 'bat angle', shoulderHidden && 'shoulder alignment'].filter(Boolean) as string[];
                   const excludedChecks = scoreBreakdown(results).skipped;
