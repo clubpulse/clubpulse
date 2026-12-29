@@ -79,3 +79,7 @@ export function TextLink({ href, children, className }: { href: string; children
   const inner = <>{children}{ARROW && <span aria-hidden="true" style={{ width: 16, height: 16, display: 'inline-flex' }}>{ARROW}</span>}</>;
   return href.startsWith('/') ? <Link href={href} className={cls}>{inner}</Link> : <a href={href} className={cls}>{inner}</a>;
 }
+
+// Convenience re-exports so a page can import every building block from one place.
+export { Reveal, Parallax, ScrollStory } from './motion';
+export { ProductFrame, PhotoSlot } from './media';
