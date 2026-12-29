@@ -14,7 +14,15 @@ export default async function ScoutSharePage({ params }: Props) {
 
   // The share link is the credential: the page is public and reads one session by its token. scout_sessions has no public
   // SELECT policy on purpose, so this uses the server-only admin client, and asks only for the columns the page shows.
-  const supabase = createAdminClient();
+  // If the server cannot create its admin client (a missing server setting, for example in a preview), the visitor sees the same
+  // unavailable page instead of an error. The cause is logged on the server, never shown, and nothing about access is loosened.
+  let supabase: ReturnType<typeof createAdminClient>;
+  try {
+    supabase = createAdminClient();
+  } catch (cause) {
+    console.error('[scout] report unavailable:', cause instanceof Error ? cause.message : 'admin client could not be created');
+    return <MessagePage eyebrow="Scout Mode" title="Report no longer available"><p>This Scout Mode report is no longer available.</p></MessagePage>;
+  }
 
   const { data: session, error } = await supabase
     .from('scout_sessions')

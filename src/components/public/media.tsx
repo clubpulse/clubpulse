@@ -34,13 +34,13 @@ export function ProductFrame({ shot, alt, caption, device = 'desktop', audience,
       {missing ? (
         <div className="pub-product-ph" style={{ '--ratio': r } as CSSProperties} role="img" aria-label={`${alt} (screen capture to be added)`}>
           <b>{shot.replace(/-/g, ' ')}</b>
-          <span>Product capture to be added. Illustrative, synthetic data.</span>
+          <span>Product capture to be added.</span>
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img ref={img} className="pub-product-img" src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" width={w} height={h} onError={() => setMissing(true)} />
       )}
-      <figcaption>{caption ? `${caption}. ` : ''}Illustrative screen with synthetic data.</figcaption>
+      <figcaption>{caption ? `${caption}. ` : ''}Example data.</figcaption>
     </figure>
   );
 }

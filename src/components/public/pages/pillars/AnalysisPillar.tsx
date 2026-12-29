@@ -189,9 +189,9 @@ export default function AnalysisPillar() {
         <Wrap>
           <Eyebrow colour={AMBER}>Who uses it</Eyebrow>
           <RoleRows items={[
-            ['Players', '/roles/players', 'Film a session and get your one priority before the weekend.'],
-            ['Coaches', '/roles/coaches', 'Review shared clips and send one clear cue back.'],
-            ['Parents', '/roles/parents', 'Approve uploads and see what your junior is working on.'],
+            { name: "Players", text: "Film a session and get your one priority before the weekend.", detail: "Record batting or bowling, review technical feedback and identify what to practise next.", benefits: ["Video analysis of your own clip", "Technical feedback in plain language", "Progress tracking across sessions"], href: "/roles/players", cta: "Explore the player experience" },
+            { name: "Coaches", text: "Review shared clips and send one clear cue back.", detail: "Review shared clips, identify technical priorities and follow player development.", benefits: ["Player reviews", "Coaching feedback", "Development tracking"], href: "/roles/coaches", cta: "Explore the coaching experience" },
+            { name: "Parents", text: "Approve uploads and see what your junior is working on.", detail: "Manage consent and follow the development information available through a linked junior account.", benefits: ["Parental consent before upload", "Junior development", "Safeguarding controls"], href: "/roles/parents", cta: "Explore the parent experience" },
           ]} />
         </Wrap>
       </Band>

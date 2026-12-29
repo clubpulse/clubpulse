@@ -90,9 +90,9 @@ export default function CommunityPillar() {
         <Wrap>
           <Eyebrow colour={BLUE}>Who uses it</Eyebrow>
           <RoleRows items={[
-            ['Players', '/roles/players', 'Adult players share clips and applaud each other.'],
-            ['Coaches', '/roles/coaches', 'Adult coaches can take part in the conversation.'],
-            ['Parents', '/roles/parents', 'Switch U-18 Community on or off at any time. It is off by default.'],
+            { name: "Players", text: "Adult players share clips and applaud each other.", detail: "Share progress with other cricketers and applaud a teammate’s work.", benefits: ["Club, nearby and league feeds", "Share clips and progress"], href: "/roles/players", cta: "Explore the player experience" },
+            { name: "Coaches", text: "Adult coaches can take part in the conversation.", detail: "Adult coaches can take part in the conversation in adult spaces.", benefits: ["Adult spaces only", "No direct adult-to-child messaging"], href: "/roles/coaches", cta: "Explore the coaching experience" },
+            { name: "Parents", text: "Switch U-18 Community on or off at any time. It is off by default.", detail: "Verified parents control whether a junior takes part in Community. It is off by default.", benefits: ["Switch on or off at any time", "Age-banded spaces", "Separate from senior spaces"], href: "/roles/parents", cta: "Explore the parent experience" },
           ]} />
         </Wrap>
       </Band>

@@ -8,9 +8,8 @@
 .pub .rl-fine{margin:24px 0 0;font-size:14px;color:var(--band-muted);max-width:52ch}
 
 /* Players hero: pitch plan behind a phone, cropped by the band edge */
-.pub .rl-pl-art{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:clamp(12px,2vw,28px);padding-bottom:40px}
-.pub .rl-pl-art .pp-shot{width:min(46%,260px)}
-.pub .rl-pl-art .pp-shot:last-child{margin-top:clamp(32px,6vw,72px)}
+.pub .rl-pl-art{position:relative;display:block;padding-bottom:24px}
+.pub .rl-pl-art .pp-shot{width:100%}
 .pub .rl-pl-art .pp-shot-box{box-shadow:0 24px 48px -16px rgba(0,0,0,.7);border-radius:4px}
 
 /* Section head used on every band */
@@ -18,9 +17,9 @@
 .pub .rl-head .pub-lede{max-width:30em}
 
 /* Journey: pillar-coloured rule above each phone */
-.pub .rl-phone{display:flex;flex-direction:column;align-items:center;gap:0}
-.pub .rl-phone .pub-product{width:min(100%,320px)}
-.pub .rl-phone .rl-tab{align-self:stretch;max-width:320px;margin-bottom:14px;border-top:6px solid var(--rl-accent,var(--band-accent));padding-top:10px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--band-muted)}
+.pub .rl-phone{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%}
+.pub .rl-phone .pp-shot{width:100%}
+.pub .rl-phone .rl-tab{align-self:stretch;margin-bottom:14px;border-top:6px solid var(--rl-accent,var(--band-accent));padding-top:10px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--band-muted);height:0;padding:0;margin-bottom:16px;font-size:0}
 .pub .rl-day{font-family:var(--pub-display);font-weight:800;font-size:clamp(20px,2vw,26px);letter-spacing:.02em;text-transform:uppercase}
 .pub .rl-aside{margin-top:20px;padding-top:16px;border-top:1px solid var(--band-rule);font-size:15px;color:var(--band-muted);max-width:52ch}
 .pub .rl-aside b{display:block;color:var(--band-fg);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
@@ -104,8 +103,8 @@
 
 .pub .rl-phone .pub-photo{width:min(86vw,300px)}
 .pub .rl-pl-art .pp-shot figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.pub .rl-plate{width:min(86vw,300px);aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,6vw,28px);background:#FBBF24;color:#101211;border-radius:4px}
-.pub .rl-plate b{font-family:var(--pub-display);font-weight:800;font-size:clamp(64px,22vw,96px);line-height:.9;letter-spacing:-.01em}
+.pub .rl-plate{width:100%;aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,6vw,28px);background:#FBBF24;color:#101211;border-radius:4px}
+.pub .rl-plate b{font-family:var(--pub-display);font-weight:800;font-size:clamp(56px,9vw,96px);line-height:.9;letter-spacing:-.01em}
 .pub .rl-plate ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-weight:600;font-size:17px;line-height:1.3}
 .pub .rl-plate li{padding-top:10px;border-top:2px solid #101211}
 @media (max-width:600px){.pub .rl-pl-art .pp-shot{width:44%}}

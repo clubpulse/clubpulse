@@ -132,9 +132,9 @@ export default function WellnessPillar() {
         <Wrap>
           <Eyebrow colour="#BE185D">Who uses it</Eyebrow>
           <RoleRows items={[
-            ['Players', '/roles/players', 'Check in before nets and train to how you feel.'],
-            ['Coaches', '/roles/coaches', 'Support your players with simple, safe guidance.'],
-            ['Parents', '/roles/parents', 'Understand how Wellness works for your junior, and what is shared.'],
+            { name: "Players", text: "Check in before nets and train to how you feel.", detail: "A daily check-in rates sleep, mood, soreness and stress, and shows how the last few weeks have felt. It is private by default.", benefits: ["Four quick scales", "A four-week trend", "Private by default"], href: "/roles/players", cta: "Explore the player experience" },
+            { name: "Coaches", text: "Support your players with simple, safe guidance.", detail: "Support your players with simple, safe guidance within the permissions each account has set.", benefits: ["Simple guidance", "Support links open to everyone"], href: "/roles/coaches", cta: "Explore the coaching experience" },
+            { name: "Parents", text: "Understand how Wellness works for your junior, and what is shared.", detail: "Understand how Wellness works for your junior, and what is shared with you.", benefits: ["Parental controls", "Clear explanation of what is shared"], href: "/roles/parents", cta: "Explore the parent experience" },
           ]} />
         </Wrap>
       </Band>

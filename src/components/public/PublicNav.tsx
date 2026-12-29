@@ -57,6 +57,20 @@ export function PublicNav() {
     return () => { document.documentElement.style.overflow = prev; window.removeEventListener('resize', close); };
   }, [sheet]);
 
+  // Any plain click on a link to Home (logo, Home, footer) is an intentional return: the homepage plays its opening again.
+  // Browser Back and Forward never pass through here, so they restore the page instead.
+  useEffect(() => {
+    const onClick = (e: globalThis.MouseEvent) => {
+      if (pathname === '/') return; // already on Home: the logo replays through HERO_REPLAY_EVENT instead
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href="/"]');
+      if (!a) return;
+      try { window.sessionStorage.setItem('su-home-intent', '1'); } catch { /* storage is optional */ }
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [pathname]);
+
   const toHome = useCallback((e: MouseEvent) => {
     setSheet(false); setOpen(null);
     if (pathname === '/') {
