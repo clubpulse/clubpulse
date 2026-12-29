@@ -61,7 +61,6 @@ export function PublicFooter() {
         <div className="pub-foot-legal">
           <span>&copy; 2026 SHIFTUP &middot; shiftup.club</span>
           {LEGAL.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
-          <span>Values shown on this site are illustrative.</span>
         </div>
       </Wrap>
     </Band>

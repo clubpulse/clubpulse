@@ -8,19 +8,19 @@ import './roles.css';
 // Players. Composition: a journey spine. The week on the left, the matching product screen held on the right.
 // Every statement is the existing Players copy (site-content.ts) or a description of the capture shown beside it.
 
-/** A phone capture cropped to the part that matters (x, y, w, h as fractions of the 780 x 1688 capture), so no screen shows a cut-off row. */
+/** A landscape desktop capture cropped to the part that matters (x, y, w, h as fractions of the 1920 x 1200 capture), so no screen shows a cut-off row. */
 const phone = (name: string, crop: [number, number, number, number], alt: string, accent: string, tab: string) => (
   <div className="rl-phone" style={{ ['--rl-accent' as string]: accent }}>
-    <p className="rl-tab">{tab}</p>
-    <Shot shot={name} device="phone" crop={crop} alt={alt} />
+    <p className="rl-tab" aria-label={tab} />
+    <Shot shot={name} crop={crop} alt={alt} />
   </div>
 );
 
 const STEPS = [
-  { label: 'Film', title: 'Film one session.', day: 'Monday', body: 'Record one net session and get your priority fix.', aside: ['Analysis', 'Phone clip analysis with one priority fix, and a 3D replay of the action. Coach AI on hand, with Net Lab early access.'], v: phone('replay-3d-adult-player', [0.0, 0.1, 1, 0.52], '3D replay of a clip: a batter at the crease with a play control and a scrubber', '#FBBF24', 'Analysis') },
-  { label: 'Drill', title: 'Work the plan.', day: 'Wednesday', body: 'Work through a short plan matched to the fix.', aside: ['Academy', 'Lessons, pathways, daily games and practice plans matched to your fix.'], v: phone('academy-home-adult-player', [0.03, 0.3, 0.94, 0.53], 'Academy home: a daily cricket question about the match situation, with Foundation and Club levels and lessons passed', '#2DD4BF', 'Academy') },
-  { label: 'Check in', title: 'Check in before you train.', day: 'Friday', body: 'Four ratings on sleep, mood, soreness and stress.', aside: ['Wellness', 'A private daily check-in. Opt in to share weekly averages with senior club coaches. Notes are never shared.'], v: phone('wellness-overview-adult-player', [0.06, 0.1, 0.9, 0.61], 'Wellness check-in: four ratings out of five for sleep, mood, soreness and stress', '#F472B6', 'Wellness') },
-  { label: 'Play', title: 'Walk out with a plan.', day: 'Saturday', body: 'Walk out with a plan and earn Scores along the way.', aside: ['Community and Scores', 'Community Feed, Net Challenges and your Player Card. Earn and redeem Scores in separate Scores and Redemptions tabs. 100 Scores = £1.'], v: phone('player-schedule-adult-player', [0.04, 0.08, 0.92, 0.5], 'Club nets and fixtures: two upcoming fixtures with availability, and a link to book a coaching session', '#60A5FA', 'Fixtures') },
+  { label: 'Film', title: 'Film one session.', day: 'Monday', body: 'Record one net session and get your priority fix.', aside: ['Analysis', 'Phone clip analysis with one priority fix, and a 3D replay of the action. Coach AI on hand, with Net Lab early access.'], v: phone('replay-3d-adult-player', [0.24, 0.12, 0.69, 0.8], '3D replay of a clip: a batter at the crease with a play control and a scrubber', '#FBBF24', 'Analysis') },
+  { label: 'Drill', title: 'Work the plan.', day: 'Wednesday', body: 'Work through a short plan matched to the fix.', aside: ['Academy', 'Lessons, pathways, daily games and practice plans matched to your fix.'], v: phone('academy-home-adult-player', [0.33, 0.13, 0.51, 0.58], 'Academy home: a daily cricket question about the match situation, with Foundation and Club levels and lessons passed', '#2DD4BF', 'Academy') },
+  { label: 'Check in', title: 'Check in before you train.', day: 'Friday', body: 'Four ratings on sleep, mood, soreness and stress.', aside: ['Wellness', 'A private daily check-in. Opt in to share weekly averages with senior club coaches. Notes are never shared.'], v: phone('wellness-overview-adult-player', [0.24, 0.09, 0.69, 0.69], 'Wellness check-in: four ratings out of five for sleep, mood, soreness and stress', '#F472B6', 'Wellness') },
+  { label: 'Play', title: 'Walk out with a plan.', day: 'Saturday', body: 'Walk out with a plan and earn Scores along the way.', aside: ['Community and Scores', 'Community Feed, Net Challenges and your Player Card. Earn and redeem Scores in separate Scores and Redemptions tabs. 100 Scores = £1.'], v: phone('community-feed-adult-player', [0.236, 0.09, 0.5, 0.37], 'The Community feed: tabs for My club, Near me, My league and Everyone, and a box to share something about your cricket', '#60A5FA', 'Community') },
   { label: 'Coaching', title: 'Book a coach when you want one.', day: 'Any day', body: 'Browse DBS-verified coaches and request 1-to-1 sessions or paid clip reviews.', aside: ['Find a coach', 'Parents approve and pay for U-18 bookings.'], v: (
     <div className="rl-phone" style={{ ['--rl-accent' as string]: '#FBBF24' }}>
       <p className="rl-tab">Coaching</p>
@@ -52,9 +52,7 @@ export function PlayersPage() {
               <p className="rl-fine">Free to start. Paid plans are month on month, cancel anytime.</p>
             </div>
             <div className="rl-pl-art">
-              <Shot shot="academy-home-adult-player" device="phone" crop={[0, 0.31, 1, 0.6]} alt="The Academy home screen on a phone: today&rsquo;s Cricket IQ question and the Foundation, Club and Performance levels" caption="Academy: home" />
-              <Shot shot="replay-3d-adult-player" device="phone" crop={[0.0, 0.1, 1, 0.52]} priority alt="3D replay of an analysed clip on a phone" caption="3D replay on a phone" />
-              <p className="rl-fine rl-pl-note">Illustrative screens with synthetic data.</p>
+              <Shot shot="replay-3d-adult-player" crop={[0.24, 0.12, 0.69, 0.8]} priority alt="3D replay of an analysed clip: a batter at the crease with a play control and a scrubber" caption="Analysis: 3D replay" />
             </div>
           </div>
         </Wrap>
@@ -65,9 +63,9 @@ export function PlayersPage() {
           <div className="rl-head">
             <Eyebrow>A week with SHIFTUP</Eyebrow>
             <Display size="l">One clip. <em>One plan.</em></Display>
-            <Lede>Five days in the life of a player who trains between matches, with the screen you would be using beside each one.</Lede>
+            <Lede>A player who trains between matches, with the screen you would use beside each day.</Lede>
           </div>
-          <ScrollStory steps={story} indexLabel="Stage" />
+          <ScrollStory steps={story} />
         </Wrap>
       </Band>
 

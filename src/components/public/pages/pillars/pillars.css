@@ -137,3 +137,28 @@
 @media (max-width:520px){.pub .pp-charts{grid-template-columns:1fr}}
 /* Ball tracking capture: a tall crop, held to a readable width and centred in its column */
 .pub .pp-shot.pp-shot-tracking{max-width:560px;margin-inline:auto}
+
+/* Role accordion */
+.pub .pp-acc{display:flex;flex-direction:column;border-top:2px solid var(--band-fg)}
+.pub .pp-acc-item{border-bottom:1px solid var(--band-rule)}
+.pub .pp-acc-h{margin:0;font:inherit}
+.pub .pp-acc-btn{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:6px 24px;align-items:center;width:100%;text-align:left;padding:22px 0;min-height:44px;background:none;border:0;color:var(--band-fg);cursor:pointer;font:inherit}
+.pub .pp-acc-btn .pp-role-name{grid-column:1}
+.pub .pp-acc-btn .pp-role-text{grid-column:1;grid-row:2}
+.pub .pp-acc-icon{grid-column:2;grid-row:1 / span 2;position:relative;width:22px;height:22px;justify-self:end}
+.pub .pp-acc-icon::before,.pub .pp-acc-icon::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:currentColor;transition:transform .3s var(--pub-ease)}
+.pub .pp-acc-icon::after{transform:rotate(90deg)}
+.pub .pp-acc-item[data-open="true"] .pp-acc-icon::after{transform:rotate(0)}
+.pub .pp-acc-btn:hover .pp-role-name{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.12em}
+.pub .pp-acc-panel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .3s var(--pub-ease),opacity .3s var(--pub-ease),visibility 0s linear .3s}
+.pub .pp-acc-item[data-open="true"] .pp-acc-panel{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+.pub .pp-acc-clip{overflow:hidden;min-height:0}
+.pub .pp-acc-body{display:grid;gap:14px;padding:4px 0 26px;max-width:62ch}
+.pub .pp-acc-detail{margin:0;font-size:var(--pub-fs-body);line-height:1.5}
+.pub .pp-acc-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.pub .pp-acc-list li{padding-left:18px;position:relative;color:var(--band-muted)}
+.pub .pp-acc-list li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--band-fg)}
+.pub .pp-acc-link{justify-self:start;font-weight:600;color:var(--band-fg);text-underline-offset:.2em}
+@media (min-width:768px){.pub .pp-acc-btn{grid-template-columns:minmax(0,4fr) minmax(0,6fr) 28px}.pub .pp-acc-btn .pp-role-text{grid-column:2;grid-row:1}.pub .pp-acc-icon{grid-column:3;grid-row:1}.pub .pp-acc-body{margin-left:calc(40% + 12px)}}
+@media (prefers-reduced-motion:reduce){.pub .pp-acc-panel,.pub .pp-acc-icon::before,.pub .pp-acc-icon::after{transition:none}}
+.pub .pp-acc[data-instant] .pp-acc-panel,.pub .pp-acc[data-instant] .pp-acc-icon::before,.pub .pp-acc[data-instant] .pp-acc-icon::after{transition:none!important}

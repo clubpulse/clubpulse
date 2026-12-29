@@ -5,7 +5,7 @@ import { StumpsMark } from '../graphics';
 import { Reveal, ScrollStory } from '../motion';
 import { PILLAR_LINKS } from '@/lib/marketing/routes';
 import { DeliveryMap, OutcomeLegend, ShotMap } from './DataGraphics';
-import { Shot } from '../pages/pillars/shared';
+import { RoleRows, Shot, type RoleItem } from '../pages/pillars/shared';
 
 /* ------------------------------------------------------------------ 1. Hero (navy). Hooks: [data-hero], #gl, [data-hero-symbol], [data-hero-traj], [data-a-*] */
 export function HomeHero() {
@@ -71,10 +71,9 @@ export function PlayedBand() {
           <div className="pub-span-4 pub-start-9"><Lede>Most cricket is played on a Saturday at a club, by people who never see a broadcast replay. SHIFTUP is built for them.</Lede></div>
         </Grid>
         <div className="pub-played">
-          <PhotoSlot id="home-played-nets" ratio="3/2" />
-          <PhotoSlot id="home-played-scorebook" ratio="15/17" />
+          <PhotoSlot id="home-played-nets" ratio="5/2" className="pub-played-nets" />
+          <PhotoSlot id="home-played-scorebook" ratio="4/3" className="pub-played-ball" />
         </div>
-        <p className="pub-caption" style={{ marginTop: 16 }}>Photographs from the Pexels free library, not SHIFTUP clubs or members.</p>
       </Wrap>
     </Band>
   );
@@ -89,7 +88,6 @@ export function FilmBand() {
           <Eyebrow>Built for the whole game</Eyebrow>
           <Display as="h2" size="l">The same game on every ground.</Display>
           <Reveal><Lede style={{ marginTop: 24 }}>Elite cricket has had ball tracking and movement analysis for years. SHIFTUP is built to bring that kind of insight to club nets, starting with one phone and one session.</Lede></Reveal>
-          <p className="pub-caption">Stock aerial footage of a cricket ground. Not a SHIFTUP club, and no partnership is implied.</p>
         </div>
       </Wrap>
     </Band>
@@ -101,7 +99,7 @@ export function HowItWorks() {
   return (
     <Band tone="ivory" id="how" label="How SHIFTUP works">
       <Wrap wide>
-        <Grid style={{ marginBottom: 'clamp(48px,6vw,96px)' }} align="end">
+        <Grid style={{ marginBottom: 'clamp(32px,4vw,56px)' }} align="end">
           <div className="pub-span-7">
             <Eyebrow>How SHIFTUP works</Eyebrow>
             <Display as="h2" size="l">Film it. Read it. Fix it. Practise it. Track it.</Display>
@@ -112,9 +110,9 @@ export function HowItWorks() {
           steps={[
             { label: 'Record footage', title: 'Film one net session.', body: <p>Prop your phone up behind the bowler or the batter and record. One clip is enough to start. Juniors need a parent&rsquo;s approval before anything is uploaded.</p>, visual: <Shot shot="video-analysis-adult-player" crop={[0.2, 0.36, 0.78, 0.5]} alt="The Analysis screen: film or upload a clip, with recommended camera settings and filming tips" caption="Analysis: film or upload a clip" /> },
             { label: 'Review the analysis', title: 'Watch your action from any angle.', body: <p>Your action is read from the clip and rebuilt as a 3D movement replay you can turn and slow down. It is estimated from video, so it shows your pose, not a full capture of your body.</p>, visual: <ProductFrame shot="replay-3d" alt="The 3D movement replay of a batting stance on a pitch" caption="Analysis: 3D movement replay" /> },
-            { label: 'Find the technical priority', title: 'Get one thing to fix first.', body: <p>Each session is boiled down to a technique mark and a single priority in plain language, so a player and a coach are looking at the same fix.</p>, visual: <Shot shot="player-progress-adult-player" crop={[0.2, 0.195, 0.775, 0.365]} alt="A technique mark of 72 with the priority fix, front foot, and recent sessions" caption="Analysis: technique mark and priority" /> },
-            { label: 'Practise with Academy tools', title: 'Train it with short drills.', body: <p>Academy lessons and drill plans are matched to the fix, with demonstrations to follow at nets or at home. Tick them off as you go.</p>, visual: <Shot shot="academy-home-adult-player" crop={[0.33, 0.28, 0.51, 0.43]} alt="The Academy home screen with today&rsquo;s Cricket IQ question and the Foundation, Club and Performance levels" caption="Academy: levels and Cricket IQ" /> },
-            { label: 'Track development', title: 'Film again and see the change.', body: <p>Compare sessions over the weeks. Coaches can follow progress, and parents see their junior&rsquo;s record in the same place.</p>, visual: <Shot shot="player-progress-adult-player" device="phone" crop={[0, 0.18, 1, 0.72]} style={{ maxWidth: 300 }} alt="The progress view on a phone: technique mark of 72 and recent sessions" caption="Progress over time" /> },
+            { label: 'Find the technical priority', title: 'Get one thing to fix first.', body: <p>Each session is boiled down to a technique mark and a single priority in plain language, so a player and a coach are looking at the same fix.</p>, visual: <Shot shot="player-progress-adult-player" crop={[0.2, 0.19, 0.36, 0.36]} alt="A technique mark of 72 with the priority fix, front foot" caption="Analysis: technique mark and priority" /> },
+            { label: 'Practise with Academy tools', title: 'Train it with short drills.', body: <p>Academy lessons and drill plans are matched to the fix, with demonstrations to follow at nets or at home. Tick them off as you go.</p>, visual: <Shot shot="academy-home-adult-player" crop={[0.3, 0.13, 0.57, 0.57]} alt="The Academy home screen with today&rsquo;s Cricket IQ question and the Foundation, Club and Performance levels" caption="Academy: levels and Cricket IQ" /> },
+            { label: 'Track development', title: 'Film again and see the change.', body: <p>Compare sessions over the weeks. Coaches can follow progress, and parents see their junior&rsquo;s record in the same place.</p>, visual: <Shot shot="player-progress-adult-player" crop={[0.2, 0.19, 0.77, 0.36]} alt="The progress view: technique mark of 72 and recent sessions" caption="Progress over time" /> },
           ]}
         />
       </Wrap>
@@ -137,7 +135,7 @@ export function AnalysisBand() {
           <div className="pub-span-8 pub-start-5">
             <Reveal>
               <figure className="pub-datasheet">
-                <div className="pub-datasheet-head"><b>Net session summary</b><span>Illustrative. Synthetic deliveries.</span></div>
+                <div className="pub-datasheet-head"><b>Net session summary</b><span>Example data</span></div>
                 <div className="pub-datasheet-body">
                   <div><p className="pub-datasheet-title">Delivery map</p><DeliveryMap /></div>
                   <div><p className="pub-datasheet-title">Scoring map</p><ShotMap /></div>
@@ -199,7 +197,7 @@ export function WellnessBand() {
           <div className="pub-span-5">
             <Eyebrow colour="var(--pub-wellness)">Wellness</Eyebrow>
             <Display as="h2" size="l">Performance starts within.</Display>
-            <Reveal><Lede style={{ margin: '24px 0 28px' }}>A daily check-in rates four things: sleep, mood, soreness and stress. It shows you how the last few weeks have really felt, and it is private by default. A parent can see a junior&rsquo;s.</Lede></Reveal>
+            <Reveal><Lede style={{ margin: '24px 0 28px' }}>A daily check-in rates four things: sleep, mood, soreness and stress. It shows you how the last few weeks have really felt, and it is private by default. For under-18s it depends on parental consent and safeguarding controls.</Lede></Reveal>
             <TextLink href="/pillars/wellness">Explore Wellness</TextLink>
           </div>
           <div className="pub-span-6 pub-start-7">
@@ -232,13 +230,12 @@ export function CommunityBand() {
 }
 
 /* ------------------------------------------------------------------ 7. Grassroots audiences (ivory) */
-const AUDIENCE: ReadonlyArray<readonly [string, string, string]> = [
-  ['Junior players', 'Parent approval first, protective settings on from day one.', '/safeguarding'],
-  ['Adult recreational players', 'Film at your own nets and train on your own schedule.', '/roles/players'],
-  ['Club players', 'The same tools your teammates use, in one place.', '/roles/players'],
-  ['Coaches', 'Review a shared clip and send one clear cue back.', '/roles/coaches'],
-  ['Parents', 'See the week, approve the account, control what is shared.', '/roles/parents'],
-  ['Clubs and academies', 'Plans for the whole club, with safeguarding built in.', '/pricing?tab=clubs'],
+const AUDIENCE: RoleItem[] = [
+  { name: 'Junior players', text: 'Parent approval first, protective settings on from day one.', detail: 'Juniors need a parent’s approval before anything is uploaded, and protective settings are on from day one.', benefits: ['Parental consent before upload', 'Age-banded spaces', 'Safeguarding controls'], href: '/safeguarding', cta: 'Read about safeguarding' },
+  { name: 'Adult players', text: 'Film at your own nets and train on your own schedule.', detail: 'Record batting or bowling, review technical feedback and identify what to practise next.', benefits: ['Video analysis', 'Technical feedback', 'Progress tracking'], href: '/roles/players', cta: 'Explore the player experience' },
+  { name: 'Coaches', text: 'Review a shared clip and send one clear cue back.', detail: 'Review shared clips, identify technical priorities and follow player development.', benefits: ['Player reviews', 'Coaching feedback', 'Development tracking'], href: '/roles/coaches', cta: 'Explore the coaching experience' },
+  { name: 'Parents', text: 'See the week, approve the account, control what is shared.', detail: 'Manage consent and follow the development information available through a linked junior account.', benefits: ['Parental consent', 'Junior development', 'Safeguarding controls'], href: '/roles/parents', cta: 'Explore the parent experience' },
+  { name: 'Clubs and academies', text: 'Plans for the whole club, with safeguarding built in.', detail: 'Plans for the whole club, with safeguarding built in.', benefits: ['Club plans from £29.99 a month', 'Safeguarding built in'], href: '/pricing?tab=clubs', cta: 'See club plans' },
 ];
 export function GrassrootsBand() {
   return (
@@ -252,19 +249,7 @@ export function GrassrootsBand() {
 
           </div>
           <div className="pub-span-6 pub-start-7">
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: '2px solid var(--pub-ink-on-ivory)' }}>
-              {AUDIENCE.map(([t, b, href]) => (
-                <li key={t} style={{ borderBottom: '1px solid var(--band-rule)' }}>
-                  <Link href={href} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: '8px 24px', padding: '22px 0', textDecoration: 'none', alignItems: 'center' }}>
-                    <span>
-                      <span className="pub-display" data-size="h3" style={{ display: 'block' }}>{t}</span>
-                      <span style={{ display: 'block', color: 'var(--band-muted)', marginTop: 4 }}>{b}</span>
-                    </span>
-                    <span aria-hidden="true" style={{ fontFamily: 'var(--pub-display)', fontSize: 28, fontWeight: 800 }}>&rarr;</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <RoleRows items={AUDIENCE} label="Who SHIFTUP is for" />
           </div>
         </Grid>
       </Wrap>
@@ -274,23 +259,33 @@ export function GrassrootsBand() {
 
 /* ------------------------------------------------------------------ 8. Technical credibility (carbon) */
 export function CredibilityBand() {
+  const rows: ReadonlyArray<readonly [string, string, string]> = [
+    ['observed', 'Observed', 'Body landmarks detected from cricket footage.'],
+    ['estimated', 'Estimated', 'Ball trajectories and pace estimates derived from video, where supported. Estimates, not radar.'],
+    ['illustrative', 'Illustrative', 'Example screens and data used to demonstrate the platform.'],
+    ['validated', 'Validated', 'Used only after independent verification, and not applied to any measurement without it.'],
+  ];
   return (
-    <Band tone="carbon" id="credibility" label="How we label what we show" pad="l">
+    <Band tone="carbon" id="credibility" label="How we label what we show" pad="m">
       <Wrap wide>
-        <Grid style={{ marginBottom: 'clamp(40px,5vw,72px)' }} align="end">
-          <div className="pub-span-7">
+        <div className="pub-cred2">
+          <div className="pub-cred2-head">
             <Eyebrow>Technical credibility</Eyebrow>
-            <Display as="h2" size="l">We say how we know what we show.</Display>
+            <Display as="h2" size="h2">Know what your analysis shows.</Display>
+            <Lede>Phone footage has limits, so every figure and screen on this site is labelled by how it was produced.</Lede>
           </div>
-          <div className="pub-span-4 pub-start-9"><Lede>Phone footage has limits. Every figure and screen on this site carries one of four labels.</Lede></div>
-        </Grid>
-        <Grid>
-          <div className="pub-span-3 pub-start-1"><Stat value="Pose" label="Body landmarks read from each frame of your clip." kind="observed" /></div>
-          <div className="pub-span-3 pub-start-4"><Stat value="Path" label="Ball path and release speed worked out from the video. Estimates, not radar." kind="estimated" /></div>
-          <div className="pub-span-3 pub-start-7"><Stat value="Screens" label="Example values and screens on this site use synthetic data." kind="illustrative" /></div>
-          <div className="pub-span-3 pub-start-10"><Stat value="Not yet" label="Nothing is marked Validated until it has been checked against independent reference data." kind="validated" /></div>
-        </Grid>
-        <Reveal><Prose><p style={{ marginTop: 40 }}>The 3D replay is drawn from the same pose points as the analysis. It shows that pose; it is not a full body reconstruction.</p></Prose></Reveal>
+          <div>
+            <dl className="pub-cred2-rows">
+              {rows.map(([kind, term, text]) => (
+                <div key={kind} className="pub-cred2-row" data-kind={kind}>
+                  <dt>{term}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+            </dl>
+            <Reveal><p className="pub-cred2-note">The 3D replay is drawn from the same pose points as the analysis. It shows that pose; it is not a full body reconstruction.</p></Reveal>
+          </div>
+        </div>
       </Wrap>
     </Band>
   );
@@ -334,14 +329,14 @@ export function AvailabilityBand() {
 /* ------------------------------------------------------------------ 10. Closing CTA (lime) */
 export function ClosingBand() {
   return (
-    <Band tone="lime" id="start" label="Get started" pad="l">
+    <Band tone="lime" id="start" label="Get started" pad="m" className="pub-closing">
       <Wrap wide>
         <Grid align="end">
           <div className="pub-span-8">
-            <Display as="h2" size="xl">Greatness starts here.</Display>
+            <Display as="h2" size="l">Make your next session count.</Display>
           </div>
           <div className="pub-span-4 pub-start-9" style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'flex-start' }}>
-            <p className="pub-lede">Every cricketer has a journey. Make yours count. Free to start, with safeguarding on by default.</p>
+            <p className="pub-lede">Analyse your technique, develop your game and prepare for your next innings. Free to start, with safeguarding on by default.</p>
             <div className="pub-btn-row"><Btn href="/auth/sign-up">Start free</Btn><Btn href="/pricing" variant="secondary" arrow={false}>See pricing</Btn></div>
           </div>
         </Grid>

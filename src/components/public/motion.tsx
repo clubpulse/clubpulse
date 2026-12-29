@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { STAGE_RATIO, StageContext } from './stage';
 
 /** True when the visitor asks for reduced motion. Evaluated after mount so server and client markup match. */
 export function usePrefersReducedMotion(): boolean {
@@ -91,13 +92,13 @@ export function ScrollStory({ steps, id, indexLabel = 'Step' }: { steps: StorySt
     return () => io.disconnect();
   }, [steps.length]);
   return (
+    <StageContext.Provider value={STAGE_RATIO}>
     <div className="pub-story" id={id}>
       <ol className="pub-story-steps" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {steps.map((s, i) => (
           <li key={s.label} ref={(el) => { refs.current[i] = el; }} data-i={i} data-active={active === i} className="pub-story-step">
-            <span className="pub-story-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <div>
-              <p className="pub-eyebrow">{indexLabel} {i + 1} of {steps.length}: {s.label}</p>
+              <p className="pub-eyebrow">{s.label}</p>
               <h3 className="pub-display" data-size="h2" style={{ marginBottom: 16 }}>{s.title}</h3>
               <div className="pub-prose">{s.body}</div>
             </div>
@@ -106,8 +107,12 @@ export function ScrollStory({ steps, id, indexLabel = 'Step' }: { steps: StorySt
         ))}
       </ol>
       <div className="pub-story-visuals">
+        <ol className="pub-story-progress" aria-label="Progress through the five stages">
+          {steps.map((s, i) => <li key={s.label} data-state={i < active ? 'done' : i === active ? 'now' : 'next'} aria-current={i === active ? 'step' : undefined}><span className="pub-sr">{s.label}</span></li>)}
+        </ol>
         {steps.map((s, i) => <div key={s.label} className="pub-story-visual" data-active={active === i} aria-hidden={active !== i}>{s.visual}</div>)}
       </div>
     </div>
+    </StageContext.Provider>
   );
 }

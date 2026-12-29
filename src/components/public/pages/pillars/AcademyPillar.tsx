@@ -154,9 +154,9 @@ export default function AcademyPillar() {
         <Wrap>
           <Eyebrow colour={TEAL}>Who uses it</Eyebrow>
           <RoleRows items={[
-            ['Players', '/roles/players', 'Work through a plan between net sessions.'],
-            ['Coaches', '/roles/coaches', 'Assign short drills to match the cue you sent.'],
-            ['Parents', '/roles/parents', 'See the next session and the drills that go with it.'],
+            { name: "Players", text: "Work through a plan between net sessions.", detail: "Follow short lessons and drills that are matched to your priority, at nets or at home.", benefits: ["Drill plans matched to your fix", "Demonstrations to follow", "Levels that open in order"], href: "/roles/players", cta: "Explore the player experience" },
+            { name: "Coaches", text: "Assign short drills to match the cue you sent.", detail: "Assign short drills in one step, so the next net session has a purpose.", benefits: ["Drills matched to your cue", "Short plans players can follow alone"], href: "/roles/coaches", cta: "Explore the coaching experience" },
+            { name: "Parents", text: "See the next session and the drills that go with it.", detail: "See the next session and the drills that go with it, through a linked junior account.", benefits: ["The next session at a glance", "The drills that go with it"], href: "/roles/parents", cta: "Explore the parent experience" },
           ]} />
         </Wrap>
       </Band>
