@@ -220,6 +220,7 @@
 .pub-home{background:var(--pub-navy)}
 .pub-home [data-su-root]{position:relative;min-height:100vh;background:var(--pub-navy)}
 .pub-home #scroll-container{position:relative;overflow:visible;height:auto}
+html[data-su-restore] .pub-home #loader{display:none!important}
 .pub-home #loader{position:fixed;inset:0;z-index:200;background:var(--pub-navy);display:flex;align-items:center;overflow:hidden;pointer-events:none}
 .pub-home #loader [data-skip]{position:absolute;right:max(20px,2vw);bottom:max(20px,2vw);z-index:2;pointer-events:auto;cursor:pointer;min-height:44px;padding:0 10px;background:transparent;border:0;color:rgba(255,255,255,.9);font-family:var(--pub-body);font-size:13px;font-weight:600;letter-spacing:.08em}
 .pub-home #loader [data-skip]:focus-visible{outline:3px solid var(--pub-lime)}

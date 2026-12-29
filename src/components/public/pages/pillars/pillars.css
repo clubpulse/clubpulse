@@ -161,3 +161,4 @@
 .pub .pp-acc-link{justify-self:start;font-weight:600;color:var(--band-fg);text-underline-offset:.2em}
 @media (min-width:768px){.pub .pp-acc-btn{grid-template-columns:minmax(0,4fr) minmax(0,6fr) 28px}.pub .pp-acc-btn .pp-role-text{grid-column:2;grid-row:1}.pub .pp-acc-icon{grid-column:3;grid-row:1}.pub .pp-acc-body{margin-left:calc(40% + 12px)}}
 @media (prefers-reduced-motion:reduce){.pub .pp-acc-panel,.pub .pp-acc-icon::before,.pub .pp-acc-icon::after{transition:none}}
+.pub .pp-acc[data-instant] .pp-acc-panel,.pub .pp-acc[data-instant] .pp-acc-icon::before,.pub .pp-acc[data-instant] .pp-acc-icon::after{transition:none!important}

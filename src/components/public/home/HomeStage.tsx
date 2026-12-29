@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 import { PublicNav } from '../PublicNav';
 import { HERO_REPLAY_EVENT } from '@/lib/marketing/routes';
 import { initMotion } from '@/components/v6/motion';
@@ -53,7 +55,7 @@ function entryStartFor(): number {
 /* Runs from the server HTML, before hydration: a press on Skip (or any key or pointer press) made while the page is still loading is remembered,
    and the engine honours it on start. Inert once the engine has started. */
 const EARLY_SKIP_GUARD =
-  "(function(){var f=function(){if(!window.__suEngine)window.__suSkip=true};document.addEventListener('pointerdown',f,true);document.addEventListener('keydown',f,true);document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-skip]'))f()},true)})();";
+  "(function(){try{var n=performance.getEntriesByType('navigation')[0],s=window.sessionStorage;if(n&&n.type==='back_forward'&&s.getItem('su-home-y')!==null&&s.getItem('su-home-intent')!=='1')document.documentElement.setAttribute('data-su-restore','1')}catch(e){}})();(function(){var f=function(){if(!window.__suEngine)window.__suSkip=true};document.addEventListener('pointerdown',f,true);document.addEventListener('keydown',f,true);document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-skip]'))f()},true)})();";
 
 export function HomeStage({ children }: { children: ReactNode }) {
   const [run, setRun] = useState(0);
@@ -61,9 +63,24 @@ export function HomeStage({ children }: { children: ReactNode }) {
   const firstStart = useRef<number | null>(null);
   const mode = useRef<'play' | 'restore' | null>(null);
 
+  // Decide the entry before the first paint. On Back or Forward the overlay is hidden through the data-su-restore attribute, so it never
+  // shows, and the saved scroll position is put back at once instead of resetting to the top first.
+  useIsoLayoutEffect(() => {
+    if (mode.current === null) mode.current = entryMode();
+    const root = document.documentElement;
+    if (mode.current === 'restore') {
+      root.setAttribute('data-su-restore', '1');
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      const y = Number(ss.get(HOME_Y_KEY) ?? 0) || 0;
+      window.scrollTo(0, y);
+    } else {
+      root.removeAttribute('data-su-restore');
+    }
+  }, []);
+
   // Replay triggers that happen while this page stays mounted.
   useEffect(() => {
-    const again = () => { window.scrollTo(0, 0); setRun((n) => n + 1); };
+    const again = () => { document.documentElement.removeAttribute('data-su-restore'); window.scrollTo(0, 0); setRun((n) => n + 1); };
     window.addEventListener(HERO_REPLAY_EVENT, again);
     return () => { window.removeEventListener(HERO_REPLAY_EVENT, again); };
   }, []);
@@ -96,6 +113,7 @@ export function HomeStage({ children }: { children: ReactNode }) {
     const root = hostRef.current?.querySelector<HTMLElement>('[data-su-root]');
     if (!root) return;
     if (mode.current === null) mode.current = run === 0 ? entryMode() : 'play';
+    if (run > 0) document.documentElement.removeAttribute('data-su-restore');
     const restore = run === 0 && mode.current === 'restore';
     let timers: number[] = [];
     if (restore) {

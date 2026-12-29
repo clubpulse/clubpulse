@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react';
 import { Band, Btn, Display, Lede, Wrap } from '../../primitives';
 import './pillars.css';
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /**
  * A captured product screen cropped to the part that matters. `crop` is x, y, w, h as fractions of the source capture.
@@ -67,16 +69,35 @@ export type RoleItem = { name: string; text: string; detail: string; benefits: s
  */
 export function RoleRows({ items, label = 'Who it is for' }: { items: RoleItem[]; label?: string }) {
   const [open, setOpen] = useState<number | null>(null);
+  const [instant, setInstant] = useState(false);
   const base = useId();
+  const key = `su-acc:${label}`;
+  // Put the expanded row back after Back or Forward. It is applied before paint with the transition off, so it does not animate open.
+  useIsoLayoutEffect(() => {
+    try {
+      const v = window.sessionStorage.getItem(key);
+      const n = v === null ? NaN : Number(v);
+      if (Number.isInteger(n) && n >= 0 && n < items.length) {
+        setInstant(true);
+        setOpen(n);
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => setInstant(false)));
+      }
+    } catch { /* storage is optional */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const choose = (next: number | null) => {
+    setOpen(next);
+    try { if (next === null) window.sessionStorage.removeItem(key); else window.sessionStorage.setItem(key, String(next)); } catch { /* storage is optional */ }
+  };
   return (
-    <div className="pp-acc" role="group" aria-label={label}>
+    <div className="pp-acc" role="group" aria-label={label} data-instant={instant || undefined}>
       {items.map((it, i) => {
         const on = open === i;
         const pid = `${base}-p${i}`;
         return (
           <div key={it.name} className="pp-acc-item" data-open={on}>
             <h3 className="pp-acc-h">
-              <button type="button" className="pp-acc-btn" aria-expanded={on} aria-controls={pid} onClick={() => setOpen(on ? null : i)}>
+              <button type="button" className="pp-acc-btn" aria-expanded={on} aria-controls={pid} onClick={() => choose(on ? null : i)}>
                 <span className="pp-role-name">{it.name}</span>
                 <span className="pp-role-text">{it.text}</span>
                 <span className="pp-acc-icon" aria-hidden="true" />
