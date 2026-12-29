@@ -1,9 +1,10 @@
 'use client';
 
 // Video-first analysis results. Presentation only: every number arrives as a prop from the analysis that already ran.
-// Not yet wired into AnalyseClient; it is used by the design preview so the layout can be reviewed first.
+// Used live by AnalyseClient after a clip is analysed, and by the design preview. The video is driven from here (play, pause, speed,
+// scrubbing). The measurements and figure are those of the measured key position, and the labels say so.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import type { MetricResult } from '@/lib/analysis/pose-metrics';
@@ -31,6 +32,10 @@ export type AnalysisResultProps = {
   trend: Trend | null;
   replayHref: string | null;
   drillsHref: string | null;
+  /** Opens the in-page 3D replay when there is no separate route for it. */
+  onOpenReplay?: () => void;
+  /** Which moment the metrics and the figure belong to (the measured key position). Defaults to the last moment. */
+  measuredKey?: string;
 };
 
 const SPEEDS = [0.25, 0.5, 1] as const;
@@ -38,12 +43,22 @@ const band = (score: number) => (score >= 85 ? 'On target' : score >= 60 ? 'Clos
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${String(Math.round((s % 1) * 10))}`;
 
 export function AnalysisResultView(p: AnalysisResultProps) {
-  const [t, setT] = useState(p.moments[2]?.at ?? 0);
+  const measured = p.moments.find((m) => m.key === p.measuredKey) ?? p.moments[p.moments.length - 1];
+  const [t, setT] = useState(measured?.at ?? 0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(0.5);
-  const hasVideo = Boolean(p.src);
+  const [failed, setFailed] = useState(false);
+  const vref = useRef<HTMLVideoElement>(null);
+  const hasVideo = Boolean(p.src) && !failed;
+  useEffect(() => { const v = vref.current; if (v) v.playbackRate = speed; }, [speed, hasVideo]);
+  useEffect(() => {
+    const v = vref.current; if (!v) return;
+    if (playing) { void v.play().catch(() => setPlaying(false)); } else v.pause();
+  }, [playing]);
+  useEffect(() => { const v = vref.current; if (v && !playing && Math.abs(v.currentTime - t) > 0.02) v.currentTime = t; }, [t, playing]);
   const step = 1 / 30;
   const active = p.moments.reduce((a, m) => (Math.abs(m.at - t) < Math.abs(a.at - t) ? m : a), p.moments[0]);
+  if (!active) return null;
 
   return (
     <div className="v8-ar">
@@ -59,12 +74,13 @@ export function AnalysisResultView(p: AnalysisResultProps) {
         <section className="v8-ar-stage" aria-label="Video">
           <div className="v8-ar-frame">
             {hasVideo ? (
-              <video src={p.src ?? undefined} poster={p.poster ?? undefined} playsInline muted controls={false} />
+              <video ref={vref} src={p.src ?? undefined} poster={p.poster ?? undefined} playsInline muted controls={false} preload="auto" aria-label="The analysed clip"
+                onTimeUpdate={(e) => { if (playing) setT(e.currentTarget.currentTime); }} onEnded={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); }} />
             ) : p.poster ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={p.poster} alt="" />
             ) : null}
-            {!hasVideo && <p className="v8-ar-note" role="status">Still image only. Footage is unavailable; the measurements come from the saved analysis.</p>}
+            {!hasVideo && <p className="v8-ar-note" role="status">The clip could not be played here. The measurements come from the analysis you just ran.</p>}
             <span className="v8-ar-chip">{active.label}</span>
           </div>
 
@@ -90,7 +106,7 @@ export function AnalysisResultView(p: AnalysisResultProps) {
           </div>
 
           <table className="v8-ar-table">
-            <caption className="v8-eyebrow">Measured at {active.label.toLowerCase()}</caption>
+            <caption className="v8-eyebrow">Measured at {(measured ?? active).label.toLowerCase()}</caption>
             <thead><tr><th scope="col">Measure</th><th scope="col">You</th><th scope="col">Target</th><th scope="col">Reading</th></tr></thead>
             <tbody>
               {p.metrics.map((m) => (
@@ -112,12 +128,13 @@ export function AnalysisResultView(p: AnalysisResultProps) {
             <p className="v8-ar-cue">{p.focus.cue}</p>
           </div>
           <div className="v8-ar-fig">
-            <p className="v8-eyebrow">Your figure at {active.label.toLowerCase()}</p>
+            <p className="v8-eyebrow">Your figure at {(measured ?? active).label.toLowerCase()}</p>
             <PoseFigure pose={p.pose} width={p.poseSize[0]} height={p.poseSize[1]} metrics={p.metrics} mode="batting" hand="right" view="side" size={300} />
             <p className="v8-ar-legend">Gold is on target, amber is close, red needs work. Readings are estimates from the video, not a coaching verdict.</p>
           </div>
           <div className="v8-ar-links">
-            {p.replayHref && <Link href={p.replayHref} className="v8-btn" data-variant="primary">Open 3D replay</Link>}
+            {p.onOpenReplay && <button type="button" className="v8-btn" data-variant="primary" onClick={p.onOpenReplay}>Open 3D replay</button>}
+            {p.replayHref && !p.onOpenReplay && <Link href={p.replayHref} className="v8-btn" data-variant="primary">Open 3D replay</Link>}
             {p.drillsHref && <Link href={p.drillsHref} className="v8-btn" data-variant="ghost">Academy drills for this focus</Link>}
           </div>
           <ComparisonPanel comparison={p.comparison} trend={p.trend} title="Against your last clip" />

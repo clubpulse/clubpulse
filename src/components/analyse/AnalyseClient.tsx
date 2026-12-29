@@ -44,6 +44,7 @@ import { readBat } from '@/lib/analysis/bat-read';
 import { contactLabel, scanContact, type ContactStill } from '@/lib/analysis/contact-still';
 import { phaseTimes, captureStills } from '@/lib/analysis/phase-stills';
 import { LowerThird, type LowerThirdStill } from '@/components/analyse/LowerThird';
+import { AnalysisResultView, type Moment } from '@/components/analyse/AnalysisResultView';
 import { lastFarFailure, MODEL_UNAVAILABLE, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
@@ -384,6 +385,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     onClipRef.current?.({ id, replay: clip ? { ...replayData(clip), at: String(id) } : null });
   }, []);
   const [phaseStills, setPhaseStills] = useState<LowerThirdStill[]>([]);
+  // Moments of the analysed clip, in seconds, for the video-first review (the measured key position is always one of them)
+  const [reviewMoments, setReviewMoments] = useState<Moment[]>([]);
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; display?: NormalizedLandmark[][]; world?: Array<NormalizedLandmark[] | null>; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
@@ -550,6 +553,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     recordingRef.current = null;
     replayRef.current = null;
     setPhaseStills([]);
+    setReviewMoments([]);
     liveProbe.current = { t0: 0, frames: [], locked: false };
     setReplaying(false);
     const video = videoRef.current;
@@ -913,8 +917,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
     // Stance, bat-lift and contact stills for the lower-third, read from the landmarks already measured
     setPhaseStills([]);
+    setReviewMoments(fromFile ? [{ key: 'key', label: 'Key position', at: recording.times[analysis.keyFrame] ?? 0 }] : []);
     if (fromFile && settingsRef.current.mode === 'batting' && video.currentSrc) {
       const phases = phaseTimes(recording.frames, recording.times, analysis.keyFrame, still?.kind === 'ball' ? still.time : undefined);
+      if (phases.length) setReviewMoments(phases.map((ph) => ({ key: ph.key === 'contact' ? 'key' : ph.key, label: ph.key === 'contact' ? 'Contact' : ph.label, at: ph.time })));
       void captureStills(video.currentSrc, phases).then(setPhaseStills).catch(() => setPhaseStills([]));
     }
 
@@ -1837,6 +1843,33 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             style={{ transform: mirrored ? 'scaleX(-1)' : undefined }} />
         </div>
         </div>
+
+        {fileShown && phase === 'done' && results && overall !== null && detail && reviewMoments.length > 0 && videoRef.current?.currentSrc && (() => {
+          const far = detail.farPx !== undefined;
+          const tooSmall = far ? (detail.farPx as number) < SMALL_PLAYER_PX : detail.playerSize < 0.36;
+          const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch: false });
+          // Same gate as the score card: a clip the analysis could not read well gets no review panel and no mark
+          if (hideOverallScore(detail.confidence, plan.withhold, far, results)) return null;
+          const fix = topFix(results);
+          const weak = weakestMeasure(results);
+          const dur = videoRef.current?.duration;
+          const lastAt = reviewMoments[reviewMoments.length - 1]?.at ?? 0;
+          return (
+            <div className="mt-4" data-analysis-review>
+              <AnalysisResultView
+                title={`${mode === 'batting' ? 'Batting' : 'Bowling'} clip`} dateLabel="Just analysed" mark={overall}
+                poster={phaseStills.length ? phaseStills[phaseStills.length - 1].src : null} src={videoRef.current?.currentSrc ?? null}
+                duration={dur && Number.isFinite(dur) ? dur : lastAt + 1}
+                moments={reviewMoments} measuredKey="key"
+                pose={withBatLandmarks(detail.pose, results)} poseSize={[detail.width, detail.height]} metrics={results}
+                focus={{ heading: weak ? weak.label : 'Technical focus', cue: fix ? fix.fix : weak ? workOnPhrase(weak) : '' }}
+                comparison={compare.state === 'ready' ? compare.data ?? null : null} trend={compare.state === 'ready' ? compare.trend ?? null : null}
+                replayHref={null}
+                drillsHref={weak ? `/academy/lessons/${lessonIdForMark(weak.key, mode)}` : null}
+              />
+            </div>
+          );
+        })()}
 
         {fileShown && phase === 'done' && frameAt && frameAt.total > 1 && (
           <div className="mt-2 sm:mt-4 rounded-[10px] bg-[#252925] p-2 sm:p-3">
