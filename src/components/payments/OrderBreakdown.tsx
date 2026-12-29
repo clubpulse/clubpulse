@@ -1,7 +1,7 @@
 import { priceCheckout, pounds, type Promo } from '@/lib/payments/pricing';
 
 /**
- * Itemised order: base -> minus 20% verified club -> minus promo code -> minus Scores (500 = 1 pound).
+ * Itemised order: base -> minus 20% verified club -> minus promo code -> minus Scores (100 = 1 pound).
  * Uses the same pure function as the server, so what is shown is what is charged.
  */
 export function OrderBreakdown({
@@ -28,7 +28,7 @@ export function OrderBreakdown({
   const rows: [string, string][] = [['Price', pounds(b.basePence)]];
   if (verifiedClubMember && clubDiscountApplies) rows.push(['Verified club member, 20% off', `-${pounds(b.clubDiscountPence)}`]);
   if (promo) rows.push([promoLabel ? `Promo code ${promoLabel}` : 'Promo code', `-${pounds(b.promoDiscountPence)}`]);
-  if (b.scoresDiscountPence > 0) rows.push([`${b.scoresUsed} Scores (500 = £1)`, `-${pounds(b.scoresDiscountPence)}`]);
+  if (b.scoresDiscountPence > 0) rows.push([`${b.scoresUsed} Scores (100 = £1)`, `-${pounds(b.scoresDiscountPence)}`]);
   return (
     <dl aria-label="Order breakdown" style={{ margin: 0, display: 'grid', gap: 4, fontSize: 13, textAlign: 'left' }}>
       {rows.map(([k, v]) => (

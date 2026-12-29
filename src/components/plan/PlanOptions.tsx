@@ -42,7 +42,7 @@ export function PlanOptions({ offer, verifiedClubMember = false }: { offer: Offe
         <input className="p10c-field" value={promo} onChange={(e) => setPromo(e.target.value)} autoComplete="off" />
       </label>
       <p className="p10c-muted">
-        Paid monthly and renews each month until you cancel. The order is price, minus 20% if you are a verified club member, minus your promo code, minus Scores (500 = £1). You can cancel at any time from this page.
+        Paid monthly and renews each month until you cancel. The order is price, minus 20% if you are a verified club member, minus your promo code, minus Scores (100 = £1). You can cancel at any time from this page.
         Payment is taken securely by Square on the web; SHIFTUP never sees your card number.
       </p>
     </div>

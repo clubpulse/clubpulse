@@ -13,7 +13,7 @@ export default async function PromoAdmin() {
   const { data } = await createAdminClient().from('promo_codes').select('*').order('created_at', { ascending: false });
   return (
     <>
-      <PageHeader title="Square Promo Codes & Discounts" description="Codes are checked on the server at checkout. Order of savings: base price, minus 20% verified club, minus promo code, minus Scores (500 = £1), never below £0.00." />
+      <PageHeader title="Square Promo Codes & Discounts" description="Codes are checked on the server at checkout. Order of savings: base price, minus 20% verified club, minus promo code, minus Scores (100 = £1), never below £0.00." />
       <AdminForm url="/api/admin/promo-codes" action="create" submit="Create code" numbers={['percent', 'maxRedemptions']} pounds={['fixedPence']}>
         <Field label="Code" name="code" placeholder="SPRING10" />
         <label className="grid gap-1 text-xs font-semibold uppercase tracking-wide text-neutral-400">Type
