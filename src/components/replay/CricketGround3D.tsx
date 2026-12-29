@@ -186,10 +186,10 @@ function buildBody() {
     grille.forEach((bar, k) => { bar.position.copy(v(headC)).addScaledVector(face, 0.118).add(new THREE.Vector3(0, -0.01 - k * 0.032, 0)); bar.quaternion.copy(peak.quaternion); });
     gloves[0].position.copy(v(mid(p[15], p[19]))); gloves[1].position.copy(v(mid(p[16], p[20])));
     const held = batFor(p);
-    // Presentation only: the estimated bat sits on the body's centre line, so the pads hide it. Nudge it onto the pad faces.
+    // Presentation only: the estimated bat sits on the body's centre line, so the pads hide it. Place it on the pad faces.
     const fwd = v(retargetPose(p).chestFwd);
-    const h = { x: held.shoulder.x + fwd.x * 0.1, y: held.shoulder.y, z: held.shoulder.z + fwd.z * 0.1 };
-    const toe = { x: held.toe.x + fwd.x * 0.1, y: held.toe.y, z: held.toe.z + fwd.z * 0.1 };
+    const h = { x: held.shoulder.x + fwd.x * 0.16, y: held.shoulder.y, z: held.shoulder.z + fwd.z * 0.16 };
+    const toe = { x: held.toe.x + fwd.x * 0.16, y: held.toe.y, z: held.toe.z + fwd.z * 0.16 };
     const dir = v(toe).sub(v(h)).normalize();
     const faceDir = new THREE.Vector3(0, 0, 1);
     const yA = dir.clone().negate(); // blade hangs along -y of the bat group, so +y points back up the handle
@@ -305,7 +305,7 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
         kneeL: w3(t.kneeL), kneeR: w3(t.kneeR), elbowL: w3(t.elbowL), elbowR: w3(t.elbowR),
       });
       // Presentation only: keep the estimated bat on the pad faces so a stance is readable. Grip-to-toe direction is unchanged.
-      const hold = d3(t.chestFwd).multiplyScalar(0.1);
+      const hold = d3(t.chestFwd).multiplyScalar(0.16);
       figure.setBat(w3(t.bat.grip).add(hold), w3(t.bat.toe).add(hold), d3(t.bat.face));
       if (dev) {
         // how far the rigged joints sit from the supported landmarks they follow (a check on the presentation, never an input to anything)
@@ -337,10 +337,10 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     draw(clamp01(positionRef.current));
 
     const camera = new THREE.PerspectiveCamera(38, width() / height(), 0.1, 400);
-    // Front three-quarter: a square side view hides the stance bat behind the near pad.
-    camera.position.set(2.85, 1.5, crease - 2.35);
+    // Front three-quarter from the bowler's side: a square side view shows only the bat edge, and the pads hide it.
+    camera.position.set(1.72, 1.46, crease - 3.28);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0.12, 0.88, crease);
+    controls.target.set(0.04, 0.9, crease);
     controls.enableDamping = true; controls.minDistance = 2; controls.maxDistance = 45; controls.maxPolarAngle = Math.PI / 2 - 0.04;
     controls.update();
 
