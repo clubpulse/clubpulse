@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const pages=['/','/roles/players','/roles/coaches','/roles/parents','/players/analysis','/players/community','/players/wellness','/players/academy','/for-clubs','/pricing','/scores','/about','/our-story','/safeguarding','/get-started'];
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Real intersection audit: heading text line boxes vs media, buttons, lede and other hero content, per viewport.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const base = process.argv[2] || 'http://localhost:3320';
