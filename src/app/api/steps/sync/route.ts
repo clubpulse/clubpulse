@@ -10,6 +10,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { calcStepsScores } from '@/lib/types/sport';
+import { refuseIfWellnessDenied } from '@/lib/wellness/eligibility-server';
 
 export async function POST(req: NextRequest) {
   const { supabase, user } = await getRequestAuth(req);
@@ -40,6 +41,13 @@ export async function POST(req: NextRequest) {
   }
   if (!['apple_health', 'health_connect', 'google_fit', 'expo_sensors'].includes(source)) {
     return NextResponse.json({ error: 'Invalid source' }, { status: 400 });
+  }
+
+  // A health platform (Apple Health, Health Connect, Google Fit) is not approved for junior accounts: closed pending a
+  // specific policy. The phone's own pedometer (expo_sensors) is not a health platform and is unchanged.
+  if (source !== 'expo_sensors') {
+    const denied = await refuseIfWellnessDenied(user.id, 'health_integrations');
+    if (denied) return denied;
   }
 
   // 1. Check if already logged today (idempotent — take the higher count)

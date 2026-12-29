@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
 import { requireUser } from '@/lib/auth/server';
 import { W } from '@/lib/wellness/v1';
+import { wellnessAccessFor } from '@/lib/wellness/eligibility-server';
+import { WellnessNotice } from '@/components/wellness/v1/WellnessNotice';
 import { WellnessFrame, card, eyebrow } from '@/components/wellness/v1/WellnessFrame';
 
 export const metadata: Metadata = { title: 'Fitness | Wellness' };
 
 export default async function FitnessPage() {
-  await requireUser();
+  const user = await requireUser();
+  const access = await wellnessAccessFor(user.id, 'fitness_programme');
+  if (!access.allowed) return <WellnessFrame current="fitness"><WellnessNotice decision={access} /></WellnessFrame>;
   const f = W.fitness;
   return (
     <WellnessFrame current="fitness">

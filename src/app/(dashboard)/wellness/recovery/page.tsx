@@ -5,6 +5,8 @@ import { adultGuidanceLabel, buildUpColumn, ecbRowForAge, isUnder13 } from '@/li
 import { W } from '@/lib/wellness/v1';
 import { AgeStep } from '@/components/wellness/v1/AgeStep';
 import { OversLog } from '@/components/wellness/v1/OversLog';
+import { wellnessAccessFor } from '@/lib/wellness/eligibility-server';
+import { WellnessNotice } from '@/components/wellness/v1/WellnessNotice';
 import { WellnessFrame, card, eyebrow } from '@/components/wellness/v1/WellnessFrame';
 
 export const metadata: Metadata = { title: 'Recovery and workload | Wellness' };
@@ -14,6 +16,9 @@ const td = { padding: 6, borderTop: '1px solid rgba(255,255,255,0.1)' } as const
 
 export default async function RecoveryPage() {
   const user = await requireUser();
+  const access = await wellnessAccessFor(user.id, 'recovery_education');
+  if (!access.allowed) return <WellnessFrame current="recovery"><WellnessNotice decision={access} /></WellnessFrame>;
+  const logAccess = await wellnessAccessFor(user.id, 'recovery_log');
   const { age } = await getAgeInfo(user.id);
   const r = W.recovery;
   const w = r.workload;
@@ -58,7 +63,7 @@ export default async function RecoveryPage() {
             </div>
             <p style={{ margin: 0 }}>{w.growth}</p>
             <h3 style={eyebrow}>Overs log</h3>
-            <OversLog target={weekly?.target ?? '0-0'} />
+            {logAccess.allowed ? <OversLog target={weekly?.target ?? '0-0'} /> : <WellnessNotice decision={logAccess} />}
             {isUnder13(age) && <p style={{ margin: 0, color: 'rgba(255,255,255,0.8)' }}>Ask a grown-up or your coach to check these with you.</p>}
           </>
         )}

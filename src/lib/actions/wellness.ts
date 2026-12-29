@@ -11,6 +11,7 @@ const ALL_CHECKLIST_ITEM_IDS: ReadonlySet<string> = new Set(ROUTINE_BLOCKS.map((
 import type { ActionResult } from '@/lib/types/action';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { lockedAction } from '@/lib/account/lock';
+import { wellnessDeniedAction } from '@/lib/wellness/eligibility-server';
 import { cleanRoutine, type ReadinessDay } from '@/lib/wellness/trend';
 import {
   deleteRecoveryFor, friendly, readinessTrendFor, recoveryLogFor, saveReadinessFor, saveRecoveryFor,
@@ -25,6 +26,7 @@ export type WellnessToday = {
 
 export async function getWellnessToday(): Promise<ActionResult<WellnessToday>> {
   const user = await requireUser();
+  { const denied = await wellnessDeniedAction(user.id, 'checkin'); if (denied) return denied; }
   const supabase = await createClient();
   const date = ukToday();
   const [r, t] = await Promise.all([
@@ -38,6 +40,7 @@ export async function getWellnessToday(): Promise<ActionResult<WellnessToday>> {
 
 export async function saveReadiness(input: unknown): Promise<ActionResult<null>> {
   const user = await requireUser();
+  { const denied = await wellnessDeniedAction(user.id, 'checkin'); if (denied) return denied; }
   const denied = await lockedAction(user.id);
   if (denied) return denied;
   const r = await saveReadinessFor(user.id, input);
@@ -47,6 +50,7 @@ export async function saveReadiness(input: unknown): Promise<ActionResult<null>>
 
 export async function setChecklistTick(itemId: string, ticked: boolean): Promise<ActionResult<null>> {
   const user = await requireUser();
+  { const denied = await wellnessDeniedAction(user.id, 'routine'); if (denied) return denied; }
   const denied = await lockedAction(user.id);
   if (denied) return denied;
   if (!ALL_CHECKLIST_ITEM_IDS.has(itemId)) return { success: false, error: 'Unknown checklist item.' };
@@ -64,11 +68,13 @@ export async function setChecklistTick(itemId: string, ticked: boolean): Promise
 
 export async function getReadinessTrend(): Promise<ActionResult<{ days: string[]; rows: ReadinessDay[] }>> {
   const user = await requireUser();
+  { const denied = await wellnessDeniedAction(user.id, 'checkin'); if (denied) return denied; }
   return readinessTrendFor(user.id);
 }
 
 export async function getMyRoutine(): Promise<ActionResult<{ itemIds: string[]; ticks: string[] }>> {
   const user = await requireUser();
+  { const denied = await wellnessDeniedAction(user.id, 'routine'); if (denied) return denied; }
   const supabase = await createClient();
   const [r, t] = await Promise.all([
     supabase.from('wellness_routines').select('item_ids').eq('user_id', user.id).maybeSingle(),
@@ -81,6 +87,7 @@ export async function getMyRoutine(): Promise<ActionResult<{ itemIds: string[]; 
 
 export async function saveMyRoutine(ids: unknown): Promise<ActionResult<null>> {
   const user = await requireUser();
+  { const denied = await wellnessDeniedAction(user.id, 'routine'); if (denied) return denied; }
   const denied = await lockedAction(user.id);
   if (denied) return denied;
   const clean = cleanRoutine(ids, ALL_CHECKLIST_ITEM_IDS);
@@ -95,11 +102,13 @@ export type RecoveryRow = Recovery;
 
 export async function getRecoveryLog(): Promise<ActionResult<RecoveryRow[]>> {
   const user = await requireUser();
+  { const denied = await wellnessDeniedAction(user.id, 'recovery_log'); if (denied) return denied; }
   return recoveryLogFor(user.id);
 }
 
 export async function saveRecovery(input: unknown): Promise<ActionResult<null>> {
   const user = await requireUser();
+  { const denied = await wellnessDeniedAction(user.id, 'recovery_log'); if (denied) return denied; }
   const denied = await lockedAction(user.id);
   if (denied) return denied;
   const r = await saveRecoveryFor(user.id, input);
@@ -109,6 +118,7 @@ export async function saveRecovery(input: unknown): Promise<ActionResult<null>> 
 
 export async function deleteRecovery(id: string): Promise<ActionResult<null>> {
   const user = await requireUser();
+  { const denied = await wellnessDeniedAction(user.id, 'recovery_log'); if (denied) return denied; }
   const denied = await lockedAction(user.id);
   if (denied) return denied;
   const r = await deleteRecoveryFor(user.id, id);

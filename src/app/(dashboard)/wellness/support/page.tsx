@@ -3,6 +3,8 @@ import { requireUser } from '@/lib/auth/server';
 import { getAgeInfo } from '@/lib/academy-v1/age';
 import { isUnder13 } from '@/lib/academy-v1/rules';
 import { W } from '@/lib/wellness/v1';
+import { wellnessAccessFor } from '@/lib/wellness/eligibility-server';
+import { WellnessNotice } from '@/components/wellness/v1/WellnessNotice';
 import { WellnessFrame, card } from '@/components/wellness/v1/WellnessFrame';
 
 export const metadata: Metadata = { title: 'Support | Wellness' };
@@ -11,6 +13,8 @@ const tel = (how: string): string | null => { const m = /^Call ([\d ]+)$/.exec(h
 
 export default async function SupportPage() {
   const user = await requireUser();
+  const access = await wellnessAccessFor(user.id, 'support');
+  if (!access.allowed) return <WellnessFrame current="support"><WellnessNotice decision={access} /></WellnessFrame>;
   const { age } = await getAgeInfo(user.id);
   const s = W.support;
   const rows = isUnder13(age) ? [...s.rows].sort((a, b) => Number(/Childline|welfare/i.test(b.who)) - Number(/Childline|welfare/i.test(a.who))) : s.rows;

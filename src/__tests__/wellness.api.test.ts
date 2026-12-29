@@ -7,6 +7,7 @@ jest.mock('@/lib/wellness/service', () => ({
   saveRecoveryFor: jest.fn(async () => ({ success: true, data: null })),
   deleteRecoveryFor: jest.fn(async () => ({ success: true, data: null })),
 }));
+jest.mock('@/lib/wellness/eligibility-server', () => ({ wellnessDeniedAction: async () => null, refuseIfWellnessDenied: async () => null, wellnessAccessFor: async () => ({ allowed: true, reason: 'ok', message: null }) })); // RC1-C: the Wellness gate has its own tests (wellness.eligibility*.test.ts)
 jest.mock('@/lib/academy/service', () => ({ getCertificate: jest.fn(async (_u: string, k: string) => (k === 'skills' ? { name: 'Sam', title: 'Cricket skills', completedOn: '2026-11-22', graduate: false } : null)) }));
 
 import { NextRequest } from 'next/server';

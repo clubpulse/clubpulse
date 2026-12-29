@@ -2,12 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { W } from '@/lib/wellness/v1';
+import { wellnessAccessFor } from '@/lib/wellness/eligibility-server';
+import { WellnessNotice } from '@/components/wellness/v1/WellnessNotice';
 import { WellnessFrame, card } from '@/components/wellness/v1/WellnessFrame';
 
 export const metadata: Metadata = { title: 'Mental Skills | Wellness' };
 
 export default async function SkillsPage() {
-  await requireUser();
+  const user = await requireUser();
+  const access = await wellnessAccessFor(user.id, 'mental_skills');
+  if (!access.allowed) return <WellnessFrame current="skills"><WellnessNotice decision={access} /></WellnessFrame>;
   return (
     <WellnessFrame current="skills">
       <div style={{ display: 'grid', gap: 10 }}>

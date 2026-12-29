@@ -37,10 +37,10 @@ describe('launch bottom bar', () => {
     expect(bottomLinksFor(both, 'player').map((l) => l.label)).toEqual(PLAYER_BAR);
   });
 
-  it('has no Community and no Wellness for a junior', () => {
-    expect(labels(aud(['player'], { junior: true }))).toEqual(['Home', 'Analysis', 'Academy']);
+  it('has no Community for a junior and keeps Wellness, which the server gates (RC1-C)', () => {
+    expect(labels(aud(['player'], { junior: true }))).toEqual(['Home', 'Analysis', 'Wellness', 'Academy']);
     expect(labels(aud([], { junior: true }))).not.toContain('Community');
-    expect(labels(aud(['player'], { junior: true }))).not.toContain('Wellness');
+    expect(labels(aud(['player'], { junior: true }))).toContain('Wellness');
   });
 
   it('keeps Profile, Fixtures and club admin off the player bar', () => {
