@@ -12,7 +12,7 @@ import { NetLabClient } from '@/components/analyse/NetLabClient';
 import { ListRow, PageTitle } from '@/components/app/blocks';
 import { batMetrics, comparison, sidePose, trajectory, trend, SIZE } from './fixtures';
 import { TodayPreview, ProgressPreview, SchedulePreview, HomePreview, StatesPreview } from './playerHome';
-import { Replay, EmptyReplay, NetLabDiagramsPreview } from './clients';
+import { Replay, EmptyReplay, NetLabDiagramsPreview, NetLabReviewPreview } from './clients';
 import { RolePreview, RoleNotHeldPreview, MyJuniorsPreview, JuniorRecordPreview, ConsentPreview, CoachListPreview, CoachScreen, ClubPreview, StatesPreview as RoleStatesPreview } from './phase08';
 import { FinancePreview, JoinPreview, FixturesPreview, SquadPreview } from './phase08c';
 import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, WellnessOverviewPreview, CommunityFeedPreview, CommunityClosedPreview } from './phase07';
@@ -62,7 +62,8 @@ export const SCREENS: Screen[] = [
   { id: 'ball-tracking', priority: 1, title: 'Ball tracking workspace', component: 'BallTrackClient', state: 'empty', render: () => <Box label="no clip chosen"><BallTrackClient /></Box> },
   { id: 'pitch-map', priority: 1, title: 'Pitch map and ball trajectory', component: 'analysis/PitchMap (canvas)', state: 'populated', render: () => (
     <Box label="invented pitch point and path"><PitchMapCanvas pitchMap={{ px: 0.52, py: 0.34 }} trajectory={trajectory} resolution={{ w: 640, h: 480 }} speedKph={118} swingPx={9} bounceFrame={14} /></Box>) },
-  { id: 'net-lab', priority: 1, title: 'Net Lab workspace', component: 'NetLabClient', state: 'empty', render: () => <Box label="no session"><NetLabClient /></Box> },
+  { id: 'net-lab', priority: 1, title: 'Net Lab workspace', component: 'NetLabClient', state: 'empty', render: () => <Box label="no session"><NetLabClient fixture /></Box> },
+  { id: 'net-lab-review', priority: 1, title: 'Net Lab review workspace', component: 'NetLabReview', state: 'populated', render: () => <NetLabReviewPreview /> },
   { id: 'net-lab-diagrams', priority: 1, title: 'Net Lab pitch map and wagon wheel', component: 'NetLabDiagrams', state: 'populated', render: () => <NetLabDiagramsPreview /> },
   { id: 'replay-3d', priority: 1, title: '3D movement replay', component: 'ReplayViewer, CricketGround3D', state: 'populated', render: () => <Replay /> },
   { id: 'replay-3d-empty', priority: 1, title: '3D replay, nothing to show', component: 'ReplayEmpty', state: 'empty', render: () => <EmptyReplay /> },
