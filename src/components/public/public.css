@@ -54,7 +54,7 @@
 .pub-display{font-family:var(--pub-display);font-weight:800;letter-spacing:-.015em;margin:0;text-wrap:balance}
 .pub-display[data-size="xl"]{font-size:var(--pub-fs-display-xl);line-height:.9}
 .pub-display[data-size="l"]{font-size:var(--pub-fs-display-l);line-height:.92}
-.pub-display[data-size="h2"]{font-size:var(--pub-fs-h2);line-height:1}
+.pub-display[data-size="h2"]{font-size:var(--pub-fs-h2);line-height:1.04}
 .pub-display[data-size="h3"]{font-size:var(--pub-fs-h3);line-height:1.1;letter-spacing:-.005em}
 .pub-display em{font-style:normal;color:var(--band-accent,var(--pub-lime))}
 .pub-eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 20px;font-size:var(--pub-fs-label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--band-muted,var(--pub-muted-on-dark))}
@@ -106,7 +106,8 @@
 .pub-photo{position:relative;margin:0;width:100%;aspect-ratio:var(--ratio,4/3);background:var(--pub-carbon,#101211);color:var(--pub-muted-on-dark);overflow:hidden;container-type:inline-size}
 .pub-photo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pub-photo-credit{position:absolute;right:0;bottom:0;padding:6px 10px;font-size:12px;line-height:1.3;color:var(--pub-ivory);background:rgba(16,18,17,.72)}
-.pub-photo-slate{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:clamp(24px,6cqi,40px);background:var(--pub-forest,#10251E);color:var(--pub-ivory)}
+.pub-photo.is-slot{overflow:visible;display:flex;flex-direction:column}
+.pub-photo-slate{position:relative;flex:1 1 auto;width:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:clamp(24px,6cqi,40px);background:var(--pub-forest,#10251E);color:var(--pub-ivory)}
 .pub-photo-slate::before{content:"";position:absolute;inset:14px;border:1px solid rgba(245,244,239,.22);pointer-events:none}
 .pub-photo-tick{position:absolute;width:22px;height:22px;border:0 solid var(--pub-lime);pointer-events:none}
 .pub-photo-tick[data-c="tl"]{left:14px;top:14px;border-left-width:3px;border-top-width:3px}
@@ -262,3 +263,4 @@
 /* Spans without an explicit start flow onto the next free column (tablet and up). */
 @media (min-width:768px){.pub .pub-grid>[class*="pub-span-"]:not([class*="pub-start-"]){grid-column-start:auto}}
 @container (max-width:360px){.pub-photo-spec{display:none}.pub-photo-brief{font-size:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}}
+@media (max-width:359px){.pub{--pub-fs-display-xl:68px}}

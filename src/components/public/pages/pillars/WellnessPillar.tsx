@@ -19,7 +19,7 @@ function TrendLine() {
   return (
     <svg ref={ref} className="pub-draw pp-trend" viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Illustrative trend of a 1 to 5 scale over eight weeks, moving between 2 and 4.">
       {[1, 2, 3, 4, 5].map((v) => (
-        <g key={v}><path d={`M${px} ${y(v)}H${w - px}`} stroke="currentColor" strokeWidth="1" opacity=".25" /><text x="8" y={y(v) + 5} fontSize="14" fill="currentColor" opacity=".8" fontFamily="var(--pub-body)">{v}</text></g>
+        <g key={v}><path d={`M${px} ${y(v)}H${w - px}`} stroke="currentColor" strokeWidth="1" opacity=".25" /><text x="8" y={y(v) + 5} fontSize="18" fill="currentColor" opacity=".8" fontFamily="var(--pub-body)">{v}</text></g>
       ))}
       <path className="pub-stroke" pathLength={1} fill="none" d={d} stroke={PINK} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
       {TREND.map((v, i) => <circle key={i} className="pub-fade" cx={x(i)} cy={y(v)} r="6" fill={PINK} />)}

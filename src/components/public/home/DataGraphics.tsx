@@ -29,8 +29,10 @@ export function DeliveryMap() {
           <g key={name}>
             {i % 2 === 0 ? <rect x="150" y={y1} width="120" height={y0 - y1} fill="rgba(245,244,239,.07)" /> : null}
             <line x1="120" x2="300" y1={y1} y2={y1} stroke={GRID} />
-            <text x="112" y={Math.min(y0, 470) - 6 > y1 ? (y1 + Math.min(y0, y1 + 40)) / 2 + 4 : y1 + 14} textAnchor="end" fontSize="12" fill={FAINT} fontFamily="var(--font-inter), sans-serif">{name}</text>
-            <text x="308" y={y0 - 4} fontSize="10.5" fill="rgba(245,244,239,.4)" fontFamily="var(--font-inter), sans-serif">{a} m</text>
+            <text x="112" y={Math.min(y0, 470) - 6 > y1 ? (y1 + Math.min(y0, y1 + 40)) / 2 + 5 : y1 + 17} textAnchor="end" fontSize="17" fill={FAINT} fontFamily="var(--font-inter), sans-serif">
+              {name === 'Back of a length' ? (<><tspan x="112" dy="-9">Back of</tspan><tspan x="112" dy="17">a length</tspan></>) : name}
+            </text>
+            <text x="308" y={y0 - 4} fontSize="16" fill="rgba(245,244,239,.55)" fontFamily="var(--font-inter), sans-serif">{a} m</text>
           </g>
         );
       })}
@@ -38,13 +40,13 @@ export function DeliveryMap() {
       {/* batter's and bowler's stumps */}
       {[0, 1, 2].map((i) => <line key={`b${i}`} x1={202 + i * 8} x2={202 + i * 8} y1={STUMPS_Y} y2={STUMPS_Y + 12} stroke={INK} strokeWidth="2" />)}
       {[0, 1, 2].map((i) => <line key={`w${i}`} x1={202 + i * 8} x2={202 + i * 8} y1={yFor(20.12) - 12} y2={yFor(20.12)} stroke={INK} strokeWidth="2" />)}
-      <text x="210" y="24" textAnchor="middle" fontSize="11" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">BOWLER</text>
-      <text x="210" y="552" textAnchor="middle" fontSize="11" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">BATTER</text>
+      <text x="210" y="22" textAnchor="middle" fontSize="16" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">BOWLER</text>
+      <text x="210" y="554" textAnchor="middle" fontSize="16" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">BATTER</text>
       {BALLS.map(([x, m, o], i) => (
         <g key={i}>
           <path d={`M${206 + (i - 2.5) * 2} ${yFor(20.12) + 6} Q${(206 + x) / 2} ${(yFor(20.12) + yFor(m)) / 2} ${x} ${yFor(m)}`} fill="none" stroke={OUTCOME[o]} strokeOpacity=".4" strokeWidth="1.5" />
-          <circle cx={x} cy={yFor(m)} r="10" fill={OUTCOME[o]} />
-          <text x={x} y={yFor(m) + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0A1024" fontFamily="var(--font-inter), sans-serif">{i + 1}</text>
+          <circle cx={x} cy={yFor(m)} r="12" fill={OUTCOME[o]} />
+          <text x={x} y={yFor(m) + 5} textAnchor="middle" fontSize="16" fontWeight="700" fill="#0A1024" fontFamily="var(--font-inter), sans-serif">{i + 1}</text>
         </g>
       ))}
     </svg>
@@ -70,13 +72,13 @@ export function ShotMap() {
         const rad = (a * Math.PI) / 180;
         return <line key={i} x1={cx} y1={cy} x2={cx + R * l * Math.sin(rad)} y2={cy - R * l * Math.cos(rad)} stroke={SHOT_COL[r]} strokeWidth={r >= 4 ? 3 : 2} strokeLinecap="round" />;
       })}
-      <text x={cx} y="14" textAnchor="middle" fontSize="11" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">STRAIGHT</text>
-      <text x="12" y={cy + 4} fontSize="11" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">LEG SIDE</text>
-      <text x="388" y={cy + 4} textAnchor="end" fontSize="11" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">OFF SIDE</text>
+      <text x={cx} y="21" textAnchor="middle" fontSize="16" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">STRAIGHT</text>
+      <text x="12" y={cy + 5} fontSize="16" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">LEG SIDE</text>
+      <text x="388" y={cy + 5} textAnchor="end" fontSize="16" fill={FAINT} fontFamily="var(--font-inter), sans-serif" letterSpacing="1.2">OFF SIDE</text>
       {([[1, '1'], [2, '2'], [4, '4'], [6, '6']] as const).map(([r, t], i) => (
         <g key={t} transform={`translate(${40 + i * 88} 428)`}>
           <line x1="0" x2="22" y1="0" y2="0" stroke={SHOT_COL[r]} strokeWidth="3" strokeLinecap="round" />
-          <text x="30" y="4" fontSize="12" fill={INK} fontFamily="var(--font-inter), sans-serif">{t === '1' ? '1 run' : t + ' runs'}</text>
+          <text x="30" y="5" fontSize="16" fill={INK} fontFamily="var(--font-inter), sans-serif">{t === '1' ? '1 run' : t + ' runs'}</text>
         </g>
       ))}
     </svg>

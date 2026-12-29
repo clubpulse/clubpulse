@@ -34,10 +34,10 @@ function FilmingPlan() {
       <path d="M92 214L214 140M92 214L214 290" stroke={AMBER} strokeWidth="2" strokeDasharray="6 6" />
       <rect x="70" y="200" width="26" height="28" fill={AMBER} />
       <circle cx="83" cy="214" r="6" fill="var(--band-bg)" />
-      <text x="20" y="262" fontSize="15" fill="currentColor" fontFamily="var(--pub-body)">Phone, level and</text>
-      <text x="20" y="282" fontSize="15" fill="currentColor" fontFamily="var(--pub-body)">side on</text>
-      <text x="340" y="150" fontSize="15" fill="currentColor" fontFamily="var(--pub-body)">Whole action in frame</text>
-      <text x="340" y="75" fontSize="14" fill="currentColor" opacity=".7" fontFamily="var(--pub-body)">Stumps</text>
+      <text x="20" y="262" fontSize="17" fill="currentColor" fontFamily="var(--pub-body)">Phone, level and</text>
+      <text x="20" y="282" fontSize="17" fill="currentColor" fontFamily="var(--pub-body)">side on</text>
+      <text x="326" y="150" fontSize="17" fill="currentColor" fontFamily="var(--pub-body)">Whole action in frame</text>
+      <text x="340" y="75" fontSize="16" fill="currentColor" opacity=".7" fontFamily="var(--pub-body)">Stumps</text>
     </svg>
   );
 }
@@ -109,14 +109,14 @@ export default function AnalysisPillar() {
           <Grid align="center">
             <div className="pub-span-4">
               <Eyebrow colour={AMBER}>Ball tracking</Eyebrow>
-              <Display as="h2" size="l">The ball, followed frame by frame.</Display>
+              <Display as="h2" size="h2">The ball, followed frame by frame.</Display>
               <Seq className="pp-notes">
                 <div data-i="1"><h3 className="pub-display" data-size="h3">Bounce point</h3><p>Where the ball pitched, placed on the pitch.</p></div>
                 <div data-i="2"><h3 className="pub-display" data-size="h3">Release speed and swing</h3><p>Estimated from the video. Swing is shown in video pixels, not metres, and the screen says so.</p></div>
                 <div data-i="3"><h3 className="pub-display" data-size="h3">Side-on, first ten seconds</h3><p>Film from the side. The tracker reads the first ten seconds of a clip.</p></div>
               </Seq>
             </div>
-            <div className="pub-span-8"><Reveal><Shot shot="pitch-map-adult-player" crop={[0.3, 0.1, 0.44, 0.68]} alt="Ball tracking result: the pitch with the bounce point and ball path, and four figures for release speed, swing, shape and bounce frame." caption="Ball tracking result" /></Reveal></div>
+            <div className="pub-span-8"><Reveal><Shot className="pp-shot-tracking" shot="pitch-map-adult-player" crop={[0.4, 0.105, 0.37, 0.635]} alt="Ball tracking result: the pitch with the bounce point and ball path, and four figures for release speed, swing, shape and bounce frame." caption="Ball tracking result" /></Reveal></div>
           </Grid>
         </Wrap>
       </Band>

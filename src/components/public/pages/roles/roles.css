@@ -104,4 +104,4 @@
 
 .pub .rl-phone .pub-photo{width:min(86vw,300px)}
 .pub .rl-pl-art .pub-product figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:600px){.pub .rl-pl-art .pub-product{width:30%}.pub .rl-pl-art .pub-photo-tag{font-size:10px;letter-spacing:.06em}}
+@media (max-width:600px){.pub .rl-pl-art .pub-product{width:30%}.pub .rl-pl-art .pub-photo-tag{font-size:11px;letter-spacing:.06em}}
