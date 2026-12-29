@@ -2,6 +2,8 @@ import { requireUser } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
 import { getFinanceEntries, getFinanceSummary, getFinanceStats } from '@/lib/actions/finance';
 import { FinanceView } from '@/components/finance/FinanceView';
+import { adultServiceAccess } from '@/lib/safeguarding/adult-services-server';
+import { AdultServiceNotice } from '@/components/safeguarding/AdultServiceNotice';
 
 async function getClubId(userId: string): Promise<string | null> {
   const supabase = await createClient();
@@ -16,6 +18,8 @@ async function getClubId(userId: string): Promise<string | null> {
 
 export default async function FinancePage() {
   const user = await requireUser();
+  const gate = await adultServiceAccess(user.id);
+  if (!gate.allowed) return <AdultServiceNotice decision={gate} />;
   const clubId = await getClubId(user.id);
 
   if (!clubId) return <FinanceView state="no-club" stats={null} summaries={[]} entries={[]} />;

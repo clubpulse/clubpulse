@@ -4,6 +4,8 @@ import { getClubCharities, getMyDonations, getCharitySettings } from '@/lib/acti
 import { CharityCard } from '@/components/charity/CharityCard';
 import { DonationHistory } from '@/components/charity/DonationHistory';
 import { SCORES_PER_GBP } from '@/lib/types/scores';
+import { adultServiceAccess } from '@/lib/safeguarding/adult-services-server';
+import { AdultServiceNotice } from '@/components/safeguarding/AdultServiceNotice';
 
 async function getClubId(userId: string): Promise<string | null> {
   const supabase = await createClient();
@@ -13,6 +15,8 @@ async function getClubId(userId: string): Promise<string | null> {
 
 export default async function CharityPage() {
   const user = await requireUser();
+  const gate = await adultServiceAccess(user.id);
+  if (!gate.allowed) return <AdultServiceNotice decision={gate} />;
   const clubId = await getClubId(user.id);
   if (!clubId) return <p style={{ fontSize: '14px', color: '#f87171', fontFamily: "'Inter', sans-serif" }}>You need to be a club member to view charity donations.</p>;
 

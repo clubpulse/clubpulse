@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server';
 import { requireUser } from '@/lib/auth/server';
 import type { ActionResult } from '@/lib/types/action';
 import type { SponsorshipPackage, JuniorSlot, Sponsorship } from '@/lib/types/sponsor';
+import { adultServiceDeniedAction } from '@/lib/safeguarding/adult-services-server';
 
 export async function getSponsorshipPackages(clubId: string): Promise<ActionResult<SponsorshipPackage[]>> {
   const supabase = await createClient();
@@ -47,7 +48,8 @@ export async function createSponsorship(
   message?: string
 ): Promise<ActionResult<{ scores_paid: number }>> {
   const supabase = await createClient();
-  await requireUser();
+  const sponsor = await requireUser();
+  { const denied = await adultServiceDeniedAction(sponsor.id); if (denied) return denied; }
 
   const { data, error } = await supabase.rpc('create_sponsorship', {
     p_package_id: packageId,

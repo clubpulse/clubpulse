@@ -3,6 +3,8 @@ import { requireUser } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
 import { getMyFeeOffsetStatus } from '@/lib/actions/fee-offsets';
 import { FeeOffsetCalculator } from '@/components/fee-offset/FeeOffsetCalculator';
+import { adultServiceAccess } from '@/lib/safeguarding/adult-services-server';
+import { AdultServiceNotice } from '@/components/safeguarding/AdultServiceNotice';
 
 function formatPounds(pence: number) {
   return `£${(pence / 100).toFixed(2)}`;
@@ -32,6 +34,8 @@ function statusBadge(status: string) {
 
 export default async function FeeOffsetPage() {
   const user = await requireUser();
+  const gate = await adultServiceAccess(user.id);
+  if (!gate.allowed) return <AdultServiceNotice decision={gate} />;
   const supabase = await createClient();
 
   // Get the user's first club membership

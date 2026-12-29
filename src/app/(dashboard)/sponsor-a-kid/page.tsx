@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server';
 import { getSponsorshipPackages, getJuniorSlots, getMySponsorships } from '@/lib/actions/sponsor';
 import { AGE_GROUP_LABELS } from '@/lib/types/sponsor';
 import { SponsorPackagesClient } from '@/components/sponsor/SponsorPackagesClient';
+import { adultServiceAccess } from '@/lib/safeguarding/adult-services-server';
+import { AdultServiceNotice } from '@/components/safeguarding/AdultServiceNotice';
 
 async function getClubId(userId: string) {
   const supabase = await createClient();
@@ -27,6 +29,8 @@ async function getWalletBalance(userId: string) {
 
 export default async function SponsorAKidPage() {
   const user = await requireUser();
+  const gate = await adultServiceAccess(user.id);
+  if (!gate.allowed) return <AdultServiceNotice decision={gate} />;
   const clubId = await getClubId(user.id);
 
   if (!clubId) {

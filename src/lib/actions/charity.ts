@@ -6,6 +6,22 @@ import type { ActionResult } from '@/lib/types/action';
 import { SCORES_PER_GBP } from '@/lib/types/scores';
 import type { ClubCharity, CharityDonation, CharitySettings, CharityDonationBatch } from '@/lib/types/charity';
 import { adultServiceDeniedAction } from '@/lib/safeguarding/adult-services-server';
+import { isClubAdmin, isStaffAdmin } from '@/lib/auth/admin';
+import { createAdminClient } from '@/lib/supabase/admin';
+
+const NOT_ADMIN = 'Only a club admin can do this.';
+
+/** Server-side role check for the admin charity actions: a club admin of that club, or SHIFTUP staff. Null when allowed. */
+async function refuseUnlessClubAdmin(userId: string, clubId: string | null): Promise<{ success: false; error: string } | null> {
+  if (!clubId) return { success: false, error: NOT_ADMIN };
+  if ((await isClubAdmin(userId, clubId)) || (await isStaffAdmin(userId))) return null;
+  return { success: false, error: NOT_ADMIN };
+}
+
+async function clubOfCharity(charityId: string): Promise<string | null> {
+  const { data } = await createAdminClient().from('club_charities').select('club_id').eq('id', charityId).maybeSingle();
+  return (data?.club_id as string | undefined) ?? null;
+}
 
 export async function getClubCharities(clubId: string): Promise<ActionResult<ClubCharity[]>> {
   const supabase = await createClient();
@@ -77,7 +93,8 @@ export async function adminAddCharity(
   charityData: { name: string; description?: string; charity_number?: string; website_url?: string; logo_url?: string }
 ): Promise<ActionResult<ClubCharity>> {
   const supabase = await createClient();
-  await requireUser();
+  const actor = await requireUser();
+  { const denied = await refuseUnlessClubAdmin(actor.id, clubId); if (denied) return denied; }
   const { data, error } = await supabase
     .from('club_charities').insert({ club_id: clubId, ...charityData }).select().single();
   if (error) return { success: false, error: error.message };
@@ -86,7 +103,8 @@ export async function adminAddCharity(
 
 export async function adminToggleCharity(charityId: string, isActive: boolean): Promise<ActionResult<void>> {
   const supabase = await createClient();
-  await requireUser();
+  const actor = await requireUser();
+  { const denied = await refuseUnlessClubAdmin(actor.id, await clubOfCharity(charityId)); if (denied) return denied; }
   const { error } = await supabase.from('club_charities').update({ is_active: isActive }).eq('id', charityId);
   if (error) return { success: false, error: error.message };
   return { success: true, data: undefined };
@@ -96,7 +114,8 @@ export async function adminUpdateCharitySettings(
   clubId: string, settings: { scores_per_pound: number; is_enabled: boolean }
 ): Promise<ActionResult<void>> {
   const supabase = await createClient();
-  await requireUser();
+  const actor = await requireUser();
+  { const denied = await refuseUnlessClubAdmin(actor.id, clubId); if (denied) return denied; }
   const { error } = await supabase
     .from('charity_settings')
     .upsert({ club_id: clubId, ...settings, updated_at: new Date().toISOString() }, { onConflict: 'club_id' });
@@ -113,7 +132,8 @@ export interface PendingDonationGroup {
 
 export async function adminGetPendingDonations(clubId: string): Promise<ActionResult<PendingDonationGroup[]>> {
   const supabase = await createClient();
-  await requireUser();
+  const actor = await requireUser();
+  { const denied = await refuseUnlessClubAdmin(actor.id, clubId); if (denied) return denied; }
   const { data, error } = await supabase
     .from('charity_donations')
     .select('charity_id, scores_donated, pence_value, club_charities(id, name, description, charity_number, is_active, total_scores_donated, total_donated_pence, club_id, created_at)')
@@ -141,6 +161,7 @@ export async function adminProcessDonationBatch(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { success: false, error: 'Not authenticated' };
+  { const denied = await refuseUnlessClubAdmin(user.id, clubId); if (denied) return denied; }
   const { data: donations, error: fetchErr } = await supabase
     .from('charity_donations').select('id, scores_donated, pence_value')
     .eq('club_id', clubId).eq('charity_id', charityId).is('batch_id', null);
@@ -161,7 +182,8 @@ export async function adminProcessDonationBatch(
 
 export async function adminGetDonationBatches(clubId: string): Promise<ActionResult<CharityDonationBatch[]>> {
   const supabase = await createClient();
-  await requireUser();
+  const actor = await requireUser();
+  { const denied = await refuseUnlessClubAdmin(actor.id, clubId); if (denied) return denied; }
   const { data, error } = await supabase
     .from('charity_donation_batches').select('*').eq('club_id', clubId).order('processed_at', { ascending: false });
   if (error) return { success: false, error: error.message };

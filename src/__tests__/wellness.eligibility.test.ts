@@ -23,7 +23,7 @@ describe('Wellness eligibility', () => {
   });
 
   it('a junior under 14 with consent gets general content only: no check-in, recovery log or fitness programme', () => {
-    for (const f of ['overview', 'mental_skills', 'routine', 'recovery_education', 'fitness_bands', 'support'] as WellnessFeature[]) expect(ok(f, kid(10, 'granted'))).toBe(true);
+    for (const f of ['overview', 'mental_skills', 'routine', 'recovery_education', 'fitness_bands', 'support', 'warmup_general'] as WellnessFeature[]) expect(ok(f, kid(10, 'granted'))).toBe(true);
     for (const f of ['checkin', 'recovery_log', 'fitness_programme'] as WellnessFeature[]) expect(wellnessDecision(f, kid(10, 'granted')).reason).toBe('age_restricted');
   });
 
@@ -32,8 +32,8 @@ describe('Wellness eligibility', () => {
     expect(ok('mental_skills', kid(null, 'granted'))).toBe(true);
   });
 
-  it('a junior without consent gets nothing, including support, and is told to ask a parent', () => {
-    for (const f of WELLNESS_FEATURES) {
+  it('a junior without consent gets nothing except essential support signposting, and is told to ask a parent', () => {
+    for (const f of WELLNESS_FEATURES.filter((x) => x !== 'support')) {
       const d = wellnessDecision(f, kid(16, 'missing'));
       expect(d.allowed).toBe(false);
       expect(d.reason).toBe('consent_required');
@@ -41,7 +41,7 @@ describe('Wellness eligibility', () => {
   });
 
   it('revoked consent closes everything straight away, even for a 17 year old', () => {
-    for (const f of WELLNESS_FEATURES) expect(wellnessDecision(f, kid(17, 'withdrawn')).reason).toBe('consent_withdrawn');
+    for (const f of WELLNESS_FEATURES.filter((x) => x !== 'support')) expect(wellnessDecision(f, kid(17, 'withdrawn')).reason).toBe('consent_withdrawn');
   });
 
   it('checks consent before age so the reason is the one a parent can act on', () => {

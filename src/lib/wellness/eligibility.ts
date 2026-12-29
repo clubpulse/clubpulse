@@ -16,7 +16,8 @@ export type WellnessFeature =
   | 'recovery_education'// Recovery and workload: ECB age-banded tables (reading only)
   | 'fitness_bands'     // Fitness basics: age-banded reference (API)
   | 'fitness_programme' // Fitness page: strength session tables with sets and reps
-  | 'support'           // Support signposting (Childline and welfare first for under 13s)
+  | 'support'           // Essential support signposting (Childline and welfare first for under 13s). Never gated.
+  | 'warmup_general'    // General warm-up and cool-down lines only: no strength sets, no loads, no tests
   | 'checkin'           // Daily readiness check-in and its trend: sleep, mood, soreness, stress
   | 'recovery_log'      // Soreness log with free-text notes
   | 'sensitive_notes'   // Free-text notes about health, on any wellness form
@@ -25,7 +26,11 @@ export type WellnessFeature =
 /** `0`: consent only. A number: needs a known age of at least that. `null`: closed to juniors. */
 export type JuniorRule = { minAge: number | null; why: string };
 
-export type FeaturePolicy = { adult: true; junior: JuniorRule };
+/**
+ * `essential`: safeguarding and support signposting. Available to everyone whatever their consent, age, lock or
+ * Wellness state, because it protects the child. It holds no private records and is never personalised health data.
+ */
+export type FeaturePolicy = { adult: true; junior: JuniorRule; essential?: true };
 
 const POLICY: Record<WellnessFeature, FeaturePolicy> = {
   overview:            { adult: true, junior: { minAge: 0, why: 'Landing page; its sensitive cards are gated on their own.' } },
@@ -34,7 +39,8 @@ const POLICY: Record<WellnessFeature, FeaturePolicy> = {
   recovery_education:  { adult: true, junior: { minAge: 0, why: 'ECB workload tables already chosen by age.' } },
   fitness_bands:       { adult: true, junior: { minAge: 0, why: 'Reference content already banded by age.' } },
   fitness_programme:   { adult: true, junior: { minAge: 14, why: 'A single strength programme with no age bands; closed under 14 until a qualified coach review (FITNESS_NEEDS_QUALIFIED_COACH_REVIEW).' } },
-  support:             { adult: true, junior: { minAge: 0, why: 'Safeguarding value; always available.' } },
+  support:             { adult: true, essential: true, junior: { minAge: 0, why: 'Essential safeguarding signposting; needs no consent and no sensitive access.' } },
+  warmup_general:      { adult: true, junior: { minAge: 0, why: 'The general warm-up and cool-down lines already in the fitness sessions. With consent, any age. Not a programme.' } },
   checkin:             { adult: true, junior: { minAge: 14, why: 'Mood data about a child. Not covered by a specific owner rule, so 14 to 17 with consent and closed under 14 pending a safeguarding lead.' } },
   recovery_log:        { adult: true, junior: { minAge: 14, why: 'Soreness and notes are health information; same rule as the check-in.' } },
   sensitive_notes:     { adult: true, junior: { minAge: null, why: 'Free-text health notes from a child are not approved.' } },
@@ -46,6 +52,9 @@ export const policyFor = (f: WellnessFeature): FeaturePolicy => POLICY[f];
 
 /** Whether any junior can ever use the feature. Navigation shows a link only if this is true. */
 export const juniorsCanEverUse = (f: WellnessFeature): boolean => POLICY[f].junior.minAge !== null;
+
+/** Essential features (support signposting) need no consent, no age and no unlocked account. */
+export const isEssential = (f: WellnessFeature): boolean => POLICY[f].essential === true;
 
 export type ConsentState = 'granted' | 'missing' | 'withdrawn';
 
@@ -72,7 +81,7 @@ const deny = (reason: Exclude<WellnessReason, 'ok'>): WellnessDecision => ({ all
 
 /** Pure. Adults are allowed; a junior needs consent, then the feature's age rule. Order matters: consent is checked first. */
 export function wellnessDecision(feature: WellnessFeature, s: WellnessSubject): WellnessDecision {
-  if (!s.junior) return { allowed: true, reason: 'ok', message: null };
+  if (!s.junior || POLICY[feature].essential) return { allowed: true, reason: 'ok', message: null };
   if (s.consent === 'withdrawn') return deny('consent_withdrawn');
   if (s.consent !== 'granted') return deny('consent_required');
   const rule = POLICY[feature].junior;

@@ -4,6 +4,8 @@ import { getCommunityPot, getProposals, getMyContributions } from '@/lib/actions
 import { PotContributeForm } from '@/components/pot/PotContributeForm';
 import { ProposalCard } from '@/components/pot/ProposalCard';
 import { Card } from '@/components/ui/Card';
+import { adultServiceAccess } from '@/lib/safeguarding/adult-services-server';
+import { AdultServiceNotice } from '@/components/safeguarding/AdultServiceNotice';
 
 async function getClubId(userId: string) {
   const supabase = await createClient();
@@ -18,6 +20,8 @@ async function getClubId(userId: string) {
 
 export default async function CommunityPotPage() {
   const user = await requireUser();
+  const gate = await adultServiceAccess(user.id);
+  if (!gate.allowed) return <AdultServiceNotice decision={gate} />;
   const clubId = await getClubId(user.id);
 
   if (!clubId) {

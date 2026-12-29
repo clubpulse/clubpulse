@@ -144,3 +144,16 @@ export function bandForAge(age: number | null): AgeBand | null {
 export function bandByKey(key: string): FitnessBand | undefined {
   return FITNESS.find((b) => b.key === key);
 }
+
+/**
+ * Juniors see only their own age group, never an older group's loaded work. Adults are not filtered.
+ * A junior marked by a club who is already 18 or over gets the oldest junior group, not the senior one.
+ * Pure. An unknown age for a junior returns null so the caller can refuse rather than guess.
+ */
+export function bandsFor(subject: { junior: boolean; age: number | null }): FitnessBand[] | null {
+  if (!subject.junior) return FITNESS;
+  const own = bandForAge(subject.age);
+  if (own === null) return null;
+  const key: AgeBand = own === '18plus' ? '14-17' : own;
+  return FITNESS.filter((b) => b.key === key);
+}
