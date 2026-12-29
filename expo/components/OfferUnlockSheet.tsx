@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   brand: { fontFamily: display.heavy, fontSize: 22, color: colors.white },
   headline: { fontFamily: display.heavy, fontSize: 36, lineHeight: 38, letterSpacing: -0.8, color: colors.brandPrimary },
-  close: { width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  close: { width: 44, height: 44, borderRadius: 4, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   note: { fontSize: 12, lineHeight: 17, color: colors.textMuted as string },
   usagePill: {
     alignSelf: 'flex-start', minHeight: 22, paddingHorizontal: 8, borderRadius: 4,

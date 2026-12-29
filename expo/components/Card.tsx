@@ -8,7 +8,7 @@ export function Card({ children, style, onPress, accessibilityLabel }: {
   if (!onPress) return <View style={[styles.card, style]}>{children}</View>;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [styles.card, style, pressed && { backgroundColor: '#17214A' }]}>
+      style={({ pressed }) => [styles.card, style, pressed && { backgroundColor: v7.graphite }]}>
       {children}
     </Pressable>
   );
@@ -16,10 +16,10 @@ export function Card({ children, style, onPress, accessibilityLabel }: {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#111936',
+    backgroundColor: v7.carbon,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: v7.rule,
+    borderTopWidth: 2,
+    borderTopColor: v7.ruleStrong,
     padding: spacing.lg,
   },
 });

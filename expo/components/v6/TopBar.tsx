@@ -133,7 +133,7 @@ const s = StyleSheet.create({
   sheet: { maxHeight: '86%', backgroundColor: C.card, borderTopLeftRadius: 12, borderTopRightRadius: 12, borderWidth: 0, borderColor: C.line, padding: 20 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sheetTitle: { fontFamily: display.heavy, fontSize: 28, color: '#FFFFFF', letterSpacing: -0.2, textTransform: 'uppercase' },
-  close: { width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  close: { width: 44, height: 44, borderRadius: 4, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   kicker: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.8, color: 'rgba(255,255,255,0.75)' },
   role: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1 },
   dot: { width: 12, height: 12, borderRadius: 6 },

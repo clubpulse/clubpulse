@@ -48,8 +48,8 @@ export const colors = {
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 
-// Broadcast panels are sharp: 8 and 12 do the work. lg and xl are kept so older screens compile, but are now 12.
-export const radius = { sm: 6, md: 8, lg: 12, xl: 12, pill: 999 };
+// V8: panels, buttons and inputs are square-cornered (4), with 6 for the largest sheets. Only true pills (chips, avatars) use `pill`.
+export const radius = { sm: 4, md: 4, lg: 6, xl: 6, pill: 999 };
 
 
 export const hairline = 'rgba(255,255,255,0.08)';

@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   fallbackTitle: { fontFamily: display.heavy, color: colors.white as string, fontSize: 26, textTransform: 'uppercase' },
   fallbackBtn: { backgroundColor: '#C6FF1A', borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.md },
   fallbackBtnText: { color: '#0A1024', fontSize: 15, fontWeight: '800' },
-  menuBtn: { width: 44, height: 44, marginVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(198,255,26,0.35)', backgroundColor: '#121A36', alignItems: 'center', justifyContent: 'center' },
+  menuBtn: { width: 44, height: 44, marginVertical: 8, borderRadius: 4, borderWidth: 1, borderColor: 'rgba(198,255,26,0.35)', backgroundColor: '#121A36', alignItems: 'center', justifyContent: 'center' },
   menuText: { color: colors.white as string, fontWeight: '800' },
   scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-start', paddingTop: 90, paddingHorizontal: 12 },
   sheet: { backgroundColor: colors.surface2 as string, borderRadius: radius.lg, padding: 6, alignSelf: 'flex-start', minWidth: 240 },
