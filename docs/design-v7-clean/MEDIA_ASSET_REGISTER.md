@@ -112,3 +112,10 @@ No photography, footage, fonts or other media were added in Phase 10. The native
 
 
 Update (28 December 2026, 23:16): owner re-confirms GVHMR registration complete, Ultralytics Enterprise Licence held, SMPL and SMPL-X formal commercial licences held; GVHMR works on the owner's iMac at `~/Code/GVHMR` with CPU inference about 1.3 seconds per frame. The grant conditions are still not recorded here (the documents have not been supplied); the checklist is in `phase-10/PHASE_10D_DIRECT_RECONSTRUCTION_PLAN.md`, Step 1. Phase 10D is prepared and awaiting explicit owner approval. Restrictions on footage processing, wrapper activation, GPU provisioning, spend, merge and deploy are unchanged.
+
+## I. Phase 11 media review (29 December 2026)
+Facts only. No media was added, changed, downloaded or bought in Phase 11 stream A, and no money was spent. `git diff 3c780950 HEAD -- public` is empty for this stream.
+- No remote photograph or footage URLs are referenced from `src` (the only external URL found is the onnxruntime-web script path, which is code, not media).
+- Not previously listed in this register, present in the repository and in use: five Net Lab stills (`public/net-lab/stills/{crease,drs,ground,setter,setter-top}.jpg`, used by `src/components/net-lab-contest/Scene3D.tsx`, added in commit `69e84873`, "from the Claude Design PDF"), and the brand icon set (`public/brand/favicon-16/32/192/512.png`, `app-icon-1024.png`, `og-image-1200x630.png`). Their provenance and licence are not recorded in the repository. The owner should confirm whether the Net Lab stills are illustrations or renders made for ShiftUp (not photography) and whether any is AI-generated; until confirmed they are treated as placeholders and must not be described as photography.
+- No identifiable junior imagery was found in `public`. This is a filename and image-size check, not a visual audit of every pixel.
+- Honest placeholders are retained; nothing was fabricated to fill the gaps in section C.

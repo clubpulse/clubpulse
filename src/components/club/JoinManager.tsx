@@ -11,20 +11,21 @@ export function CodeCard({ clubId, code, link }: { clubId: string; code: string 
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [msgKind, setMsgKind] = useState<'ok' | 'err'>('ok');
   const [shown, setShown] = useState<{ code: string | null; link: string | null }>({ code, link });
 
   async function rotate() {
     if (shown.code && !window.confirm('Make a new join code? The old code stops working straight away.')) return;
-    setBusy(true); setMsg('');
+    setBusy(true); setMsg(''); setMsgKind('ok');
     const res = await fetch('/api/club/join-code', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clubId }) });
     setBusy(false);
     const j = await res.json().catch(() => ({}));
-    if (!res.ok) { setMsg(j.error ?? 'Could not make a new code.'); return; }
+    if (!res.ok) { setMsgKind('err'); setMsg(j.error ?? 'Could not make a new code.'); return; }
     setShown({ code: j.code, link: j.inviteLink });
     router.refresh();
   }
   async function copy(text: string, what: string) {
-    try { await navigator.clipboard.writeText(text); setMsg(`${what} copied.`); } catch { setMsg('Copy failed. Select the text instead.'); }
+    try { await navigator.clipboard.writeText(text); setMsgKind('ok'); setMsg(`${what} copied.`); } catch { setMsgKind('err'); setMsg('Copy failed. Select the text instead.'); }
   }
   return (
     <div className="p8c-plate p8c-code">
@@ -41,7 +42,7 @@ export function CodeCard({ clubId, code, link }: { clubId: string; code: string 
         <p style={{ margin: '6px 0 0', wordBreak: 'break-all', fontSize: 14 }}>{shown.link ?? 'Made when you make the first code.'}</p>
         {shown.link ? <div className="p8c-row-actions"><button type="button" className={btn} onClick={() => copy(shown.link as string, 'Link')}>Copy link</button></div> : null}
       </div>
-      {msg ? <p role="status" className="p8c-status" data-kind="ok">{msg}</p> : null}
+      {msg ? <p role={msgKind === 'err' ? 'alert' : 'status'} className="p8c-status" data-kind={msgKind}>{msg}</p> : null}
     </div>
   );
 }
