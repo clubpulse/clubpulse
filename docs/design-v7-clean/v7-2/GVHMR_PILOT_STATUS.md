@@ -1,10 +1,12 @@
-# GVHMR cricket pilot: status
+# GVHMR cricket pilot: status (updated 29 Dec 2026, 15:12)
 
-Not started. Reasons, stated plainly:
-1. GVHMR and the weights live on the owner's iMac (`~/Code/GVHMR`). That path does not exist in this cloud workspace, and no device bridge to the iMac is connected in this session, so nothing can be run or evaluated here.
-2. The brief makes the pilot conditional on the SMPL/SMPL-X licence conditions and footage consent being recorded and verified as permitting the use. No such record has been shown to me. Holding the licence grants is not the same as the conditions (including redistribution limits) being checked against the intended output.
-3. Footage: no consented adult clip has been supplied.
+Licensing: closed. The owner has given a formal declaration that SHIFTUP holds commercial permission for GVHMR, SMPL and SMPL-X for the intended implementation. It is no longer a blocker anywhere in the registers and is not asked about again.
 
-To proceed I need: the licence terms or a written summary of the redistribution and output restrictions, a consent record for each clip, and either the clips and run outputs uploaded or the desktop app linked to the iMac with its folder connected.
+Checked on the owner's iMac (read-only folder access): `~/Code/GVHMR` is installed with `.venv`, `mac_shim`, `run.sh`, and checkpoints for GVHMR, HMR2, ViTPose, YOLOv8x, SMPL (neutral, male, female) and SMPL-X neutral. The only existing output is the bundled tennis demo (`outputs/demo/tennis`). It proves the pipeline ran; it says nothing about cricket.
 
-Constraints carried forward: no production GVHMR flags, no restricted model files in the repo or any deployment, no spend, no claim that estimated reconstruction is exact capture.
+Why no cricket run yet:
+1. The cloud workspace cannot execute the Mac environment (the `.venv` is macOS arm64) and the GVHMR folder is mounted read-only to this session. The run has to happen on the iMac by the owner, or after the desktop app grants a writable output folder and a macOS shell.
+2. No cricket clips are in `inputs/` or anywhere I can see.
+3. Footage consent still has to be recorded per clip. This is a safeguard, separate from licensing.
+
+Next step: see `docs/design-v8/reconstruction/PILOT_RUNBOOK.md` on the V8 branch. Nothing here activates production flags, deploys model files or spends money.
