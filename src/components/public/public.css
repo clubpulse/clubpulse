@@ -7,7 +7,7 @@
   --pub-body:var(--font-inter),Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
   --pub-gutter:24px; --pub-max:1280px; --pub-nav-h:72px;
   --pub-fs-display-xl:clamp(88px,calc(48px + 8.4vw),200px);
-  --pub-fs-display-l:clamp(56px,calc(30px + 5.2vw),120px);
+  --pub-fs-display-l:clamp(44px,calc(24px + 3.8vw),92px);
   --pub-fs-h2:clamp(36px,calc(22px + 2.6vw),64px);
   --pub-fs-h3:clamp(24px,calc(18px + 0.9vw),32px);
   --pub-fs-lede:clamp(20px,calc(17px + .4vw),24px);
@@ -29,9 +29,9 @@
 .pub-skip:focus{top:12px}
 
 /* Bands: full-bleed surfaces. Each sets the text, muted, rule and accent tokens for its children. */
-.pub-band{position:relative;background:var(--band-bg);color:var(--band-fg);--band-pad:clamp(72px,calc(40px + 6vw),144px);padding-block:var(--band-pad)}
+.pub-band{position:relative;background:var(--band-bg);color:var(--band-fg);--band-pad:clamp(56px,calc(32px + 4vw),108px);padding-block:var(--band-pad)}
 .pub-band[data-pad="s"]{--band-pad:clamp(40px,calc(24px + 3vw),72px)}
-.pub-band[data-pad="l"]{--band-pad:clamp(96px,calc(56px + 8vw),200px)}
+.pub-band[data-pad="l"]{--band-pad:clamp(72px,calc(40px + 5vw),140px)}
 .pub-band[data-pad="none"]{padding-block:0}
 .pub-band[data-tone="ivory"]{--band-bg:var(--pub-ivory);--band-fg:var(--pub-ink-on-ivory);--band-muted:var(--pub-muted-on-ivory);--band-rule:rgba(16,18,17,.2);--band-accent:var(--pub-ink-on-ivory);--band-surface:#EAE8DF}
 .pub-band[data-tone="carbon"]{--band-bg:var(--pub-carbon);--band-fg:var(--pub-ivory);--band-muted:var(--pub-muted-on-dark);--band-rule:rgba(245,244,239,.2);--band-accent:var(--pub-lime);--band-surface:var(--pub-graphite)}
@@ -182,7 +182,7 @@
 .pub-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .pub-foot li a{display:flex;align-items:center;min-height:36px;font-size:16px;text-decoration:none}
 .pub-foot li a:hover{text-decoration:underline;text-underline-offset:.2em}
-.pub-foot-mark{font-family:var(--pub-display);font-weight:800;font-size:clamp(64px,calc(24px + 12vw),240px);line-height:.85;letter-spacing:-.02em;margin:0;color:var(--pub-lime);overflow:hidden}
+.pub-foot-mark{font-family:var(--pub-display);font-weight:800;font-size:clamp(40px,calc(16px + 5.2vw),104px);line-height:.9;letter-spacing:-.01em;margin:0;color:var(--pub-lime);overflow:hidden}
 .pub-foot-legal{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:var(--band-muted);margin-top:48px;padding-top:24px;border-top:1px solid var(--band-rule)}
 .pub-foot-legal a{display:inline-flex;align-items:center;min-height:36px}
 
@@ -293,3 +293,18 @@ html[data-su-restore] .pub-home #loader{display:none!important}
 .pub .pub-closing{padding-block:clamp(40px,5vw,72px)}
 .pub .pub-product-stage{position:relative;overflow:hidden;width:100%}
 .pub .pub-product-stage .pub-product-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:top left}
+
+.pub-cred2{display:grid;gap:32px 64px;grid-template-columns:minmax(0,1fr)}
+.pub-cred2-head{display:grid;gap:16px;align-content:start}
+.pub-cred2-rows{margin:0;border-top:1px solid var(--band-rule)}
+.pub-cred2-row{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:8px 24px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--band-rule)}
+.pub-cred2-row dt{font-family:var(--pub-display);font-weight:800;font-size:clamp(24px,2.2vw,32px);line-height:1;display:flex;align-items:center;gap:12px}
+.pub-cred2-row dt::before{content:"";flex:0 0 auto;width:10px;height:10px;background:var(--pub-kind,var(--band-accent))}
+.pub-cred2-row dd{margin:0;font-size:16px;line-height:1.5;max-width:56ch}
+.pub-cred2-row[data-kind="observed"]{--pub-kind:var(--pub-academy)}
+.pub-cred2-row[data-kind="estimated"]{--pub-kind:var(--pub-analysis)}
+.pub-cred2-row[data-kind="illustrative"]{--pub-kind:var(--pub-wellness)}
+.pub-cred2-row[data-kind="validated"]{--pub-kind:var(--pub-lime)}
+.pub-cred2-note{margin:20px 0 0;font-size:15px;line-height:1.5;color:var(--band-muted);max-width:60ch}
+@media (min-width:900px){.pub-cred2{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+@media (max-width:520px){.pub-cred2-row{grid-template-columns:1fr}}

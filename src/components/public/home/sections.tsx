@@ -197,7 +197,7 @@ export function WellnessBand() {
           <div className="pub-span-5">
             <Eyebrow colour="var(--pub-wellness)">Wellness</Eyebrow>
             <Display as="h2" size="l">Performance starts within.</Display>
-            <Reveal><Lede style={{ margin: '24px 0 28px' }}>A daily check-in rates four things: sleep, mood, soreness and stress. It shows you how the last few weeks have really felt, and it is private by default. A parent can see a junior&rsquo;s.</Lede></Reveal>
+            <Reveal><Lede style={{ margin: '24px 0 28px' }}>A daily check-in rates four things: sleep, mood, soreness and stress. It shows you how the last few weeks have really felt, and it is private by default. For under-18s it depends on parental consent and safeguarding controls.</Lede></Reveal>
             <TextLink href="/pillars/wellness">Explore Wellness</TextLink>
           </div>
           <div className="pub-span-6 pub-start-7">
@@ -259,23 +259,33 @@ export function GrassrootsBand() {
 
 /* ------------------------------------------------------------------ 8. Technical credibility (carbon) */
 export function CredibilityBand() {
+  const rows: ReadonlyArray<readonly [string, string, string]> = [
+    ['observed', 'Observed', 'Body landmarks detected from cricket footage.'],
+    ['estimated', 'Estimated', 'Ball trajectories and pace estimates derived from video, where supported. Estimates, not radar.'],
+    ['illustrative', 'Illustrative', 'Example screens and data used to demonstrate the platform.'],
+    ['validated', 'Validated', 'Used only after independent verification, and not applied to any measurement without it.'],
+  ];
   return (
-    <Band tone="carbon" id="credibility" label="How we label what we show" pad="l">
+    <Band tone="carbon" id="credibility" label="How we label what we show" pad="m">
       <Wrap wide>
-        <Grid style={{ marginBottom: 'clamp(40px,5vw,72px)' }} align="end">
-          <div className="pub-span-7">
+        <div className="pub-cred2">
+          <div className="pub-cred2-head">
             <Eyebrow>Technical credibility</Eyebrow>
-            <Display as="h2" size="l">Know what your analysis shows.</Display>
+            <Display as="h2" size="h2">Know what your analysis shows.</Display>
+            <Lede>Phone footage has limits, so every figure and screen on this site is labelled by how it was produced.</Lede>
           </div>
-          <div className="pub-span-4 pub-start-9"><Lede>Phone footage has limits, so every figure and screen on this site is labelled by how it was produced.</Lede></div>
-        </Grid>
-        <div className="pub-cred">
-          <Stat value="Observed" label="Body landmarks detected from cricket footage." kind="observed" />
-          <Stat value="Estimated" label="Ball trajectories and pace estimates derived from video, where supported. Estimates, not radar." kind="estimated" />
-          <Stat value="Illustrative" label="Example screens and data used to demonstrate the platform." kind="illustrative" />
-          <Stat value="Validation" label="Measurements are only labelled validated after independent verification." kind="validated" />
+          <div>
+            <dl className="pub-cred2-rows">
+              {rows.map(([kind, term, text]) => (
+                <div key={kind} className="pub-cred2-row" data-kind={kind}>
+                  <dt>{term}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+            </dl>
+            <Reveal><p className="pub-cred2-note">The 3D replay is drawn from the same pose points as the analysis. It shows that pose; it is not a full body reconstruction.</p></Reveal>
+          </div>
         </div>
-        <Reveal><Prose><p style={{ marginTop: 40 }}>The 3D replay is drawn from the same pose points as the analysis. It shows that pose; it is not a full body reconstruction.</p></Prose></Reveal>
       </Wrap>
     </Band>
   );
