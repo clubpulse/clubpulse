@@ -20,3 +20,13 @@ The model (Grab3D "Man Base Character", CC0) is AI-assisted: its base mesh and t
 
 ## Next
 Frame-by-frame review of arms and bat; mobile-size render; context-loss simulation (`WEBGL_lose_context`); deployed-preview check in a real browser.
+
+## Update 29 Dec 2026, 15:40 (frame by frame, camera, context loss)
+Confirmed:
+- The deployed preview serves the actual model: `/net-lab/models/batter_grab3d_man_base_web.glb` returned 200, `model/gltf-binary`, about 2.65 MB, starting with the glTF header. The model has no external texture files (textures are embedded); the sky and ground textures are drawn in code. Not confirmed on the deployed build: that it renders in a browser.
+- Stepping the replay through 0, 15, 30, 45, 60, 75, 90 and 100 percent: in the original behind-the-batter camera the arms and bat are not visible at 0 to 30 percent and appear from about 60 percent. The primitive body (`?figure=lite`) shows the same, so the rig and model are not the cause; both draw the same pose from the same fixture.
+- Cause of the "missing arms and bat" (strongly supported, not proven for every frame): the camera sat behind the batter, so the stance (hands in front of the body, bat tucked) was hidden by the torso. Moving the default camera to a close front three-quarter view makes the arms, gloves and bat visible at rest and through the shot. Orbit, zoom and playback controls are unchanged.
+- Rig to landmark distance reported by the dev check: 109 mm at rest, 152 mm at 60 percent (wrist and ankle joints against the pose landmarks they follow). This measures presentation fit only; it is not an accuracy claim.
+- Context loss: simulated with `WEBGL_lose_context`. Previously the fallback panel appeared at once. Now the viewer waits 4 seconds for the browser to restore the context; after restore the scene redraws fully with no panel; if it is not restored the panel appears. WebGL disabled still shows the panel.
+Still hypotheses / untested: the original failure on the owner's device; real GPU, iOS Safari, Android; memory growth over repeated mounts; behaviour on a phone-width render.
+Not done on purpose: no further polishing of the interim Grab3D model (to be replaced by an SMPL-X based body). Face reads dark under the helmet grille; accepted for the interim model.

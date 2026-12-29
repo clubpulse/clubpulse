@@ -243,8 +243,13 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     // loading skeleton for ever: the viewer says so and the 2D view beside it carries on. Nothing about the scene changes.
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { queueMicrotask(() => setUnavailable('webgl')); return; }
-    const onContextLost = (e: Event) => { e.preventDefault(); setUnavailable('context'); };
+    // A lost context is often restored by the browser within a moment (preventDefault allows that and three.js re-uploads everything), so the panel
+    // is only shown if it has not come back after a few seconds.
+    let lostTimer = 0;
+    const onContextLost = (e: Event) => { e.preventDefault(); window.clearTimeout(lostTimer); lostTimer = window.setTimeout(() => setUnavailable('context'), 4000); };
+    const onContextRestored = () => { window.clearTimeout(lostTimer); };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
     // Ordinary phones: a lower pixel ratio and shadow map keep the replay smooth
     const small = window.innerWidth < 600;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 2));
@@ -368,6 +373,7 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
       controls.dispose();
       scene.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mt = m.material as THREE.Material | THREE.Material[] | undefined; if (mt) (Array.isArray(mt) ? mt : [mt]).forEach((x) => x.dispose()); });
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored); window.clearTimeout(lostTimer);
       renderer.dispose();
       renderer.domElement.remove();
     };
