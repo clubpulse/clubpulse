@@ -19,6 +19,8 @@ describe('AnalysisResultView (live review)', () => {
     expect(html).toContain('<video');
     expect(html).toContain('Measured at contact');
     expect(html).toContain('Your figure at contact');
+    expect(html).toContain('No still is available for this contact');
+    expect(html).not.toContain('v8-pose-svg');
     expect(html).toContain('Academy drills for this focus');
   });
   it('without a clip it shows the plain unavailable note and still lists the measurements', () => {
@@ -26,6 +28,12 @@ describe('AnalysisResultView (live review)', () => {
     expect(html).not.toContain('<video');
     expect(html).toContain('could not be played');
     expect(html).toContain('Measured at contact');
+  });
+  it('shows the contact still when one exists, and never a stick figure', () => {
+    const html = renderToStaticMarkup(h(AnalysisResultView, { ...base, poster: '/site/media/net-clip-pose.png', contactStill: '/site/media/net-clip-pose.png' }));
+    expect(html).toContain('/site/media/net-clip-pose.png');
+    expect(html).not.toContain('v8-pose');
+    expect(html).not.toContain('No still is available');
   });
   it('is mounted by AnalyseClient only behind the same low-confidence gate as the score card', () => {
     const src = fs.readFileSync(path.join(process.cwd(), 'src/components/analyse/AnalyseClient.tsx'), 'utf8');

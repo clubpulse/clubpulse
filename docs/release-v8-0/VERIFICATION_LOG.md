@@ -41,7 +41,8 @@ NOT RUN / UNTESTED (do not treat as passing):
 ## Refinement pass (29 December 2026)
 - Contrast: Home tabs, Why?, Coach menu, Analysis ghost button, lime status and score text on ivory, Inbox, Account, Coach AI New chat.
 - Coach tools use vector icons. Review rows use a labelled empty-thumbnail treatment because the role list has no clip stills.
-- Analysis figure draws an SVG pose from the clip landmarks, so the panel is not blank when the canvas has not painted.
+- Analysis contact panel shows the real contact still with the pose overlay. If no still exists, it shows a plain empty state. It does not draw a stick figure.
+- Player Home lists recent analysed sessions from the same clip records as Progress.
 - Home, Academy, Community and role landings use cleared Pexels slots only (P01, P03, P04). P11 was not used.
 - Mark sparkline shows only with 3 or more same-kind marks. Analysis comparison bars use the existing same-kind comparison.
 - Web `tsc --noEmit`: clean. Expo `tsc --noEmit`: clean. Emoji lint: clean. ESLint on `src`: 0 errors. Targeted Jest for Home, Analysis result and role page: passed.

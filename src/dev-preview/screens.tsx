@@ -1,7 +1,7 @@
 // Preview screen registry. Every entry renders an EXISTING component with SYNTHETIC fixtures (see fixtures.ts).
 // Nothing here is a mock-up: where a component reads from the database on the server it is listed as not renderable in the inventory.
 import type { ReactNode } from 'react';
-import { PoseFigure } from '@/components/analyse/PoseFigure';
+import { PhaseStill } from '@/components/analyse/PhaseStill';
 import { ComparisonPanel } from '@/components/analyse/ComparisonPanel';
 import PitchMapCanvas from '@/components/analysis/PitchMap';
 import { StreakCard } from '@/components/dashboard/StreakCard';
@@ -10,7 +10,7 @@ import { AnalyseClient } from '@/components/analyse/AnalyseClient';
 import { BallTrackClient } from '@/components/analyse/BallTrackClient';
 import { NetLabClient } from '@/components/analyse/NetLabClient';
 import { ListRow, PageTitle } from '@/components/app/blocks';
-import { batMetrics, comparison, sidePose, trajectory, trend, SIZE } from './fixtures';
+import { batMetrics, comparison, sidePose, trajectory, trend } from './fixtures';
 import { TodayPreview, ProgressPreview, SchedulePreview, HomePreview, StatesPreview } from './playerHome';
 import { Replay, EmptyReplay, NetLabDiagramsPreview, NetLabReviewPreview, AnalysisResultPreview } from './clients';
 import { RolePreview, RoleNotHeldPreview, MyJuniorsPreview, JuniorRecordPreview, ConsentPreview, CoachListPreview, CoachScreen, ClubPreview, StatesPreview as RoleStatesPreview } from './phase08';
@@ -55,9 +55,9 @@ export const SCREENS: Screen[] = [
   { id: 'player-home-empty', priority: 1, title: 'Player Home, empty schedule', component: 'PlayerSchedule', state: 'empty', render: () => <SchedulePreview state="empty" /> },
   { id: 'video-analysis', priority: 1, title: 'Video Analysis workspace (upload state)', component: 'AnalyseClient', state: 'empty', render: () => <Box label="no clip chosen"><AnalyseClient /></Box> },
   { id: 'analysis-result', priority: 1, title: 'Analysis results, video first', component: 'AnalysisResultView', state: 'populated', render: () => <AnalysisResultPreview /> },
-  { id: 'video-analysis-pose', priority: 1, title: 'Biomechanics figure with measured angles', component: 'PoseFigure, ComparisonPanel', state: 'populated', render: () => (
-    <Box label="invented stance landmarks, real metric definitions">
-      <PoseFigure pose={sidePose} width={SIZE[0]} height={SIZE[1]} metrics={batMetrics} mode="batting" hand="right" view="side" size={420} label="Contact" />
+  { id: 'video-analysis-pose', priority: 1, title: 'Contact still with measured overlay', component: 'PhaseStill, ComparisonPanel', state: 'populated', render: () => (
+    <Box label="cleared contact still, real metric definitions">
+      <PhaseStill src="/site/media/net-clip-pose.png" pose={sidePose} metrics={batMetrics} overlay={false} label="Contact frame" />
       <ComparisonPanel comparison={comparison} trend={trend} title="Against your last clip" />
     </Box>) },
   { id: 'ball-tracking', priority: 1, title: 'Ball tracking workspace', component: 'BallTrackClient', state: 'empty', render: () => <Box label="no clip chosen"><BallTrackClient /></Box> },

@@ -33,9 +33,10 @@ const populated = {
   thumb: null, footage: 'unavailable' as const, poster: '/site/media/net-clip-pose.png',
   sessions: 3, scoresThisWeek: 120, nextUp: { title: 'Next match v Sample CC', detail: '2027-01-09', href: '/availability' },
   marks: [64, 70, 69, 72],
+  recent: history,
 };
 const pending = { ...populated, footage: 'pending' as const };
-const empty = { ...populated, fix: null, footage: 'none' as const, poster: null, sessions: 0, scoresThisWeek: 0, nextUp: null, marks: [] as number[] };
+const empty = { ...populated, fix: null, footage: 'none' as const, poster: null, sessions: 0, scoresThisWeek: 0, nextUp: null, marks: [] as number[], recent: [] as typeof history };
 
 export function TodayPreview({ state }: { state: 'populated' | 'empty' | 'pending' }) {
   const label = state === 'empty' ? 'first-time player, no clips yet' : state === 'pending' ? 'synthetic values; analysis still running' : 'synthetic values; analysis complete, footage unavailable';

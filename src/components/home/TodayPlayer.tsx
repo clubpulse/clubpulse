@@ -14,7 +14,8 @@ import { EditorialPhoto } from '@/components/v8/EditorialPhoto';
 import './player-app.css';
 import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
 
-type Row = { created_at: string; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
+type Row = { id: string; created_at: string; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
+const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(iso));
 
 
 /**
@@ -24,7 +25,7 @@ type Row = { created_at: string; coaching_paragraph: string | null; result_json:
 export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }: { userId: string; firstName: string; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null }) {
   const admin = createAdminClient();
   const weekAgo = daysAgoIso(7);
-  const { data } = await admin.from('analysis_results').select('created_at, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30);
+  const { data } = await admin.from('analysis_results').select('id, created_at, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30);
   const rows = ((data ?? []) as Row[]).filter((r) => r.result_json && typeof r.result_json.mode === 'string' && typeof r.result_json.overall === 'number' && Array.isArray(r.result_json.metrics));
   const latest = rows[0]?.result_json as SavedAnalysis | undefined;
   const before = latest ? rows.slice(1).map((r) => r.result_json as SavedAnalysis).find((r) => sameKind(latest, r)) ?? null : null;
@@ -45,7 +46,8 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
   const kindMarks = latest
     ? rows.filter((r) => sameKind(latest, r.result_json as SavedAnalysis)).slice(0, 8).map((r) => Math.round((r.result_json as SavedAnalysis).overall)).reverse()
     : [];
-  return <TodayView firstName={firstName} weekday={weekday} thought={quoteFor(today)} fix={card ? { card, bullets: whyBullets(card, null), chips } : null} thumb={thumb} footage={fix ? 'unavailable' : 'none'} sessions={sessions} scoresThisWeek={scoresThisWeek} nextUp={nextUp} marks={kindMarks} />;
+  const recent = rows.slice(0, 4).map((r) => ({ id: r.id, date: when(r.created_at), mark: Math.round((r.result_json as SavedAnalysis).overall) }));
+  return <TodayView firstName={firstName} weekday={weekday} thought={quoteFor(today)} fix={card ? { card, bullets: whyBullets(card, null), chips } : null} thumb={thumb} footage={fix ? 'unavailable' : 'none'} sessions={sessions} scoresThisWeek={scoresThisWeek} nextUp={nextUp} marks={kindMarks} recent={recent} />;
 }
 
 export type TodayViewProps = {
@@ -54,6 +56,8 @@ export type TodayViewProps = {
   thumb: string | null; footage?: FootageState; poster?: string | null; sessions: number; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null;
   /** Same-kind Technique Marks, oldest first. Shown only when there are three or more. */
   marks?: number[];
+  /** Recent analysed clips, newest first. Real marks only. */
+  recent?: Array<{ id: string; date: string; mark: number }>;
 };
 
 /** British long date for an ISO date such as 2026-05-02 ("2 May 2026"); anything else is returned unchanged. */
@@ -64,7 +68,7 @@ function britishDate(v: string): string {
 }
 
 /** Presentation only: every value arrives as a prop, nothing is read or calculated here. */
-export function TodayView({ firstName, weekday, thought, fix, thumb, footage, poster, sessions, scoresThisWeek, nextUp, marks = [] }: TodayViewProps) {
+export function TodayView({ firstName, weekday, thought, fix, thumb, footage, poster, sessions, scoresThisWeek, nextUp, marks = [], recent = [] }: TodayViewProps) {
   return (
     <section aria-label="Today" className="v8-today">
       <header className="v8-mast">
@@ -121,6 +125,25 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, footage, po
           </ul>
         </div>
       </div>
+
+      <section className="v8-home-sessions" aria-label="Recent sessions">
+        <div className="v8-section-head"><h3 className="v8-eyebrow">Recent sessions</h3><span className="v8-eyebrow">Mark, 0 to 100</span></div>
+        {recent.length === 0 ? (
+          <p className="v8-drill">Analysed sessions will appear here.</p>
+        ) : (
+          <ol className="v8-hist">
+            {recent.map((r) => (
+              <li key={r.id}>
+                <Link href="/analyse" className="v8-hist-row" aria-label={`${r.date}, net clip analysis, technique mark ${r.mark} out of 100. Open`}>
+                  <span className="v8-hist-date">{r.date}</span>
+                  <span className="v8-hist-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, r.mark))}%` }} /></span>
+                  <span className="v8-num v8-hist-n">{r.mark}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
       <nav className="v8-home-more" aria-label="Continue">
         <Link href="/analyse"><span>Film a clip<small>One clear fix from the next analysed clip</small></span><span aria-hidden>Open</span></Link>

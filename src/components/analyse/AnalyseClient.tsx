@@ -18,8 +18,8 @@ import { HIGHLIGHT_UPLOAD_ENABLED, HIGHLIGHTS_BUCKET, MAX_CLIPS, SEGMENT_SECONDS
 import { seedDemoHighlights } from '@/app/analyse/actions';
 import { NetLabClient } from '@/components/analyse/NetLabClient';
 import './workspace.css';
-import { PoseFigure } from '@/components/analyse/PoseFigure';
-import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib/analysis/reference';
+import { PhaseStill } from '@/components/analyse/PhaseStill';
+import { getReference } from '@/lib/analysis/reference';
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, detectView, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
@@ -1858,7 +1858,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             <div className="mt-4" data-analysis-review>
               <AnalysisResultView
                 title={`${mode === 'batting' ? 'Batting' : 'Bowling'} clip`} dateLabel="Just analysed" mark={overall}
-                poster={phaseStills.length ? phaseStills[phaseStills.length - 1].src : null} src={videoRef.current?.currentSrc ?? null}
+                poster={phaseStills.find((s) => s.key === 'contact')?.src ?? (phaseStills.length ? phaseStills[phaseStills.length - 1].src : null)}
+                contactStill={phaseStills.find((s) => s.key === 'contact')?.src ?? (phaseStills.length ? phaseStills[phaseStills.length - 1].src : null)}
+                overlayStill
+                src={videoRef.current?.currentSrc ?? null}
                 duration={dur && Number.isFinite(dur) ? dur : lastAt + 1}
                 moments={reviewMoments} measuredKey="key"
                 pose={withBatLandmarks(detail.pose, results)} poseSize={[detail.width, detail.height]} metrics={results}
@@ -2268,32 +2271,36 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">You · {detail.keyLabel}</p>
-                    <PoseFigure pose={withBatLandmarks(detail.pose, results)} width={detail.width} height={detail.height} metrics={results} mode={mode} hand={hand}
-                      view={view} shot={mode === 'batting' ? shownShot : undefined} mirrored={mirrored} size={300} />
+                    <PhaseStill
+                      src={phaseStills.find((s) => s.key === 'contact')?.src ?? null}
+                      pose={withBatLandmarks(detail.pose, results)}
+                      metrics={results}
+                      mode={mode}
+                      hand={hand}
+                      view={view}
+                      shot={mode === 'batting' ? shownShot : undefined}
+                      overlay
+                      label={`Contact frame at ${detail.keyLabel}`}
+                    />
                   </div>
                   <div>
                     <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: GOLD }}>
                       {reference.title} · {reference.moment}
                     </p>
-                    <PoseFigure pose={referencePose(reference, hand)} width={REFERENCE_SIZE} height={REFERENCE_SIZE} metrics={results}
-                      mode={mode} hand={hand} view={view} shot={mode === 'batting' ? shownShot : undefined} labels="target" bat={referenceBat(reference, hand)} size={300}
-                      label={`Diagram of the ${reference.title.toLowerCase()} with the target joint angles marked`} />
+                    <p className="text-sm leading-relaxed text-neutral-300">
+                      Target ranges for this position are listed in the measurements and in What the textbook says.
+                    </p>
                   </div>
                 </div>
                 <p className="mt-2 text-xs text-neutral-500">
-                  On your figure, gold is on target, amber is close, red needs work. The textbook figure shows the range to aim for at
-                  the same places. It is drawn {hand === 'right' ? 'right' : 'left'}-handed from {view === 'side' ? 'side-on' : 'front-on'}, so
-                  it may face the other way from your video.
+                  On the contact frame, gold is on target, amber is close, red needs work. The textbook ranges are written below.
                 </p>
 
                 <div className="mt-4 rounded-lg border border-neutral-800 bg-neutral-950/60 px-4 py-3">
                   <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">
                     The same position from {otherView === 'side' ? 'side-on' : 'front-on'}
                   </p>
-                  <PoseFigure pose={referencePose(other, hand)} width={REFERENCE_SIZE} height={REFERENCE_SIZE} metrics={[]}
-                    mode={mode} hand={hand} view={otherView} labels="target" bat={referenceBat(other, hand)} size={240}
-                    label={`Diagram of the ${other.title.toLowerCase()}`} />
-                  <p className="mt-2 text-xs text-neutral-500">
+                  <p className="text-sm leading-relaxed text-neutral-300">
                     Film a {otherView === 'side' ? 'side-on' : 'front-on'} clip to have this side of your technique measured too.
                   </p>
                 </div>

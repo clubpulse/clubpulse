@@ -116,6 +116,8 @@ describe('Today view', () => {
     // V8: the two actions are ruled list rows in a two-column group, not cards (presentation assertion updated)
     expect(today).toContain('v8-next');
     expect(today).toContain('v8-list');
+    expect(today).toContain('Recent sessions');
+    expect(today).toContain('v8-home-sessions');
   });
   it('has the compact One Fix card with the same Why sheet', () => {
     for (const t of ['Technical focus', 'Say to yourself', 'Practise this in nets', 'Why?', 'v8-focus', 'v8-num', 'role="dialog"']) expect(fix).toContain(t);

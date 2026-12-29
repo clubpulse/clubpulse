@@ -52,7 +52,7 @@ export function PitchMap({ balls, hand, selected, onSelect }: {
   return (
     <figure style={frame}>
       <figcaption style={caption}>Pitch map</figcaption>
-      <svg viewBox="0 0 160 250" role="group" aria-label={`Pitch map for a ${hand}. ${placed.length} balls placed.`} style={{ display: 'block', width: '100%', height: 'auto' }}>
+      <svg className="v8-nl-svg" viewBox="0 0 160 250" role="group" aria-label={`Pitch map for a ${hand}. ${placed.length} balls placed.`} style={{ display: 'block', width: '100%', height: 'auto', background: GRASS_A }}>
         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => <rect key={`g${i}`} x="0" y={i * 25} width="160" height="25" fill={i % 2 ? GRASS_B : GRASS_A} />)}
         <rect x={PITCH.x} y={PITCH.y} width={PITCH.w} height={PITCH.h} fill={CLAY} />
         <rect x={PITCH.x + 18} y={PITCH.y} width={PITCH.w - 36} height={PITCH.h} fill={CLAY_WORN} opacity="0.35" />
@@ -107,7 +107,7 @@ export function WagonWheel({ balls, hand, selected, onSelect }: {
   return (
     <figure style={frame}>
       <figcaption style={caption}>Wagon wheel</figcaption>
-      <svg viewBox="0 -6 220 226" role="group" aria-label="Wagon wheel. Simulated, projected shots." style={{ display: 'block', width: '100%', height: 'auto' }}>
+      <svg className="v8-nl-svg" viewBox="0 -6 220 226" role="group" aria-label="Wagon wheel. Simulated, projected shots." style={{ display: 'block', width: '100%', height: 'auto', background: '#0B1512' }}>
         <defs>
           <clipPath id="wagon-ground"><circle cx="110" cy="110" r="96" /></clipPath>
         </defs>

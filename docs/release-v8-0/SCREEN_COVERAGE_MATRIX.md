@@ -7,9 +7,9 @@ The approved prototype `ShiftUp_App_Redesign.html` is now applied: ivory everyda
 | Area | Status | Notes |
 |---|---|---|
 | Shell (sidebar, bottom nav, top bar) | Fully redesigned | Navy rail and phone tab bar. Desktop top bar is white on ivory. Phone top bar stays navy. |
-| Player Today, Progress, Schedule | Fully redesigned | Ivory canvas, readable underline tabs, forest technical-focus panel, cleared nets photograph, Mark sparkline when 3 or more same-kind clips exist. Same modules and actions. |
+| Player Today, Progress, Schedule | Fully redesigned | Ivory canvas, readable underline tabs, forest technical-focus panel, cleared nets photograph, Mark sparkline when 3 or more same-kind clips exist, recent analysed sessions on Today. Same modules and actions. |
 | Academy home | Fully redesigned | Ivory learning workspace, Cricket IQ paper panel, ruled levels. Same progression. |
-| Analysis result | Fully redesigned, carbon studio | Full-width player, phase markers on the timeline, SVG pose figure, comparison bars. Playback with real footage NOT verified. |
+| Analysis result | Fully redesigned, carbon studio | Full-width player, phase markers on the timeline, contact still with pose overlay, comparison bars. Playback with real footage NOT verified. |
 | Analysis capture, How to film | Fully redesigned | Capture workspace and filming sheet use the carbon studio. Same capture and upload flow. |
 | Net Lab review | Fully redesigned, carbon studio | Scorecard, pitch map, wagon wheel. Simulation labels unchanged. |
 | Coach, Parent, Club Admin home | Fully redesigned | Ivory operational workspace, vector tool icons, labelled clip placeholders, cleared photographs. Same data, links and gates. |

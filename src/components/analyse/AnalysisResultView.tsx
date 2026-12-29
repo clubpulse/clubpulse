@@ -7,12 +7,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
-import type { MetricResult } from '@/lib/analysis/pose-metrics';
+import type { Landmark, MetricResult } from '@/lib/analysis/pose-metrics';
 import type { Comparison, Trend } from '@/lib/analysis/compare';
-import { PoseFigure } from '@/components/analyse/PoseFigure';
+import { PhaseStill } from '@/components/analyse/PhaseStill';
 import { ComparisonPanel } from '@/components/analyse/ComparisonPanel';
 
-type Pose = React.ComponentProps<typeof PoseFigure>['pose'];
+type Pose = Landmark[];
 
 export type Moment = { key: string; label: string; at: number };
 
@@ -21,6 +21,10 @@ export type AnalysisResultProps = {
   dateLabel: string;
   mark: number;
   poster: string | null;
+  /** Contact frame. Falls back to the poster. Null shows the empty still state. */
+  contactStill?: string | null;
+  /** Paint the pose overlay on the contact still. Off when the still already carries it. */
+  overlayStill?: boolean;
   src?: string | null;
   duration: number;
   moments: Moment[];
@@ -136,7 +140,13 @@ export function AnalysisResultView(p: AnalysisResultProps) {
           </div>
           <div className="v8-ar-fig">
             <p className="v8-eyebrow">Your figure at {(measured ?? active).label.toLowerCase()}</p>
-            <PoseFigure pose={p.pose} width={p.poseSize[0]} height={p.poseSize[1]} metrics={p.metrics} mode="batting" hand="right" view="side" size={300} />
+            <PhaseStill
+              src={p.contactStill ?? p.poster}
+              pose={p.pose}
+              metrics={p.metrics}
+              overlay={p.overlayStill ?? false}
+              label={`Contact frame at ${(measured ?? active).label.toLowerCase()}`}
+            />
             <p className="v8-ar-legend">Gold is on target, amber is close, red needs work. Readings are estimates from the video, not a coaching verdict.</p>
           </div>
           <div className="v8-ar-links">
