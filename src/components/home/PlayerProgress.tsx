@@ -38,54 +38,57 @@ export type ProgressViewProps = {
 /** Presentation only: every figure arrives already calculated. */
 export function ProgressView({ fixture, mark, clipCount, sessions }: ProgressViewProps) {
   return (
-    <section aria-label="Progress" className="bc-stack">
+    <section aria-label="Progress" className="v8-today">
       {fixture && <p className="pa-fixture-note">Illustrative fixture data for the development preview. These are not real measurements.</p>}
-      <div className="pa-two">
-      <div className="pa-col">
-      <div className="pa-mark-panel">
-        <div className="pa-mark-body">
-          <h2 className="pa-mark-kicker">Technique Mark</h2>
+      <header className="v8-mast">
+        <div className="v8-mast-copy">
+          <p className="v8-eyebrow" data-tone="lime">Technique Mark</p>
+          <h2 className="v8-h1">{mark ? 'Your technique, session by session.' : 'No mark yet.'}</h2>
+          <p className="v8-thought">{mark ? 'Marks come from your analysed clips. Each mark is out of 100.' : 'Film one clip to get your first mark.'}</p>
+        </div>
+        <dl className="v8-week" aria-label="Progress summary">
+          <div><dt>Clips analysed</dt><dd className="v8-num"><Link href="/development" aria-label={`${clipCount} clips analysed. See where my marks are heading`}>{clipCount}</Link></dd></div>
+        </dl>
+      </header>
+
+      <div className="v8-report">
+        <div className="v8-report-mark">
           {mark ? (
             <>
-              <p className="hero-numbers">
-                <span className="stat-num hero-mark">{mark.value}</span>
-                {mark.delta != null && mark.delta !== 0 && <span className="stat-num hero-delta" data-delta={mark.delta > 0 ? 'up' : 'down'}>{mark.delta > 0 ? `Up ${mark.delta}` : `Down ${Math.abs(mark.delta)}`}</span>}
+              <p className="v8-eyebrow">Latest mark</p>
+              <p className="v8-mark">
+                <span className="v8-num v8-mark-n">{mark.value}</span>
+                <span className="v8-mark-l">out of 100</span>
+                {mark.delta != null && mark.delta !== 0 && <span className="v8-num v8-delta" data-delta={mark.delta > 0 ? 'up' : 'down'}>{mark.delta > 0 ? `Up ${mark.delta}` : `Down ${Math.abs(mark.delta)}`}</span>}
               </p>
-              {mark.fixLabel && <p className="pa-mark-fix">Priority fix: <strong>{mark.fixLabel}</strong></p>}
-              <Link href="/analyse" className="app-arrow-link">Open my last clip</Link>
+              {mark.fixLabel && <p className="v8-drill">Priority fix: <strong style={{ color: '#fff' }}>{mark.fixLabel}</strong></p>}
+              <Link href="/analyse" className="v8-btn" data-variant="primary">Open my last clip</Link>
             </>
           ) : (
             <>
-              <p className="hero-title">Film one clip to get your first mark.</p>
-              <Link href="/analyse" className="app-arrow-link">Film a clip</Link>
+              <p className="v8-focus-title">Film one clip to get your first mark.</p>
+              <Link href="/analyse" className="v8-btn" data-variant="primary">Film a clip</Link>
             </>
           )}
         </div>
-      </div>
-      <Link href="/development" className="pa-row pa-count">
-        <span><span className="pa-title">Clips analysed</span><span className="pa-meta">Where my marks are heading</span></span>
-        <span className="pa-num">{clipCount}</span>
-        <span className="pa-go"><AppIcon name="chevron" size={16} stroke={2} draw={false} /></span>
-      </Link>
-      </div>
-      <div className="pa-col">
-      {sessions.length > 0 && (
-        <div className="bc-section">
-          <h3 className="bc-section-head">Recent sessions</h3>
-          <div className="pa-list">
-            <div className="pa-history-head" aria-hidden><span>Date</span><span>Session</span><span>Mark</span><span /></div>
-            {sessions.map((r) => (
-              <Link key={r.id} href="/analyse" className="pa-row pa-history" aria-label={`${r.date}, net clip analysis, technique mark ${r.mark}. Open`}>
-                <span className="pa-date">{r.date}</span>
-                <span className="pa-title">Net clip analysis</span>
-                <span className="pa-num">{r.mark}</span>
-                <span className="pa-go"><AppIcon name="chevron" size={16} stroke={2} draw={false} /></span>
-              </Link>
-            ))}
-          </div>
+        <div className="v8-report-hist">
+          <div className="v8-section-head"><h3 className="v8-eyebrow">Recent sessions</h3><span className="v8-eyebrow" style={{ letterSpacing: '.06em', textTransform: 'none' }}>Mark, 0 to 100</span></div>
+          {sessions.length === 0 ? (
+            <p className="v8-drill" style={{ paddingTop: 16 }}>Analysed sessions will appear here.</p>
+          ) : (
+            <ol className="v8-hist">
+              {sessions.map((r) => (
+                <li key={r.id}>
+                  <Link href="/analyse" className="v8-hist-row" aria-label={`${r.date}, net clip analysis, technique mark ${r.mark} out of 100. Open`}>
+                    <span className="v8-hist-date">{r.date}</span>
+                    <span className="v8-hist-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, r.mark))}%` }} /></span>
+                    <span className="v8-num v8-hist-n">{r.mark}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
-      )}
-      </div>
       </div>
     </section>
   );

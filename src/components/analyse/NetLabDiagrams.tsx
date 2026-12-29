@@ -60,7 +60,7 @@ export function PitchMap({ balls, hand, selected, onSelect }: {
           <rect key={`b${i}`} x={PITCH.x} y={bandY(edge)} width={PITCH.w} height={(BAND_EDGES[i + 1] - edge) * PITCH.h} fill={i % 2 ? 'rgba(16,18,17,0.10)' : 'transparent'} />
         ))}
         {BAND_EDGES.slice(1, -1).map((edge) => <line key={`e${edge}`} x1={PITCH.x} x2={PITCH.x + PITCH.w} y1={bandY(edge)} y2={bandY(edge)} stroke="rgba(16,18,17,0.28)" strokeDasharray="2 2" />)}
-        {bandLabels.map(([label, f]) => <text key={label} x={PITCH.x - 4} y={bandY(f) + 2.5} textAnchor="end" fill={QUIET} fontSize="6.5" fontFamily="Inter, sans-serif">{label}</text>)}
+        {bandLabels.map(([label, f]) => <text key={label} x={PITCH.x - 4} y={bandY(f) + 2.5} textAnchor="end" fill={QUIET} fontSize="8" fontFamily="Inter, sans-serif">{label}</text>)}
         {/* creases: popping crease, bowling crease and return creases at each end */}
         {[46, 200].map((y) => <line key={`p${y}`} x1={PITCH.x - 4} y1={y} x2={PITCH.x + PITCH.w + 4} y2={y} stroke={CREASE} strokeWidth="1.1" />)}
         {[22, 224].map((y) => <line key={`w${y}`} x1={PITCH.x} y1={y} x2={PITCH.x + PITCH.w} y2={y} stroke={CREASE} strokeWidth="0.9" />)}
@@ -72,8 +72,8 @@ export function PitchMap({ balls, hand, selected, onSelect }: {
             <line x1="74" x2="86" y1={a === 14 ? a + 1 : b - 1} y2={a === 14 ? a + 1 : b - 1} stroke="#EFE6CF" strokeWidth="0.8" />
           </g>
         ))}
-        <text x="80" y="9" textAnchor="middle" fill={QUIET} fontSize="7" fontFamily="Inter, sans-serif">Batter</text>
-        <text x="80" y="246" textAnchor="middle" fill={QUIET} fontSize="7" fontFamily="Inter, sans-serif">Bowler</text>
+        <text x="80" y="9" textAnchor="middle" fill={QUIET} fontSize="8.5" fontFamily="Inter, sans-serif">Batter</text>
+        <text x="80" y="246" textAnchor="middle" fill={QUIET} fontSize="8.5" fontFamily="Inter, sans-serif">Bowler</text>
         {placed.map((ball) => {
           const x = PITCH.x + ball.pitch!.x * PITCH.w;
           const y = PITCH.y + ball.pitch!.y * PITCH.h;
@@ -82,7 +82,7 @@ export function PitchMap({ balls, hand, selected, onSelect }: {
             <g key={ball.id} role="button" tabIndex={0} aria-label={ball.label} aria-pressed={on} onClick={() => onSelect(ball.id)} onKeyDown={press(() => onSelect(ball.id))} style={{ cursor: 'pointer', outline: 'none' }}>
               {on && <circle cx={x} cy={y} r="10" fill="none" stroke="#fff" strokeWidth="1" opacity="0.7" />}
               <circle cx={x} cy={y} r={on ? 7 : 5.5} fill={ball.colour} stroke={on ? '#fff' : 'rgba(16,18,17,0.7)'} strokeWidth={on ? 1.5 : 0.8} />
-              <text x={x} y={y + 2.4} textAnchor="middle" fontSize="6" fill="#101211" fontWeight="700" fontFamily="Inter, sans-serif">{ball.label.replace(/^Ball\s+/, '')}</text>
+              <text x={x} y={y + 2.4} textAnchor="middle" fontSize="7" fill="#101211" fontWeight="700" fontFamily="Inter, sans-serif">{ball.label.replace(/^Ball\s+/, '')}</text>
             </g>
           );
         })}
@@ -118,9 +118,9 @@ export function WagonWheel({ balls, hand, selected, onSelect }: {
         <ellipse cx="110" cy="110" rx="62" ry="78" fill="none" stroke="rgba(245,244,239,0.28)" strokeDasharray="3 3" />
         <circle cx="110" cy="110" r="96" fill="none" stroke={CREASE} strokeWidth="1.6" />
         <rect x="102" y="78" width="16" height="64" rx="1.5" fill={CLAY} stroke="rgba(16,18,17,0.4)" strokeWidth="0.6" />
-        <text x="110" y="5" textAnchor="middle" fill={QUIET} fontSize="7" fontFamily="Inter, sans-serif">Straight</text>
-        <text x={offRight ? 196 : 24} y="113" textAnchor={offRight ? 'end' : 'start'} fill={QUIET} fontSize="6.5" fontFamily="Inter, sans-serif">Off side</text>
-        <text x={offRight ? 24 : 196} y="113" textAnchor={offRight ? 'start' : 'end'} fill={QUIET} fontSize="6.5" fontFamily="Inter, sans-serif">Leg side</text>
+        <text x="110" y="5" textAnchor="middle" fill={QUIET} fontSize="8.5" fontFamily="Inter, sans-serif">Straight</text>
+        <text x={offRight ? 196 : 24} y="113" textAnchor={offRight ? 'end' : 'start'} fill={QUIET} fontSize="8" fontFamily="Inter, sans-serif">Off side</text>
+        <text x={offRight ? 24 : 196} y="113" textAnchor={offRight ? 'start' : 'end'} fill={QUIET} fontSize="8" fontFamily="Inter, sans-serif">Leg side</text>
         {shots.map((ball) => {
           const end = wagonEnd(ball.wagonDeg!, hand, 88);
           const on = ball.id === selected;
@@ -141,26 +141,26 @@ export function WagonWheel({ balls, hand, selected, onSelect }: {
 const frame: CSSProperties = {
   margin: 0,
   background: '#101211',
-  border: '1px solid rgba(255,255,255,0.12)',
-  borderRadius: 10,
-  padding: 12,
+  borderTop: '3px solid #FBBF24',
+  borderRadius: 0,
+  padding: '16px 20px 20px',
 };
 const caption: CSSProperties = {
   fontFamily: "'Inter', sans-serif",
   fontWeight: 700,
   fontSize: 12,
-  letterSpacing: '0.14em',
+  letterSpacing: '0.12em',
   textTransform: 'uppercase',
   color: 'rgba(245,244,239,0.74)',
   marginBottom: 8,
 };
 const note: CSSProperties = {
-  margin: '6px 0 0',
-  fontSize: 12,
-  color: 'rgba(232,237,245,0.55)',
+  margin: '8px 0 0',
+  fontSize: 13,
+  color: 'rgba(245,244,239,0.72)',
   fontFamily: "'Inter', sans-serif",
 };
 const legend: CSSProperties = {
   display: 'flex', flexWrap: 'wrap', gap: '4px 12px', margin: '8px 0 0', padding: 0, listStyle: 'none',
-  fontSize: 12, color: 'rgba(245,244,239,0.7)', fontFamily: "'Inter', sans-serif",
+  fontSize: 13, color: 'rgba(245,244,239,0.82)', fontFamily: "'Inter', sans-serif",
 };

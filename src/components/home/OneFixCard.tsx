@@ -27,27 +27,25 @@ export function OneFixCard({ fix, bullets, chips, thumb }: { fix: OneFix; bullet
   const mark = chips.find((c) => c.startsWith('Mark '))?.slice(5) ?? null;
   const delta = chips.find((c) => c.startsWith('Up ') || c.startsWith('Down ')) ?? null;
   return (
-    <div className="hero-strip one-fix-card">
-      <div className="one-fix-body">
-        <LastSessionThumb src={thumb} />
-        <div className="one-fix-copy">
-          <h2 className="hero-kicker">Your one fix</h2>
-          <p className="hero-title">{fix.title}</p>
-          {mark && (
-            <p className="hero-numbers">
-              <span className="stat-num hero-mark">{mark}</span>
-              <span className="hero-mark-label">Mark</span>
-              {delta && <span className="stat-num hero-delta" data-delta={delta.startsWith('Up') ? 'up' : 'down'}>{delta}</span>}
-            </p>
-          )}
-          <p className="hero-cue">Say to yourself: &ldquo;{fix.cue}&rdquo;</p>
-          <p className="hero-drill">{fix.drill}</p>
-        </div>
+    <div className="v8-focus one-fix-card" data-footage={thumb ? 'video' : 'none'}>
+      <div className="v8-focus-media"><LastSessionThumb src={thumb} /></div>
+      <div className="v8-focus-body">
+        <h2 className="v8-eyebrow" data-tone="lime">Your one fix</h2>
+        <p className="v8-focus-title">{fix.title}</p>
+        {mark && (
+          <p className="v8-mark">
+            <span className="v8-num v8-mark-n">{mark}</span>
+            <span className="v8-mark-l">Mark</span>
+            {delta && <span className="v8-num v8-delta" data-delta={delta.startsWith('Up') ? 'up' : 'down'}>{delta}</span>}
+          </p>
+        )}
+        <p className="v8-cue">Say to yourself: &ldquo;{fix.cue}&rdquo;</p>
+        <p className="v8-drill">{fix.drill}</p>
+        <span className="v8-focus-ctas">
+          <Link href="/academy/plan" className="v8-btn" data-variant="primary">Practise this in nets</Link>
+          <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="v8-link" style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit', fontWeight: 600, color: '#fff', minHeight: 44 }}>Why?</button>
+        </span>
       </div>
-      <span className="one-fix-ctas">
-        <Link href="/academy/plan" className="app-lime-btn">Practise this in nets</Link>
-        <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="hero-why">Why?</button>
-      </span>
       {open && (
         <div role="presentation" onClick={shut} className="one-fix-scrim" style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(10,16,36,.6)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
           <div role="dialog" aria-modal="true" aria-label="Why this fix" onClick={(e) => e.stopPropagation()} className="one-fix-sheet" style={{ width: 'min(520px, 100%)', background: '#121A36', color: '#fff', borderRadius: '12px 12px 0 0', padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>

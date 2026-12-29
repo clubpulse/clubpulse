@@ -52,61 +52,56 @@ export type TodayViewProps = {
 /** Presentation only: every value arrives as a prop, nothing is read or calculated here. */
 export function TodayView({ firstName, weekday, thought, fix, thumb, sessions, scoresThisWeek, nextUp }: TodayViewProps) {
   return (
-    <section aria-label="Today" className="bc-stack">
-      <header className="bc-head">
-        <div className="bc-head-top">
-          <h2 className="bc-title">{firstName ? `Ready for nets, ${firstName}?` : 'Ready for nets?'}</h2>
-          <span className="bc-day">{weekday}</span>
+    <section aria-label="Today" className="v8-today">
+      <header className="v8-mast">
+        <div className="v8-mast-copy">
+          <p className="v8-eyebrow" data-tone="lime">{weekday}</p>
+          <h2 className="v8-h1">{firstName ? `Ready for nets, ${firstName}?` : 'Ready for nets?'}</h2>
+          <p data-cricket-thought className="v8-thought">{thought}</p>
         </div>
-        <p data-cricket-thought className="bc-thought">{thought}</p>
+        <dl className="v8-week" aria-label="This week at nets">
+          <div><dt>Nets sessions, last 7 days</dt><dd className="v8-num">{sessions}</dd></div>
+          <div><dt>Scores earned</dt><dd className="v8-num"><Link href="/launch-scores" aria-label={`${scoresThisWeek} Scores earned this week. Open Scores and rewards`}>{scoresThisWeek}</Link></dd></div>
+        </dl>
       </header>
 
-      <div className="pa-today-grid">
       {fix ? (
         <OneFixCard fix={fix.card} bullets={fix.bullets} chips={fix.chips} thumb={thumb} />
       ) : (
-        <div className="hero-strip one-fix-card">
-          <div className="one-fix-body">
-            <LastSessionThumb src={thumb} />
-            <div className="one-fix-copy">
-              <h2 className="hero-kicker">Your one fix</h2>
-              <p className="hero-title">Film one clip to get one clear fix.</p>
+        <div className="v8-focus one-fix-card" data-footage="none">
+          <div className="v8-focus-media"><LastSessionThumb src={thumb} /></div>
+          <div className="v8-focus-body">
+            <div className="v8-focus-empty">
+              <h2 className="v8-eyebrow" data-tone="lime">Your one fix</h2>
+              <p className="v8-focus-title">Film one clip to get one clear fix.</p>
+              <p className="v8-drill">Your fix and Technique Mark appear here once a clip has been analysed.</p>
             </div>
+            <span className="v8-focus-ctas"><Link href="/analyse" className="v8-btn" data-variant="primary">Film a clip</Link></span>
           </div>
-          <span className="one-fix-ctas">
-            <Link href="/analyse" className="app-lime-btn">Film a clip</Link>
-          </span>
         </div>
       )}
 
-      <div className="pa-today-side">
-      <div className="bc-section">
-        <h3 className="bc-section-head">This week at nets</h3>
-        <div className="bc-rows pa-stats">
-          <div className="bc-row"><span className="bc-row-main">Nets sessions</span><span className="stat-num bc-row-num">{sessions}</span></div>
-          <Link href="/launch-scores" aria-label="Scores earned this week. Open Scores and rewards" className="bc-row"><span className="bc-row-main">Scores earned</span><span className="stat-num bc-row-num" style={{ color: '#C6FF1A' }}>{scoresThisWeek}</span></Link>
+      <div className="v8-next">
+        <div>
+          <div className="v8-section-head"><h3 className="v8-eyebrow">Coach AI</h3></div>
+          <ul className="v8-list">
+            <li><Link href="/companion" data-today-row="coach-ai" className="v8-row">
+              <span className="v8-row-ico" style={{ color: '#C6FF1A' }}><AppIcon name="chat" size={20} stroke={1.9} /></span>
+              <span><strong>Ask Coach AI</strong><small>Ask anything about your game</small></span>
+              <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+            </Link></li>
+          </ul>
         </div>
-      </div>
-
-      <div className="bc-rows today-actions">
-        <Link href="/companion" data-today-row="coach-ai" className="bc-row today-action">
-          <span className="bc-ico" style={{ color: '#C6FF1A' }}><AppIcon name="chat" size={22} stroke={1.9} /></span>
-          <span className="bc-row-main">
-            <strong>Ask Coach AI</strong>
-            <span className="bc-sub">Ask anything about your game</span>
-          </span>
-          <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
-        </Link>
-        <Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="bc-row today-action">
-          <span className="bc-ico" style={{ color: '#2DD4BF' }}><AppIcon name="cal" size={22} stroke={1.9} /></span>
-          <span className="bc-row-main">
-            <strong>Next up: {nextUp?.title ?? 'Film a clip'}</strong>
-            <span className="bc-sub">{nextUp?.detail || 'Your next session'}</span>
-          </span>
-          <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
-        </Link>
-      </div>
-      </div>
+        <div>
+          <div className="v8-section-head"><h3 className="v8-eyebrow">Next up</h3></div>
+          <ul className="v8-list">
+            <li><Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="v8-row">
+              <span className="v8-row-ico" style={{ color: '#2DD4BF' }}><AppIcon name="cal" size={20} stroke={1.9} /></span>
+              <span><strong>Next up: {nextUp?.title ?? 'Film a clip'}</strong><small>{nextUp?.detail || 'Your next session'}</small></span>
+              <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+            </Link></li>
+          </ul>
+        </div>
       </div>
     </section>
   );
