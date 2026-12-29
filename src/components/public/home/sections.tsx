@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { Band, Btn, Display, Eyebrow, Grid, Lede, Prose, Rule, Stat, TextLink, Wrap } from '../primitives';
 import { PhotoSlot, ProductFrame } from '../media';
-import { Crease, PitchPlan, StumpsMark, Trajectory, WagonWheel } from '../graphics';
+import { StumpsMark } from '../graphics';
 import { Reveal, ScrollStory } from '../motion';
 import { PILLAR_LINKS } from '@/lib/marketing/routes';
+import { DeliveryMap, OutcomeLegend, ShotMap } from './DataGraphics';
 
 /* ------------------------------------------------------------------ 1. Hero (navy). Hooks: [data-hero], #gl, [data-hero-symbol], [data-hero-traj], [data-a-*] */
 export function HomeHero() {
@@ -11,39 +12,30 @@ export function HomeHero() {
     <Band tone="navy" pad="none" as="section" className="pub-hero" id="top" label="Introduction">
       <div data-hero="" style={{ display: 'contents' }}>
         <svg className="pub-hero-traj" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
-          <path d="M-40 640H1480M-40 700H1480" stroke="rgba(245,244,239,.1)" strokeWidth="2" />
-          <path d="M470 520V900M980 520V900" stroke="rgba(245,244,239,.07)" strokeWidth="2" />
-          <path data-hero-traj="" pathLength={1} strokeDasharray={1} strokeDashoffset={0} d="M-40 820C260 760 560 640 790 470C900 390 980 330 1070 250" stroke="#C6FF1A" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="790" cy="470" r="9" fill="#C6FF1A" opacity=".9" />
+          <path data-hero-traj="" pathLength={1} strokeDasharray={1} strokeDashoffset={0} d="M-40 872C300 860 640 820 1000 700C1160 646 1300 590 1480 500" stroke="rgba(198,255,26,.5)" strokeWidth="2" strokeLinecap="round" />
         </svg>
-        <div id="gl" data-a-o="" aria-hidden="true" className="pub-hero-symbol">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-hero-symbol="" src="/brand/symbol_colour-on-dark.svg" alt="" style={{ width: '100%', height: 'auto', display: 'block', willChange: 'transform' }} />
-        </div>
         <Wrap wide style={{ position: 'relative' }}>
-          <span style={{ display: 'inline-block', overflow: 'hidden', marginBottom: 20 }}>
-            <span data-a-t="" className="pub-eyebrow" style={{ margin: 0 }}>From Grassroots to Greatness</span>
-          </span>
-          <h1 data-a-h="" className="pub-hero-title">
-            Professional<br />
-            cricket technology,<br />
-            built for <em>grassroots.</em>
-          </h1>
-          <div data-a-l="" className="pub-rule" style={{ margin: 'clamp(20px,3vh,40px) 0 clamp(18px,2.4vh,28px)' }} />
-          <Grid align="end">
-            <div className="pub-span-6">
-              <p data-a-p="" data-indent="0px" className="pub-lede" style={{ maxWidth: '30em' }}>
-                Film one net session. See what your action and the ball did, get the one thing to fix first, and train it with short Academy drills. Free to start.
+          <div className="pub-hero-grid">
+            <div className="pub-hero-copy">
+              <span style={{ display: 'inline-block', overflow: 'hidden', marginBottom: 20 }}>
+                <span data-a-t="" className="pub-eyebrow" style={{ margin: 0 }}>From Grassroots to Greatness</span>
+              </span>
+              <h1 data-a-h="" className="pub-hero-title">
+                Professional<br />
+                cricket technology,<br />
+                built for <em>grassroots.</em>
+              </h1>
+              <div data-a-l="" className="pub-rule" style={{ margin: 'clamp(20px,3vh,36px) 0 clamp(16px,2.2vh,26px)' }} />
+              <p data-a-p="" data-indent="0px" className="pub-lede" style={{ maxWidth: '27em' }}>
+                Film one net session at your club. See what your action and the ball did, get the one thing to fix first, and train it with short Academy drills. Free to start.
               </p>
-            </div>
-            <div className="pub-span-5 pub-start-8" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <span style={{ display: 'inline-block', overflow: 'hidden', padding: 4 }}>
+              <span style={{ display: 'inline-block', overflow: 'hidden', padding: 4, margin: '20px 0 8px -4px' }}>
                 <span data-a-t="" className="pub-btn-row" style={{ display: 'flex' }}>
                   <Btn href="/auth/sign-up">Start free</Btn>
                   <Btn href="#how" variant="secondary" arrow={false}>See how it works</Btn>
                 </span>
               </span>
-              <span style={{ display: 'inline-block', overflow: 'hidden' }}>
+              <span style={{ display: 'block', overflow: 'hidden' }}>
                 <span data-a-t="" className="pub-hero-meta">
                   <span>Free to start</span>
                   <span>Safeguarding on by default</span>
@@ -51,14 +43,44 @@ export function HomeHero() {
                 </span>
               </span>
             </div>
-          </Grid>
+            <div className="pub-hero-media">
+              <PhotoSlot id="home-hero-nets" shot="Bowler at club nets, late afternoon" ratio="4/5" brief="Bowler in the delivery stride at a club net session, late afternoon, pavilion and boundary rope behind, shot from side-on. Adult player or fully release-cleared. No identifiable juniors." />
+              <div id="gl" data-a-o="" aria-hidden="true" className="pub-hero-symbol">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img data-hero-symbol="" src="/brand/symbol_colour-on-dark.svg" alt="" style={{ width: '100%', height: 'auto', display: 'block', willChange: 'transform' }} />
+              </div>
+            </div>
+          </div>
         </Wrap>
       </div>
     </Band>
   );
 }
 
-/* ------------------------------------------------------------------ 2. How ShiftUp works (ivory, scroll story) */
+/* ------------------------------------------------------------------ 2. Cricket as it is played (carbon): editorial photography */
+export function PlayedBand() {
+  return (
+    <Band tone="carbon" id="played" label="Cricket as it is played" pad="l">
+      <Wrap wide>
+        <Grid style={{ marginBottom: 'clamp(32px,4vw,64px)' }} align="end">
+          <div className="pub-span-7">
+            <Eyebrow>Grassroots cricket</Eyebrow>
+            <Display as="h2" size="l">Village greens, club nets and school halls.</Display>
+          </div>
+          <div className="pub-span-4 pub-start-9"><Lede>Most cricket is played on a Saturday at a club, by people who never see a broadcast replay. ShiftUp is built for them.</Lede></div>
+        </Grid>
+        <div className="pub-played">
+          <PhotoSlot id="home-played-green" shot="Village green on match day" ratio="3/2" brief="Village green on a match day, wide, pavilion and sightscreen visible, fielders small in frame. Adults, or no identifiable faces." />
+          <PhotoSlot id="home-played-coaching" shot="Coach and junior at nets" ratio="4/5" brief="A coach and a junior player at nets, shot from behind so no face is identifiable. Needs a parent release and club permission." />
+          <PhotoSlot id="home-played-scorebook" shot="Scorebook at the boundary" ratio="1/1" brief="Hands on a paper scorebook at the boundary edge, tea urn out of focus behind. No identifiable faces." />
+        </div>
+        <p className="pub-caption" style={{ marginTop: 16 }}>Cleared photography is placed in these frames before launch. Each frame keeps its proportions.</p>
+      </Wrap>
+    </Band>
+  );
+}
+
+/* ------------------------------------------------------------------ 3. How ShiftUp works (ivory, scroll story) */
 export function HowItWorks() {
   return (
     <Band tone="ivory" id="how" label="How ShiftUp works">
@@ -72,11 +94,11 @@ export function HowItWorks() {
         </Grid>
         <ScrollStory
           steps={[
-            { label: 'Record footage', title: 'Film one net session.', body: <p>Prop your phone up behind the bowler or the batter and record. One clip is enough to start. Juniors need a parent&rsquo;s approval before anything is uploaded.</p>, visual: <ProductFrame shot="video-analysis" alt="A recorded net session open in the Analysis screen" caption="Analysis: your clip" /> },
-            { label: 'Review the analysis', title: 'See your action, frame by frame.', body: <p>Your action is read from the clip and drawn over it, with the ball path alongside. Slow it down, step through it and compare deliveries.</p>, visual: <ProductFrame shot="video-analysis-pose" alt="The Analysis screen showing a technique mark and recent sessions" caption="Analysis: your marks and priority" /> },
-            { label: 'Find the technical priority', title: 'Get one thing to fix first.', body: <p>The session is boiled down to a single priority in plain language, so a player and a coach are looking at the same fix.</p>, visual: <ProductFrame shot="net-lab-diagrams" alt="A technique figure with joint checks, and a comparison against the last clip" caption="Analysis: technique check against your last clip" /> },
-            { label: 'Practise with Academy tools', title: 'Train it with short drills.', body: <p>Academy plans are matched to the fix, with demonstrations to follow at nets or at home. Tick them off as you go.</p>, visual: <ProductFrame shot="academy-home" alt="The Academy home screen with the current plan and Cricket IQ" caption="Academy: your plan" /> },
-            { label: 'Track development', title: 'Film again and see the change.', body: <p>Compare sessions over the weeks. Coaches can follow progress, and parents see their junior&rsquo;s record in the same place.</p>, visual: <ProductFrame shot="player-progress" alt="A progress screen comparing sessions" caption="Progress over time" /> },
+            { label: 'Record footage', title: 'Film one net session.', body: <p>Prop your phone up behind the bowler or the batter and record. One clip is enough to start. Juniors need a parent&rsquo;s approval before anything is uploaded.</p>, visual: <PhotoSlot id="home-story-record" shot="Phone set up behind the bowler" ratio="16/10" brief="A phone on a tripod behind the bowler&rsquo;s arm at club nets, net and run-up in view. No identifiable faces." /> },
+            { label: 'Review the analysis', title: 'Watch your action from any angle.', body: <p>Your action is read from the clip and rebuilt as a 3D movement replay you can turn and slow down. It is estimated from video, so it shows your pose, not a full capture of your body.</p>, visual: <ProductFrame shot="replay-3d" alt="The 3D movement replay of a batting stance on a pitch" caption="Analysis: 3D movement replay" /> },
+            { label: 'Find the technical priority', title: 'Get one thing to fix first.', body: <p>Each session is boiled down to a technique mark and a single priority in plain language, so a player and a coach are looking at the same fix.</p>, visual: <ProductFrame shot="player-progress" alt="A technique mark of 72 with the priority fix, front foot, and recent sessions" caption="Analysis: technique mark and priority" /> },
+            { label: 'Practise with Academy tools', title: 'Train it with short drills.', body: <p>Academy lessons and drill plans are matched to the fix, with demonstrations to follow at nets or at home. Tick them off as you go.</p>, visual: <ProductFrame shot="academy-home" alt="The Academy home screen with levels, today&rsquo;s Cricket IQ and a continue button" caption="Academy: levels and Cricket IQ" /> },
+            { label: 'Track development', title: 'Film again and see the change.', body: <p>Compare sessions over the weeks. Coaches can follow progress, and parents see their junior&rsquo;s record in the same place.</p>, visual: <ProductFrame shot="player-progress" device="phone" alt="The progress view on a phone" caption="Progress over time" /> },
           ]}
         />
       </Wrap>
@@ -84,26 +106,30 @@ export function HowItWorks() {
   );
 }
 
-/* ------------------------------------------------------------------ 3. Analysis (carbon): trajectory plan, product overlapping */
+/* ------------------------------------------------------------------ 4. Analysis (carbon): sports-data composition */
 export function AnalysisBand() {
   return (
     <Band tone="carbon" id="analysis" label="Analysis" pad="l">
       <Wrap wide>
         <Grid align="center">
-          <div className="pub-span-5">
+          <div className="pub-span-4">
             <Eyebrow colour="var(--pub-analysis)">Analysis</Eyebrow>
-            <Display as="h2" size="l">Where the ball went, and why.</Display>
-            <Reveal><Lede style={{ marginTop: 24 }}>Understand more. Improve more. A phone clip becomes your action, the ball path and the single fix that matters most.</Lede></Reveal>
+            <Display as="h2" size="l">Where the ball pitched, and where it went.</Display>
+            <Reveal><Lede style={{ marginTop: 24 }}>Net Lab, now in development, will turn a net session into delivery and scoring maps like these: length, line and where the runs came from, readable by a coach in a minute.</Lede></Reveal>
             <Reveal delay={100}><div className="pub-btn-row" style={{ marginTop: 32 }}><Btn href="/pillars/analysis">Explore Analysis</Btn></div></Reveal>
           </div>
-          <div className="pub-span-7" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,.9fr) minmax(0,1.3fr)', gap: 'clamp(16px,3vw,40px)', alignItems: 'end' }}>
-            <div style={{ color: 'var(--pub-analysis)' }}>
-              <PitchPlan draw title="Illustrative pitch plan with a delivery path" accent="var(--pub-analysis)" stroke="rgba(245,244,239,.55)" labels>
-                <Trajectory stroke="var(--pub-analysis)" draw />
-              </PitchPlan>
-              <p className="pub-caption" style={{ marginTop: 8 }}>Illustrative plan. Not a measurement.</p>
-            </div>
-            <ProductFrame shot="video-analysis-pose" alt="The Analysis screen showing a technique mark and recent sessions" caption="Analysis: marks and priority" />
+          <div className="pub-span-8 pub-start-5">
+            <Reveal>
+              <figure className="pub-datasheet">
+                <div className="pub-datasheet-head"><b>Net session summary</b><span>Illustrative. Synthetic deliveries.</span></div>
+                <div className="pub-datasheet-body">
+                  <div><p className="pub-datasheet-title">Delivery map</p><DeliveryMap /></div>
+                  <div><p className="pub-datasheet-title">Scoring map</p><ShotMap /></div>
+                </div>
+                <OutcomeLegend />
+                <figcaption className="pub-caption">Example values drawn for this page. Right-handed batter shown, bowler at the top of the delivery map.</figcaption>
+              </figure>
+            </Reveal>
           </div>
         </Grid>
       </Wrap>
@@ -148,49 +174,38 @@ export function AcademyBand() {
   );
 }
 
-/* ------------------------------------------------------------------ 5. Wellness (graphite): quiet, single column */
+/* ------------------------------------------------------------------ 5. Wellness (graphite) */
 export function WellnessBand() {
-  const bars: Array<[string, number]> = [['Sleep', 4], ['Soreness', 2], ['Energy', 3]];
   return (
     <Band tone="graphite" id="wellness" label="Wellness" pad="l">
-      <Wrap>
-        <div style={{ maxWidth: 820, marginInline: 'auto' }}>
-          <Eyebrow colour="var(--pub-wellness)">Wellness</Eyebrow>
-          <Display as="h2" size="l">Performance starts within.</Display>
-          <Reveal><Lede style={{ margin: '24px 0 40px' }}>Three quick ratings before you train: sleep, soreness and energy. Your check-ins are private by default, and a parent can see a junior&rsquo;s.</Lede></Reveal>
-          <Reveal>
-            <div role="img" aria-label="Illustration of three five-step ratings for sleep, soreness and energy" style={{ borderTop: '1px solid var(--band-rule)' }}>
-              {bars.map(([l, n]) => (
-                <div key={l} style={{ display: 'grid', gridTemplateColumns: 'minmax(96px,160px) 1fr', gap: 20, alignItems: 'center', padding: '18px 0', borderBottom: '1px solid var(--band-rule)' }}>
-                  <span className="pub-display" data-size="h3">{l}</span>
-                  <span style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 6 }}>
-                    {[1, 2, 3, 4, 5].map((i) => <i key={i} style={{ height: 10, background: i <= n ? 'var(--pub-wellness)' : 'rgba(245,244,239,.18)' }} />)}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="pub-caption">Illustrative ratings, not data.</p>
-          </Reveal>
-          <div style={{ marginTop: 32 }}><TextLink href="/pillars/wellness">Explore Wellness</TextLink></div>
-        </div>
+      <Wrap wide>
+        <Grid align="center">
+          <div className="pub-span-5">
+            <Eyebrow colour="var(--pub-wellness)">Wellness</Eyebrow>
+            <Display as="h2" size="l">Performance starts within.</Display>
+            <Reveal><Lede style={{ margin: '24px 0 28px' }}>A daily check-in rates four things: sleep, mood, soreness and stress. It shows you how the last few weeks have really felt, and it is private by default. A parent can see a junior&rsquo;s.</Lede></Reveal>
+            <TextLink href="/pillars/wellness">Explore Wellness</TextLink>
+          </div>
+          <div className="pub-span-6 pub-start-7">
+            <Reveal><ProductFrame shot="wellness-overview" alt="The Wellness overview with four check-in scales and a four-week readiness trend" caption="Wellness: check-in and four-week trend" /></Reveal>
+          </div>
+        </Grid>
       </Wrap>
     </Band>
   );
 }
 
-/* ------------------------------------------------------------------ 6. Community (forest): club culture */
+/* ------------------------------------------------------------------ 6. Community (forest) */
 export function CommunityBand() {
   return (
     <Band tone="forest" id="community" label="Community" pad="l">
       <Wrap wide>
         <Grid align="center">
-          <div className="pub-span-6" style={{ color: 'rgba(245,244,239,.45)' }}>
-            <WagonWheel draw title="Illustrative field plan" accent="var(--pub-community)" />
-          </div>
+          <div className="pub-span-6"><PhotoSlot id="home-community-tea" shot="Tea at the boundary edge" ratio="3/2" brief="Players and families at the boundary edge during tea at a club ground. Adults, or no identifiable juniors." /></div>
           <div className="pub-span-5 pub-start-8">
             <Eyebrow colour="var(--pub-community)">Community</Eyebrow>
             <Display as="h2" size="l">Better together.</Display>
-            <Reveal><Lede style={{ margin: '24px 0' }}>Share progress with other cricketers. Under-18 Community is off by default. Verified parents can switch it on or off at any time, and U-18 spaces stay age-banded and separate from senior spaces.</Lede></Reveal>
+            <Reveal><Lede style={{ margin: '24px 0' }}>Share progress with other cricketers and applaud a teammate&rsquo;s work. Under-18 Community is off by default. Verified parents can switch it on or off at any time, and U-18 spaces stay age-banded and separate from senior spaces.</Lede></Reveal>
             <Reveal delay={80}><Prose><p>There is no direct adult-to-child messaging.</p></Prose></Reveal>
             <div style={{ marginTop: 28 }}><TextLink href="/pillars/community">Explore Community</TextLink></div>
           </div>
@@ -200,7 +215,7 @@ export function CommunityBand() {
   );
 }
 
-/* ------------------------------------------------------------------ 7. Grassroots editorial (ivory) */
+/* ------------------------------------------------------------------ 7. Grassroots audiences (ivory) */
 const AUDIENCE: ReadonlyArray<readonly [string, string, string]> = [
   ['Junior players', 'Parent approval first, protective settings on from day one.', '/safeguarding'],
   ['Adult recreational players', 'Film at your own nets and train on your own schedule.', '/roles/players'],
@@ -215,10 +230,10 @@ export function GrassrootsBand() {
       <Wrap wide>
         <Grid align="start">
           <div className="pub-span-5">
-            <Eyebrow>Built for grassroots cricket</Eyebrow>
-            <Display as="h2" size="l">Most cricket is played far from the TV cameras.</Display>
-            <Reveal><Lede style={{ marginTop: 24 }}>Club grounds, school halls and garden nets. The tools that help professional teams review technique should be within reach there too.</Lede></Reveal>
-            <div style={{ marginTop: 32 }}><PhotoSlot id="home-grassroots-nets" ratio="4/5" brief="Club net session at dusk, wide, no identifiable juniors. Needs photographer permission and model releases." /></div>
+            <Eyebrow>For everyone around the game</Eyebrow>
+            <Display as="h2" size="l">One place for the whole club.</Display>
+            <Reveal><Lede style={{ marginTop: 24 }}>Players, coaches, parents and club officials use the same platform, each with their own view and their own controls.</Lede></Reveal>
+            <div style={{ marginTop: 32 }}><PhotoSlot id="home-grassroots-nets" shot="Club nets at dusk" ratio="4/5" brief="Club net session at dusk, wide, with a coach and several players working at adjacent nets. No identifiable juniors." /></div>
           </div>
           <div className="pub-span-6 pub-start-7">
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, borderTop: '2px solid var(--pub-ink-on-ivory)' }}>
@@ -254,10 +269,10 @@ export function CredibilityBand() {
           <div className="pub-span-4 pub-start-9"><Lede>Phone footage has limits. Every figure and screen on this site carries one of four labels.</Lede></div>
         </Grid>
         <Grid>
-          <div className="pub-span-3"><Stat value="Pose" label="Body landmarks read from each frame of your clip." kind="observed" /></div>
-          <div className="pub-span-3"><Stat value="Path" label="Ball path and release speed worked out from the video. Estimates, not radar." kind="estimated" /></div>
-          <div className="pub-span-3"><Stat value="Screens" label="Example values and screens on this site use synthetic data." kind="illustrative" /></div>
-          <div className="pub-span-3"><Stat value="Not yet" label="Nothing is marked Validated until it has been checked against independent reference data." kind="validated" /></div>
+          <div className="pub-span-3 pub-start-1"><Stat value="Pose" label="Body landmarks read from each frame of your clip." kind="observed" /></div>
+          <div className="pub-span-3 pub-start-4"><Stat value="Path" label="Ball path and release speed worked out from the video. Estimates, not radar." kind="estimated" /></div>
+          <div className="pub-span-3 pub-start-7"><Stat value="Screens" label="Example values and screens on this site use synthetic data." kind="illustrative" /></div>
+          <div className="pub-span-3 pub-start-10"><Stat value="Not yet" label="Nothing is marked Validated until it has been checked against independent reference data." kind="validated" /></div>
         </Grid>
         <Reveal><Prose><p style={{ marginTop: 40 }}>The 3D replay is drawn from the same pose points as the analysis. It shows that pose; it is not a full body reconstruction.</p></Prose></Reveal>
       </Wrap>
@@ -309,14 +324,11 @@ export function ClosingBand() {
           <div className="pub-span-8">
             <Display as="h2" size="xl">Greatness starts here.</Display>
           </div>
-          <div className="pub-span-4" style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'flex-start' }}>
+          <div className="pub-span-4 pub-start-9" style={{ display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'flex-start' }}>
             <p className="pub-lede">Every cricketer has a journey. Make yours count. Free to start, with safeguarding on by default.</p>
             <div className="pub-btn-row"><Btn href="/auth/sign-up">Start free</Btn><Btn href="/pricing" variant="secondary" arrow={false}>See pricing</Btn></div>
           </div>
         </Grid>
-        <div style={{ marginTop: 'clamp(40px,6vw,96px)', color: 'var(--pub-navy)', opacity: .9 }}>
-          <Crease title="" />
-        </div>
       </Wrap>
     </Band>
   );

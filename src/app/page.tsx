@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { HomeStage } from '@/components/public/home/HomeStage';
-import { HomeHero, HowItWorks, AnalysisBand, AcademyBand, WellnessBand, CommunityBand, GrassrootsBand, CredibilityBand, AvailabilityBand, ClosingBand } from '@/components/public/home/sections';
+import { HomeHero, PlayedBand, HowItWorks, AnalysisBand, AcademyBand, WellnessBand, CommunityBand, GrassrootsBand, CredibilityBand, AvailabilityBand, ClosingBand } from '@/components/public/home/sections';
 import { PublicFooter } from '@/components/public/PublicFooter';
 import '@/components/public/public.css';
 
@@ -13,6 +13,7 @@ export default function HomePage() {
   return (
     <HomeStage>
       <HomeHero />
+      <PlayedBand />
       <HowItWorks />
       <AnalysisBand />
       <AcademyBand />
