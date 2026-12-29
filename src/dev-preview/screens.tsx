@@ -12,7 +12,7 @@ import { NetLabClient } from '@/components/analyse/NetLabClient';
 import { ListRow, PageTitle } from '@/components/app/blocks';
 import { batMetrics, comparison, sidePose, trajectory, trend, SIZE } from './fixtures';
 import { TodayPreview, ProgressPreview, SchedulePreview, HomePreview, StatesPreview } from './playerHome';
-import { Replay, EmptyReplay, NetLabDiagramsPreview, NetLabReviewPreview } from './clients';
+import { Replay, EmptyReplay, NetLabDiagramsPreview, NetLabReviewPreview, AnalysisResultPreview } from './clients';
 import { RolePreview, RoleNotHeldPreview, MyJuniorsPreview, JuniorRecordPreview, ConsentPreview, CoachListPreview, CoachScreen, ClubPreview, StatesPreview as RoleStatesPreview } from './phase08';
 import { FinancePreview, JoinPreview, FixturesPreview, SquadPreview } from './phase08c';
 import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, WellnessOverviewPreview, CommunityFeedPreview, CommunityClosedPreview } from './phase07';
@@ -54,6 +54,7 @@ export const SCREENS: Screen[] = [
   { id: 'player-states', priority: 1, title: 'Loading, empty and error presentation', component: 'AppRouteSkeleton, pa-state', state: 'loading', render: () => <StatesPreview /> },
   { id: 'player-home-empty', priority: 1, title: 'Player Home, empty schedule', component: 'PlayerSchedule', state: 'empty', render: () => <SchedulePreview state="empty" /> },
   { id: 'video-analysis', priority: 1, title: 'Video Analysis workspace (upload state)', component: 'AnalyseClient', state: 'empty', render: () => <Box label="no clip chosen"><AnalyseClient /></Box> },
+  { id: 'analysis-result', priority: 1, title: 'Analysis results, video first', component: 'AnalysisResultView', state: 'populated', render: () => <AnalysisResultPreview /> },
   { id: 'video-analysis-pose', priority: 1, title: 'Biomechanics figure with measured angles', component: 'PoseFigure, ComparisonPanel', state: 'populated', render: () => (
     <Box label="invented stance landmarks, real metric definitions">
       <PoseFigure pose={sidePose} width={SIZE[0]} height={SIZE[1]} metrics={batMetrics} mode="batting" hand="right" view="side" size={420} label="Contact" />

@@ -6,7 +6,8 @@ import { ReplayEmpty } from '@/components/replay/ReplayEmpty';
 import { PitchMap as NetLabPitchMap, WagonWheel } from '@/components/analyse/NetLabDiagrams';
 import { NetLabReview } from '@/components/analyse/NetLabReview';
 import type { NetLabBall, NetLabSession } from '@/lib/net-lab/model';
-import { balls, replayData } from './fixtures';
+import { AnalysisResultView } from '@/components/analyse/AnalysisResultView';
+import { balls, replayData, sidePose, SIZE, batMetrics, comparison, trend } from './fixtures';
 
 const Label = ({ children }: { children: ReactNode }) => (
   <p style={{ margin: '0 0 8px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#C6FF1A', fontFamily: 'Inter, sans-serif' }}>Synthetic fixture: {children}</p>
@@ -54,6 +55,20 @@ export function NetLabReviewPreview() {
   return (
     <Box label="invented session of six balls; no network">
       <NetLabReview session={reviewSession} selected={selected} onSelect={setSelected} onRuns={() => {}} onWicket={() => {}} onRecordNext={() => {}} onSessions={() => {}} onRemove={() => {}} armed={null} />
+    </Box>
+  );
+}
+
+export function AnalysisResultPreview() {
+  return (
+    <Box label="invented clip, real figure and metric definitions; not wired into the live client yet">
+      <AnalysisResultView
+        title="Front-foot drive" dateLabel="28 December 2026" mark={72} poster="/site/media/net-clip-pose.png" duration={2.4}
+        moments={[{ key: 'set', label: 'Set-up', at: 0.3 }, { key: 'load', label: 'Backlift', at: 0.9 }, { key: 'contact', label: 'Contact', at: 1.4 }, { key: 'follow', label: 'Follow-through', at: 1.9 }]}
+        pose={sidePose} poseSize={SIZE} metrics={batMetrics}
+        focus={{ heading: 'Keep the head over the front knee', cue: 'Let the front knee bend as you step so your head stays over it at contact. Film another side-on drive to check.' }}
+        comparison={comparison} trend={trend} replayHref="/dev-preview/replay-3d" drillsHref="/dev-preview/academy-home"
+      />
     </Box>
   );
 }

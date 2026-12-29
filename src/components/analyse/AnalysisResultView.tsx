@@ -1,0 +1,128 @@
+'use client';
+
+// Video-first analysis results. Presentation only: every number arrives as a prop from the analysis that already ran.
+// Not yet wired into AnalyseClient; it is used by the design preview so the layout can be reviewed first.
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import type { MetricResult } from '@/lib/analysis/pose-metrics';
+import type { Comparison, Trend } from '@/lib/analysis/compare';
+import { PoseFigure } from '@/components/analyse/PoseFigure';
+import { ComparisonPanel } from '@/components/analyse/ComparisonPanel';
+
+type Pose = React.ComponentProps<typeof PoseFigure>['pose'];
+
+export type Moment = { key: string; label: string; at: number };
+
+export type AnalysisResultProps = {
+  title: string;
+  dateLabel: string;
+  mark: number;
+  poster: string | null;
+  src?: string | null;
+  duration: number;
+  moments: Moment[];
+  pose: Pose;
+  poseSize: [number, number];
+  metrics: MetricResult[];
+  focus: { heading: string; cue: string };
+  comparison: Comparison | null;
+  trend: Trend | null;
+  replayHref: string | null;
+  drillsHref: string | null;
+};
+
+const SPEEDS = [0.25, 0.5, 1] as const;
+const band = (score: number) => (score >= 85 ? 'On target' : score >= 60 ? 'Close' : 'Needs work');
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${String(Math.round((s % 1) * 10))}`;
+
+export function AnalysisResultView(p: AnalysisResultProps) {
+  const [t, setT] = useState(p.moments[2]?.at ?? 0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(0.5);
+  const hasVideo = Boolean(p.src);
+  const step = 1 / 30;
+  const active = p.moments.reduce((a, m) => (Math.abs(m.at - t) < Math.abs(a.at - t) ? m : a), p.moments[0]);
+
+  return (
+    <div className="v8-ar">
+      <header className="v8-ar-head">
+        <div>
+          <p className="v8-eyebrow" data-tone="teal">{p.dateLabel}</p>
+          <h2 className="v8-ar-title">{p.title}</h2>
+        </div>
+        <p className="v8-ar-mark" aria-label={`Technique Mark ${p.mark} out of 100`}><span className="v8-num">{p.mark}</span><small>Technique Mark, out of 100</small></p>
+      </header>
+
+      <div className="v8-ar-grid">
+        <section className="v8-ar-stage" aria-label="Video">
+          <div className="v8-ar-frame">
+            {hasVideo ? (
+              <video src={p.src ?? undefined} poster={p.poster ?? undefined} playsInline muted controls={false} />
+            ) : p.poster ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p.poster} alt="" />
+            ) : null}
+            {!hasVideo && <p className="v8-ar-note" role="status">Still image only. Footage is unavailable; the measurements come from the saved analysis.</p>}
+            <span className="v8-ar-chip">{active.label}</span>
+          </div>
+
+          <div className="v8-ar-transport" role="group" aria-label="Playback">
+            <button type="button" aria-label="Back one frame" onClick={() => setT((v) => Math.max(0, v - step))}><SkipBack size={18} aria-hidden /></button>
+            <button type="button" aria-label={playing ? 'Pause' : 'Play'} data-primary onClick={() => setPlaying((v) => !v)}>
+              {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
+            </button>
+            <button type="button" aria-label="Forward one frame" onClick={() => setT((v) => Math.min(p.duration, v + step))}><SkipForward size={18} aria-hidden /></button>
+            <input type="range" aria-label="Position" min={0} max={p.duration} step={step} value={t} onChange={(e) => setT(Number(e.target.value))} />
+            <span className="v8-ar-time v8-num">{clock(t)}</span>
+            <div className="v8-ar-speeds" role="group" aria-label="Speed">
+              {SPEEDS.map((s) => <button key={s} type="button" aria-pressed={s === speed} onClick={() => setSpeed(s)}>{s}x</button>)}
+            </div>
+          </div>
+
+          <div className="v8-ar-moments" role="group" aria-label="Key moments">
+            {p.moments.map((m) => (
+              <button key={m.key} type="button" aria-pressed={m.key === active.key} onClick={() => setT(m.at)}>
+                <strong>{m.label}</strong><small className="v8-num">{clock(m.at)}</small>
+              </button>
+            ))}
+          </div>
+
+          <table className="v8-ar-table">
+            <caption className="v8-eyebrow">Measured at {active.label.toLowerCase()}</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">You</th><th scope="col">Target</th><th scope="col">Reading</th></tr></thead>
+            <tbody>
+              {p.metrics.map((m) => (
+                <tr key={m.key}>
+                  <th scope="row">{m.label}</th>
+                  <td className="v8-num">{Math.round(m.value)}{m.unit}</td>
+                  <td>{m.ideal[0]} to {m.ideal[1]}{m.unit}</td>
+                  <td><span className="v8-ar-bar" aria-hidden><i style={{ width: `${Math.max(4, Math.min(100, m.score))}%` }} data-band={band(m.score)} /></span>{band(m.score)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <aside className="v8-ar-side" aria-label="Feedback">
+          <div className="v8-ar-focus">
+            <p className="v8-eyebrow" data-tone="lime">Technical focus</p>
+            <p className="v8-ar-focus-head">{p.focus.heading}</p>
+            <p className="v8-ar-cue">{p.focus.cue}</p>
+          </div>
+          <div className="v8-ar-fig">
+            <p className="v8-eyebrow">Your figure at {active.label.toLowerCase()}</p>
+            <PoseFigure pose={p.pose} width={p.poseSize[0]} height={p.poseSize[1]} metrics={p.metrics} mode="batting" hand="right" view="side" size={300} />
+            <p className="v8-ar-legend">Gold is on target, amber is close, red needs work. Readings are estimates from the video, not a coaching verdict.</p>
+          </div>
+          <div className="v8-ar-links">
+            {p.replayHref && <Link href={p.replayHref} className="v8-btn" data-variant="primary">Open 3D replay</Link>}
+            {p.drillsHref && <Link href={p.drillsHref} className="v8-btn" data-variant="ghost">Academy drills for this focus</Link>}
+          </div>
+          <ComparisonPanel comparison={p.comparison} trend={p.trend} title="Against your last clip" />
+        </aside>
+      </div>
+    </div>
+  );
+}
