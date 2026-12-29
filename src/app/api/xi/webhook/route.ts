@@ -11,20 +11,12 @@
  * 401 for a bad signature, 500 when the secret is not configured (fails closed).
  */
 
-import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { awardXi, XI_EVENT_SOURCES, type XiEventType } from '@/lib/xi/scores';
+import { signatureMatches } from '@/lib/xi/webhook-signature';
 
 export const dynamic = 'force-dynamic';
-
-export function signatureMatches(raw: string, header: string | null, secret: string): boolean {
-  const m = /^sha256=([0-9a-f]{64})$/i.exec((header ?? '').trim());
-  if (!m) return false;
-  const expected = createHmac('sha256', secret).update(raw).digest();
-  const given = Buffer.from(m[1], 'hex');
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
 
 export async function POST(req: NextRequest) {
   const secret = process.env.XI_WEBHOOK_SECRET;

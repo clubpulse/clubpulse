@@ -12,8 +12,8 @@ import { cleanMessage, coachAccess, mayChat } from '@/lib/launch/rules';
 import { isUuid } from '@/lib/mobile/club-data';
 import { ukToday } from '@/lib/utils/uk-date';
 import { fail, readJson, unauthorized } from '@/lib/utils/http';
+import { coachChatOpen } from '@/lib/chat/coach-chat-flag';
 
-export const coachChatOpen = () => process.env.COACH_CHAT_ENABLED === 'true';
 type Admin = ReturnType<typeof createAdminClient>;
 
 async function thread(admin: Admin, coach: string, student: string) {
