@@ -28,7 +28,7 @@ export function CVTabs({ cv }: { cv: FullCricketCV }) {
       )}
 
       {tab === 'preview' && (
-        <div style={{ maxWidth: '760px', display: 'grid', gap: 12 }}>
+        <div style={{ maxWidth: '1180px', display: 'grid', gap: 12 }}>
           <p className="p9c-muted">This is how your CV appears to anyone you share the link with.</p>
           <CricketCVCard cv={liveCv} isPreview />
         </div>

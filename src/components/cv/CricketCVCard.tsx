@@ -1,3 +1,4 @@
+import './cv-v8.css';
 import type { FullCricketCV } from '@/lib/types/cricket-cv';
 import { APP_URL } from '@/lib/share-urls';
 import { BATTING_STYLE_LABELS, BOWLING_STYLE_LABELS, PRIMARY_ROLE_LABELS } from '@/lib/types/cricket-cv';
@@ -73,6 +74,7 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
       )}
 
       <div className="p9c-cv-body">
+        <div className="p9c-cv-main">
         {profile.personal_statement && (
           <section className="p9c-cv-sec">
             <h2>About</h2>
@@ -121,6 +123,8 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
           </section>
         )}
 
+        </div>
+        <div className="p9c-cv-side">
         {profile.clubs_played_for && (
           <section className="p9c-cv-sec">
             <h2>Clubs played for</h2>
@@ -159,6 +163,7 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
             </ul>
           </section>
         )}
+        </div>
       </div>
 
       {!isPreview && (

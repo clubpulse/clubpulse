@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import './p9b.css';
+import '@/components/v8/v8.css';
 
 export interface CoachingBrowseViewProps {
   chips: Array<{ href: string; label: string; active: boolean }>;
@@ -13,7 +14,7 @@ export interface CoachingBrowseViewProps {
 export function CoachingBrowseView({ chips, hasClub, count, children }: CoachingBrowseViewProps) {
   return (
     <div className="p9b wide" style={{ maxWidth: 'none', gap: 18 }}>
-      <nav className="p9b-chips" aria-label="Session type">
+      <nav className="p9b-chips v8-tabs" aria-label="Session type">
         {chips.map((c) => (
           <a key={c.label} href={c.href} className="p9b-chip" aria-current={c.active ? 'true' : undefined}>{c.label}</a>
         ))}
@@ -25,7 +26,7 @@ export function CoachingBrowseView({ chips, hasClub, count, children }: Coaching
           </p>
         </div>
       ) : (
-        <div className="p9b-listings">{children}</div>
+        <div className="p9b-listings v8-listings">{children}</div>
       )}
     </div>
   );

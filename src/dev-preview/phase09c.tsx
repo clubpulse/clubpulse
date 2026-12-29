@@ -66,7 +66,7 @@ export function CvPreview({ state }: { state: 'populated' | 'empty' | 'hidden' |
   if (state === 'unavailable') return <Box label="cricket CV page, load failure"><div className="p9c"><p className="p9c-plate p9c-note" role="alert"><b>Cricket CV unavailable</b>We couldn&apos;t load your Cricket CV (example error). Please try again.</p></div></Box>;
   if (state === 'not-found') return <Box label="public CV link, not found"><div className="p9c"><div className="p9c-plate p9c-note"><b>CV not found</b>This Cricket CV is not public or doesn&apos;t exist. The player may have made it private, or the link may be incorrect.</div></div></Box>;
   const cv = state === 'empty' ? CV_SPARSE : state === 'hidden' ? CV_HIDDEN : CV_FULL;
-  return <Box label={`cricket CV, ${state}`}><div className="p9c" style={{ maxWidth: 760 }}><CricketCVCard cv={cv} isPreview={state !== 'public'} /></div></Box>;
+  return <Box label={`cricket CV, ${state}`}><div className="p9c" style={{ maxWidth: 1180 }}><CricketCVCard cv={cv} isPreview={state !== 'public'} /></div></Box>;
 }
 export function CvEditPreview() {
   return <Box label="cricket CV editor with tabs"><CVTabs cv={CV_FULL} /></Box>;
