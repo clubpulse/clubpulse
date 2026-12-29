@@ -326,7 +326,8 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     draw(clamp01(positionRef.current));
 
     const camera = new THREE.PerspectiveCamera(38, width() / height(), 0.1, 400);
-    camera.position.set(4.6, 1.7, crease + 4.2);
+    // Front three-quarter, close: from behind the batter the stance (hands, bat) is hidden behind the torso, so the arms and bat could not be seen
+    camera.position.set(3.0, 1.45, crease - 3.1);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 0.95, crease);
     controls.enableDamping = true; controls.minDistance = 2; controls.maxDistance = 45; controls.maxPolarAngle = Math.PI / 2 - 0.04;
