@@ -15,8 +15,8 @@ describe('player tab order', () => {
   it('is Home, Analysis, Community, Wellness, Academy', () => {
     expect(tabsFor('player').map((t) => t.label)).toEqual(['Home', 'Analysis', 'Community', 'Wellness', 'Academy']);
   });
-  it('keeps juniors on Home, Analysis, Academy and other roles unchanged', () => {
-    expect(tabsFor('player', { junior: true }).map((t) => t.label)).toEqual(['Home', 'Analysis', 'Academy']);
+  it('gives juniors Home, Analysis, Wellness, Academy (Wellness is consent-controlled on the server) and leaves other roles unchanged', () => {
+    expect(tabsFor('player', { junior: true }).map((t) => t.label)).toEqual(['Home', 'Analysis', 'Wellness', 'Academy']);
     expect(tabsFor('coach')[0].label).toBeTruthy();
   });
   it('still finds the tab for a page', () => {
