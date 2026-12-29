@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.navy },
   container: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
   input: {
-    backgroundColor: colors.navyLight, color: colors.white, borderRadius: radius.md, borderWidth: 1,
+    backgroundColor: colors.navyLight, color: colors.text, borderRadius: radius.md, borderWidth: 1,
     borderColor: colors.navyBorder, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, fontSize: 16, minHeight: 52,
   },
   button: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: spacing.lg, alignItems: 'center', justifyContent: 'center', minHeight: 52, marginTop: spacing.sm },

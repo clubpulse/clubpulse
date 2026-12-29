@@ -118,7 +118,7 @@ export default function KnowledgeGameScreen() {
                 accessibilityState={{ selected: picked === i }}
                 style={[styles.option, picked === i && styles.optionOn]}
               >
-                <Text style={[styles.optionText, picked === i && { color: colors.white }]}>{o}</Text>
+                <Text style={[styles.optionText, picked === i && { color: colors.text }]}>{o}</Text>
               </Pressable>
             ))}
 
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   prize: { color: colors.gold, fontSize: 13, fontWeight: '700' },
   track: { height: 5, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' },
   fill: { height: 5, backgroundColor: colors.brandSky, borderRadius: 3 },
-  prompt: { color: colors.white, fontSize: 17, fontWeight: '700', lineHeight: 24 },
+  prompt: { color: colors.text, fontSize: 17, fontWeight: '700', lineHeight: 24 },
   clue: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md, alignItems: 'flex-start' },
   clueNo: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.brandPrimaryDim, color: colors.brandSky, fontSize: 12, fontWeight: '800', textAlign: 'center', lineHeight: 22, overflow: 'hidden' },
   option: { backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border as string, paddingVertical: 14, paddingHorizontal: spacing.lg },

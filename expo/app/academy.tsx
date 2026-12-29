@@ -162,8 +162,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   head: { borderLeftWidth: 3, borderLeftColor: TEAL, paddingLeft: 14 },
-  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.white },
-  count: { fontSize: 18, color: colors.white },
+  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.text },
+  count: { fontSize: 18, color: colors.text },
   card: {
     backgroundColor: '#111936', borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: TEAL, padding: spacing.lg,
   },

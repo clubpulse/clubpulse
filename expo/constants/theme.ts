@@ -1,15 +1,15 @@
 // SHIFTUP brand tokens — aligned with globals.css and Navbar.tsx
 export const colors = {
   // Backgrounds
-  background:   '#0A1024',     // --background (root bg)
-  surface1:     '#121A36',     // --surface-1 (cards)
-  surface2:     '#182349',     // --surface-2 (elevated)
-  surface3:     'rgba(255,255,255,0.04)', // --surface-3
+  background:   '#F5F4EF',     // ivory everyday canvas
+  surface1:     '#FFFFFF',     // paper panels
+  surface2:     '#F3F1EA',     // elevated / hover
+  surface3:     'rgba(16,18,17,0.04)', // subtle containers
 
   // Legacy aliases (keep existing code working)
   navy:         '#0A1024',
   navyLight:    '#121A36',
-  navyBorder:   'rgba(255,255,255,0.12)',
+  navyBorder:   'rgba(16,18,17,0.12)',
 
   // Brand primary (blue)
   brandPrimary:      '#C6FF1A',  // --brand-primary
@@ -37,13 +37,13 @@ export const colors = {
   // Text
   white:       '#FFFFFF',
   ink:         '#0A1024',      // text on lime
-  text:        '#E8EDF5',      // --foreground
-  textMuted:   'rgba(255,255,255,0.72)', // --fg-muted
-  textSubtle:  'rgba(255,255,255,0.6)',  // --fg-subtle
+  text:        '#101211',      // ink on ivory
+  textMuted:   '#3d4440',
+  textSubtle:  '#5c6560',
 
   // Borders
-  border:      'rgba(255,255,255,0.12)', // --border
-  border2:     'rgba(255,255,255,0.04)', // --border2
+  border:      'rgba(16,18,17,0.12)',
+  border2:     'rgba(16,18,17,0.06)',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
@@ -52,7 +52,7 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 export const radius = { sm: 4, md: 4, lg: 6, xl: 6, pill: 999 };
 
 
-export const hairline = 'rgba(255,255,255,0.08)';
+export const hairline = 'rgba(16,18,17,0.10)';
 
 // The heading face, Barlow Condensed like the website, loaded when the app starts (see
 // app/_layout.tsx). Until it has loaded, text set in it shows in the phone's own font.
@@ -72,9 +72,9 @@ export const fonts = {
   regular: { fontFamily: ui.regular, fontSize: 15, color: colors.text },
   small:   { fontFamily: ui.regular, fontSize: 13, color: colors.textMuted as string },
   // Headings are set in Barlow Condensed (a condensed face reads smaller, so sizes run a step up).
-  heading: { fontFamily: display.bold, fontSize: 24, color: colors.white },
-  title:   { fontFamily: ui.semi, fontSize: 16, color: colors.white },
-  big:     { fontFamily: display.heavy, fontSize: 44, color: colors.white },
+  heading: { fontFamily: display.bold, fontSize: 24, color: colors.text },
+  title:   { fontFamily: ui.semi, fontSize: 16, color: colors.text },
+  big:     { fontFamily: display.heavy, fontSize: 44, color: colors.text },
 };
 
 // V7 supporting colours (Phase 10). Additive: nothing above changes. Navy stays the principal background;

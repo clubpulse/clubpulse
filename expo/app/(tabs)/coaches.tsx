@@ -67,7 +67,7 @@ export default function CoachesScreen() {
         data={coaches}
         keyExtractor={(c) => c.id}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.white} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} />}
         ListHeaderComponent={
           <View style={{ gap: spacing.md, marginBottom: spacing.lg }}>
             <View style={{ gap: 4 }}>
@@ -151,18 +151,18 @@ function CoachCard({ coach }: { coach: Coach }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
-  h1: { fontFamily: display.heavy, fontSize: 30, lineHeight: 34, color: colors.white, letterSpacing: -0.4 },
+  h1: { fontFamily: display.heavy, fontSize: 30, lineHeight: 34, color: colors.text, letterSpacing: -0.4 },
   intro: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.78)' },
   label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
   card: { backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, padding: spacing.lg, gap: spacing.sm, flexDirection: 'row', alignItems: 'center' },
   own: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: v7.graphite, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: display.bold, color: colors.white, fontSize: 18 },
-  name: { fontSize: 16, fontWeight: '700', color: colors.white },
+  avatarText: { fontFamily: display.bold, color: colors.text, fontSize: 18 },
+  name: { fontSize: 16, fontWeight: '700', color: colors.text },
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   metaText: { fontSize: 12, color: 'rgba(255,255,255,0.72)', ...tabularNums },
-  rate: { fontFamily: display.heavy, fontSize: 24, color: colors.white, fontVariant: ['tabular-nums'] },
+  rate: { fontFamily: display.heavy, fontSize: 24, color: colors.text, fontVariant: ['tabular-nums'] },
   bio: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.85)' },
-  spec: { fontSize: 12, fontWeight: '600', color: colors.white, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
+  spec: { fontSize: 12, fontWeight: '600', color: colors.text, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
 });

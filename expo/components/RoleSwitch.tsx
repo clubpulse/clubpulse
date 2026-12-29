@@ -39,8 +39,8 @@ export function RoleSwitch({ role, pages, onPick }: { role: PageRole; pages: Pag
                 accessibilityState={{ selected: on }}
                 style={({ pressed }) => [styles.row, on && styles.rowOn, pressed && { opacity: 0.75 }]}
               >
-                <Text style={[styles.rowText, on && { color: colors.white }]}>{ROLE_NAME[r]}</Text>
-                {on && <Ionicons name="checkmark" size={18} color={colors.white} />}
+                <Text style={[styles.rowText, on && { color: colors.text }]}>{ROLE_NAME[r]}</Text>
+                {on && <Ionicons name="checkmark" size={18} color={colors.text} />}
               </Pressable>
             );
           })}

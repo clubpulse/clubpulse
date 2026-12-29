@@ -9,6 +9,8 @@ import { formatScores } from '@/lib/utils/format';
 import type { RewardsCatalogue } from '@/lib/marketplace/service';
 import type { MemberOfferView } from '@/lib/awin/promotions';
 import '@/components/phase09b/p9b.css';
+import '@/components/v8/v8.css';
+import '@/components/v8/v8-ivory.css';
 import { splitMemberOffers } from '@/lib/rewards/offerUsage';
 import { CASHBACK_SOON_NOTE, CLUB_ADMIN_NOTE, GIFT_SOON_NOTE, OFFERS_ACTIVE_EMPTY_NOTE, OFFERS_EMPTY_NOTE, REDEEMED_EMPTY_NOTE } from '@/lib/rewards/v1';
 

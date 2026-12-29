@@ -14,7 +14,7 @@ export function PreviewChrome({ who, children }: { who: string; children: ReactN
   const home = homeRole(audience, undefined, undefined);
   const role = audience.junior || audience.roles.includes('player') ? 'player' : audience.roles.includes('coach') ? 'coach' : audience.roles.includes('parent') ? 'parent' : audience.admin ? 'admin' : 'player';
   return (
-    <div className="app-v6 min-h-screen text-white" style={{ background: 'var(--background)' }}>
+    <div className="app-v6 min-h-screen" style={{ background: '#F5F4EF', color: '#101211' }}>
       <div className="flex min-h-screen">
         <Sidebar audience={audience} isPlatformAdmin={false} viewed={home?.role ?? null} />
         <div className="flex min-w-0 flex-1 flex-col">

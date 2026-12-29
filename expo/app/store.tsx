@@ -27,7 +27,7 @@ function StoreScreenContent() {
           headerShown: true,
           title: 'Store',
           headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.white,
+          headerTintColor: colors.text,
         }}
       />
       <ScrollView contentContainerStyle={styles.content}>

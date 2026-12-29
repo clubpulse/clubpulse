@@ -34,7 +34,7 @@ export default function CoachDetailScreen() {
   if (loading) {
     return (
       <WsPage>
-        <Stack.Screen options={{ title: 'Coach', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />
+        <Stack.Screen options={{ title: 'Coach', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text }} />
         <LoadingState label="Loading coach" />
       </WsPage>
     );
@@ -43,7 +43,7 @@ export default function CoachDetailScreen() {
   if (!coach) {
     return (
       <WsPage>
-        <Stack.Screen options={{ title: 'Coach', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />
+        <Stack.Screen options={{ title: 'Coach', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text }} />
         <EmptyState title="Coach not found." />
       </WsPage>
     );
@@ -51,7 +51,7 @@ export default function CoachDetailScreen() {
 
   return (
     <WsPage>
-      <Stack.Screen options={{ title: coach.full_name, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />
+      <Stack.Screen options={{ title: coach.full_name, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>
@@ -107,10 +107,10 @@ export default function CoachDetailScreen() {
 
 const styles = StyleSheet.create({
   avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: v7.graphite, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: display.heavy, color: colors.white, fontSize: 28 },
-  name: { fontFamily: display.heavy, fontSize: 28, lineHeight: 30, color: colors.white },
+  avatarText: { fontFamily: display.heavy, color: colors.text, fontSize: 28 },
+  name: { fontFamily: display.heavy, fontSize: 28, lineHeight: 30, color: colors.text },
   level: { fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
-  spec: { fontSize: 13, fontWeight: '600', color: colors.white, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5 },
+  spec: { fontSize: 13, fontWeight: '600', color: colors.text, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5 },
   note: { fontSize: 13, lineHeight: 19, color: colors.textMuted, textAlign: 'center' },
 });

@@ -2,7 +2,7 @@ import '@/components/phase07/p7.css';
 import { READINESS_FIELDS } from '@/lib/wellness/readiness';
 import { average, series, trendLine, type ReadinessDay } from '@/lib/wellness/trend';
 
-const COLOURS = { sleep: '#C6FF1A', mood: '#F472B6', soreness: '#FBBF24', stress: '#2DD4BF' } as const;
+const COLOURS = { sleep: '#10251E', mood: '#9D174D', soreness: '#B45309', stress: '#0F766E' } as const;
 const W = 640, H = 220, PAD = { l: 28, r: 8, t: 10, b: 26 };
 const dayLabel = (d: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 
@@ -22,8 +22,8 @@ export function TrendChart({ days, rows, today }: { days: string[]; rows: Readin
       {rows.length === 0 ? <p>Your trend will appear here once you have checked in. It is private to you.</p> : (
         <>
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Line chart of sleep, mood, soreness and stress scores from 1 to 5" style={{ width: '100%', height: 'auto' }}>
-            {[1, 2, 3, 4, 5].map((v) => <g key={v}><line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="rgba(255,255,255,0.1)" /><text x={4} y={y(v) + 4} fontSize="12" fill="rgba(255,255,255,0.78)">{v}</text></g>)}
-            {days.map((d, i) => (i % 7 === 0 || i === days.length - 1) && <g key={d}><line x1={x(i)} x2={x(i)} y1={PAD.t} y2={H - PAD.b} stroke="rgba(255,255,255,0.05)" /><text x={x(i)} y={H - 6} fontSize="12" textAnchor={i === 0 ? 'start' : i === days.length - 1 ? 'end' : 'middle'} fill="rgba(255,255,255,0.78)">{dayLabel(d)}</text></g>)}
+            {[1, 2, 3, 4, 5].map((v) => <g key={v}><line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="rgba(16,18,17,0.12)" /><text x={4} y={y(v) + 4} fontSize="12" fill="#3d4440">{v}</text></g>)}
+            {days.map((d, i) => (i % 7 === 0 || i === days.length - 1) && <g key={d}><line x1={x(i)} x2={x(i)} y1={PAD.t} y2={H - PAD.b} stroke="rgba(16,18,17,0.06)" /><text x={x(i)} y={H - 6} fontSize="12" textAnchor={i === 0 ? 'start' : i === days.length - 1 ? 'end' : 'middle'} fill="#3d4440">{dayLabel(d)}</text></g>)}
             {paths.map(({ f, d, dots }) => <g key={f.key}><path d={d} fill="none" stroke={COLOURS[f.key]} strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round" />{dots.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="2.5" fill={COLOURS[f.key]} />)}</g>)}
           </svg>
           <ul className="p7-legend">

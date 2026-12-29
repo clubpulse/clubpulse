@@ -1,0 +1,353 @@
+/* SHIFTUP V8 ivory everyday surfaces.
+   Approved creative direction: warm ivory workspaces, navy navigation, forest training panels,
+   carbon analysis. Canonical tokens only. Scoped to .app-v6 so the public site is untouched.
+   Lime is a fill on light surfaces, never body text. Analysis, Net Lab and 3D replay stay carbon. */
+
+body .app-v6 {
+  --v8-text: #101211;
+  --v8-text-2: #3d4440;
+  --v8-text-3: #5c6560;
+  --v8-rule: rgba(16, 18, 17, 0.12);
+  --v8-rule-strong: rgba(16, 18, 17, 0.22);
+  --v8-line: #dedfd9;
+  --v8-muted: #5c6560;
+  --v8-paper: #ffffff;
+  background: var(--v8-ivory) !important;
+  color: var(--v8-ink);
+}
+
+body .app-v6.min-h-screen,
+body .app-v6[data-app-view="1"] {
+  background: var(--v8-ivory) !important;
+  color: var(--v8-ink);
+}
+
+/* Navy rail stays navy. Light rules do not apply inside it. */
+body .app-v6 .v8-rail,
+body .app-v6 .app-sidebar {
+  --v8-text: #F5F4EF;
+  --v8-text-2: rgba(245, 244, 239, 0.74);
+  --v8-text-3: rgba(245, 244, 239, 0.56);
+  --v8-rule: rgba(245, 244, 239, 0.14);
+  --v8-rule-strong: rgba(245, 244, 239, 0.28);
+  background: var(--v8-navy);
+  color: #F5F4EF;
+}
+
+/* Desktop top bar: white, like the approved prototype. Mobile keeps navy. */
+@media (min-width: 768px) {
+  body .app-v6 .app-topbar {
+    background: #fff;
+    color: var(--v8-ink);
+    border-bottom: 1px solid var(--v8-line);
+    backdrop-filter: none;
+  }
+  body .app-v6 .app-account { color: var(--v8-ink); }
+  body .app-v6 .app-account:hover { background: rgba(16, 18, 17, 0.05); }
+  body .app-v6 .app-scores {
+    background: var(--v8-navy);
+    color: #fff;
+    border-color: var(--v8-navy);
+  }
+  body .app-v6 .app-scores:hover { background: #121a36; }
+}
+
+@media (max-width: 767px) {
+  body .app-v6 .app-topbar {
+    background: var(--v8-navy);
+    color: #fff;
+    border-bottom: 1px solid rgba(245, 244, 239, 0.14);
+  }
+}
+
+body .app-v6 .v8-tabbar {
+  --v8-text-2: rgba(245, 244, 239, 0.74);
+  background: var(--v8-navy);
+  border-top: 1px solid rgba(245, 244, 239, 0.14);
+}
+
+/* Everyday type */
+.app-v6 .v8-h1,
+.app-v6 .v8-h2,
+.app-v6 main h1,
+.app-v6 main h2,
+.app-v6 main h3 { color: var(--v8-ink); }
+.app-v6 .v8-eyebrow { color: var(--v8-muted); }
+.app-v6 .v8-eyebrow[data-tone="lime"] { color: var(--v8-forest); }
+.app-v6 .v8-lede,
+.app-v6 .v8-thought { color: var(--v8-text-2); }
+.app-v6 .v8-week dt { color: var(--v8-text-2); }
+.app-v6 .v8-week dd { color: var(--v8-ink); }
+.app-v6 .v8-link { color: var(--v8-ink); text-decoration-color: var(--v8-rule-strong); }
+.app-v6 .v8-btn[data-variant="ghost"] { color: var(--v8-ink); border-color: var(--v8-rule-strong); }
+.app-v6 .v8-btn[data-variant="ghost"]:hover { border-color: var(--v8-ink); }
+.app-v6 .v8-row,
+.app-v6 .v8-hist-row,
+.app-v6 .v8-fix,
+.app-v6 .v8-level,
+.app-v6 .v8-thumb { color: var(--v8-ink); }
+.app-v6 .v8-row small,
+.app-v6 .v8-fix small,
+.app-v6 .v8-hist-date,
+.app-v6 .v8-level-sub,
+.app-v6 .v8-list small { color: var(--v8-text-2); }
+.app-v6 .v8-row-ico { background: #eceae3; color: var(--v8-forest); }
+.app-v6 a.v8-row:hover,
+.app-v6 .v8-hist-row:hover,
+.app-v6 .v8-fix:hover,
+.app-v6 .v8-level:hover { background: rgba(16, 18, 17, 0.04); }
+.app-v6 .v8-section-head { border-bottom-color: var(--v8-rule-strong); }
+.app-v6 .v8-role-stats dd.v8-num,
+.app-v6 .v8-nl-score dd,
+.app-v6 .v8-ar-title { color: var(--v8-ink); }
+.app-v6 .v8-role-stats dt,
+.app-v6 .v8-role-hint { color: var(--v8-text-2); }
+.app-v6 .v8-tabs .p9b-chip { color: var(--v8-text-2); }
+.app-v6 .v8-tabs .p9b-chip[aria-current='true'],
+.app-v6 .v8-tabs .p9b-chip:hover { color: var(--v8-ink); }
+.app-v6 .v8-tabs .p9b-chip[aria-current='true'] { border-bottom-color: var(--v8-forest); }
+
+/* Paper panels on ivory. Training and analysis keep their own surfaces. */
+.app-v6 .app-card,
+.app-v6 .app-tile,
+.app-v6 .p9b-plate,
+.app-v6 .p9c-plate,
+.app-v6 .p10c-plate,
+.app-v6 .p10c-card,
+.app-v6 .p11a-plate,
+.app-v6 .p8c-plate,
+.app-v6 .p8-club .p8-panel,
+.app-v6 .feed-card,
+.app-v6 .p7-card {
+  background: var(--v8-paper);
+  color: var(--v8-ink);
+  border-top-color: var(--v8-rule-strong);
+}
+.app-v6 .app-tile:hover,
+.app-v6 .app-tile:focus-visible { background: #f3f1ea; color: var(--v8-ink); }
+.app-v6 .app-section,
+.app-v6 .p8c-h2 { color: var(--v8-muted); border-bottom-color: var(--v8-rule); }
+.app-v6 table th { color: var(--v8-muted); border-bottom-color: var(--v8-rule-strong); }
+.app-v6 table td { color: var(--v8-ink); border-bottom-color: var(--v8-rule); }
+.app-v6 table tbody tr:hover td { background: rgba(16, 18, 17, 0.03); }
+.app-v6 .p9c-figure b,
+.app-v6 .p10c-figure b,
+.app-v6 .p8c-figure b,
+.app-v6 .p10c-card .big,
+.app-v6 .p9b-figure .big { color: var(--v8-ink); }
+.app-v6 .p9a-head h1,
+.app-v6 .p9b-head h1,
+.app-v6 .p9c-head h1,
+.app-v6 .p10c-head h1,
+.app-v6 .p11a-head h1,
+.app-v6 .p8c-head h1,
+.app-v6 .p8-club .p8-club-head h1 { color: var(--v8-ink); }
+.app-v6 .p9a-head p,
+.app-v6 .p9b-head p,
+.app-v6 .p9c-head p,
+.app-v6 .p10c-head p,
+.app-v6 .p8c-head p { color: var(--v8-text-2); }
+.app-v6 .v8-listings .p9b-listing .price { color: var(--v8-ink); }
+.app-v6 .v8-role-pages a { color: var(--v8-text-2); }
+.app-v6 .v8-role-pages a[aria-current="page"] { background: var(--v8-lime); color: var(--v8-navy); }
+
+/* Forms on ivory */
+.app-v6 main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) {
+  background: #fff;
+  color: var(--v8-ink);
+  border-color: rgba(16, 18, 17, 0.28) !important;
+}
+.app-v6 main table th { color: var(--v8-muted); }
+.app-v6 main :is(.text-neutral-500, .text-neutral-600, .text-neutral-400, .text-gray-500) { color: var(--v8-text-2); }
+
+/* Remap leftover dark inline surfaces on everyday pages. Studio islands restore themselves below. */
+.app-v6 main :is(
+  [style*="background: #0A1024"], [style*="background:#0A1024"],
+  [style*="background: #101211"], [style*="background:#101211"],
+  [style*="background: #121A36"], [style*="background:#121A36"],
+  [style*="background: #111936"], [style*="background:#111936"],
+  [style*="background: rgb(17, 25, 54)"], [style*="background:rgb(17, 25, 54)"]
+) {
+  background: #fff !important;
+  color: var(--v8-ink) !important;
+}
+.app-v6 main :is(
+  [style*="color: #fff"], [style*="color:#fff"],
+  [style*="color: #ffffff"], [style*="color:#ffffff"],
+  [style*="color: white"],
+  [style*="color: rgba(255,255,255"], [style*="color:rgba(255,255,255"],
+  [style*="color: rgba(255, 255, 255"]
+) { color: var(--v8-ink) !important; }
+.app-v6 main :is(
+  [style*="color: rgba(255,255,255,0.7"], [style*="color:rgba(255,255,255,0.7"],
+  [style*="color: rgba(255,255,255,0.72"], [style*="color:rgba(255,255,255,0.72"],
+  [style*="color: rgba(255,255,255,0.75"], [style*="color:rgba(255,255,255,0.75"],
+  [style*="color: rgba(255,255,255,0.78"], [style*="color:rgba(255,255,255,0.78"],
+  [style*="color: rgba(255, 255, 255, 0.7"]
+) { color: var(--v8-text-2) !important; }
+
+/* Lime text fails contrast on ivory. Keep lime as a fill. Studio islands keep lime. */
+.app-v6 main :is([style*="color: #C6FF1A"], [style*="color:#C6FF1A"], [style*="color: #c6ff1a"]) {
+  color: var(--v8-forest) !important;
+}
+.app-v6 .v8-studio :is([style*="color: #C6FF1A"], [style*="color:#C6FF1A"], [style*="color: #c6ff1a"]),
+.app-v6 .v8-focus :is([style*="color: #C6FF1A"], [style*="color:#C6FF1A"]) {
+  color: #C6FF1A !important;
+}
+.app-v6 .v8-acad-lead .v8-lede strong { color: var(--v8-ink); }
+.app-v6 .v8-level[data-state="next"] .v8-level-state { color: var(--v8-forest); }
+.app-v6 .v8-level-n { color: #8a918c; }
+.app-v6 .v8-seg i { background: rgba(16, 18, 17, 0.12); }
+
+/* Forest training panel: Player Home technical focus */
+.app-v6 .v8-focus {
+  background: var(--v8-forest);
+  color: #F5F4EF;
+  --v8-text: #F5F4EF;
+  --v8-text-2: rgba(245, 244, 239, 0.78);
+  --v8-rule: rgba(245, 244, 239, 0.16);
+}
+.app-v6 .v8-focus .v8-focus-title,
+.app-v6 .v8-focus .v8-mark-n,
+.app-v6 .v8-focus .v8-cue,
+.app-v6 .v8-focus .v8-thumb { color: #fff; }
+.app-v6 .v8-focus .v8-drill,
+.app-v6 .v8-focus .v8-footage-note,
+.app-v6 .v8-focus .v8-mark-l,
+.app-v6 .v8-focus .v8-eyebrow { color: rgba(245, 244, 239, 0.78); }
+.app-v6 .v8-focus .v8-btn[data-variant="ghost"] { color: #fff; border-color: rgba(245, 244, 239, 0.35); }
+.app-v6 .v8-focus [style*="color"] { color: inherit; }
+
+/* Carbon analysis studio */
+.app-v6 .v8-studio,
+.app-v6 .v8-ar,
+.app-v6 .v8-nl {
+  background: var(--v8-carbon);
+  color: #F5F4EF;
+  --v8-text: #F5F4EF;
+  --v8-text-2: rgba(245, 244, 239, 0.74);
+  --v8-text-3: rgba(245, 244, 239, 0.56);
+  --v8-rule: rgba(245, 244, 239, 0.14);
+  --v8-rule-strong: rgba(245, 244, 239, 0.28);
+  padding: 24px;
+}
+.app-v6 .v8-studio h1,
+.app-v6 .v8-studio h2,
+.app-v6 .v8-studio h3,
+.app-v6 .v8-ar .v8-ar-title,
+.app-v6 .v8-ar .v8-ar-focus-head,
+.app-v6 .v8-ar .v8-ar-mark .v8-num,
+.app-v6 .v8-nl .v8-nl-headline,
+.app-v6 .v8-nl .v8-nl-score dd { color: #fff; }
+.app-v6 .v8-ar .v8-ar-mark .v8-num { color: #C6FF1A; }
+.app-v6 .v8-studio :is(p, span, small, li, label, td, th, button, a) { color: inherit; }
+.app-v6 .v8-studio :is(
+  [style*="background: #0A1024"], [style*="background:#0A1024"],
+  [style*="background: #101211"], [style*="background:#101211"],
+  [style*="background: #121A36"], [style*="background:#121A36"]
+) {
+  background: #161816 !important;
+  color: #F5F4EF !important;
+}
+.app-v6 .v8-studio :is([style*="color: #fff"], [style*="color:#fff"], [style*="color: rgba(255,255,255"]) {
+  color: #F5F4EF !important;
+}
+.app-v6 .v8-studio :is([style*="color: #C6FF1A"], [style*="color:#C6FF1A"]) { color: #C6FF1A !important; }
+.app-v6 .v8-ar-table th,
+.app-v6 .v8-ar-table td,
+.app-v6 .v8-ar-time,
+.app-v6 .v8-ar-moments button,
+.app-v6 .v8-nl-ball,
+.app-v6 .v8-nl-facts dd,
+.app-v6 .v8-nl-chips button { color: #fff; }
+.app-v6 .v8-ar-table thead th,
+.app-v6 .v8-nl-score dt,
+.app-v6 .v8-nl-label,
+.app-v6 .v8-nl-quiet,
+.app-v6 .v8-ar-cue { color: rgba(245, 244, 239, 0.74); }
+
+/* Community feed on ivory */
+.app-v6 .feed-layout { color: var(--v8-ink); }
+.app-v6 .feed-layout h1 { color: var(--v8-ink); }
+.app-v6 .feed-layout a.p7-scope-tab { color: var(--v8-text-2); }
+.app-v6 .feed-layout a.p7-scope-tab[aria-current='page'] { color: var(--v8-ink); border-bottom-color: var(--v8-forest); }
+.app-v6 .feed-layout .p7-composer { background: var(--v8-forest); color: #F5F4EF; border-radius: 0; }
+.app-v6 .feed-layout .p7-composer textarea {
+  background: #0c1a16;
+  color: #F5F4EF;
+  border-color: rgba(245, 244, 239, 0.2);
+  border-radius: 4px;
+}
+.app-v6 .feed-layout .p7-post { border-bottom-color: var(--v8-rule); color: var(--v8-ink); background: transparent; }
+.app-v6 .feed-body, .app-v6 .feed-layout .feed-body { color: var(--v8-ink); }
+.app-v6 .feed-post-btn { border-radius: 4px; }
+.app-v6 .feed-layout .p7-post .feed-action { color: var(--v8-text-2); }
+.app-v6 .feed-layout .p7-post .feed-action[aria-pressed='true'] { color: var(--v8-forest); }
+.app-v6 .feed-layout .feed-rail .feed-card {
+  background: #fff;
+  color: var(--v8-ink);
+  border: 1px solid var(--v8-line);
+  border-radius: 0;
+}
+
+/* Wellness: paper cards, calm type */
+.app-v6 .wellness-page .v8-h1 { color: var(--v8-ink); }
+.app-v6 .p7-wellness { color: var(--v8-ink); }
+
+/* Rewards: underline tabs, ruled offers, ink figures */
+.app-v6 .rewards-tabs {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--v8-rule-strong);
+}
+.app-v6 .rewards-tab {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--v8-text-2);
+  min-height: 44px;
+  padding: 0 16px;
+}
+.app-v6 .rewards-tab[aria-selected='true'] {
+  background: transparent;
+  color: var(--v8-ink);
+  border-bottom-color: var(--v8-forest);
+}
+.app-v6 .p9b-balance { color: var(--v8-ink); }
+.app-v6 .offers-tile-grid { display: flex; flex-direction: column; gap: 0; border-top: 2px solid var(--v8-rule-strong); }
+.app-v6 .offer-tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 24px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--v8-rule);
+  border-radius: 0;
+  padding: 18px 4px;
+  color: var(--v8-ink);
+}
+.app-v6 .offer-tile-headline { color: var(--v8-ink) !important; }
+
+/* Account sheet stays a navy drawer */
+.app-v6 .app-sheet {
+  background: var(--v8-navy);
+  color: #fff;
+}
+.app-v6 .app-sheet :is(a, button, p, span, h2) { color: inherit; }
+
+/* Phone web view inside Expo: ivory canvas, no website chrome */
+.app-v6[data-app-view="1"] { background: var(--v8-ivory) !important; color: var(--v8-ink); }
+
+@media (max-width: 767px) {
+  .app-v6 .v8-studio,
+  .app-v6 .v8-ar,
+  .app-v6 .v8-nl { padding: 16px; }
+}

@@ -7,14 +7,14 @@ import '@/components/phase07/p7.css';
 import '@/components/v8/v8.css';
 
 // V8: carbon surface, square corners, a single pink rule on top (Wellness colour), no inset outline
-export const card = { background: '#101211', borderTop: '3px solid #F472B6', borderRadius: 0, padding: 20 } as const;
-export const eyebrow = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 14, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(245,244,239,.74)' } as const;
+export const card = { background: '#ffffff', color: '#101211', borderTop: '3px solid #F472B6', borderRadius: 0, padding: 20 } as const;
+export const eyebrow = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 14, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#5c6560' } as const;
 
 export function WellnessFrame({ current, children, back }: { current: SectionKey; children: ReactNode; back?: { href: string; label: string } }) {
   const active = SECTIONS.find((s) => s.key === current)!;
   return (
     <div className="wellness-page p7-wellness">
-      {back && <Link href={back.href} className="app-arrow-link" style={{ color: '#fff' }}>{back.label}</Link>}
+      {back && <Link href={back.href} className="app-arrow-link" style={{ color: '#101211' }}>{back.label}</Link>}
       <p className="v8-eyebrow" data-tone="lime">Wellness</p>
       <h1 className="v8-h1">{active.title}</h1>
       {children}

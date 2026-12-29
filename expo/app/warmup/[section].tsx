@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
   intro: { fontSize: 15, lineHeight: 22, color: colors.text },
   progress: { fontSize: 13, fontWeight: '700', color: PINK },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(244,114,182,0.25)', padding: spacing.lg },
-  title: { fontFamily: display.bold, fontSize: 17, color: colors.white },
+  title: { fontFamily: display.bold, fontSize: 17, color: colors.text },
   meta: { fontSize: 12, fontWeight: '600', color: PINK, marginTop: 2 },
   support: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(244,114,182,0.45)' },
-  supportText: { fontSize: 14, fontWeight: '600', color: colors.white },
+  supportText: { fontSize: 14, fontWeight: '600', color: colors.text },
 });

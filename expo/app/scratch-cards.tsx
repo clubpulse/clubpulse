@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.navyBorder, padding: spacing.lg },
-  cardTitle: { color: colors.white, fontSize: 16, fontWeight: '800', marginBottom: spacing.sm },
+  cardTitle: { color: colors.text, fontSize: 16, fontWeight: '800', marginBottom: spacing.sm },
   prizeCard: { alignItems: 'center', borderColor: colors.gold },
   prizeIcon: { fontSize: 48 },
   prizeTitle: { color: colors.gold, fontFamily: display.heavy, fontSize: 20, textAlign: 'center', marginTop: 4 },

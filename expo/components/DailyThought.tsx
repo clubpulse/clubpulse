@@ -20,5 +20,5 @@ export function DailyThought() {
 const styles = StyleSheet.create({
   card: { borderRadius: 8, borderWidth: 1, borderColor: 'rgba(244,114,182,0.45)', backgroundColor: 'rgba(244,114,182,0.10)', padding: spacing.lg, gap: 6 },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: PINK },
-  text: { fontFamily: display.bold, fontSize: 17, lineHeight: 24, color: colors.white },
+  text: { fontFamily: display.bold, fontSize: 17, lineHeight: 24, color: colors.text },
 });

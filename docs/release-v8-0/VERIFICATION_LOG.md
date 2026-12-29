@@ -30,3 +30,10 @@ NOT RUN / UNTESTED (do not treat as passing):
 - Native: `npm ci --ignore-scripts` then `npx tsc --noEmit -p .` in `expo/` clean (first time it has run in this workspace). No simulator or device run.
 - Screenshots: `docs/release-v8-0/screens/before` (state at 5ac5c7a5, not the original pre-V8 design) and `after`, 160 dev-preview screens each at 1440 (`-d`) and 390 (`-m`), Chromium only, synthetic fixtures. Contact sheets were inspected by eye; widths 320, 768, 1024, 1920 were not captured in this pass.
 - Not verified: Safari, Firefox, devices, screen readers, signed-in real data, ivory surfaces (prototype file unavailable).
+
+## Ivory prototype pass (29 December 2026)
+- Applied the approved prototype direction: ivory everyday surfaces, navy navigation, forest training panels, carbon analysis.
+- Web `tsc --noEmit`: clean. Expo `tsc --noEmit`: clean. `npm run lint:emoji`: clean. `npx eslint src`: 0 errors.
+- Jest: `perf.navigation.test.ts` updated for the ivory skeleton and passed. Full Jest in this workspace: 2950 passed, 23 skipped, 14 failed. The 14 failures are the real-Postgres suites, which cannot run here (`sudo: unknown user postgres`). They were not changed.
+- Browser: Chromium headless captures of `/dev-preview` fixtures at 1440 and 390 for Home, Analysis, Net Lab, Academy, Wellness, Community, Coach, Parent, Club Admin and Rewards. Synthetic fixtures only. Not signed in against real data.
+- Not verified: Safari, Firefox, physical devices, Expo Go/dev client, OTA, production deploy, authenticated role walkthrough, live video playback, 3D figure paint in the analysis result capture (the pose canvas was empty in the headless shot).

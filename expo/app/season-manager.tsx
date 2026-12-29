@@ -144,7 +144,7 @@ export default function SeasonManagerScreen() {
         {/* ── The match just played ── */}
         {result && (
           <View style={[styles.card, { borderColor: result.report.won ? 'rgba(34,197,94,0.5)' : colors.border as string }]}>
-            <Text style={[styles.h1, { color: result.report.won ? colors.success : result.report.tied ? colors.gold : colors.white }]}>
+            <Text style={[styles.h1, { color: result.report.won ? colors.success : result.report.tied ? colors.gold : colors.text }]}>
               {result.report.won ? 'You won' : result.report.tied ? 'A tie' : 'You lost'}
             </Text>
             <Text style={styles.scoreline}>You {result.report.yourScore} · {result.report.opponent} {result.report.theirScore}</Text>
@@ -262,9 +262,9 @@ export default function SeasonManagerScreen() {
                 </View>
                 {season.table.map((r, i) => (
                   <View key={r.name} style={[styles.tableRow, r.you && { backgroundColor: colors.brandPrimaryDim, borderRadius: radius.sm }]}>
-                    <Text style={[styles.td, { flex: 1, color: r.you ? colors.white : colors.text, fontWeight: r.you ? '700' : '400' }]}>{i + 1}. {r.name}</Text>
+                    <Text style={[styles.td, { flex: 1, color: r.you ? colors.text : colors.text, fontWeight: r.you ? '700' : '400' }]}>{i + 1}. {r.name}</Text>
                     <Text style={styles.td}>{r.played}</Text><Text style={styles.td}>{r.won}</Text>
-                    <Text style={[styles.td, { fontWeight: '700', color: colors.white }]}>{r.points}</Text>
+                    <Text style={[styles.td, { fontWeight: '700', color: colors.text }]}>{r.points}</Text>
                   </View>
                 ))}
               </View>
@@ -298,11 +298,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border as string, padding: spacing.lg },
-  h1: { color: colors.white, fontFamily: display.heavy, fontSize: 20 },
-  scoreline: { color: colors.white, fontSize: 16, fontWeight: '700', marginVertical: 6 },
+  h1: { color: colors.text, fontFamily: display.heavy, fontSize: 20 },
+  scoreline: { color: colors.text, fontSize: 16, fontWeight: '700', marginVertical: 6 },
   hero: { backgroundColor: '#C6FF1A', borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(198,255,26,0.45)', padding: spacing.xl },
   heroEyebrow: { color: '#F1FFC4', fontSize: 13, fontWeight: '600' },
-  heroTitle: { color: colors.white, fontFamily: display.heavy, fontSize: 20, letterSpacing: -0.5, marginTop: 4 },
+  heroTitle: { color: colors.text, fontFamily: display.heavy, fontSize: 20, letterSpacing: -0.5, marginTop: 4 },
   heroSub: { color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 4 },
   goldBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.md },
   goldBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   link: { color: colors.brandSky, fontSize: 13, fontWeight: '700' },
   player: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border as string, padding: spacing.md },
   playerOn: { borderColor: colors.brandSky, backgroundColor: colors.brandPrimaryDim },
-  playerName: { color: colors.white, fontSize: 15, fontWeight: '700' },
+  playerName: { color: colors.text, fontSize: 15, fontWeight: '700' },
   role: { fontSize: 12, fontWeight: '600', marginTop: 1 },
   fatigueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 6 },
   fatigueTrack: { flex: 1, height: 5, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' },

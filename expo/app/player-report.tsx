@@ -65,7 +65,7 @@ export default function PlayerReportScreen() {
     <WsPage title="Player Report" intro={`A coaching note from your last ${matches || 10} matches.`}>
       {!report && (
         <Panel>
-          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.white }}>Get your performance breakdown</Text>
+          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>Get your performance breakdown</Text>
           <Text style={{ fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.78)' }}>Strengths, what to work on, and one target for next time. Generated when you ask, from matches you have logged.</Text>
           <Btn kind="primary" label="Generate my report" onPress={generate} busy={loading} />
         </Panel>
@@ -93,7 +93,7 @@ export default function PlayerReportScreen() {
           {!!report.bowlingAnalysis && <Panel><SectionLabel>Bowling</SectionLabel><Body>{report.bowlingAnalysis}</Body></Panel>}
           <Panel accent="good"><SectionLabel>Strengths</SectionLabel>{report.keyStrengths.map((s) => <Body key={s}>{s}</Body>)}</Panel>
           <Panel accent="warn"><SectionLabel>Focus</SectionLabel>{report.focusAreas.map((s) => <Body key={s}>{s}</Body>)}</Panel>
-          <Panel accent="info"><SectionLabel>Next target</SectionLabel><Text style={{ fontSize: 15, lineHeight: 22, fontWeight: '700', color: colors.white }}>{report.nextMatchTarget}</Text></Panel>
+          <Panel accent="info"><SectionLabel>Next target</SectionLabel><Text style={{ fontSize: 15, lineHeight: 22, fontWeight: '700', color: colors.text }}>{report.nextMatchTarget}</Text></Panel>
 
           <Btn label="Refresh report" onPress={generate} busy={loading} />
         </>

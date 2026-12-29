@@ -36,7 +36,7 @@ export function WsPage({ eyebrow, title, intro, onRefresh, children, edges = ['b
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           automaticallyAdjustKeyboardInsets
-          refreshControl={onRefresh ? <RefreshControl refreshing={busy} tintColor={colors.white} onRefresh={async () => { setBusy(true); await onRefresh(); setBusy(false); }} /> : undefined}
+          refreshControl={onRefresh ? <RefreshControl refreshing={busy} tintColor={colors.text} onRefresh={async () => { setBusy(true); await onRefresh(); setBusy(false); }} /> : undefined}
         >
           {(!!title || !!eyebrow || !!intro) && (
             <View style={{ gap: 4 }}>
@@ -119,7 +119,7 @@ export function Btn({ label, onPress, kind = 'secondary', busy, disabled, full, 
   label: string; a11yLabel?: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'danger'; busy?: boolean; disabled?: boolean; full?: boolean; hint?: string;
 }) {
   const off = !!disabled || !!busy;
-  const fg = kind === 'primary' ? v7.carbon : kind === 'danger' ? colors.danger : colors.white;
+  const fg = kind === 'primary' ? v7.carbon : kind === 'danger' ? colors.danger : colors.text;
   return (
     <Pressable
       onPress={onPress} disabled={off} accessibilityRole="button" accessibilityLabel={a11yLabel ?? label} accessibilityHint={hint}
@@ -178,7 +178,7 @@ export function Notice({ tone = 'info', title, children }: { tone?: Tone; title?
 export function LoadingState({ label = 'Loading' }: { label?: string }) {
   return (
     <View style={s.state} accessibilityRole="progressbar" accessibilityLabel={label}>
-      <ActivityIndicator size="large" color={colors.white} />
+      <ActivityIndicator size="large" color={colors.text} />
       <Text style={s.stateText}>{label}</Text>
     </View>
   );
@@ -225,7 +225,7 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   page: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl + spacing.lg },
   eyebrow: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
-  title: { fontFamily: display.heavy, fontSize: 30, lineHeight: 34, color: colors.white, letterSpacing: -0.4 },
+  title: { fontFamily: display.heavy, fontSize: 30, lineHeight: 34, color: colors.text, letterSpacing: -0.4 },
   intro: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.78)' },
   sectionLabel: { fontSize: 12, fontFamily: ui.bold, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)', marginBottom: -6 },
   panel: { flexDirection: 'row', backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, overflow: 'hidden' },
@@ -239,25 +239,25 @@ const s = StyleSheet.create({
   row: { minHeight: 56, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, justifyContent: 'center', gap: spacing.sm },
   rowRule: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: v7.ruleStrong },
   rowMain: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  rowTitle: { fontSize: 16, fontFamily: ui.semi, color: colors.white },
+  rowTitle: { fontSize: 16, fontFamily: ui.semi, color: colors.text },
   rowSub: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.72)', marginTop: 2, ...tabularNums },
   btn: { minHeight: touch.min + 4, paddingHorizontal: 18, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   btnText: { fontSize: 15, fontFamily: ui.bold },
   chip: { minHeight: touch.min, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: v7.ruleStrong, alignItems: 'center', justifyContent: 'center' },
-  chipText: { fontSize: 14, fontFamily: ui.bold, color: colors.white },
+  chipText: { fontSize: 14, fontFamily: ui.bold, color: colors.text },
   fieldLabel: { fontSize: 13, fontFamily: ui.semi, color: 'rgba(255,255,255,0.85)' },
-  input: { minHeight: touch.min + 4, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.white, backgroundColor: v7.carbon },
+  input: { minHeight: touch.min + 4, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.text, backgroundColor: v7.carbon },
   hint: { fontSize: 12, color: 'rgba(255,255,255,0.72)' },
   notice: { borderLeftWidth: 3, backgroundColor: v7.graphite, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
-  noticeTitle: { fontSize: 14, fontFamily: ui.bold, color: colors.white },
+  noticeTitle: { fontSize: 14, fontFamily: ui.bold, color: colors.text },
   noticeText: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.85)' },
   state: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
   stateText: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.78)', textAlign: 'center' },
   empty: { gap: spacing.sm, alignItems: 'flex-start', padding: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, backgroundColor: v7.carbon },
-  emptyTitle: { fontSize: 16, fontFamily: ui.bold, color: colors.white },
+  emptyTitle: { fontSize: 16, fontFamily: ui.bold, color: colors.text },
   figureRow: { flexDirection: 'row', borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, backgroundColor: v7.carbon, overflow: 'hidden' },
   figure: { flex: 1, paddingVertical: spacing.md, paddingHorizontal: spacing.md, gap: 2, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: v7.ruleStrong },
-  figureValue: { fontFamily: display.heavy, fontSize: 30, lineHeight: 32, color: colors.white, fontVariant: ['tabular-nums'] },
+  figureValue: { fontFamily: display.heavy, fontSize: 30, lineHeight: 32, color: colors.text, fontVariant: ['tabular-nums'] },
   figureLabel: { fontSize: 11, fontFamily: ui.bold, letterSpacing: 0.5, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

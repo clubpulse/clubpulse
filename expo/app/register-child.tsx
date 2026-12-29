@@ -101,7 +101,7 @@ export default function RegisterChildScreen() {
           headerShown: true,
           title: 'Add a child',
           headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.white,
+          headerTintColor: colors.text,
         }}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.72)', letterSpacing: 0.8, marginTop: spacing.lg },
   fieldLabel: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.85)' },
   input: {
-    backgroundColor: v7.carbon, color: colors.white, borderRadius: radius.md, borderWidth: 1,
+    backgroundColor: v7.carbon, color: colors.text, borderRadius: radius.md, borderWidth: 1,
     borderColor: v7.ruleStrong, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 16, minHeight: touch.min + 4,
   },
   row: { flexDirection: 'row', gap: spacing.sm },
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     backgroundColor: v7.carbon, borderWidth: 1, borderColor: v7.ruleStrong,
   },
   choiceSelected: { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary },
-  choiceText: { color: colors.white, fontSize: 14, fontWeight: '600' },
+  choiceText: { color: colors.text, fontSize: 14, fontWeight: '600' },
   choiceTextSelected: { color: v7.carbon, fontWeight: '700' },
   card: {
     backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1,

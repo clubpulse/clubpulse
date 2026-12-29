@@ -160,7 +160,7 @@ export default function ClubScreen() {
                   <Row
                     title="All club tools" sub="Availability, finance, safeguarding, Scores rules and more"
                     onPress={() => router.push('/web?path=%2Fadmin%2Fclub&title=Club%20admin')}
-                    leading={<Ionicons name="shield-checkmark" size={20} color={colors.white} />}
+                    leading={<Ionicons name="shield-checkmark" size={20} color={colors.text} />}
                     trailing={<Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />}
                     last={isPlayer && approvalQueue.length === 0}
                   />
@@ -169,7 +169,7 @@ export default function ClubScreen() {
                       title={addingPlayer ? 'Adding…' : 'Do you play for the club too?'}
                       sub={addPlayerError ? 'That did not work. Tap to try again.' : 'Add the player side: Scores, technique, Warm-Up and the rest.'}
                       onPress={addingPlayer ? undefined : addPlayerSide}
-                      leading={<Ionicons name="person-add" size={20} color={colors.white} />}
+                      leading={<Ionicons name="person-add" size={20} color={colors.text} />}
                       trailing={<Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />}
                       last={approvalQueue.length === 0}
                     />
@@ -459,7 +459,7 @@ function roleColor(role: string): string {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  h1: { fontFamily: display.heavy, fontSize: 28, color: colors.white, letterSpacing: 0.2 },
+  h1: { fontFamily: display.heavy, fontSize: 28, color: colors.text, letterSpacing: 0.2 },
   pressed: { opacity: 0.7 },
   note: { color: colors.textMuted as string, fontSize: 13, lineHeight: 19 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border as string,
   },
-  quickText: { fontSize: 12, fontWeight: '600', color: colors.white },
+  quickText: { fontSize: 12, fontWeight: '600', color: colors.text },
 
   alertCard: {
     flexDirection: 'row',
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
   sheetLink: { color: colors.brandSky, fontWeight: '600', fontSize: 14, padding: spacing.xs },
   codeInput: {
     alignSelf: 'stretch', textAlign: 'center', backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.navyBorder,
-    borderRadius: radius.md, paddingVertical: 14, color: colors.white, fontSize: 28, fontWeight: '800', letterSpacing: 8,
+    borderRadius: radius.md, paddingVertical: 14, color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: 8,
   },
   actionBtnText: { fontWeight: '700', fontSize: 14 },
 });

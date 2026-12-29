@@ -145,7 +145,7 @@ export default function ProfileScreen() {
                     return (
                       <Pressable key={r} onPress={() => view.setRole(r)} accessibilityRole="button" accessibilityState={{ selected: on }}
                         style={[styles.roleBadge, { minHeight: 44, justifyContent: 'center', backgroundColor: on ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: on ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.12)' }]}>
-                        <Text style={[styles.roleBadgeText, { color: on ? colors.white : (colors.textMuted as string) }]}>{ROLE_NAME[r]}</Text>
+                        <Text style={[styles.roleBadgeText, { color: on ? colors.text : (colors.textMuted as string) }]}>{ROLE_NAME[r]}</Text>
                       </Pressable>
                     );
                   })}
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg },
   avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: colors.white, fontSize: 28, fontWeight: '700' },
+  avatarText: { color: colors.text, fontSize: 28, fontWeight: '700' },
   signOut: { borderWidth: 1, borderColor: colors.navyBorder, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center' },
   deleteAccount: { paddingVertical: spacing.md, alignItems: 'center' },
   profileLink: {

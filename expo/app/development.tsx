@@ -60,7 +60,7 @@ export default function DevelopmentScreen() {
           <Text style={[fonts.title, { marginTop: 10 }]}>No sessions yet</Text>
           <Text style={[fonts.small, { marginTop: 4 }]}>Analyse a shot or a delivery twice, and the trend shows up here.</Text>
           <Pressable onPress={film} accessibilityRole="button" accessibilityLabel="Start analysing" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 8, backgroundColor: colors.brandPrimary }}>
-            <Text style={{ color: colors.white, fontWeight: '700' }}>Start analysing</Text>
+            <Text style={{ color: colors.text, fontWeight: '700' }}>Start analysing</Text>
           </Pressable>
         </GlowCard>
       )}
@@ -113,7 +113,7 @@ export default function DevelopmentScreen() {
       )}
       {report && report.sessionCount > 0 && (
         <Pressable onPress={() => router.push('/companion')} accessibilityRole="button" accessibilityLabel="Ask Coach AI" style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRadius: 8, backgroundColor: colors.brandPrimary }}>
-          <Text style={{ color: colors.white, fontWeight: '700' }}>Ask Coach AI</Text>
+          <Text style={{ color: colors.text, fontWeight: '700' }}>Ask Coach AI</Text>
         </Pressable>
       )}
     </Screen>

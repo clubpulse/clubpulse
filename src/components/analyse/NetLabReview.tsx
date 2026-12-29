@@ -44,7 +44,7 @@ export function NetLabReview({ session, selected, onSelect, onRuns, onWicket, on
   const current = session.balls.find((b) => b.id === selected) ?? null;
   const sc = session.score;
   return (
-    <div className="v8-nl">
+    <div className="v8-nl v8-studio">
       <dl className="v8-nl-score" aria-label="Scorecard">
         <div><dt>Runs</dt><dd className="v8-num">{sc.runs}</dd></div>
         <div><dt>Wickets</dt><dd className="v8-num">{sc.wickets}</dd></div>

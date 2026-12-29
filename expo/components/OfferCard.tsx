@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.78)', fontVariant: ['tabular-nums'] },
   headline: { fontFamily: display.heavy, fontSize: 26, lineHeight: 28, letterSpacing: -0.6, color: colors.brandPrimary },
   headlineRedeemed: { color: 'rgba(198,255,26,0.72)' },
-  brand: { fontFamily: display.heavy, fontSize: 14, lineHeight: 18, color: colors.white },
+  brand: { fontFamily: display.heavy, fontSize: 14, lineHeight: 18, color: colors.text },
   sub: { fontSize: 12, lineHeight: 16, color: 'rgba(255,255,255,0.62)' },
   usage: { marginTop: 'auto', fontSize: 11, lineHeight: 15, color: 'rgba(255,255,255,0.55)' },
 });

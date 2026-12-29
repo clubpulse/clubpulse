@@ -65,6 +65,6 @@ export function HomeCards({ cards, tint }: { cards: HomeCard[] | null; tint: str
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
-  headline: { fontFamily: display.heavy, fontSize: 21, color: colors.white, letterSpacing: -0.3, marginTop: 6 },
+  headline: { fontFamily: display.heavy, fontSize: 21, color: colors.text, letterSpacing: -0.3, marginTop: 6 },
   link: { fontSize: 14, fontWeight: '700', marginTop: spacing.md },
 });

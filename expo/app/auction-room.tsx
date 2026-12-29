@@ -784,12 +784,12 @@ const styles = StyleSheet.create({
   pillRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   rolePill: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   rolePillText: { fontSize: 12, fontWeight: '800' },
-  lotName: { color: colors.white, fontFamily: display.heavy, fontSize: 21, marginTop: spacing.sm },
+  lotName: { color: colors.text, fontFamily: display.heavy, fontSize: 21, marginTop: spacing.sm },
   ratingBox: {
     alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface2, borderRadius: radius.md,
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, minWidth: 68,
   },
-  ratingNum: { color: colors.white, fontFamily: display.heavy, fontSize: 26 },
+  ratingNum: { color: colors.text, fontFamily: display.heavy, fontSize: 26 },
   ratingLabel: { color: colors.textMuted as string, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   bidBox: { alignItems: 'center', marginTop: spacing.lg, minHeight: 104 },
   callRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 4, minHeight: 26 },
@@ -804,7 +804,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   slotRole: { fontSize: 12, fontWeight: '800' },
-  slotRating: { color: colors.white, fontSize: 15, fontWeight: '800' },
+  slotRating: { color: colors.text, fontSize: 15, fontWeight: '800' },
   slotEmpty: { color: colors.textSubtle, fontSize: 18 },
 
   rivalRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 10 },
@@ -826,7 +826,7 @@ const styles = StyleSheet.create({
 
   tableRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
   tablePlace: { color: colors.textMuted as string, fontSize: 15, fontWeight: '800', width: 20 },
-  tableScore: { color: colors.white, fontSize: 16, fontWeight: '800', width: 48, textAlign: 'right' },
+  tableScore: { color: colors.text, fontSize: 16, fontWeight: '800', width: 48, textAlign: 'right' },
 
   objectiveWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: spacing.md },
   objectiveRow: { flexDirection: 'row', alignItems: 'center', gap: 6, width: '50%', marginTop: 6 },

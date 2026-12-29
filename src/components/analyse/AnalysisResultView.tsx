@@ -61,7 +61,7 @@ export function AnalysisResultView(p: AnalysisResultProps) {
   if (!active) return null;
 
   return (
-    <div className="v8-ar">
+    <div className="v8-ar v8-studio">
       <header className="v8-ar-head">
         <div>
           <p className="v8-eyebrow" data-tone="teal">{p.dateLabel}</p>

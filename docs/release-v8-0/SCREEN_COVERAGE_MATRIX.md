@@ -1,26 +1,33 @@
 # V8.0 screen coverage matrix
 
-Status as of this commit. "V8" means the screen uses the V8 system (`v8.css`). Nothing here is claimed as verified on a device, in Safari or Firefox, or signed in against real data.
+Status as of this commit. "V8" means the screen uses the V8 system (`v8.css` plus the ivory everyday layer in `v8-ivory.css`). Nothing here is claimed as verified on a device, in Safari or Firefox, or signed in against real data.
+
+The approved prototype `ShiftUp_App_Redesign.html` is now applied: ivory everyday workspaces, navy navigation, forest training panels, carbon analysis, underline tabs, lime as a fill.
 
 | Area | Status | Notes |
 |---|---|---|
-| Shell (sidebar, bottom nav) | V8 | Earlier V8 work |
-| Player Today, Progress, Schedule | V8 | Earlier V8 work |
-| Academy home | V8 | Earlier V8 work |
-| Analysis result | V8, wired live | `AnalysisResultView` renders in `AnalyseClient` with the real clip, behind the same low-confidence gate as the score card. Browser playback with real footage NOT yet verified |
-| Net Lab review | V8 component | Live flow integration still to check |
-| Coach, Parent, Club Admin home | V8 | `RolePageViewV8`; same data, links and gates |
-| Wellness (all pages sharing `WellnessFrame`) | V8 frame | Cards and heading restyled; inner trend chart keeps rounded panel |
-| Scores | V8 | `LaunchScoresView`; 100 Scores = GBP 1 copy unchanged |
-| Community feed, pillar landing pages (Community, Analysis and others via `PillarPageView`) | V8 headings and rows | Feed cards and composer keep the phase-7 layout |
-| Cricket CV (public, preview card) | Recomposed (browser-reviewed in dev preview) | Scorecard layout: identity band, large figures, two-column body. Edit form restyled only through the shared control layer |
-| Profile | V8 eyebrow only | Cards keep the earlier layout |
-| Coach AI | Recomposed (browser-reviewed in dev preview) | Rail with starters, transcript, composer; labelled "Coach AI" and written-by-AI notice kept. Model, prompts, history, entitlements untouched |
-| Coaching marketplace | Recomposed (dev preview) | Ruled listing rows, underline filter tabs |
-| Club finance, fixtures and availability, members and join, volunteers | Composition layer (dev preview) | Mastheads, tabular figures, schedule-style fixtures; same data and actions |
-| Settings, notifications, inbox | Shared layer only | Squared inputs and buttons, ruled sections; no bespoke recomposition yet |
-| Other authenticated routes | Shared layer only (Partially redesigned) | Primitives (Card, Button, Input, Badge) and phase heads, plates, figures, rows and buttons inherit the V8 contract. Not individually recomposed: Account forms, offer tiles, Inbox, Rewards/marketplace/gift cards, Academy subpages, Parent and Coach sub-screens, Net Lab/3D replay presentation |
-| Visual ivory everyday surfaces | NOT applied | The approved `ShiftUp_App_Redesign.html` prototype was not available to Claude in this workspace; the dark navy/carbon direction was kept |
-| iOS and Android (Expo source) | Implemented in source, NOT device-verified | Shared tokens (square radii), `Card` (carbon, ruled top) and `Screen` (lime rule, large condensed uppercase title) changed; flows to the 190 `radius` uses. `tsc` clean in `expo/`. No simulator or device run; see `expo/V8_DEVICE_VERIFICATION.md` |
+| Shell (sidebar, bottom nav, top bar) | Fully redesigned | Navy rail and phone tab bar. Desktop top bar is white on ivory. Phone top bar stays navy. |
+| Player Today, Progress, Schedule | Fully redesigned | Ivory canvas, forest technical-focus panel, editorial figures. Same modules and actions. |
+| Academy home | Fully redesigned | Ivory learning workspace, Cricket IQ paper panel, ruled levels. Same progression. |
+| Analysis result | Fully redesigned, carbon studio | `AnalysisResultView` stays a dark analysis environment on the ivory shell. Playback with real footage NOT verified. |
+| Analysis capture, How to film | Fully redesigned | Capture workspace and filming sheet use the carbon studio. Same capture and upload flow. |
+| Net Lab review | Fully redesigned, carbon studio | Scorecard, pitch map, wagon wheel. Simulation labels unchanged. |
+| Coach, Parent, Club Admin home | Fully redesigned | Ivory operational workspace. Same data, links and gates. |
+| Wellness (all pages sharing `WellnessFrame`) | Fully redesigned | Calm ivory readiness workspace. Paper check-in and trend. Same four ratings and scale direction. |
+| Scores | V8 on ivory | `LaunchScoresView`; 100 Scores = GBP 1 copy unchanged. |
+| Community feed | Fully redesigned | Editorial ivory feed, forest composer, underline scope tabs. Same post, applaud, reply, report and block actions. |
+| Pillar landing pages | V8 on ivory | Shared ivory contract. |
+| Cricket CV (public, preview card) | Recomposed | Scorecard layout kept. Public CV is outside the signed-in ivory shell. |
+| Profile | Partially redesigned | Ivory canvas and ink controls. Cards still follow the shared layer. |
+| Coach AI | Recomposed | Same model, prompts, history, entitlements. Visual ivory/carbon treatment only. |
+| Coaching marketplace | Recomposed | Ruled listing rows, underline filter tabs. |
+| Club finance, fixtures and availability, members and join, volunteers | Composition layer | Mastheads, tabular figures, schedule-style fixtures. |
+| Rewards offers | Fully redesigned | Underline tabs, ruled offer rows, ink figures. Same costs and unlock rules. |
+| Settings, notifications, inbox | Shared layer on ivory | Squared inputs and ruled sections. Not a bespoke recomposition of every control. |
+| Other authenticated routes | Shared layer on ivory (Partially redesigned) | Ivory canvas, ink type, paper panels. Not every remaining route has a unique composition. |
+| Visual ivory everyday surfaces | Applied | Prototype direction applied with canonical tokens: navy `#0A1024`, lime `#C6FF1A`, ivory `#F5F4EF`, carbon `#101211`, forest `#10251E`. |
+| iOS and Android (Expo source) | Implemented in source, NOT device-verified | Ivory canvas, paper cards, navy header and tab bar, underline hub tabs. Main tabs remain website WebViews, so they pick up the web redesign. `tsc` clean in `expo/`. No simulator, device or OTA. |
 
-Public site: Grassroots photos removed, Players hero fixed, four distinct Coaches tool visuals, Parents/Academy/Wellness/Community heroes recomposed behind a replaceable registry. Hero collision audit: 17 pages x 8 widths, 0 collisions (Chromium only).
+Public site: unchanged in this pass. Homepage animation, Skip and reduced motion were not touched.
+
+Safeguarding: Wellness and Coach AI routes received visual treatment only. Eligibility, consent and the known under-18 direct-URL gap are unchanged. Draft PRs #383 and #385 remain separate.

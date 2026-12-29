@@ -2,6 +2,7 @@
 
 import '@/components/home/player-app.css';
 import '@/components/v8/v8.css';
+import '@/components/v8/v8-ivory.css';
 import { usePressed } from '@/lib/nav/pending';
 import { Glyph } from '@/components/icons/Glyph';
 import Link from 'next/link';

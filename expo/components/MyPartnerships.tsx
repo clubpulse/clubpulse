@@ -78,12 +78,12 @@ export function MyPartnerships() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  section: { fontFamily: display.heavy, fontSize: 17, color: colors.white, marginTop: spacing.sm },
+  section: { fontFamily: display.heavy, fontSize: 17, color: colors.text, marginTop: spacing.sm },
   card: { backgroundColor: colors.navyLight, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  name: { fontSize: 15, fontWeight: '700', color: colors.white },
+  name: { fontSize: 15, fontWeight: '700', color: colors.text },
   btn: { flex: 1, minHeight: 46, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
   btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
-  btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 15 },
+  btnGhostText: { color: colors.text, fontWeight: '700', fontSize: 15 },
 });

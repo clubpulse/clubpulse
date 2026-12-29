@@ -145,7 +145,7 @@ export default function RewardsScreen() {
         <Glyph e={g.icon} size={22} />
         <View style={{ flex: 1 }}>
           <View style={styles.headRow}>
-            <Text style={[styles.goalTitle, g.done && { color: colors.white }]}>{g.title}</Text>
+            <Text style={[styles.goalTitle, g.done && { color: colors.text }]}>{g.title}</Text>
             {g.reward ? (
               claimControl(g.reward)
             ) : g.done ? (
@@ -236,7 +236,7 @@ export default function RewardsScreen() {
         <Pressable onPress={() => router.push('/badges' as never)} style={[styles.card, styles.headRow]} accessibilityRole="button">
           <Glyph e="sports-medal" size={22} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.goalTitle, { color: colors.white }]}>Honours Board</Text>
+            <Text style={[styles.goalTitle, { color: colors.text }]}>Honours Board</Text>
             <Text style={[fonts.small, { marginTop: 2 }]}>Badges for what you have achieved, to share</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
@@ -246,7 +246,7 @@ export default function RewardsScreen() {
           <Pressable onPress={() => router.push('/scratch-cards' as never)} style={[styles.card, styles.headRow, cards > 0 && { borderColor: colors.gold }]}>
             <Glyph e="admission-tickets" size={22} />
             <View style={{ flex: 1 }}>
-              <Text style={[styles.goalTitle, { color: colors.white }]}>Scratch cards</Text>
+              <Text style={[styles.goalTitle, { color: colors.text }]}>Scratch cards</Text>
               <Text style={[fonts.small, { marginTop: 2 }]}>
                 {cards > 0 ? `${cards} to open` : 'Earned from streaks and milestones, never bought'}
               </Text>
@@ -303,8 +303,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   head: { borderLeftWidth: 3, borderLeftColor: colors.gold, paddingLeft: 14 },
-  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.white },
-  sectionTitle: { fontFamily: display.heavy, fontSize: 26, lineHeight: 28, letterSpacing: 0.2, textTransform: 'uppercase', color: colors.white },
+  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.text },
+  sectionTitle: { fontFamily: display.heavy, fontSize: 26, lineHeight: 28, letterSpacing: 0.2, textTransform: 'uppercase', color: colors.text },
   section: { borderTopWidth: 1, borderTopColor: HAIR, paddingTop: spacing.md, paddingBottom: spacing.sm },
   card: {
     backgroundColor: '#111936',
@@ -328,12 +328,12 @@ const styles = StyleSheet.create({
   linkBtnText: { fontSize: 13, fontWeight: '700' },
 
   question: { marginTop: spacing.sm },
-  questionText: { color: colors.white, fontSize: 15, fontWeight: '600', marginBottom: 4 },
+  questionText: { color: colors.text, fontSize: 15, fontWeight: '600', marginBottom: 4 },
   option: { borderRadius: radius.sm, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 10, paddingHorizontal: 12, marginTop: 6 },
   optionRight: { borderColor: colors.success, backgroundColor: colors.successDim },
   optionWrong: { borderColor: colors.danger },
   optionText: { color: colors.text, fontSize: 14 },
-  extrasLabel: { fontFamily: display.bold, color: colors.white, fontSize: 18, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: spacing.lg },
+  extrasLabel: { fontFamily: display.bold, color: colors.text, fontSize: 18, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: spacing.lg },
 
   divider: { height: 1, backgroundColor: HAIR, marginTop: spacing.lg, marginBottom: spacing.xs },
   rewardRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 40, marginTop: 4 },

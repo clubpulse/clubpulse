@@ -38,7 +38,7 @@ export function PlanVerification({ verification, fromAi, coaches, onSent }: { ve
           <Text style={[styles.pillText, { color: tone.fg }]}>{pill.label}</Text>
         </View>
         <View style={[styles.pill, { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'transparent' }]}>
-          <Text style={[styles.pillText, { color: colors.white }]}>{verification.madeByCoach ? 'Made by your coach' : fromAi ? 'AI plan' : 'Library plan'}</Text>
+          <Text style={[styles.pillText, { color: colors.text }]}>{verification.madeByCoach ? 'Made by your coach' : fromAi ? 'AI plan' : 'Library plan'}</Text>
         </View>
       </View>
       {pill.detail && (
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 12, fontWeight: '700' },
-  coachNote: { color: colors.white, fontSize: 14, lineHeight: 20, borderLeftWidth: 3, borderLeftColor: '#2DD4BF', paddingLeft: 12 },
+  coachNote: { color: colors.text, fontSize: 14, lineHeight: 20, borderLeftWidth: 3, borderLeftColor: '#2DD4BF', paddingLeft: 12 },
   label: { color: colors.textMuted as string, fontSize: 13, fontWeight: '700' },
   chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.navyBorder, paddingHorizontal: 14, paddingVertical: 12, minHeight: 44, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.gold, borderColor: colors.gold },

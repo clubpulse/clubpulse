@@ -46,7 +46,7 @@ export default function CoachChat() {
       {!readOnly && (
         <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-end' }}>
           <TextInput accessibilityLabel="Your message" value={text} onChangeText={setText} placeholder="Ask a question" placeholderTextColor="rgba(255,255,255,0.72)" multiline maxLength={1000}
-            style={{ flex: 1, color: colors.white, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: radius.md, padding: 12, minHeight: 44 }} />
+            style={{ flex: 1, color: colors.text, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: radius.md, padding: 12, minHeight: 44 }} />
           <Pressable onPress={send} accessibilityRole="button" accessibilityLabel="Send message" style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', backgroundColor: colors.gold, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12, opacity: pressed ? 0.85 : 1 })}>
             <Text style={{ fontWeight: '800', color: '#0A1024' }}>Send</Text>
           </Pressable>

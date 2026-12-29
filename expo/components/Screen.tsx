@@ -10,7 +10,7 @@ export function Screen({ title, intro, onRefresh, children }: { title: string; i
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets
-        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} tintColor={colors.white} onRefresh={async () => { setRefreshing(true); await onRefresh(); setRefreshing(false); }} /> : undefined}>
+        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} tintColor={colors.navy} onRefresh={async () => { setRefreshing(true); await onRefresh(); setRefreshing(false); }} /> : undefined}>
         <View style={styles.rule} />
         <Text style={styles.title} accessibilityRole="header">{title}</Text>
         {!!intro && <Text style={[fonts.small, { lineHeight: 19 }]}>{intro}</Text>}
@@ -24,5 +24,5 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   rule: { width: 48, height: 4, backgroundColor: colors.brandPrimary },
-  title: { fontFamily: display.heavy, fontSize: 36, lineHeight: 38, color: colors.white, letterSpacing: -0.4, textTransform: 'uppercase' },
+  title: { fontFamily: display.heavy, fontSize: 36, lineHeight: 38, color: colors.text, letterSpacing: -0.4, textTransform: 'uppercase' },
 });

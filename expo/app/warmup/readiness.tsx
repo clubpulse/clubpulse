@@ -70,7 +70,7 @@ export default function ReadinessScreen() {
             <Pressable onPress={save} disabled={!complete || busy} accessibilityRole="button" style={[styles.btn, (!complete || busy) && { opacity: 0.4 }]}>
               {busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.btnText}>{data.readiness ? 'Update today' : 'Save check-in'}</Text>}
             </Pressable>
-            {note && <Text style={[fonts.small, { color: colors.white }]} accessibilityRole="alert">{note}</Text>}
+            {note && <Text style={[fonts.small, { color: colors.text }]} accessibilityRole="alert">{note}</Text>}
             {data.readiness && complete && <Text style={styles.para}>{summary(data.readiness)}</Text>}
 
             <Text style={styles.section} accessibilityRole="header">Your last four weeks</Text>
@@ -97,11 +97,11 @@ export default function ReadinessScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  title: { fontFamily: display.heavy, fontSize: 26, color: colors.white },
+  title: { fontFamily: display.heavy, fontSize: 26, color: colors.text },
   para: { fontSize: 15, lineHeight: 23, color: colors.text },
-  section: { fontFamily: display.bold, fontSize: 17, color: colors.white, marginTop: spacing.sm },
+  section: { fontFamily: display.bold, fontSize: 17, color: colors.text, marginTop: spacing.sm },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: 8 },
-  name: { fontFamily: display.bold, fontSize: 16, color: colors.white },
+  name: { fontFamily: display.bold, fontSize: 16, color: colors.text },
   scale: { flexDirection: 'row', gap: 8 },
   dot: { flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, alignItems: 'center', justifyContent: 'center' },
   dotText: { color: colors.text, fontWeight: '700', fontSize: 16 },

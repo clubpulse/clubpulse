@@ -34,12 +34,12 @@ function Composer({ placeholder, send, max, compact }: { placeholder: string; se
         placeholder={placeholder}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        style={{ width: '100%', minHeight: compact ? 44 : 52, resize: 'vertical', padding: compact ? '10px 12px' : '12px 14px', borderRadius: compact ? 12 : 16, border: '1px solid rgba(255,255,255,0.16)', background: '#0A1024', color: '#fff', font: 'inherit', boxSizing: 'border-box' }}
+        style={{ width: '100%', minHeight: compact ? 44 : 52, resize: 'vertical', padding: compact ? '10px 12px' : '12px 14px', borderRadius: 4, border: '1px solid rgba(16,18,17,0.22)', background: '#fff', color: '#101211', font: 'inherit', boxSizing: 'border-box' }}
       />
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
         <button type="submit" className="feed-post-btn" disabled={pending || !text.trim()}>{pending ? 'Checking…' : compact ? 'Reply' : 'Post'}</button>
       </div>
-      {note && <p role="status" style={{ fontSize: 13, margin: '8px 0 0', color: 'rgba(255,255,255,0.72)' }}>{note}</p>}
+      {note && <p role="status" style={{ fontSize: 13, margin: '8px 0 0' }}>{note}</p>}
     </form>
   );
 }
@@ -64,7 +64,7 @@ function Replies({ postId, count }: { postId: string; count: number }) {
           {list === null && <p className="inbox-empty">Loading replies…</p>}
           {list?.map((c) => (
             <p key={c.id} style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>
-              <Link href={`/community/people/${c.author.id}`} style={{ color: '#fff', fontWeight: 700 }}>{c.author.name}</Link>
+              <Link href={`/community/people/${c.author.id}`} style={{ color: '#101211', fontWeight: 700 }}>{c.author.name}</Link>
               {': '}{c.body}
               {!c.mine && <> <ReportButton run={(reason) => reportContentAction('comment', c.id, reason)} /></>}
             </p>
@@ -97,7 +97,7 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
       <div className="feed-main">
         <div>
           <h1 className="v8-h1" style={{ fontSize: "clamp(40px, 5vw, 56px)" }}>Feed</h1>
-          <p style={{ margin: '4px 0 0', fontSize: 14, color: 'rgba(255,255,255,0.72)' }}>Community</p>
+          <p style={{ margin: '4px 0 0', fontSize: 14, color: '#3d4440' }}>Community</p>
         </div>
         <div className="feed-scope">
           {scopes.filter((s) => s[2]).map(([key, label]) => (
@@ -118,16 +118,16 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
             <div className="feed-head">
               <span className="feed-avatar" aria-hidden>{initialOf(p.author.name)}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <Link href={`/community/people/${p.author.id}`} style={{ color: '#fff', fontWeight: 800, textDecoration: 'none' }}>{p.author.name}</Link>
-                <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>{[p.author.club, when(p.createdAt)].filter(Boolean).join(' · ')}</div>
+                <Link href={`/community/people/${p.author.id}`} style={{ color: '#101211', fontWeight: 800, textDecoration: 'none' }}>{p.author.name}</Link>
+                <div style={{ fontSize: 13, color: '#3d4440' }}>{[p.author.club, when(p.createdAt)].filter(Boolean).join(' · ')}</div>
               </div>
               {!p.mine && !p.held && (
                 <div style={{ position: 'relative' }}>
-                  <button type="button" aria-label="Post options" aria-expanded={menu === p.id} onClick={() => setMenu(menu === p.id ? null : p.id)} style={{ width: 44, height: 44, border: 0, borderRadius: 10, background: 'transparent', color: 'rgba(255,255,255,0.72)', cursor: 'pointer' }}>
+                  <button type="button" aria-label="Post options" aria-expanded={menu === p.id} onClick={() => setMenu(menu === p.id ? null : p.id)} style={{ width: 44, height: 44, border: 0, borderRadius: 4, background: 'transparent', color: '#3d4440', cursor: 'pointer' }}>
                     <MoreHorizontal size={18} strokeWidth={1.8} aria-hidden />
                   </button>
                   {menu === p.id && (
-                    <div style={{ position: 'absolute', right: 0, top: 42, zIndex: 5, minWidth: 180, padding: 8, borderRadius: 12, background: '#0A1024', border: '1px solid rgba(255,255,255,0.12)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ position: 'absolute', right: 0, top: 42, zIndex: 5, minWidth: 180, padding: 8, borderRadius: 4, background: '#fff', border: '1px solid #dedfd9', display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <ReportButton run={(reason) => reportContentAction('post', p.id, reason)} />
                       <ActionButton quiet label="Block" confirm="Block this person?" run={() => blockAction(p.author.id)} />
                     </div>
@@ -136,7 +136,7 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
               )}
             </div>
             <p className="feed-body">{p.body}</p>
-            {p.held && <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', margin: '8px 0 0' }}>Only you can see this while SHIFTUP checks it.</p>}
+            {p.held && <p style={{ fontSize: 13, color: '#3d4440', margin: '8px 0 0' }}>Only you can see this while SHIFTUP checks it.</p>}
             {!p.held && <PostActions post={p} />}
           </article>
         ))}

@@ -10,6 +10,8 @@ import { useState, type ReactNode } from 'react';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { AppIcon } from '@/components/app/AppIcon';
 import '@/components/layout/app-v6.css';
+import '@/components/v8/v8.css';
+import '@/components/v8/v8-ivory.css';
 
 export type AdminSection = { label: string; links: { href: string; label: string; icon?: string }[] };
 
@@ -39,9 +41,9 @@ export function AdminShell({ area, sections, email, exact = [], children }: { ar
   );
 
   return (
-    <div className="app-v6 admin-v6" style={{ minHeight: '100vh', background: '#0A1024', color: '#fff', fontFamily: "'Inter', sans-serif", display: 'flex' }}>
+    <div className="app-v6 admin-v6" style={{ minHeight: '100vh', background: '#F5F4EF', color: '#101211', fontFamily: "'Inter', sans-serif", display: 'flex' }}>
       <style>{`.cp-nav-row:hover{background:rgba(255,255,255,0.05)!important}`}</style>
-      <aside className="admin-side" style={{ flex: 'none', width: '248px', boxSizing: 'border-box', padding: '24px 16px', borderRight: '1px solid rgba(255,255,255,0.1)', flexDirection: 'column', gap: '24px', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto' }}>
+      <aside className="admin-side" style={{ flex: 'none', width: '248px', boxSizing: 'border-box', padding: '24px 16px', borderRight: '1px solid rgba(255,255,255,0.1)', flexDirection: 'column', gap: '24px', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto', background: '#0A1024', color: '#fff' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '0 8px' }}>
           <Link href="/dashboard" aria-label="SHIFTUP app home" style={{ display: 'flex', minHeight: '44px', alignItems: 'center' }}><BrandLogo variant="horizontal" height={40} className="app-logo" /></Link>
           <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' }}>{area}</span>

@@ -44,7 +44,7 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
         }
         renderItem={({ item }) => (
           <View style={[styles.bubble, item.role === 'user' ? styles.user : styles.assistant]}>
-            <Text style={{ color: colors.white, lineHeight: 21 }}>{item.content}</Text>
+            <Text style={{ color: colors.text, lineHeight: 21 }}>{item.content}</Text>
           </View>
         )}
         ListFooterComponent={sending ? <ActivityIndicator color={colors.gold} style={{ alignSelf: 'flex-start', margin: spacing.sm }} /> : null}
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   error: { color: colors.danger, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.navyBorder },
   input: {
-    flex: 1, maxHeight: 120, backgroundColor: colors.navyLight, color: colors.white, borderRadius: 8, minHeight: 44,
+    flex: 1, maxHeight: 120, backgroundColor: colors.navyLight, color: colors.text, borderRadius: 8, minHeight: 44,
     paddingHorizontal: spacing.md, paddingVertical: spacing.md, borderWidth: 1, borderColor: colors.navyBorder,
   },
   send: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.gold, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },

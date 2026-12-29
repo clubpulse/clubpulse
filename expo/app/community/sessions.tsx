@@ -60,7 +60,7 @@ export default function SessionsScreen() {
             )}
           </View>
         ))}
-        {note && <Text style={[fonts.small, { color: colors.white }]} accessibilityRole="alert">{note}</Text>}
+        {note && <Text style={[fonts.small, { color: colors.text }]} accessibilityRole="alert">{note}</Text>}
       </ScrollView>
     </SafeAreaView>
   );
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: 4 },
-  title: { fontFamily: display.bold, fontSize: 17, color: colors.white },
+  title: { fontFamily: display.bold, fontSize: 17, color: colors.text },
   btn: { backgroundColor: BLUE, borderRadius: radius.pill, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
   ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.navyBorder },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },

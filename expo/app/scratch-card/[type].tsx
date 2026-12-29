@@ -108,7 +108,7 @@ function ScratchCardScreenContent() {
           headerShown: true,
           title: cardTier === 'match_day' ? 'Match Day Card' : 'Net Session Card',
           headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.white,
+          headerTintColor: colors.text,
         }}
       />
       <ScrollView contentContainerStyle={styles.content}>
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
-  doneBtnText: { color: colors.white, fontWeight: '700', fontSize: 16 },
+  doneBtnText: { color: colors.text, fontWeight: '700', fontSize: 16 },
 
   upsellCard: {
     borderColor: 'rgba(198,255,26,0.3)',

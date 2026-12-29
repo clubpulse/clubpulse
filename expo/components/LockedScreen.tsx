@@ -44,7 +44,7 @@ function ParentEmailEntry({ onSaved }: { onSaved: () => void }) {
         autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} style={styles.input} />
       {error ? <Text style={{ color: '#f87171' }}>{error}</Text> : null}
       {sent ? <Text style={fonts.small}>We have emailed them a confirmation link.</Text> : null}
-      <Pressable onPress={send} disabled={saving || !email.trim()} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.white, alignSelf: 'flex-start' }]}>
+      <Pressable onPress={send} disabled={saving || !email.trim()} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.text, alignSelf: 'flex-start' }]}>
         {saving ? <ActivityIndicator color="#0A1024" /> : <Text style={[styles.btnText, { color: '#0A1024' }]}>Send</Text>}
       </Pressable>
     </View>
@@ -71,14 +71,14 @@ export function LockedScreen({ lock, onCheckAgain }: { lock: LockInfo; onCheckAg
         )}
         <Text style={[fonts.small, { lineHeight: 19 }]}>If a child is in immediate danger, call 999.</Text>
         <View style={styles.buttons}>
-          <Pressable onPress={onCheckAgain} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.white }]}>
+          <Pressable onPress={onCheckAgain} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.text }]}>
             <Text style={[styles.btnText, { color: '#0A1024' }]}>Check again</Text>
           </Pressable>
           <Pressable onPress={() => router.push('/(tabs)/profile')} accessibilityRole="button" style={[styles.btn, styles.ghost]}>
-            <Text style={[styles.btnText, { color: colors.white }]}>Profile</Text>
+            <Text style={[styles.btnText, { color: colors.text }]}>Profile</Text>
           </Pressable>
           <Pressable onPress={() => signOut()} accessibilityRole="button" style={[styles.btn, styles.ghost]}>
-            <Text style={[styles.btnText, { color: colors.white }]}>Sign out</Text>
+            <Text style={[styles.btnText, { color: colors.text }]}>Sign out</Text>
           </Pressable>
         </View>
       </View>
@@ -89,10 +89,10 @@ export function LockedScreen({ lock, onCheckAgain }: { lock: LockInfo; onCheckAg
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   body: { flex: 1, padding: spacing.xl, gap: spacing.md, justifyContent: 'center' },
-  title: { fontFamily: display.heavy, fontSize: 26, color: colors.white, letterSpacing: -0.4 },
+  title: { fontFamily: display.heavy, fontSize: 26, color: colors.text, letterSpacing: -0.4 },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.08)', color: colors.white, borderRadius: radius.md, borderWidth: 1,
+    backgroundColor: 'rgba(255,255,255,0.08)', color: colors.text, borderRadius: radius.md, borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)', paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, minHeight: 48,
   },
   btn: { borderRadius: radius.md, minHeight: 48, justifyContent: 'center', paddingHorizontal: 20 },

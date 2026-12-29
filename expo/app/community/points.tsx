@@ -51,10 +51,10 @@ export default function PointsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  club: { fontFamily: display.heavy, fontSize: 22, color: colors.white },
+  club: { fontFamily: display.heavy, fontSize: 22, color: colors.text },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md },
   rank: { width: 28, fontWeight: '800', color: colors.gold },
-  name: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.white },
-  scores: { fontWeight: '800', color: colors.white },
+  name: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
+  scores: { fontWeight: '800', color: colors.text },
 });

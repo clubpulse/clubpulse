@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   pad: { padding: spacing.lg },
   eyebrow: { marginTop: 14, fontSize: 12, fontWeight: '700', letterSpacing: 1.4, color: colors.gold },
-  title: { fontFamily: display.heavy, fontSize: 28, color: colors.white, letterSpacing: -0.4, marginTop: 6 },
+  title: { fontFamily: display.heavy, fontSize: 28, color: colors.text, letterSpacing: -0.4, marginTop: 6 },
   body: { marginTop: 8, fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.74)' },
 });

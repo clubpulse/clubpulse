@@ -29,7 +29,7 @@ export function AppHeader({ navigation, options }: Props) {
         accessibilityLabel="Back"
         style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
       >
-        <Ionicons name="chevron-back" size={22} color={colors.white} />
+        <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
         <Text style={styles.backText}>Back</Text>
       </Pressable>
       <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{options.title ?? ''}</Text>
@@ -41,11 +41,11 @@ export function AppHeader({ navigation, options }: Props) {
 
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background, paddingHorizontal: 12, paddingBottom: 10,
-    borderBottomWidth: 1, borderBottomColor: colors.border as string,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.navy, paddingHorizontal: 12, paddingBottom: 10,
+    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.12)',
   },
   back: { flexDirection: 'row', alignItems: 'center', gap: 2, width: 84, minHeight: 44 },
-  backText: { color: colors.white, fontSize: 16, fontWeight: '600' },
-  title: { flex: 1, textAlign: 'center', color: colors.white, fontFamily: display.bold, fontSize: 16 },
+  backText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  title: { flex: 1, textAlign: 'center', color: '#FFFFFF', fontFamily: display.bold, fontSize: 16 },
   side: { width: 84 },
 });

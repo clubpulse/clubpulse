@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     borderColor: v7.ruleStrong,
     padding: spacing.md,
   },
-  h1: { fontFamily: display.heavy, fontSize: 28, color: colors.white },
+  h1: { fontFamily: display.heavy, fontSize: 28, color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   scoreBadge: {
     alignItems: 'center',

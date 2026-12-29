@@ -42,7 +42,7 @@ function DealsList() {
           headerShown: true,
           title: 'Deals and discounts',
           headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.white,
+          headerTintColor: colors.text,
         }}
       />
 

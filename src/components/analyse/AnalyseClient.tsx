@@ -1680,7 +1680,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   };
 
   return (
-    <div className="aw space-y-6">
+    <div className="aw v8-studio space-y-6">
       {consent.gate}
       {tab === 'pose' && (
         <p className="text-sm text-neutral-400">Film or upload a clip to see your technique. Clips stay on this phone.</p>

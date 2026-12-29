@@ -55,7 +55,7 @@ export default async function ProfilePage() {
     <div className="space-y-6">
       <p className="v8-eyebrow" data-tone="lime">Your account</p>
       <ProfileCard profile={profile.data} wallet={wallet.success ? wallet.data : null} roles={roles} />
-      <Link href="/onboarding?edit=1" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:border-[#C6FF1A]">Edit cricket setup</Link>
+      <Link href="/onboarding?edit=1" className="inline-flex min-h-11 items-center rounded border border-[rgba(16,18,17,0.22)] px-5 text-sm font-semibold text-[#101211] hover:border-[#10251E]">Edit cricket setup</Link>
       <FormTicker form={formRating?.success ? formRating.data ?? null : null} />
       <NemesisWidget nemesis={nemesisResult.success ? nemesisResult.data : null} />
       <DebutCard userId={user.id} displayName={profile.data.display_name || profile.data.full_name} />

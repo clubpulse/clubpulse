@@ -38,7 +38,7 @@ export default function ParentControls() {
       {!kids && <LoadingState label="Loading your children" />}
       {kids?.map((k) => (
         <Panel key={k.id}>
-          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.white }}>{k.name}</Text>
+          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{k.name}</Text>
           <Wrap>
             {(['pause', 'withdraw', 'resume'] as Choice[]).map((a) => <Btn key={a} label={LABEL[a]} kind={a === 'withdraw' ? 'danger' : 'secondary'} onPress={() => ask(k, a)} hint={a === 'resume' ? undefined : 'Asks you to confirm first'} />)}
           </Wrap>

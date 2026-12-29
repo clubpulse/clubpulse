@@ -144,7 +144,7 @@ function Replies({ postId, onChange }: { postId: string; onChange: () => void })
       {!list && <ActivityIndicator size="large" color={BLUE} />}
       {list?.map((c) => (
         <Pressable key={c.id} onLongPress={() => !c.mine && safetyMenu('comment', c.id, c.author, load)} accessibilityHint={c.mine ? undefined : 'Hold to report or block'}>
-          <Text style={styles.reply}><Text style={{ fontWeight: '700', color: colors.white }}>{c.author.name}  </Text>{c.body}</Text>
+          <Text style={styles.reply}><Text style={{ fontWeight: '700', color: colors.text }}>{c.author.name}  </Text>{c.body}</Text>
         </Pressable>
       ))}
       {tell && <Stopped tell={tell} onClose={() => setTell(null)} />}
@@ -163,16 +163,16 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   head: { borderLeftWidth: 3, borderLeftColor: BLUE, paddingLeft: 14 },
-  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.white },
-  count: { fontSize: 16, color: colors.white },
+  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.text },
+  count: { fontSize: 16, color: colors.text },
   composer: { backgroundColor: '#111936', borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: BLUE, padding: spacing.md, gap: spacing.sm },
   composerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  input: { color: colors.white, fontSize: 15, lineHeight: 21, minHeight: 44, textAlignVertical: 'top' },
+  input: { color: colors.text, fontSize: 15, lineHeight: 21, minHeight: 44, textAlignVertical: 'top' },
   postBtn: { backgroundColor: BLUE, borderRadius: radius.md, paddingHorizontal: 20, minHeight: 44, minWidth: 76, alignItems: 'center', justifyContent: 'center' },
   postBtnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
   card: { borderBottomWidth: 1, borderBottomColor: HAIR, paddingVertical: spacing.md, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  name: { fontSize: 15, fontWeight: '700', color: colors.white },
+  name: { fontSize: 15, fontWeight: '700', color: colors.text },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   actions: { flexDirection: 'row', gap: spacing.xl },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },

@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   input: {
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, color: colors.white, fontSize: 16,
+    borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, color: colors.text, fontSize: 16,
     paddingHorizontal: 12, paddingVertical: 12, marginTop: spacing.md, minHeight: 52,
   },
   label: { color: colors.textMuted as string, fontSize: 13, fontWeight: '700', marginTop: spacing.lg },

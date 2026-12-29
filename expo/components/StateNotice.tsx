@@ -16,7 +16,7 @@ type Props = {
 export function StateNotice({ kind, title, body, onRetry, retryLabel = 'Try again' }: Props) {
   return (
     <View style={styles.wrap} accessibilityLiveRegion="polite" accessibilityRole={kind === 'error' ? 'alert' : undefined}>
-      {kind === 'loading' ? <ActivityIndicator size="small" color={colors.white} /> : null}
+      {kind === 'loading' ? <ActivityIndicator size="small" color={colors.text} /> : null}
       {title ? <Text style={styles.title}>{title}</Text> : null}
       {body ? <Text style={[fonts.small, styles.body]}>{body}</Text> : null}
       {kind === 'error' && onRetry ? (
@@ -32,8 +32,8 @@ const styles = StyleSheet.create({
   wrap: {
     alignItems: 'center', gap: spacing.sm, padding: spacing.xl, borderWidth: 1, borderColor: v7.rule, borderRadius: 8,
   },
-  title: { fontFamily: display.bold, fontSize: 18, color: colors.white, textAlign: 'center' },
+  title: { fontFamily: display.bold, fontSize: 18, color: colors.text, textAlign: 'center' },
   body: { textAlign: 'center', lineHeight: 19 },
-  retry: { minHeight: 44, paddingHorizontal: spacing.xl, justifyContent: 'center', borderRadius: 8, backgroundColor: colors.white, marginTop: spacing.sm },
+  retry: { minHeight: 44, paddingHorizontal: spacing.xl, justifyContent: 'center', borderRadius: 8, backgroundColor: colors.text, marginTop: spacing.sm },
   retryText: { color: '#0A1024', fontFamily: ui.bold, fontSize: 15 },
 });

@@ -44,7 +44,7 @@ export default function CheckIn() {
               return (
                 <Pressable key={label} onPress={() => pick(q.key, v)} accessibilityRole="button" accessibilityState={{ selected: on }}
                   style={{ minHeight: 44, justifyContent: 'center', borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: on ? '#F472B6' : 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: on ? '#F472B6' : 'rgba(255,255,255,0.2)' }}>
-                  <Text style={{ fontWeight: '700', color: on ? '#0A1024' : colors.white }}>{label}</Text>
+                  <Text style={{ fontWeight: '700', color: on ? '#0A1024' : colors.text }}>{label}</Text>
                 </Pressable>
               );
             })}

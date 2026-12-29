@@ -57,7 +57,7 @@ export default function RoutineScreen() {
           </View>
         ))}
 
-        {note && <Text style={[fonts.small, { color: colors.white }]} accessibilityRole="alert">{note}</Text>}
+        {note && <Text style={[fonts.small, { color: colors.text }]} accessibilityRole="alert">{note}</Text>}
         <Pressable onPress={save} accessibilityRole="button" style={styles.btn}><Text style={styles.btnText}>Save my routine</Text></Pressable>
         <Text style={[fonts.small, { textAlign: 'center' }]}>Kept on this phone only.</Text>
       </ScrollView>
@@ -68,14 +68,14 @@ export default function RoutineScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  title: { fontFamily: display.heavy, fontSize: 26, color: colors.white },
+  title: { fontFamily: display.heavy, fontSize: 26, color: colors.text },
   para: { fontSize: 15, lineHeight: 23, color: colors.text },
   summary: { borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(244,114,182,0.45)', backgroundColor: 'rgba(244,114,182,0.10)', padding: spacing.lg, gap: 6 },
   eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, color: PINK },
-  line: { fontFamily: display.bold, fontSize: 16, lineHeight: 23, color: colors.white },
+  line: { fontFamily: display.bold, fontSize: 16, lineHeight: 23, color: colors.text },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
-  partTitle: { fontFamily: display.bold, fontSize: 17, color: colors.white },
-  input: { color: colors.white, fontSize: 15, minHeight: 46, backgroundColor: colors.background, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12 },
+  partTitle: { fontFamily: display.bold, fontSize: 17, color: colors.text },
+  input: { color: colors.text, fontSize: 15, minHeight: 46, backgroundColor: colors.background, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12 },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   idea: { paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.06)' },
   ideaText: { fontSize: 13, fontWeight: '600', color: colors.text },

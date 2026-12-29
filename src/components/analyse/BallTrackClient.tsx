@@ -496,7 +496,7 @@ export function BallTrackClient() {
   const uploading = status === 'uploading';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="v8-studio" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
       {/* Header */}
       <div>

@@ -9,23 +9,23 @@ import type { MemberOfferView } from '@/lib/awin/promotions';
 const PILL: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: '4px', minHeight: '22px', padding: '0 8px',
   borderRadius: '4px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em',
-  background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.28)', color: 'rgba(255,255,255,0.86)',
+  background: 'transparent', border: '1px solid rgba(16,18,17,0.22)', color: '#3d4440',
   fontVariantNumeric: 'tabular-nums',
 };
 const HEADLINE: React.CSSProperties = {
   margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '26px',
-  lineHeight: 1.05, letterSpacing: 0, color: '#C6FF1A', fontVariantNumeric: 'tabular-nums',
+  lineHeight: 1.05, letterSpacing: 0, color: '#101211', fontVariantNumeric: 'tabular-nums',
 };
 const BRAND: React.CSSProperties = {
   margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '14px',
-  lineHeight: 1.25, color: '#fff',
+  lineHeight: 1.25, color: '#101211',
 };
 const SUB: React.CSSProperties = {
-  margin: 0, fontSize: '12px', lineHeight: 1.35, color: 'rgba(255,255,255,0.78)',
+  margin: 0, fontSize: '12px', lineHeight: 1.35, color: '#3d4440',
   display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
 };
 const USAGE: React.CSSProperties = {
-  margin: 'auto 0 0', fontSize: '12px', lineHeight: 1.35, color: 'rgba(255,255,255,0.72)',
+  margin: 'auto 0 0', fontSize: '12px', lineHeight: 1.35, color: '#5c6560',
 };
 
 export function OfferCard({ offer, onOpen }: {
@@ -46,7 +46,7 @@ export function OfferCard({ offer, onOpen }: {
       onClick={onOpen}
       aria-label={`${offer.advertiserName}. ${headline}. ${status}. ${usage.usageLabel}`}
     >
-      <span style={{ ...PILL, color: redeemed ? 'rgba(255,255,255,0.78)' : offer.unlocked ? '#C6FF1A' : PILL.color, borderColor: offer.unlocked && !redeemed ? 'rgba(198,255,26,0.5)' : undefined }}>
+      <span style={{ ...PILL, color: redeemed ? '#5c6560' : offer.unlocked ? '#10251E' : PILL.color, borderColor: offer.unlocked && !redeemed ? '#10251E' : undefined }}>
         {(offer.unlocked || redeemed) && <AppIcon name="check" size={12} draw={false} />}
         {status}
       </span>

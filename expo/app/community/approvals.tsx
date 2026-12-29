@@ -55,7 +55,7 @@ export default function ApprovalsScreen() {
         const key = `${a.connectionId}:${a.childId}`;
         return (
           <Panel key={key} accent={a.decided === 'approved' ? 'good' : 'warn'}>
-            <Text style={{ fontSize: 16, fontWeight: '700', lineHeight: 22, color: colors.white }}>{a.childName} would like to connect with {a.otherName}</Text>
+            <Text style={{ fontSize: 16, fontWeight: '700', lineHeight: 22, color: colors.text }}>{a.childName} would like to connect with {a.otherName}</Text>
             {!!a.otherClub && <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.78)' }}>{a.otherName} is from {a.otherClub}.</Text>}
             {a.decided === 'approved' ? (
               <>

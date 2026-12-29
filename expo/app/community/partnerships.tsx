@@ -31,5 +31,5 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   tabs: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   tab: { flex: 1, minHeight: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
-  tabText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  tabText: { color: colors.text, fontWeight: '700', fontSize: 14 },
 });

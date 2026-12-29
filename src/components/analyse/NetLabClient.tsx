@@ -210,7 +210,7 @@ export function NetLabClient({ fixture = false }: { fixture?: boolean } = {}) {
   const nextLabel = session ? nextBallLabel(session.balls.length) : '1.1';
 
   return (
-    <section style={{ display: 'grid', gap: 16 }}>
+    <section className="v8-studio" style={{ display: 'grid', gap: 16 }}>
       {consent.gate}
       <header>
         <h2 style={title}><Crosshair size={18} color="#C6FF1A" aria-hidden /> Net Lab</h2>

@@ -3,6 +3,7 @@
 import { usePressed } from '@/lib/nav/pending';
 import '@/components/phase08/p8.css';
 import '@/components/v8/v8.css';
+import '@/components/v8/v8-ivory.css';
 import { Glyph } from '@/components/icons/Glyph';
 import { AppIcon, iconFor } from '@/components/app/AppIcon';
 import { BrandLogo } from '@/components/brand/BrandLogo';

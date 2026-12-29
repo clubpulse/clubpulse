@@ -61,7 +61,7 @@ export default function SafeguardingScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.safe} edges={inTab ? ['top'] : undefined}>
-        {!inTab && <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />}
+        {!inTab && <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text }} />}
         <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
       </SafeAreaView>
     );
@@ -69,7 +69,7 @@ export default function SafeguardingScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={inTab ? ['top'] : ['bottom']}>
-      {!inTab && <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />}
+      {!inTab && <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text }} />}
       <FlatList
         data={sections}
         keyExtractor={(s) => s.key}

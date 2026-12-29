@@ -36,7 +36,7 @@ function OddsScreenContent() {
           headerShown: true,
           title: 'Prize odds',
           headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.white,
+          headerTintColor: colors.text,
         }}
       />
       <ScrollView contentContainerStyle={styles.content}>
@@ -90,6 +90,6 @@ const styles = StyleSheet.create({
   price: { color: colors.brandSky, fontWeight: '700', fontSize: 14 },
   tierCard: { padding: spacing.md, gap: spacing.xs, borderRadius: radius.md },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  tierLabel: { flex: 1, fontWeight: '600', color: colors.white },
+  tierLabel: { flex: 1, fontWeight: '600', color: colors.text },
   tierOdds: { color: colors.gold, fontWeight: '700', fontSize: 15 },
 });
