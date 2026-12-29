@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { OurStoryPage } from '@/components/features/LegacyPages';
+import { PublicShell } from '@/components/public';
+import { OurStoryView } from '@/components/public/pages/system/OurStoryView';
 
 export const metadata: Metadata = {
   title: 'Our story',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <OurStoryPage />;
+  return <PublicShell flush><OurStoryView /></PublicShell>;
 }

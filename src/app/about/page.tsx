@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { AboutPage } from '@/components/features/LegacyPages';
+import { PublicShell } from '@/components/public';
+import { AboutView } from '@/components/public/pages/system/AboutView';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <AboutPage />;
+  return <PublicShell flush><AboutView /></PublicShell>;
 }

@@ -221,3 +221,10 @@
 .pub{--font-display:var(--pub-display);--font-body:var(--pub-body);--su-lime:#C6FF1A;--su-lime-hover:#D6FF5C;--su-ink:#0A1024;--su-white:#fff}
 .pub-nav-dd{align-self:stretch;display:flex;align-items:center}
 .pub-nav-links{align-self:stretch}
+
+/* CR-E fix: '.pub a{color:inherit}' outranked '.pub-btn' so anchor buttons lost their colour. */
+.pub a.pub-btn{color:var(--pub-navy)}
+.pub .pub-band[data-tone="lime"] a.pub-btn{color:var(--pub-lime)}
+.pub a.pub-btn[data-variant="secondary"]{color:var(--band-fg)}
+.pub a.pub-btn[data-variant="secondary"]:hover{color:var(--band-bg)}
+.pub a.pub-nav-cta{color:var(--pub-navy)}

@@ -1,4 +1,7 @@
 import { APP_URL } from '@/lib/share-urls';
+import { MessagePage, RecordFrame } from '@/components/public/pages/system/TokenFrame';
+import { Btn } from '@/components/public';
+import '@/components/public/pages/system/system.css';
 import type { Metadata } from 'next';
 import { getPublicCV } from '@/lib/actions/cricket-cv';
 import { CricketCVCard } from '@/components/cv/CricketCVCard';
@@ -59,108 +62,20 @@ export default async function PublicCVPage({ params }: Props) {
 
   if (!result.success || !result.data) {
     return (
-      <main
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: '#0A1024',
-          fontFamily: "'Inter', sans-serif",
-          padding: '24px 16px',
-        }}
-      >
-        <div style={{ textAlign: 'center', maxWidth: '400px' }}>
-          
-          <h1 style={{ color: '#f9fafb', fontSize: '20px', fontWeight: 700, margin: '0 0 8px' }}>
-            CV not found
-          </h1>
-          <p style={{ color: '#B6BDCB', fontSize: '14px', margin: '0 0 24px' }}>
-            This Cricket CV is not public or doesn&apos;t exist. The player may have made it private, or the link may be incorrect.
-          </p>
-          <a
-            href={APP_URL}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '10px 20px',
-              background: '#C6FF1A',
-              border: '1px solid #C6FF1A',
-              borderRadius: '8px',
-              color: '#0A1024',
-              textDecoration: 'none',
-              fontSize: '13px',
-              fontWeight: 600,
-            }}
-          >
-            Go to SHIFTUP
-          </a>
-        </div>
-      </main>
+      <MessagePage eyebrow="Cricket CV" title="CV not found" cta={{ href: APP_URL, label: 'Go to SHIFTUP' }}>
+        <p>This Cricket CV is not public or doesn&apos;t exist. The player may have made it private, or the link may be incorrect.</p>
+      </MessagePage>
     );
   }
 
   const cv = result.data;
 
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        background: '#0A1024',
-        fontFamily: "'Inter', sans-serif",
-        padding: '32px 16px 64px',
-      }}
-    >
-      {/* Top bar */}
-      <div
-        style={{
-          maxWidth: '760px',
-          margin: '0 auto 24px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-        }}
-      >
-        <a
-          href={APP_URL}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            textDecoration: 'none',
-            color: '#9ca3af',
-            fontSize: '13px',
-            fontWeight: 600,
-          }}
-        >
-          SHIFTUP
-        </a>
-        <a
-          href={`${APP_URL}/auth/sign-up`}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '6px 14px',
-            background: '#C6FF1A',
-            border: '1px solid #C6FF1A',
-            borderRadius: '8px',
-            color: '#0A1024',
-            textDecoration: 'none',
-            fontSize: '12px',
-            fontWeight: 600,
-          }}
-        >
-          Create your Cricket CV
-        </a>
-      </div>
-
-      {/* CV card */}
-      <div style={{ maxWidth: '760px', margin: '0 auto' }}>
+    <RecordFrame eyebrow="Cricket CV">
+      <div className="pg-cvframe">
         <CricketCVCard cv={cv} />
+        <div style={{ marginTop: 28 }}><Btn href={`${APP_URL}/auth/sign-up`}>Create your Cricket CV</Btn></div>
       </div>
-    </main>
+    </RecordFrame>
   );
 }

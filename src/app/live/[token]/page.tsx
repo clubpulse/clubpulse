@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getPublicScorecard } from '@/lib/match-day/public';
 import { AutoRefresh } from '@/components/match-day/AutoRefresh';
+import { MessagePage } from '@/components/public/pages/system/TokenFrame';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 
 export const dynamic = 'force-dynamic';
@@ -22,11 +23,7 @@ export default async function LiveScorecardPage({ params }: { params: Promise<{ 
   const m = await getPublicScorecard(token);
 
   if (!m) {
-    return (
-      <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#0A1024', fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.45)', textAlign: 'center', padding: 24 }}>
-        <p style={{ margin: 0 }}>This scorecard is not available.</p>
-      </main>
-    );
+    return <MessagePage eyebrow="Live scorecard" title="Scorecard not available"><p>This scorecard is not available.</p></MessagePage>;
   }
 
   const live = m.status !== 'completed';

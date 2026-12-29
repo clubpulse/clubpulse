@@ -1,4 +1,5 @@
 import { Glyph } from '@/components/icons/Glyph';
+import { MessagePage } from '@/components/public/pages/system/TokenFrame';
 import { APP_URL } from '@/lib/share-urls';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { ScoutSession, AnonymousPlayerStat } from '@/lib/types/scout';
@@ -23,17 +24,7 @@ export default async function ScoutSharePage({ params }: Props) {
     .single();
 
   if (error || !session) {
-    return (
-      <main style={{
-        minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: '#0A1024', fontFamily: "'Inter', sans-serif",
-      }}>
-        <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontSize: '14px' }}>
-          <p style={{ fontSize: '32px', margin: '0 0 16px' }}><Glyph e="left-pointing-magnifying-glass" /></p>
-          <p style={{ margin: 0 }}>This Scout Mode report is no longer available.</p>
-        </div>
-      </main>
-    );
+    return <MessagePage eyebrow="Scout Mode" title="Report no longer available"><p>This Scout Mode report is no longer available.</p></MessagePage>;
   }
 
   const typedSession = session as unknown as Pick<ScoutSession, 'session_name' | 'date_from' | 'date_to' | 'player_codes'> & { clubs?: { name: string } | Array<{ name: string }> | null };

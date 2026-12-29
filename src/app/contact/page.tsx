@@ -1,5 +1,6 @@
-import { ContactPage } from '@/components/features/LegacyPages';
+import { PublicShell } from '@/components/public';
+import { ContactView } from '@/components/public/pages/system/ContactView';
 
 export default function Page() {
-  return <ContactPage />;
+  return <PublicShell flush><ContactView /></PublicShell>;
 }
