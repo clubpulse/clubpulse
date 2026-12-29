@@ -1,6 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import photoManifest from './photo-manifest.json';
+
+type PhotoEntry = { alt: string; position: string; colour: string; files: { src: string; w: number; h: number }[] };
+/** Cleared photographs by slot id (built by scripts/creative-review/build-photos.mjs from the private media pack; see docs/design-v7-clean/creative-redesign/PHOTOGRAPHY_INTEGRATION.md). */
+const PHOTOS = photoManifest as Record<string, PhotoEntry>;
 
 const PARENT = new Set(['consent-list', 'junior-record', 'my-juniors', 'parent-home']);
 /** File audience segment for a captured screen: captures are named <screen>-<audience>-<device>.webp (see public/site/product/manifest.json). */
@@ -46,17 +51,24 @@ export function ProductFrame({ shot, alt, caption, device = 'desktop', audience,
  * To go live drop the licensed file into public/site/photo/ and pass `src` (see MISSING_ASSET_REQUIREMENTS.md for the placement table).
  * Each slot needs a unique `id`; `shot` is the short subject line and `brief` the exact requirement (grep for `<PhotoSlot` to build the asset list).
  */
-export function PhotoSlot({ id, ratio = '4/3', shot, brief, spec, src, alt, credit, position, className, style }: {
-  id: string; ratio?: string; shot?: string; brief: string; spec?: string; src?: string; alt?: string; credit?: string; position?: string; className?: string; style?: CSSProperties;
+export function PhotoSlot({ id, ratio = '4/3', shot, brief, spec, src, alt, credit, position, sizes, className, style }: {
+  id: string; ratio?: string; shot?: string; brief: string; spec?: string; src?: string; alt?: string; credit?: string; position?: string; sizes?: string; className?: string; style?: CSSProperties;
 }) {
   const [failed, setFailed] = useState(false);
-  const filled = Boolean(src) && !failed;
+  const entry = PHOTOS[id];
+  const files = entry?.files ?? [];
+  const biggest = files[files.length - 1];
+  const filled = (Boolean(src) || Boolean(biggest)) && !failed;
   const headline = shot ?? brief.split(/[.;]/)[0];
+  const imgSrc = src ?? biggest?.src;
+  const srcSet = !src && files.length > 1 ? files.map(f => `${f.src} ${f.w}w`).join(', ') : undefined;
+  const imgAlt = alt ?? entry?.alt ?? '';
+  const focus = position ?? entry?.position;
   return (
     <figure className={`pub-photo ${filled ? 'is-filled' : 'is-slot'} ${className ?? ''}`.trim()} data-photo-slot={id} style={{ '--ratio': ratio, ...style } as CSSProperties}>
       {filled ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="pub-photo-img" src={src} alt={alt ?? ''} loading="lazy" decoding="async" style={position ? { objectPosition: position } : undefined} onError={() => setFailed(true)} />
+        <img className="pub-photo-img" src={imgSrc} srcSet={srcSet} sizes={srcSet ? (sizes ?? '(min-width: 1024px) 50vw, 100vw') : undefined} width={biggest && !src ? biggest.w : undefined} height={biggest && !src ? biggest.h : undefined} alt={imgAlt} loading="lazy" decoding="async" style={{ ...(focus ? { objectPosition: focus } : null), ...(entry ? { backgroundColor: entry.colour } : null) }} onError={() => setFailed(true)} />
       ) : (
         <div className="pub-photo-slate" role="img" aria-label={`Photograph to be supplied: ${headline}`}>
           <span className="pub-photo-tick" data-c="tl" /><span className="pub-photo-tick" data-c="tr" /><span className="pub-photo-tick" data-c="bl" /><span className="pub-photo-tick" data-c="br" />
