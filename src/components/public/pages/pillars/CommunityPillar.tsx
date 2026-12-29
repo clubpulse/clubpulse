@@ -77,9 +77,9 @@ export default function CommunityPillar() {
             </div>
             <div className="pub-span-6 pub-start-7">
               <Prose>
-                <p>Posts, replies and profiles are checked before anyone else sees them, by written rules and an automated read. If the check cannot run, the text is held for the ShiftUp team to review instead of being published.</p>
+                <p>Posts, replies and profiles are checked before anyone else sees them, by written rules and an automated read. If the check cannot run, the text is held for the SHIFTUP team to review instead of being published.</p>
                 <p>Competitive banter about a result is fine. Bullying, hate, swearing, and any attempt to move a conversation to another app are not.</p>
-                <p>Reports are reviewed by ShiftUp staff. Parents can report a concern straight to the club safeguarding lead. <TextLink href="/safeguarding">Read about safeguarding</TextLink></p>
+                <p>Reports are reviewed by SHIFTUP staff. Parents can report a concern straight to the club safeguarding lead. <TextLink href="/safeguarding">Read about safeguarding</TextLink></p>
               </Prose>
             </div>
           </Grid>

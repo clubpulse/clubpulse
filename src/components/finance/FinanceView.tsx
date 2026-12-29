@@ -1,6 +1,6 @@
 import '@/components/phase08c/p8c.css';
 import { FinanceChart } from '@/components/finance/FinanceChart';
-import { formatPence, type FinanceEntry, type FinanceMonthSummary } from '@/lib/types/finance';
+import { formatPence, shortDate, type FinanceEntry, type FinanceMonthSummary } from '@/lib/types/finance';
 
 type Stats = { total_income_pence: number; total_expense_pence: number; net_pence: number } | null;
 export type FinanceViewState = 'ready' | 'no-club';
@@ -51,7 +51,7 @@ export function FinanceView({ state = 'ready', stats, summaries, entries, unavai
                 <tbody>
                   {entries.map((entry) => (
                     <tr key={entry.id}>
-                      <td style={{ whiteSpace: 'nowrap' }}>{new Date(entry.entry_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' })}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{shortDate(entry.entry_date)}</td>
                       <td>{entry.description}</td>
                       <td>{entry.category}</td>
                       <td className={`num ${entry.entry_type === 'income' ? 'p8c-in' : 'p8c-out'}`}>

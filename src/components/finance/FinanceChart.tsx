@@ -1,15 +1,10 @@
 'use client';
 
 import '@/components/phase08c/p8c.css';
-import type { FinanceMonthSummary } from '@/lib/types/finance';
+import { shortMonth, type FinanceMonthSummary } from '@/lib/types/finance';
 
 interface Props {
   summaries: FinanceMonthSummary[]
-}
-
-function shortMonth(dateStr: string): string {
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
 }
 
 export function FinanceChart({ summaries }: Props) {
@@ -54,10 +49,10 @@ export function FinanceChart({ summaries }: Props) {
           return (
             <g key={m.month}>
               <rect x={x} y={chartH - incH} width={barW} height={incH} rx={2} fill="#4ade80">
-                <title>Income: £{(m.total_income_pence / 100).toFixed(2)}</title>
+                <title>{`Income: £${(m.total_income_pence / 100).toFixed(2)}`}</title>
               </rect>
               <rect x={x + barW + gap} y={chartH - expH} width={barW} height={expH} rx={2} fill="#f87171">
-                <title>Expenses: £{(m.total_expense_pence / 100).toFixed(2)}</title>
+                <title>{`Expenses: £${(m.total_expense_pence / 100).toFixed(2)}`}</title>
               </rect>
               <text x={x + barW + gap / 2} y={chartH + labelH} textAnchor="middle" fontSize={12} fill="rgba(255,255,255,0.78)">
                 {shortMonth(m.month)}

@@ -202,3 +202,48 @@
 .pub .pg-band-lime-pad{padding-bottom:72px}
 
 .pub .pg-auth-card a[href*="reset-password"]{font-size:15px!important}
+
+/* Records: Scout Mode report and live scorecard. Tables become stacked cards on narrow screens. */
+.pub .rc-notice{margin:28px 0 36px;padding:14px 18px;border-left:3px solid var(--band-accent);background:var(--band-surface);font-size:var(--pub-fs-body);max-width:56ch}
+.pub .rc-table{width:100%;border-collapse:collapse;margin:0 0 32px;font-variant-numeric:tabular-nums}
+.pub .rc-table caption{display:none}
+.pub .rc-table th,.pub .rc-table td{padding:14px 12px;border-bottom:1px solid var(--band-rule);text-align:left;font-size:var(--pub-fs-body);font-weight:400}
+.pub .rc-table thead th{font-size:var(--pub-fs-label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--band-muted);border-bottom:2px solid var(--band-fg)}
+.pub .rc-table .rc-n{text-align:right}
+.pub .rc-table abbr{text-decoration:none}
+.pub .rc-table .rc-who{font-family:var(--pub-display);font-weight:800;font-size:22px;letter-spacing:.01em}
+.pub .rc-strong{font-weight:700;color:var(--band-fg)}
+.pub .rc-out{color:var(--band-muted);font-size:15px}
+.pub .rc-empty td{text-align:center;color:var(--band-muted);padding:32px 12px}
+@media (max-width:640px){
+  .pub .rc-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .pub .rc-table,.pub .rc-table tbody{display:block}
+  .pub .rc-table tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding:16px 0;border-bottom:1px solid var(--band-rule)}
+  .pub .rc-table tr.rc-empty{display:block}
+  .pub .rc-table th.rc-who{grid-column:1/-1;border:0;padding:0 0 8px}
+  .pub .rc-table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}
+  .pub .rc-table td::before{content:attr(data-label);color:var(--band-muted);font-size:var(--pub-fs-label);letter-spacing:.06em;text-transform:uppercase;text-align:left;align-self:center}
+  .pub .rc-table td.rc-out{grid-column:1/-1}
+}
+.pub .rc-status{display:inline-flex;align-items:center;gap:8px;margin:20px 0 0;font-size:var(--pub-fs-label);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.pub .rc-dot{width:10px;height:10px;border-radius:50%;background:#4ade80}
+.pub .rc-status[data-live="true"] .rc-dot{background:#ff5a4d;animation:rc-pulse 1.6s ease-in-out infinite}
+@keyframes rc-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.pub .rc-status[data-live="true"] .rc-dot{animation:none}}
+.pub .rc-fixture{margin:12px 0 28px;font-size:var(--pub-fs-lede);color:var(--band-muted)}
+.pub .rc-score{display:grid;gap:20px;padding:28px 0;border-block:2px solid var(--band-fg);margin-bottom:24px}
+.pub .rc-innings{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.pub .rc-runs{font-family:var(--pub-display);font-weight:800;font-size:clamp(64px,calc(36px + 8vw),132px);line-height:.9;letter-spacing:-.01em}
+.pub .rc-innings-b .rc-runs{font-size:clamp(40px,calc(26px + 4vw),72px);color:var(--band-muted)}
+.pub .rc-meta{font-size:var(--pub-fs-body);color:var(--band-muted)}
+.pub .rc-result{margin:0 0 28px;padding:14px 18px;background:var(--band-accent);color:var(--pub-navy);font-weight:700;max-width:40em}
+.pub .rc-balls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:36px}
+.pub .rc-ball{min-width:44px;padding:10px 12px;text-align:center;border:1px solid var(--band-rule);font-weight:700;font-size:15px}
+.pub .rc-ball[data-w]{background:#ff5a4d;border-color:#ff5a4d;color:#101211}
+.pub .rc-h2{font-family:var(--pub-display);font-weight:800;font-size:var(--pub-fs-h3);margin:12px 0 16px}
+.pub .rc-comm{list-style:none;margin:0 0 32px;padding:0;display:grid;gap:0;border-top:1px solid var(--band-rule)}
+.pub .rc-comm li{padding:14px 0 14px 16px;border-bottom:1px solid var(--band-rule);border-left:3px solid var(--band-rule);font-size:var(--pub-fs-body)}
+.pub .rc-comm li[data-e="wicket"]{border-left-color:#ff5a4d}
+.pub .rc-comm li[data-e="boundary"],.pub .rc-comm li[data-e="six"]{border-left-color:var(--pub-lime)}
+.pub .rc-comm li[data-e="milestone"]{border-left-color:#facc15}
+.pub .rc-comm li[data-e="result"]{border-left-color:#4ade80}

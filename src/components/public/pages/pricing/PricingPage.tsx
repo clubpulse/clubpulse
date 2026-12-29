@@ -52,6 +52,7 @@ export function PricingPage({ initialTop = 'individuals' }: { initialTop?: 'club
                   </div>
                 </div>
                 <div className="pub-span-5 pub-start-8">
+                  <h2 className="pub-sr">What clubs get</h2>
                   <ul className="pr-clubfeats">{v.clubFeatures.map((cf: any) => (<li key={cf.t}><h3>{cf.t}</h3><p>{cf.b}</p></li>))}</ul>
                 </div>
               </Grid>
@@ -79,6 +80,7 @@ export function PricingPage({ initialTop = 'individuals' }: { initialTop?: 'club
                 ) : null}
               </div>
               <p className="pr-note">Preview calculator. The 20% club saving is verified at sign-up through your club invite link, club code or club admin approval, and ends automatically if the club plan ends or you leave the club. It stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores (100 Scores = £1), never below £0.</p>
+              <h2 className="pub-sr">Plans</h2>
               <div className="pr-cols" data-n={v.plans.length}>
                 {v.plans.map((pl: any, i: number) => (
                   <article className="pr-col" data-tier={pl.tier} key={pl.name}>

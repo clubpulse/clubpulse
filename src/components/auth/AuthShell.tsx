@@ -29,10 +29,12 @@ export function AuthShell({ title, subtitle, planLabel, children, footer }: {
           <TrajectoryFigure className="pg-auth-art" stroke="rgba(245,244,239,.55)" draw />
         </aside>
         <div className="pg-auth-main">
+          <nav aria-label="Back to website" style={{ display: 'contents' }}>
           <Link href="/" className="pg-auth-back">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
             Back to website
           </Link>
+          </nav>
           <main className="pg-auth-center" id="main">
             <div className="pg-auth-card">
               <Link href="/" aria-label="SHIFTUP home" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
@@ -49,7 +51,7 @@ export function AuthShell({ title, subtitle, planLabel, children, footer }: {
               {footer ? <p className="pg-auth-foot">{footer}</p> : null}
             </div>
           </main>
-          <p className="pg-auth-note">Free to start. Paid plans are month on month, cancel anytime.</p>
+          <footer className="pg-auth-note">Free to start. Paid plans are month on month, cancel anytime.</footer>
         </div>
       </div>
     </div>

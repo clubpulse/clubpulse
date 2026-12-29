@@ -1,6 +1,8 @@
 'use client';
 
 import { Band, Btn, Caption, Display, Eyebrow, Grid, Lede, Prose, Reveal, TextLink, Wrap } from '../../primitives';
+import { useRef } from 'react';
+import { useLabelSize } from '../../graphics/useLabelSize';
 import { PitchMapChart, WagonWheelChart } from '../../graphics/charts';
 import { PillarClose, RoleRows, Seq, Shot } from './shared';
 
@@ -8,7 +10,7 @@ const AMBER = 'var(--pub-analysis)';
 
 const STAGES: Array<[string, string]> = [
   ['Record footage', 'Set the phone level and side on, with the whole action in frame. Film a net session, or upload a clip you already have.'],
-  ['Review the analysis', 'ShiftUp maps the action frame by frame and, for bowling, follows the ball. A 3D replay is available from the same clip.'],
+  ['Review the analysis', 'SHIFTUP maps the action frame by frame and, for bowling, follows the ball. A 3D replay is available from the same clip.'],
   ['Identify technical priorities', 'You get one priority to work on first, not a list of everything. Head position, elbow height and follow-through are the kind of thing it points to.'],
   ['Practise with Academy', 'The priority links to a short Academy plan, so the next net session has a purpose.'],
   ['Track development', 'Film again. The comparison and the trend show what has moved since the last clip.'],
@@ -22,8 +24,10 @@ const LABELS: Array<[string, string, string]> = [
 ];
 
 function FilmingPlan() {
+  const ref = useRef<SVGSVGElement>(null);
+  const fs = useLabelSize(ref, 520);
   return (
-    <svg className="pp-film" viewBox="0 0 520 420" role="img" aria-label="Plan view: the phone stands beside the pitch, level and side on, with the bowler's whole action inside its view.">
+    <svg ref={ref} className="pp-film" viewBox="0 0 520 420" role="img" aria-label="Plan view: the phone stands beside the pitch, level and side on, with the bowler's whole action inside its view.">
       <rect x="196" y="20" width="128" height="380" fill="none" stroke="currentColor" strokeWidth="2" />
       <path d="M180 70H340M180 350H340" stroke="currentColor" strokeWidth="2" />
       <path d="M196 98H324M196 322H324" stroke="currentColor" strokeWidth="1.5" opacity=".6" />
@@ -33,10 +37,13 @@ function FilmingPlan() {
       <path d="M92 214L214 140M92 214L214 290" stroke={AMBER} strokeWidth="2" strokeDasharray="6 6" />
       <rect x="70" y="200" width="26" height="28" fill={AMBER} />
       <circle cx="83" cy="214" r="6" fill="var(--band-bg)" />
-      <text x="20" y="262" fontSize="17" fill="currentColor" fontFamily="var(--pub-body)">Phone, level and</text>
-      <text x="20" y="282" fontSize="17" fill="currentColor" fontFamily="var(--pub-body)">side on</text>
-      <text x="326" y="150" fontSize="17" fill="currentColor" fontFamily="var(--pub-body)">Whole action in frame</text>
-      <text x="340" y="75" fontSize="16" fill="currentColor" opacity=".7" fontFamily="var(--pub-body)">Stumps</text>
+      <text x="20" y={256} fontSize={fs(17)} fill="currentColor" fontFamily="var(--pub-body)">
+        <tspan x="20">Phone, level</tspan><tspan x="20" dy={fs(17) * 1.25}>and side on</tspan>
+      </text>
+      <text x="334" y={132} fontSize={fs(17)} fill="currentColor" fontFamily="var(--pub-body)">
+        <tspan x="334">Whole action</tspan><tspan x="334" dy={fs(17) * 1.25}>in frame</tspan>
+      </text>
+      <text x="334" y="75" fontSize={fs(16)} fill="currentColor" opacity=".7" fontFamily="var(--pub-body)">Stumps</text>
     </svg>
   );
 }
@@ -50,7 +57,7 @@ export default function AnalysisPillar() {
             <div className="pub-span-5">
               <Eyebrow colour={AMBER}>Analysis</Eyebrow>
               <Display as="h1" size="l">Film the session. <em>Fix one thing.</em></Display>
-              <Lede style={{ marginTop: 28 }}>Record a delivery or a shot on your phone. ShiftUp reads the action frame by frame, shows where the ball went, and gives you one technical priority to work on first.</Lede>
+              <Lede style={{ marginTop: 28 }}>Record a delivery or a shot on your phone. SHIFTUP reads the action frame by frame, shows where the ball went, and gives you one technical priority to work on first.</Lede>
               <div className="pub-btn-row" style={{ marginTop: 36 }}>
                 <Btn href="/auth/sign-up">Film your first session</Btn>
                 <Btn href="#workflow" variant="secondary" arrow={false}>See the five stages</Btn>

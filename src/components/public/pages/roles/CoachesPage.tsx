@@ -53,11 +53,11 @@ export function CoachesPage() {
           <Reveal>
             <div className="rl-board" role="list" aria-label="The coaching week">
               {WEEK.map((w) => (
-                <article className="rl-col" role="listitem" key={w.day}>
+                <div className="rl-col" role="listitem" key={w.day}>
                   <header><span>{w.day}</span></header>
                   <div className="body"><h3>{w.verb}</h3><p>{w.body}</p></div>
                   <footer>In: {w.lane}</footer>
-                </article>
+                </div>
               ))}
             </div>
           </Reveal>

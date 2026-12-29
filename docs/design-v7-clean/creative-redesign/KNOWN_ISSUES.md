@@ -14,5 +14,5 @@ Issues found during the redesign work that sit outside its authorised scope. Rec
 4. Community feed, Academy lesson and Academy states fixtures contain placeholder wording ("Placeholder post for layout"). Captures are flagged `caution` in the manifest.
 
 ## Final media closure
-5. `src/__tests__/view-rls.postgres.test.ts` needs a local Postgres server and fails here with "connection refused". Environmental, unrelated to this work.
+5. RESOLVED: `src/__tests__/view-rls.postgres.test.ts` failed with "connection refused" because the sandbox PostgreSQL 16 cluster had stopped (stale pid file). Restarting the local cluster (`pg_ctlcluster 16 main start`) made it pass 2/2. The test and its SQL were not changed.
 6. See `FINAL_MEDIA_CLOSURE.md` for the open photography requirements and the items not performed.

@@ -21,7 +21,7 @@ export function HomeHero() {
               <span style={{ display: 'inline-block', overflow: 'hidden', marginBottom: 20 }}>
                 <span data-a-t="" className="pub-eyebrow" style={{ margin: 0 }}>From Grassroots to Greatness</span>
               </span>
-              <h1 data-a-h="" className="pub-hero-title">
+              <h1 data-a-h="" className="pub-hero-title" aria-label="Professional cricket technology, built for grassroots.">
                 Professional<br />
                 cricket technology,<br />
                 built for <em>grassroots.</em>
@@ -68,13 +68,13 @@ export function PlayedBand() {
             <Eyebrow>Grassroots cricket</Eyebrow>
             <Display as="h2" size="l">Village greens, club nets and school halls.</Display>
           </div>
-          <div className="pub-span-4 pub-start-9"><Lede>Most cricket is played on a Saturday at a club, by people who never see a broadcast replay. ShiftUp is built for them.</Lede></div>
+          <div className="pub-span-4 pub-start-9"><Lede>Most cricket is played on a Saturday at a club, by people who never see a broadcast replay. SHIFTUP is built for them.</Lede></div>
         </Grid>
         <div className="pub-played">
           <PhotoSlot id="home-played-nets" ratio="3/2" />
           <PhotoSlot id="home-played-scorebook" ratio="15/17" />
         </div>
-        <p className="pub-caption" style={{ marginTop: 16 }}>Photographs from the Pexels free library, not ShiftUp clubs or members.</p>
+        <p className="pub-caption" style={{ marginTop: 16 }}>Photographs from the Pexels free library, not SHIFTUP clubs or members.</p>
       </Wrap>
     </Band>
   );
@@ -88,8 +88,8 @@ export function FilmBand() {
         <div className="pub-filmband-copy">
           <Eyebrow>Built for the whole game</Eyebrow>
           <Display as="h2" size="l">The same game on every ground.</Display>
-          <Reveal><Lede style={{ marginTop: 24 }}>Elite cricket has had ball tracking and movement analysis for years. ShiftUp is built to bring that kind of insight to club nets, starting with one phone and one session.</Lede></Reveal>
-          <p className="pub-caption">Stock aerial footage of a cricket ground. Not a ShiftUp club, and no partnership is implied.</p>
+          <Reveal><Lede style={{ marginTop: 24 }}>Elite cricket has had ball tracking and movement analysis for years. SHIFTUP is built to bring that kind of insight to club nets, starting with one phone and one session.</Lede></Reveal>
+          <p className="pub-caption">Stock aerial footage of a cricket ground. Not a SHIFTUP club, and no partnership is implied.</p>
         </div>
       </Wrap>
     </Band>
@@ -99,11 +99,11 @@ export function FilmBand() {
 /* ------------------------------------------------------------------ 3. How ShiftUp works (ivory, scroll story) */
 export function HowItWorks() {
   return (
-    <Band tone="ivory" id="how" label="How ShiftUp works">
+    <Band tone="ivory" id="how" label="How SHIFTUP works">
       <Wrap wide>
         <Grid style={{ marginBottom: 'clamp(48px,6vw,96px)' }} align="end">
           <div className="pub-span-7">
-            <Eyebrow>How ShiftUp works</Eyebrow>
+            <Eyebrow>How SHIFTUP works</Eyebrow>
             <Display as="h2" size="l">Film it. Read it. Fix it. Practise it. Track it.</Display>
           </div>
           <div className="pub-span-4 pub-start-9"><Lede>One session on your phone becomes one clear priority, a short training plan and a record of how you improve.</Lede></div>
@@ -304,8 +304,8 @@ const AVAIL: ReadonlyArray<readonly [string, 'available' | 'progress' | 'planned
   ['Safeguarding controls', 'available', 'Available now', 'Parent approval, age-banded spaces and reporting.'],
   ['Net Lab', 'progress', 'In development', 'Pitch maps for every delivery in your net session.'],
   ['Club plans', 'planned', 'Coming soon', 'For clubs and academies, from £29.99 a month.'],
-  ['iPhone and Android apps', 'progress', 'In development', 'Not yet in the app stores. Use ShiftUp in your phone browser today.'],
-  ['More sports', 'planned', 'Planned', 'ShiftUp is designed to grow across more sports over time. Cricket is the sport supported today.'],
+  ['iPhone and Android apps', 'progress', 'In development', 'Not yet in the app stores. Use SHIFTUP in your phone browser today.'],
+  ['More sports', 'planned', 'Planned', 'SHIFTUP is designed to grow across more sports over time. Cricket is the sport supported today.'],
 ];
 export function AvailabilityBand() {
   return (
@@ -318,7 +318,7 @@ export function AvailabilityBand() {
           </div>
         </Grid>
         <table className="pub-avail">
-          <caption className="pub-sr">ShiftUp availability</caption>
+          <caption className="pub-sr">SHIFTUP availability</caption>
           <thead><tr><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead>
           <tbody>
             {AVAIL.map(([n, s, label, d]) => (

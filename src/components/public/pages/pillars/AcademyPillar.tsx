@@ -23,7 +23,7 @@ function PathwayDiagram() {
         {([['Foundation', 150, ['Start here.']], ['Club', 600, ['Opens when Foundation', 'is finished.']], ['Performance', 1050, ['Opens when Club is finished.', 'Lessons are being written.']]] as Array<[string, number, string[]]>).map(([t, x, lines]) => (
           <g key={t}>
             <text x={x} y="205" textAnchor="middle" fontSize="44" fontWeight="800" fontFamily="var(--pub-display)" fill="currentColor">{t}</text>
-            {lines.map((l, k) => <text key={l} x={x} y={238 + k * 22} textAnchor="middle" fontSize="16" fontFamily="var(--pub-body)" fill="currentColor" opacity=".78">{l}</text>)}
+            {lines.map((l, k) => <text key={l} x={x} y={238 + k * 22} textAnchor="middle" fontSize="18" fontFamily="var(--pub-body)" fill="currentColor" opacity=".78">{l}</text>)}
           </g>
         ))}
       </g>
