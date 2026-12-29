@@ -18,7 +18,7 @@ export function RenderScores(v: any, C: any) {
           Turn every session into real savings.
         </h1>
         <p data-hx="sub" style={css(`margin:0;font-size:17px;line-height:1.55;color:rgba(255,255,255,.85);max-width:56ch`)}>
-          Players, Coaches and Parents earn Scores through everyday cricket activity. 500 Scores = £1, and you can stack them with verified 20% Club savings and promo codes at Square UK checkout.
+          Players, Coaches and Parents earn Scores through eligible activities. Clubs can purchase funded Scores packs. 100 Scores = £1 at the standard conversion rate, and you can stack them with verified 20% Club savings and promo codes at Square UK checkout.
         </p>
       </header>
       <section style={css(`padding:0 max(clamp(20px,5.2083333333vw,64px),calc((100vw - 1200px) / 2)) clamp(80px,9vw,140px)`)}>

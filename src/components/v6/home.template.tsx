@@ -750,7 +750,7 @@ export function renderHome(v: any, C: any) {
                             <span data-mini-fill="" style={css(`position:absolute;left:0;top:0;bottom:0;width:50%;background:#C6FF1A;border-radius:4px;transform-origin:left`)}></span>
                           </div>
                           <span style={css(`font-size:12px;font-weight:600`)}>
-                            500 Scores = £1
+                            100 Scores = £1
                           </span>
                         </div>
                         </>
