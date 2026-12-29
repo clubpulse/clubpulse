@@ -1,6 +1,7 @@
 import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, Reveal } from '@/components/public';
 import { Shot } from '../pillars/shared';
 import { RolePlans } from './RolePlans';
+import { CoachTools } from './CoachTools';
 import './roles.css';
 
 // Coaches. Composition: an operations board. The coaching week laid out as a timetable, then the four coaching tools as a
@@ -66,18 +67,11 @@ export function CoachesPage() {
 
       <Band tone="carbon">
         <Wrap>
-          <Grid align="start">
-            <div className="pub-span-5">
-              <Eyebrow colour="var(--pub-analysis)">Four screens for the squad</Eyebrow>
-              <Display size="h2">The tools you coach with.</Display>
-              <ol className="rl-tools" style={{ marginTop: 32 }}>
-                {TOOLS.map((t, i) => (<li key={t.t}><span className="n">0{i + 1}</span><div><h3>{t.t}</h3><p>{t.b}</p></div></li>))}
-              </ol>
-            </div>
-            <div className="pub-span-6 pub-start-7">
-              <Shot shot="replay-3d-adult-player" crop={[0.245, 0.135, 0.68, 0.8]} alt="Three-dimensional replay of a clip: a batter at the crease with a play control and a scrubber" caption="Replay view, shown from a player account. Coaches open shared clips in the same viewer" />
-            </div>
-          </Grid>
+          <div className="rl-head">
+            <Eyebrow colour="var(--pub-analysis)">Four screens for the squad</Eyebrow>
+            <Display size="h2">The tools you coach with.</Display>
+          </div>
+          <CoachTools />
         </Wrap>
       </Band>
 

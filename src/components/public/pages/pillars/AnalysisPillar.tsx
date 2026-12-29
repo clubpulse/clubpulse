@@ -66,7 +66,7 @@ export default function AnalysisPillar() {
             </div>
             <div className="pub-span-7 pp-stage-wrap">
               <div className="pp-viewfinder">
-                <Shot shot="replay-3d-adult-player" crop={[0.245, 0.135, 0.68, 0.8]} alt="The 3D replay screen: a batter and stumps on a pitch, with a Play control and a scrubber." caption="3D replay of an analysed clip" priority />
+                <Shot shot="net-lab-diagrams-adult-player" crop={[0.24, 0.12, 0.68, 0.86]} alt="Pitch map of ball landing spots by length and a wagon wheel of shot directions, from an analysed session." caption="Pitch map and wagon wheel from an analysed session" priority />
                 <span className="pp-vf pp-vf-tl" aria-hidden="true" /><span className="pp-vf pp-vf-tr" aria-hidden="true" /><span className="pp-vf pp-vf-bl" aria-hidden="true" /><span className="pp-vf pp-vf-br" aria-hidden="true" />
               </div>
             </div>

@@ -51,8 +51,10 @@ export function PlayersPage() {
               <div className="pub-btn-row"><Btn href="/auth/sign-up">Start free</Btn><Btn href="#week" variant="secondary" arrow={false}>See a typical week</Btn></div>
               <p className="rl-fine">Free to start. Paid plans are month on month, cancel anytime.</p>
             </div>
-            <div className="rl-pl-art">
-              <Shot shot="replay-3d-adult-player" crop={[0.24, 0.12, 0.69, 0.8]} priority alt="3D replay of an analysed clip: a batter at the crease with a play control and a scrubber" caption="Analysis: 3D replay" />
+            <div className="rl-pl-art" role="group" aria-label="One clip, one priority fix, one practice plan">
+              <Shot className="rl-pl-a" shot="video-analysis-pose-adult-player" crop={[0.435, 0.1, 0.285, 0.495]} priority alt="Pose analysis of a batting clip with head, elbow and knee angles marked" />
+              <Shot className="rl-pl-b" shot="player-progress-adult-player" crop={[0.205, 0.19, 0.36, 0.27]} priority alt="Technique mark with the priority fix and a link to the last clip" />
+              <Shot className="rl-pl-c" shot="academy-home-adult-player" crop={[0.335, 0.165, 0.46, 0.26]} priority alt="Academy home with a Continue button for the current practice plan" />
             </div>
           </div>
         </Wrap>
