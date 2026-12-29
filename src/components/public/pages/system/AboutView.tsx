@@ -52,7 +52,7 @@ export function AboutView() {
       <Band tone="forest">
         <Wrap>
           <div className="pub-grid pub-align-center">
-            <div className="pub-span-7"><PhotoSlot id="about-club-saturday" ratio="16/10" brief="A grassroots club on a Saturday: players, a scorebook, tea. Owner-commissioned or licensed photograph with every identifiable person's consent; no club crests unless agreed." /></div>
+            <div className="pub-span-7"><PhotoSlot id="about-club-saturday" ratio="16/10" shot="A grassroots club on a Saturday" brief="Adult club cricketers at their own ground: a scorebook, tea on a trestle table, players on the boundary rope. Adults only." spec="Landscape, 3600 px wide minimum. Owner-commissioned or licensed; a written release from every identifiable person; no club crests unless the club agrees." /></div>
             <div className="pub-span-4 pub-start-9">
               <Eyebrow>The four pillars</Eyebrow>
               <Display size="h3" style={{ marginBottom: 12 }}>One account, four ways to get better.</Display>

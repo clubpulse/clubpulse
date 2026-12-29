@@ -1,6 +1,6 @@
 # Missing asset requirements (photography)
 
-The redesign does not block on photography. Each slot below renders as a `PhotoSlot` placeholder (Carbon frame, crease line art, caption "Photograph to be supplied") until a cleared file is placed. No photograph is generated, bought or taken from a source whose licence has not been confirmed. The workspace cannot reach Unsplash, Pexels, Pixabay, Wikimedia Commons or Openverse, so a person must obtain and clear files.
+The redesign does not block on photography. Each slot below renders as a `PhotoSlot` placeholder (dark Forest slate with the shot brief, caption "Photograph to be supplied") until a cleared file is placed. No photograph is generated, bought or taken from a source whose licence has not been confirmed. The workspace cannot reach Unsplash, Pexels, Pixabay, Wikimedia Commons or Openverse, so a person must obtain and clear files.
 
 ## Rules for every shot
 
@@ -50,3 +50,32 @@ Rights and pre-clearance preferred route: commission a local photographer, with 
 ## Junior route (only if the owner wants juniors shown)
 
 Not required for the redesign and not assumed. If wanted: a written guardian consent specific to marketing use, the child's own agreement where appropriate, club safeguarding lead approval, no names, no identifying kit details, no location tags, and a removal process. Absent all of these, no junior appears. Existing `coaches-hero.jpg` appears to show a junior and is blocked until then.
+
+
+## Placement table (every PhotoSlot in the code)
+
+Every slot renders a dark Forest slate labelled "Photograph to be supplied" with the subject and spec until a file is supplied. To go live: put the cleared file at `public/site/photo/<slot-id>.jpg` (convert to WebP if preferred), then pass `src="/site/photo/<slot-id>.jpg"`, `alt` and `credit` to that `<PhotoSlot>`. The slot's `position` prop sets the crop focus. Every slot below also follows the universal rules above: adults only unless stated, no club logos or crests, no named players, no broadcast footage or stills, no stock or AI-generated images.
+
+| Slot id | Page | Slate headline | Subject and composition | Orientation | Minimum pixels | People and consent | File to drop in |
+|---|---|---|---|---|---|---|---|
+| `home-hero-nets` | Home | Bowler at club nets, late afternoon | Bowler in the delivery stride at a club net session, late afternoon, pavilion and boundary rope behind, side-on | Portrait 4:5 (ratio 4/5) | 2400 x 3000 | Adult or fully released | `public/site/photo/home-hero-nets.jpg` |
+| `home-played-green` | Home | Village green on match day | Wide: pavilion and sightscreen visible, fielders small in frame | Landscape 3:2 (ratio 3/2) | 4000 x 2667 | Adults or no identifiable faces | `public/site/photo/home-played-green.jpg` |
+| `home-played-coaching` | Home | Coach and junior at nets | Coach and junior at nets, from behind, no face | Portrait 4:5 (ratio 4/5) | 2400 x 3000 | JUNIOR CONSENT REQUIRED (parent release plus club permission); otherwise use adults | `public/site/photo/home-played-coaching.jpg` |
+| `home-played-scorebook` | Home | Scorebook at the boundary | Hands on a paper scorebook at the boundary edge, tea urn blurred behind | Square 1:1 (ratio 1/1) | 3000 x 3000 | Hands only, adult | `public/site/photo/home-played-scorebook.jpg` |
+| `home-story-record` | Home | Phone set up behind the bowler | Phone on a tripod behind the bowler's arm at a club net, run-up in view | Landscape 16:10 (ratio 16/10) | 3840 x 2400 | No identifiable faces | `public/site/photo/home-story-record.jpg` |
+| `home-community-tea` | Home | Tea at the boundary edge | Players and families at the boundary edge during tea | Landscape 3:2 (ratio 3/2) | 4000 x 2667 | Adults or no identifiable juniors | `public/site/photo/home-community-tea.jpg` |
+| `home-grassroots-nets` | Home | Club nets at dusk | Wide club net session at dusk, coach and players at adjacent nets | Portrait 4:5 (ratio 4/5) | 2400 x 3000 | No identifiable juniors | `public/site/photo/home-grassroots-nets.jpg` |
+| `analysis-recording-nets` | Analysis | Phone on a tripod at a club net | A phone on a small tripod beside a practice net, level and side-on to the bowler's arm, bowler mid-delivery in evening light | Landscape 3:2 (ratio 3/2) | 3600 x 2400 | Adults only, or no people | `public/site/photo/analysis-recording-nets.jpg` |
+| `academy-drill-nets` | Academy | A drill, set up at the nets | A club batter working through a drill in a practice net: cones or a target on the pitch, a coach or team-mate looking on | Landscape 16:10 (ratio 16/10) | 3840 x 2400 | Adults only | `public/site/photo/academy-drill-nets.jpg` |
+| `academy-pathway-outfield` | Academy | Learning the game at the club | A small group of club players taking part in a coaching session on the outfield: a coach explaining a field setting with a ball in hand | Landscape 21:9 (supply 3:2 original) (ratio 21/9) | 3600 x 1543 crop minimum | Adults only | `public/site/photo/academy-pathway-outfield.jpg` |
+| `wellness-warm-up` | Wellness | Warm-up on the outfield | Club players warming up before a Saturday fixture: stretching, light jogging, a ball thrown between pairs, early light | Landscape 21:9 (supply 16:9 original) (ratio 21/9) | 3840 x 1646 crop minimum | Adults; faces optional | `public/site/photo/wellness-warm-up.jpg` |
+| `community-hero` | Community | The club on a Sunday afternoon | Adult club members at their own ground after a match: a scorebook, tea on a trestle table, a few players sitting on the boundary rope | Landscape 4:3 (ratio 4/3) | 3200 x 2400 | Adults only; written releases; no club crests | `public/site/photo/community-hero.jpg` |
+| `players-hero-nets` | Players | Club net session, evening | An adult club player batting in a practice net in evening light, shot from behind the bowler's arm | Portrait 4:5 (ratio 4/5) | 2400 x 3000 | Adult; model release; no club logos | `public/site/photo/players-hero-nets.jpg` |
+| `players-coaching-nets` | Players | A club coach and an adult batter at the nets | A club coach and an adult batter in conversation beside a net, bat in hand, kit bags on the grass | Portrait 4:5 (ratio 4/5) | 2400 x 3000 | Adults; both released | `public/site/photo/players-coaching-nets.jpg` |
+| `coaches-hero-nets` | Coaches | The coach at the net | A club coach at the side of a practice net watching a batter, squad warming up on the outfield behind, late-afternoon light | Landscape 21:9 (supply 3:2 original) (ratio 21/9) | 4200 x 1800 crop minimum | Adults; releases | `public/site/photo/coaches-hero-nets.jpg` |
+| `parents-hero-club-nets` | Parents | Saturday morning at the club nets | A club net session seen from behind the netting at the boundary, kit bags and a parent watching from a distance. No identifiable child | Portrait 4:5 (ratio 4/5) | 2400 x 3000 | Adults or kit only | `public/site/photo/parents-hero-club-nets.jpg` |
+| `safeguarding-nets` | Safeguarding | Club nets, in daylight, with a parent watching | A parent or guardian standing behind a net while a coach works with players. Adults only, or children from behind with no face, name or club identifier | Landscape 3:2 (ratio 3/2) | 3600 x 2400 | JUNIOR CONSENT REQUIRED where any junior is identifiable | `public/site/photo/safeguarding-nets.jpg` |
+| `about-club-saturday` | About | A grassroots club on a Saturday | Adult club cricketers at their own ground: scorebook, tea on a trestle table, players on the boundary rope | Landscape 16:10 (ratio 16/10) | 3600 x 2250 | Adults; written releases; no crests | `public/site/photo/about-club-saturday.jpg` |
+| `our-story-clubhouse` | Our story | The clubhouse after a home fixture | Scorebook, kettle and team sheet on a clubhouse table; the square visible through the window. No people required | Landscape 21:9 (supply 3:2 original) (ratio 21/9) | 4200 x 1800 crop minimum | None required | `public/site/photo/our-story-clubhouse.jpg` |
+
+The numbered shot list above is the original wishlist; the placement table is authoritative for what the code now asks for. Home slots belong to the homepage workstream and are listed here so one list covers the site.

@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { scoresVals } from '@/components/v6/pages-logic';
 import { SCORES_PER_GBP } from '@/lib/types/scores';
-import { Band, Wrap, Display, Eyebrow, Lede, Btn, Reveal, Crease } from '@/components/public';
+import { Band, Wrap, Display, Eyebrow, Lede, Btn, Reveal } from '@/components/public';
 import './scores.css';
 
 const n = (x: number) => x.toLocaleString('en-GB');
@@ -37,7 +37,6 @@ export function ScoresPage() {
             </div>
           </div>
         </Wrap>
-        <Wrap><Crease className="" stroke="rgba(245,244,239,.28)" /></Wrap>
       </Band>
 
       <Band tone="ivory">

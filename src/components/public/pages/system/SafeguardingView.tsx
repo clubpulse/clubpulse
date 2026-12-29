@@ -1,5 +1,4 @@
 import { Band, Wrap, Display, Eyebrow, Lede, Btn, TextLink, PhotoSlot, Reveal } from '../..';
-import { StumpsMark, Crease } from '../..';
 import { safeVals } from '@/components/v6/pages-logic';
 import './system.css';
 
@@ -16,7 +15,6 @@ export function SafeguardingView() {
   return (
     <>
       <Band tone="forest" pad="none" className="pg-hero">
-        <StumpsMark className="pg-hero-art" stroke="rgba(245,244,239,.5)" />
         <Wrap>
           <Eyebrow>Safeguarding</Eyebrow>
           <div className="pg-head">
@@ -69,7 +67,7 @@ export function SafeguardingView() {
         <Wrap>
           <div className="pub-grid pub-align-center">
             <div className="pub-span-6">
-              <PhotoSlot id="safeguarding-nets" ratio="3/2" brief="Parent and junior cricketer at club nets in daylight. Face-free or with signed parent consent; club kit with no club identifiers unless the club has agreed." />
+              <PhotoSlot id="safeguarding-nets" ratio="3/2" shot="Club nets, in daylight, with a parent watching" brief="A parent or guardian standing behind a net while a coach works with players. Adults only, or children shown from behind with no face, name or club identifier visible." spec="Landscape, 3600 px wide minimum. Licensed or commissioned. Where any junior is identifiable, a signed parent or guardian release is required; no club crests." />
             </div>
             <div className="pub-span-5 pub-start-8">
               <Eyebrow>If something worries you</Eyebrow>
@@ -90,7 +88,6 @@ export function SafeguardingView() {
             <Btn href="/auth/sign-up">Start free</Btn>
           </div>
         </Wrap>
-        <Crease slice className="pg-crease" stroke="rgba(10,16,36,.35)" accent="rgba(10,16,36,.6)" />
       </Band>
     </>
   );
