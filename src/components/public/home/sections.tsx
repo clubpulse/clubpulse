@@ -61,19 +61,15 @@ export function HomeHero() {
 /* ------------------------------------------------------------------ 2. Cricket as it is played (carbon): editorial photography, then a cinematic film band */
 export function PlayedBand() {
   return (
-    <Band tone="carbon" id="played" label="Cricket as it is played" pad="l">
+    <Band tone="carbon" id="played" label="Cricket as it is played" pad="m">
       <Wrap wide>
-        <Grid style={{ marginBottom: 'clamp(32px,4vw,64px)' }} align="end">
+        <Grid align="end">
           <div className="pub-span-7">
             <Eyebrow>Grassroots cricket</Eyebrow>
             <Display as="h2" size="l">Village greens, club nets and school halls.</Display>
           </div>
           <div className="pub-span-4 pub-start-9"><Lede>Most cricket is played on a Saturday at a club, by people who never see a broadcast replay. SHIFTUP is built for them.</Lede></div>
         </Grid>
-        <div className="pub-played">
-          <PhotoSlot id="home-played-nets" ratio="5/2" className="pub-played-nets" />
-          <PhotoSlot id="home-played-scorebook" ratio="4/3" className="pub-played-ball" />
-        </div>
       </Wrap>
     </Band>
   );
