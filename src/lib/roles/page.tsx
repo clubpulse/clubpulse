@@ -8,7 +8,8 @@ import { asAdmin } from '@/lib/nav/menu';
 import { ROLE_PAGES, holdsRole, rolePagesFor, roleTools, type PageRole } from '@/lib/nav/role-pages';
 import { getAdminClubIds } from '@/lib/mobile/club-data';
 import { getRoleData } from '@/lib/roles/data';
-import { RoleNotHeld, RolePageView } from '@/components/roles/RolePageView';
+import { RoleNotHeld } from '@/components/roles/RolePageView';
+import { RolePageViewV8 } from '@/components/roles/RolePageViewV8';
 
 export async function renderRolePage(role: PageRole) {
   const user = await requireUser();
@@ -24,5 +25,5 @@ export async function renderRolePage(role: PageRole) {
     ? (profile.data.display_name || profile.data.full_name || 'You').split(' ')[0]
     : user.email?.split('@')[0] ?? 'You';
 
-  return <RolePageView page={page} pages={rolePagesFor(audience)} name={name} data={data} tools={roleTools(role, audience)} />;
+  return <RolePageViewV8 page={page} pages={rolePagesFor(audience)} name={name} data={data} tools={roleTools(role, audience)} />;
 }

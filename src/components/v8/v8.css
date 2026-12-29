@@ -386,3 +386,21 @@ a.v8-row:hover { background: rgba(245,244,239,.04); padding-inline: 12px; }
   .app-v6 .v8-ar-table th, .app-v6 .v8-ar-table td { border: 0; padding: 0; }
   .app-v6 .v8-ar-table td:nth-child(4) { grid-column: 1 / -1; }
 }
+
+/* ---------- Role workspaces: Coach, Parent, Club Admin ---------- */
+.app-v6 .v8-role-pages { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--v8-rule-strong); align-self: end; }
+.app-v6 .v8-role-pages a { padding: 10px 16px; font: 600 14px/1 var(--v8-body); color: var(--v8-text-2); text-decoration: none; border-left: 1px solid var(--v8-rule); min-height: 44px; display: inline-flex; align-items: center; }
+.app-v6 .v8-role-pages a:first-child { border-left: 0; }
+.app-v6 .v8-role-pages a[aria-current="page"] { background: var(--v8-lime); color: #0b0f0c; }
+.app-v6 .v8-role-pages a:focus-visible { outline: 2px solid var(--v8-lime); outline-offset: -2px; }
+.app-v6 .v8-role-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 3px solid var(--v8-lime); }
+.app-v6 .v8-role-stats > div { padding: 20px 24px 20px 0; border-left: 1px solid var(--v8-rule); padding-left: 24px; display: flex; flex-direction: column; gap: 6px; }
+.app-v6 .v8-role-stats > div:first-child { border-left: 0; padding-left: 0; }
+.app-v6 .v8-role-stats dt { order: 2; font: 600 13px/1.2 var(--v8-body); color: var(--v8-text-2); }
+.app-v6 .v8-role-stats dd { margin: 0; }
+.app-v6 .v8-role-stats dd.v8-num { order: 1; font-size: clamp(36px, 4vw, 56px); line-height: .95; color: #fff; }
+.app-v6 .v8-role-stats dd.v8-num small { font-size: 18px; margin-left: 4px; color: var(--v8-text-2); }
+.app-v6 .v8-role-hint { order: 3; font-size: 13px; line-height: 1.4; color: var(--v8-text-3); }
+.app-v6 .v8-role-cta { margin: 12px 0 0; }
+.app-v6 .v8-role-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+@media (max-width: 1023px) { .app-v6 .v8-role-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .app-v6 .v8-role-stats > div:nth-child(3) { border-left: 0; padding-left: 0; } .app-v6 .v8-role-tools { grid-template-columns: 1fr; } }

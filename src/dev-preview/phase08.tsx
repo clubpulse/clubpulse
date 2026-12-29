@@ -2,7 +2,8 @@
 // Nothing here is real data. No real people or clubs: every name is a placeholder, and the club is "Example Cricket Club".
 // Server components that read the database are split into pure views (RolePageView, MyJuniorsView) which take every value as a prop.
 import type { ReactNode } from 'react';
-import { RolePageView, RoleNotHeld } from '@/components/roles/RolePageView';
+import { RoleNotHeld } from '@/components/roles/RolePageView';
+import { RolePageViewV8 } from '@/components/roles/RolePageViewV8';
 import { ROLE_PAGES, roleTools, rolePagesFor, type PageRole } from '@/lib/nav/role-pages';
 import type { RoleData } from '@/lib/roles/data';
 import { MyJuniorsView } from '@/components/parent/MyJuniorsView';
@@ -88,7 +89,7 @@ export function RolePreview({ role, state }: { role: 'coach' | 'parent' | 'admin
   const tools = roleTools(role as PageRole, audience);
   return (
     <Box label={`${role} home, ${state}`}>
-      <RolePageView page={ROLE_PAGES[role]} pages={rolePagesFor(audience)} name="Sample" data={state === 'empty' ? EMPTY[role] : DATA[role]} tools={tools} />
+      <RolePageViewV8 page={ROLE_PAGES[role]} pages={rolePagesFor(audience)} name="Sample" data={state === 'empty' ? EMPTY[role] : DATA[role]} tools={tools} />
     </Box>
   );
 }
