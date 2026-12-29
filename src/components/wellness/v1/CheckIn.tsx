@@ -53,7 +53,7 @@ export function CheckIn({ initial }: { initial: Scores | null }) {
             {W.overview.checkins.map((f) => <div key={f.key} className="p7-score"><b>{saved[f.key as keyof Scores]}<small>/5</small></b><span>{f.label}</span></div>)}
           </div>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }} data-wellness-tip>{tipText(tipFor(saved))}</p>
-          <button type="button" onClick={() => setEditing(true)} style={{ alignSelf: 'start', background: 'transparent', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', borderRadius: 8, padding: '8px 14px', fontWeight: 600 }}>Change today&apos;s check-in</button>
+          <button type="button" onClick={() => setEditing(true)} style={{ alignSelf: 'start', background: 'transparent', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', borderRadius: 8, padding: '8px 14px', minHeight: 44, fontWeight: 600 }}>Change today&apos;s check-in</button>
         </>
       )}
     </section>

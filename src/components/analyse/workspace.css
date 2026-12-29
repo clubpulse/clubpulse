@@ -6,7 +6,7 @@
 .aw [data-aw="stage"] { background: #101211; border-color: rgba(255,255,255,0.1); border-radius: 10px; padding: 14px; }
 .aw [data-aw="side"] { border-radius: 10px; border-color: rgba(255,255,255,0.1); }
 .aw [data-aw-results] { border-top: 3px solid #FBBF24; font-variant-numeric: tabular-nums; }
-.aw [data-aw] h2 { font-size: 11px; letter-spacing: 0.14em; }
+.aw [data-aw] h2 { font-size:12px; letter-spacing: 0.14em; }
 
 /* Phone: footage first, essential controls close, nothing under the fixed navigation */
 @media (max-width: 767px) {

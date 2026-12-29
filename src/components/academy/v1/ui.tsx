@@ -5,7 +5,7 @@ import { Glyph } from '@/components/icons/Glyph';
 import '@/components/phase07/p7.css';
 
 export const card: CSSProperties = { background: '#111936', borderLeft: '3px solid #2DD4BF', borderRadius: 10, padding: 16, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)' };
-export const eyebrow: CSSProperties = { margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#2DD4BF' };
+export const eyebrow: CSSProperties = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#2DD4BF' };
 export const primaryButton: CSSProperties = { textAlign: 'center', minHeight: 52, display: 'grid', placeItems: 'center', borderRadius: 8, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 17, textDecoration: 'none', cursor: 'pointer', padding: '12px 16px' };
 export const quietButton: CSSProperties = { minHeight: 48, display: 'grid', placeItems: 'center', borderRadius: 8, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#fff', fontWeight: 700, fontSize: 16, textDecoration: 'none', cursor: 'pointer', padding: '0 16px' };
 
@@ -28,7 +28,7 @@ export function Ring({ value, size = 64, label, centre, sub }: { value: number; 
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#C6FF1A" strokeWidth={6} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)}
         transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ animation: 'academy-ring 900ms ease-out both', ['--ring-from' as string]: c }} />
       {centre && <text x={size / 2} y={size / 2 + (sub ? 3 : 6)} textAnchor="middle" fill="#fff" fontSize="20" fontWeight="800" style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontVariantNumeric: 'tabular-nums' }}>{centre}</text>}
-      {centre && sub && <text x={size / 2} y={size / 2 + 16} textAnchor="middle" fill="rgba(255,255,255,0.78)" fontSize="10" fontWeight="600" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '0.04em' }}>{sub}</text>}
+      {centre && sub && <text x={size / 2} y={size / 2 + 16} textAnchor="middle" fill="rgba(255,255,255,0.78)" fontSize="12" fontWeight="600" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '0.04em' }}>{sub}</text>}
       <style>{`@keyframes academy-ring { from { stroke-dashoffset: var(--ring-from); } } @media (prefers-reduced-motion: reduce) { circle { animation: none !important; } }`}</style>
     </svg>
   );

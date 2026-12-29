@@ -30,11 +30,11 @@ export default function AICoachPage() {
         .ai-nav-cta:hover { opacity:0.88; }
 
         .ai-hero { max-width:1200px;margin:0 auto;padding:80px 40px 64px;display:grid;grid-template-columns:1fr 420px;gap:64px;align-items:start; }
-        .ai-eyebrow { font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--red);margin-bottom:16px; }
+        .ai-eyebrow { font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--red);margin-bottom:16px; }
         .ai-h1 { font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(36px,5vw,64px);letter-spacing:-0.03em;line-height:1.05;color:var(--fg);margin-bottom:20px; }
         .ai-h1 .green { color:var(--green); }
         .ai-sub { font-size:17px;color:var(--fg2);line-height:1.65;max-width:520px;margin-bottom:36px; }
-        .ai-road-tag { display:inline-flex;align-items:center;gap:6px;background:rgba(249,115,22,0.12);border:1px solid rgba(249,115,22,0.25);color:var(--orange);font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;border-radius:20px;padding:5px 12px;margin-bottom:24px; }
+        .ai-road-tag { display:inline-flex;align-items:center;gap:6px;background:rgba(249,115,22,0.12);border:1px solid rgba(249,115,22,0.25);color:var(--orange);font-size:12px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;border-radius:20px;padding:5px 12px;margin-bottom:24px; }
         .ai-btns { display:flex;gap:12px;flex-wrap:wrap; }
         .ai-btn-red { padding:13px 26px;font-size:14px;font-weight:700;background:var(--red);color:#0A1024;text-decoration:none;border-radius:10px;transition:opacity 0.12s; }
         .ai-btn-red:hover { opacity:0.88; }
@@ -62,22 +62,22 @@ export default function AICoachPage() {
         .ai-fb-card { background:#111;border:1px solid var(--border);border-radius:10px;padding:10px; }
         .ai-fb-icon { font-size:16px;margin-bottom:5px; }
         .ai-fb-label { font-size:9px;font-weight:600;color:var(--fg3);margin-bottom:3px; }
-        .ai-fb-val { font-size:11px;font-weight:700; }
+        .ai-fb-val { font-size:12px;font-weight:700; }
         .ai-fb-val.ok { color:var(--green); }
         .ai-fb-val.warn { color:var(--orange); }
-        .ai-lm-row { background:#111;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:10px;color:var(--fg3); }
+        .ai-lm-row { background:#111;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--fg3); }
         .ai-lm-nums { display:flex;gap:6px;flex-wrap:wrap;margin-top:4px; }
         .ai-lm-dot { width:20px;height:20px;border-radius:50%;background:rgba(46,204,113,0.15);border:1px solid rgba(46,204,113,0.3);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:var(--green); }
 
         /* HOW IT WORKS */
         .ai-section { max-width:1200px;margin:0 auto;padding:80px 40px; }
-        .ai-section-eyebrow { font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--red);margin-bottom:14px; }
+        .ai-section-eyebrow { font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--red);margin-bottom:14px; }
         .ai-section-h2 { font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(26px,3.5vw,40px);font-weight:800;letter-spacing:-0.025em;color:var(--fg);margin-bottom:12px; }
         .ai-section-sub { font-size:15px;color:var(--fg2);max-width:560px;line-height:1.65;margin-bottom:48px; }
 
         .ai-steps { display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--border);border:1px solid var(--border);border-radius:18px;overflow:hidden; }
         .ai-step { background:var(--bg2);padding:32px 28px; }
-        .ai-step-n { font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.1em;color:rgba(198,255,26,0.4);margin-bottom:14px; }
+        .ai-step-n { font-family:'Bricolage Grotesque',sans-serif;font-size:12px;font-weight:800;letter-spacing:0.1em;color:rgba(198,255,26,0.4);margin-bottom:14px; }
         .ai-step-icon { font-size:26px;margin-bottom:12px; }
         .ai-step-h { font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:800;color:var(--fg);margin-bottom:6px; }
         .ai-step-body { font-size:12.5px;color:var(--fg2);line-height:1.65; }
@@ -86,8 +86,8 @@ export default function AICoachPage() {
         .ai-lm-section { background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border); }
         .ai-lm-inner { max-width:1200px;margin:0 auto;padding:80px 40px;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center; }
         .ai-lm-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px; }
-        .ai-lm-chip { background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--fg2); }
-        .ai-lm-chip strong { color:var(--green);display:block;font-size:10px;font-weight:700;margin-bottom:2px; }
+        .ai-lm-chip { background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--fg2); }
+        .ai-lm-chip strong { color:var(--green);display:block;font-size:12px;font-weight:700;margin-bottom:2px; }
 
         /* PRIVACY */
         .ai-privacy { background:rgba(46,204,113,0.04);border:1px solid rgba(46,204,113,0.12);border-radius:16px;padding:28px;margin-top:40px;display:flex;gap:16px;align-items:flex-start; }

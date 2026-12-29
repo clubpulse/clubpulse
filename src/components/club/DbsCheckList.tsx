@@ -30,7 +30,7 @@ export default function DbsCheckList({ checks }: Props) {
       {checks.length === 0 ? (
         <p className="p9c-plate p9c-note">No DBS checks on record.</p>
       ) : (
-        <div className="p9c-plate p9c-table-wrap">
+        <div className="p9c-plate p9c-table-wrap" role="region" aria-label="DBS checks table" tabIndex={0}>
           <table className="p9c-table">
             <thead>
               <tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Issued</th><th scope="col">Expires</th></tr>

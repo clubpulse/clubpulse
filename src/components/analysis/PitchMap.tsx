@@ -65,7 +65,7 @@ const C = {
   bounceFill:  '#ef4444',
   swingArrow:  'rgba(249,115,22,0.9)',
   text:        'rgba(240,236,228,0.8)',
-  textDim:     'rgba(240,236,228,0.4)',
+  textDim:     'rgba(240,236,228,0.7)',
 };
 
 // ── Canvas renderer ───────────────────────────────────────────────────────────
@@ -159,7 +159,7 @@ function drawPitch(
   }
 
   // End labels
-  ctx.fillStyle = 'rgba(245,244,239,0.55)';
+  ctx.fillStyle = 'rgba(245,244,239,0.72)';
   ctx.font = `${Math.max(9, W * 0.04)}px Inter, sans-serif`;
   ctx.textAlign = 'center';
   ctx.fillText('Bowler', px(0.5), py(CREASE_TOP) - 6);
@@ -259,7 +259,7 @@ function StatPill({ label, value }: { label: string; value: string }) {
       <span style={{ fontSize: '18px', fontWeight: 700, color: '#f0ece4', letterSpacing: '-0.5px' }}>
         {value}
       </span>
-      <span style={{ fontSize: '12px', color: 'rgba(240,236,228,0.45)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
+      <span style={{ fontSize: '12px', color: 'rgba(240,236,228,0.7)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
         {label}
       </span>
     </div>
@@ -338,7 +338,7 @@ export default function PitchMap({
           value={bounceFrame != null ? `fr ${bounceFrame}` : '—'}
         />
       </div>
-      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(245,244,239,0.55)', textAlign: 'center' }}>Swing is shown in video pixels, not metres.</p>
+      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(245,244,239,0.72)', textAlign: 'center' }}>Swing is shown in video pixels, not metres.</p>
     </div>
   );
 }

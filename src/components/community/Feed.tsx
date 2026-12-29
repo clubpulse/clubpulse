@@ -122,7 +122,7 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
               </div>
               {!p.mine && !p.held && (
                 <div style={{ position: 'relative' }}>
-                  <button type="button" aria-label="Post options" aria-expanded={menu === p.id} onClick={() => setMenu(menu === p.id ? null : p.id)} style={{ width: 40, height: 40, border: 0, borderRadius: 10, background: 'transparent', color: 'rgba(255,255,255,0.72)', cursor: 'pointer' }}>
+                  <button type="button" aria-label="Post options" aria-expanded={menu === p.id} onClick={() => setMenu(menu === p.id ? null : p.id)} style={{ width: 44, height: 44, border: 0, borderRadius: 10, background: 'transparent', color: 'rgba(255,255,255,0.72)', cursor: 'pointer' }}>
                     <MoreHorizontal size={18} strokeWidth={1.8} aria-hidden />
                   </button>
                   {menu === p.id && (

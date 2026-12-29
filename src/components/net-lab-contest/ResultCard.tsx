@@ -23,7 +23,7 @@ const WICKETS = new Set<Outcome>(['bowled', 'caught', 'lbw']);
 type Called = BallCall & { outcome: Outcome };
 
 const panel = 'rounded-3xl bg-[#0F1730] p-4 text-white ring-1 ring-white/10 sm:p-5';
-const label = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]';
+const label = 'text-xs font-semibold uppercase tracking-[0.08em] text-[#8A93B2]';
 
 export function ResultLoading({ fps, number }: { fps?: number | null; number?: number }) {
   return (

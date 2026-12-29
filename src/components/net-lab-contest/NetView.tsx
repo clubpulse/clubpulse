@@ -18,7 +18,7 @@ export function NetView({ guide = false, ok = { batter: true, pitch: true, jump:
       <rect width={w} height="22" rx="11" fill="#0A1024" opacity="0.85" />
       <circle cx="12" cy="11" r="7" fill={on ? '#C6FF1A' : '#8A93B2'} />
       {on && <path d="M8.6 11l2.4 2.4 4.2-4.6" fill="none" stroke="#0A1024" strokeWidth="1.8" strokeLinecap="round" />}
-      <text x="24" y="15" fontSize="11" fontWeight="700" fill="#fff" style={{ fontFamily: 'Inter, sans-serif' }}>{text}</text>
+      <text x="24" y="15" fontSize="12" fontWeight="700" fill="#fff" style={{ fontFamily: 'Inter, sans-serif' }}>{text}</text>
     </g>
   );
   const dash = (on: boolean) => ({ fill: 'none', stroke: on ? '#C6FF1A' : '#F0E2BE', strokeWidth: 2, strokeDasharray: '7 6' });

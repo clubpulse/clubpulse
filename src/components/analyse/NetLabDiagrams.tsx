@@ -148,7 +148,7 @@ const frame: CSSProperties = {
 const caption: CSSProperties = {
   fontFamily: "'Inter', sans-serif",
   fontWeight: 700,
-  fontSize: 11,
+  fontSize: 12,
   letterSpacing: '0.14em',
   textTransform: 'uppercase',
   color: 'rgba(245,244,239,0.74)',
@@ -162,5 +162,5 @@ const note: CSSProperties = {
 };
 const legend: CSSProperties = {
   display: 'flex', flexWrap: 'wrap', gap: '4px 12px', margin: '8px 0 0', padding: 0, listStyle: 'none',
-  fontSize: 11, color: 'rgba(245,244,239,0.7)', fontFamily: "'Inter', sans-serif",
+  fontSize: 12, color: 'rgba(245,244,239,0.7)', fontFamily: "'Inter', sans-serif",
 };

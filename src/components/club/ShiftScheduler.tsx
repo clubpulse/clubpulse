@@ -239,7 +239,7 @@ function ShiftCard({
           {shift.signups.length === 0 ? (
             <p className="p9c-muted">No sign-ups yet.</p>
           ) : (
-            <div className="p9c-table-wrap">
+            <div className="p9c-table-wrap" role="region" aria-label="Shifts table" tabIndex={0}>
               <table className="p9c-table">
                 <thead>
                   <tr>

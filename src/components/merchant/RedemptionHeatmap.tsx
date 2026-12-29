@@ -12,7 +12,7 @@ export function RedemptionHeatmap({ windows }: { windows: PeakWindow[] }) {
   return (
     <div className="overflow-x-auto">
       <div className="min-w-[640px]">
-        <div className="mb-1 ml-10 grid grid-cols-[repeat(24,minmax(0,1fr))] gap-0.5 text-[10px] text-neutral-600">
+        <div className="mb-1 ml-10 grid grid-cols-[repeat(24,minmax(0,1fr))] gap-0.5 text-xs text-neutral-600">
           {Array.from({ length: 24 }, (_, hour) => (
             <span key={hour} className="text-center">{hour % 6 === 0 ? hour : ''}</span>
           ))}

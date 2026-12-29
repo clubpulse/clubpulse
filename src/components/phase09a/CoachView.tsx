@@ -37,7 +37,7 @@ export function CoachView({
             )}
           </div>
         </div>
-        <div className="p9a-thread" role="log" aria-live="polite" aria-label="Coaching conversation">
+        <div className="p9a-thread" role="log" aria-live="polite" aria-label="Coaching conversation" tabIndex={0}>
           {messages.length === 0 && (
             <div className="p9a-empty">
               <p>Ask anything about your game, fitness or Scores.</p>

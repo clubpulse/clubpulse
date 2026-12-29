@@ -382,8 +382,8 @@ function Fact({ label, value, num }: { label: string; value: string; num?: boole
 
 const title: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 22, color: '#fff' };
 const sub: CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: 16, color: '#fff' };
-const quiet: CSSProperties = { margin: 0, color: 'rgba(232,237,245,0.55)', fontSize: 13, fontFamily: "'Inter', sans-serif", lineHeight: 1.45 };
-const kicker: CSSProperties = { margin: 0, fontSize: 12, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'rgba(232,237,245,0.45)', fontFamily: "'Inter', sans-serif" };
+const quiet: CSSProperties = { margin: 0, color: 'rgba(232,237,245,0.72)', fontSize: 13, fontFamily: "'Inter', sans-serif", lineHeight: 1.45 };
+const kicker: CSSProperties = { margin: 0, fontSize: 12, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'rgba(232,237,245,0.72)', fontFamily: "'Inter', sans-serif" };
 const card: CSSProperties = { display: 'grid', gap: 14, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: 16 };
 const strip: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: 14 };
 const primary: CSSProperties = { minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 16px', borderRadius: 8, border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 700, cursor: 'pointer' };

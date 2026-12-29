@@ -20,8 +20,8 @@
 .p7-hero p { margin: 0; }
 .app-v6 main .p7-academy .p7-iq[data-academy-iq-today] { background: #F5F4EF !important; color: #0A1024 !important; border-left-color: #2DD4BF !important; box-shadow: none !important; }
 .p7-iq * { color: inherit !important; }
-.p7-iq .p7-iq-kicker { color: #0F766E !important; }
-.p7-iq [style*="rgba(45,212,191"] { background: rgba(15,118,110,0.12) !important; color: #0F766E !important; }
+.p7-iq .p7-iq-kicker { color: #0B5E57 !important; }
+.p7-iq [style*="rgba(45,212,191"] { background: rgba(15,118,110,0.12) !important; color: #0B5E57 !important; }
 .p7-iq svg * { stroke: #0F766E; }
 .p7-levels { display: grid; gap: 12px; }
 @media (min-width: 900px) { .p7-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); } .p7-levels > a { align-items: flex-start !important; flex-direction: column; } }

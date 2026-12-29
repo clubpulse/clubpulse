@@ -26,7 +26,7 @@ export function SupportCard() {
     <aside className="app-card app-cream" style={{ borderRadius: 8, padding: 16, background: '#F0E2BE', color: '#0A1024', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <span style={{ ...eyebrow, color: '#0A1024', fontSize: 20 }}>{c.title}</span>
       <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>{c.body}</p>
-      <Link href="/wellness/support" style={{ color: '#0A1024', fontWeight: 700 }}>{c.button}</Link>
+      <Link href="/wellness/support" style={{ color: '#0A1024', fontWeight: 700, display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>{c.button}</Link>
     </aside>
   );
 }

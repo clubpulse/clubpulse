@@ -1,7 +1,7 @@
 'use client';
 
 import { Glyph } from '@/components/icons/Glyph';
-import { useState, useTransition } from 'react';
+import { cloneElement, isValidElement, useId, useState, useTransition } from 'react';
 import '@/components/phase09c/p9c.css';
 import '@/components/phase10c/p10c.css';
 import { Button } from '@/components/ui/Button';
@@ -357,7 +357,7 @@ export function CVEditForm({ cv, onSaved }: Props) {
             No seasons added yet. Add your first season above.
           </p>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto' }} role="region" aria-label="Season statistics" tabIndex={0}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
                 <tr>
@@ -404,6 +404,8 @@ export function CVEditForm({ cv, onSaved }: Props) {
                           fontSize: '14px',
                           padding: '2px 4px',
                           borderRadius: '4px',
+                          minWidth: 44,
+                          minHeight: 44,
                         }}
                         title="Remove season"
                         aria-label="Remove season"
@@ -424,27 +426,32 @@ export function CVEditForm({ cv, onSaved }: Props) {
 
 // Small helpers
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  // The label is tied to its control so every field has an accessible name.
+  const id = useId();
+  const control = isValidElement<{ id?: string }>(children) ? cloneElement(children, { id: children.props.id ?? id }) : children;
   return (
     <div>
-      <label className="p10c-label" style={{ marginBottom: 5 }}>
+      <label className="p10c-label" style={{ marginBottom: 5 }} htmlFor={id}>
         {label}
       </label>
-      {children}
+      {control}
     </div>
   );
 }
 
 function Select({
+  id,
   value,
   onChange,
   options,
 }: {
+  id?: string;
   value: string;
   onChange: (v: string) => void;
   options: { value: string; label: string }[];
 }) {
   return (
-    <select className="p10c-field" value={value} onChange={(e) => onChange(e.target.value)}>
+    <select id={id} className="p10c-field" value={value} onChange={(e) => onChange(e.target.value)}>
       {options.map((o) => (
         <option key={o.value} value={o.value} style={{ background: '#111827' }}>
           {o.label}

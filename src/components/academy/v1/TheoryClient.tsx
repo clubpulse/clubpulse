@@ -35,7 +35,7 @@ export function TheoryClient({ lessonId, theory, alreadyDone }: { lessonId: stri
     <div style={{ display: 'grid', gap: 14 }} data-academy-screen="A5"
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); }}>
-      <div role="progressbar" aria-valuemin={1} aria-valuemax={steps} aria-valuenow={step + 1} style={{ display: 'flex', gap: 6 }}>
+      <div role="progressbar" aria-label="Lesson progress" aria-valuetext={`Card ${step + 1} of ${steps}`} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={step + 1} style={{ display: 'flex', gap: 6 }}>
         {Array.from({ length: steps }, (_, i) => <span key={i} style={{ height: 4, flex: 1, borderRadius: 999, background: i <= step ? '#C6FF1A' : 'rgba(255,255,255,0.15)', transition: 'background .3s' }} />)}
       </div>
       {step < cards.length && (

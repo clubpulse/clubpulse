@@ -31,7 +31,7 @@ export function EndScreen({ stats, verdict, points, balls, bowlerName, batterNam
         <dl className="grid grid-cols-2 gap-3">{tiles.map(([k, v]) => <div key={k} className={card}><dt className={eyebrow}>{k}</dt><dd className="text-3xl font-extrabold">{v}</dd></div>)}</dl>
         <section className={card} aria-label="Runs per ball">
           <p className={eyebrow}>Runs per ball</p>
-          <div className="mt-3 flex h-28 items-end gap-2">{per.map((r, i) => <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><div className="w-full rounded-t-md" style={{ height: `${Math.max(4, (r / max) * 85)}%`, background: r >= 4 ? '#F8509A' : r > 0 ? '#C6FF1A' : '#2A3358' }} /><span className="text-[10px] text-[#8A93B2]">{i + 1}</span></div>)}</div>
+          <div className="mt-3 flex h-28 items-end gap-2">{per.map((r, i) => <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><div className="w-full rounded-t-md" style={{ height: `${Math.max(4, (r / max) * 85)}%`, background: r >= 4 ? '#F8509A' : r > 0 ? '#C6FF1A' : '#2A3358' }} /><span className="text-xs text-[#8A93B2]">{i + 1}</span></div>)}</div>
         </section>
       </div>
       <div className="space-y-4">

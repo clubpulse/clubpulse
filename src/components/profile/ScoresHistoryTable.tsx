@@ -19,7 +19,7 @@ export function ScoresHistoryTable({ items }: { items: WalletTransaction[] }) {
         {items.length === 0 ? (
           <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>No Scores activity yet.</p>
         ) : (
-          <div className="p9b-tablewrap">
+          <div className="p9b-tablewrap" role="region" aria-label="Scores history" tabIndex={0}>
             <table className="p9b-table">
               <thead>
                 <tr>

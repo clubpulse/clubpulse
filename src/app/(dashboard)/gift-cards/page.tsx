@@ -127,7 +127,7 @@ export default function GiftCardsPage() {
       {step === 'browse' && (
         <ul className="p10c-list">
           {cards.length === 0 && (
-            <li className="p10c-note p10c-plate" data-kind="loading" role="status">Loading gift cards…</li>
+            <li className="p10c-note p10c-plate" data-kind="loading"><span role="status">Loading gift cards…</span></li>
           )}
           {cards.map(card => {
             const canAfford = balance !== null && balance >= card.creds_cost;

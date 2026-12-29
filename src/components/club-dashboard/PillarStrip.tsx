@@ -19,11 +19,11 @@ export function PillarStrip({ values }: { values?: Partial<Record<'technique' | 
               {off ? <Chip tone="muted">Off</Chip> : <Chip tone="green">On</Chip>}
             </div>
             {off ? (
-              <p className="mt-2 text-xs text-white/55">{COMMUNITY_OFF}</p>
+              <p className="mt-2 text-xs text-white/70">{COMMUNITY_OFF}</p>
             ) : v !== undefined ? (
-              <p className="mt-2 text-2xl font-extrabold leading-none text-brand-sky">{v === null ? 'No score' : v}<span className="ml-1 text-xs font-medium text-white/40">{v === null ? '' : '/ 100'}</span></p>
+              <p className="mt-2 text-2xl font-extrabold leading-none text-brand-sky">{v === null ? 'No score' : v}<span className="ml-1 text-xs font-medium text-white/70">{v === null ? '' : '/ 100'}</span></p>
             ) : (
-              <p className="mt-2 text-xs text-white/55">{p.short}</p>
+              <p className="mt-2 text-xs text-white/70">{p.short}</p>
             )}
           </div>
         );

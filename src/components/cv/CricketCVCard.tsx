@@ -94,7 +94,7 @@ export function CricketCVCard({ cv, isPreview = false }: Props) {
         {seasonStats.length > 0 && (
           <section className="p9c-cv-sec">
             <h2>Season statistics</h2>
-            <div className="p9c-table-wrap">
+            <div className="p9c-table-wrap" role="region" aria-label="Season statistics table" tabIndex={0}>
               <table className="p9c-table">
                 <thead>
                   <tr>

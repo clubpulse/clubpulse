@@ -29,7 +29,7 @@ export function ClubDashboard({ view, allowed, showSwitcher }: { view: Dashboard
           <span role="status" className="rounded-full border border-brand-gold bg-brand-gold/15 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-brand-gold">Example data</span>
         </div>
         <p className="m-0 mt-3 max-w-2xl text-sm leading-relaxed text-white/70">{BLURB[role]}</p>
-        <p className="m-0 mt-2 text-xs text-white/45">All names and numbers on this page are made up. As of {view.asOf}.</p>
+        <p className="m-0 mt-2 text-xs text-white/70">All names and numbers on this page are made up. As of {view.asOf}.</p>
       </header>
       {showSwitcher && allowed.length > 1 ? <RoleSwitcher current={role} /> : null}
       {view.role === 'head_coach' ? <HeadCoachView view={view} /> : null}

@@ -59,7 +59,7 @@ export function FinanceChart({ summaries }: Props) {
               <rect x={x + barW + gap} y={chartH - expH} width={barW} height={expH} rx={2} fill="#f87171">
                 <title>Expenses: £{(m.total_expense_pence / 100).toFixed(2)}</title>
               </rect>
-              <text x={x + barW + gap / 2} y={chartH + labelH} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.78)">
+              <text x={x + barW + gap / 2} y={chartH + labelH} textAnchor="middle" fontSize={12} fill="rgba(255,255,255,0.78)">
                 {shortMonth(m.month)}
               </text>
             </g>

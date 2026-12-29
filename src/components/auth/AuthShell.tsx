@@ -66,7 +66,7 @@ export function AuthShell({ title, subtitle, planLabel, children, footer }: {
       </Link>
       <main className="auth-main">
         <div className="auth-card">
-          <Link href="/" aria-label="SHIFTUP home" style={{ alignSelf: 'flex-start', display: 'inline-flex' }}>
+          <Link href="/" aria-label="SHIFTUP home" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>
             <BrandLogo variant="horizontal" height={40} />
           </Link>
           <div className="auth-head">

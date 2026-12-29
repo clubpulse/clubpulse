@@ -22,7 +22,7 @@ export default function VolunteerRoster({ volunteers }: Props) {
   return (
     <section className="p9c">
       <h3 className="p9c-h2" style={{ margin: 0 }}>Volunteer leaderboard</h3>
-      <div className="p9c-plate p9c-table-wrap">
+      <div className="p9c-plate p9c-table-wrap" role="region" aria-label="Volunteer leaderboard table" tabIndex={0}>
         <table className="p9c-table">
           <thead>
             <tr>

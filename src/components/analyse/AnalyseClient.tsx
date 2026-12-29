@@ -2300,7 +2300,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   <span className="font-medium text-white">
                     {m.label}
                     {m.excused && m.confidence !== 'low' && (
-                      <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: 'rgba(198,255,26,0.15)', color: '#E4FF8F' }}>
+                      <span className="ml-2 rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: 'rgba(198,255,26,0.15)', color: '#E4FF8F' }}>
                         unique action · not counted
                       </span>
                     )}

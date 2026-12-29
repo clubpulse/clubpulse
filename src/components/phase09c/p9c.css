@@ -51,7 +51,7 @@ textarea.p9c-field { min-height: 88px; resize: vertical; line-height: 1.5; }
 .p9c-form > div, .p9c-fieldgroup { display: grid; gap: 4px; align-content: start; min-width: 0; }
 .p9c-form .p9c-label { margin: 0; }
 .p9c-colour { display: flex; align-items: center; gap: 8px; }
-.p9c-colour input[type='color'] { width: 44px; height: 44px; padding: 2px; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; background: var(--p9c-navy); cursor: pointer; }
+.p9c-colour input[type='color'] { width: 44px; min-width: 44px; flex: none; height: 44px; padding: 2px; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; background: var(--p9c-navy); cursor: pointer; }
 .p9c-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 13px; color: rgba(255,255,255,0.86); }
 .p9c-check input { width: 20px; height: 20px; accent-color: var(--p9c-lime); }
 .p9c-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
