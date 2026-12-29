@@ -84,10 +84,10 @@ export default function WalletScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.navy },
+  safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.sm },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md,
-    backgroundColor: colors.navyLight, borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder,
+    backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder,
   },
 });

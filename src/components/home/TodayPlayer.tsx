@@ -13,8 +13,10 @@ import { MarkSpark } from '@/components/home/MarkSpark';
 import { EditorialPhoto } from '@/components/v8/EditorialPhoto';
 import './player-app.css';
 import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
+import { describeKind } from '@/lib/analysis/compare';
 
-type Row = { id: string; created_at: string; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
+type Row = { id: string; created_at: string; session_id?: string | null; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
+const sessionHref = (id: string, sessionId?: string | null) => (sessionId ? `/sessions/${sessionId}` : `/sessions/r-${id}`);
 const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(iso));
 
 
@@ -25,7 +27,10 @@ const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric',
 export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }: { userId: string; firstName: string; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null }) {
   const admin = createAdminClient();
   const weekAgo = daysAgoIso(7);
-  const { data } = await admin.from('analysis_results').select('id, created_at, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30);
+  const selected = await admin.from('analysis_results').select('id, created_at, session_id, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30);
+  const data = selected.error
+    ? (await admin.from('analysis_results').select('id, created_at, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30)).data
+    : selected.data;
   const rows = ((data ?? []) as Row[]).filter((r) => r.result_json && typeof r.result_json.mode === 'string' && typeof r.result_json.overall === 'number' && Array.isArray(r.result_json.metrics));
   const latest = rows[0]?.result_json as SavedAnalysis | undefined;
   const before = latest ? rows.slice(1).map((r) => r.result_json as SavedAnalysis).find((r) => sameKind(latest, r)) ?? null : null;
@@ -46,7 +51,13 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
   const kindMarks = latest
     ? rows.filter((r) => sameKind(latest, r.result_json as SavedAnalysis)).slice(0, 8).map((r) => Math.round((r.result_json as SavedAnalysis).overall)).reverse()
     : [];
-  const recent = rows.slice(0, 4).map((r) => ({ id: r.id, date: when(r.created_at), mark: Math.round((r.result_json as SavedAnalysis).overall) }));
+  const recent = rows.slice(0, 4).map((r) => ({
+    id: r.id,
+    date: when(r.created_at),
+    mark: Math.round((r.result_json as SavedAnalysis).overall),
+    kind: describeKind(r.result_json as SavedAnalysis),
+    href: sessionHref(r.id, r.session_id),
+  }));
   return <TodayView firstName={firstName} weekday={weekday} thought={quoteFor(today)} fix={card ? { card, bullets: whyBullets(card, null), chips } : null} thumb={thumb} footage={fix ? 'unavailable' : 'none'} sessions={sessions} scoresThisWeek={scoresThisWeek} nextUp={nextUp} marks={kindMarks} recent={recent} />;
 }
 
@@ -57,7 +68,7 @@ export type TodayViewProps = {
   /** Same-kind Technique Marks, oldest first. Shown only when there are three or more. */
   marks?: number[];
   /** Recent analysed clips, newest first. Real marks only. */
-  recent?: Array<{ id: string; date: string; mark: number }>;
+  recent?: Array<{ id: string; date: string; mark: number; kind?: string; href?: string }>;
 };
 
 /** British long date for an ISO date such as 2026-05-02 ("2 May 2026"); anything else is returned unchanged. */
@@ -131,17 +142,20 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, footage, po
         {recent.length === 0 ? (
           <p className="v8-drill">Analysed sessions will appear here.</p>
         ) : (
-          <ol className="v8-hist">
-            {recent.map((r) => (
-              <li key={r.id}>
-                <Link href="/analyse" className="v8-hist-row" aria-label={`${r.date}, net clip analysis, technique mark ${r.mark} out of 100. Open`}>
-                  <span className="v8-hist-date">{r.date}</span>
-                  <span className="v8-hist-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, r.mark))}%` }} /></span>
-                  <span className="v8-num v8-hist-n">{r.mark}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
+          <>
+            <p className="v8-drill">Marks are estimates from the analysed clip. Footage appears only when that clip is still available.</p>
+            <ol className="v8-hist">
+              {recent.map((r) => (
+                <li key={r.id}>
+                  <Link href={r.href ?? `/sessions/r-${r.id}`} className="v8-hist-row" aria-label={`${r.date}, ${r.kind ?? 'technique'} analysis, technique mark ${r.mark} out of 100. Open the saved result`}>
+                    <span className="v8-hist-date">{r.date}<small>{r.kind ?? 'Technique'}</small></span>
+                    <span className="v8-hist-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, r.mark))}%` }} /></span>
+                    <span className="v8-num v8-hist-n">{r.mark}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </>
         )}
       </section>
 

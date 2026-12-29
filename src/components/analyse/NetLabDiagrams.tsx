@@ -24,6 +24,8 @@ const BAND_EDGES = [0, 0.24, 0.41, 0.61, 1];
 const PITCH = { x: 46, y: 18, w: 68, h: 210 };
 
 const press = (fire: () => void) => (event: KeyboardEvent) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); fire(); } };
+// SVG attributes must match between server HTML and the client. Trig values otherwise hydrate as a one-ulp string/number mismatch.
+const svgN = (n: number) => Math.round(n * 100) / 100;
 
 function Legend() {
   const items: Array<[string, string]> = [['Dot', RUN_COLOUR[0]], ['1', RUN_COLOUR[1]], ['2 to 4', RUN_COLOUR[4]], ['6', RUN_COLOUR[6]], ['Wicket', WICKET_COLOUR]];
@@ -126,8 +128,8 @@ export function WagonWheel({ balls, hand, selected, onSelect }: {
           const on = ball.id === selected;
           return (
             <g key={ball.id} role="button" tabIndex={0} aria-label={ball.label} aria-pressed={on} onClick={() => onSelect(ball.id)} onKeyDown={press(() => onSelect(ball.id))} style={{ cursor: 'pointer', outline: 'none' }}>
-              <line x1="110" y1="110" x2={110 + end.x} y2={110 + end.y} stroke={ball.colour} strokeWidth={on ? 3 : 1.6} strokeLinecap="round" opacity={on || !selected ? 1 : 0.7} />
-              <circle cx={110 + end.x} cy={110 + end.y} r={on ? 5 : 3.5} fill={ball.colour} stroke={on ? '#fff' : 'rgba(16,18,17,0.7)'} strokeWidth={on ? 1.5 : 0.8} />
+              <line x1="110" y1="110" x2={svgN(110 + end.x)} y2={svgN(110 + end.y)} stroke={ball.colour} strokeWidth={on ? 3 : 1.6} strokeLinecap="round" opacity={on || !selected ? 1 : 0.7} />
+              <circle cx={svgN(110 + end.x)} cy={svgN(110 + end.y)} r={on ? 5 : 3.5} fill={ball.colour} stroke={on ? '#fff' : 'rgba(16,18,17,0.7)'} strokeWidth={on ? 1.5 : 0.8} />
             </g>
           );
         })}

@@ -78,7 +78,7 @@ export default function AcademyScreen() {
 
             {data.next && (
               <View style={[styles.card, { borderLeftColor: colors.gold }]}>
-                <Text style={[fonts.small, { color: colors.gold, fontWeight: '700' }]}>{data.next.kicker}</Text>
+                <Text style={[fonts.small, { color: colors.forest, fontWeight: '700' }]}>{data.next.kicker}</Text>
                 <Text style={styles.level}>{data.next.title}</Text>
                 <Text style={[fonts.small, { marginTop: 4 }]}>{data.next.detail}</Text>
                 <Pressable onPress={() => openNext(data.next!.href)} style={styles.primaryBtn}>
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#111936', borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: TEAL, padding: spacing.lg,
   },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  level: { color: colors.gold, fontFamily: display.heavy, fontSize: 28, textTransform: 'uppercase', marginTop: 2 },
+  level: { color: colors.forest, fontFamily: display.heavy, fontSize: 28, textTransform: 'uppercase', marginTop: 2 },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.surface2, marginTop: spacing.md, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.gold },
   lessonRow: {
@@ -181,5 +181,5 @@ const styles = StyleSheet.create({
   outlineBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md,
   },
-  outlineBtnText: { color: colors.brandSky, fontSize: 15, fontWeight: '700' },
+  outlineBtnText: { color: colors.forest, fontSize: 15, fontWeight: '700' },
 });

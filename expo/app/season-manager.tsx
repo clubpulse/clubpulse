@@ -117,7 +117,7 @@ export default function SeasonManagerScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        {!status && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!status && !error && <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.xxl }} />}
         {error && <View style={[styles.card, { borderColor: colors.danger }]}><Text style={fonts.regular}>{error}</Text></View>}
         {status?.note && <Text style={fonts.small}>{status.note}</Text>}
 
@@ -151,9 +151,9 @@ export default function SeasonManagerScreen() {
             <Text style={fonts.small}>Top batter: {result.report.topBatter.name}, {result.report.topBatter.runs}</Text>
             <Text style={fonts.small}>Top bowler: {result.report.topBowler.name}, {result.report.topBowler.wickets} wickets</Text>
             <Text style={[fonts.regular, { marginTop: 6 }]}>{result.report.note}</Text>
-            {result.amount + result.bonus > 0 && <Text style={[fonts.title, { color: colors.gold, marginTop: 6 }]}>+{result.amount + result.bonus} Scores</Text>}
+            {result.amount + result.bonus > 0 && <Text style={[fonts.title, { color: colors.forest, marginTop: 6 }]}>+{result.amount + result.bonus} Scores</Text>}
             {result.capped && result.amount + result.bonus === 0 && <Text style={[fonts.small, { marginTop: 6 }]}>Weekly Scores limit reached.</Text>}
-            {result.card && <Text style={[fonts.regular, { color: colors.gold, marginTop: 6 }]}>League champions. You earned a scratch card.</Text>}
+            {result.card && <Text style={[fonts.regular, { color: colors.forest, marginTop: 6 }]}>League champions. You earned a scratch card.</Text>}
           </View>
         )}
 
@@ -244,7 +244,7 @@ export default function SeasonManagerScreen() {
                         </View>
                       </Pressable>
                     ))}
-                    {problem && <Text style={[fonts.small, { color: colors.gold }]}>{problem}</Text>}
+                    {problem && <Text style={[fonts.small, { color: colors.forest }]}>{problem}</Text>}
                     <Pressable onPress={play} disabled={!!problem || busy} style={[styles.goldBtn, !!problem && { opacity: 0.4 }]} accessibilityRole="button">
                       {busy ? <ActivityIndicator color={colors.background} /> : <Text style={styles.goldBtnText}>Play match {season.match}</Text>}
                     </Pressable>
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   tabOn: { backgroundColor: colors.brandPrimary },
   tabText: { color: colors.textMuted as string, fontSize: 13, fontWeight: '700' },
   pickRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  link: { color: colors.brandSky, fontSize: 13, fontWeight: '700' },
+  link: { color: colors.forest, fontSize: 13, fontWeight: '700' },
   player: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border as string, padding: spacing.md },
   playerOn: { borderColor: colors.brandSky, backgroundColor: colors.brandPrimaryDim },
   playerName: { color: colors.text, fontSize: 15, fontWeight: '700' },

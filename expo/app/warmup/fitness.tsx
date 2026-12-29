@@ -25,7 +25,7 @@ export default function FitnessScreen() {
         <Text style={fonts.small}>Strength, mobility and speed. One age group at a time.</Text>
         {data?.review && <Text style={styles.note}>A qualified coach reviews this before it is used with a group.</Text>}
         {error && <Text style={{ color: colors.danger }}>{error}</Text>}
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.forest} />}
         <View style={styles.row}>
           {data?.bands.map((b) => (
             <Pressable key={b.key} onPress={() => setBand(b.key)} style={[styles.chip, band === b.key && styles.chipOn]}>
@@ -52,7 +52,7 @@ export default function FitnessScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  note: { color: colors.gold, lineHeight: 20 },
+  note: { color: colors.forest, lineHeight: 20 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderWidth: 1, borderColor: colors.navyBorder, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 12 },
   chipOn: { backgroundColor: colors.gold, borderColor: colors.gold },

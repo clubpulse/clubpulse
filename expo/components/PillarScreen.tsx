@@ -78,7 +78,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
             <Text style={styles.earnText}>{EARN[key]}</Text>
           </View>
           <Text style={styles.earnLink}>My tasks</Text>
-          <Feather name="chevron-right" size={16} color={colors.gold} />
+          <Feather name="chevron-right" size={16} color={colors.forest} />
         </Pressable>}
 
         {/* Warm-Up opens with the thought for the day */}
@@ -86,12 +86,12 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
         {key === 'wellness' && (
           <Pressable onPress={() => open('/warmup/fitness')} accessibilityRole="button" accessibilityLabel="Fitness basics. Strength, mobility and speed by age group."
             style={({ pressed }) => [styles.earn, pressed && { opacity: 0.75 }]}>
-            <Feather name="activity" size={22} color={colors.gold} />
+            <Feather name="activity" size={22} color={colors.forest} />
             <View style={{ flex: 1 }}>
               <Text style={styles.earnTitle}>Fitness basics</Text>
               <Text style={styles.earnText}>Strength, mobility and speed, by age group.</Text>
             </View>
-            <Feather name="chevron-right" size={16} color={colors.gold} />
+            <Feather name="chevron-right" size={16} color={colors.forest} />
           </Pressable>
         )}
 
@@ -172,9 +172,9 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: 22, paddingBottom: spacing.xxl },
   earn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: 8, borderLeftWidth: 3, borderLeftColor: colors.gold, backgroundColor: '#111936', paddingHorizontal: spacing.md, paddingVertical: 10 },
-  earnTitle: { fontFamily: pillarDisplay.bold, fontSize: 17, color: colors.gold, letterSpacing: 0.4, textTransform: 'uppercase' },
+  earnTitle: { fontFamily: pillarDisplay.bold, fontSize: 17, color: colors.forest, letterSpacing: 0.4, textTransform: 'uppercase' },
   earnText: { fontSize: 13, lineHeight: 18, color: colors.text },
-  earnLink: { fontSize: 13, fontWeight: '700', color: colors.gold },
+  earnLink: { fontSize: 13, fontWeight: '700', color: colors.forest },
   section: { fontFamily: pillarDisplay.heavy, fontSize: 22, lineHeight: 24, color: colors.text, letterSpacing: 0.2, textTransform: 'uppercase', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: HAIR },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: HAIR },
   rowIcon: { width: 28, alignItems: 'center' },

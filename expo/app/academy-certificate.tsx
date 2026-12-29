@@ -24,7 +24,7 @@ export default function CertificateScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        {!cert && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!cert && !error && <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.xxl }} />}
         {error && <Text style={styles.para}>{error}</Text>}
         {cert && (
           <>
@@ -49,10 +49,10 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
   para: { fontSize: 15, lineHeight: 23, color: colors.text },
   paper: { borderRadius: radius.lg, borderWidth: 2, borderColor: colors.gold, backgroundColor: colors.navyLight, padding: spacing.xl, alignItems: 'center', gap: spacing.sm },
-  eyebrow: { color: colors.gold, fontWeight: '800', letterSpacing: 2, fontSize: 12 },
+  eyebrow: { color: colors.forest, fontWeight: '800', letterSpacing: 2, fontSize: 12 },
   small: { ...fonts.small, textAlign: 'center' },
   name: { fontFamily: display.heavy, fontSize: 28, color: colors.text, textAlign: 'center' },
-  title: { fontFamily: display.bold, fontSize: 22, color: colors.gold, textAlign: 'center' },
+  title: { fontFamily: display.bold, fontSize: 22, color: colors.forest, textAlign: 'center' },
   btn: { backgroundColor: colors.gold, borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: colors.background, fontWeight: '800', fontSize: 15 },
 });

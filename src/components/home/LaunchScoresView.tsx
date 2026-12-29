@@ -13,7 +13,7 @@ export function LaunchScoresView({ data, kitDiscountsOpen }: { data: LaunchScore
         <div className="v8-mast-copy" aria-label="Scores balance" role="group">
           <p className="v8-eyebrow" data-tone="lime">READY TO SPEND</p>
           <h1 className="v8-h1 v8-num stat-num">{formatScores(data.balance)}</h1>
-          <p className="v8-lede">Spendable Scores in your wallet</p>
+          <p className="v8-lede">Spendable Scores in your wallet. 100 Scores = £1.</p>
         </div>
         <div className="v8-focus-ctas">
           <Link href="/marketplace" className="v8-btn" data-variant="primary">Redeem Scores</Link>

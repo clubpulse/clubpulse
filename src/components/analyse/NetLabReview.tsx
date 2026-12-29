@@ -98,9 +98,9 @@ export function NetLabReview({ session, selected, onSelect, onRuns, onWicket, on
               <p className="v8-eyebrow" data-tone="amber">{current.label}</p>
               <p className="v8-nl-headline">{current.wicket ? 'Wicket' : `${current.scoredRuns} ${current.scoredRuns === 1 ? 'run' : 'runs'}`}</p>
               <p className="v8-nl-quiet">{current.note ?? stateCopy(current.state)}</p>
-              {current.ballSpeedKph !== null && <p className="v8-nl-quiet">Estimated from the pitch calibration and the video tracking. Not radar-validated. A range and confidence are not stored for this ball.</p>}
+              {current.ballSpeedKph !== null && <p className="v8-nl-quiet">Estimated pace is the instantaneous speed at release, from the pitch calibration and the video tracking. Not radar-validated. A range and confidence are not stored for this ball.</p>}
               <dl className="v8-nl-facts">
-                <div><dt>Estimated pace</dt><dd className="v8-num">{speed(current.ballSpeedKph)}</dd></div>
+                <div><dt>Estimated pace at release</dt><dd className="v8-num">{speed(current.ballSpeedKph)}</dd></div>
                 <div><dt>Shot speed</dt><dd className="v8-num">{speed(current.shotSpeedKph)}</dd></div>
                 <div><dt>Line</dt><dd>{current.lineLabel ?? 'Not yet'}</dd></div>
                 <div><dt>Length</dt><dd>{current.lengthLabel ?? 'Not yet'}</dd></div>

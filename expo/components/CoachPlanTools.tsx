@@ -121,7 +121,7 @@ export function CoachPlanBuilder({ players, squads, onDone }: { players: Builder
       </View>
 
       {error && <Text style={{ color: '#F8509A' }}>{error}</Text>}
-      {done && <Text style={{ color: colors.gold }}>{done}</Text>}
+      {done && <Text style={{ color: colors.forest }}>{done}</Text>}
 
       {preview && (
         <View style={styles.card}>

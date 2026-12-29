@@ -14,7 +14,7 @@ import { colors } from '../../constants/theme';
 export default function FindCoachScreen() {
   const { isJunior, loading } = useRoles();
   if (loading) {
-    return <SafeAreaView style={styles.safe} edges={['bottom']}><View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View></SafeAreaView>;
+    return <SafeAreaView style={styles.safe} edges={['bottom']}><View style={styles.center}><ActivityIndicator size="large" color={colors.forest} /></View></SafeAreaView>;
   }
   if (isJunior) {
     return <SafeAreaView style={styles.safe} edges={['bottom']}><View style={styles.pad}><JuniorCommunity tint="#60A5FA" /></View></SafeAreaView>;

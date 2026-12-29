@@ -207,7 +207,7 @@ function ProfileLink({ label, onPress }: { label: string; onPress: () => void })
       style={({ pressed }) => [styles.profileLink, pressed && { opacity: 0.7 }]}
     >
       <Text style={fonts.regular}>{label}</Text>
-      <Text style={{ color: colors.brandSky, fontSize: 18 }}>›</Text>
+      <Text style={{ color: colors.forest, fontSize: 18 }}>›</Text>
     </Pressable>
   );
 }

@@ -132,7 +132,7 @@ export function createFigure(tpl: Template, look: Look): Figure {
   const at = (b: THREE.Vector3, l: number, u: number, f: number) => b.clone().addScaledVector(mLeft, l * scale).addScaledVector(mUp, u * scale).addScaledVector(mFwd, f * scale);
   const m = {
     pad: keep(std(0xf2efe5, 0.62)), rib: keep(std(0xdcd8c8, 0.7)), strap: keep(std(0x2b2d33, 0.8)), helm: keep(std(look.kind === 'bowler' ? 0x1f3a82 : 0x1b2a5c, 0.38, 0.1)), bar: keep(std(0x9aa0aa, 0.35, 0.8)),
-    cap: keep(std(look.cap, 0.82)), glove: keep(std(look.kind === 'keeper' ? 0xcdbb83 : 0xe9e5d6, 0.7)), blade: keep(new THREE.MeshStandardMaterial({ map: woodMap(), color: 0xf3dfae, roughness: 0.55 })), grip: keep(std(0x1f2230, 0.85)),
+    cap: keep(std(look.cap, 0.82)), glove: keep(std(look.kind === 'keeper' ? 0xcdbb83 : 0xe9e5d6, 0.7)), blade: keep(new THREE.MeshStandardMaterial({ map: woodMap(), color: 0xc9a15a, roughness: 0.5 })), grip: keep(std(0x1f2230, 0.85)),
   };
   const heavy = look.kind === 'batter' || look.kind === 'keeper';
   if (heavy) {

@@ -62,7 +62,7 @@ export default function SafeguardingScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={inTab ? ['top'] : undefined}>
         {!inTab && <Stack.Screen options={{ title: 'Safeguarding', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text }} />}
-        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={colors.forest} /></View>
       </SafeAreaView>
     );
   }
@@ -302,7 +302,7 @@ function PolicyRow({ label, icon }: { label: string; icon: string }) {
     <Pressable style={({ pressed }) => [styles.policyRow, pressed && { opacity: 0.7 }]}>
       <Glyph e={icon} size={18} />
       <Text style={[fonts.regular, { flex: 1 }]}>{label}</Text>
-      <Text style={{ color: colors.brandSky, fontSize: 16 }}>›</Text>
+      <Text style={{ color: colors.forest, fontSize: 16 }}>›</Text>
     </Pressable>
   );
 }
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
-  addChildText: { color: colors.brandSky, fontWeight: '600', fontSize: 13 },
+  addChildText: { color: colors.forest, fontWeight: '600', fontSize: 13 },
   safe: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: spacing.lg },
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  juniorAvatarText: { color: colors.brandSky, fontWeight: '700', fontSize: 15 },
+  juniorAvatarText: { color: colors.forest, fontWeight: '700', fontSize: 15 },
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 4,

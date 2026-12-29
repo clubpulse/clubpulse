@@ -118,6 +118,8 @@ describe('Today view', () => {
     expect(today).toContain('v8-list');
     expect(today).toContain('Recent sessions');
     expect(today).toContain('v8-home-sessions');
+    expect(today).toContain('/sessions/r-');
+    expect(today).toContain('describeKind');
   });
   it('has the compact One Fix card with the same Why sheet', () => {
     for (const t of ['Technical focus', 'Say to yourself', 'Practise this in nets', 'Why?', 'v8-focus', 'v8-num', 'role="dialog"']) expect(fix).toContain(t);

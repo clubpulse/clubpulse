@@ -190,7 +190,7 @@ export default function ProfileScreen() {
           </View>
         )}
 
-        {note && <Text style={[fonts.small, { color: colors.gold }]} accessibilityRole="alert">{note}</Text>}
+        {note && <Text style={[fonts.small, { color: colors.forest }]} accessibilityRole="alert">{note}</Text>}
 
         {profile.mine ? (
           editing ? (

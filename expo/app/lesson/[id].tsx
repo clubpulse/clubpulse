@@ -106,12 +106,12 @@ export default function LessonScreen() {
           <Text style={fonts.title}>Try it</Text>
           <Text style={[fonts.regular, { marginTop: spacing.sm, lineHeight: 21 }]}>{lesson.tryIt}</Text>
           <Pressable disabled={!lesson.clip?.url} onPress={() => lesson.clip?.url && Linking.openURL(lesson.clip.url)} style={{ marginTop: spacing.md, minHeight: 120, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brandSky, alignItems: 'center', justifyContent: 'center', padding: spacing.md }}>
-            <Ionicons name="play-circle-outline" size={36} color={colors.brandSky} />
+            <Ionicons name="play-circle-outline" size={36} color={colors.forest} />
             <Text style={[fonts.small, { marginTop: 8, textAlign: 'center' }]}>{lesson.clip?.url ? (lesson.clip.title || 'Play clip') : (lesson.clip?.title || 'A short clip from a SHIFTUP session can be played here.')}</Text>
           </Pressable>
           {lesson.feedback && (
             <View style={{ marginTop: spacing.md }}>
-              <Text style={[fonts.small, { color: colors.gold, fontWeight: '700' }]}>From your coach</Text>
+              <Text style={[fonts.small, { color: colors.forest, fontWeight: '700' }]}>From your coach</Text>
               <Text style={[fonts.regular, { marginTop: 4 }]}>{lesson.feedback.note}</Text>
               <Text style={[fonts.small, { marginTop: 4 }]}>Focus. {lesson.feedback.focus}</Text>
             </View>
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   pointNum: {
     width: 22, height: 22, borderRadius: 11, backgroundColor: colors.brandPrimaryDim, alignItems: 'center', justifyContent: 'center', marginTop: 1,
   },
-  pointNumText: { color: colors.brandSky, fontSize: 12, fontWeight: '700' },
+  pointNumText: { color: colors.forest, fontSize: 12, fontWeight: '700' },
   question: { color: colors.text, fontSize: 15, fontWeight: '600', lineHeight: 21 },
   option: { borderRadius: radius.sm, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 11, paddingHorizontal: 12, marginTop: 8 },
   optionPicked: { borderColor: colors.brandSky, backgroundColor: colors.brandPrimaryDim },
@@ -213,5 +213,5 @@ const styles = StyleSheet.create({
   outlineBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md,
   },
-  outlineBtnText: { color: colors.brandSky, fontSize: 15, fontWeight: '700' },
+  outlineBtnText: { color: colors.forest, fontSize: 15, fontWeight: '700' },
 });

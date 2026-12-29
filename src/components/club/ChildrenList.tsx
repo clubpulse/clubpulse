@@ -72,6 +72,10 @@ export default function ChildrenList({ initialChildren }: Props) {
                 </div>
                 <div className="p10c-muted">
                   {child.links.length} parent/guardian · {grantedCount}/{ALL_CONSENT_TYPES.length} consents
+                  {' · '}
+                  <span className="p10c-consent-state" data-state={grantedCount === ALL_CONSENT_TYPES.length ? 'complete' : 'pending'}>
+                    {grantedCount === ALL_CONSENT_TYPES.length ? 'Consents complete' : 'Decisions needed'}
+                  </span>
                 </div>
               </div>
               <span className="p10c-tag">{isExpanded ? 'Hide' : 'Show'}</span>

@@ -116,7 +116,7 @@ export default function ScratchCardsScreen() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}
       >
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.xxl }} />}
 
         {error && (
           <View style={[styles.card, { borderColor: colors.danger }]}>
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   cardTitle: { color: colors.text, fontSize: 16, fontWeight: '800', marginBottom: spacing.sm },
   prizeCard: { alignItems: 'center', borderColor: colors.gold },
   prizeIcon: { fontSize: 48 },
-  prizeTitle: { color: colors.gold, fontFamily: display.heavy, fontSize: 20, textAlign: 'center', marginTop: 4 },
+  prizeTitle: { color: colors.forest, fontFamily: display.heavy, fontSize: 20, textAlign: 'center', marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
   rowIcon: { fontSize: 26, width: 32, textAlign: 'center' },
   rowTitle: { color: colors.text, fontSize: 15, fontWeight: '600' },
@@ -265,5 +265,5 @@ const styles = StyleSheet.create({
   outlineBtn: { borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 10, paddingHorizontal: 28, marginTop: spacing.md },
   outlineBtnText: { color: colors.text, fontSize: 14, fontWeight: '700' },
   chanceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 6 },
-  chance: { color: colors.brandSky, fontSize: 15, fontWeight: '800' },
+  chance: { color: colors.forest, fontSize: 15, fontWeight: '800' },
 });

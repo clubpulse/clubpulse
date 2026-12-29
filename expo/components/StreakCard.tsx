@@ -36,7 +36,7 @@ export function StreakCard({ streakDay, onUsed }: { streakDay: number; onUsed: (
         </View>
       </View>
       <Pressable onPress={useShield} disabled={loading} accessibilityRole="button" style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]}>
-        {loading ? <ActivityIndicator color={colors.gold} /> : <Text style={styles.buttonText}>Use streak shield ({SHIELD_COST} Scores)</Text>}
+        {loading ? <ActivityIndicator color={colors.forest} /> : <Text style={styles.buttonText}>Use streak shield ({SHIELD_COST} Scores)</Text>}
       </Pressable>
     </Card>
   );

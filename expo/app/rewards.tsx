@@ -213,7 +213,7 @@ export default function RewardsScreen() {
         <View style={styles.head}>
           <Text accessibilityRole="header" style={styles.title}>Rewards</Text>
         </View>
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.xxl }} />}
         {error && (
           <View style={styles.card}>
             <Text style={fonts.regular}>{error}</Text>
@@ -345,5 +345,5 @@ const styles = StyleSheet.create({
   outlineBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md,
   },
-  outlineBtnText: { color: colors.brandSky, fontSize: 15, fontWeight: '700' },
+  outlineBtnText: { color: colors.forest, fontSize: 15, fontWeight: '700' },
 });

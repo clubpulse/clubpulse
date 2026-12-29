@@ -71,7 +71,7 @@ export default function ResetPasswordScreen() {
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Text style={[fonts.heading, { textAlign: 'center' }]}>Choose a new password</Text>
 
-        {stage === 'checking' && <ActivityIndicator size="large" color={colors.gold} />}
+        {stage === 'checking' && <ActivityIndicator size="large" color={colors.forest} />}
 
         {stage === 'invalid' && (
           <>
@@ -115,7 +115,7 @@ export default function ResetPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.navy },
+  safe: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
   input: {
     backgroundColor: colors.navyLight, color: colors.text, borderRadius: radius.md, borderWidth: 1,

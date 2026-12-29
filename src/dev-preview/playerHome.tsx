@@ -11,7 +11,7 @@ import { defaultOneFix, whyBullets } from '@/lib/coach/one-fix';
 import { fixtures } from './fixtures';
 
 const Label = ({ children }: { children: ReactNode }) => (
-  <p style={{ margin: '0 0 8px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#C6FF1A', fontFamily: 'Inter, sans-serif' }}>Synthetic fixture: {children}</p>
+  <p style={{ margin: '0 0 8px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#10251E', fontFamily: 'Inter, sans-serif' }}>Synthetic fixture: {children}</p>
 );
 const Box = ({ label, children }: { label: string; children: ReactNode }) => (
   <section style={{ padding: 16 }}><Label>{label}</Label>{children}</section>
@@ -22,10 +22,10 @@ const card = { ...defaultOneFix('Front foot'), title: 'Land and hold the front f
 // fall in the last seven days (28, 26 and 23 December), the latest mark of 72 is up 3 on the 69 before it, and nine clips are analysed in all.
 // The pose still is cleared product media and stands in for the frame of a clip; it is not a measurement.
 const history = [
-  { id: 'a', date: '28 Dec 2026', mark: 72 },
-  { id: 'b', date: '26 Dec 2026', mark: 69 },
-  { id: 'c', date: '23 Dec 2026', mark: 70 },
-  { id: 'd', date: '16 Dec 2026', mark: 64 },
+  { id: 'a', date: '28 Dec 2026', mark: 72, kind: 'Batting · drive · side-on', href: '/dev-preview/analysis-result' },
+  { id: 'b', date: '26 Dec 2026', mark: 69, kind: 'Batting · drive · side-on', href: '/dev-preview/analysis-result' },
+  { id: 'c', date: '23 Dec 2026', mark: 70, kind: 'Bowling · side-on', href: '/dev-preview/analysis-result' },
+  { id: 'd', date: '16 Dec 2026', mark: 64, kind: 'Batting · drive · side-on', href: '/dev-preview/analysis-result' },
 ];
 const populated = {
   firstName: 'Sample', weekday: 'Tuesday', thought: 'Watch the ball, not the bowler.',

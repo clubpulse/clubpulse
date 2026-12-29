@@ -196,7 +196,7 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
 
       {loading && !error && (
         <View style={styles.cover} pointerEvents="none">
-          <ActivityIndicator size="large" color={colors.gold} />
+          <ActivityIndicator size="large" color={colors.forest} />
         </View>
       )}
 

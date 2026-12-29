@@ -10,7 +10,7 @@ import { AnalysisResultView } from '@/components/analyse/AnalysisResultView';
 import { balls, replayData, sidePose, SIZE, batMetrics, comparison, trend } from './fixtures';
 
 const Label = ({ children }: { children: ReactNode }) => (
-  <p style={{ margin: '0 0 8px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#C6FF1A', fontFamily: 'Inter, sans-serif' }}>Synthetic fixture: {children}</p>
+  <p style={{ margin: '0 0 8px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#10251E', fontFamily: 'Inter, sans-serif' }}>Synthetic fixture: {children}</p>
 );
 const Box = ({ label, children }: { label: string; children: ReactNode }) => (
   <section style={{ padding: 16 }}><Label>{label}</Label>{children}</section>
@@ -68,6 +68,7 @@ export function AnalysisResultPreview() {
         pose={sidePose} poseSize={SIZE} metrics={batMetrics}
         focus={{ heading: 'Keep the head over the front knee', cue: 'Let the front knee bend as you step so your head stays over it at contact. Film another side-on drive to check.' }}
         measuredKey="contact" comparison={comparison} trend={trend} replayHref="/dev-preview/replay-3d" drillsHref="/dev-preview/academy-home"
+        mode="batting" hand="right" view="side" shot="drive"
       />
     </Box>
   );

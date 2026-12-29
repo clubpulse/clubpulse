@@ -7,8 +7,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
-import type { Landmark, MetricResult } from '@/lib/analysis/pose-metrics';
+import type { Hand, Landmark, MetricResult, Mode, ShotType, View } from '@/lib/analysis/pose-metrics';
 import type { Comparison, Trend } from '@/lib/analysis/compare';
+import { getReference } from '@/lib/analysis/reference';
 import { PhaseStill } from '@/components/analyse/PhaseStill';
 import { ComparisonPanel } from '@/components/analyse/ComparisonPanel';
 
@@ -40,6 +41,10 @@ export type AnalysisResultProps = {
   onOpenReplay?: () => void;
   /** Which moment the metrics and the figure belong to (the measured key position). Defaults to the last moment. */
   measuredKey?: string;
+  mode?: Mode;
+  hand?: Hand;
+  view?: View;
+  shot?: ShotType;
 };
 
 const SPEEDS = [0.25, 0.5, 1] as const;
@@ -63,6 +68,13 @@ export function AnalysisResultView(p: AnalysisResultProps) {
   const step = 1 / 30;
   const active = p.moments.reduce((a, m) => (Math.abs(m.at - t) < Math.abs(a.at - t) ? m : a), p.moments[0]);
   if (!active) return null;
+  const measuredLabel = (measured ?? active).label;
+  const frameCaption = measuredLabel.toLowerCase() === 'contact' ? 'Contact frame' : `Measured frame at ${measuredLabel.toLowerCase()}`;
+  const mode = p.mode ?? 'batting';
+  const hand = p.hand ?? 'right';
+  const view = p.view ?? 'side';
+  const reference = getReference(mode, mode === 'batting' ? (p.shot ?? 'drive') : undefined, view);
+  const otherView: View = view === 'side' ? 'front' : 'side';
 
   return (
     <div className="v8-ar v8-studio">
@@ -139,15 +151,45 @@ export function AnalysisResultView(p: AnalysisResultProps) {
             <p className="v8-ar-cue">{p.focus.cue}</p>
           </div>
           <div className="v8-ar-fig">
-            <p className="v8-eyebrow">Your figure at {(measured ?? active).label.toLowerCase()}</p>
+            <p className="v8-eyebrow">{frameCaption}</p>
             <PhaseStill
               src={p.contactStill ?? p.poster}
               pose={p.pose}
               metrics={p.metrics}
+              mode={mode}
+              hand={hand}
+              view={view}
+              shot={mode === 'batting' ? (p.shot ?? 'drive') : undefined}
               overlay={p.overlayStill ?? false}
-              label={`Contact frame at ${(measured ?? active).label.toLowerCase()}`}
+              label={frameCaption}
             />
             <p className="v8-ar-legend">Gold is on target, amber is close, red needs work. Readings are estimates from the video, not a coaching verdict.</p>
+          </div>
+          <div className="v8-ar-ref">
+            <p className="v8-eyebrow">{reference.title}</p>
+            <p className="v8-ar-cue">{reference.moment}. No cleared photograph of the textbook position is available. The ranges in the measurements are the same coaching targets.</p>
+            <p className="v8-ar-legend">The textbook ranges are for a {hand === 'right' ? 'right' : 'left'}-handed player seen {view === 'side' ? 'side-on' : 'front-on'}, so the clip may face the other way.</p>
+            <details>
+              <summary>What the textbook says</summary>
+              <ul>
+                {reference.checkpoints.map((point) => <li key={point}>{point}</li>)}
+              </ul>
+              {reference.sources.length > 0 ? (
+                <p className="v8-ar-legend">
+                  Based on:{' '}
+                  {reference.sources.map((sourceItem, i) => (
+                    <span key={sourceItem.url}>
+                      {i > 0 && '; '}
+                      <a href={sourceItem.url} target="_blank" rel="noreferrer">{sourceItem.label}</a>
+                    </span>
+                  ))}
+                  , and standard coaching practice.
+                </p>
+              ) : (
+                <p className="v8-ar-legend">Based on standard coaching practice.</p>
+              )}
+            </details>
+            <p className="v8-ar-legend">Film a {otherView === 'side' ? 'side-on' : 'front-on'} clip to have this side of your technique measured too.</p>
           </div>
           <div className="v8-ar-links">
             {p.onOpenReplay && <button type="button" className="v8-btn" data-variant="primary" onClick={p.onOpenReplay}>Open 3D replay</button>}

@@ -16,7 +16,7 @@ export function WalletCard({ wallet, loading }: { wallet: Wallet | null; loading
     <Card>
       <Text style={styles.label}>YOUR SCORES</Text>
       {loading ? (
-        <ActivityIndicator size="large" color={colors.gold} style={{ alignSelf: 'flex-start' }} />
+        <ActivityIndicator size="large" color={colors.forest} style={{ alignSelf: 'flex-start' }} />
       ) : (
         <>
           <Text style={[fonts.big, tabularNums]}>{total.toLocaleString('en-GB')}</Text>
@@ -24,11 +24,11 @@ export function WalletCard({ wallet, loading }: { wallet: Wallet | null; loading
           <View style={styles.row}>
             <View style={styles.tile}>
               <Text style={styles.tileLabel}>Flexi</Text>
-              <Text style={[fonts.title, tabularNums]}>{flexi.toLocaleString('en-GB')}</Text>
+              <Text style={[fonts.title, tabularNums, { color: '#F5F4EF' }]}>{flexi.toLocaleString('en-GB')}</Text>
             </View>
             <View style={styles.tile}>
               <Text style={styles.tileLabel}>Reward</Text>
-              <Text style={[fonts.title, tabularNums]}>{reward.toLocaleString('en-GB')}</Text>
+              <Text style={[fonts.title, tabularNums, { color: '#F5F4EF' }]}>{reward.toLocaleString('en-GB')}</Text>
             </View>
           </View>
         </>
@@ -38,8 +38,8 @@ export function WalletCard({ wallet, loading }: { wallet: Wallet | null; loading
 }
 
 const styles = StyleSheet.create({
-  label: { ...fonts.small, letterSpacing: 1, marginBottom: spacing.sm, color: colors.gold },
+  label: { ...fonts.small, letterSpacing: 1, marginBottom: spacing.sm, color: colors.forest },
   row: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
-  tile: { flex: 1, backgroundColor: colors.navy, borderRadius: radius.md, padding: spacing.md },
-  tileLabel: { ...fonts.small, marginBottom: spacing.xs },
+  tile: { flex: 1, backgroundColor: colors.forest, borderRadius: radius.md, padding: spacing.md },
+  tileLabel: { ...fonts.small, marginBottom: spacing.xs, color: 'rgba(245,244,239,0.78)' },
 });

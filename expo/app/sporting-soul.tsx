@@ -44,7 +44,7 @@ export default function SportingSoulScreen() {
             </Card>
             <Text style={styles.narrative}>{soul.narrative}</Text>
             <Card>
-              <Text style={[fonts.small, { color: colors.gold, letterSpacing: 1 }]}>YOUR REWARD</Text>
+              <Text style={[fonts.small, { color: colors.forest, letterSpacing: 1 }]}>YOUR REWARD</Text>
               <Text style={[fonts.regular, { marginTop: spacing.xs }]}>{soul.rewardTrigger}</Text>
             </Card>
           </>
@@ -62,9 +62,9 @@ export default function SportingSoulScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.navy },
+  safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg },
-  headline: { color: colors.gold, fontFamily: display.heavy, fontSize: 23 },
+  headline: { color: colors.forest, fontFamily: display.heavy, fontSize: 23 },
   achievement: { ...fonts.regular, marginTop: spacing.sm },
   narrative: { ...fonts.regular, lineHeight: 24 },
   button: { backgroundColor: colors.gold, borderRadius: 8, minHeight: 48, paddingVertical: spacing.md, alignItems: 'center', justifyContent: 'center' },

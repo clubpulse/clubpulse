@@ -20,7 +20,7 @@ import type { ChildWithConsents } from '@/lib/types/parent';
 import type { CoachWithProfile } from '@/lib/admin/coach-service';
 
 const Label = ({ children }: { children: ReactNode }) => (
-  <p style={{ margin: '0 0 8px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#C6FF1A', fontFamily: 'Inter, sans-serif' }}>Synthetic fixture: {children}</p>
+  <p style={{ margin: '0 0 8px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#10251E', fontFamily: 'Inter, sans-serif' }}>Synthetic fixture: {children}</p>
 );
 const Box = ({ label, children }: { label: string; children: ReactNode }) => <section style={{ padding: 16 }}><Label>{label}</Label>{children}</section>;
 
@@ -112,7 +112,7 @@ export function JuniorRecordPreview() {
   return (
     <Box label="a junior record and consent choices, invented details">
       <div style={{ maxWidth: 680, margin: '0 auto', fontFamily: "'Inter', sans-serif" }}>
-        <p><span style={{ color: '#C6FF1A' }}>My Juniors</span></p>
+        <p><span style={{ color: '#10251E' }}>My Juniors</span></p>
         <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, marginBottom: 4 }}>Sample Junior B</h1>
         <p style={{ marginTop: 0, opacity: 0.75 }}>Linked · Guardian</p>
         <div style={card}>
@@ -139,7 +139,7 @@ const child = (id: string, first: string, dob: string, granted: string[], withdr
 
 export function ConsentPreview({ state }: { state: 'populated' | 'empty' }) {
   const kids = state === 'empty' ? [] : [
-    child('c1', 'Alex', '2013-05-01', ['general_participation', 'data_processing', 'medical_treatment', 'travel'], ['photo_video'], true),
+    child('c1', 'Alex', '2013-05-01', ['general_participation', 'photo_video', 'data_processing', 'medical_treatment', 'travel', 'social_media', 'coaching_observation'], [], true),
     child('c2', 'Sam', '2015-09-01', ['general_participation'], [], false),
   ];
   return <Box label={`consent and safeguarding list, ${state}`}><div style={{ maxWidth: 760 }}><ChildrenList initialChildren={kids} />{state === 'populated' && <PreOpen />}</div></Box>;

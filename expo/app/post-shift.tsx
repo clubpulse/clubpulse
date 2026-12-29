@@ -92,7 +92,7 @@ export default function PostShiftScreen() {
             <Text style={styles.primaryText}>Post another</Text>
           </Pressable>
           <Pressable onPress={() => router.back()} accessibilityRole="button" style={{ minHeight: touch.min, justifyContent: 'center', paddingHorizontal: spacing.md }}>
-            <Text style={{ color: colors.brandSky, fontWeight: '600' }}>Done</Text>
+            <Text style={{ color: colors.forest, fontWeight: '600' }}>Done</Text>
           </Pressable>
         </View>
       </SafeAreaView>

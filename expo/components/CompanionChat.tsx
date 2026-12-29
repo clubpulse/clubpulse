@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ActivityIndicator } from './LogoLoader';
-import { colors, fonts, radius, spacing, v7 } from '../constants/theme';
+import { colors, fonts, radius, spacing } from '../constants/theme';
 import type { CompanionMessage } from '../hooks/useCompanion';
 
 type Props = {
@@ -27,7 +27,7 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
       <View style={styles.header}>
         <Text style={fonts.heading} accessibilityRole="header">Coach AI</Text>
         {messages.length > 0 && (
-          <Pressable onPress={onReset} disabled={sending} accessibilityRole="button" accessibilityLabel="Start a new chat" hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.gold }}>New chat</Text></Pressable>
+          <Pressable onPress={onReset} disabled={sending} accessibilityRole="button" accessibilityLabel="Start a new chat" hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.forest, fontWeight: '700' }}>New chat</Text></Pressable>
         )}
       </View>
 
@@ -44,10 +44,10 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
         }
         renderItem={({ item }) => (
           <View style={[styles.bubble, item.role === 'user' ? styles.user : styles.assistant]}>
-            <Text style={{ color: colors.text, lineHeight: 21 }}>{item.content}</Text>
+            <Text style={{ color: item.role === 'user' ? '#F5F4EF' : colors.text, lineHeight: 21 }}>{item.content}</Text>
           </View>
         )}
-        ListFooterComponent={sending ? <ActivityIndicator color={colors.gold} style={{ alignSelf: 'flex-start', margin: spacing.sm }} /> : null}
+        ListFooterComponent={sending ? <ActivityIndicator color={colors.forest} style={{ alignSelf: 'flex-start', margin: spacing.sm }} /> : null}
       />
 
       {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
@@ -74,8 +74,8 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   bubble: { maxWidth: '85%', padding: spacing.md, borderRadius: 8 },
-  user: { alignSelf: 'flex-end', backgroundColor: colors.red },
-  assistant: { alignSelf: 'flex-start', backgroundColor: v7.graphite, borderWidth: 1, borderColor: v7.rule },
+  user: { alignSelf: 'flex-end', backgroundColor: colors.forest },
+  assistant: { alignSelf: 'flex-start', backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border },
   error: { color: colors.danger, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.navyBorder },
   input: {

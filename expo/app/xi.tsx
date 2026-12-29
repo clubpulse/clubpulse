@@ -57,7 +57,7 @@ export default function XiScreen() {
 
       {loading && !error && startUrl && (
         <View style={styles.cover} pointerEvents="none">
-          <ActivityIndicator size="large" color={colors.gold} />
+          <ActivityIndicator size="large" color={colors.forest} />
         </View>
       )}
 
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     padding: spacing.xl,
   },
-  errorText: { textAlign: 'center', marginBottom: spacing.lg, color: '#fff' },
+  errorText: { textAlign: 'center', marginBottom: spacing.lg, color: colors.text },
   retry: { backgroundColor: colors.gold, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.md },
   retryText: { color: colors.navy, fontWeight: '700', fontSize: 16 },
 });

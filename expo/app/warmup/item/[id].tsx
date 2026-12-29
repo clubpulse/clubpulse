@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   tip: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg },
   tipNumber: { fontFamily: display.heavy, fontSize: 18, color: PINK, width: 22 },
   tick: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', minHeight: 56, backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  earn: { fontSize: 13, fontWeight: '600', color: colors.gold, textAlign: 'center' },
+  earn: { fontSize: 13, fontWeight: '600', color: colors.forest, textAlign: 'center' },
   note: { fontSize: 12.5, color: colors.textSubtle, textAlign: 'center', marginTop: spacing.md },
   support: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(244,114,182,0.45)' },
   supportText: { fontSize: 14, fontWeight: '600', color: colors.text },

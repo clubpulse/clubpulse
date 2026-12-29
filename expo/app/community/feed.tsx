@@ -97,7 +97,7 @@ function LiveFeed() {
             </View>
             <Text style={styles.body}>{p.body}</Text>
             {p.held ? (
-              <Text style={[fonts.small, { color: colors.gold }]}>With the Third Umpire. Only you can see this until it is checked.</Text>
+              <Text style={[fonts.small, { color: colors.forest }]}>With the Third Umpire. Only you can see this until it is checked.</Text>
             ) : (
               <View style={styles.actions}>
                 <Pressable onPress={() => applaud(p)} style={styles.action} accessibilityRole="button" accessibilityLabel={p.liked ? 'Applauded. Tap to remove your Applause' : 'Give Applause'} hitSlop={8}>

@@ -16,4 +16,4 @@ export default function CompanionScreen() {
   );
 }
 
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.navy } });
+const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.background } });

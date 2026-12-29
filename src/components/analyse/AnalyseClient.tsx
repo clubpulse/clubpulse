@@ -18,7 +18,6 @@ import { HIGHLIGHT_UPLOAD_ENABLED, HIGHLIGHTS_BUCKET, MAX_CLIPS, SEGMENT_SECONDS
 import { seedDemoHighlights } from '@/app/analyse/actions';
 import { NetLabClient } from '@/components/analyse/NetLabClient';
 import './workspace.css';
-import { PhaseStill } from '@/components/analyse/PhaseStill';
 import { getReference } from '@/lib/analysis/reference';
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
@@ -1869,6 +1868,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 comparison={compare.state === 'ready' ? compare.data ?? null : null} trend={compare.state === 'ready' ? compare.trend ?? null : null}
                 replayHref={null}
                 drillsHref={weak ? `/academy/lessons/${lessonIdForMark(weak.key, mode)}` : null}
+                mode={mode} hand={hand} view={view} shot={mode === 'batting' ? (shotType === 'auto' ? reading?.shot : shotType) : undefined}
               />
             </div>
           );
@@ -2265,35 +2265,23 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             const shownShot: ShotType = shotType === 'auto' ? (reading?.shot ?? 'drive') : shotType;
             const reference = getReference(mode, mode === 'batting' ? shownShot : undefined, view);
             const otherView: View = view === 'side' ? 'front' : 'side';
-            const other = getReference(mode, mode === 'batting' ? shownShot : undefined, otherView);
             return (
               <div className="mb-6">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">You · {detail.keyLabel}</p>
-                    <PhaseStill
-                      src={phaseStills.find((s) => s.key === 'contact')?.src ?? null}
-                      pose={withBatLandmarks(detail.pose, results)}
-                      metrics={results}
-                      mode={mode}
-                      hand={hand}
-                      view={view}
-                      shot={mode === 'batting' ? shownShot : undefined}
-                      overlay
-                      label={`Contact frame at ${detail.keyLabel}`}
-                    />
-                  </div>
-                  <div>
+                <div>
                     <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: GOLD }}>
                       {reference.title} · {reference.moment}
                     </p>
-                    <p className="text-sm leading-relaxed text-neutral-300">
-                      Target ranges for this position are listed in the measurements and in What the textbook says.
+                    <ul className="mt-1 list-disc space-y-1.5 pl-5 text-sm text-neutral-300">
+                      {results.filter((m) => !m.excused).map((m) => (
+                        <li key={m.key}>{m.label}: target {formatRange(m)}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+                      No cleared photograph of the textbook position is available. These ranges are the same coaching targets the measurements use.
                     </p>
-                  </div>
                 </div>
                 <p className="mt-2 text-xs text-neutral-500">
-                  On the contact frame, gold is on target, amber is close, red needs work. The textbook ranges are written below.
+                  On the contact frame, gold is on target, amber is close, red needs work. The textbook ranges are for a {hand === 'right' ? 'right' : 'left'}-handed player seen {view === 'side' ? 'side-on' : 'front-on'}, so the clip may face the other way.
                 </p>
 
                 <div className="mt-4 rounded-lg border border-neutral-800 bg-neutral-950/60 px-4 py-3">

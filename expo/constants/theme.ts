@@ -8,7 +8,8 @@ export const colors = {
 
   // Legacy aliases (keep existing code working)
   navy:         '#0A1024',
-  navyLight:    '#121A36',
+  forest:       '#10251E',
+  navyLight:    '#FFFFFF',
   navyBorder:   'rgba(16,18,17,0.12)',
 
   // Brand primary (blue)

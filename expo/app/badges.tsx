@@ -87,7 +87,7 @@ export default function BadgesScreen() {
         )}
 
         {error && <Text style={[fonts.regular, { color: colors.danger }]}>{error}</Text>}
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xl }} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.xl }} />}
 
         {data && GROUPS.map((g) => {
           const all = data.badges.filter((b) => b.group === g.key);
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.xl, paddingBottom: spacing.xxl },
   hero: { borderRadius: radius.xl, borderWidth: 1, borderColor: colors.goldBorder, backgroundColor: colors.goldDim, padding: spacing.xl, alignItems: 'center', gap: 4 },
-  heroKicker: { fontSize: 12, fontWeight: '800', letterSpacing: 2, color: colors.gold },
+  heroKicker: { fontSize: 12, fontWeight: '800', letterSpacing: 2, color: colors.forest },
   heroCount: { fontFamily: display.heavy, fontSize: 40, color: colors.text },
   heroText: { fontSize: 14, lineHeight: 20, color: colors.text, textAlign: 'center' },
   filter: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' },

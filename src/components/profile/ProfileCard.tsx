@@ -21,12 +21,21 @@ export function ProfileCard({
   roles: string[];
 }) {
   return (
-    <section className="p9c" data-tone="player">
-      <div className="p9c-plate p9c-id" style={{ borderTop: '3px solid #C6FF1A' }}>
+    <section className="p9c v8-profile" data-tone="player">
+      <header className="v8-mast">
+        <div className="v8-mast-copy">
+          <p className="v8-eyebrow">Player profile</p>
+          <h1 className="v8-h1">{profile.full_name}</h1>
+          <p className="v8-thought">{profile.email}</p>
+        </div>
+        <Link href="/profile/edit" className="v8-btn" data-variant="ghost">Edit</Link>
+      </header>
+
+      <div className="p9c-plate p9c-id">
         <div className="photo" aria-hidden="true">{initials(profile.full_name)}</div>
         <div style={{ minWidth: 0 }}>
-          <h1>{profile.full_name}</h1>
-          <p>{profile.email}</p>
+          <p className="v8-eyebrow">Display name</p>
+          <h2>{profile.display_name || profile.full_name}</h2>
           {(roles.length > 0 || !profile.is_active) && (
             <div className="tags">
               {roles.map((role) => (
@@ -36,11 +45,10 @@ export function ProfileCard({
             </div>
           )}
         </div>
-        <Link href="/profile/edit" className="p9c-btn">Edit</Link>
       </div>
 
       <div className="p9c-figures">
-        <div className="p9c-figure" style={{ ['--k' as string]: '#C6FF1A' }}>
+        <div className="p9c-figure">
           <span>Lifetime earned</span>
           <b>{formatScores(wallet?.lifetime_earned ?? 0)}</b>
         </div>
@@ -49,8 +57,8 @@ export function ProfileCard({
           <b style={{ textTransform: 'capitalize' }}>{profile.primary_sport}</b>
         </div>
         <div className="p9c-figure">
-          <span>Display name</span>
-          <b style={{ fontSize: 'clamp(20px, 4vw, 28px)' }}>{profile.display_name}</b>
+          <span>Account</span>
+          <b>{profile.is_active ? 'Active' : 'Inactive'}</b>
         </div>
       </div>
     </section>

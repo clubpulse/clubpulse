@@ -58,7 +58,7 @@ export default function MyProgressScreen() {
       {!!error && !report && <StateNotice kind="error" title="Progress could not be loaded" body={error} onRetry={load} />}
       {report?.count === 0 && (
         <GlowCard tint={colors.brandSky}>
-          <Feather name="bar-chart-2" size={28} color={colors.brandSky} />
+          <Feather name="bar-chart-2" size={28} color={colors.forest} />
           <Text style={[fonts.title, { marginTop: 10 }]}>Nothing saved yet</Text>
           <Text style={[fonts.small, { marginTop: 4 }]}>Film a shot or a delivery. Each mark lands here, newest first.</Text>
           <Pressable onPress={() => router.push('/analyse')} accessibilityRole="button" accessibilityLabel="Analyse a clip" style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.brandPrimary }}>
@@ -69,7 +69,7 @@ export default function MyProgressScreen() {
       {report && report.count > 0 && (
         <>
           <Series label="Technique mark" values={report.marks} unit="/100" color={colors.success} delta={report.markDelta} />
-          <Series label="Delivery speed" values={report.speeds} unit="km/h" color={colors.brandSky} delta={report.speedDelta} />
+          <Series label="Delivery speed" values={report.speeds} unit="km/h" color={colors.forest} delta={report.speedDelta} />
           <Text style={fonts.title}>Sessions</Text>
           {report.sessions.map((s) => (
             <Pressable key={s.param} onPress={() => router.push({ pathname: '/web', params: { path: `/sessions/${s.param}`, title: 'Session report' } } as never)}

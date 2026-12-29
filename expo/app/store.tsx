@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: radius.sm,
   },
-  topPrizeText: { color: colors.gold, fontSize: 12, fontWeight: '600' },
+  topPrizeText: { color: colors.forest, fontSize: 12, fontWeight: '600' },
   priceBtn: {
     backgroundColor: colors.brandPrimary,
     borderRadius: radius.md,
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   categoryChipText: { fontSize: 12, fontWeight: '600' },
 
   oddsLink: {
-    color: colors.brandSky,
+    color: colors.forest,
     fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     alignItems: 'center' as const,
   },
-  browseDealsText: { color: colors.brandSky, fontWeight: '700', fontSize: 14 },
+  browseDealsText: { color: colors.forest, fontWeight: '700', fontSize: 14 },
 
   divider: { height: 1, backgroundColor: colors.border as string },
 
@@ -275,5 +275,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border as string,
   },
-  buyBtnText: { color: colors.brandSky, fontWeight: '700', fontSize: 14 },
+  buyBtnText: { color: colors.forest, fontWeight: '700', fontSize: 14 },
 });

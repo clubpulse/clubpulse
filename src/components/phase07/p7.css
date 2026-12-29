@@ -55,7 +55,14 @@
 .p7-legend b { font-family: var(--p7-display); font-weight: 800; font-size: 28px; line-height: 1; }
 .p7-legend span { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #3d4440; }
 .p7-legend small { font-size: 12px; color: #5c6560; }
-.p7-trend path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.p7-trend-rows { display: grid; gap: 12px; }
+.p7-trend-row { display: grid; gap: 6px; }
+.p7-trend-row-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.p7-trend-row-h span { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #3d4440; }
+.p7-trend-row-h b { font-family: var(--p7-display); font-weight: 800; font-size: 22px; line-height: 1; color: #101211; }
+.p7-bars { display: flex; align-items: flex-end; gap: 2px; height: 44px; }
+.p7-bars i { flex: 1; min-width: 0; border-radius: 1px; }
+.p7-trend-axis { display: flex; justify-content: space-between; margin: 8px 0 0; font-size: 12px; color: #3d4440; }
 
 /* ---------- Community feed ---------- */
 .app-v6 .feed-layout h1 { font-size: 44px; }

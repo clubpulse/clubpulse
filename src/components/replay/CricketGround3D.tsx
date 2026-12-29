@@ -263,8 +263,8 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     const scene = new THREE.Scene();
     scene.background = skyTexture();
     scene.fog = new THREE.Fog('#2A3A33', 24, 95);
-    scene.add(new THREE.HemisphereLight('#E4ECF2', '#3C5E38', 0.85));
-    const sun = new THREE.DirectionalLight('#FFF6E4', 1.8);
+    scene.add(new THREE.HemisphereLight('#E4ECF2', '#3C5E38', 1.05));
+    const sun = new THREE.DirectionalLight('#FFF6E4', 2.05);
     sun.position.set(-24, 40, 18); sun.castShadow = true;
     sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
     sun.shadow.radius = 4;
@@ -331,10 +331,10 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     draw(clamp01(positionRef.current));
 
     const camera = new THREE.PerspectiveCamera(38, width() / height(), 0.1, 400);
-    // Front three-quarter, close: from behind the batter the stance (hands, bat) is hidden behind the torso, so the arms and bat could not be seen
-    camera.position.set(3.0, 1.45, crease - 3.1);
+    // Front three-quarter, slightly wider: the bat hangs on the body's centre line, so a tight side view hides it behind the near pad.
+    camera.position.set(2.35, 1.52, crease - 3.55);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.95, crease);
+    controls.target.set(0.05, 0.92, crease);
     controls.enableDamping = true; controls.minDistance = 2; controls.maxDistance = 45; controls.maxPolarAngle = Math.PI / 2 - 0.04;
     controls.update();
 

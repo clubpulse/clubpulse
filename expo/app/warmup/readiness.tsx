@@ -12,6 +12,7 @@ import { READINESS_FIELDS, summary, type ReadinessKey, type ReadinessToday } fro
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 const PINK = '#F472B6';
+const BAR = { sleep: '#10251E', mood: '#9D174D', soreness: '#B45309', stress: '#0F766E' } as const;
 
 export default function ReadinessScreen() {
   const [data, setData] = useState<ReadinessToday | null>(null);
@@ -80,7 +81,7 @@ export default function ReadinessScreen() {
                 <View style={styles.bars} accessibilityLabel={`${f.label} over the last four weeks`}>
                   {data.trend.days.map((d) => {
                     const v = byDate.get(d)?.[f.key];
-                    return <View key={d} style={styles.barSlot}><View style={[styles.bar, { height: v ? v * 8 : 2, opacity: v ? 1 : 0.25 }]} /></View>;
+                    return <View key={d} style={styles.barSlot}><View style={[styles.bar, { height: v ? v * 8 : 2, opacity: v ? 1 : 0.25, backgroundColor: BAR[f.key] }]} /></View>;
                   })}
                 </View>
                 <Text style={fonts.small}>{rows.length} check-in{rows.length === 1 ? '' : 's'} in four weeks</Text>

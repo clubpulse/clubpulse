@@ -18,7 +18,8 @@ describe('AnalysisResultView (live review)', () => {
     const html = renderToStaticMarkup(h(AnalysisResultView, { ...base, src: 'blob:test' }));
     expect(html).toContain('<video');
     expect(html).toContain('Measured at contact');
-    expect(html).toContain('Your figure at contact');
+    expect(html).toContain('Contact frame');
+    expect(html).toContain('What the textbook says');
     expect(html).toContain('No still is available for this contact');
     expect(html).not.toContain('v8-pose-svg');
     expect(html).toContain('Academy drills for this focus');

@@ -188,7 +188,7 @@ function ShiftCard({
         {/* Scores reward badge */}
         <View style={styles.scoreBadge}>
           <Text style={styles.scoreText}>+{shift.scores_reward}</Text>
-          <Text style={[fonts.small, { color: colors.gold, fontSize: 10 }]}>Scores</Text>
+          <Text style={[fonts.small, { color: colors.forest, fontSize: 10 }]}>Scores</Text>
         </View>
       </View>
 
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  scoreText: { color: colors.gold, fontWeight: '800', fontSize: 16, ...tabularNums },
+  scoreText: { color: colors.forest, fontWeight: '800', fontSize: 16, ...tabularNums },
   tabBar: {
     flexDirection: 'row',
     backgroundColor: colors.surface1,

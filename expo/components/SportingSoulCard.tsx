@@ -22,7 +22,7 @@ export function SportingSoulCard() {
 
 const styles = StyleSheet.create({
   card: { borderColor: colors.gold },
-  label: { ...fonts.small, letterSpacing: 1, color: colors.gold, marginBottom: spacing.sm },
+  label: { ...fonts.small, letterSpacing: 1, color: colors.forest, marginBottom: spacing.sm },
   button: { marginTop: spacing.lg, backgroundColor: colors.gold, borderRadius: 8, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   buttonText: { color: colors.navy, fontWeight: '700' },
 });

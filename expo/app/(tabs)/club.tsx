@@ -256,12 +256,12 @@ function ApprovalCard({
   onReject: () => void;
 }) {
   const typeLabels: Record<string, { label: string; icon: string; color: string }> = {
-    join_club: { label: 'Join club', icon: 'person-add', color: colors.brandSky },
-    role_request: { label: 'Role request', icon: 'key', color: colors.brandSky },
+    join_club: { label: 'Join club', icon: 'person-add', color: colors.forest },
+    role_request: { label: 'Role request', icon: 'key', color: colors.forest },
     parent_role: { label: 'Parent role', icon: 'people', color: colors.orange },
     link_junior: { label: 'Link junior', icon: 'shield-checkmark', color: colors.orange },
     coach_verification: { label: 'Coach verification', icon: 'trophy', color: colors.success },
-    volunteer_request: { label: 'Volunteer request', icon: 'heart', color: colors.gold },
+    volunteer_request: { label: 'Volunteer request', icon: 'heart', color: colors.forest },
   };
   const config = typeLabels[request.type] ?? { label: request.type, icon: 'help-circle', color: colors.text };
 
@@ -352,7 +352,7 @@ function InviteSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
           ) : error ? (
             <Text style={[fonts.small, { color: colors.danger, textAlign: 'center' }]}>{error}</Text>
           ) : (
-            <ActivityIndicator size="large" color={colors.brandSky} />
+            <ActivityIndicator size="large" color={colors.forest} />
           )}
         </View>
         <Pressable style={[styles.sheetPrimary, (!invite || busy) && { opacity: 0.5 }]} onPress={share} disabled={!invite || busy}>
@@ -538,14 +538,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg, minHeight: 84, alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg,
     borderWidth: 1, borderColor: colors.navyBorder, backgroundColor: colors.surface1, padding: spacing.md,
   },
-  code: { color: colors.gold, fontSize: 38, fontWeight: '800', letterSpacing: 6 },
+  code: { color: colors.forest, fontSize: 38, fontWeight: '800', letterSpacing: 6 },
   sheetPrimary: {
     flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch',
     backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, marginTop: spacing.lg,
   },
   sheetPrimaryText: { color: colors.navy, fontWeight: '800', fontSize: 16 },
   sheetLinks: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.lg },
-  sheetLink: { color: colors.brandSky, fontWeight: '600', fontSize: 14, padding: spacing.xs },
+  sheetLink: { color: colors.forest, fontWeight: '600', fontSize: 14, padding: spacing.xs },
   codeInput: {
     alignSelf: 'stretch', textAlign: 'center', backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.navyBorder,
     borderRadius: radius.md, paddingVertical: 14, color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: 8,

@@ -76,7 +76,7 @@ export default function KnowledgeGameScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <Stack.Screen options={{ title: status?.title ?? 'Game' }} />
       <ScrollView contentContainerStyle={styles.content}>
-        {!status && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!status && !error && <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.xxl }} />}
         {error && <View style={[styles.card, { borderColor: colors.danger }]}><Text style={fonts.regular}>{error}</Text></View>}
 
         {status && !done && q && (
@@ -135,7 +135,7 @@ export default function KnowledgeGameScreen() {
               <Text style={fonts.title}>
                 {done.amount > 0 ? `+${done.amount} Scores` : done.capped ? 'Weekly Scores limit reached' : status?.maxAmount ? 'No Scores this time' : 'Played for fun'}
               </Text>
-              {done.card && <Text style={[fonts.regular, { color: colors.gold, marginTop: 6 }]}>A perfect round. You earned a scratch card.</Text>}
+              {done.card && <Text style={[fonts.regular, { color: colors.forest, marginTop: 6 }]}>A perfect round. You earned a scratch card.</Text>}
               <Text style={[fonts.small, { marginTop: 6 }]}>A new round starts tomorrow.</Text>
             </View>
             {done.review.map((r, i) => (
@@ -161,12 +161,12 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border as string, padding: spacing.lg },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  prize: { color: colors.gold, fontSize: 13, fontWeight: '700' },
+  prize: { color: colors.forest, fontSize: 13, fontWeight: '700' },
   track: { height: 5, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' },
   fill: { height: 5, backgroundColor: colors.brandSky, borderRadius: 3 },
   prompt: { color: colors.text, fontSize: 17, fontWeight: '700', lineHeight: 24 },
   clue: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md, alignItems: 'flex-start' },
-  clueNo: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.brandPrimaryDim, color: colors.brandSky, fontSize: 12, fontWeight: '800', textAlign: 'center', lineHeight: 22, overflow: 'hidden' },
+  clueNo: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.brandPrimaryDim, color: colors.forest, fontSize: 12, fontWeight: '800', textAlign: 'center', lineHeight: 22, overflow: 'hidden' },
   option: { backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border as string, paddingVertical: 14, paddingHorizontal: spacing.lg },
   optionOn: { borderColor: colors.brandSky, backgroundColor: colors.brandPrimaryDim },
   optionText: { color: colors.text, fontSize: 15, fontWeight: '600' },
@@ -174,6 +174,6 @@ const styles = StyleSheet.create({
   goldBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
   outlineBtn: { borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 11, paddingHorizontal: spacing.lg, alignItems: 'center', marginTop: spacing.md },
   outlineBtnText: { color: colors.text, fontSize: 14, fontWeight: '700' },
-  score: { color: colors.gold, fontFamily: display.heavy, fontSize: 34 },
+  score: { color: colors.forest, fontFamily: display.heavy, fontSize: 34 },
   reviewHead: { fontSize: 15, fontWeight: '700', marginBottom: 4 },
 });

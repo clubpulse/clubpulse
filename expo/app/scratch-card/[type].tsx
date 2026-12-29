@@ -158,7 +158,7 @@ function ScratchCardScreenContent() {
               <Text style={[fonts.heading, { textAlign: 'center', fontSize: 22, marginTop: spacing.sm }]}>
                 {result.prizeTier.label}
               </Text>
-              <Text style={[fonts.title, { textAlign: 'center', color: colors.gold, marginTop: spacing.xs }]}>
+              <Text style={[fonts.title, { textAlign: 'center', color: colors.forest, marginTop: spacing.xs }]}>
                 {result.totalRuns} runs
               </Text>
 
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   scoreLabel: { color: colors.textMuted as string, fontSize: 14, fontWeight: '600', letterSpacing: 1 },
-  scoreValue: { color: colors.gold, fontFamily: display.heavy, fontSize: 40 },
+  scoreValue: { color: colors.forest, fontFamily: display.heavy, fontSize: 40 },
 
   panelsContainer: {
     flexDirection: 'row',
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     marginTop: spacing.sm,
   },
-  codeText: { color: colors.gold, fontSize: 18, fontWeight: '800', letterSpacing: 2 },
+  codeText: { color: colors.forest, fontSize: 18, fontWeight: '800', letterSpacing: 2 },
   redeemBtn: {
     backgroundColor: colors.brandPrimary,
     borderRadius: radius.md,
@@ -440,8 +440,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border as string,
     padding: spacing.md,
   },
-  choicePick: { color: colors.brandSky, fontWeight: '700', fontSize: 14 },
-  scoresPrizeValue: { color: colors.gold, fontSize: 18, fontWeight: '800', flexShrink: 1 },
+  choicePick: { color: colors.forest, fontWeight: '700', fontSize: 14 },
+  scoresPrizeValue: { color: colors.forest, fontSize: 18, fontWeight: '800', flexShrink: 1 },
 
   doneBtn: {
     backgroundColor: colors.success,

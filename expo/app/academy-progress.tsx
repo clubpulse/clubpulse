@@ -68,5 +68,5 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.navyBorder, padding: spacing.lg },
-  link: { color: colors.brandSky, fontWeight: '700', marginTop: 8 },
+  link: { color: colors.forest, fontWeight: '700', marginTop: 8 },
 });

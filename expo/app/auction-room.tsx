@@ -331,7 +331,7 @@ function Lobby(props: {
 
       <View style={[styles.card, { borderColor: colors.goldBorder }]}>
         <Text style={fonts.title}>Today&apos;s auction</Text>
-        {loading && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.md }} />}
+        {loading && <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.md }} />}
         {statusError && (
           <>
             <Text style={[fonts.small, { marginTop: spacing.sm }]}>{statusError}</Text>
@@ -453,12 +453,12 @@ function BiddingView(props: {
             <Pressable onPress={props.onToggleFast} accessibilityRole="button"
               accessibilityLabel={props.fast ? 'Auction speed fast. Switch to normal speed.' : 'Auction speed normal. Switch to fast.'}
               style={[styles.modePill, props.fast && { backgroundColor: colors.brandPrimaryDim }]}>
-              <Text style={[styles.modePillText, props.fast && { color: colors.brandSky }]}>
+              <Text style={[styles.modePillText, props.fast && { color: colors.forest }]}>
                 <Ionicons name={props.fast ? 'play-forward' : 'play'} size={11} /> {props.fast ? 'Fast' : 'Normal'}
               </Text>
             </Pressable>
             <View style={[styles.modePill, game.mode === 'daily' && { backgroundColor: colors.goldDim }]}>
-              <Text style={[styles.modePillText, game.mode === 'daily' && { color: colors.gold }]}>
+              <Text style={[styles.modePillText, game.mode === 'daily' && { color: colors.forest }]}>
                 {game.mode === 'daily' ? 'Daily' : 'Practice'}
               </Text>
             </View>
@@ -581,7 +581,7 @@ function BiddingView(props: {
             return (
               <View key={rival.name} style={styles.rivalRow}>
                 <Ionicons name={holding ? 'hammer' : 'shield-outline'} size={13} color={holding ? colors.gold : colors.textSubtle} />
-                <Text style={[styles.rivalName, holding && { color: colors.gold, fontWeight: '700' }]} numberOfLines={1}>
+                <Text style={[styles.rivalName, holding && { color: colors.forest, fontWeight: '700' }]} numberOfLines={1}>
                   {rival.name}
                 </Text>
                 <Text style={fonts.small}>
@@ -670,7 +670,7 @@ function ResultView(props: {
         {payout.state === 'practice' && <Text style={fonts.regular}>Practice game. No Scores for this one.</Text>}
         {payout.state === 'saving' && (
           <View style={styles.cardRow}>
-            <ActivityIndicator size="large" color={colors.gold} />
+            <ActivityIndicator size="large" color={colors.forest} />
             <Text style={fonts.regular}>Checking your result…</Text>
           </View>
         )}
@@ -697,12 +697,12 @@ function ResultView(props: {
         <Text style={fonts.title}>Final table</Text>
         {table.map((row) => (
           <View key={row.team} style={styles.tableRow}>
-            <Text style={[styles.tablePlace, row.team === 0 && { color: colors.gold }]}>{row.place}</Text>
-            <Text style={[fonts.regular, { flex: 1 }, row.team === 0 && { color: colors.gold, fontWeight: '700' }]} numberOfLines={1}>
+            <Text style={[styles.tablePlace, row.team === 0 && { color: colors.forest }]}>{row.place}</Text>
+            <Text style={[fonts.regular, { flex: 1 }, row.team === 0 && { color: colors.forest, fontWeight: '700' }]} numberOfLines={1}>
               {row.name}
             </Text>
             <Text style={fonts.small}>{formatMoney(row.purse)} left</Text>
-            <Text style={[styles.tableScore, row.team === 0 && { color: colors.gold }]}>{row.score}</Text>
+            <Text style={[styles.tableScore, row.team === 0 && { color: colors.forest }]}>{row.score}</Text>
           </View>
         ))}
       </View>
@@ -760,11 +760,11 @@ const styles = StyleSheet.create({
     width: 22, height: 22, borderRadius: 11, backgroundColor: colors.brandPrimaryDim,
     alignItems: 'center', justifyContent: 'center',
   },
-  ruleNumText: { color: colors.brandSky, fontSize: 12, fontWeight: '700' },
+  ruleNumText: { color: colors.forest, fontSize: 12, fontWeight: '700' },
 
   prizeRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   prize: { flex: 1, alignItems: 'center', backgroundColor: colors.goldDim, borderRadius: radius.md, paddingVertical: spacing.md },
-  prizeAmount: { color: colors.gold, fontSize: 16, fontWeight: '800' },
+  prizeAmount: { color: colors.forest, fontSize: 16, fontWeight: '800' },
 
   primaryBtn: {
     backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.md,
@@ -774,7 +774,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 13, alignItems: 'center',
     marginTop: spacing.sm,
   },
-  secondaryBtnText: { color: colors.brandSky, fontSize: 15, fontWeight: '700' },
+  secondaryBtnText: { color: colors.forest, fontSize: 15, fontWeight: '700' },
 
   modePill: { backgroundColor: colors.surface2, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   modePillText: { color: colors.textMuted as string, fontSize: 12, fontWeight: '700' },
@@ -793,10 +793,10 @@ const styles = StyleSheet.create({
   ratingLabel: { color: colors.textMuted as string, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   bidBox: { alignItems: 'center', marginTop: spacing.lg, minHeight: 104 },
   callRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 4, minHeight: 26 },
-  bidPrice: { color: colors.gold, fontFamily: display.heavy, fontSize: 34 },
+  bidPrice: { color: colors.forest, fontFamily: display.heavy, fontSize: 34 },
   callText: { color: colors.orange, fontSize: 16, fontWeight: '800' },
 
-  purse: { color: colors.gold, fontSize: 16, fontWeight: '800' },
+  purse: { color: colors.forest, fontSize: 16, fontWeight: '800' },
   slotPlayer: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   slotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.md },
   slot: {
