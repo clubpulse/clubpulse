@@ -15,7 +15,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'n
 
 export function ComparisonPanel({ comparison, trend, title }: { comparison: Comparison | null; trend: Trend | null; title?: string }) {
   return (
-    <div className="mt-5 rounded-[10px] border px-4 py-4" style={{ borderColor: 'rgba(255,255,255,0.14)', borderTop: '3px solid #C6FF1A', background: '#101211', fontVariantNumeric: 'tabular-nums' }}>
+    <div className="v8-cmp-panel mt-5 rounded-[10px] border px-4 py-4" style={{ borderColor: 'rgba(255,255,255,0.14)', borderTop: '3px solid #C6FF1A', background: '#101211', fontVariantNumeric: 'tabular-nums' }}>
       <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: BLUE }}>
         {title ?? (comparison ? `Compared with last time${comparison.when ? ` · ${day(comparison.when)}` : ''}` : 'Your first of this kind')}
       </p>
@@ -26,6 +26,21 @@ export function ComparisonPanel({ comparison, trend, title }: { comparison: Comp
         </p>
       ) : (
         <>
+          <div className="v8-cmp" aria-label={`Mark ${comparison.overallBefore} last time, ${comparison.overallNow} now`}>
+            <div>
+              <span>Last clip</span>
+              <strong className="v8-num">{comparison.overallBefore}</strong>
+              <i style={{ width: `${Math.max(8, comparison.overallBefore)}%` }} />
+            </div>
+            <div>
+              <span>This clip</span>
+              <strong className="v8-num">{comparison.overallNow}</strong>
+              <i data-now style={{ width: `${Math.max(8, comparison.overallNow)}%` }} />
+            </div>
+            <p className="v8-delta" data-delta={comparison.overallNow >= comparison.overallBefore ? 'up' : 'down'}>
+              {comparison.overallNow === comparison.overallBefore ? 'Same mark' : comparison.overallNow > comparison.overallBefore ? `Up ${comparison.overallNow - comparison.overallBefore}` : `Down ${comparison.overallBefore - comparison.overallNow}`}
+            </p>
+          </div>
           <p className="mt-2 text-base font-semibold leading-snug text-white">{comparison.headline}</p>
           {([
             ['What got better', comparison.better, '#22C55E'],

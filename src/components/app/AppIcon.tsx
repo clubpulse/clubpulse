@@ -31,9 +31,11 @@ export const APP_ICON: Record<string, string> = {
 
 /** Which icon a menu label uses. */
 const BY_LABEL: Record<string, string> = {
-  home: 'home', analysis: 'scan', academy: 'cap', wellness: 'pulse', 'coach ai': 'chat', community: 'users', students: 'users',
+  home: 'home', analysis: 'scan', analyse: 'scan', academy: 'cap', wellness: 'pulse', 'coach ai': 'chat', community: 'users', students: 'users',
   reviews: 'clip', sessions: 'cal', messages: 'chat', 'my juniors': 'users', juniors: 'users', fixtures: 'cal', profile: 'user',
   rewards: 'star', progress: 'chart', safety: 'shield', consent: 'shield', discover: 'search', members: 'users', coaches: 'cap', welfare: 'shield', player: 'flame', coach: 'cap', parent: 'users', 'club admin': 'shield', volunteering: 'star', 'platform admin': 'shield', scores: 'coins', calendar: 'cal', profile_: 'user',
+  coaching: 'cap', 'form guide': 'chart', 'player report': 'chart', development: 'chart', qualifications: 'file', noticeboard: 'file', documents: 'file', 'club bible': 'file', finance: 'coins', 'match day': 'cal', availability: 'cal', 'team selection': 'users', companion: 'chat',
+  'club home': 'home', safeguarding: 'shield', 'join & invites': 'users', 'my progress': 'chart', 'practice plan': 'cal',
 };
 
 export function iconFor(label: string): string | null {

@@ -7,6 +7,7 @@ import { Hand, MessageCircle, MoreHorizontal } from 'lucide-react';
 import type { FeedPost, Comment } from '@/lib/community/service';
 import { postAction, likeAction, commentAction, loadCommentsAction, reportContentAction, blockAction } from '@/lib/actions/community-social';
 import { ActionButton, ReportButton } from './ui';
+import { EditorialPhoto } from '@/components/v8/EditorialPhoto';
 import '@/components/phase07/p7.css';
 
 const initialOf = (name: string) => (name.trim()[0] ?? 'P').toUpperCase();
@@ -96,9 +97,11 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
     <div className="feed-layout">
       <div className="feed-main">
         <div>
+          <p className="v8-eyebrow" data-tone="lime">Community</p>
           <h1 className="v8-h1" style={{ fontSize: "clamp(40px, 5vw, 56px)" }}>Feed</h1>
-          <p style={{ margin: '4px 0 0', fontSize: 14, color: '#3d4440' }}>Community</p>
+          <p style={{ margin: '4px 0 0', fontSize: 14, color: '#3d4440' }}>Club cricket, in your own words.</p>
         </div>
+        <EditorialPhoto slot="ball" kicker="Around the club" />
         <div className="feed-scope">
           {scopes.filter((s) => s[2]).map(([key, label]) => (
             <Link key={key} href={`/community/feed?scope=${key}`} aria-current={scope === key ? 'page' : undefined} className="p7-scope-tab">{label}</Link>

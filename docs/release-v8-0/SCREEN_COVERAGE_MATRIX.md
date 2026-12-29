@@ -7,12 +7,12 @@ The approved prototype `ShiftUp_App_Redesign.html` is now applied: ivory everyda
 | Area | Status | Notes |
 |---|---|---|
 | Shell (sidebar, bottom nav, top bar) | Fully redesigned | Navy rail and phone tab bar. Desktop top bar is white on ivory. Phone top bar stays navy. |
-| Player Today, Progress, Schedule | Fully redesigned | Ivory canvas, forest technical-focus panel, editorial figures. Same modules and actions. |
+| Player Today, Progress, Schedule | Fully redesigned | Ivory canvas, readable underline tabs, forest technical-focus panel, cleared nets photograph, Mark sparkline when 3 or more same-kind clips exist. Same modules and actions. |
 | Academy home | Fully redesigned | Ivory learning workspace, Cricket IQ paper panel, ruled levels. Same progression. |
-| Analysis result | Fully redesigned, carbon studio | `AnalysisResultView` stays a dark analysis environment on the ivory shell. Playback with real footage NOT verified. |
+| Analysis result | Fully redesigned, carbon studio | Full-width player, phase markers on the timeline, SVG pose figure, comparison bars. Playback with real footage NOT verified. |
 | Analysis capture, How to film | Fully redesigned | Capture workspace and filming sheet use the carbon studio. Same capture and upload flow. |
 | Net Lab review | Fully redesigned, carbon studio | Scorecard, pitch map, wagon wheel. Simulation labels unchanged. |
-| Coach, Parent, Club Admin home | Fully redesigned | Ivory operational workspace. Same data, links and gates. |
+| Coach, Parent, Club Admin home | Fully redesigned | Ivory operational workspace, vector tool icons, labelled clip placeholders, cleared photographs. Same data, links and gates. |
 | Wellness (all pages sharing `WellnessFrame`) | Fully redesigned | Calm ivory readiness workspace. Paper check-in and trend. Same four ratings and scale direction. |
 | Scores | V8 on ivory | `LaunchScoresView`; 100 Scores = GBP 1 copy unchanged. |
 | Community feed | Fully redesigned | Editorial ivory feed, forest composer, underline scope tabs. Same post, applaud, reply, report and block actions. |

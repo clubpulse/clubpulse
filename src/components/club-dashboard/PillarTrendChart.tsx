@@ -3,9 +3,9 @@
 import type { HeadCoachView } from '@/lib/club-dashboard/types';
 
 const LINES = [
-  { key: 'technique', label: 'Analysis', colour: '#C6FF1A' },
-  { key: 'wellness', label: 'Wellness', colour: '#C6FF1A' },
-  { key: 'academy', label: 'Academy', colour: '#5EEAD4' },
+  { key: 'technique', label: 'Analysis', colour: '#10251E' },
+  { key: 'wellness', label: 'Wellness', colour: '#9F1239' },
+  { key: 'academy', label: 'Academy', colour: '#0F5C52' },
 ] as const;
 
 const W = 640, H = 260, L = 34, R = 12, T = 12, B = 30;
@@ -19,11 +19,11 @@ export function PillarTrendChart({ trend }: { trend: HeadCoachView['trend'] }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Pillar scores over ${trend.length} weeks, out of 100: ${summary}`}>
         {[0, 25, 50, 75, 100].map((g) => (
           <g key={g}>
-            <line x1={L} x2={W - R} y1={y(g)} y2={y(g)} stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
-            <text x={L - 6} y={y(g) + 4} textAnchor="end" fontSize="12" fill="rgba(232,237,245,0.55)">{g}</text>
+            <line x1={L} x2={W - R} y1={y(g)} y2={y(g)} stroke="rgba(16,18,17,0.16)" strokeWidth="1" />
+            <text x={L - 6} y={y(g) + 4} textAnchor="end" fontSize="12" fill="#3d4440">{g}</text>
           </g>
         ))}
-        {trend.map((t, i) => <text key={t.week} x={x(i)} y={H - 10} textAnchor="middle" fontSize="12" fill="rgba(232,237,245,0.55)">{t.week}</text>)}
+        {trend.map((t, i) => <text key={t.week} x={x(i)} y={H - 10} textAnchor="middle" fontSize="12" fill="#3d4440">{t.week}</text>)}
         {LINES.map((l) => (
           <g key={l.key}>
             <polyline fill="none" stroke={l.colour} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={trend.map((t, i) => `${x(i)},${y(t[l.key])}`).join(' ')} />
@@ -31,9 +31,9 @@ export function PillarTrendChart({ trend }: { trend: HeadCoachView['trend'] }) {
           </g>
         ))}
       </svg>
-      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/70">
+      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#3d4440]">
         {LINES.map((l) => <span key={l.key} className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: l.colour }} />{l.label}</span>)}
-        <span className="inline-flex items-center gap-1.5 text-white/70"><span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full border border-dashed border-white/40" />Community: off until moderation exists</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full border border-dashed border-[#3d4440]" />Community: off until moderation exists</span>
       </figcaption>
     </figure>
   );

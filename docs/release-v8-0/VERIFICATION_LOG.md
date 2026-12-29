@@ -37,3 +37,13 @@ NOT RUN / UNTESTED (do not treat as passing):
 - Jest: `perf.navigation.test.ts` updated for the ivory skeleton and passed. Full Jest in this workspace: 2950 passed, 23 skipped, 14 failed. The 14 failures are the real-Postgres suites, which cannot run here (`sudo: unknown user postgres`). They were not changed.
 - Browser: Chromium headless captures of `/dev-preview` fixtures at 1440 and 390 for Home, Analysis, Net Lab, Academy, Wellness, Community, Coach, Parent, Club Admin and Rewards. Synthetic fixtures only. Not signed in against real data.
 - Not verified: Safari, Firefox, physical devices, Expo Go/dev client, OTA, production deploy, authenticated role walkthrough, live video playback, 3D figure paint in the analysis result capture (the pose canvas was empty in the headless shot).
+
+## Refinement pass (29 December 2026)
+- Contrast: Home tabs, Why?, Coach menu, Analysis ghost button, lime status and score text on ivory, Inbox, Account, Coach AI New chat.
+- Coach tools use vector icons. Review rows use a labelled empty-thumbnail treatment because the role list has no clip stills.
+- Analysis figure draws an SVG pose from the clip landmarks, so the panel is not blank when the canvas has not painted.
+- Home, Academy, Community and role landings use cleared Pexels slots only (P01, P03, P04). P11 was not used.
+- Mark sparkline shows only with 3 or more same-kind marks. Analysis comparison bars use the existing same-kind comparison.
+- Web `tsc --noEmit`: clean. Expo `tsc --noEmit`: clean. Emoji lint: clean. ESLint on `src`: 0 errors. Targeted Jest for Home, Analysis result and role page: passed.
+- Chromium headless: all 161 development-preview screens captured at 1440 and 390. Synthetic fixtures only. Coach review queue stayed on Loading because that preview waits on a capture script.
+- Not verified: Safari, Firefox, devices, signed-in real data, live video, real clip thumbnails, Expo device parity beyond the shared web screens.

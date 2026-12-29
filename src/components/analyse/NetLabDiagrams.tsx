@@ -82,7 +82,7 @@ export function PitchMap({ balls, hand, selected, onSelect }: {
             <g key={ball.id} role="button" tabIndex={0} aria-label={ball.label} aria-pressed={on} onClick={() => onSelect(ball.id)} onKeyDown={press(() => onSelect(ball.id))} style={{ cursor: 'pointer', outline: 'none' }}>
               {on && <circle cx={x} cy={y} r="10" fill="none" stroke="#fff" strokeWidth="1" opacity="0.7" />}
               <circle cx={x} cy={y} r={on ? 7 : 5.5} fill={ball.colour} stroke={on ? '#fff' : 'rgba(16,18,17,0.7)'} strokeWidth={on ? 1.5 : 0.8} />
-              <text x={x} y={y + 2.4} textAnchor="middle" fontSize="7" fill="#101211" fontWeight="700" fontFamily="Inter, sans-serif">{ball.label.replace(/^Ball\s+/, '')}</text>
+              <text x={x} y={y + 2.4} textAnchor="middle" fontSize="7" fill="#101211" stroke="#F5F4EF" strokeWidth="1.4" paintOrder="stroke" fontWeight="700" fontFamily="Inter, sans-serif">{ball.label.replace(/^Ball\s+/, '')}</text>
             </g>
           );
         })}

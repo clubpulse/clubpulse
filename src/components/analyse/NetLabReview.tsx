@@ -45,12 +45,29 @@ export function NetLabReview({ session, selected, onSelect, onRuns, onWicket, on
   const sc = session.score;
   return (
     <div className="v8-nl v8-studio">
+      <header className="v8-nl-head">
+        <p className="v8-eyebrow" data-tone="amber">Net Lab</p>
+        <h2 className="v8-nl-title">Session review</h2>
+      </header>
       <dl className="v8-nl-score" aria-label="Scorecard">
         <div><dt>Runs</dt><dd className="v8-num">{sc.runs}</dd></div>
         <div><dt>Wickets</dt><dd className="v8-num">{sc.wickets}</dd></div>
         <div><dt>Overs</dt><dd className="v8-num">{sc.overs}</dd></div>
         <div><dt>Run rate</dt><dd className="v8-num">{sc.runRate}</dd></div>
       </dl>
+
+      <section className="v8-nl-player" aria-label="Selected ball clip">
+        {current?.clipUrl ? (
+          <video src={current.clipUrl} controls playsInline preload="metadata" aria-label={`${current.label} clip`} />
+        ) : (
+          <div className="v8-nl-player-empty" role="status">
+            <p>{current ? 'No clip is stored for this ball. The scorecard and diagrams still stand.' : 'Choose a ball to see its clip.'}</p>
+          </div>
+        )}
+        <div className="v8-nl-marks" aria-hidden>
+          {session.balls.map((ball) => <i key={ball.id} data-on={ball.id === selected ? 'true' : undefined} data-wicket={ball.wicket ? 'true' : undefined} />)}
+        </div>
+      </section>
 
       <div className="v8-nl-body">
         <div className="v8-nl-main">

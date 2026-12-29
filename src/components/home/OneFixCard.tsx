@@ -48,7 +48,7 @@ export function OneFixCard({ fix, bullets, chips, thumb, footage = 'unavailable'
         )}
         <span className="v8-focus-ctas">
           <Link href="/academy/plan" className="v8-btn" data-variant="primary">Practise this in nets</Link>
-          <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="v8-link" style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit', fontWeight: 600, color: '#fff', minHeight: 44 }}>Why?</button>
+          <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="v8-link v8-why">Why?</button>
         </span>
       </div>
       {open && (

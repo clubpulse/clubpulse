@@ -70,41 +70,48 @@ export function AnalysisResultView(p: AnalysisResultProps) {
         <p className="v8-ar-mark" aria-label={`Technique Mark ${p.mark} out of 100`}><span className="v8-num">{p.mark}</span><small>Technique Mark, out of 100</small></p>
       </header>
 
-      <div className="v8-ar-grid">
-        <section className="v8-ar-stage" aria-label="Video">
-          <div className="v8-ar-frame">
-            {hasVideo ? (
-              <video ref={vref} src={p.src ?? undefined} poster={p.poster ?? undefined} playsInline muted controls={false} preload="auto" aria-label="The analysed clip"
-                onTimeUpdate={(e) => { if (playing) setT(e.currentTarget.currentTime); }} onEnded={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); }} />
-            ) : p.poster ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.poster} alt="" />
-            ) : null}
-            {!hasVideo && <p className="v8-ar-note" role="status">The clip could not be played here. The measurements come from the analysis you just ran.</p>}
-            <span className="v8-ar-chip">{active.label}</span>
-          </div>
+      <section className="v8-ar-player" aria-label="Video">
+        <div className="v8-ar-frame">
+          {hasVideo ? (
+            <video ref={vref} src={p.src ?? undefined} poster={p.poster ?? undefined} playsInline muted controls={false} preload="auto" aria-label="The analysed clip"
+              onTimeUpdate={(e) => { if (playing) setT(e.currentTarget.currentTime); }} onEnded={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); }} />
+          ) : p.poster ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={p.poster} alt="" />
+          ) : null}
+          {!hasVideo && <p className="v8-ar-note" role="status">The clip could not be played here. The measurements come from the analysis you just ran.</p>}
+          <span className="v8-ar-chip">{active.label}</span>
+        </div>
 
-          <div className="v8-ar-transport" role="group" aria-label="Playback">
-            <button type="button" aria-label="Back one frame" onClick={() => setT((v) => Math.max(0, v - step))}><SkipBack size={18} aria-hidden /></button>
-            <button type="button" aria-label={playing ? 'Pause' : 'Play'} data-primary onClick={() => setPlaying((v) => !v)}>
-              {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
-            </button>
-            <button type="button" aria-label="Forward one frame" onClick={() => setT((v) => Math.min(p.duration, v + step))}><SkipForward size={18} aria-hidden /></button>
+        <div className="v8-ar-transport" role="group" aria-label="Playback">
+          <button type="button" aria-label="Back one frame" onClick={() => setT((v) => Math.max(0, v - step))}><SkipBack size={18} aria-hidden /></button>
+          <button type="button" aria-label={playing ? 'Pause' : 'Play'} data-primary onClick={() => setPlaying((v) => !v)}>
+            {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
+          </button>
+          <button type="button" aria-label="Forward one frame" onClick={() => setT((v) => Math.min(p.duration, v + step))}><SkipForward size={18} aria-hidden /></button>
+          <div className="v8-ar-scrub">
             <input type="range" aria-label="Position" min={0} max={p.duration} step={step} value={t} onChange={(e) => setT(Number(e.target.value))} />
-            <span className="v8-ar-time v8-num">{clock(t)}</span>
-            <div className="v8-ar-speeds" role="group" aria-label="Speed">
-              {SPEEDS.map((s) => <button key={s} type="button" aria-pressed={s === speed} onClick={() => setSpeed(s)}>{s}x</button>)}
+            <div className="v8-ar-phases" aria-hidden>
+              {p.moments.map((m) => <i key={m.key} style={{ left: `${Math.max(0, Math.min(100, (m.at / Math.max(p.duration, 0.01)) * 100))}%` }} data-on={m.key === active.key ? 'true' : undefined} />)}
             </div>
           </div>
-
-          <div className="v8-ar-moments" role="group" aria-label="Key moments">
-            {p.moments.map((m) => (
-              <button key={m.key} type="button" aria-pressed={m.key === active.key} onClick={() => setT(m.at)}>
-                <strong>{m.label}</strong><small className="v8-num">{clock(m.at)}</small>
-              </button>
-            ))}
+          <span className="v8-ar-time v8-num">{clock(t)}</span>
+          <div className="v8-ar-speeds" role="group" aria-label="Speed">
+            {SPEEDS.map((s) => <button key={s} type="button" aria-pressed={s === speed} onClick={() => setSpeed(s)}>{s}x</button>)}
           </div>
+        </div>
 
+        <div className="v8-ar-moments" role="group" aria-label="Key moments">
+          {p.moments.map((m) => (
+            <button key={m.key} type="button" aria-pressed={m.key === active.key} onClick={() => setT(m.at)}>
+              <strong>{m.label}</strong><small className="v8-num">{clock(m.at)}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="v8-ar-grid">
+        <section className="v8-ar-stage" aria-label="Measurements">
           <table className="v8-ar-table">
             <caption className="v8-eyebrow">Measured at {(measured ?? active).label.toLowerCase()}</caption>
             <thead><tr><th scope="col">Measure</th><th scope="col">You</th><th scope="col">Target</th><th scope="col">Reading</th></tr></thead>

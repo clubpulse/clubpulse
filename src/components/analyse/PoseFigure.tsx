@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { MIN_VISIBILITY, type Hand, type Landmark, type MetricResult, type Mode, type ShotType, type View } from '@/lib/analysis/pose-metrics';
 import { paintOverlay, pickHighlights } from '@/lib/analysis/pose-overlay';
 
@@ -21,8 +21,26 @@ export function PoseFigure({ pose, width, height, metrics, mode, hand, view = 's
   label?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const seenNow = (i: number) => (pose[i]?.visibility ?? 0) >= MIN_VISIBILITY;
+  const canDraw = pose.filter((point, i) => (i === 0 || i >= 11) && (point?.visibility ?? 0) >= MIN_VISIBILITY).length >= 4;
+  const bones: Array<[number, number]> = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+  const rawSvg = (i: number) => ({ x: (mirrored ? 1 - pose[i].x : pose[i].x) * 100, y: pose[i].y * 100 });
+  const bodyIdx = pose.map((_, i) => i).filter((i) => (i === 0 || i >= 11) && seenNow(i));
+  const xs = bodyIdx.map((i) => rawSvg(i).x);
+  const ys = bodyIdx.map((i) => rawSvg(i).y);
+  const minX = Math.min(...xs); const maxX = Math.max(...xs);
+  const minY = Math.min(...ys); const maxY = Math.max(...ys);
+  const box = Math.max(1, maxX - minX, maxY - minY);
+  const pad = 12;
+  const svgPoint = (i: number) => {
+    const p = rawSvg(i);
+    return {
+      x: pad + ((p.x - minX) / box) * (100 - pad * 2) + ((box - (maxX - minX)) / box) * (100 - pad * 2) / 2,
+      y: pad + ((p.y - minY) / box) * (100 - pad * 2) + ((box - (maxY - minY)) / box) * (100 - pad * 2) / 2,
+    };
+  };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
@@ -77,6 +95,19 @@ export function PoseFigure({ pose, width, height, metrics, mode, hand, view = 's
       const placed = at(index);
       return { x: placed.x, y: placed.y, visibility: point?.visibility ?? 0 };
     });
+    // A readable skeleton first, so the panel is never a blank box if the overlay cannot mark angles.
+    const bones: Array<[number, number]> = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+    ctx.strokeStyle = 'rgba(245,244,239,0.88)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    for (const [a, b] of bones) {
+      if (!seen(a) || !seen(b)) continue;
+      const p = at(a); const q = at(b);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(q.x, q.y);
+      ctx.stroke();
+    }
     paintOverlay(ctx, pixels, {
       mode,
       hand,
@@ -86,8 +117,25 @@ export function PoseFigure({ pose, width, height, metrics, mode, hand, view = 's
     });
   }, [pose, width, height, metrics, mode, hand, view, shot, mirrored, labels, bat, size]);
 
+  if (!canDraw) {
+    return (
+      <div className="v8-pose-fallback" role="img" aria-label="No figure could be drawn from this clip">
+        <svg viewBox="0 0 120 160" width="120" height="160" aria-hidden>
+          <circle cx="60" cy="22" r="12" fill="none" stroke="#F5F4EF" strokeWidth="3" />
+          <path d="M60 34v42M60 48L38 70M60 48l22 22M60 76L44 118M60 76l16 42" fill="none" stroke="#F5F4EF" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+        <p>This clip did not give enough body points to draw a figure. The measurements still stand.</p>
+      </div>
+    );
+  }
+
   return (
-    <canvas ref={ref} role="img" aria-label={label ?? 'Diagram of your body position with the measured joint angles marked'}
-      className="mx-auto block rounded-[10px]" style={{ width: size, maxWidth: '100%', aspectRatio: '1', background: '#101211', border: '1px solid rgba(255,255,255,0.1)' }} />
+    <div className="v8-pose" role="img" aria-label={label ?? 'Diagram of your body position with the measured joint angles marked'}>
+      <svg viewBox="0 0 100 100" className="v8-pose-svg" aria-hidden>
+        {bones.map(([a, b]) => seenNow(a) && seenNow(b) ? <line key={`${a}-${b}`} x1={svgPoint(a).x} y1={svgPoint(a).y} x2={svgPoint(b).x} y2={svgPoint(b).y} /> : null)}
+        {pose.map((point, i) => (i === 0 || i >= 11) && seenNow(i) ? <circle key={i} cx={svgPoint(i).x} cy={svgPoint(i).y} r="1.4" /> : null)}
+      </svg>
+      <canvas ref={ref} aria-hidden className="v8-pose-canvas" style={{ width: size, maxWidth: '100%', aspectRatio: '1' }} />
+    </div>
   );
 }

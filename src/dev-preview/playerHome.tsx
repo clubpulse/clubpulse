@@ -32,9 +32,10 @@ const populated = {
   fix: { card, bullets: whyBullets(card, null), chips: ['Mark 72', 'Up 3'] },
   thumb: null, footage: 'unavailable' as const, poster: '/site/media/net-clip-pose.png',
   sessions: 3, scoresThisWeek: 120, nextUp: { title: 'Next match v Sample CC', detail: '2027-01-09', href: '/availability' },
+  marks: [64, 70, 69, 72],
 };
 const pending = { ...populated, footage: 'pending' as const };
-const empty = { ...populated, fix: null, footage: 'none' as const, poster: null, sessions: 0, scoresThisWeek: 0, nextUp: null };
+const empty = { ...populated, fix: null, footage: 'none' as const, poster: null, sessions: 0, scoresThisWeek: 0, nextUp: null, marks: [] as number[] };
 
 export function TodayPreview({ state }: { state: 'populated' | 'empty' | 'pending' }) {
   const label = state === 'empty' ? 'first-time player, no clips yet' : state === 'pending' ? 'synthetic values; analysis still running' : 'synthetic values; analysis complete, footage unavailable';
@@ -47,7 +48,8 @@ export function ProgressPreview({ state }: { state: 'populated' | 'empty' }) {
         <ProgressView fixture
           mark={state === 'empty' ? null : { value: 72, delta: 3, fixLabel: 'Front foot' }}
           clipCount={state === 'empty' ? 0 : 9}
-          sessions={state === 'empty' ? [] : history} />
+          sessions={state === 'empty' ? [] : history}
+          marks={state === 'empty' ? [] : [64, 70, 69, 72]} />
       </div>
     </Box>
   );
@@ -60,7 +62,7 @@ export function HomePreview({ initial = 'today' as HomeSeg }) {
     <Box label="Home with Today, Progress and Schedule fixtures">
       <HomeTabs initial={initial}
         today={<TodayView {...populated} />}
-        progress={<ProgressView fixture mark={{ value: 72, delta: 3, fixLabel: 'Front foot' }} clipCount={9} sessions={history} />}
+        progress={<ProgressView fixture mark={{ value: 72, delta: 3, fixLabel: 'Front foot' }} clipCount={9} sessions={history} marks={[64, 70, 69, 72]} />}
         schedule={<PlayerSchedule fixtures={fixtures} />} />
     </Box>
   );

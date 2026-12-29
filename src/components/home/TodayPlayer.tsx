@@ -9,6 +9,8 @@ import { lastSessionVideo, netsSessionsThisWeek } from '@/lib/home/nets';
 import { AppIcon } from '@/components/app/AppIcon';
 import { OneFixCard } from '@/components/home/OneFixCard';
 import { LastSessionThumb, type FootageState } from '@/components/home/LastSessionThumb';
+import { MarkSpark } from '@/components/home/MarkSpark';
+import { EditorialPhoto } from '@/components/v8/EditorialPhoto';
 import './player-app.css';
 import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
 
@@ -40,13 +42,18 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
   const card = fix?.fixLabel ? oneFixFor((rows[0]?.result_json as { oneFix?: unknown } | undefined)?.oneFix, fix.fixLabel) : null;
   const delta = fix && fix.before != null ? fix.mark - fix.before : null;
   const chips = fix ? [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])] : [];
-  return <TodayView firstName={firstName} weekday={weekday} thought={quoteFor(today)} fix={card ? { card, bullets: whyBullets(card, null), chips } : null} thumb={thumb} footage={fix ? 'unavailable' : 'none'} sessions={sessions} scoresThisWeek={scoresThisWeek} nextUp={nextUp} />;
+  const kindMarks = latest
+    ? rows.filter((r) => sameKind(latest, r.result_json as SavedAnalysis)).slice(0, 8).map((r) => Math.round((r.result_json as SavedAnalysis).overall)).reverse()
+    : [];
+  return <TodayView firstName={firstName} weekday={weekday} thought={quoteFor(today)} fix={card ? { card, bullets: whyBullets(card, null), chips } : null} thumb={thumb} footage={fix ? 'unavailable' : 'none'} sessions={sessions} scoresThisWeek={scoresThisWeek} nextUp={nextUp} marks={kindMarks} />;
 }
 
 export type TodayViewProps = {
   firstName: string; weekday: string; thought: string;
   fix: { card: ReturnType<typeof oneFixFor>; bullets: string[]; chips: string[] } | null;
   thumb: string | null; footage?: FootageState; poster?: string | null; sessions: number; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null;
+  /** Same-kind Technique Marks, oldest first. Shown only when there are three or more. */
+  marks?: number[];
 };
 
 /** British long date for an ISO date such as 2026-05-02 ("2 May 2026"); anything else is returned unchanged. */
@@ -57,7 +64,7 @@ function britishDate(v: string): string {
 }
 
 /** Presentation only: every value arrives as a prop, nothing is read or calculated here. */
-export function TodayView({ firstName, weekday, thought, fix, thumb, footage, poster, sessions, scoresThisWeek, nextUp }: TodayViewProps) {
+export function TodayView({ firstName, weekday, thought, fix, thumb, footage, poster, sessions, scoresThisWeek, nextUp, marks = [] }: TodayViewProps) {
   return (
     <section aria-label="Today" className="v8-today">
       <header className="v8-mast">
@@ -71,6 +78,11 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, footage, po
           <div><dt>Scores earned</dt><dd className="v8-num"><Link href="/launch-scores" aria-label={`${scoresThisWeek} Scores earned this week. Open Scores and rewards`}>{scoresThisWeek}</Link></dd></div>
         </dl>
       </header>
+
+      <div className="v8-home-band">
+        <EditorialPhoto slot="nets" kicker="Today at the club" />
+        <MarkSpark marks={marks} label="Mark, same kind of clip" />
+      </div>
 
       {fix ? (
         <OneFixCard fix={fix.card} bullets={fix.bullets} chips={fix.chips} thumb={thumb} footage={footage ?? 'unavailable'} poster={poster} />
@@ -92,7 +104,7 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, footage, po
           <div className="v8-section-head"><h3 className="v8-eyebrow">Coach AI</h3></div>
           <ul className="v8-list">
             <li><Link href="/companion" data-today-row="coach-ai" className="v8-row">
-              <span className="v8-row-ico" style={{ color: '#C6FF1A' }}><AppIcon name="chat" size={20} stroke={1.9} /></span>
+              <span className="v8-row-ico"><AppIcon name="chat" size={20} stroke={1.9} /></span>
               <span><strong>Ask Coach AI</strong><small>Ask anything about your game</small></span>
               <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
             </Link></li>
@@ -102,7 +114,7 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, footage, po
           <div className="v8-section-head"><h3 className="v8-eyebrow">Next up</h3></div>
           <ul className="v8-list">
             <li><Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="v8-row">
-              <span className="v8-row-ico" style={{ color: '#2DD4BF' }}><AppIcon name="cal" size={20} stroke={1.9} /></span>
+              <span className="v8-row-ico"><AppIcon name="cal" size={20} stroke={1.9} /></span>
               <span><strong>{nextUp?.title ?? 'Film a clip'}</strong><small>{britishDate(nextUp?.detail || '') || 'Your next session'}</small></span>
               <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
             </Link></li>

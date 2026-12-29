@@ -3,17 +3,35 @@
 // safeguarding behaviour changes. Ruled lists, one lime action, tabular figures; nothing animates.
 
 import Link from 'next/link';
-import { AppIcon } from '@/components/app/AppIcon';
+import { AppIcon, iconFor } from '@/components/app/AppIcon';
 import { RememberRole } from '@/components/roles/RememberRole';
 import { AddPlayerSide } from '@/components/roles/AddPlayerSide';
+import { EditorialPhoto, type EditorialSlot } from '@/components/v8/EditorialPhoto';
 import type { RolePage, RoleTool } from '@/lib/nav/role-pages';
 import type { RoleData } from '@/lib/roles/data';
 import '@/components/v8/v8.css';
 
 type Props = { page: RolePage; pages: RolePage[]; name: string; data: RoleData; tools: RoleTool[] };
 
+const PHOTO: Record<string, { slot: EditorialSlot; kicker: string }> = {
+  coach: { slot: 'nets', kicker: 'Coach workspace' },
+  parent: { slot: 'helmet', kicker: 'Parent workspace' },
+  admin: { slot: 'ball', kicker: 'Club workspace' },
+  player: { slot: 'nets', kicker: 'Player workspace' },
+  volunteer: { slot: 'nets', kicker: 'Club workspace' },
+};
+
+function statusState(badge: string) {
+  const t = badge.toLowerCase();
+  if (t === 'done' || t === 'up to date' || t === 'going') return 'done';
+  if (t === 'action' || t === 'needed') return 'action';
+  return 'pending';
+}
+
 export function RolePageViewV8({ page, pages, name, data, tools }: Props) {
   const next = data.next ?? { eyebrow: 'Coming up', ...data.nothingNext };
+  const photo = PHOTO[page.role] ?? PHOTO.coach;
+  const clipList = /clip/i.test(data.listTitle);
   return (
     <div className="v8-today v8-role" data-role={page.role}>
       <RememberRole role={page.role} />
@@ -35,6 +53,8 @@ export function RolePageViewV8({ page, pages, name, data, tools }: Props) {
         )}
       </header>
 
+      <EditorialPhoto slot={photo.slot} kicker={photo.kicker} />
+
       <dl className="v8-role-stats" aria-label="At a glance">
         {data.stats.map((s) => (
           <div key={s.label}>
@@ -50,7 +70,7 @@ export function RolePageViewV8({ page, pages, name, data, tools }: Props) {
           <div className="v8-section-head"><h2 className="v8-eyebrow">{next.eyebrow}</h2></div>
           <ul className="v8-list">
             <li><Link href={next.href} className="v8-row" data-role-next>
-              <span className="v8-row-ico" style={{ background: page.from }} aria-hidden />
+              <span className="v8-row-ico" aria-hidden><AppIcon name="cal" size={20} stroke={1.9} draw={false} /></span>
               <span><strong>{next.title}</strong><small>{next.detail}</small></span>
               <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
             </Link></li>
@@ -66,9 +86,11 @@ export function RolePageViewV8({ page, pages, name, data, tools }: Props) {
               {data.rows.map((r, i) => {
                 const inner = (
                   <>
-                    <span className="v8-row-ico" aria-hidden />
+                    <span className={clipList ? 'v8-clip-thumb' : 'v8-row-ico'} aria-hidden>
+                      <AppIcon name={clipList ? 'clip' : 'user'} size={clipList ? 18 : 20} stroke={1.9} draw={false} />
+                    </span>
                     <span><strong>{r.title}</strong><small>{r.detail}</small></span>
-                    {r.badge ? <span className="v8-status" data-state="going">{r.badge}</span> : r.href ? <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span> : <span />}
+                    {r.badge ? <span className="v8-status" data-state={statusState(r.badge)}>{r.badge}</span> : r.href ? <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span> : <span />}
                   </>
                 );
                 return <li key={i}>{r.href ? <Link href={r.href} className="v8-row">{inner}</Link> : <div className="v8-row">{inner}</div>}</li>;
@@ -85,7 +107,7 @@ export function RolePageViewV8({ page, pages, name, data, tools }: Props) {
         <ul className="v8-list v8-role-tools">
           {tools.map((t) => (
             <li key={t.href}><Link href={t.href} className="v8-row">
-              <span className="v8-row-ico" style={{ color: t.tint }} aria-hidden>{t.label.slice(0, 1)}</span>
+              <span className="v8-row-ico" aria-hidden><AppIcon name={iconFor(t.label) ?? 'arrow'} size={20} stroke={1.9} draw={false} /></span>
               <span><strong>{t.label}</strong></span>
               <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
             </Link></li>

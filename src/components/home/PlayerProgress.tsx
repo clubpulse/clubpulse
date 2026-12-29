@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sameKind, type SavedAnalysis } from '@/lib/analysis/compare';
 import { pickFix } from '@/lib/launch/fix';
 import { AppIcon } from '@/components/app/AppIcon';
+import { MarkSpark } from '@/components/home/MarkSpark';
 import './player-app.css';
 
 type Row = { id: string; created_at: string; result_json: Partial<SavedAnalysis> | null };
@@ -16,6 +17,9 @@ export async function PlayerProgress({ userId }: { userId: string }) {
   const before = latest ? rows.slice(1).map((r) => r.result_json as SavedAnalysis).find((r) => sameKind(latest, r)) ?? null : null;
   const fix = latest ? pickFix(latest, before) : null;
   const delta = fix && fix.before != null ? fix.mark - fix.before : null;
+  const kindMarks = latest
+    ? rows.filter((r) => sameKind(latest, r.result_json as SavedAnalysis)).slice(0, 8).map((r) => Math.round(r.result_json!.overall as number)).reverse()
+    : [];
 
   return (
     <ProgressView
@@ -23,6 +27,7 @@ export async function PlayerProgress({ userId }: { userId: string }) {
       mark={fix ? { value: fix.mark, delta, fixLabel: fix.fixLabel ?? null } : null}
       clipCount={rows.length}
       sessions={rows.slice(0, 4).map((r) => ({ id: r.id, date: when(r.created_at), mark: Math.round(r.result_json!.overall as number) }))}
+      marks={kindMarks}
     />
   );
 }
@@ -33,10 +38,12 @@ export type ProgressViewProps = {
   mark: { value: number; delta: number | null; fixLabel: string | null } | null;
   clipCount: number;
   sessions: Array<{ id: string; date: string; mark: number }>;
+  /** Same-kind Technique Marks, oldest first. Shown only when there are three or more. */
+  marks?: number[];
 };
 
 /** Presentation only: every figure arrives already calculated. */
-export function ProgressView({ fixture, mark, clipCount, sessions }: ProgressViewProps) {
+export function ProgressView({ fixture, mark, clipCount, sessions, marks = [] }: ProgressViewProps) {
   return (
     <section aria-label="Progress" className="v8-today">
       {fixture && <p className="pa-fixture-note">Illustrative fixture data for the development preview. These are not real measurements.</p>}
@@ -61,7 +68,8 @@ export function ProgressView({ fixture, mark, clipCount, sessions }: ProgressVie
                 <span className="v8-mark-l">out of 100</span>
                 {mark.delta != null && mark.delta !== 0 && <span className="v8-num v8-delta" data-delta={mark.delta > 0 ? 'up' : 'down'}>{mark.delta > 0 ? `Up ${mark.delta}` : `Down ${Math.abs(mark.delta)}`}</span>}
               </p>
-              {mark.fixLabel && <p className="v8-drill">Priority fix: <strong style={{ color: '#fff' }}>{mark.fixLabel}</strong></p>}
+              {mark.fixLabel && <p className="v8-drill">Priority fix: <strong>{mark.fixLabel}</strong></p>}
+              <MarkSpark marks={marks} label="Mark, same kind of clip" />
               <Link href="/analyse" className="v8-btn" data-variant="primary">Open my last clip</Link>
             </>
           ) : (

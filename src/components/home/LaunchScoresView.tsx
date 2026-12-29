@@ -51,7 +51,7 @@ export function LaunchScoresView({ data, kitDiscountsOpen }: { data: LaunchScore
             {data.earn.map((r) => (
               <li key={r.key} className="v8-row" style={{ gridTemplateColumns: '1fr auto' }}>
                 <span><strong>{r.label}</strong></span>
-                <b className="v8-num" style={{ color: 'var(--v8-lime)' }}>+{r.points}</b>
+                <b className="v8-num" style={{ color: '#10251E' }}>+{r.points}</b>
               </li>
             ))}
           </ul>
