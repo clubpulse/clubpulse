@@ -74,7 +74,7 @@ export function PlayedBand() {
           <PhotoSlot id="home-played-coaching" shot="Coach and junior at nets" ratio="4/5" brief="A coach and a junior player at nets, shot from behind so no face is identifiable. Needs a parent release and club permission." />
           <PhotoSlot id="home-played-scorebook" shot="Scorebook at the boundary" ratio="1/1" brief="Hands on a paper scorebook at the boundary edge, tea urn out of focus behind. No identifiable faces." />
         </div>
-        <p className="pub-caption" style={{ marginTop: 16 }}>Cleared photography is placed in these frames before launch. Each frame keeps its proportions.</p>
+        <p className="pub-caption" style={{ marginTop: 16 }}>Photographs from the Pexels free library, not ShiftUp clubs or members. The coaching frame is still to be supplied.</p>
       </Wrap>
     </Band>
   );
