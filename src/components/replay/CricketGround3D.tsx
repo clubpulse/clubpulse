@@ -242,7 +242,7 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     // No WebGL (hardware acceleration off, a blocked graphics driver, too many open contexts) must not crash the page or leave a
     // loading skeleton for ever: the viewer says so and the 2D view beside it carries on. Nothing about the scene changes.
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setUnavailable('webgl'); return; }
+    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { queueMicrotask(() => setUnavailable('webgl')); return; }
     const onContextLost = (e: Event) => { e.preventDefault(); setUnavailable('context'); };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     // Ordinary phones: a lower pixel ratio and shadow map keep the replay smooth
