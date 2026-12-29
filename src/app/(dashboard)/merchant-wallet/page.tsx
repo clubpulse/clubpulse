@@ -10,7 +10,7 @@ import '@/components/phase10c/p10c.css';
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { SCORES_PER_GBP, MIN_CASHOUT_SCORES, scoresToPence, cashoutPence } from '@/lib/types/scores';
+import { SCORES_PER_GBP, MIN_CASHOUT_SCORES, scoresToPence, cashoutQuote, CASHOUT_MARGIN } from '@/lib/types/scores';
 
 type WalletData = {
   scores_balance:      number;
@@ -44,6 +44,7 @@ export default function MerchantWalletPage() {
   const [payments, setPayments]     = useState<Payment[]>([]);
   const [cashoutAmt, setCashout]    = useState('');
   const [cashoutMsg, setCashoutMsg] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const [scanStep, setScanStep]     = useState<ScanStep>('idle');
   const [scanned, setScanned]       = useState<QrPayload | null>(null);
   const [scanDesc, setScanDesc]     = useState('');
@@ -141,8 +142,9 @@ export default function MerchantWalletPage() {
     });
     const data = await r.json();
     setLoading(false);
+    setConfirming(false);
     if (data.ok) {
-      setCashoutMsg(`Queued ${amount.toLocaleString()} Scores, £${(data.gbp_pence / 100).toFixed(2)} arriving within 3 business days`);
+      setCashoutMsg(`Queued ${amount.toLocaleString()} Scores. Gross £${((data.gross_pence ?? 0) / 100).toFixed(2)}, margin £${((data.margin_pence ?? 0) / 100).toFixed(2)}, net £${(data.gbp_pence / 100).toFixed(2)}, arriving within 3 business days`);
       setCashout('');
       await fetchWallet();
     } else {
@@ -247,7 +249,7 @@ export default function MerchantWalletPage() {
       <section className="p10c-plate p10c-pad" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h2 className="p10c-h2" style={{ margin: 0 }}>Cash Out</h2>
         <p className="p10c-muted">
-          {SCORES_PER_GBP} Scores = £{(cashoutPence(SCORES_PER_GBP) / 100).toFixed(2)} · Minimum {MIN_CASHOUT_SCORES} Scores · 3 business days
+          {SCORES_PER_GBP} Scores = £{(scoresToPence(SCORES_PER_GBP) / 100).toFixed(2)} face value, less a {Math.round(CASHOUT_MARGIN * 100)}% margin · Minimum {MIN_CASHOUT_SCORES} Scores · 3 business days
         </p>
         <div className="p10c-actions">
           <input
@@ -256,25 +258,36 @@ export default function MerchantWalletPage() {
             min={MIN_CASHOUT_SCORES}
             max={wallet?.scores_balance ?? 0}
             value={cashoutAmt}
-            onChange={e => setCashout(e.target.value)}
+            onChange={e => { setCashout(e.target.value); setConfirming(false); }}
             aria-label="Scores to cash out"
             placeholder="Scores to cash out"
             style={{ flex: 1, width: 'auto', fontVariantNumeric: 'tabular-nums' }}
           />
           <button
             type="button"
-            onClick={handleCashout}
-            disabled={loading || !cashoutAmt || parseInt(cashoutAmt) < MIN_CASHOUT_SCORES}
+            onClick={() => setConfirming(true)}
+            disabled={loading || !cashoutAmt || parseInt(cashoutAmt) < MIN_CASHOUT_SCORES || parseInt(cashoutAmt) > (wallet?.scores_balance ?? 0)}
             className="p10c-btn primary"
           >
-            Request
+            Review
           </button>
         </div>
-        {cashoutAmt && parseInt(cashoutAmt) >= 100 && (
-          <p className="p10c-muted">
-            You&apos;ll receive ≈ £{(cashoutPence(parseInt(cashoutAmt)) / 100).toFixed(2)}
-          </p>
-        )}
+        {confirming && parseInt(cashoutAmt) >= MIN_CASHOUT_SCORES && (() => {
+          const q = cashoutQuote(parseInt(cashoutAmt, 10));
+          const gbp = (pence: number) => `£${(pence / 100).toFixed(2)}`;
+          return (
+            <div role="group" aria-label="Confirm cash-out" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <p className="p10c-muted">Scores to cash out: {q.scores.toLocaleString()}</p>
+              <p className="p10c-muted">Gross value: {gbp(q.grossPence)}</p>
+              <p className="p10c-muted">SHIFTUP margin ({Math.round(CASHOUT_MARGIN * 100)}%): {gbp(q.marginPence)}</p>
+              <p className="p10c-muted"><b>You receive: {gbp(q.netPence)}</b></p>
+              <div className="p10c-actions">
+                <button type="button" onClick={handleCashout} disabled={loading} className="p10c-btn primary">Confirm cash-out</button>
+                <button type="button" onClick={() => setConfirming(false)} disabled={loading} className="p10c-btn">Cancel</button>
+              </div>
+            </div>
+          );
+        })()}
         {cashoutMsg && <p className="p10c-muted" role="status" style={{ color: '#fff' }}>{cashoutMsg}</p>}
       </section>
 

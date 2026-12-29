@@ -12,7 +12,7 @@ const POINTS = [
   ['Matched to your fix', 'Plans come from your own clip, not a generic list.'],
   ['Minutes, not hours', 'Most drills take five minutes or less.'],
   ['Clear demos', 'Every drill has a short demo to follow.'],
-  ['Earn Scores', 'Finishing a plan earns Scores. 500 Scores = £1.'],
+  ['Earn Scores', 'Finishing a plan earns Scores. 100 Scores = £1.'],
 ];
 
 const motion: FxMotion = ({ root, gsap, mobile }) => {

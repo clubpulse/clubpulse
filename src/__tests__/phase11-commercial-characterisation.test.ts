@@ -8,12 +8,12 @@ import { SCORES_PER_GBP } from '@/lib/types/scores';
 import { SCORES_PER_POUND } from '@/lib/payments/pricing';
 
 describe('Phase 11C rate characterisation', () => {
-  it('records the two coexisting TypeScript rates', () => {
+  it('RC1: the two TypeScript rates are one standard (100 Scores = 1 pound)', () => {
     expect(SCORES_PER_GBP).toBe(100);
-    expect(SCORES_PER_POUND).toBe(500);
+    expect(SCORES_PER_POUND).toBe(100);
   });
 
-  it('records that the SQL cash-out rate is 500 Scores for 80p', () => {
+  it('records that the historical 20261111000001 migration (superseded by RC1 migration) used the 500 rate', () => {
     const sql = readFileSync(
       join(process.cwd(), 'supabase/migrations/20261111000001_scores_rate.sql'),
       'utf8',

@@ -62,7 +62,7 @@ export function Pillars() {
           Film a shot. Talk to the dressing room. Check in before the match. Learn something in two minutes.
         </h2>
         <p style={{ marginTop: 16, maxWidth: 640, fontSize: 16, lineHeight: 1.6, color: 'rgba(232,237,245,0.6)' }}>
-          Scores sit across all four. You earn them by taking part, not by scoring runs, and they are never sold.
+          Scores sit across all four. You earn them by taking part, not by scoring runs, and players cannot buy them.
         </p>
 
         <div style={{ marginTop: 44 }}>
@@ -73,7 +73,7 @@ export function Pillars() {
                   <span className="mu-float" style={{ fontSize: 34, animationDelay: `${idx * 0.6}s` }} aria-hidden><Glyph e={p.icon} /></span>
                   <div>
                     <h3 style={{ fontFamily: 'var(--font-syne), Barlow Condensed, sans-serif', fontSize: 26, fontWeight: 800, color: p.colour, lineHeight: 1.05 }}><Link href={p.href} style={{ color: 'inherit', textDecoration: 'none' }}>{p.name}</Link></h3>
-                    <p style={{ fontSize: 11.5, fontWeight: 700, color: 'rgba(232,237,245,0.5)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{p.tag}</p>
+                    <p style={{ fontSize: 12, fontWeight: 700, color: 'rgba(232,237,245,0.5)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{p.tag}</p>
                   </div>
                 </div>
                 <p style={{ fontSize: 15, lineHeight: 1.55, color: '#E8EDF5' }}>{p.line}</p>

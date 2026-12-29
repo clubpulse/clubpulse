@@ -56,7 +56,7 @@ export default function ForPlayersPage() {
           ))}
         </div>
         <p className="fp2-foot">
-          Scores run across all four pillars. You earn them by taking part, and they are never sold. When a club joins SHIFTUP, its whole squad gets the four pillars too.
+          Scores run across all four pillars. You earn them by taking part, and players cannot buy them. When a club joins SHIFTUP, its whole squad gets the four pillars too.
           Running a club? <Link href="/for-clubs" style={{ color: '#C6FF1A' }}>See what clubs get →</Link>
         </p>
       </main>

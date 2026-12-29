@@ -156,3 +156,19 @@ Recorded 2026-12-28. Detail in `docs/design-v7-clean/phase-11/commercial/COMMERC
 - `WalletSummary.tsx` has no importer; it is not a live 100-rate consumer.
 - Rewards V1 gift tiers (about 100 Scores = £1) conflict with the 500 Scores = £1 standard and fail safely when face value is missing.
 - Queued cash-outs store no GBP amount, so historical value is not recoverable from the database.
+
+---
+
+## RC1-B status update (owner decisions recorded; local implementation, not deployed)
+
+| # | Status | Notes |
+|---|---|---|
+| 1 Two Scores rates | Implemented locally, tests pass; **migration not applied, production state unverified** | Standard 100 Scores = £1. `pricing.ts` now single-sourced. v6 homepage copy and `companion.ts` still say 500 (protected; owner decision). |
+| 2 Gift-card fallback | Implemented and unit-tested | Explicit face value only; rejects before debit. Legacy route validated by shared validator, no route-level test. |
+| 4 Packs vs "never sold" copy | Wording corrected (non-v6 copy). v6 copy not touched. | Pack economics concern open: £1.50 per 500 Scores vs £5 face. Owner decision. |
+| 5 Cash-out margin disclosure | Implemented locally (Review and Confirm, gross/margin/net) | Not exercised in a browser. |
+| 10 Hard-coded 500 pool face value | Implemented (`SCORES_PER_GBP`) | |
+| New: queued cash-outs | **Open, owner review required** | No per-request record before `scores_cashout_requests`; rate at submission cannot be established from the repository. |
+| New: charity and fee-offset | Retained by decision, discrepancy documented | SQL default 500 vs TypeScript fallback 100. |
+
+Details: `docs/design-v7-clean/rc1/commercial/`.

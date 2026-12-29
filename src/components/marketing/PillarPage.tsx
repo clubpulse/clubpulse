@@ -71,7 +71,7 @@ export default function PillarPage(props: {
         ))}
         <p className="pp-foot">
           {props.note ? `${props.note} ` : ''}
-          Scores are earned across every pillar and never sold. <Link href="/for-players" style={{ color: '#C6FF1A' }}>Back to all four pillars</Link>
+          Scores are earned across every pillar and players cannot buy them. <Link href="/for-players" style={{ color: '#C6FF1A' }}>Back to all four pillars</Link>
         </p>
       </main>
       <MarketingFooter />

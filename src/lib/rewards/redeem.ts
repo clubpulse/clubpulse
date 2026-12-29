@@ -1,6 +1,7 @@
 // Server-only: the two ways to spend Scores in V1. Gift cards spend through redeem_reward_atomic. Live Awin offers
 // spend through unlock_awin_promotion_atomic (or the same atomic redeem after a catalogue upsert if that RPC is not
 // applied yet). An idempotency key and (user, promotion) uniqueness make a double tap spend once.
+import { parseFaceValueGbp } from './face-value';
 import { randomUUID } from 'node:crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isTremendousConfigured, placeTremendousOrder } from '@/lib/tremendous/client';
@@ -129,8 +130,13 @@ export async function redeemGiftCard(userId: string, rewardId: string, idempoten
   if (!isTremendousConfigured()) return { ok: false, status: 503, code: 'launching_soon', error: GIFT_SOON_NOTE };
   const admin = createAdminClient();
   const { data: reward, error } = await admin.from('rewards_catalogue').select('id, channel, gift_value_gbp, is_active').eq('id', rewardId).maybeSingle();
-  if (error || !reward || !reward.is_active || reward.channel !== 'tremendous' || !reward.gift_value_gbp) {
+  if (error || !reward || !reward.is_active || reward.channel !== 'tremendous') {
     return { ok: false, status: 404, code: 'not_found', error: 'Gift card not found.' };
+  }
+  // Explicit catalogue face value only: missing or invalid values are rejected before any debit.
+  const faceValueGbp = parseFaceValueGbp(reward.gift_value_gbp);
+  if (faceValueGbp === null) {
+    return { ok: false, status: 422, code: 'invalid_face_value', error: 'This gift card is not available right now.' };
   }
   const { data, error: rpcError } = await admin.rpc('redeem_reward_atomic', { p_user_id: userId, p_reward_id: rewardId, p_idempotency_key: keyOf(idempotencyKey) });
   if (rpcError) return { ok: false, status: 503, code: 'launching_soon', error: GIFT_SOON_NOTE };
@@ -157,7 +163,7 @@ export async function redeemGiftCard(userId: string, rewardId: string, idempoten
     const email = user?.user?.email;
     if (!email) return await refund('No email on the account');
     const name = ((profile as { full_name?: string; display_name?: string } | null)?.full_name || (profile as { display_name?: string } | null)?.display_name || email.split('@')[0]).trim();
-    const order = await placeTremendousOrder({ externalId: r.redemption_id, amountGbp: Number(reward.gift_value_gbp), name, email });
+    const order = await placeTremendousOrder({ externalId: r.redemption_id, amountGbp: faceValueGbp, name, email });
     if (!order.ok) return await refund(order.error);
     await admin.from('reward_redemptions').update({ status: 'fulfilled', order_id: order.orderId, notes: 'Tremendous order placed' }).eq('id', r.redemption_id);
     return { ok: true, redemptionId: r.redemption_id, spent: r.creds_spent, balance: r.balance };

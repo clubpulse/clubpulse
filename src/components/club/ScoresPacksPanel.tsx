@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import '@/components/phase10c/p10c.css';
+import { SCORES_PER_GBP } from '@/lib/types/scores';
 import type { ScoresPack, ScoresPackPurchase } from '@/lib/types/subscription';
 
 type Props = {
@@ -43,13 +44,13 @@ export function ScoresPacksPanel({ clubId, packs, poolBalance, recentPurchases }
         </div>
         <div className="face">
           <small>Face value</small>
-          <b>£{(poolBalance / 500).toFixed(2)}</b>
+          <b>£{(poolBalance / SCORES_PER_GBP).toFixed(2)}</b>
         </div>
       </div>
 
       {/* Packs grid */}
       <section>
-        <h2 className="p10c-h2">Buy Scores packs</h2>
+        <h2 className="p10c-h2">Fund Scores packs for your members</h2>
         <div className="p10c-grid">
           {packs.map((pack) => (
             <div key={pack.id} className="p10c-card" style={{ ['--k' as string]: '#C6FF1A' }}>

@@ -6,7 +6,7 @@
  * Phase 2: will trigger BaaS (Modulr/Railsbank) payout automatically.
  *
  * Body: { club_id, scores_amount }
- * Response: { ok, scores_queued, gbp_pence, note }
+ * Response: { ok, scores_queued, gbp_pence (net), gross_pence, margin_pence, note }
  *
  * GET /api/scores/cashout?club_id=<uuid>
  * Returns the club's current merchant wallet balance.
@@ -16,7 +16,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient }         from '@/lib/supabase/admin';
 import { getRequestAuth }            from '@/lib/supabase/request-auth';
 import { isClubAdmin }               from '@/lib/auth/admin';
-import { cashoutPence, MIN_CASHOUT_SCORES } from '@/lib/types/scores';
+import { cashoutPence, cashoutQuote, MIN_CASHOUT_SCORES } from '@/lib/types/scores';
 import { z } from 'zod';
 import { parseBody } from '@/lib/utils/http';
 import { refuseIfLocked } from '@/lib/account/lock';
@@ -85,5 +85,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(data, { status: 422 });
   }
 
-  return NextResponse.json(data);
+  // Disclose gross, margin and net. The database figure is authoritative for net; if the database function predates the
+  // standard-rate migration it may not return the breakdown, so fall back to the shared helper and flag any mismatch.
+  const quote = cashoutQuote(scores_amount);
+  if (typeof data.gbp_pence === 'number' && data.gbp_pence !== quote.netPence) {
+    console.warn('[scores/cashout] database net differs from the standard quote', { db: data.gbp_pence, quote: quote.netPence });
+  }
+  const net: number = data.gbp_pence ?? quote.netPence;
+  const gross: number = data.gross_pence ?? quote.grossPence;
+  return NextResponse.json({ ...data, gbp_pence: net, gross_pence: gross, margin_pence: data.margin_pence ?? gross - net });
 }

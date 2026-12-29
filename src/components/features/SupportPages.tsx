@@ -64,7 +64,7 @@ export function PricingPage({ initialTop = 'individuals' }: { initialTop?: 'club
               </button>
             ) : null}
           </div>
-          <p className="fx-body pr-note">Preview calculator. The 20% club saving is verified at sign-up through your club invite link, club code or club admin approval, and ends automatically if the club plan ends or you leave the club. It stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores (500 Scores = £1), never below £0.</p>
+          <p className="fx-body pr-note">Preview calculator. The 20% club saving is verified at sign-up through your club invite link, club code or club admin approval, and ends automatically if the club plan ends or you leave the club. It stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores (100 Scores = £1), never below £0.</p>
           <div className="pr-plans" style={{ gridTemplateColumns: `repeat(${Math.min(v.plans.length, 4)},minmax(0,1fr))` }}>
             {v.plans.map((pl: any) => (
               <div className="pr-plan" key={pl.name} style={{ background: pl.bg, color: pl.fg, border: pl.border, boxShadow: pl.shadow }}>
@@ -80,7 +80,7 @@ export function PricingPage({ initialTop = 'individuals' }: { initialTop?: 'club
           </div>
           <ul className="pr-foot">
             {v.foot.map((f: string) => (<li key={f}>{f}</li>))}
-            <li>Earn Scores as you train, coach or support. 500 Scores = £1. <Link className="fx-link" href="/scores">How Scores work</Link></li>
+            <li>Earn Scores as you train, coach or support. 100 Scores = £1. <Link className="fx-link" href="/scores">How Scores work</Link></li>
             <li>Sign up free in the app or on the web. Paid upgrades are taken on the web through Square (UK).</li>
           </ul>
         </section>
@@ -108,7 +108,7 @@ export function ScoresPage() {
       <section className="fx-s fx-dark sc-hero" data-hero="">
         <Eyebrow>SHIFTUP Scores</Eyebrow>
         <h1 className="fx-h1" data-a-h="">Turn every session into real savings.</h1>
-        <p className="fx-lede" style={{ marginTop: 28 }}>Players, Coaches and Parents earn Scores through everyday cricket activity. 500 Scores = £1, and you can stack them with verified 20% Club savings and promo codes at Square UK checkout.</p>
+        <p className="fx-lede" style={{ marginTop: 28 }}>Players, Coaches and Parents earn Scores through everyday cricket activity. 100 Scores = £1, and you can stack them with verified 20% Club savings and promo codes at Square UK checkout.</p>
       </section>
       <section className="fx-s fx-ivory" data-in-view="0.4">
         <div className="sc-earnhead">

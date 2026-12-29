@@ -61,7 +61,7 @@ export function PricingView() {
               const href = slug ? `/auth/sign-up?plan=${slug}` : '/auth/sign-up';
               return (
                 <article key={c.name} className="su-card su-keep" style={{ background: c.bg, color: c.fg, border: c.border, boxShadow: c.shadow, display: 'flex', flexDirection: 'column', position: 'relative' }}>
-                  {c.hasChip ? <span style={{ alignSelf: 'flex-start', fontSize: 10, fontWeight: 800, letterSpacing: '.08em', background: c.chipBg, color: c.chipFg, padding: '4px 10px', borderRadius: 999 }}>{c.chip}</span> : null}
+                  {c.hasChip ? <span style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: 800, letterSpacing: '.08em', background: c.chipBg, color: c.chipFg, padding: '4px 10px', borderRadius: 999 }}>{c.chip}</span> : null}
                   <h3 style={{ fontSize: 22, marginTop: c.hasChip ? 12 : 0 }}>{c.name}</h3>
                   <div style={{ marginTop: 8 }}>
                     {showSaving ? <div style={{ textDecoration: 'line-through', color: c.muted, fontSize: 14 }}>{c.price}{c.per}</div> : null}
@@ -85,7 +85,7 @@ export function PricingView() {
           </div>
           <ul style={{ margin: '24px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 6, color: 'rgba(255,255,255,.8)', fontSize: 14 }}>
             {set.foot.map((f) => (<li key={f}>{f}</li>))}
-            {member ? <li>Preview only. The 20% club saving stacks with promo codes and Scores. At checkout the order is base price, minus 20% club, minus promo code, minus Scores (500 Scores = £1). The total never goes below £0.00.</li> : null}
+            {member ? <li>Preview only. The 20% club saving stacks with promo codes and Scores. At checkout the order is base price, minus 20% club, minus promo code, minus Scores (100 Scores = £1). The total never goes below £0.00.</li> : null}
           </ul>
           <p style={{ marginTop: 16, fontSize: 14, color: 'rgba(255,255,255,.8)' }}>Paid plans: create your free account first, then continue to Square UK checkout. Upgrades unlock instantly. Signed-in users go straight to checkout.</p>
         </section>

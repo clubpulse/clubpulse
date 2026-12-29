@@ -44,7 +44,7 @@ export function BookCoach({ coachId, sheets, canBook, canUseScores }: { coachId:
           <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600 }}>Promo code (optional)
             <input value={promo} onChange={(e) => setPromo(e.target.value)} autoComplete="off" style={{ minHeight: 44, borderRadius: 8, border: '1px solid rgba(255,255,255,.25)', background: '#0A1024', color: '#fff', padding: '0 12px', font: 'inherit' }} />
           </label>
-          {canUseScores ? <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}><input type="checkbox" checked={useScores} onChange={(e) => setUseScores(e.target.checked)} style={{ width: 20, height: 20 }} /> Use my Scores (500 Scores = £1)</label> : null}
+          {canUseScores ? <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}><input type="checkbox" checked={useScores} onChange={(e) => setUseScores(e.target.checked)} style={{ width: 20, height: 20 }} /> Use my Scores (100 Scores = £1)</label> : null}
         </div>
       ) : null}
       {err ? <p role="alert" style={{ margin: 0, color: '#F8509A' }}>{err}</p> : null}

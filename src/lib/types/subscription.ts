@@ -45,7 +45,7 @@ export type ClubStripeAccount = {
 
 // ── Scores Packs ─────────────────────────────────────────────────────────────
 
-/** Price the club pays per 500 Scores (in pence). 500 Scores = £1 face value, sold at £1.50. */
+/** Club-funded Scores packs: the club pays a markup per SCORES_PER_PACK_UNIT Scores. Pack prices are unchanged by RC1; see docs/design-v7-clean/rc1/commercial for the sustainability note against the 100 Scores = £1 standard. */
 export const SCORES_PACK_MARKUP = 1.5; // 50% markup
 export const SCORES_PER_PACK_UNIT = 500;
 
