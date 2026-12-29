@@ -461,7 +461,7 @@ a.v8-row:hover { background: rgba(245,244,239,.04); padding-inline: 12px; }
   .app-v6 .p9a .v8-coach { min-height: 0; gap: 12px; }
   .app-v6 .v8-coach-rail .v8-h1 { font-size: 40px; }
   .app-v6 .v8-coach-main { min-height: 0; height: min(58dvh, calc(100dvh - 15rem)); }
-  .app-v6 .v8-coach-thread { overflow: auto; }
+  .app-v6 .v8-coach-thread { overflow: auto; padding-bottom: 20px; }
   .app-v6 .v8-coach .p9a-compose { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 2; }
 }
 
