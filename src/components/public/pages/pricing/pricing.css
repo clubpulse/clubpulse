@@ -1,0 +1,61 @@
+/* CR-D: Pricing. Scoped by the pr- prefix under .pub. */
+.pub .pr-hero{padding-top:calc(var(--pub-nav-h) + clamp(32px,5vw,72px));padding-bottom:0}
+.pub .pr-hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:end}
+@media (min-width:1024px){.pub .pr-hero-grid{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}}
+.pub .pr-hero .pub-lede{margin-top:28px;max-width:30em}
+.pub .pr-types{display:flex;gap:clamp(20px,4vw,56px);margin-top:clamp(40px,6vw,88px);border-bottom:1px solid var(--band-rule)}
+.pub .pr-types button{appearance:none;background:none;border:0;border-bottom:6px solid transparent;margin-bottom:-1px;padding:14px 0 12px;cursor:pointer;color:var(--band-muted);font-family:var(--pub-display);font-weight:800;font-size:clamp(32px,4vw,56px);line-height:1;letter-spacing:-.01em;min-height:44px}
+.pub .pr-types button[aria-selected="true"]{color:var(--band-fg);border-bottom-color:var(--pub-lime)}
+.pub .pr-types button:hover{color:var(--band-fg)}
+
+.pub .pr-controls{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;margin-bottom:28px}
+.pub .pr-roles{display:inline-flex;border:2px solid var(--band-fg);border-radius:4px;overflow:hidden}
+.pub .pr-roles button{appearance:none;border:0;background:transparent;color:var(--band-fg);font:600 16px var(--pub-body);min-height:48px;min-width:112px;padding:0 20px;cursor:pointer}
+.pub .pr-roles button+button{border-left:2px solid var(--band-fg)}
+.pub .pr-roles button[aria-selected="true"]{background:var(--band-fg);color:var(--band-bg)}
+.pub .pr-switch{display:inline-flex;align-items:center;gap:14px;appearance:none;background:none;border:0;color:var(--band-fg);font:500 16px var(--pub-body);cursor:pointer;min-height:48px;text-align:left}
+.pub .pr-switch .trk{position:relative;width:48px;height:28px;border-radius:2px;border:2px solid var(--band-fg);flex:none;background:transparent;transition:background .25s var(--pub-ease)}
+.pub .pr-switch .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;background:var(--band-fg);transition:transform .25s var(--pub-ease)}
+.pub .pr-switch[aria-checked="true"] .trk{background:var(--pub-lime)}
+.pub .pr-switch[aria-checked="true"] .knob{transform:translateX(20px);background:var(--pub-navy)}
+.pub .pr-note{max-width:78ch;font-size:15px;line-height:1.6;color:var(--band-muted);margin:0 0 clamp(32px,4vw,56px)}
+
+/* Plan columns with a price ladder: each column's bar is proportional to its monthly price */
+.pub .pr-cols{display:grid;grid-template-columns:minmax(0,1fr);border-top:2px solid var(--band-fg)}
+@media (min-width:768px){.pub .pr-cols[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.pub .pr-cols[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}.pub .pr-cols[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.pub .pr-cols[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pub .pr-col{display:flex;flex-direction:column;gap:12px;padding:0 clamp(16px,2vw,28px) 40px;border-bottom:1px solid var(--band-rule)}
+@media (min-width:768px){.pub .pr-col{border-left:1px solid var(--band-rule)}.pub .pr-col:first-child{border-left:0;padding-left:0}}
+.pub .pr-ladder{display:flex;align-items:flex-end;height:112px;margin:0 0 8px}
+.pub .pr-ladder i{display:block;width:100%;background:var(--band-fg)}
+.pub .pr-col[data-tier="flag"] .pr-ladder i{background:var(--pub-lime);box-shadow:inset 0 0 0 2px var(--pub-navy)}
+.pub .pr-col h3{margin:0;font-family:var(--pub-display);font-weight:800;font-size:30px;line-height:1}
+.pub .pr-tag{align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--band-rule);padding:3px 8px;border-radius:2px;color:var(--band-muted)}
+.pub .pr-px{display:flex;align-items:baseline;gap:8px;font-family:var(--pub-display);font-weight:800}
+.pub .pr-px b{font-size:clamp(56px,5.4vw,84px);line-height:.9;letter-spacing:-.01em}
+.pub .pr-px span{font-family:var(--pub-body);font-weight:500;font-size:20px;color:var(--band-muted)}
+.pub .pr-was{font-size:14px;font-weight:600}
+.pub .pr-col p{margin:0;color:var(--band-muted);font-size:16px}
+.pub .pr-col ul{list-style:none;margin:6px 0 10px;padding:0;font-size:16px;line-height:1.45}
+.pub .pr-col li{padding:10px 0;border-top:1px solid var(--band-rule)}
+.pub .pr-col .pub-btn{margin-top:auto;align-self:stretch}
+.pub .pr-foot{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:10px;font-size:15px;color:var(--band-muted);max-width:76ch}
+.pub .pr-foot a{color:var(--band-fg)}
+
+/* Order of working */
+.pub .pr-order{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);border-top:2px solid var(--band-fg)}
+@media (min-width:768px){.pub .pr-order{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pub .pr-order li{padding:20px 20px 28px 0;border-bottom:1px solid var(--band-rule)}
+@media (min-width:768px){.pub .pr-order li{border-bottom:0;border-left:1px solid var(--band-rule);padding-left:20px}.pub .pr-order li:first-child{border-left:0;padding-left:0}}
+.pub .pr-order b{display:block;font-family:var(--pub-display);font-weight:800;font-size:clamp(48px,5vw,72px);line-height:.9;color:var(--band-accent)}
+.pub .pr-order span{font-family:var(--pub-display);font-weight:800;font-size:clamp(24px,2.4vw,32px);line-height:1.05}
+
+/* Clubs */
+.pub .pr-from{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;font-family:var(--pub-display);font-weight:800;margin:20px 0 24px}
+.pub .pr-from small{font-family:var(--pub-body);font-weight:500;font-size:20px;color:var(--band-muted)}
+.pub .pr-from b{font-size:clamp(60px,9vw,140px);line-height:.88;letter-spacing:-.02em}
+.pub .pr-soon{display:inline-block;margin-left:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--band-fg);padding:3px 8px;border-radius:2px}
+.pub .pr-clubfeats{list-style:none;margin:0;padding:0;border-top:2px solid var(--band-fg)}
+.pub .pr-clubfeats li{padding:24px 0;border-bottom:1px solid var(--band-rule)}
+.pub .pr-clubfeats h3{margin:0 0 6px;font-family:var(--pub-display);font-weight:800;font-size:clamp(26px,2.6vw,36px);line-height:1}
+.pub .pr-clubfeats p{margin:0;max-width:48ch;color:var(--band-muted)}

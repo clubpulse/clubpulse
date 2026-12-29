@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { PlayersPage, CoachesPage, ParentsPage } from '@/components/features/RolePages';
+import { PublicShell } from '@/components/public';
+import { PlayersPage } from '@/components/public/pages/roles/PlayersPage';
+import { CoachesPage } from '@/components/public/pages/roles/CoachesPage';
+import { ParentsPage } from '@/components/public/pages/roles/ParentsPage';
 import { SUSite } from '@/components/v6/site-content';
 
 const SLUGS = ['players', 'coaches', 'parents'];
@@ -16,7 +19,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!SLUGS.includes(slug) || !SUSite.pages[slug]) notFound();
-  if (slug === 'players') return <PlayersPage />;
-  if (slug === 'coaches') return <CoachesPage />;
-  return <ParentsPage />;
+  const body = slug === 'players' ? <PlayersPage /> : slug === 'coaches' ? <CoachesPage /> : <ParentsPage />;
+  return <PublicShell flush>{body}</PublicShell>;
 }
