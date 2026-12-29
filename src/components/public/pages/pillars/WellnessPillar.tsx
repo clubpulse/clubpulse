@@ -3,6 +3,7 @@
 import { Band, Btn, Caption, Display, Eyebrow, Grid, Lede, Prose, Reveal, TextLink, Wrap } from '../../primitives';
 import { useDrawOnView } from '../../graphics';
 import { useLabelSize } from '../../graphics/useLabelSize';
+import { HeroVisual } from '../../HeroVisual';
 import { PillarClose, RoleRows, Seq, Shot } from './shared';
 
 const PINK = 'var(--pub-wellness)';
@@ -33,8 +34,8 @@ export default function WellnessPillar() {
     <>
       <Band tone="ivory" className="pp-wl-hero">
         <Wrap wide>
-          <Grid align="center">
-            <div className="pub-span-7">
+          <div className="pp-hero2">
+            <div>
               <Eyebrow colour="#BE185D">Wellness</Eyebrow>
               <Display as="h1" size="xl">Prepare <em className="pp-pink">to perform.</em></Display>
               <Lede style={{ marginTop: 32 }}>A short check-in on sleep, mood, soreness and stress, and a calm view of how the weeks are going. Private by default.</Lede>
@@ -43,8 +44,8 @@ export default function WellnessPillar() {
                 <TextLink href="#checkin">See how it works</TextLink>
               </div>
             </div>
-            <div className="pub-span-5"><Reveal><Shot shot="wellness-overview-adult-player" crop={[0.245, 0.215, 0.335, 0.39]} alt="The Wellness check-in: four scores out of five for sleep, mood, soreness and stress, with a plain-English line below." caption="Daily check-in" priority /></Reveal></div>
-          </Grid>
+            <HeroVisual id="wellness" />
+          </div>
         </Wrap>
       </Band>
 

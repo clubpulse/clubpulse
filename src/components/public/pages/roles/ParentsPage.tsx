@@ -1,5 +1,6 @@
-import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, PhotoSlot } from '@/components/public';
+import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink } from '@/components/public';
 import { Shot } from '../pillars/shared';
+import { HeroVisual } from '../../HeroVisual';
 import { RolePlans } from './RolePlans';
 import './roles.css';
 
@@ -18,7 +19,7 @@ export function ParentsPage() {
     <>
       <Band tone="ivory" pad="none" className="rl-hero">
         <Wrap>
-          <div className="rl-hero-grid" style={{ alignItems: 'center' }}>
+          <div className="rl-hero-grid">
             <div className="rl-hero-copy">
               <Eyebrow>For parents</Eyebrow>
               <Display as="h1" size="l">You approve it. <em>You decide what is shared.</em></Display>
@@ -26,9 +27,7 @@ export function ParentsPage() {
               <div className="pub-btn-row"><Btn href="/auth/sign-up">Start free</Btn><Btn href="/safeguarding" variant="secondary" arrow={false}>Read how safeguarding works</Btn></div>
               <p className="rl-fine">Safeguarding is always free.</p>
             </div>
-            <div style={{ paddingBottom: 'clamp(40px,6vw,96px)' }}>
-              <PhotoSlot id="parents-hero-club-nets" ratio="4/5" />
-            </div>
+            <HeroVisual id="parents" />
           </div>
         </Wrap>
       </Band>

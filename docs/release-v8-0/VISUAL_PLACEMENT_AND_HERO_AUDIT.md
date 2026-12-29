@@ -20,3 +20,11 @@ Measured on the release candidate dev build, Chromium (Google Chrome, reduced mo
 Re-run with `scripts/visual-audit/placement-inventory.cjs`. Before this change `replay-3d-adult-player` was the primary visual on the Players hero, the Coaches tools section and the Analysis hero. Now it is used only inside the Players week journey and the home product section, where the 3D replay is the subject.
 
 Remaining honest gaps: the product capture library has 20 screens and no coach messages, coach sessions or coach roster captures, so those are compact coded compositions. No approved cricket footage frames exist in the repo, so no footage-derived hero was possible; Parents and Community heroes still use the existing licensed photographs. Parents hero crop (helmet close-up) is unchanged and should be reviewed by the owner.
+
+## Second pass: Parents, Academy, Wellness, Community heroes
+- Parents: helmet photograph removed. Product-led composition: junior consent record, registered children with consent counts, and the three default parent controls (existing copy). Headline back to size L.
+- Academy: headline no longer forced onto three lines; single readable panel from Academy home (Continue, Cricket IQ, levels). The duplicate of that capture lower on the page was replaced by a lesson-header crop. Captures of lessons and locked states contain placeholder wording, so they are not used in heroes.
+- Wellness: check-in plus readiness trend side by side (preparation and readiness). No recovery capture exists, so recovery is not depicted in the hero.
+- Community: existing club photograph kept (participation, shared cricket) with the feed capture beneath it.
+- All four render through `<HeroVisual id="..." />`; to replace one with owner footage or real analysis frames, set its entry in `src/components/public/hero-visuals.ts` (no page change needed). Covered by `src/__tests__/public.hero-visuals.test.ts`.
+- Re-audit: 17 pages x 8 widths, 0 collisions, overflow or clipped media. Chromium only; no WebKit here.

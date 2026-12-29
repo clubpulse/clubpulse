@@ -3,6 +3,7 @@
 import { Band, Btn, Caption, Display, Eyebrow, Grid, Lede, Prose, Reveal, TextLink, Wrap } from '../../primitives';
 import { useDrawOnView } from '../../graphics';
 import { PhotoSlot } from '../../media';
+import { HeroVisual } from '../../HeroVisual';
 import { PillarClose, RoleRows, Seq, Shot } from './shared';
 
 const TEAL = 'var(--pub-academy)';
@@ -42,19 +43,18 @@ export default function AcademyPillar() {
     <>
       <Band tone="ivory" className="pp-ac-hero">
         <Wrap wide>
-          <Grid align="end">
-            <div className="pub-span-7">
+          <div className="pp-hero2">
+            <div>
               <Eyebrow colour="#0F766E">Academy</Eyebrow>
-              <Display as="h1" size="xl">Practise <br />with <br />purpose.</Display>
-            </div>
-            <div className="pub-span-5">
-              <Lede>Short plans matched to your Analysis priority, so every net session has a job to do. Finish plans and earn Scores.</Lede>
+              <Display as="h1" size="xl">Practise with purpose.</Display>
+              <Lede style={{ marginTop: 28 }}>Short plans matched to your Analysis priority, so every net session has a job to do. Finish plans and earn Scores.</Lede>
               <div className="pub-btn-row" style={{ marginTop: 32 }}>
                 <Btn href="/auth/sign-up">Start your first plan</Btn>
                 <TextLink href="#plan">How a plan works</TextLink>
               </div>
             </div>
-          </Grid>
+            <HeroVisual id="academy" />
+          </div>
           <hr className="pub-rule" data-weight="strong" style={{ margin: 'clamp(40px,5vw,72px) 0 clamp(24px,3vw,40px)' }} />
           <Grid align="start">
             <div className="pub-span-4 pp-margin">
@@ -66,7 +66,7 @@ export default function AcademyPillar() {
                 <li>Scores</li>
               </ol>
             </div>
-            <div className="pub-span-8"><Reveal><Shot shot="academy-home-adult-player" crop={[0.33, 0.28, 0.51, 0.43]} alt="Academy home: a daily cricket question on playing the match situation, with the Foundation and Club levels and lessons passed in each." caption="Academy home: the daily cricket question and the levels" priority /></Reveal></div>
+            <div className="pub-span-8"><Reveal><Shot shot="academy-lesson-adult-player" crop={[0.27, 0.16, 0.56, 0.2]} alt="A lesson header: Foundation Batting 3 with a progress bar across its steps." caption="A lesson header with progress through its steps" priority /></Reveal></div>
           </Grid>
         </Wrap>
       </Band>

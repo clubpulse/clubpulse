@@ -1,7 +1,7 @@
 'use client';
 
 import { Band, Btn, Caption, Display, Eyebrow, Grid, Lede, Prose, Reveal, TextLink, Wrap } from '../../primitives';
-import { PhotoSlot } from '../../media';
+import { HeroVisual } from '../../HeroVisual';
 import { PillarClose, RoleRows, Seq, Shot } from './shared';
 
 const BLUE = 'var(--pub-community)';
@@ -21,9 +21,7 @@ export default function CommunityPillar() {
                 <TextLink href="#safety">How it is kept safe</TextLink>
               </div>
             </div>
-            <div className="pub-span-6">
-              <PhotoSlot id="community-hero" ratio="4/3" />
-            </div>
+            <div className="pub-span-6"><HeroVisual id="community" /></div>
           </Grid>
         </Wrap>
       </Band>
