@@ -1,4 +1,5 @@
-import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, ProductFrame, Reveal, PitchPlan, Trajectory } from '@/components/public';
+import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, PhotoSlot, Reveal } from '@/components/public';
+import { Shot } from '../pillars/shared';
 import { RolePlans } from './RolePlans';
 import './roles.css';
 
@@ -39,8 +40,12 @@ export function CoachesPage() {
               <div className="pub-span-5"><div className="pub-btn-row"><Btn href="/auth/sign-up">Start free</Btn><Btn href="#week" variant="secondary" arrow={false}>See the coaching week</Btn></div></div>
             </Grid>
           </div>
-          <ProductFrame shot="coach-home" device="desktop" priority ratio="16/10" caption="Coach home: roster size, sessions this week, clips waiting and the next session" alt="Coach home showing roster size, sessions this week, clips to review and the next session" />
+          <Shot shot="coach-home-coach" crop={[0, 0, 1, 0.79]} priority caption="Coach home: roster size, sessions this week, clips to review and the next session" alt="Coach home showing the roster size, sessions this week, clips to review and the next session" />
         </Wrap>
+      </Band>
+
+      <Band tone="carbon" pad="none">
+        <PhotoSlot id="coaches-hero-nets" ratio="21/9" shot="The coach at the net" brief="A club coach at the side of a practice net, watching a batter, with the rest of the squad warming up on the outfield behind. Adult players only, late-afternoon light." spec="Landscape, 3600 px wide minimum, cropped 21:9. Licensed or commissioned; releases for every identifiable adult; no club crests." />
       </Band>
 
       <Band tone="ivory" id="week">
@@ -74,11 +79,7 @@ export function CoachesPage() {
               </ol>
             </div>
             <div className="pub-span-6 pub-start-7">
-              <ProductFrame shot="replay-3d" device="desktop" alt="Three-dimensional replay of a delivery with the ball path" caption="Replay view, shown from a player account. Coaches open shared clips in the same viewer" />
-              <div style={{ display: 'flex', gap: 24, alignItems: 'center', marginTop: 28, color: 'var(--pub-analysis)' }}>
-                <div style={{ width: 96, flex: 'none' }}><PitchPlan className="" draw title="Pitch plan with a ball path"><Trajectory draw stroke="var(--pub-analysis)" /></PitchPlan></div>
-                <p className="pub-caption" style={{ margin: 0 }}>Ball path shown on a plan of the pitch. Illustrative geometry, not a measurement.</p>
-              </div>
+              <Shot shot="replay-3d-adult-player" crop={[0.245, 0.135, 0.68, 0.8]} alt="Three-dimensional replay of a clip: a batter at the crease with a play control and a scrubber" caption="Replay view, shown from a player account. Coaches open shared clips in the same viewer" />
             </div>
           </Grid>
         </Wrap>

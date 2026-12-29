@@ -8,3 +8,5 @@ export { Reveal, Parallax, ScrollStory, usePrefersReducedMotion, useGsapContext 
 export type { StoryStep } from './motion';
 export { Crease, PitchPlan, WagonWheel, Trajectory, TrajectoryFigure, StumpsMark, useDrawOnView } from './graphics';
 import './public.css';
+export { PitchMapChart, WagonWheelChart } from './graphics/charts';
+export type { Delivery, Shot, Outcome } from './graphics/charts';

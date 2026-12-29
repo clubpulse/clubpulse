@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Crease } from './graphics';
 
 const PARENT = new Set(['consent-list', 'junior-record', 'my-juniors', 'parent-home']);
 /** File audience segment for a captured screen: captures are named <screen>-<audience>-<device>.webp (see public/site/product/manifest.json). */
@@ -42,17 +41,32 @@ export function ProductFrame({ shot, alt, caption, device = 'desktop', audience,
 }
 
 /**
- * Placeholder for a photograph that has not been cleared yet. Never use a stock or generated picture instead.
- * Each slot needs a unique `id`; `brief` is the exact requirement for the asset list (grep for `<PhotoSlot` to build it).
+ * An editorial photograph frame. With `src` it shows the cleared photograph (object-fit cover, `position` sets the crop focus) and an optional credit line.
+ * Without `src` it is a clearly labelled placeholder: a dark frame carrying the shot brief, never a stock or generated picture.
+ * To go live drop the licensed file into public/site/photo/ and pass `src` (see MISSING_ASSET_REQUIREMENTS.md for the placement table).
+ * Each slot needs a unique `id`; `shot` is the short subject line and `brief` the exact requirement (grep for `<PhotoSlot` to build the asset list).
  */
-export function PhotoSlot({ id, ratio = '4/3', brief, className, style }: { id: string; ratio?: string; brief: string; className?: string; style?: CSSProperties }) {
+export function PhotoSlot({ id, ratio = '4/3', shot, brief, spec, src, alt, credit, position, className, style }: {
+  id: string; ratio?: string; shot?: string; brief: string; spec?: string; src?: string; alt?: string; credit?: string; position?: string; className?: string; style?: CSSProperties;
+}) {
+  const [failed, setFailed] = useState(false);
+  const filled = Boolean(src) && !failed;
+  const headline = shot ?? brief.split(/[.;]/)[0];
   return (
-    <figure className={`pub-photo ${className ?? ''}`.trim()} data-photo-slot={id} style={{ '--ratio': ratio, ...style } as CSSProperties}>
-      <Crease slice className="" stroke="rgba(245,244,239,.35)" accent="rgba(198,255,26,.8)" />
-      <figcaption>
-        <b>Photograph to be supplied</b>
-        <span>{brief}</span>
-      </figcaption>
+    <figure className={`pub-photo ${filled ? 'is-filled' : 'is-slot'} ${className ?? ''}`.trim()} data-photo-slot={id} style={{ '--ratio': ratio, ...style } as CSSProperties}>
+      {filled ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="pub-photo-img" src={src} alt={alt ?? ''} loading="lazy" decoding="async" style={position ? { objectPosition: position } : undefined} onError={() => setFailed(true)} />
+      ) : (
+        <div className="pub-photo-slate" role="img" aria-label={`Photograph to be supplied: ${headline}`}>
+          <span className="pub-photo-tick" data-c="tl" /><span className="pub-photo-tick" data-c="tr" /><span className="pub-photo-tick" data-c="bl" /><span className="pub-photo-tick" data-c="br" />
+          <span className="pub-photo-tag">Photograph to be supplied</span>
+          <b className="pub-photo-shot">{headline}</b>
+          <span className="pub-photo-brief">{brief}</span>
+          {spec ? <span className="pub-photo-spec">{spec}</span> : null}
+        </div>
+      )}
+      {filled && credit ? <figcaption className="pub-photo-credit">{credit}</figcaption> : null}
     </figure>
   );
 }

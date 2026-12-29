@@ -2,6 +2,7 @@
 
 import { Band, Btn, Caption, Display, Eyebrow, Grid, Lede, Prose, Reveal, TextLink, Wrap } from '../../primitives';
 import { useDrawOnView } from '../../graphics';
+import { PhotoSlot } from '../../media';
 import { PillarClose, RoleRows, Seq, Shot } from './shared';
 
 const PINK = 'var(--pub-wellness)';
@@ -89,6 +90,10 @@ export default function WellnessPillar() {
             <div className="pub-span-5"><Reveal delay={120}><Shot shot="wellness-overview-adult-player" crop={[0.245, 0.69, 0.685, 0.17]} alt="A support panel: need to talk to someone, with a link to Support." caption="Support is on the same screen" /></Reveal></div>
           </Grid>
         </Wrap>
+      </Band>
+
+      <Band tone="carbon" pad="none">
+        <PhotoSlot id="wellness-warm-up" ratio="21/9" shot="Warming up before the match" brief="Club players warming up on the outfield before a Saturday fixture: stretching, light jogging, a ball being thrown between pairs. Adults only, early morning light." spec="Landscape, 3600 px wide minimum, cropped 21:9. Licensed or commissioned; releases for every identifiable person; no club crests." />
       </Band>
 
       <Band tone="navy" pad="l">

@@ -1,7 +1,8 @@
 'use client';
 
 import { Band, Btn, Caption, Display, Eyebrow, Grid, Lede, Prose, Reveal, TextLink, Wrap } from '../../primitives';
-import { PitchPlan, Trajectory } from '../../graphics';
+import { PhotoSlot } from '../../media';
+import { PitchMapChart, WagonWheelChart } from '../../graphics/charts';
 import { PillarClose, RoleRows, Seq, Shot } from './shared';
 
 const AMBER = 'var(--pub-analysis)';
@@ -46,7 +47,7 @@ export default function AnalysisPillar() {
     <>
       <Band tone="carbon" pad="none" className="pp-an-hero">
         <Wrap wide>
-          <Grid align="center" className="pp-hero-grid">
+          <Grid align="center" className="pp-hero-grid pp-hero-grid-2">
             <div className="pub-span-5">
               <Eyebrow colour={AMBER}>Analysis</Eyebrow>
               <Display as="h1" size="l">Film the session. <em>Fix one thing.</em></Display>
@@ -57,15 +58,11 @@ export default function AnalysisPillar() {
               </div>
               <Caption>Bowling and batting. Screens shown are illustrative.</Caption>
             </div>
-            <div className="pub-span-5 pp-stage-wrap">
+            <div className="pub-span-7 pp-stage-wrap">
               <div className="pp-viewfinder">
-                <Shot shot="replay-3d-adult-player" crop={[0.245, 0.135, 0.68, 0.8]} alt="The 3D replay screen: a batter and stumps on a pitch, with a Play control and a scrubber." caption="3D replay" priority />
+                <Shot shot="replay-3d-adult-player" crop={[0.245, 0.135, 0.68, 0.8]} alt="The 3D replay screen: a batter and stumps on a pitch, with a Play control and a scrubber." caption="3D replay of an analysed clip" priority />
                 <span className="pp-vf pp-vf-tl" aria-hidden="true" /><span className="pp-vf pp-vf-tr" aria-hidden="true" /><span className="pp-vf pp-vf-bl" aria-hidden="true" /><span className="pp-vf pp-vf-br" aria-hidden="true" />
               </div>
-            </div>
-            <div className="pub-span-2 pp-plan-wrap" aria-hidden="true">
-              <PitchPlan draw stroke="rgba(245,244,239,.55)" accent={AMBER} className="pp-plan"><Trajectory draw stroke={AMBER} /></PitchPlan>
-              <span className="pp-plan-label">Ball path layout. Not a measurement.</span>
             </div>
           </Grid>
         </Wrap>
@@ -100,24 +97,26 @@ export default function AnalysisPillar() {
                 <p>For pulls, hooks and cuts, film from the side. For drives, film from the front.</p>
               </Prose>
               <Caption>A phone is the only kit needed to film. You can upload a clip you already have instead.</Caption>
+              <Reveal><FilmingPlan /></Reveal>
             </div>
-            <div className="pub-span-7"><Reveal><FilmingPlan /></Reveal></div>
+            <div className="pub-span-7"><Reveal><PhotoSlot id="analysis-recording-nets" ratio="3/2" shot="A phone on a tripod at a club net" brief="A phone on a small tripod beside a club practice net, level and side on to the bowler's arm, with the bowler mid-delivery in evening light. Adults only." spec="Landscape, 3000 px wide minimum. Licensed or commissioned; model releases for any identifiable adult; no club crests." /></Reveal></div>
           </Grid>
         </Wrap>
       </Band>
 
       <Band tone="navy" pad="l">
         <Wrap wide>
-          <Grid align="end" style={{ marginBottom: 'clamp(32px,4vw,56px)' }}>
-            <div className="pub-span-7"><Eyebrow colour={AMBER}>The analysis screen</Eyebrow><Display as="h2" size="l">The action, drawn over the clip.</Display></div>
-          </Grid>
-          <Grid align="start">
-            <div className="pub-span-8"><Reveal><Shot shot="video-analysis-pose-adult-player" crop={[0.24, 0.13, 0.69, 0.82]} alt="The analysis screen: a drawn figure with joint markers, a comparison with the last clip and a four-clip trend." caption="Analysed clip. The angle and mark values are placeholder data, not measurements" /></Reveal></div>
-            <Seq className="pub-span-4 pp-notes">
-              <div data-i="1"><h3 className="pub-display" data-size="h3">Joint markers</h3><p>The figure shows the points the analysis checked and how each one came out.</p></div>
-              <div data-i="2"><h3 className="pub-display" data-size="h3">Against your last clip</h3><p>Where two clips share measures, the screen compares them. Where they do not, it says so.</p></div>
-              <div data-i="3"><h3 className="pub-display" data-size="h3">The trend</h3><p>One mark for each clip, oldest on the left.</p></div>
-            </Seq>
+          <Grid align="center">
+            <div className="pub-span-4">
+              <Eyebrow colour={AMBER}>Ball tracking</Eyebrow>
+              <Display as="h2" size="l">The ball, followed frame by frame.</Display>
+              <Seq className="pp-notes">
+                <div data-i="1"><h3 className="pub-display" data-size="h3">Bounce point</h3><p>Where the ball pitched, placed on the pitch.</p></div>
+                <div data-i="2"><h3 className="pub-display" data-size="h3">Release speed and swing</h3><p>Estimated from the video. Swing is shown in video pixels, not metres, and the screen says so.</p></div>
+                <div data-i="3"><h3 className="pub-display" data-size="h3">Side-on, first ten seconds</h3><p>Film from the side. The tracker reads the first ten seconds of a clip.</p></div>
+              </Seq>
+            </div>
+            <div className="pub-span-8"><Reveal><Shot shot="pitch-map-adult-player" crop={[0.3, 0.1, 0.44, 0.68]} alt="Ball tracking result: the pitch with the bounce point and ball path, and four figures for release speed, swing, shape and bounce frame." caption="Ball tracking result" /></Reveal></div>
           </Grid>
         </Wrap>
       </Band>
@@ -126,14 +125,22 @@ export default function AnalysisPillar() {
         <Wrap>
           <Grid align="center">
             <div className="pub-span-4">
-              <Eyebrow colour={AMBER}>Bowling</Eyebrow>
-              <Display as="h2" size="h2">Line and length, from your own footage.</Display>
+              <Eyebrow colour={AMBER}>Line and length</Eyebrow>
+              <Display as="h2" size="h2">See where the over went.</Display>
               <Prose>
-                <p>For bowling, ShiftUp finds the ball frame by frame, follows its path, finds the bounce point and estimates release speed and swing.</p>
-                <p>Speed and swing are estimates from the video. Treat them as guidance for the next net session.</p>
+                <p>Net Lab draws a session as a pitch map and a wagon wheel: where each delivery pitched, and where the runs went.</p>
+                <p>Net Lab sessions are simulated. Use them to rehearse an over, then film the real thing.</p>
               </Prose>
             </div>
-            <div className="pub-span-8"><Reveal><Shot shot="net-lab-diagrams-adult-player" crop={[0.25, 0.12, 0.68, 0.88]} alt="A pitch map with numbered ball positions by length, and a wagon wheel of scoring directions." caption="Pitch map and wagon wheel from a simulated session" /></Reveal></div>
+            <div className="pub-span-8">
+              <Reveal>
+                <figure className="pp-charts">
+                  <PitchMapChart />
+                  <WagonWheelChart />
+                  <figcaption>Illustrative data. A pitch map and wagon wheel drawn as Net Lab draws them. Not a real player.</figcaption>
+                </figure>
+              </Reveal>
+            </div>
           </Grid>
         </Wrap>
       </Band>
@@ -151,7 +158,7 @@ export default function AnalysisPillar() {
               </Seq>
               <TextLink href="/pillars/academy">See the Academy plan that follows</TextLink>
             </div>
-            <div className="pub-span-7"><Reveal><Shot shot="performance-adult-player" crop={[0.24, 0.31, 0.69, 0.3]} alt="A comparison with the last clip and a four-clip trend of marks." caption="Comparison and trend" /></Reveal></div>
+            <div className="pub-span-7"><Reveal><Shot shot="player-progress-adult-player" crop={[0.2, 0.195, 0.775, 0.365]} alt="A technique mark of 72, up 3, with the priority fix and a table of recent sessions with a mark for each." caption="Technique mark and recent sessions" /></Reveal></div>
           </Grid>
         </Wrap>
       </Band>

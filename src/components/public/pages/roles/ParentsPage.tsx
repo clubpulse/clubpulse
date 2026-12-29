@@ -1,4 +1,5 @@
-import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, ProductFrame, PhotoSlot } from '@/components/public';
+import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, PhotoSlot } from '@/components/public';
+import { Shot } from '../pillars/shared';
 import { RolePlans } from './RolePlans';
 import './roles.css';
 
@@ -26,7 +27,7 @@ export function ParentsPage() {
               <p className="rl-fine">Safeguarding is always free.</p>
             </div>
             <div style={{ paddingBottom: 'clamp(40px,6vw,96px)' }}>
-              <PhotoSlot id="parents-hero-club-nets" ratio="4/5" brief="A club net session seen from behind the nets, adults or kit only. No identifiable child. Needs a written licence and, for any person, a model release." />
+              <PhotoSlot id="parents-hero-club-nets" ratio="4/5" shot="Saturday morning at the club nets" brief="A club net session seen from behind the netting at the boundary, with kit bags and a parent watching from a distance. Adults or kit only; no identifiable child." spec="Portrait, 2400 px tall minimum. Licensed or commissioned; written release for any identifiable adult; no club crests." />
             </div>
           </div>
         </Wrap>
@@ -44,8 +45,8 @@ export function ParentsPage() {
               <p className="pub-caption">Parent controls shown as defaults. Illustrative; the live settings are in the app.</p>
             </div>
             <div className="pub-span-7" style={{ display: 'flex', gap: 24, justifyContent: 'flex-end', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-              <ProductFrame shot="my-juniors" device="phone" style={{ flex: '1 1 220px', maxWidth: 300 }} caption="My Juniors: linked juniors and the consent status of each" alt="My Juniors list showing linked juniors and consent status" />
-              <ProductFrame shot="junior-record" device="phone" style={{ flex: '1 1 220px', maxWidth: 300 }} caption="A junior record with each consent shown separately" alt="A junior record showing each consent and whether it has been granted" />
+              <Shot shot="my-juniors-parent" device="phone" crop={[0.0, 0.08, 1, 0.66]} style={{ flex: '1 1 220px', maxWidth: 300 }} caption="My Juniors: linked juniors and the consent status of each" alt="My Juniors list showing linked juniors and the consent status of each" />
+              <Shot shot="junior-record-parent" device="phone" crop={[0.04, 0.37, 0.92, 0.53]} style={{ flex: '1 1 220px', maxWidth: 300 }} caption="A junior record: each consent is shown, and given or withdrawn, separately" alt="Consents for a junior: taking part, data processing, emergency medical treatment, and photos and video, each shown as granted or not granted" />
             </div>
           </Grid>
         </Wrap>

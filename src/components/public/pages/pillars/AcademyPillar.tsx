@@ -2,6 +2,7 @@
 
 import { Band, Btn, Caption, Display, Eyebrow, Grid, Lede, Prose, Reveal, TextLink, Wrap } from '../../primitives';
 import { useDrawOnView } from '../../graphics';
+import { PhotoSlot } from '../../media';
 import { PillarClose, RoleRows, Seq, Shot } from './shared';
 
 const TEAL = 'var(--pub-academy)';
@@ -65,7 +66,7 @@ export default function AcademyPillar() {
                 <li>Scores</li>
               </ol>
             </div>
-            <div className="pub-span-8"><Reveal><Shot shot="academy-home-adult-player" crop={[0.335, 0.13, 0.5, 0.58]} alt="Academy home: the Foundation, Club and Performance levels, with Foundation in progress and Performance locked." caption="Academy home" priority /></Reveal></div>
+            <div className="pub-span-8"><Reveal><Shot shot="academy-home-adult-player" crop={[0.33, 0.28, 0.51, 0.43]} alt="Academy home: a daily cricket question on playing the match situation, with the Foundation and Club levels and lessons passed in each." caption="Academy home: the daily cricket question and the levels" priority /></Reveal></div>
           </Grid>
         </Wrap>
       </Band>
@@ -88,7 +89,7 @@ export default function AcademyPillar() {
                 <span className="pp-part">Part two</span>
                 <h3 className="pub-display" data-size="h2">Do the drills.</h3>
                 <p>Follow a clear demo at the nets or at home. Every drill has one.</p>
-                <Shot shot="academy-lesson-adult-player" crop={[0.33, 0.225, 0.37, 0.1]} alt="A lesson title, Foundation Batting 3, with a five-part progress bar." caption="Lesson progress" />
+                <PhotoSlot id="academy-drill-nets" ratio="16/10" shot="A drill, set up at the nets" brief="A club batter working through a drill in a practice net: cones or a target on the pitch, a coach or team-mate looking on. Adults only." spec="Landscape, 2400 px wide minimum. Licensed or commissioned; releases for any identifiable adult; no club crests." className="pp-drill-photo" />
               </li>
               <li data-i="3">
                 <span className="pp-part">Part three</span>
@@ -116,10 +117,9 @@ export default function AcademyPillar() {
             <li><b>Club</b><span>Opens when Foundation is finished.</span></li>
             <li><b>Performance</b><span>Opens when Club is finished. Lessons are being written.</span></li>
           </ol>
-          <Grid align="start" style={{ marginTop: 'clamp(32px,4vw,64px)' }}>
-            <div className="pub-span-6"><Reveal><Shot shot="academy-states-adult-player" crop={[0.33, 0.12, 0.37, 0.09]} alt="A completed lesson tick, with theory done and the practical still to do." caption="Lesson state" /></Reveal></div>
-            <div className="pub-span-6"><Reveal delay={120}><Shot shot="academy-states-adult-player" crop={[0.33, 0.34, 0.37, 0.16]} alt="A locked level marked coming soon: Performance lessons are being written." caption="A level that is not open yet" /></Reveal></div>
-          </Grid>
+          <div style={{ marginTop: 'clamp(32px,4vw,64px)' }}>
+            <Reveal><PhotoSlot id="academy-pathway-outfield" ratio="21/9" shot="Learning the game at the club" brief="A small group of club players taking part in a coaching session on the outfield, a coach explaining a field setting with a ball in hand. Adults only." spec="Landscape, 3600 px wide minimum, cropped 21:9. Licensed or commissioned; releases for every identifiable person; no club crests." /></Reveal>
+          </div>
         </Wrap>
       </Band>
 

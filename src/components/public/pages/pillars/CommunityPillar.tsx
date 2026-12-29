@@ -1,7 +1,6 @@
 'use client';
 
 import { Band, Btn, Caption, Display, Eyebrow, Grid, Lede, Prose, Reveal, TextLink, Wrap } from '../../primitives';
-import { Crease, StumpsMark } from '../../graphics';
 import { PhotoSlot } from '../../media';
 import { PillarClose, RoleRows, Seq, Shot } from './shared';
 
@@ -12,23 +11,18 @@ export default function CommunityPillar() {
     <>
       <Band tone="forest" className="pp-cm-hero">
         <Wrap wide>
-          <Grid align="end">
-            <div className="pub-span-8">
+          <Grid align="center">
+            <div className="pub-span-6">
               <Eyebrow colour={BLUE}>Community</Eyebrow>
               <Display as="h1" size="xl">Better <br /><em>together.</em></Display>
-            </div>
-            <div className="pub-span-4 pp-cm-stumps" aria-hidden="true"><StumpsMark stroke="rgba(245,244,239,.7)" accent="var(--pub-lime)" draw /></div>
-          </Grid>
-          <Grid align="end" style={{ marginTop: 'clamp(32px,4vw,64px)' }}>
-            <div className="pub-span-6">
-              <Lede>A calm cricket feed for sharing progress. Senior by default, with separate age-banded U-18 spaces that parents control.</Lede>
+              <Lede style={{ marginTop: 28 }}>A calm cricket feed for sharing progress. Senior by default, with separate age-banded U-18 spaces that parents control.</Lede>
               <div className="pub-btn-row" style={{ marginTop: 32 }}>
                 <Btn href="/auth/sign-up">Join the conversation</Btn>
                 <TextLink href="#safety">How it is kept safe</TextLink>
               </div>
             </div>
             <div className="pub-span-6">
-              <PhotoSlot id="community-hero" ratio="4/3" brief="Club members of different ages at their own ground, photographed with written permission from each person and, for under-18s, a parent or guardian." />
+              <PhotoSlot id="community-hero" ratio="4/3" shot="The club on a Sunday afternoon" brief="Adult club members at their own ground after a match: a scorebook, tea on a trestle table, a few players sitting on the boundary rope. Adults only; for any junior photograph a parent or guardian must sign a release." spec="Landscape, 3200 px wide minimum. Licensed or commissioned; written releases; no club crests unless the club has agreed." />
             </div>
           </Grid>
         </Wrap>
@@ -56,7 +50,7 @@ export default function CommunityPillar() {
                 <p>Posts and replies can be reported.</p>
               </Prose>
             </div>
-            <div className="pub-span-7"><Reveal><Shot shot="community-feed-adult-player" crop={[0.245, 0.13, 0.485, 0.55]} alt="The Community feed: tabs for My club, Near me, My league and Everyone, a box to share something about your cricket, and a post with Applaud and Replies." caption="Community feed" /></Reveal></div>
+            <div className="pub-span-7"><Reveal><Shot shot="community-feed-adult-player" crop={[0.24, 0.13, 0.7, 0.34]} alt="The Community feed: tabs for My club, Near me, My league and Everyone, a box to share something about your cricket, and a note explaining what each feed shows." caption="Community feed: tabs and the box to share" /></Reveal></div>
           </Grid>
         </Wrap>
       </Band>
@@ -80,7 +74,6 @@ export default function CommunityPillar() {
             <div className="pub-span-5">
               <Eyebrow colour={BLUE}>Moderation</Eyebrow>
               <Display as="h2" size="h2">Checked before it is seen.</Display>
-              <Crease className="pp-crease" stroke="rgba(245,244,239,.4)" accent={BLUE} draw />
             </div>
             <div className="pub-span-6 pub-start-7">
               <Prose>

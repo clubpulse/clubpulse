@@ -119,7 +119,6 @@
 .pub .pp-crease{width:100%;max-width:360px;height:auto;margin-top:24px}
 
 /* Grid children that choose a span but no start column flow side by side (the base rule pins every child to column 1) */
-@media (min-width:768px){.pub .pp-page .pub-grid>[class*="pub-span-"]:not([class*="pub-start-"]){grid-column-start:auto}}
 
 .pub .pp-page .pub-display + .pub-prose{margin-top:24px}
 .pub .pp-page .pub-display + .pp-crease{margin-top:24px}
@@ -131,3 +130,8 @@
 .pub .pp-pathway-list b{font-family:var(--pub-display);font-weight:800;font-size:36px;line-height:1}
 .pub .pp-pathway-list span{color:var(--band-muted)}
 @media (max-width:719px){.pub .pp-pathway{display:none}.pub .pp-pathway-list{display:block}}
+
+.pub .pp-charts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pub .pp-charts svg{display:block;width:100%;height:auto;border:1px solid rgba(245,244,239,.18)}
+.pub .pp-charts figcaption{grid-column:1/-1;font-size:13px;line-height:1.45;color:var(--band-muted)}
+@media (max-width:520px){.pub .pp-charts{grid-template-columns:1fr}}

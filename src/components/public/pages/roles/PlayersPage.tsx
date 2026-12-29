@@ -1,4 +1,5 @@
-import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, ProductFrame, ScrollStory, TrajectoryFigure, Crease, Reveal } from '@/components/public';
+import { Band, Wrap, Grid, Display, Eyebrow, Lede, Btn, TextLink, ProductFrame, PhotoSlot, ScrollStory, Reveal } from '@/components/public';
+import { Shot } from '../pillars/shared';
 import { scoresVals } from '@/components/v6/pages-logic';
 import { RolePlans } from './RolePlans';
 import './roles.css';
@@ -7,19 +8,25 @@ import './roles.css';
 // Players. Composition: a journey spine. The week on the left, the matching product screen held on the right.
 // Every statement is the existing Players copy (site-content.ts) or a description of the capture shown beside it.
 
-const shot = (name: string, alt: string, accent: string, tab: string) => (
+/** A phone capture cropped to the part that matters (x, y, w, h as fractions of the 780 x 1688 capture), so no screen shows a cut-off row. */
+const phone = (name: string, crop: [number, number, number, number], alt: string, accent: string, tab: string) => (
   <div className="rl-phone" style={{ ['--rl-accent' as string]: accent }}>
     <p className="rl-tab">{tab}</p>
-    <ProductFrame shot={name} device="phone" alt={alt} />
+    <Shot shot={name} device="phone" crop={crop} alt={alt} />
   </div>
 );
 
 const STEPS = [
-  { label: 'Film', title: 'Film one session.', day: 'Monday', body: 'Record one net session and get your priority fix.', aside: ['Analysis', 'Phone clip analysis with a pose overlay and one priority fix. Coach AI on hand, with Net Lab early access.'], v: shot('video-analysis-pose', 'Analysis screen with a pose overlay and a trend of marks across four clips', '#FBBF24', 'Analysis') },
-  { label: 'Drill', title: 'Work the plan.', day: 'Wednesday', body: 'Work through a short plan matched to the fix.', aside: ['Academy', 'Lessons, pathways, daily games and practice plans matched to your fix.'], v: shot('academy-home', 'Academy home with a pathway and a daily cricket question', '#2DD4BF', 'Academy') },
-  { label: 'Check in', title: 'Check in before you train.', day: 'Friday', body: 'Four ratings on sleep, mood, soreness and stress.', aside: ['Wellness', 'A private daily check-in. Opt in to share weekly averages with senior club coaches. Notes are never shared.'], v: shot('wellness-overview', 'Wellness overview with a check-in and a four-week readiness trend', '#F472B6', 'Wellness') },
-  { label: 'Play', title: 'Walk out with a plan.', day: 'Saturday', body: 'Walk out with a plan and earn Scores along the way.', aside: ['Community and Scores', 'Community Feed, Net Challenges and your Player Card. Earn and redeem Scores in separate Scores and Redemptions tabs. 100 Scores = £1.'], v: shot('community-feed', 'Community feed for a club with placeholder posts', '#60A5FA', 'Community') },
-  { label: 'Coaching', title: 'Book a coach when you want one.', day: 'Any day', body: 'Browse DBS-verified coaches and request 1-to-1 sessions or paid clip reviews.', aside: ['Find a coach', 'Parents approve and pay for U-18 bookings.'], v: shot('player-schedule', 'Schedule with club fixtures and a coaching session', '#FBBF24', 'Schedule and coaching') },
+  { label: 'Film', title: 'Film one session.', day: 'Monday', body: 'Record one net session and get your priority fix.', aside: ['Analysis', 'Phone clip analysis with one priority fix, and a 3D replay of the action. Coach AI on hand, with Net Lab early access.'], v: phone('replay-3d-adult-player', [0.0, 0.1, 1, 0.52], '3D replay of a clip: a batter at the crease with a play control and a scrubber', '#FBBF24', 'Analysis') },
+  { label: 'Drill', title: 'Work the plan.', day: 'Wednesday', body: 'Work through a short plan matched to the fix.', aside: ['Academy', 'Lessons, pathways, daily games and practice plans matched to your fix.'], v: phone('academy-home-adult-player', [0.03, 0.3, 0.94, 0.53], 'Academy home: a daily cricket question about the match situation, with Foundation and Club levels and lessons passed', '#2DD4BF', 'Academy') },
+  { label: 'Check in', title: 'Check in before you train.', day: 'Friday', body: 'Four ratings on sleep, mood, soreness and stress.', aside: ['Wellness', 'A private daily check-in. Opt in to share weekly averages with senior club coaches. Notes are never shared.'], v: phone('wellness-overview-adult-player', [0.06, 0.1, 0.9, 0.61], 'Wellness check-in: four ratings out of five for sleep, mood, soreness and stress', '#F472B6', 'Wellness') },
+  { label: 'Play', title: 'Walk out with a plan.', day: 'Saturday', body: 'Walk out with a plan and earn Scores along the way.', aside: ['Community and Scores', 'Community Feed, Net Challenges and your Player Card. Earn and redeem Scores in separate Scores and Redemptions tabs. 100 Scores = £1.'], v: phone('player-schedule-adult-player', [0.04, 0.08, 0.92, 0.5], 'Club nets and fixtures: two upcoming fixtures with availability, and a link to book a coaching session', '#60A5FA', 'Fixtures') },
+  { label: 'Coaching', title: 'Book a coach when you want one.', day: 'Any day', body: 'Browse DBS-verified coaches and request 1-to-1 sessions or paid clip reviews.', aside: ['Find a coach', 'Parents approve and pay for U-18 bookings.'], v: (
+    <div className="rl-phone" style={{ ['--rl-accent' as string]: '#FBBF24' }}>
+      <p className="rl-tab">Coaching</p>
+      <PhotoSlot id="players-coaching-nets" ratio="4/5" shot="A club coach and an adult batter at the nets" brief="A club coach and an adult batter in conversation beside a net, bat in hand, kit bags on the grass. Adults only." spec="Portrait, 2400 px tall minimum. Licensed or commissioned; model releases for both people; no club crests." />
+    </div>
+  ) },
 ];
 
 export function PlayersPage() {
@@ -42,8 +49,8 @@ export function PlayersPage() {
               <p className="rl-fine">Free to start. Paid plans are month on month, cancel anytime.</p>
             </div>
             <div className="rl-pl-art">
-              <TrajectoryFigure className="rl-pitch" draw />
-              <ProductFrame shot="video-analysis-pose" device="phone" priority alt="Analysis screen with a pose overlay and a trend of marks across four clips" />
+              <PhotoSlot id="players-hero-nets" ratio="4/5" shot="Club net session, evening" brief="An adult club player batting in a practice net in evening light, shot from behind the bowler's arm. Grassroots ground, no crests." spec="Portrait, 2400 px tall minimum. Licensed or commissioned; model release for the player; no club logos." />
+              <ProductFrame shot="replay-3d" device="phone" priority alt="3D replay of an analysed clip on a phone" caption="3D replay on a phone" />
             </div>
           </div>
         </Wrap>
@@ -77,7 +84,6 @@ export function PlayersPage() {
               </Reveal>
             </div>
           </Grid>
-          <Crease className="rl-crease" draw />
         </Wrap>
       </Band>
 
