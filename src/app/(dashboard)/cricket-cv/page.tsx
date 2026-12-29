@@ -5,6 +5,7 @@ import { CVEditForm } from '@/components/cv/CVEditForm';
 import { CricketCVCard } from '@/components/cv/CricketCVCard';
 import { Card } from '@/components/ui/Card';
 import { CVTabs } from '@/components/cv/CVTabs';
+import '@/components/v8/v8.css';
 
 export const metadata = {
   title: 'My Cricket CV',
@@ -30,40 +31,18 @@ export default async function CricketCVPage() {
   const shareUrl = cv.profile.share_slug ? getCVShareUrl(cv.profile.share_slug) : null;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Page header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#f9fafb' }}>My Cricket CV</h1>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: '#9ca3af' }}>
-            Build your shareable cricket profile - share it with new clubs, coaches or the ECB.
-          </p>
+      <header className="v8-mast">
+        <div className="v8-mast-copy">
+          <p className="v8-eyebrow" data-tone="lime">Cricket CV</p>
+          <h1 className="v8-h1">My Cricket CV</h1>
+          <p className="v8-lede">Build your shareable cricket profile - share it with new clubs, coaches or the ECB.</p>
         </div>
         {shareUrl && cv.profile.is_public && (
-          <a
-            href={shareUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 14px',
-              background: '#C6FF1A',
-              border: '1px solid #C6FF1A',
-              borderRadius: '8px',
-              minHeight: '44px',
-              fontSize: '13px',
-              fontWeight: 700,
-              color: '#0A1024',
-              textDecoration: 'none',
-              flexShrink: 0,
-            }}
-          >
-            View public CV
-          </a>
+          <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="v8-btn" data-variant="primary">View public CV</a>
         )}
-      </div>
+      </header>
 
       {/* Tabs: Edit / Preview */}
       <CVTabs cv={cv} />

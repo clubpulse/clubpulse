@@ -12,6 +12,7 @@ import { FormTicker } from '@/components/form/FormTicker';
 import { Card } from '@/components/ui/Card';
 import { DebutCard } from '@/components/debut-card/DebutCard';
 import { NemesisWidget } from '@/components/rivalry/NemesisWidget';
+import '@/components/v8/v8.css';
 
 export default async function ProfilePage() {
   const user = await requireUser();
@@ -52,6 +53,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="space-y-6">
+      <p className="v8-eyebrow" data-tone="lime">Your account</p>
       <ProfileCard profile={profile.data} wallet={wallet.success ? wallet.data : null} roles={roles} />
       <Link href="/onboarding?edit=1" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:border-[#C6FF1A]">Edit cricket setup</Link>
       <FormTicker form={formRating?.success ? formRating.data ?? null : null} />

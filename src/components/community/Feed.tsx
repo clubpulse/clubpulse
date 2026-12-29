@@ -1,4 +1,5 @@
 'use client';
+import '@/components/v8/v8.css';
 
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
@@ -95,7 +96,7 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
     <div className="feed-layout">
       <div className="feed-main">
         <div>
-          <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 40, letterSpacing: '-0.01em', lineHeight: 1.05, textTransform: 'uppercase', color: '#fff' }}>Feed</h1>
+          <h1 className="v8-h1" style={{ fontSize: "clamp(40px, 5vw, 56px)" }}>Feed</h1>
           <p style={{ margin: '4px 0 0', fontSize: 14, color: 'rgba(255,255,255,0.72)' }}>Community</p>
         </div>
         <div className="feed-scope">
