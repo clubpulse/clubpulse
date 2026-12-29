@@ -1,8 +1,8 @@
 // Pure money rules for checkout, the coaching marketplace and small-group sessions.
 // All amounts are whole pence. No database, no Square here, so it can be tested.
 
-/** 500 Scores = 1 pound, so 1 Score = 0.2p. */
-export const SCORES_PER_POUND = 500;
+/** 100 Scores = 1 pound, so 1 Score = 1p (500 Scores = £5). */
+export const SCORES_PER_POUND = 100;
 export const CLUB_MEMBER_DISCOUNT_PERCENT = 20;
 export const MARKETPLACE_FEE_PERCENT = 5;
 /** Coaches cannot price a review or session below this. */
@@ -36,7 +36,7 @@ export type PriceBreakdown = {
 };
 
 /**
- * base -> minus 20% verified club -> minus promo code -> minus Scores (500 = 1 pound), never below 0.
+ * base -> minus 20% verified club -> minus promo code -> minus Scores (100 = 1 pound), never below 0.
  * Each step works on what is left after the one before, in exactly that order.
  */
 export function priceCheckout(input: PriceInput): PriceBreakdown {

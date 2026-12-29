@@ -85,7 +85,7 @@ export function PricingView() {
           </div>
           <ul style={{ margin: '24px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 6, color: 'rgba(255,255,255,.8)', fontSize: 14 }}>
             {set.foot.map((f) => (<li key={f}>{f}</li>))}
-            {member ? <li>Preview only. The 20% club saving stacks with promo codes and Scores. At checkout the order is base price, minus 20% club, minus promo code, minus Scores (500 Scores = £1). The total never goes below £0.00.</li> : null}
+            {member ? <li>Preview only. The 20% club saving stacks with promo codes and Scores. At checkout the order is base price, minus 20% club, minus promo code, minus Scores (100 Scores = £1). The total never goes below £0.00.</li> : null}
           </ul>
           <p style={{ marginTop: 16, fontSize: 14, color: 'rgba(255,255,255,.8)' }}>Paid plans: create your free account first, then continue to Square UK checkout. Upgrades unlock instantly. Signed-in users go straight to checkout.</p>
         </section>

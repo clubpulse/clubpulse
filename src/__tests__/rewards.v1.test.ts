@@ -169,6 +169,9 @@ describe('per-event idempotency, no caps', () => {
     expect(ref.day('2026-12-27')).toBe('day:2026-12-27');
     expect(ref.availability('f1')).not.toBe(ref.availability('f1', 'child'));
     expect(ref.shift('s1')).toBe('volunteer_shift:s1');
+    expect(ref.drill('skills-grip-stance')).toBe('drill:skills-grip-stance');
+    expect(ref.parentCheckin('f1')).toBe('parent_checkin:f1');
+    expect(ref.transport('f1')).toBe('transport:f1');
   });
   it('falls back to the older award only when V1 is not set up', async () => {
     rolesRows('player');

@@ -28,7 +28,7 @@ function appVals(role: Role, cur: number, setState: (p: { appTab?: number; roleF
   const todo = { check: true };
   const R: Record<Role, any[]> = {
     player: [
-      { label: 'Home', short: 'Home', color: C.lime, d: I.home, desc: 'Your one fix, Coach AI and today in one calm view. Scores sit top right.', hud: [{ l: 'Scores', v: '1,250' }, { l: 'Worth', v: '£2.50' }],
+      { label: 'Home', short: 'Home', color: C.lime, d: I.home, desc: 'Your one fix, Coach AI and today in one calm view. Scores sit top right.', hud: [{ l: 'Scores', v: '1,250' }, { l: 'Worth', v: '£12.50' }],
         blocks: [blk('Header', { sub: 'Saturday', text: 'Morning', chip: '1,250' }), blk('Lime', { label: 'YOUR ONE FIX', text: 'Keep your front arm high through release.' }), blk('Card', { label: 'COACH AI', text: 'Ask about your session', color: C.lime, bg: 'var(--su-surface-1)', border: 'rgba(198,255,26,.35)' }), blk('Split', { items: [{ label: 'DRILLS', text: '1 of 3 done', color: C.teal }, { label: 'CHECK-IN', text: '30 seconds', color: C.pink }] })] },
       { label: 'Analysis', short: 'Analysis', color: C.amber, d: I.scan, desc: 'Film from a phone at the nets. See the ball path and one priority fix.', hud: [{ l: 'Release', v: '118.4 km/h' }, { l: 'Line', v: '0.12 m' }],
         blocks: [blk('Title', { text: 'Analysis' }), blk('Photo', { src: PHOTO('06'), ratio: '17 / 10', traj: true }), card('PRIORITY FIX', 'Keep your front arm high through release.', C.amber), blk('Tiles', { items: [{ label: 'Release', text: 'High arm' }, { label: 'Length', text: 'Good' }, { label: 'Line', text: 'Off stump' }] }), blk('Button', { text: 'Film a session', color: C.lime })] },
@@ -120,7 +120,7 @@ export default function HomeV6() {
       { n: 'Step 01', title: 'Film', body: 'Prop your phone up at the nets and record one session.' },
       { n: 'Step 02', title: 'Analyse', body: 'See your action and ball path, boiled down to one priority fix.' },
       { n: 'Step 03', title: 'Improve', body: 'Work the fix with short drills and quick wellness check-ins.' },
-      { n: 'Step 04', title: 'Earn Scores', body: 'Every role earns and redeems Scores. 500 Scores = £1.' },
+      { n: 'Step 04', title: 'Earn Scores', body: 'Every role earns and redeems Scores. 100 Scores = £1.' },
     ],
     pillars: [
       PILLAR(PAGE.analysis, 'Analysis', 'var(--su-pillar-analysis)', '02', 'Bowler at release in a floodlit net', 'Understand more. Improve more.', 'Turn performance information into one clear fix.', 'M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10'),

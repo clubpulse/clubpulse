@@ -1,7 +1,7 @@
 import { priceCheckout, pounds, type Promo } from '@/lib/payments/pricing';
 
 /**
- * Itemised order: base -> minus 20% verified club -> minus promo code -> minus Scores (500 = 1 pound).
+ * Itemised order: base -> minus 20% verified club -> minus promo code -> minus Scores (100 = 1 pound).
  * Uses the same pure function as the server, so what is shown is what is charged.
  */
 export function OrderBreakdown({
