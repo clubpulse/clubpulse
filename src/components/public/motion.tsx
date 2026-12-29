@@ -1,18 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 
 /** True when the visitor asks for reduced motion. Evaluated after mount so server and client markup match. */
 export function usePrefersReducedMotion(): boolean {
-  const [r, setR] = useState(false);
-  useEffect(() => {
-    const q = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setR(q.matches);
-    const on = () => setR(q.matches);
-    q.addEventListener('change', on);
-    return () => q.removeEventListener('change', on);
-  }, []);
-  return r;
+  return useSyncExternalStore(
+    (cb) => { const q = window.matchMedia('(prefers-reduced-motion: reduce)'); q.addEventListener('change', cb); return () => q.removeEventListener('change', cb); },
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false,
+  );
 }
 
 /**
