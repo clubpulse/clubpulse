@@ -2,6 +2,9 @@
 
 The redesign does not block on photography. Each slot below renders as a `PhotoSlot` placeholder (dark Forest slate with the shot brief, caption "Photograph to be supplied") until a cleared file is placed. No photograph is generated, bought or taken from a source whose licence has not been confirmed. The workspace cannot reach Unsplash, Pexels, Pixabay, Wikimedia Commons or Openverse, so a person must obtain and clear files.
 
+
+> Update (CR-I): the supplied media pack filled seven slots (home hero, home played band x2, Academy, Parents, Safeguarding, Community) with cleared Pexels photographs of nets, equipment and a scorebook. Shots 3, 4, 5, 7, 8, 9, 11, 12, 13 and 15 below (people photography) and the home grassroots and coaching frames are still needed. See `PHOTOGRAPHY_INTEGRATION.md`.
+
 ## Rules for every shot
 
 - Adults only unless the junior route in the last section is followed in full. Default is adults only.

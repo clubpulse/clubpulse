@@ -32,6 +32,11 @@ Policy for the redesign: new compositions do not depend on these files. Where a 
 
 Candidates previously identified (Wikimedia Commons, CC BY-SA 4.0, Highgate ground photographs by the uploader "Acabashi") are not downloaded because the host is blocked from the workspace. They need a person to confirm the licence on the file page, and an owner decision on share-alike (see the requirements document).
 
+
+### 2a. Real cricket photography (media pack, CR-I)
+
+Supersedes the placeholders above for the slots it fills. See `PHOTOGRAPHY_INTEGRATION.md` for the clearance table, slot mapping and gaps. Files: `public/site/photo/*.webp` plus `manifest.json`. All Pexels Licence (free commercial use and editing, attribution not required, no implied endorsement), SHA-256 checked against the pack register, EXIF removed. Creators: aksinfo7 universe (P01), Imtiaz Ahmed (P03), Manoj Poosam (P04), Riccardo Parretti (P11). Status: Third party, licence on file; P11 pending owner venue and identifiability confirmation. No AI imagery.
+
 ## 3. Brand and icons
 
 | File | Source | Creator | Licence | Commercial | Attribution | Modification | Model release | Junior consent | Status |
