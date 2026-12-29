@@ -1,5 +1,6 @@
 'use client';
 
+import { useStageRatio } from './stage';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import photoManifest from './photo-manifest.json';
 
@@ -26,6 +27,7 @@ export function ProductFrame({ shot, alt, caption, device = 'desktop', audience,
   const [missing, setMissing] = useState(false);
   const img = useRef<HTMLImageElement>(null);
   useEffect(() => { const el = img.current; if (el && el.complete && el.naturalWidth === 0) setMissing(true); }, []);
+  const stage = useStageRatio();
   const src = `/site/product/${shot}-${audience ?? audienceFor(shot)}-${device}.webp`;
   const w = width ?? (device === 'phone' ? 780 : 1920), h = height ?? (device === 'phone' ? 1688 : 1200);
   const r = ratio ?? (device === 'phone' ? '780/1688' : '1920/1200');
@@ -37,8 +39,15 @@ export function ProductFrame({ shot, alt, caption, device = 'desktop', audience,
           <span>Product capture to be added.</span>
         </div>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img ref={img} className="pub-product-img" src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" width={w} height={h} onError={() => setMissing(true)} />
+        stage ? (
+          <div className="pub-product-stage" style={{ aspectRatio: String(stage) }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img ref={img} className="pub-product-img" src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" width={w} height={h} onError={() => setMissing(true)} />
+          </div>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img ref={img} className="pub-product-img" src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" width={w} height={h} onError={() => setMissing(true)} />
+        )
       )}
       <figcaption>{caption ? `${caption}. ` : ''}Example data.</figcaption>
     </figure>

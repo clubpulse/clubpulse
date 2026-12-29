@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from 'react';
 import { Band, Btn, Display, Lede, Wrap } from '../../primitives';
+import { fitCrop, useStageRatio } from '../../stage';
 import './pillars.css';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -17,8 +18,11 @@ export function Shot({ shot, device = 'desktop', crop, alt, caption, priority, c
   const [missing, setMissing] = useState(false);
   const src = `/site/product/${shot}-${device}.webp`;
   const [sw, sh] = device === 'phone' ? [780, 1688] : [1920, 1200];
-  const [x, y, w, h] = crop ?? [0, 0, 1, 1];
-  const ratio = (w * sw) / (h * sh);
+  const stage = useStageRatio();
+  const base: [number, number, number, number] = crop ?? [0, 0, 1, 1];
+  // Inside a story every screen is fitted to the shared stage frame, so heights never change between stages.
+  const [x, y, w, h] = stage ? fitCrop(base, [sw, sh], stage) : base;
+  const ratio = stage ?? (w * sw) / (h * sh);
   return (
     <figure className={`pp-shot ${className ?? ''}`.trim()} data-device={device} style={style}>
       <div className="pp-shot-box" style={{ aspectRatio: String(ratio) }}>
