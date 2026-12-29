@@ -111,6 +111,11 @@ export default function AcademyPillar() {
             <div className="pub-span-5"><Lede>Levels open in order. Each lesson has theory first, then a practical to do.</Lede></div>
           </Grid>
           <PathwayDiagram />
+          <ol className="pp-pathway-list">
+            <li><b>Foundation</b><span>Start here.</span></li>
+            <li><b>Club</b><span>Opens when Foundation is finished.</span></li>
+            <li><b>Performance</b><span>Opens when Club is finished. Lessons are being written.</span></li>
+          </ol>
           <Grid align="start" style={{ marginTop: 'clamp(32px,4vw,64px)' }}>
             <div className="pub-span-6"><Reveal><Shot shot="academy-states-adult-player" crop={[0.33, 0.12, 0.37, 0.09]} alt="A completed lesson tick, with theory done and the practical still to do." caption="Lesson state" /></Reveal></div>
             <div className="pub-span-6"><Reveal delay={120}><Shot shot="academy-states-adult-player" crop={[0.33, 0.34, 0.37, 0.16]} alt="A locked level marked coming soon: Performance lessons are being written." caption="A level that is not open yet" /></Reveal></div>

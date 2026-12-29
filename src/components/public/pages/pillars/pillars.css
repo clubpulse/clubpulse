@@ -125,3 +125,9 @@
 .pub .pp-page .pub-display + .pp-crease{margin-top:24px}
 .pub .pp-page .pub-band[data-tone="lime"] .pub-btn[data-variant="secondary"]{background:transparent;color:var(--pub-navy);border-color:var(--pub-navy)}
 .pub .pp-page .pub-band[data-tone="lime"] .pub-btn[data-variant="secondary"]:hover{background:var(--pub-navy);color:var(--pub-lime)}
+
+.pub .pp-pathway-list{display:none;list-style:none;margin:0;padding:0;border-top:2px solid var(--band-fg)}
+.pub .pp-pathway-list li{display:flex;flex-direction:column;gap:4px;padding:18px 0;border-bottom:1px solid var(--band-rule)}
+.pub .pp-pathway-list b{font-family:var(--pub-display);font-weight:800;font-size:36px;line-height:1}
+.pub .pp-pathway-list span{color:var(--band-muted)}
+@media (max-width:719px){.pub .pp-pathway{display:none}.pub .pp-pathway-list{display:block}}
