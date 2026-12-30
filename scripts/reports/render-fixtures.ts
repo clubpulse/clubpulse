@@ -10,8 +10,8 @@ import { FIXTURE_CLIPS, FIXTURE_NET_LAB, FIXTURE_SQUAD } from '../../src/lib/rep
 
 function fixtureJpeg(label: string, out: string): Uint8Array {
   execFileSync('ffmpeg', [
-    '-y', '-f', 'lavfi', '-i', 'color=c=0x10251E:s=480x640:d=0.1',
-    '-vf', `drawtext=text='${label}':fontcolor=0xF5F4EF:fontsize=36:x=24:y=40,drawbox=x=180:y=160:w=120:h=280:color=0xC6FF1A@0.35:t=4`,
+    '-y', '-i', join(process.cwd(), 'public/site/media/net-clip.jpg'),
+    '-vf', `scale=480:-2,drawtext=text='${label}':fontcolor=0xF5F4EF:fontsize=28:x=16:y=16:box=1:boxcolor=0x0A1024@0.7:boxborderw=8`,
     '-frames:v', '1', out,
   ], { stdio: 'ignore' });
   return new Uint8Array(readFileSync(out));

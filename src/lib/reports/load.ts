@@ -169,16 +169,20 @@ export async function loadSquadReport(opts: { viewerId: string }): Promise<{ acc
   ]);
   const accessLevel = coachAccess((dbs ?? []) as Array<{ status: string; expiry_date: string | null }>, ukToday());
   const ids = [...new Set(((bookings ?? []) as Array<{ player_user_id: string }>).map((b) => b.player_user_id))];
+  const { data: members } = ids.length
+    ? await admin.from('club_members').select('user_id, is_junior').in('user_id', ids).eq('is_active', true)
+    : { data: [] };
+  const juniors = new Set(((members ?? []) as Array<{ user_id: string; is_junior: boolean | null }>).filter((m) => m.is_junior).map((m) => m.user_id));
   const rows: SquadRow[] = [];
   for (const id of ids) {
-    const lock = await accountLockFor(admin, id);
-    const blocked = lock.junior && accessLevel === 'limited';
+    const junior = juniors.has(id);
+    const blocked = junior && accessLevel === 'limited';
     const clips = blocked ? [] : await poseRows(admin, id);
     const groups = clips.length ? (await import('@/lib/analysis/compare')).progressByKind(clips) : [];
     const latest = groups[0];
     rows.push({
       name: await displayName(admin, id),
-      junior: lock.junior,
+      junior,
       sessions: ((bookings ?? []) as Array<{ player_user_id: string }>).filter((b) => b.player_user_id === id).length,
       mark: blocked ? null : latest?.overall ?? null,
       trend: blocked ? null : latest?.trend?.direction ?? null,

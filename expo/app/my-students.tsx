@@ -75,7 +75,8 @@ export default function MyStudents({ tab }: { tab?: boolean } = {}) {
   return (
     <Page bar={tab} onRefresh={load}>
       <Header sub={data ? `Active roster · ${students.length} player${students.length === 1 ? '' : 's'}` : 'Active roster'} title="My Students" />
-      <Pressable onPress={() => { void downloadReport('/api/reports/squad', 'shiftup-squad.pdf').catch(() => null); }} accessibilityRole="button" accessibilityLabel="Download report" style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center', backgroundColor: '#C6FF1A', borderRadius: 6, marginBottom: 12 }}>
+      <Pressable onPress={() => { void downloadReport('/api/reports/squad', 'shiftup-squad.pdf').catch(() => null); }} accessibilityRole="button" accessibilityLabel="Download report" style={{ minHeight: 48, flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center', backgroundColor: '#C6FF1A', borderRadius: 6, marginBottom: 12 }}>
+        <Ionicons name="download-outline" size={18} color="#0A1024" />
         <Text style={{ color: '#0A1024', fontWeight: '800' }}>Download report</Text>
       </Pressable>
 

@@ -32,7 +32,7 @@ export default async function FormGuidePage({ searchParams }: { searchParams: Pr
   if (student && UUID.test(student)) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <Link href="/form-guide" style={{ color: '#C6FF1A', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>My Students</Link>
+        <Link href="/form-guide" style={{ color: '#10251E', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>My Students</Link>
         <PageTitle>Technique progress</PageTitle>
         <Note>Latest against the one before, and the run across recent sessions. Wellness is never shown for under-18s.</Note>
         <DownloadReportButton href={`/api/reports/progress?player=${encodeURIComponent(student)}`} filename="shiftup-progress.pdf" />

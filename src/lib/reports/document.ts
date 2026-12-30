@@ -179,12 +179,15 @@ async function drawBlock(cur: Cursor, block: ReportBlock) {
     });
     cur.y -= 18;
     for (const row of block.rows) {
-      cur.ensure(18);
-      row.forEach((cell, i) => {
-        const text = plainReportText(cell).slice(0, 36);
-        cur.page.drawText(text, { x: MARGIN + i * colW, y: cur.y - 11, size: 9, font: cur.fonts.body, color: colour(CARBON) });
+      const wrapped = row.map((cell) => wrap(plainReportText(cell), cur.fonts.body, 9, colW - 8));
+      const lines = Math.max(1, ...wrapped.map((w) => w.length));
+      cur.ensure(8 + lines * 12);
+      wrapped.forEach((cellLines, i) => {
+        cellLines.forEach((line, n) => {
+          cur.page.drawText(line, { x: MARGIN + i * colW, y: cur.y - 11 - n * 12, size: 9, font: cur.fonts.body, color: colour(CARBON) });
+        });
       });
-      cur.y -= 16;
+      cur.y -= 6 + lines * 12;
     }
     cur.y -= 8;
     return;

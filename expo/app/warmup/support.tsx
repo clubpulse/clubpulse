@@ -45,6 +45,10 @@ export default function SupportScreen() {
         <Text style={styles.section} accessibilityRole="header">People you know</Text>
         <View style={styles.card}>
           <Text style={styles.para}>A parent or carer, a friend, a teacher, your GP, or someone at your club. Most cricket clubs have a Safeguarding Officer whose job is to listen and help; ask a committee member who yours is.</Text>
+          <Text style={styles.name}>Childline</Text>
+          <Text style={styles.para}>Call 0800 1111. Free, open 24 hours a day, 7 days a week. You do not have to give your name.</Text>
+          <Text style={styles.name}>Your club welfare officer</Text>
+          <Text style={styles.para}>Name and contact from your club. A person at your club who looks after welfare. If you are not sure who it is, ask a coach or a committee member.</Text>
         </View>
 
         <Text style={fonts.small}>SHIFTUP does not see who opens this page or who you contact.</Text>

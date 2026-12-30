@@ -82,7 +82,8 @@ export default function PlayerProgressScreen() {
             {isOpen && state?.state === 'error' && <View style={styles.pad}><Notice tone="bad">{state.message}</Notice></View>}
             {isOpen && state?.state === 'ready' && state.progress.length === 0 && <View style={styles.pad}><Text style={styles.body}>{p.name} has not saved a technique analysis yet.</Text></View>}
             {isOpen && state?.state === 'ready' && (
-              <Pressable onPress={() => { void downloadReport(`/api/reports/progress?player=${encodeURIComponent(p.id)}`, 'shiftup-progress.pdf').catch(() => null); }} accessibilityRole="button" accessibilityLabel="Download report" style={{ margin: 12, minHeight: 48, justifyContent: 'center', alignItems: 'center', backgroundColor: '#C6FF1A', borderRadius: 6 }}>
+              <Pressable onPress={() => { void downloadReport(`/api/reports/progress?player=${encodeURIComponent(p.id)}`, 'shiftup-progress.pdf').catch(() => null); }} accessibilityRole="button" accessibilityLabel="Download report" style={{ margin: 12, minHeight: 48, flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center', backgroundColor: '#C6FF1A', borderRadius: 6 }}>
+                <Ionicons name="download-outline" size={18} color="#0A1024" />
                 <Text style={{ color: '#0A1024', fontWeight: '800' }}>Download report</Text>
               </Pressable>
             )}

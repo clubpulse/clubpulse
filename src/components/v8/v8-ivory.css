@@ -840,6 +840,9 @@ body .app-v6 .v8-tabbar {
   [style*="rgba(241,230,201"], [style*="rgba(232,237,245"],
   [style*="#E8EDF5"]
 ) { color: #3d4440 !important; }
+.app-v6 main [data-support-lead],
+.app-v6 main [data-support-lead] :is(h2, h3, p, a) { color: #F5F4EF !important; }
+.app-v6 main [data-support-lead] { background: #10251E !important; }
 .app-v6 main :is([style*="color: #C6FF1A"], [style*="color:#C6FF1A"], [style*="color: #c6ff1a"]) { color: #10251E !important; }
 .app-v6 .wellness-page h2[style*="#F472B6"],
 .app-v6 [style*="color: #F472B6"],

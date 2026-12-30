@@ -24,7 +24,7 @@ export default async function ParentRoutinePage({ searchParams }: { searchParams
       {kids.length > 1 && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {kids.map((k) => (
-            <Link key={k.childId} href={`/parent/routine?child=${k.childId}`} style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '0 12px', border: '1px solid rgba(255,255,255,0.2)', color: selected?.childId === k.childId ? '#0A1024' : '#fff', background: selected?.childId === k.childId ? '#C6FF1A' : 'transparent', textDecoration: 'none', fontWeight: 700 }}>
+            <Link key={k.childId} href={`/parent/routine?child=${k.childId}`} style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '0 12px', border: '1px solid rgba(16,18,17,0.22)', color: selected?.childId === k.childId ? '#0A1024' : '#101211', background: selected?.childId === k.childId ? '#C6FF1A' : '#fff', textDecoration: 'none', fontWeight: 700 }}>
               {k.firstName}
             </Link>
           ))}

@@ -28,6 +28,10 @@ describe('Essential support is never gated', () => {
     const locked = read('src/components/layout/LockedAccount.tsx');
     expect(locked).toContain('SupportSignposts');
     expect(read('src/components/support/SupportSignposts.tsx')).not.toMatch(/supabase|requireUser/);
+    expect(read('src/components/support/SupportSignposts.tsx')).toContain('Childline and your club welfare officer');
+    expect(read('src/components/support/SupportSignposts.tsx')).toContain('childline.how');
+    expect(read('src/components/support/SupportSignposts.tsx')).toContain('welfare.how');
+    expect(read('src/components/v8/v8-ivory.css')).toContain('[data-support-lead]');
   });
   it('/support is not in any protected path list', () => {
     expect(read('src/proxy.ts')).not.toMatch(/"\/support"/);

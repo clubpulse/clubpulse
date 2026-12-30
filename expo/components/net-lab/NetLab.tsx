@@ -233,6 +233,7 @@ export function NetLab() {
             <Pressable accessibilityRole="button" onPress={() => setStep('record')} style={primary}><Text style={primaryText}>Record next ball</Text></Pressable>
           )}
           <Pressable accessibilityRole="button" onPress={() => { void import('../../lib/reports').then((m) => m.downloadReport(`/api/reports/net-lab?session=${encodeURIComponent(session.id)}`, 'shiftup-net-lab.pdf')).catch(() => null); }} accessibilityLabel="Download report" style={primary}>
+            <Feather name="download" size={16} color={colors.ink} />
             <Text style={primaryText}>Download report</Text>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => setStep('setup')}><Text style={{ color: colors.brandSky, fontWeight: '700' }}>Sessions</Text></Pressable>
