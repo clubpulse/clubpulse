@@ -5,7 +5,7 @@ const SYMBOLS = /[\u2605\u2606\u2713\u2714\u2717\u2718\u25CF\u25CB\u25C6\u25C7\u
 
 export function plainReportText(value: unknown, fallback = ''): string {
   const raw = typeof value === 'string' ? value : value == null ? '' : String(value);
-  const cleaned = raw.replace(EMOJI, '').replace(SYMBOLS, '').replace(/\s+/g, ' ').trim();
+  const cleaned = raw.replace(EMOJI, '').replace(SYMBOLS, '').replace(/\u00B0/g, ' deg').replace(/\s+/g, ' ').trim();
   return cleaned || fallback;
 }
 

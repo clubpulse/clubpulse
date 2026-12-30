@@ -4,14 +4,23 @@ import type { NetLabSession } from '@/lib/net-lab/model';
 import type { ProgressClip } from './session-progress';
 import type { SquadRow } from './builders';
 
-const metric = (key: string, label: string, score: number, value = score) => ({ key, label, value, score });
+const metric = (key: string, label: string, score: number, value = score, unit = '') => ({ key, label, value, score, unit });
 
 export function fixtureClip(partial: Partial<ProgressClip> & { id: string; overall: number; createdAt: string }): ProgressClip {
+  const mark = partial.overall;
   return {
     mode: 'batting',
     view: 'side',
     shotType: 'drive',
-    metrics: [metric('headStability', 'Head stability', partial.overall), metric('frontKnee', 'Front knee brace', Math.max(40, partial.overall - 6))],
+    metrics: [
+      metric('headLevel', 'Eyes level at stance', Math.min(100, mark + 8), 4, 'deg'),
+      metric('eyesOnBall', 'Eyes on the ball at contact', Math.max(40, mark - 4), 12, 'deg'),
+      metric('headOverFront', 'Head over the front foot', Math.max(40, mark - 2), 0.18),
+      metric('batSwingPlane', 'Bat angle from vertical', Math.min(100, mark + 4), 14, 'deg'),
+      metric('shoulderLevel', 'Shoulder alignment', Math.max(40, mark - 8), 6, 'deg'),
+      metric('balance', 'Balanced base', Math.max(40, mark - 6), 0.22),
+      metric('headStability', 'Head stability', mark, Number((0.18 - mark / 1000).toFixed(2))),
+    ],
     oneFix: 'Keep your head still through the shot.',
     ...partial,
   };
@@ -43,6 +52,6 @@ export const FIXTURE_NET_LAB: NetLabSession = {
 };
 
 export const FIXTURE_SQUAD: SquadRow[] = [
-  { name: 'Alex Player', junior: false, sessions: 4, mark: 72, trend: 'improving', oneFix: 'Keep your head still through the shot.', blocked: false },
-  { name: 'Junior Example', junior: true, sessions: 2, mark: 64, trend: null, oneFix: 'Watch the ball onto the bat.', blocked: false },
+  { name: 'Alex Player', junior: false, sessions: 4, mark: 72, trend: 'improving', oneFix: 'Keep your head still through the shot.', blocked: false, change: 6 },
+  { name: 'Junior Example', junior: true, sessions: 2, mark: 64, trend: null, oneFix: 'Watch the ball onto the bat.', blocked: false, change: 2 },
 ];

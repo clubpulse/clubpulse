@@ -32,16 +32,20 @@ describe('report builders', () => {
   it('builds player progress with a worm, scorecard and honest empty milestone', () => {
     const one = progressReport({ playerName: 'Alex Player', clips: [fixtureClip({ id: 'a', overall: 60, createdAt: '2026-12-01T10:00:00Z' })] });
     expect(reportPlainText(one)).toContain('No earlier session saved.');
+    expect(reportPlainText(one)).toContain('Previous session');
     const many = progressReport({ playerName: 'Alex Player', clips: FIXTURE_CLIPS });
     expect(reportPlainText(many)).toContain('Mark over time');
     expect(reportPlainText(many)).toContain('74');
-    expect(reportPlainText(many)).toContain('None yet');
+    expect(reportPlainText(many)).toContain('Fixes mastered: none yet.');
   });
 
   it('builds a Net Lab report and hides ball speed when tracking is missing', () => {
     const doc = netLabReport({ playerName: 'Alex Player', session: FIXTURE_NET_LAB });
     const text = reportPlainText(doc);
     expect(text).toContain('112');
+    expect(text).toContain('estimated');
+    expect(text).toContain('instantaneous speed at release');
+    expect(text).toContain('1.3');
     const none = netLabReport({
       playerName: 'Alex Player',
       session: { ...FIXTURE_NET_LAB, balls: FIXTURE_NET_LAB.balls.map((b) => ({ ...b, ballSpeedKph: null })) },
@@ -53,7 +57,7 @@ describe('report builders', () => {
     expect(reportPlainText(squadReport({ coachName: 'Coach', rows: [] }))).toContain('No students yet.');
     const doc = squadReport({ coachName: 'Coach', rows: FIXTURE_SQUAD });
     expect(reportPlainText(doc)).toContain('U18');
-    expect(reportPlainText(doc)).toContain('Wellness is never shown for under-18s.');
+    expect(reportPlainText(doc)).toContain('Junior check-ins and mood stay private.');
   });
 
   it('builds a parent summary with only that child', () => {
@@ -61,7 +65,8 @@ describe('report builders', () => {
     const text = reportPlainText(doc);
     expect(text).toContain('Sam');
     expect(text).not.toMatch(/Alex|squad|ranking/i);
-    expect(text).not.toMatch(/mood|soreness|check-in/i);
+    expect(text).not.toMatch(/soreness/i);
+    expect(text).toContain('Check-ins and mood stay private');
   });
 
   it('builds session progress at session level with no ball-by-ball listing', () => {
@@ -89,6 +94,7 @@ describe('report builders', () => {
   it('puts best and latest stills on the progress report, and an honest empty state when they are missing', () => {
     const missing = progressReport({ playerName: 'Alex Player', clips: FIXTURE_CLIPS });
     expect(reportPlainText(missing)).toContain('Best and latest at contact');
+    expect(reportPlainText(missing)).toContain('Contact frames in filmed order');
     expect(reportPlainText(missing)).toContain('Stills not available for this older clip.');
   });
 

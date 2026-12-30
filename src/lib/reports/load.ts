@@ -15,6 +15,7 @@ import { analysisReport, keyStillOf, netLabReport, parentReport, progressReport,
 import { clipsFromRows } from './clips';
 import { sessionClipsOf, sessionProgressOf, sessionProgressReport } from './session-progress';
 import { STILL_KEYS, STILLS_BUCKET, stillsOf, type StillKey } from './stills';
+import { dayLabel } from './text';
 import type { ReportDoc, ReportStill } from './model';
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -110,6 +111,11 @@ export async function loadAnalysisReport(opts: {
   const stills = stillsForReport(json, files, { oneFix: detail.fix ?? oneFixOf(ball), highlight: detail.weakest, metricKey: weakestKey, mode: (json && typeof json === 'object' ? (json as { mode?: string }).mode : null) ?? loaded.session.mode });
   const notes = await admin.from('ball_coach_notes').select('note_text').eq('analysis_result_id', ball.id).limit(10);
   const r = json && typeof json === 'object' ? (json as { mode?: string; view?: string; shotType?: string; overall?: number; speed_kph?: number }) : {};
+  const others = loaded.rows.filter((row) => row.id !== ball.id).map((row) => ballDetailOf(row, 1).mark).filter((m): m is number => typeof m === 'number');
+  const ordered = [...loaded.rows].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const index = ordered.findIndex((row) => row.id === ball.id);
+  const previous = index > 0 ? ordered[index - 1] : null;
+  const previousFix = previous ? (ballDetailOf(previous, 1).fix ?? oneFixOf(previous)) : null;
   return {
     access,
     doc: analysisReport({
@@ -121,9 +127,9 @@ export async function loadAnalysisReport(opts: {
       overall: detail.mark,
       speedKph: detail.speedKph,
       oneFix: detail.fix ?? oneFixOf(ball),
-      metrics: detail.metrics.map((m) => ({ key: m.key, label: m.label, score: m.score, excused: m.excused, readFrom: m.readFrom ?? undefined })),
-      ownAverage: null,
-      previousFix: null,
+      metrics: detail.metrics.map((m) => ({ key: m.key, label: m.label, score: m.score, excused: m.excused, value: m.value, unit: m.unit, ideal: m.ideal ?? null, confidence: m.confidence ?? null, readFrom: m.readFrom ?? undefined })),
+      ownAverage: others.length ? others.reduce((a, b) => a + b, 0) / others.length : null,
+      previousFix,
       clipId: ball.id,
       coachNotes: ((notes.data ?? []) as Array<{ note_text: string | null }>).map((n) => n.note_text).filter((t): t is string => !!t),
       stills: stills.items,
@@ -153,7 +159,14 @@ export async function loadProgressReport(opts: { viewerId: string; playerId?: st
   const best = [...speeds].sort((a, b) => b.overall - a.overall)[0];
   const latestStill = latest ? await keyStillBytes(admin, latest.result_json, allowStills, latest.mode) : null;
   const bestStill = best ? await keyStillBytes(admin, best.result_json, allowStills, best.mode) : null;
-  return { access, doc: progressReport({ playerName: await displayName(admin, playerId), clips: speeds as ProgressClip[], bestStill, latestStill }) };
+  const filmed = [...speeds].reverse();
+  const stripClips = filmed.slice(-8);
+  const contactStills = [];
+  for (const clip of stripClips) {
+    const still = await keyStillBytes(admin, clip.result_json, allowStills, clip.mode);
+    contactStills.push({ ...still, caption: `Mark ${Math.round(clip.overall)}. ${dayLabel(clip.createdAt)}` });
+  }
+  return { access, doc: progressReport({ playerName: await displayName(admin, playerId), clips: speeds as ProgressClip[], bestStill, latestStill, contactStills }) };
 }
 
 export async function loadNetLabReport(opts: { viewerId: string; supabase: SupabaseClient; sessionId: string }): Promise<{ access: Access; doc?: ReportDoc }> {
@@ -180,14 +193,22 @@ export async function loadSquadReport(opts: { viewerId: string }): Promise<{ acc
     const clips = blocked ? [] : await poseRows(admin, id);
     const groups = clips.length ? (await import('@/lib/analysis/compare')).progressByKind(clips) : [];
     const latest = groups[0];
+    const sessionIds = [...new Set(clips.map((c) => c.sessionId || c.createdAt.slice(0, 10)))];
+    const sessionMark = (sid: string) => {
+      const group = clips.filter((c) => (c.sessionId || c.createdAt.slice(0, 10)) === sid);
+      return group.length ? group.reduce((a, c) => a + c.overall, 0) / group.length : null;
+    };
+    const latestSession = sessionIds[0] ? sessionMark(sessionIds[0]) : null;
+    const previousSession = sessionIds[1] ? sessionMark(sessionIds[1]) : null;
     rows.push({
       name: await displayName(admin, id),
       junior: lock.junior,
       sessions: ((bookings ?? []) as Array<{ player_user_id: string }>).filter((b) => b.player_user_id === id).length,
-      mark: blocked ? null : latest?.overall ?? null,
+      mark: blocked ? null : latestSession == null ? latest?.overall ?? null : Math.round(latestSession),
       trend: blocked ? null : latest?.trend?.direction ?? null,
       oneFix: blocked ? null : clips[0]?.oneFix ?? null,
       blocked,
+      change: blocked || latestSession == null || previousSession == null ? null : Math.round(latestSession - previousSession),
     });
   }
   return { access: { ok: true, subjectId: opts.viewerId }, doc: squadReport({ coachName: await displayName(admin, opts.viewerId), rows }) };

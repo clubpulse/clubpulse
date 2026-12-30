@@ -4,12 +4,12 @@ import { describeKind, progressByKind, type SavedAnalysis } from '@/lib/analysis
 import { oneFixOf } from '@/lib/coach/simple-read';
 import type { NetLabBall, NetLabSession } from '@/lib/net-lab/model';
 import type { ReportDoc, ReportStill } from './model';
-import { drillAction, gameOutcome, scoreText, statusOf, whatThisMeans } from './meaning';
+import { drillAction, gameOutcome, readingText, scoreText, statusOf, targetText, whatThisMeans } from './meaning';
 import { lookForLine, stillCaption } from './still-copy';
 import { STILL_KEYS, STILLS_MISSING, keyPhaseFor, phaseLabel, stillsOf, type SavedStills, type StillKey } from './stills';
 import { dayLabel, fileSafe, plainReportText } from './text';
 
-export type AnalysisMetric = { key?: string; label: string; score: number | null; excused?: boolean; value?: number | null; ideal?: [number, number] | null; readFrom?: string };
+export type AnalysisMetric = { key?: string; label: string; score: number | null; excused?: boolean; value?: number | null; unit?: string | null; ideal?: [number, number] | null; readFrom?: string; confidence?: string | null };
 
 export type AnalysisReportInput = {
   playerName: string;
@@ -41,11 +41,11 @@ export function analysisReport(input: AnalysisReportInput): ReportDoc {
   const blocks: ReportDoc['blocks'] = [
     { type: 'verdict', text: verdict },
     { type: 'para', text: `${kind || 'Technique'}. Filmed ${date}.${input.clipId ? ` Clip ${input.clipId}.` : ''}` },
-    { type: 'stat', label: 'Mark', value: mark == null ? 'n/c' : String(mark), note: whatThisMeans(mark, avg) },
-    { type: 'scale', mark, average: avg, note: 'This ball against your own average. The shaded band is on target, 85 and above.' },
+    { type: 'stat', label: 'Mark', value: mark == null ? 'n/c' : String(mark), note: avg == null ? 'Compared with the on-target band only. No earlier Mark is saved.' : `Compared with your own average of ${avg}.` },
+    { type: 'scale', mark, average: avg, note: avg == null ? 'No earlier Mark is saved, so only this ball and the on-target band are shown.' : 'This ball against your own average. The shaded band is on target, 85 and above.' },
   ];
   if (typeof input.speedKph === 'number' && Number.isFinite(input.speedKph) && input.speedKph > 0) {
-    blocks.push({ type: 'stat', label: 'Release speed', value: `${Math.round(input.speedKph)} km/h`, note: 'Instantaneous speed at release.' });
+    blocks.push({ type: 'stat', label: 'Release speed', value: `${Math.round(input.speedKph)} km/h`, note: 'Estimated instantaneous speed at release, not radar-validated.' });
   }
   blocks.push({ type: 'heading', text: 'Phase stills' });
   if (!input.stillsSaved) blocks.push({ type: 'empty', text: STILLS_MISSING });
@@ -56,13 +56,19 @@ export function analysisReport(input: AnalysisReportInput): ReportDoc {
   }
   blocks.push({ type: 'heading', text: 'One Fix' });
   blocks.push({ type: 'para', text: input.oneFix ?? 'No fix was saved for this clip.' });
-  const weak = input.metrics.find((m) => m.score != null && !m.excused);
+  const counted = input.metrics.filter((m) => m.score != null && !m.excused);
+  const named = input.oneFix ? counted.find((m) => input.oneFix!.toLowerCase().includes(m.label.toLowerCase()) || (m.key === 'headStability' && /head still/i.test(input.oneFix!))) : undefined;
+  const weak = named ?? [...counted].sort((a, b) => (a.score ?? 0) - (b.score ?? 0))[0];
   if (weak) {
     blocks.push({ type: 'para', text: gameOutcome(weak.key ?? '', weak.label) });
-    blocks.push({ type: 'para', text: `This ball: ${scoreText(weak.score, weak.excused)}. Target: on-target band 85 and above.` });
+    const reading = weak.value == null ? `score ${scoreText(weak.score, weak.excused)}` : `${readingText(weak.value, weak.unit, weak.key)}, score ${scoreText(weak.score, weak.excused)}`;
+    blocks.push({ type: 'para', text: `This ball: ${reading}. ${targetText(weak.ideal, weak.unit, weak.key)}` });
   }
-  blocks.push({ type: 'para', text: input.previousFix ? `The focus set on the ball before: ${input.previousFix}` : 'No focus was set before this ball.' });
-  blocks.push({ type: 'break' });
+  const previousFix = (input.previousFix ?? '').replace(/\.+$/, '');
+  if (!previousFix) blocks.push({ type: 'para', text: 'No focus was set before this ball.' });
+  else if (input.oneFix && previousFix === input.oneFix.replace(/\.+$/, '')) blocks.push({ type: 'para', text: `The focus set on the ball before was the same: ${previousFix}. It has not moved on yet.` });
+  else blocks.push({ type: 'para', text: `The focus set on the ball before: ${previousFix}.` });
+  if (input.metrics.length || input.stills.some((s) => s.jpeg)) blocks.push({ type: 'break' });
   blocks.push({ type: 'heading', text: 'Measures' });
   if (!input.metrics.length) blocks.push({ type: 'empty', text: 'No measures were saved for this ball.' });
   else {
@@ -72,8 +78,8 @@ export function analysisReport(input: AnalysisReportInput): ReportDoc {
       rows: input.metrics.map((m) => [
         m.label,
         scoreText(m.score, m.excused),
-        statusOf(m.score, m.excused),
-        m.excused || m.score == null ? 'Could not be read reliably on this ball' : `${gameOutcome(m.key ?? '', m.label)}${m.readFrom ? ` Read from: ${m.readFrom}.` : ''}`,
+        statusOf(m.score, m.excused, m.confidence),
+        m.excused || m.score == null ? 'Could not be read reliably on this ball' : `${gameOutcome(m.key ?? '', m.label)}${m.value != null ? ` Reading ${readingText(m.value, m.unit, m.key)}.` : ''}${m.ideal ? ` ${targetText(m.ideal, m.unit, m.key)}` : ''}${m.readFrom ? ` Read from: ${m.readFrom}.` : ''}`,
       ]),
     });
   }
@@ -82,8 +88,8 @@ export function analysisReport(input: AnalysisReportInput): ReportDoc {
   if (contact?.jpeg) blocks.push({ type: 'stills', items: [contact], empty: STILLS_MISSING });
   else blocks.push({ type: 'empty', text: STILLS_MISSING });
   blocks.push({ type: 'heading', text: 'Drill and reps' });
-  blocks.push({ type: 'para', text: drillAction(input.oneFix, null) });
-  blocks.push({ type: 'para', text: 'How to check it worked: film the same shot again and look only at this one point.' });
+  blocks.push({ type: 'para', text: input.oneFix ? 'Do the One Fix slowly five times. Film the same shot again and look only at this one point.' : 'No One Fix was saved for this clip. Film three balls of the same kind and check the one focus.' });
+  if (input.oneFix) blocks.push({ type: 'para', text: 'How to check it worked: the next counted reading for this point should sit closer to the target, against your own earlier balls.' });
   if (input.metrics.some((m) => m.excused || m.score == null)) {
     blocks.push({ type: 'para', text: 'Some measures were not counted. Film side-on or front-on with the whole body in frame, in good light.' });
   }
@@ -124,6 +130,7 @@ export function stillsForReport(
       jpeg: files[key] ?? null,
       caption: stillCaption(key, faultHere ? (opts.oneFix ?? null) : null, saved.contactKind),
       lookFor: faultHere ? lookForLine(opts.oneFix ?? null, opts.highlight ?? null) : undefined,
+      time: typeof saved.times?.[key] === 'number' ? `${saved.times[key]!.toFixed(2)} s` : undefined,
     });
   }
   return items.length ? { saved: true, items } : { saved: false, items: [] };
@@ -157,17 +164,23 @@ function sessionKey(c: ProgressClip): string {
   return c.sessionId || c.createdAt.slice(0, 10);
 }
 
-export function progressReport(input: { playerName: string; clips: ProgressClip[]; empty?: string; bestStill?: ReportStill | null; latestStill?: ReportStill | null }): ReportDoc {
+export function progressReport(input: { playerName: string; clips: ProgressClip[]; empty?: string; bestStill?: ReportStill | null; latestStill?: ReportStill | null; contactStills?: ReportStill[] }): ReportDoc {
   const name = plainReportText(input.playerName, 'Player');
-  const date = dayLabel(input.clips[0]?.createdAt ?? new Date().toISOString());
-  if (!input.clips.length) {
+  const newestFirst = [...input.clips].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const date = dayLabel(newestFirst[0]?.createdAt ?? new Date().toISOString());
+  if (!newestFirst.length) {
     return {
       kind: 'progress', title: 'Player progress', name, date,
       filename: `shiftup-progress-${fileSafe(name)}.pdf`,
-      blocks: [{ type: 'empty', text: input.empty ?? 'No technique clips are saved yet.' }],
+      blocks: [
+        { type: 'verdict', text: `${name}, there are no technique clips to compare yet.` },
+        { type: 'empty', text: input.empty ?? 'No technique clips are saved yet.' },
+        { type: 'heading', text: 'One action' },
+        { type: 'para', text: 'Next session: film three balls of the same kind and check the one focus.' },
+      ],
     };
   }
-  const oldest = [...input.clips].reverse();
+  const oldest = [...newestFirst].reverse();
   const marks = oldest.map((c) => Math.round(c.overall));
   const best = Math.max(...marks);
   const latest = marks[marks.length - 1];
@@ -198,17 +211,42 @@ export function progressReport(input: { playerName: string; clips: ProgressClip[
     const k = sessionKey(c);
     groups.set(k, [...(groups.get(k) ?? []), c]);
   }
-  const sessionRows = [...groups.entries()].map(([k, clips]) => {
+  const sessionRows = [...groups.entries()].map(([, clips]) => {
     const sessionMark = clips.reduce((a, c) => a + c.overall, 0) / clips.length;
     const spread = Math.max(...clips.map((c) => c.overall)) - Math.min(...clips.map((c) => c.overall));
     return [dayLabel(clips[0].createdAt), sessionMark.toFixed(1), String(Math.round(spread)), String(clips.length)];
   });
-  if (sessionRows.length === 1) blocks.push({ type: 'para', text: 'No earlier session saved.' });
+  if (sessionRows.length === 1) sessionRows.unshift(['Previous session', 'No earlier session saved.', 'n/c', '0']);
   blocks.push({ type: 'table', headers: ['Session', 'Mark', 'Spread', 'Balls'], rows: sessionRows });
+  if (keys.length) {
+    blocks.push({
+      type: 'table',
+      headers: ['Session', ...keys.map((key) => oldest.flatMap((c) => c.metrics).find((m) => m.key === key)?.label ?? key)],
+      rows: [...groups.entries()].map(([, clips]) => [
+        dayLabel(clips[0].createdAt),
+        ...keys.map((key) => {
+          const scores = clips.map((c) => c.metrics.find((m) => m.key === key && !m.excused)?.score).filter((v): v is number => typeof v === 'number');
+          return scores.length ? String(Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)) : 'n/c';
+        }),
+      ]),
+    });
+  }
   blocks.push({ type: 'heading', text: 'Focus history' });
   const fixes = oldest.map((c) => c.oneFix).filter((f): f is string => !!f);
   if (!fixes.length) blocks.push({ type: 'para', text: 'No focus was set before this session.' });
-  else blocks.push({ type: 'list', items: oldest.filter((c) => c.oneFix).map((c) => `${dayLabel(c.createdAt)}: ${c.oneFix}`) });
+  else {
+    blocks.push({
+      type: 'table',
+      headers: ['When', 'Focus', 'Readings', 'Stuck'],
+      rows: oldest.filter((c) => c.oneFix).map((c, i) => {
+        const counted = c.metrics.filter((m) => !m.excused).map((m) => Math.round(m.score));
+        const named = c.metrics.find((m) => !m.excused && ((c.oneFix ?? '').toLowerCase().includes(m.label.toLowerCase()) || (m.key === 'headStability' && /head still/i.test(c.oneFix ?? ''))));
+        const focusScore = named?.score ?? counted[0] ?? null;
+        const stuck = focusScore != null && focusScore >= 85 ? 'Yes' : 'Not yet';
+        return [`${dayLabel(c.createdAt)}, ball ${i + 1}`, c.oneFix as string, focusScore == null ? 'n/c' : String(Math.round(focusScore)), stuck];
+      }),
+    });
+  }
   blocks.push({ type: 'heading', text: 'Milestones' });
   blocks.push({ type: 'para', text: `Personal best: ${best}.` });
   const skillBest = series.filter((s) => s.scores.some((v) => v != null)).sort((a, b) => {
@@ -219,12 +257,14 @@ export function progressReport(input: { playerName: string; clips: ProgressClip[
   })[0];
   blocks.push({ type: 'para', text: skillBest ? `Most consistent skill: ${skillBest.label}.` : 'Most consistent skill: not counted yet.' });
   const mastered = series.filter((s) => s.scores.filter((v) => v != null).slice(-3).every((v) => (v ?? 0) >= 85) && s.scores.filter((v) => v != null).length >= 3);
-  blocks.push({ type: 'para', text: mastered.length ? `Fixes mastered: ${mastered.map((s) => s.label).join(', ')}.` : 'None yet' });
+  blocks.push({ type: 'para', text: mastered.length ? `Fixes mastered: ${mastered.map((s) => s.label).join(', ')}.` : 'Fixes mastered: none yet.' });
   blocks.push({ type: 'break' });
   blocks.push({ type: 'heading', text: 'Best and latest at contact' });
   const bestStill = input.bestStill ?? null;
   const latestStill = input.latestStill ?? null;
-  if (!bestStill?.jpeg && !latestStill?.jpeg) blocks.push({ type: 'empty', text: STILLS_MISSING });
+  if (bestStill?.jpeg && latestStill?.jpeg) {
+    blocks.push({ type: 'pair', left: { ...bestStill, label: `Best. ${bestStill.label}` }, right: { ...latestStill, label: `Latest. ${latestStill.label}` }, caption: 'Both frames are shown whole. Best is the highest Mark. Latest is the most recent clip.', empty: STILLS_MISSING, maxH: 156 });
+  } else if (!bestStill?.jpeg && !latestStill?.jpeg) blocks.push({ type: 'empty', text: STILLS_MISSING });
   else {
     blocks.push({
       type: 'stills',
@@ -235,11 +275,19 @@ export function progressReport(input: { playerName: string; clips: ProgressClip[
       empty: STILLS_MISSING,
     });
   }
+  blocks.push({ type: 'heading', text: 'Contact frames in filmed order' });
+  const contactStills = (input.contactStills ?? []).filter((s) => s.jpeg);
+  if (!contactStills.length) blocks.push({ type: 'empty', text: STILLS_MISSING });
+  else {
+    blocks.push({ type: 'strip', items: contactStills, empty: STILLS_MISSING });
+    if ((input.contactStills ?? []).length < oldest.length) blocks.push({ type: 'para', text: `Showing the latest ${contactStills.length} contact frames.` });
+  }
   blocks.push({ type: 'heading', text: 'Next 4-week block' });
-  blocks.push({ type: 'para', text: 'Work the current One Fix for four weeks. Film the same kind of ball each week and compare with your own earlier Marks.' });
+  const currentFix = newestFirst[0]?.oneFix ?? null;
+  blocks.push({ type: 'para', text: currentFix ? `Work this One Fix for four weeks: ${currentFix} Film the same kind of ball each week and compare with your own earlier Marks.` : 'No One Fix is saved yet. Film the same kind of ball each week and compare with your own earlier Marks.' });
   blocks.push({ type: 'para', text: 'Data note: only counted readings are drawn. A gap means the measure was not counted.' });
   blocks.push({ type: 'heading', text: 'One action' });
-  blocks.push({ type: 'para', text: drillAction(input.clips[0]?.oneFix ?? null, null) });
+  blocks.push({ type: 'para', text: drillAction(currentFix, null) });
   return { kind: 'progress', title: 'Player progress', name, date, filename: `shiftup-progress-${fileSafe(name)}.pdf`, blocks };
 }
 
@@ -253,7 +301,12 @@ export function netLabReport(input: { playerName: string; session: NetLabSession
     return {
       kind: 'net-lab', title: 'Net Lab session', name, date: dayLabel(new Date().toISOString()),
       filename: `shiftup-net-lab-${fileSafe(name)}.pdf`,
-      blocks: [{ type: 'empty', text: 'This Net Lab session was not found.' }],
+      blocks: [
+        { type: 'verdict', text: `${name}, this Net Lab session was not found.` },
+        { type: 'empty', text: 'This Net Lab session was not found.' },
+        { type: 'heading', text: 'One action' },
+        { type: 'para', text: 'Next session: open a saved Net Lab session and download the report from there.' },
+      ],
     };
   }
   const s = input.session;
@@ -268,18 +321,32 @@ export function netLabReport(input: { playerName: string; session: NetLabSession
     if (b.length) lengthCounts.set(b.length, (lengthCounts.get(b.length) ?? 0) + 1);
   }
   const blocks: ReportDoc['blocks'] = [
-    { type: 'verdict', text: speeds.length ? `${name}, the ball was tracked in this session. Fastest release speed ${fastest} km/h.` : `${name}, no ball tracking was recorded, so no ball speed is shown.` },
-    { type: 'para', text: `${s.overs} · ${s.handedness} · ${s.cameraEnd === 'bowler' ? 'Behind bowler' : 'Behind batter'}` },
-    { type: 'stat', label: 'Runs', value: String(s.score.runs), note: `${s.score.wickets} wickets, ${s.score.overs} overs` },
+    { type: 'verdict', text: speeds.length ? `${name}, the ball was tracked in this session. Fastest estimated release speed ${fastest} km/h.` : `${name}, no ball tracking was recorded, so no ball speed is shown.` },
+    { type: 'para', text: `${s.overs} ${s.overs === '1' ? 'over' : 'overs'}. ${s.handedness === 'LHB' ? 'Left-hand batter' : 'Right-hand batter'}. Camera ${s.cameraEnd === 'bowler' ? 'behind the bowler' : 'behind the batter'}.` },
+    { type: 'stat', label: 'Runs', value: String(s.score.runs), note: `${s.score.wickets} ${s.score.wickets === 1 ? 'wicket' : 'wickets'}, ${s.score.overs} overs` },
   ];
   if (!speeds.length) blocks.push({ type: 'empty', text: 'No ball tracking was recorded, so no ball speed is shown.' });
-  else blocks.push({ type: 'para', text: `Average of release speeds: ${avg} km/h. Range: ${slowest} to ${fastest} km/h. Each speed is the instantaneous speed at release.` });
+  else blocks.push({ type: 'para', text: `Average of estimated release speeds: ${avg} km/h. Range: ${slowest} to ${fastest} km/h. Each speed is the instantaneous speed at release, estimated from ball tracking, not radar-validated.` });
   blocks.push({ type: 'heading', text: 'Line and length' });
   if (!s.balls.length) blocks.push({ type: 'empty', text: 'No deliveries are saved in this session yet.' });
   else {
-    blocks.push({ type: 'list', items: Object.keys(LINE).map((k) => `${LINE[k]}: ${lineCounts.get(k) ?? 0}`) });
-    blocks.push({ type: 'list', items: Object.keys(LENGTH).map((k) => `${LENGTH[k]}: ${lengthCounts.get(k) ?? 0}`) });
-    const trouble = s.balls.filter((b) => b.wicket || (b.length === 'short' || b.length === 'full'));
+    blocks.push({
+      type: 'pitch',
+      balls: s.balls.map((b) => ({ label: b.label, line: b.line, length: b.length, wicket: b.wicket, pitch: b.pitch })),
+      outcomes: [
+        ...Object.keys(LENGTH).map((k) => {
+          const group = s.balls.filter((b) => b.length === k);
+          return { length: LENGTH[k], balls: String(group.length), runs: String(group.reduce((a, b) => a + b.scoredRuns, 0)), wickets: String(group.filter((b) => b.wicket).length) };
+        }),
+        ...(() => {
+          const missing = s.balls.filter((b) => !b.length);
+          return missing.length ? [{ length: 'Not recorded', balls: String(missing.length), runs: String(missing.reduce((a, b) => a + b.scoredRuns, 0)), wickets: String(missing.filter((b) => b.wicket).length) }] : [];
+        })(),
+      ],
+    });
+    const unplotted = s.balls.filter((b) => !b.line && !b.length && !b.pitch);
+    if (unplotted.length) blocks.push({ type: 'para', text: `${unplotted.length} ${unplotted.length === 1 ? 'delivery has' : 'deliveries have'} no line or length saved, so ${unplotted.length === 1 ? 'it is' : 'they are'} not drawn on the map: ${unplotted.map((b) => b.label).join(', ')}.` });
+    const trouble = s.balls.filter((b) => b.wicket || b.length === 'short' || b.length === 'full');
     blocks.push({ type: 'heading', text: 'Technique focus' });
     blocks.push({ type: 'para', text: trouble.length ? `Watch the balls that caused trouble: ${trouble.map((b) => b.label).join(', ')}.` : 'No delivery stood out as the one that caused trouble.' });
   }
@@ -297,7 +364,12 @@ export function squadReport(input: { coachName: string; rows: SquadRow[] }): Rep
     return {
       kind: 'squad', title: 'Squad report', name, date,
       filename: `shiftup-squad-${fileSafe(name)}.pdf`,
-      blocks: [{ type: 'empty', text: 'No students yet.' }],
+      blocks: [
+        { type: 'verdict', text: `${name}, there are no students on this squad yet.` },
+        { type: 'empty', text: 'No students yet.' },
+        { type: 'heading', text: 'One action' },
+        { type: 'para', text: 'Next squad session: add the booked players, then film one analysed ball each.' },
+      ],
     };
   }
   const visible = input.rows.filter((r) => !r.blocked);
@@ -320,18 +392,18 @@ export function squadReport(input: { coachName: string; rows: SquadRow[] }): Rep
         r.junior ? `${r.name} U18` : r.name,
         String(r.sessions),
         r.blocked ? 'Hidden' : r.mark == null ? 'No clips analysed' : String(r.mark),
-        r.sessions < 2 ? 'Not enough sessions to show change.' : r.change == null ? 'No earlier session' : String(r.change),
+        r.sessions < 2 ? 'Not enough sessions to show change.' : r.change == null ? 'Not enough sessions to show change.' : (r.change > 0 ? `+${r.change}` : String(r.change)),
         r.blocked ? 'Waiting for DBS' : plainReportText(r.oneFix, 'None written'),
       ]) },
       { type: 'heading', text: 'Against the squad average' },
-      { type: 'bars', items: sorted.filter((r) => r.mark != null).map((r) => ({ label: r.name, value: Math.round(r.mark as number) })) },
-      { type: 'para', text: squadAvg == null ? 'No squad average yet.' : `Squad average: ${Math.round(squadAvg)}. Each bar is that player against themselves and the squad, not a ranking.` },
+      { type: 'bars', items: sorted.filter((r) => r.mark != null).map((r) => ({ label: r.name, value: Math.round(r.mark as number) })), average: squadAvg == null ? null : Math.round(squadAvg), averageLabel: 'Squad average' },
+      { type: 'para', text: squadAvg == null ? 'No squad average yet.' : `Squad average: ${Math.round(squadAvg)}. Each bar is that player's own Mark. The squad average is only a planning line, not a ranking.` },
       { type: 'heading', text: 'Who moved' },
       { type: 'para', text: improved.length ? `Improved: ${improved.map((r) => r.name).join(', ')}.` : 'No player is marked as improving yet.' },
       { type: 'para', text: dropped.length ? `Dropped: ${dropped.map((r) => r.name).join(', ')}.` : 'No player is marked as dropping yet.' },
       { type: 'heading', text: 'Suggested groups' },
       { type: 'para', text: shared ? `One group works on: ${shared[0]}` : 'Group by the One Fix once clips are analysed.' },
-      { type: 'para', text: 'Wellness is never shown for under-18s. Junior stills stay inside the club.' },
+      { type: 'para', text: 'Junior check-ins and mood stay private. Routine, recovery and bowling limits sit with the parent. Junior stills stay inside the club.' },
       { type: 'heading', text: 'One action' },
       { type: 'para', text: shared ? `Next squad session: 15 minutes on ${shared[0]}, then film one ball each.` : 'Next squad session: film one analysed ball for each player.' },
     ],
@@ -345,19 +417,34 @@ export function parentReport(input: {
   coachNote?: string | null;
 }): ReportDoc {
   const name = plainReportText(input.childFirstName, 'Junior');
-  const date = dayLabel(input.clips[0]?.createdAt ?? new Date().toISOString());
+  const date = dayLabel([...input.clips].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.createdAt ?? new Date().toISOString());
   if (!input.clips.length) {
     return {
       kind: 'parent', title: 'Parent summary', name, date,
       filename: `shiftup-parent-${fileSafe(name)}.pdf`,
-      blocks: [{ type: 'empty', text: 'No clips yet. Marks appear after the first analysed clip.' }],
+      blocks: [
+        { type: 'verdict', text: `${name} has no analysed clips yet.` },
+        { type: 'empty', text: 'No clips yet. Marks appear after the first analysed clip.' },
+        { type: 'para', text: 'This summary is for the verified parent or guardian. Check-ins and mood stay private.' },
+        { type: 'heading', text: 'One action' },
+        { type: 'para', text: 'This week: watch one session, and ask your child what the one focus felt like.' },
+      ],
     };
   }
-  const oldest = [...input.clips].reverse();
-  const marks = oldest.map((c) => Math.round(c.overall));
+  const oldest = [...input.clips].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const sessionMarks: number[] = [];
+  const seen = new Set<string>();
+  for (const c of oldest) {
+    const k = sessionKey(c);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const group = oldest.filter((x) => sessionKey(x) === k);
+    sessionMarks.push(Math.round(group.reduce((a, x) => a + x.overall, 0) / group.length));
+  }
+  const marks = sessionMarks;
   const latest = marks[marks.length - 1];
   const first = marks[0];
-  const sessions = new Set(oldest.map(sessionKey)).size;
+  const sessions = marks.length;
   const verdict = sessions < 2
     ? `${name} has started. This is the first session, so there is nothing to compare yet.`
     : latest >= first
@@ -371,11 +458,12 @@ export function parentReport(input: {
     { type: 'para', text: input.latestFix ?? 'No focus was set before this session.' },
     { type: 'para', text: sessions < 2 ? 'This is the first session, so there is nothing to compare yet.' : latest >= first ? 'That focus is moving in the right direction.' : 'That focus has not stuck yet.' },
     { type: 'heading', text: 'Mark over sessions' },
-    { type: 'worm', marks, rolling: rolling(marks), bestIndex: marks.indexOf(Math.max(...marks)), latestIndex: marks.length - 1, note: 'This chart is only your child, compared with their own earlier sessions.' },
+    { type: 'worm', marks, rolling: rolling(marks), bestIndex: marks.indexOf(Math.max(...marks)), latestIndex: marks.length - 1, note: 'Each point is one session Mark. This chart is only your child, compared with their own earlier sessions.' },
     { type: 'heading', text: 'At home' },
     { type: 'para', text: input.coachNote ?? 'No home suggestion was saved. Ask the coach after the next session if you want one.' },
     { type: 'heading', text: 'One action' },
     { type: 'para', text: 'This week: watch one session, and ask your child what the one focus felt like.' },
+    { type: 'para', text: 'This summary is for the verified parent or guardian. It does not compare your child with other children. Check-ins and mood stay private.' },
   ];
   return { kind: 'parent', title: 'Parent summary', name, date, filename: `shiftup-parent-${fileSafe(name)}.pdf`, blocks };
 }

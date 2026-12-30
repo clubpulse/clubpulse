@@ -1,7 +1,8 @@
 // Plain game-outcome lines for report measures. Pure. Never invents a reading.
 
-export function statusOf(score: number | null | undefined, excused?: boolean): 'Measured' | 'Low confidence' | 'Not counted' {
+export function statusOf(score: number | null | undefined, excused?: boolean, confidence?: string | null): 'Measured' | 'Low confidence' | 'Not counted' {
   if (excused || score == null) return 'Not counted';
+  if (confidence === 'low') return 'Low confidence';
   return 'Measured';
 }
 
@@ -34,11 +35,39 @@ export function whatThisMeans(mark: number | null, average: number | null): stri
   if (mark >= 85) return 'This is in the on-target band, 85 and above.';
   if (average != null && mark > average) return `This is above your own average of ${Math.round(average)}.`;
   if (average != null && mark < average) return `This is below your own average of ${Math.round(average)}.`;
-  return 'This is close to your own average.';
+  if (average != null) return `This is level with your own average of ${Math.round(average)}.`;
+  return 'No earlier Mark is saved to compare with.';
 }
 
 export function drillAction(fix: string | null, drill: string | null): string {
   if (drill) return drill;
-  if (fix) return `Next session: ${fix} Do it slowly five times, then film one ball and check the same point.`;
+  if (fix) return `Next session: ${fix} Do it slowly five times, then film one ball and check that point.`;
   return 'Next session: film three balls of the same kind and check the one focus.';
+}
+
+const TRUNK_KEYS = new Set(['headStability', 'balance', 'headOverKnee', 'headOverFront', 'headOverBack', 'frontFootLine', 'frontArm']);
+
+export function unitOf(key?: string | null, unit?: string | null): string {
+  const u = (unit ?? '').trim().replace(String.fromCharCode(176), 'deg');
+  if (u === 'deg' || u === 'km/h') return u;
+  if (u) return u;
+  if (key && TRUNK_KEYS.has(key)) return 'trunk lengths';
+  return '';
+}
+
+export function readingText(value: number | null | undefined, unit?: string | null, key?: string | null): string {
+  if (value == null || !Number.isFinite(value)) return 'n/c';
+  const u = unitOf(key, unit);
+  if (u === 'deg') return `${Math.round(value)} deg`;
+  if (u) return `${Number.isInteger(value) ? String(value) : value.toFixed(2)} ${u}`;
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
+export function targetText(ideal: [number, number] | null | undefined, unit?: string | null, key?: string | null): string {
+  if (!ideal) return 'Target: on-target band 85 and above.';
+  const u = unitOf(key, unit);
+  if (u === 'deg') return `Target ${ideal[0]} to ${ideal[1]} deg.`;
+  const suffix = u ? ` ${u}` : '';
+  if (ideal[0] === 0) return `Target under ${ideal[1]}${suffix}.`;
+  return `Target ${ideal[0]} to ${ideal[1]}${suffix}.`;
 }
