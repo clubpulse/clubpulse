@@ -563,8 +563,12 @@ body .app-v6 .v8-tabbar {
   .app-v6 .v8-edito img { height: 220px; }
 }
 .app-v6 .v8-spark { margin: 0; padding: 16px; background: #fff; border: 1px solid #dedfd9; color: #10251E; display: grid; align-content: space-between; gap: 8px; }
+.app-v6 .v8-spark svg { display: block; width: 100%; height: 120px; }
 .app-v6 .v8-spark figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.app-v6 .v8-spark figcaption > span:first-child { display: grid; gap: 4px; }
+.app-v6 .v8-spark figcaption small { color: #3d4440; font-size: 13px; }
 .app-v6 .v8-spark .v8-num { font-size: 28px; color: #101211; }
+.app-v6 .v8-report .v8-spark figcaption small { color: rgba(245, 244, 239, 0.78); }
 .app-v6 .v8-clip-thumb {
   display: grid;
   place-items: center;

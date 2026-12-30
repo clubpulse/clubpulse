@@ -47,7 +47,7 @@ export function PillarPageView({ pillar, sections: given, lead, calm = false, hi
             <details key="more" className="analysis-more bc-more">
               <style>{`.analysis-more > summary{list-style:none} .analysis-more > summary::-webkit-details-marker{display:none} .analysis-more[open] .bc-more-chev{transform:rotate(180deg)}`}</style>
               <summary className="v8-row" style={{ cursor: 'pointer' }}>
-                <span aria-hidden className="v8-row-ico" /><span><strong>More</strong><small>{section.links.length} more tools</small></span>
+                <span aria-hidden className="v8-row-ico"><AppIcon name="arrow" size={20} stroke={1.9} draw={false} /></span><span><strong>More</strong><small>{section.links.length} more tools</small></span>
                 <span aria-hidden className="v8-row-go bc-more-chev"><AppIcon name="chevron" size={18} stroke={2.2} draw={false} /></span>
               </summary>
               <div className="v8-list">

@@ -44,19 +44,19 @@ export function LaunchScoresView({ data, kitDiscountsOpen }: { data: LaunchScore
           <p className="v8-drill">Swap Scores for rewards, gift cards, merch and kit discounts.</p>
           <ul className="v8-list" style={{ marginTop: 16 }}>
             <li><Link href="/marketplace" className="v8-row">
-              <span className="v8-row-ico" aria-hidden />
+              <span className="v8-row-ico" aria-hidden><AppIcon name="star" size={20} stroke={1.9} draw={false} /></span>
               <span><strong>Rewards</strong><small>Offers, cashback and gift cards</small></span>
               <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
             </Link></li>
             {kitDiscountsOpen && (
               <li><Link href="/kit-discounts" className="v8-row">
-                <span className="v8-row-ico" aria-hidden />
+                <span className="v8-row-ico" aria-hidden><AppIcon name="clip" size={20} stroke={1.9} draw={false} /></span>
                 <span><strong>Kit Discounts</strong><small>Spend Scores on cricket kit deals</small></span>
                 <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
               </Link></li>
             )}
             <li><Link href="/profile" className="v8-row">
-              <span className="v8-row-ico" aria-hidden />
+              <span className="v8-row-ico" aria-hidden><AppIcon name="coins" size={20} stroke={1.9} draw={false} /></span>
               <span><strong>Scores history</strong><small>Every earn and redemption on this account</small></span>
               <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
             </Link></li>

@@ -16,13 +16,13 @@ const Box = ({ label, children, wide }: { label: string; children: ReactNode; wi
 );
 
 const rw = (id: string, title: string, brand: string, cost: number, extra: Partial<KitReward> = {}): KitReward => ({
-  id, title, brand, creds_cost: cost, category: 'Batting', description: 'Sample deal. Placeholder brand, not a real offer.',
+  id, title, brand, creds_cost: cost, category: 'Batting', description: 'Sample deal for this preview. Not a live merchant offer.',
   discount_percent: 15, is_active: true, stock_count: undefined, ...extra,
 });
 const REWARDS: KitReward[] = [
   rw('k1', '15% off bats', 'Example Bat Co', 1000),
   rw('k2', '10% off pads and gloves', 'Sample Protect Ltd', 2500, { discount_percent: 10 }),
-  rw('k3', '20% off whites', 'Placeholder Clothing', 800, { discount_percent: 20, stock_count: 0 }),
+  rw('k3', '20% off whites', 'Sample Clothing', 800, { discount_percent: 20, stock_count: 0 }),
 ];
 const REDEMPTIONS: KitRedemption[] = [
   { id: 'r1', user_id: 'u', reward_id: 'k1', creds_spent: 1000, redeemed_at: '2026-12-20T10:00:00Z', status: 'fulfilled', fulfilment_data: { voucherCode: 'SAMPLE-0001' }, reward: REWARDS[0] },

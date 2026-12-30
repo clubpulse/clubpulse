@@ -31,7 +31,7 @@ export function LaunchScoresPreview({ state }: { state: 'populated' | 'empty' | 
   const base: LaunchScoresScreen = { weekly: 85, best: 140, season: 1260, isPersonalBest: false, weeklyMax: 0, resets: 'Monday', balance: 2350, table: [], earn: EARN, canEarn: true };
   const data: LaunchScoresScreen = state === 'empty' ? { ...base, weekly: 0, best: 0, season: 0, balance: 0 }
     : state === 'club-admin' ? { ...base, weekly: 0, best: 0, season: 0, balance: 0, earn: [], canEarn: false }
-    : { ...base, isPersonalBest: true };
+    : base;
   return <Box label={`Scores screen, ${state}`}><LaunchScoresView data={data} kitDiscountsOpen={state === 'populated'} /></Box>;
 }
 
@@ -62,7 +62,7 @@ const CAT: RewardsCatalogue = {
 } as unknown as RewardsCatalogue;
 const OFFERS: MemberOfferView[] = [
   offer(1, 'Sample Kit Store', '20% off all bats', false, 'repeatable'),
-  offer(2, 'Placeholder Sports', '10% off footwear', false, 'one_time'),
+  offer(2, 'Sample Footwear', '10% off footwear', false, 'one_time'),
   offer(3, 'Invented Outfitters', '15% off team wear', true, 'repeatable'),
   offer(4, 'Example Supplements', '5% off', true, 'one_time'),
 ];

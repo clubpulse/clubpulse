@@ -89,9 +89,9 @@ export function WellnessOverviewPreview({ state }: { state: 'checked-in' | 'empt
 }
 
 const posts: FeedPost[] = [
-  { id: 'p1', body: 'Placeholder post for layout. Net session done, working on getting side-on earlier.', createdAt: new Date(Date.now() - 3600_000).toISOString(), mine: false, held: false, author: { id: 'a1', name: 'Sample Player', club: 'Sample Club', junior: false }, likes: 4, liked: true, comments: 2 },
-  { id: 'p2', body: 'Placeholder post for layout. Looking for a net partner on weekday evenings.', createdAt: new Date(Date.now() - 86_400_000).toISOString(), mine: false, held: false, author: { id: 'a2', name: 'Sample Coach', club: 'Sample Club', junior: false }, likes: 0, liked: false, comments: 0 },
-  { id: 'p3', body: 'Placeholder post held for checking.', createdAt: new Date(Date.now() - 172_800_000).toISOString(), mine: true, held: true, author: { id: 'a3', name: 'Sample Member', club: null, junior: false }, likes: 0, liked: false, comments: 0 },
+  { id: 'p1', body: 'Net session done. Working on getting side-on earlier.', createdAt: new Date(Date.now() - 3600_000).toISOString(), mine: false, held: false, author: { id: 'a1', name: 'Sample Player', club: 'Sample Club', junior: false }, likes: 4, liked: true, comments: 2 },
+  { id: 'p2', body: 'Looking for a net partner on weekday evenings.', createdAt: new Date(Date.now() - 86_400_000).toISOString(), mine: false, held: false, author: { id: 'a2', name: 'Sample Coach', club: 'Sample Club', junior: false }, likes: 0, liked: false, comments: 0 },
+  { id: 'p3', body: 'Held post for checking. Sample copy only.', createdAt: new Date(Date.now() - 172_800_000).toISOString(), mine: true, held: true, author: { id: 'a3', name: 'Sample Member', club: null, junior: false }, likes: 0, liked: false, comments: 0 },
 ];
 
 export function CommunityFeedPreview({ state }: { state: 'populated' | 'empty' }) {
