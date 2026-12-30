@@ -42,7 +42,7 @@ export function JoinPreview({ state }: { state: 'populated' | 'empty' }) {
   const verified = [{ userId: 'c', name: 'Sample Member C' }, { userId: 'd', name: 'Sample Member D' }, { userId: 'e', name: 'Sample Member E' }];
   return (
     <Box label={`join and member approvals, ${state}`}>
-      <JoinView clubId="example" clubName="Example Cricket Club" code={state === 'empty' ? null : 'EXAMPLE1'} link={state === 'empty' ? null : 'https://example.invalid/join/sample'} pending={state === 'empty' ? [] : people} verified={state === 'empty' ? [] : verified} />
+      <JoinView clubId="example" clubName="Example Cricket Club" code={state === 'empty' ? null : 'EXAMPLE1'} link={state === 'empty' ? null : 'https://example.com/join/sample'} pending={state === 'empty' ? [] : people} verified={state === 'empty' ? [] : verified} />
     </Box>
   );
 }

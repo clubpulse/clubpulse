@@ -74,7 +74,7 @@ export function CvEditPreview() {
 }
 
 // ---------- Profile
-const PROFILE = { id: 'u1', email: 'sample.player@example.invalid', full_name: 'Sample Player A', display_name: 'Sample Player A', primary_sport: 'cricket', is_active: true } as unknown as UserProfile;
+const PROFILE = { id: 'u1', email: 'sample.player@example.com', full_name: 'Sample Player A', display_name: 'Sample Player A', primary_sport: 'cricket', is_active: true } as unknown as UserProfile;
 const WALLET = { id: 'w1', user_id: 'u1', flexi_balance: 1850, reward_balance: 500, lifetime_earned: 4850, updated_at: '2026-12-01' } as ScoresWallet;
 export function ProfilePreview({ state }: { state: 'populated' | 'sparse' }) {
   const history = state === 'sparse' ? [] : [
@@ -105,12 +105,12 @@ const inc = (i: number, severity: SafeguardingIncident['severity'], status: Safe
   ({ id: `i${i}`, club_id: 'example', child_id: null, reported_by: 'u1', severity, status, category: 'welfare_concern', description: 'A sample description used only to show the layout of an incident record.', actions_taken: i === 1 ? 'Sample example of an action taken.' : null, outcome: null, is_confidential: conf, assigned_to: null, resolved_at: null, created_at: '2026-12-10T10:00:00Z', updated_at: '2026-12-10T10:00:00Z' } as SafeguardingIncident);
 const SHIFT = (i: number, date: string, critical: boolean, n: number): ShiftWithSignups => ({
   id: `s${i}`, club_id: 'example', title: i === 1 ? 'Match day scoring' : 'Bar and tea service', description: i === 1 ? 'Sample description.' : null, role: 'general', shift_date: date, start_time: '12:00:00', end_time: '18:00:00', location: 'Example Ground', max_volunteers: 4, scores_bonus: 100, is_critical: critical, created_by: 'u1', created_at: '2026-12-01',
-  signups: n ? [{ id: 'g1', shift_id: `s${i}`, user_id: 'v1', status: 'confirmed', check_in_at: null, check_out_at: null, hours_logged: null, scores_earned: 0, notes: null, signed_up_at: '2026-12-02', user_name: 'Sample Volunteer A', user_email: 'a@example.invalid' }, { id: 'g2', shift_id: `s${i}`, user_id: 'v2', status: 'completed', check_in_at: null, check_out_at: null, hours_logged: 5, scores_earned: 100, notes: null, signed_up_at: '2026-12-02', user_name: 'Sample Volunteer B', user_email: 'b@example.invalid' }] as ShiftWithSignups['signups'] : [],
+  signups: n ? [{ id: 'g1', shift_id: `s${i}`, user_id: 'v1', status: 'confirmed', check_in_at: null, check_out_at: null, hours_logged: null, scores_earned: 0, notes: null, signed_up_at: '2026-12-02', user_name: 'Sample Volunteer A', user_email: 'a@example.com' }, { id: 'g2', shift_id: `s${i}`, user_id: 'v2', status: 'completed', check_in_at: null, check_out_at: null, hours_logged: 5, scores_earned: 100, notes: null, signed_up_at: '2026-12-02', user_name: 'Sample Volunteer B', user_email: 'b@example.com' }] as ShiftWithSignups['signups'] : [],
   signup_count: n, spots_remaining: 4 - n,
 } as ShiftWithSignups);
 const VOLS: VolunteerWithHours[] = [
-  { user_id: 'v1', user_name: 'Sample Volunteer A', user_email: 'a@example.invalid', role: 'general', total_hours: 42, total_shifts: 9, total_scores: 900, no_show_count: 0, last_shift_date: '2026-12-06' },
-  { user_id: 'v2', user_name: 'Sample Volunteer B', user_email: 'b@example.invalid', role: 'general', total_hours: 17, total_shifts: 4, total_scores: 300, no_show_count: 2, last_shift_date: '2026-11-22' },
+  { user_id: 'v1', user_name: 'Sample Volunteer A', user_email: 'a@example.com', role: 'general', total_hours: 42, total_shifts: 9, total_scores: 900, no_show_count: 0, last_shift_date: '2026-12-06' },
+  { user_id: 'v2', user_name: 'Sample Volunteer B', user_email: 'b@example.com', role: 'general', total_hours: 17, total_shifts: 4, total_scores: 300, no_show_count: 2, last_shift_date: '2026-11-22' },
 ];
 const SUB = { id: 'sub', club_id: 'example', tier: 'starter', status: 'active', stripe_customer_id: 'x', stripe_subscription_id: null, stripe_price_id: null, current_period_start: null, current_period_end: '2027-03-31T00:00:00Z', cancel_at_period_end: false, canceled_at: null, trial_start: null, trial_end: null, max_members: 100, max_scores_per_month: 1000, created_at: '', updated_at: '' } as ClubSubscription;
 const STEPS: OnboardingStep[] = [

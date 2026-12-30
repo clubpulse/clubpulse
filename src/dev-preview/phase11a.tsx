@@ -42,7 +42,7 @@ export function KitPreview({ state }: { state: 'populated' | 'empty' | 'short' }
 export function JoinCodePreview({ hasCode }: { hasCode: boolean }) {
   return (
     <Box label={hasCode ? 'join code card with a code' : 'join code card, no code yet (Make a code can be tried; the capture script answers with a synthetic error)'}>
-      <div className="p8c"><CodeCard clubId="example-club" code={hasCode ? 'SAMPLE-4821' : null} link={hasCode ? 'https://example.invalid/join/SAMPLE-4821' : null} /></div>
+      <div className="p8c"><CodeCard clubId="example-club" code={hasCode ? 'SAMPLE-4821' : null} link={hasCode ? 'https://example.com/join/SAMPLE-4821' : null} /></div>
     </Box>
   );
 }
@@ -61,7 +61,7 @@ export function JoinMembersPreview() {
 export function JoinViewPreview({ empty }: { empty?: boolean }) {
   return (
     <Box label={`full join view, ${empty ? 'nobody waiting' : 'populated'}`} wide>
-      <JoinView clubId="example-club" clubName="Example Cricket Club" code="SAMPLE-4821" link="https://example.invalid/join/SAMPLE-4821"
+      <JoinView clubId="example-club" clubName="Example Cricket Club" code="SAMPLE-4821" link="https://example.com/join/SAMPLE-4821"
         pending={empty ? [] : [{ userId: 'u1', name: 'Sample Player A' }, { userId: 'u3', name: 'Sample Player C' }]}
         verified={empty ? [] : [{ userId: 'u2', name: 'Sample Player B' }]} />
     </Box>

@@ -67,7 +67,7 @@ const OFFERS: MemberOfferView[] = [
   offer(4, 'Example Supplements', '5% off', true, 'one_time'),
 ];
 export function RewardsPreview({ state }: { state: 'offers' | 'offers-empty' | 'cashback-soon' | 'cashback-live' | 'gift' | 'redeemed' | 'redeemed-empty' | 'club-admin' }) {
-  const cat = { ...CAT, canEarn: state !== 'club-admin', cashback: state === 'cashback-live' ? { enabled: true, url: 'https://example.invalid/cashback' } : CAT.cashback };
+  const cat = { ...CAT, canEarn: state !== 'club-admin', cashback: state === 'cashback-live' ? { enabled: true, url: 'https://example.com/cashback' } : CAT.cashback };
   const tab = state === 'cashback-soon' || state === 'cashback-live' ? 'cashback' : state === 'gift' ? 'gift' : state.startsWith('redeemed') ? 'redeemed' : 'offers';
   const offers = state === 'offers-empty' || state === 'redeemed-empty' ? [] : state === 'redeemed' ? OFFERS : OFFERS;
   return <Box label={`Rewards, ${state}`}><RewardsTabs catalogue={cat} offers={offers} offersEmptyNote={null} initialTab={tab} /></Box>;
