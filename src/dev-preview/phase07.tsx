@@ -33,7 +33,7 @@ export function AcademyHomePreview({ state }: { state: 'started' | 'new' | 'iq-d
   return (
     <Box label={`Academy home, ${state}`}>
       <div data-p7-preview style={{ maxWidth: 720, margin: '0 auto' }}>
-        <AcademyHomeView band="u14_u17" levels={levels} next={{ id: 'sample-lesson' }} nextLabel="Foundation Batting 3" started={state !== 'new'} iqToday={bite} iqDone={state === 'iq-done'} />
+        <AcademyHomeView band="adult" levels={levels} next={{ id: 'sample-lesson' }} nextLabel="Foundation Batting 3" started={state !== 'new'} iqToday={bite} iqDone={state === 'iq-done'} />
       </div>
     </Box>
   );

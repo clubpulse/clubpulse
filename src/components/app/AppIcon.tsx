@@ -18,7 +18,7 @@ export const APP_ICON: Record<string, string> = {
   coins: 'M12 4c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
   card: 'M3 6h18v12H3zM3 10h18',
-  bat: 'M10.7 2.1h2.6v5.8h3.9v10.4c0 1.7-2.2 2.9-5.2 2.9s-5.2-1.2-5.2-2.9V7.9h3.9V2.1z',
+  bat: 'M10.85 0.25h2.3v2.1h-0.4v6.3h3.85c.5 0 .9.38.9.88v12.2c0 1.5-1.15 2.45-2.75 2.45H9.25c-1.6 0-2.75-.95-2.75-2.45V9.03c0-.5.4-.88.9-.88h3.85V2.35h-.4V0.25z',
   shirt: 'M8 4l4 2 4-2 4 3-3 2v11H7V9L4 7z',
   shoe: 'M4 16c2.2-1.2 4.4-1.2 6.4 0L14 17h6v3H4zM8.2 16V9.5h3.6L14 16',
   flame: 'M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z',
@@ -49,9 +49,10 @@ export function AppIcon({ name, size = 20, stroke = 1.75, draw = true, style }: 
   if (name === 'bat') {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flex: 'none', ...style }}>
-        <g transform="rotate(-32 12 13)">
-          <rect x="11.15" y="1.15" width="1.7" height="5.7" rx="0.4" />
-          <path d="M6.05 6.65h11.9c.5 0 .95.42.95.95v11.35c0 1.4-1.05 2.35-2.55 2.35H7.65c-1.5 0-2.55-.95-2.55-2.35V7.6c0-.53.45-.95.95-.95z" />
+        <g transform="rotate(-28 12 12)">
+          <rect x="10.85" y="0.25" width="2.3" height="2.1" rx="0.4" />
+          <rect x="11.25" y="2.1" width="1.5" height="6.3" rx="0.25" />
+          <path d="M7.4 8.15h9.2c.5 0 .9.38.9.88v12.2c0 1.5-1.15 2.45-2.75 2.45H9.25c-1.6 0-2.75-.95-2.75-2.45V9.03c0-.5.4-.88.9-.88z" />
         </g>
       </svg>
     );

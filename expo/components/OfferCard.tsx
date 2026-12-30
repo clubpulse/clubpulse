@@ -35,8 +35,8 @@ export function OfferCard({ offer, onOpen }: {
       <View style={styles.row}>
         <View style={styles.mark} accessibilityElementsHidden>
           {mark.set === 'mci'
-            ? <MaterialCommunityIcons name={mark.name as 'cricket'} size={20} color="#10251E" />
-            : <Ionicons name={mark.name as keyof typeof Ionicons.glyphMap} size={20} color="#10251E" />}
+            ? <MaterialCommunityIcons name={mark.name as 'cricket'} size={24} color="#10251E" />
+            : <Ionicons name={mark.name as keyof typeof Ionicons.glyphMap} size={24} color="#10251E" />}
         </View>
         <View style={styles.copy}>
           <Text style={styles.brand}>{offer.advertiserName}</Text>

@@ -57,7 +57,7 @@ export function OfferCard({ offer, onOpen }: {
       aria-label={`${offer.advertiserName}. ${headline}. ${status}. ${usage.usageLabel}`}
     >
       <span className="offer-tile-mark" aria-hidden="true">
-        <AppIcon name={offerIcon(offer)} size={26} draw={false} stroke={1.9} />
+        <AppIcon name={offerIcon(offer)} size={32} draw={false} stroke={1.9} />
       </span>
       <span className="offer-tile-copy">
         <span style={BRAND}>{offer.advertiserName}</span>

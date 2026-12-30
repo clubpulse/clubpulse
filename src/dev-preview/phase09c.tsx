@@ -83,7 +83,7 @@ export function ProfilePreview({ state }: { state: 'populated' | 'sparse' }) {
   ];
   return <Box label={`profile card, ${state}`}>{state === 'sparse'
     ? <ProfileCard profile={{ ...PROFILE, full_name: 'Sample Player B', display_name: 'Sample B', is_active: false } as UserProfile} wallet={null} roles={[]} />
-    : <><ProfileCard profile={PROFILE} wallet={WALLET} roles={['player', 'club_admin']} /><ScoresHistoryTable items={history} /></>}</Box>;
+    : <><ProfileCard profile={PROFILE} wallet={WALLET} roles={['player']} /><ScoresHistoryTable items={history} /></>}</Box>;
 }
 
 // ---------- Players' progress
