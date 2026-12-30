@@ -7,11 +7,20 @@ import { isRedeemedOneTimeOffer, usageForOffer } from '@/lib/rewards/offerUsage'
 import type { MemberOfferView } from '@/lib/awin/promotions';
 
 const PILL: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: '4px', minHeight: '22px', padding: '0 8px',
-  borderRadius: '4px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em',
-  background: 'transparent', border: '1px solid rgba(16,18,17,0.22)', color: '#3d4440',
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px', minHeight: '28px', padding: '0 10px',
+  borderRadius: '4px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', width: 'max-content',
+  background: '#F5F4EF', border: '1px solid rgba(16,18,17,0.22)', color: '#101211',
   fontVariantNumeric: 'tabular-nums',
 };
+
+function offerIcon(offer: MemberOfferView): string {
+  const text = `${offer.title} ${offer.advertiserName}`.toLowerCase();
+  if (/bat|pad|glove|helmet|kit/.test(text)) return 'clip';
+  if (/shoe|footwear|boot/.test(text)) return 'pulse';
+  if (/wear|shirt|clothing|apparel/.test(text)) return 'user';
+  if (/nutrition|supplement|food/.test(text)) return 'flame';
+  return 'card';
+}
 const HEADLINE: React.CSSProperties = {
   margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '26px',
   lineHeight: 1.05, letterSpacing: 0, color: '#101211', fontVariantNumeric: 'tabular-nums',
@@ -46,14 +55,21 @@ export function OfferCard({ offer, onOpen }: {
       onClick={onOpen}
       aria-label={`${offer.advertiserName}. ${headline}. ${status}. ${usage.usageLabel}`}
     >
-      <span style={{ ...PILL, color: redeemed ? '#5c6560' : offer.unlocked ? '#10251E' : PILL.color, borderColor: offer.unlocked && !redeemed ? '#10251E' : undefined }}>
-        {(offer.unlocked || redeemed) && <AppIcon name="check" size={12} draw={false} />}
-        {status}
+      <span className="offer-tile-mark" aria-hidden="true">
+        <AppIcon name={offerIcon(offer)} size={22} draw={false} />
       </span>
-      <span className="offer-tile-headline" style={HEADLINE}>{headline}</span>
-      <span style={BRAND}>{offer.advertiserName}</span>
-      {subtitle ? <span style={SUB}>{subtitle}</span> : null}
-      <span className="offer-tile-usage" style={USAGE}>{usage.usageLabel}</span>
+      <span className="offer-tile-copy">
+        <span style={BRAND}>{offer.advertiserName}</span>
+        {subtitle ? <span style={SUB}>{subtitle}</span> : null}
+        <span className="offer-tile-usage" style={USAGE}>{usage.usageLabel}</span>
+      </span>
+      <span className="offer-tile-value">
+        <span className="offer-tile-headline" style={HEADLINE}>{headline}</span>
+        <span style={{ ...PILL, color: redeemed ? '#3d4440' : '#101211', borderColor: offer.unlocked && !redeemed ? '#10251E' : undefined }}>
+          {(offer.unlocked || redeemed) && <AppIcon name="check" size={12} draw={false} />}
+          {status}
+        </span>
+      </span>
     </button>
   );
 }

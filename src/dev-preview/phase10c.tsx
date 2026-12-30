@@ -54,7 +54,7 @@ export function OffersPreview({ part }: { part: 'tiles' | 'sheet-locked' | 'shee
   return (
     <Box label={`offer ${part.replace('-', ' ')}`}>
       <OfferCard offer={offer} onOpen={() => setOpen(true)} />
-      {open && <OfferUnlockSheet offer={offer} balance={part === 'sheet-short' ? 5 : 120} onClose={() => setOpen(false)} onUnlocked={() => undefined} />}
+      {open && <OfferUnlockSheet offer={offer} balance={part === 'sheet-short' ? 5 : 2350} onClose={() => setOpen(false)} onUnlocked={() => undefined} />}
     </Box>
   );
 }

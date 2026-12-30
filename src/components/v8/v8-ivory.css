@@ -388,16 +388,29 @@ body .app-v6 .v8-tabbar {
 .app-v6 .offers-tile-grid { display: flex; flex-direction: column; gap: 0; border-top: 2px solid var(--v8-rule-strong); }
 .app-v6 .offer-tile {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 24px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
   text-align: left;
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--v8-rule);
   border-radius: 0;
-  padding: 18px 4px;
+  padding: 16px 4px;
   color: var(--v8-ink);
 }
+.app-v6 .offer-tile-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(16, 18, 17, 0.16);
+  background: #fff;
+  color: #10251E;
+}
+.app-v6 .offer-tile-copy,
+.app-v6 .offer-tile-value { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.app-v6 .offer-tile-value { align-items: flex-end; text-align: right; }
 .app-v6 .offer-tile-headline { color: var(--v8-ink) !important; }
 
 /* Account sheet stays a navy drawer */

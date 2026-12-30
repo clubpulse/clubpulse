@@ -75,7 +75,7 @@ export function CvEditPreview() {
 
 // ---------- Profile
 const PROFILE = { id: 'u1', email: 'sample.player@example.invalid', full_name: 'Sample Player A', display_name: 'Sample A', primary_sport: 'cricket', is_active: true } as unknown as UserProfile;
-const WALLET = { id: 'w1', user_id: 'u1', flexi_balance: 1200, reward_balance: 300, lifetime_earned: 4850, updated_at: '2026-12-01' } as ScoresWallet;
+const WALLET = { id: 'w1', user_id: 'u1', flexi_balance: 1850, reward_balance: 500, lifetime_earned: 4850, updated_at: '2026-12-01' } as ScoresWallet;
 export function ProfilePreview({ state }: { state: 'populated' | 'sparse' }) {
   const history = state === 'sparse' ? [] : [
     { id: '1', kind: 'performance' as const, title: 'Net session logged', amount: 10, occurred_at: '2026-12-22T10:00:00Z' },

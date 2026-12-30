@@ -1,5 +1,6 @@
 'use client';
 
+import { AppIcon } from '@/components/app/AppIcon';
 import { useState, useTransition } from 'react';
 import { redeemKitReward } from '@/lib/actions/kit-discounts';
 import { formatScores } from '@/lib/utils/format';
@@ -61,6 +62,9 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '18px', flex: 1 }}>
+        <span aria-hidden="true" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', border: '1px solid rgba(16,18,17,0.16)', background: '#fff', color: '#10251E' }}>
+          <AppIcon name="star" size={22} draw={false} stroke={2} />
+        </span>
         {(reward.supplier?.name || reward.brand) && (
           <p style={{ margin: 0, fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#3d4440' }}>
             {reward.supplier?.name ?? reward.brand}

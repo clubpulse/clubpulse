@@ -136,7 +136,6 @@ export function RolePageViewV8({ page, pages, name, data, tools }: Props) {
 
       {role === 'coach' && (
         <>
-          <EditorialPhoto slot={photo.slot} kicker={photo.kicker} />
           <Stats data={data} label="Coaching at a glance" />
           <div className="v8-next v8-role-coach">
             <RowList data={data} clipList={clipList} />

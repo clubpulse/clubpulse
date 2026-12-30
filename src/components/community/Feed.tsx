@@ -101,7 +101,6 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
           <h1 className="v8-h1" style={{ fontSize: "clamp(40px, 5vw, 56px)" }}>Feed</h1>
           <p style={{ margin: '4px 0 0', fontSize: 14, color: '#3d4440' }}>Club cricket, in your own words.</p>
         </div>
-        <EditorialPhoto slot="ball" kicker="Around the club" />
         <div className="feed-scope">
           {scopes.filter((s) => s[2]).map(([key, label]) => (
             <Link key={key} href={`/community/feed?scope=${key}`} aria-current={scope === key ? 'page' : undefined} className="p7-scope-tab">{label}</Link>
@@ -115,6 +114,7 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
             </div>
           </div>
         </section>
+        <EditorialPhoto slot="ball" kicker="Around the club" />
         {posts.length === 0 && <p className="inbox-empty">Nothing here yet.</p>}
         {posts.map((p) => (
           <article key={p.id} className="feed-card p7-post">

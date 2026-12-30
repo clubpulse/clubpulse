@@ -34,7 +34,7 @@ export function KitPreview({ state }: { state: 'populated' | 'empty' | 'short' }
     <Box label={`kit discounts page, ${state}: the real presentational component, synthetic data`} wide>
       {state === 'empty'
         ? <KitDiscountsView rewards={[]} redemptions={[]} balance={0} />
-        : <KitDiscountsView rewards={REWARDS} redemptions={REDEMPTIONS} balance={state === 'short' ? 300 : 1200} />}
+        : <KitDiscountsView rewards={REWARDS} redemptions={REDEMPTIONS} balance={state === 'short' ? 300 : 2350} />}
     </Box>
   );
 }

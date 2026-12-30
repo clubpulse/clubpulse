@@ -538,8 +538,8 @@ a.v8-row:hover { background: rgba(245,244,239,.04); padding-inline: 12px; }
 /* ---------- Underline tabs (filters and sub-navigation) ---------- */
 .app-v6 .v8-tabs { gap: 0; border-bottom: 1px solid var(--v8-rule-strong); overflow-x: auto; flex-wrap: nowrap; }
 .app-v6 .v8-tabs .p9b-chip { border: 0; border-radius: 0; background: transparent; color: var(--v8-text-2); padding: 0 18px; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; font-weight: 600; font-size: 15px; }
-.app-v6 .v8-tabs .p9b-chip[aria-current='true'] { background: transparent; color: #fff; border-bottom-color: var(--v8-lime); font-weight: 700; }
-.app-v6 .v8-tabs .p9b-chip:hover { color: #fff; }
+.app-v6 .v8-tabs .p9b-chip[aria-current='true'] { background: transparent; color: #101211; border-bottom-color: #10251E; font-weight: 700; }
+.app-v6 .v8-tabs .p9b-chip:hover { color: #101211; }
 
 /* ---------- Coaching marketplace: one ruled row per listing, price and action on the right ---------- */
 .app-v6 .v8-listings { display: block; border-top: 2px solid var(--v8-rule-strong); }

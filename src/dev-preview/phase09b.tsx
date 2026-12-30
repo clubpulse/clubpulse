@@ -55,9 +55,9 @@ const offer = (id: number, advertiserName: string, title: string, unlocked: bool
 const CAT: RewardsCatalogue = {
   balance: 2350, canEarn: true, offers: [], cashback: { enabled: false, url: null }, giftCardsLive: false,
   giftCards: [
-    { id: 'g1', slug: 'g10', title: 'Gift card', cost: 5000, valueGbp: 10, brands: 'Sample brands', available: true },
-    { id: 'g2', slug: 'g25', title: 'Gift card', cost: 12500, valueGbp: 25, brands: 'Sample brands', available: true },
-    { id: 'g3', slug: 'g50', title: 'Gift card', cost: 25000, valueGbp: 50, brands: 'Sample brands', available: false },
+    { id: 'g1', slug: 'gift-5', title: 'Gift card', cost: 500, valueGbp: 5, brands: 'Sample brands', available: true },
+    { id: 'g2', slug: 'gift-10', title: 'Gift card', cost: 950, valueGbp: 10, brands: 'Sample brands', available: true },
+    { id: 'g3', slug: 'gift-25', title: 'Gift card', cost: 2200, valueGbp: 25, brands: 'Sample brands', available: false },
   ],
 } as unknown as RewardsCatalogue;
 const OFFERS: MemberOfferView[] = [
