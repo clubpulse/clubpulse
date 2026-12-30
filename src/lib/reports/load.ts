@@ -13,7 +13,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { coachMaySeeStudent, ownOrDeny, parentMaySeeChild, stillsAllowed, type Access } from './access';
 import { analysisReport, keyStillOf, netLabReport, parentReport, progressReport, squadReport, stillsForReport, type ProgressClip, type SquadRow } from './builders';
 import { clipsFromRows } from './clips';
-import { sessionProgressOf, sessionProgressReport } from './session-progress';
+import { sessionClipsOf, sessionProgressOf, sessionProgressReport } from './session-progress';
 import { STILL_KEYS, STILLS_BUCKET, stillsOf, type StillKey } from './stills';
 import type { ReportDoc, ReportStill } from './model';
 
@@ -106,7 +106,8 @@ export async function loadAnalysisReport(opts: {
   const photo = await juniorAndPhoto(admin, loaded.ownerId);
   const allowStills = stillsAllowed({ junior: photo.junior, photoConsent: photo.photoConsent, viewer });
   const files = await stillBytes(admin, json, allowStills);
-  const stills = stillsForReport(json, files, { oneFix: detail.fix ?? oneFixOf(ball), highlight: detail.weakest });
+  const weakestKey = detail.metrics.find((m) => m.label === detail.weakest)?.key ?? null;
+  const stills = stillsForReport(json, files, { oneFix: detail.fix ?? oneFixOf(ball), highlight: detail.weakest, metricKey: weakestKey, mode: (json && typeof json === 'object' ? (json as { mode?: string }).mode : null) ?? loaded.session.mode });
   const notes = await admin.from('ball_coach_notes').select('note_text').eq('analysis_result_id', ball.id).limit(10);
   const r = json && typeof json === 'object' ? (json as { mode?: string; view?: string; shotType?: string; overall?: number; speed_kph?: number }) : {};
   return {
@@ -120,7 +121,10 @@ export async function loadAnalysisReport(opts: {
       overall: detail.mark,
       speedKph: detail.speedKph,
       oneFix: detail.fix ?? oneFixOf(ball),
-      metrics: detail.metrics.map((m) => ({ label: m.label, score: m.score })),
+      metrics: detail.metrics.map((m) => ({ key: m.key, label: m.label, score: m.score, excused: m.excused, readFrom: m.readFrom ?? undefined })),
+      ownAverage: null,
+      previousFix: null,
+      clipId: ball.id,
       coachNotes: ((notes.data ?? []) as Array<{ note_text: string | null }>).map((n) => n.note_text).filter((t): t is string => !!t),
       stills: stills.items,
       stillsSaved: stills.saved && allowStills,
@@ -237,6 +241,7 @@ export async function loadSessionProgressReport(opts: {
 
   const clips = await poseRows(admin, ownerId);
   const progress = sessionProgressOf(clips, currentId);
+  const grouped = sessionClipsOf(clips, currentId);
   const photo = await juniorAndPhoto(admin, ownerId);
   const viewer: 'player' | 'coach' | 'parent' = opts.childId ? 'parent' : opts.viewerId === ownerId ? 'player' : 'coach';
   const allowStills = stillsAllowed({ junior: photo.junior, photoConsent: photo.photoConsent, viewer });
@@ -246,9 +251,14 @@ export async function loadSessionProgressReport(opts: {
   if (progress) {
     for (const clip of progress.clips) thumbs.push(await keyStillBytes(admin, clip.result_json, allowStills, clip.mode));
   }
+  const session = grouped?.current ?? [];
+  const bestClip = [...session].sort((a, b) => b.overall - a.overall)[0];
+  const worstClip = [...session].sort((a, b) => a.overall - b.overall)[0];
+  const bestStill = bestClip ? await keyStillBytes(admin, bestClip.result_json, allowStills, bestClip.mode) : null;
+  const worstStill = worstClip ? await keyStillBytes(admin, worstClip.result_json, allowStills, worstClip.mode) : null;
   return {
     access: { ok: true, subjectId: ownerId },
     progress,
-    doc: sessionProgressReport({ playerName, progress, previousStill, currentStill, thumbs }),
+    doc: sessionProgressReport({ playerName, progress, previousStill, currentStill, thumbs, sessionClips: grouped?.current, previousSessionClips: grouped?.previous, bestStill, worstStill }),
   };
 }

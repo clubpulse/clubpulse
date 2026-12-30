@@ -125,7 +125,7 @@ const STRENGTH: Record<string, string> = {
   headStability: 'Head is steady',
   armHeight: 'Arm is up at release',
   headOverKnee: 'Head is over the front knee',
-  headOverFront: 'Head is over the front foot',
+  headOverFront: 'Head is over the base foot',
   backElbow: 'Back elbow is in a good place',
   batSwingPlane: 'Bat comes through on a good line',
 };
@@ -133,7 +133,7 @@ const STRENGTH: Record<string, string> = {
 const WORK_ON: Record<string, string> = {
   armHeight: 'Arm height at release — keep it closer to vertical',
   headOverKnee: 'Head position — get the head over the front knee',
-  headOverFront: 'Head position — get the head over the front foot',
+  headOverFront: 'Head position — get the head over the foot that carries your weight',
   trunkTilt: 'Forward lean at release',
   armStraightness: 'Bowling arm — keep it straighter through release',
   frontElbow: 'Front elbow — lead with it higher',

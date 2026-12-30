@@ -170,7 +170,7 @@ const BATTING: Record<ShotType, Reference> = {
     bat: [672, 404, 895, 428],
     checkpoints: [
       'Back and across, with your weight on the back foot.',
-      'Wait for width. Head still, eyes level.',
+      'Wait for width. Head still, eyes on the ball.',
       'Arms reach full stretch at contact, hitting down on the ball.',
       'Roll the wrists over the ball to keep it on the ground.',
     ],
@@ -248,7 +248,7 @@ const BATTING_FRONT: Record<ShotType, Reference> = {
     joints: FRONT_VIEW_BASE,
     bat: [499, 480, 497, 800],
     checkpoints: [
-      'Eyes level and head over the front foot, in line with the ball.',
+      'Head still, eyes on the ball onto the bat, head over the front foot.',
       'Bat comes down straight, showing its full face to the bowler.',
       'Front foot points towards the ball, with the stride straight down the pitch.',
       'Shoulders level, hips between the feet, no falling away to the off side.',
@@ -261,7 +261,7 @@ const BATTING_FRONT: Record<ShotType, Reference> = {
     joints: { ...FRONT_VIEW_BASE, lWrist: [500, 480], rWrist: [498, 512] },
     bat: [499, 490, 497, 790],
     checkpoints: [
-      'Eyes level and head directly over the ball.',
+      'Head still, eyes on the ball, head directly over the ball.',
       'Bat straight up and down, tight to the front pad with no gap.',
       'Front foot to the pitch of the ball, toe pointing down the pitch.',
       'Still at contact: no sway of the hips or shoulders.',
@@ -280,7 +280,7 @@ const BATTING_FRONT: Record<ShotType, Reference> = {
     },
     bat: [473, 239, 440, 40],
     checkpoints: [
-      'Eyes level, watching the ball all the way through to the keeper.',
+      'Head still, eyes on the ball all the way through to the keeper.',
       'Balanced, with the hips between the feet.',
       'Bat lifted high and inside the line of the ball.',
       'Know where your off stump is before you decide to leave.',
@@ -300,7 +300,7 @@ const BATTING_FRONT: Record<ShotType, Reference> = {
     },
     bat: [620, 366, 840, 330],
     checkpoints: [
-      'Eyes level and head still, inside the line of the ball.',
+      'Head still, eyes on the ball, inside the line of the ball.',
       'Bat swings level across the body, with arms extended at contact.',
       'A stable base, hips between the feet, weight on the back leg.',
       'Shoulders turn through the shot.',
@@ -319,7 +319,7 @@ const BATTING_FRONT: Record<ShotType, Reference> = {
     },
     bat: [376, 424, 160, 440],
     checkpoints: [
-      'Eyes level, head still, watching the ball onto the bat.',
+      'Head still, eyes on the ball onto the bat.',
       'Bat swings level, arms at full stretch, out on the off side.',
       'A stable base with the weight on the back foot.',
       'Shoulders stay level as the arms reach.',
@@ -341,7 +341,7 @@ const BATTING_FRONT: Record<ShotType, Reference> = {
     },
     bat: [620, 624, 830, 700],
     checkpoints: [
-      'Eyes level and head over the front knee, in line with the ball.',
+      'Head still, eyes on the ball, head over the front knee.',
       'Front pad in line with the ball as a second line of defence.',
       'Bat swings level across the front pad with arms extended.',
       'Low, stable base: front knee bent, back knee down.',

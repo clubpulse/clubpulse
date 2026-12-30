@@ -18,11 +18,11 @@ export function fixtureClip(partial: Partial<ProgressClip> & { id: string; overa
 }
 
 export const FIXTURE_CLIPS: ProgressClip[] = [
-  fixtureClip({ id: 'c5', overall: 74, createdAt: '2026-12-20T10:00:00Z' }),
-  fixtureClip({ id: 'c4', overall: 70, createdAt: '2026-12-18T10:00:00Z' }),
-  fixtureClip({ id: 'c3', overall: 66, createdAt: '2026-12-16T10:00:00Z' }),
-  fixtureClip({ id: 'c2', overall: 61, createdAt: '2026-12-14T10:00:00Z' }),
-  fixtureClip({ id: 'c1', overall: 58, createdAt: '2026-12-12T10:00:00Z' }),
+  fixtureClip({ id: 'c5', overall: 74, createdAt: '2026-12-20T10:00:00Z', sessionId: 's3' }),
+  fixtureClip({ id: 'c4', overall: 70, createdAt: '2026-12-18T10:00:00Z', sessionId: 's3' }),
+  fixtureClip({ id: 'c3', overall: 66, createdAt: '2026-12-16T10:00:00Z', sessionId: 's2' }),
+  fixtureClip({ id: 'c2', overall: 61, createdAt: '2026-12-14T10:00:00Z', sessionId: 's2' }),
+  fixtureClip({ id: 'c1', overall: 58, createdAt: '2026-12-12T10:00:00Z', sessionId: 's1' }),
 ];
 
 export const FIXTURE_NET_LAB: NetLabSession = {

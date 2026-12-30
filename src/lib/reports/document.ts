@@ -132,7 +132,100 @@ async function loadFonts(doc: PDFDocument): Promise<Fonts> {
   return { display, displayBold, body, bodyBold };
 }
 
+function drawScale(cur: Cursor, mark: number | null, average: number | null, last: number | null | undefined) {
+  cur.ensure(52);
+  const x = MARGIN;
+  const y = cur.y - 28;
+  const w = CONTENT_W;
+  cur.page.drawRectangle({ x, y, width: w, height: 10, color: colour(RULE) });
+  cur.page.drawRectangle({ x: x + w * 0.85, y, width: w * 0.15, height: 10, color: colour('#dfe8c8') });
+  const markAt = (v: number) => x + Math.max(0, Math.min(100, v)) / 100 * w;
+  if (average != null) {
+    cur.page.drawRectangle({ x: markAt(average) - 1, y: y - 4, width: 2, height: 18, color: colour(FOREST) });
+  }
+  if (last != null) {
+    cur.page.drawRectangle({ x: markAt(last) - 1, y: y - 4, width: 2, height: 18, color: colour(MUTED) });
+  }
+  if (mark != null) {
+    cur.page.drawCircle({ x: markAt(mark), y: y + 5, size: 5, color: colour(NAVY) });
+  }
+  cur.page.drawText('0', { x, y: y - 14, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+  cur.page.drawText('85', { x: x + w * 0.85 - 6, y: y - 14, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+  cur.page.drawText('100', { x: x + w - 16, y: y - 14, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+  cur.y -= 52;
+}
+
+function drawWorm(cur: Cursor, marks: Array<number | null>, rolling: Array<number | null>, bestIndex: number, latestIndex: number) {
+  const h = 110;
+  cur.ensure(h + 16);
+  const x = MARGIN;
+  const y = cur.y - h;
+  const w = CONTENT_W;
+  cur.page.drawRectangle({ x, y, width: w, height: h, color: colour('#ffffff'), borderColor: colour(RULE), borderWidth: 1 });
+  cur.page.drawRectangle({ x, y: y + h * 0.85, width: w, height: h * 0.15, color: colour('#eef3dc') });
+  const n = Math.max(1, marks.length - 1);
+  const pt = (i: number, v: number) => ({ x: x + 8 + (i / n) * (w - 16), y: y + 8 + (Math.max(0, Math.min(100, v)) / 100) * (h - 16) });
+  let prev: { x: number; y: number } | null = null;
+  marks.forEach((m, i) => {
+    if (m == null) { prev = null; return; }
+    const p = pt(i, m);
+    if (prev) cur.page.drawLine({ start: prev, end: p, thickness: 1.5, color: colour(NAVY) });
+    cur.page.drawCircle({ x: p.x, y: p.y, size: i === bestIndex || i === latestIndex ? 4 : 2.5, color: colour(i === bestIndex ? FOREST : NAVY) });
+    prev = p;
+  });
+  let prevR: { x: number; y: number } | null = null;
+  rolling.forEach((m, i) => {
+    if (m == null) { prevR = null; return; }
+    const p = pt(i, m);
+    if (prevR) cur.page.drawLine({ start: prevR, end: p, thickness: 1, color: colour(MUTED), dashArray: [3, 2] });
+    prevR = p;
+  });
+  cur.y -= h + 12;
+}
+
 async function drawBlock(cur: Cursor, block: ReportBlock) {
+  if (block.type === 'break') {
+    cur.page = cur.doc.addPage([PAGE.w, PAGE.h]);
+    cur.y = PAGE.h;
+    cur.header();
+    return;
+  }
+  if (block.type === 'verdict') {
+    cur.ensure(48);
+    cur.para(block.text, 13);
+    return;
+  }
+  if (block.type === 'scale') {
+    drawScale(cur, block.mark, block.average, block.last);
+    cur.muted(block.note);
+    return;
+  }
+  if (block.type === 'worm') {
+    drawWorm(cur, block.marks, block.rolling, block.bestIndex, block.latestIndex);
+    cur.muted(block.note);
+    return;
+  }
+  if (block.type === 'skills') {
+    for (const series of block.series) {
+      cur.ensure(36);
+      cur.page.drawText(plainReportText(series.label), { x: MARGIN, y: cur.y - 10, size: 9, font: cur.fonts.body, color: colour(CARBON) });
+      const w = CONTENT_W - 140;
+      const x0 = MARGIN + 140;
+      const y = cur.y - 16;
+      cur.page.drawRectangle({ x: x0, y, width: w, height: 8, color: colour(RULE) });
+      const n = Math.max(1, series.scores.length - 1);
+      let prev: { x: number; y: number } | null = null;
+      series.scores.forEach((s, i) => {
+        if (s == null) { prev = null; return; }
+        const p = { x: x0 + (i / n) * w, y: y + (Math.max(0, Math.min(100, s)) / 100) * 8 };
+        if (prev) cur.page.drawLine({ start: prev, end: p, thickness: 1.2, color: colour(FOREST) });
+        cur.page.drawCircle({ x: p.x, y: p.y, size: 2, color: colour(NAVY) });
+        prev = p;
+      });
+      cur.y -= 28;
+    }
+    return;
+  }
   if (block.type === 'heading') { cur.heading(block.text); return; }
   if (block.type === 'para') { cur.para(block.text); return; }
   if (block.type === 'empty') {
@@ -180,11 +273,15 @@ async function drawBlock(cur: Cursor, block: ReportBlock) {
     cur.y -= 18;
     for (const row of block.rows) {
       cur.ensure(18);
-      row.forEach((cell, i) => {
-        const text = plainReportText(cell).slice(0, 36);
-        cur.page.drawText(text, { x: MARGIN + i * colW, y: cur.y - 11, size: 9, font: cur.fonts.body, color: colour(CARBON) });
+      const wrapped = row.map((cell) => wrap(plainReportText(cell), cur.fonts.body, 8, colW - 6).slice(0, 3));
+      const lines = Math.max(1, ...wrapped.map((w) => w.length));
+      cur.ensure(lines * 11 + 4);
+      wrapped.forEach((cellLines, i) => {
+        cellLines.forEach((text, li) => {
+          cur.page.drawText(text, { x: MARGIN + i * colW, y: cur.y - 11 - li * 10, size: 8, font: cur.fonts.body, color: colour(CARBON) });
+        });
       });
-      cur.y -= 16;
+      cur.y -= lines * 11 + 4;
     }
     cur.y -= 8;
     return;

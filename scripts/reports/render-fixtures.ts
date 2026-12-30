@@ -58,9 +58,10 @@ async function main() {
     sessionProgressReport({
       playerName: 'Alex Player',
       progress: sessionProgressOf(FIXTURE_CLIPS, 'c5'),
-      previousStill: { label: 'Ball on bat', jpeg: prev },
-      currentStill: { label: 'Ball on bat', jpeg: now },
-      thumbs: FIXTURE_CLIPS.map((c, i) => ({ label: `Clip ${c.id}`, jpeg: i % 2 ? prev : now })),
+      sessionClips: FIXTURE_CLIPS.filter((c) => c.sessionId === 's3'),
+      previousSessionClips: FIXTURE_CLIPS.filter((c) => c.sessionId === 's2'),
+      bestStill: { label: 'Ball on bat', jpeg: now },
+      worstStill: { label: 'Ball on bat', jpeg: prev },
     }),
     sessionProgressReport({ playerName: 'Alex Player', progress: sessionProgressOf(FIXTURE_CLIPS.slice(0, 2), 'c5') }),
   ];

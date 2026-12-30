@@ -2102,6 +2102,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             const onFarClip = detail.farPx !== undefined;
             const fewClear = onFarClip && !hasEnoughClear(results);
             const eyesFar = onFarClip && results.some((m) => m.key === 'headLevel' && m.clearReason === 'far');
+            const eyesOnBallFar = onFarClip && results.some((m) => m.key === 'eyesOnBall' && (m.clearReason === 'far' || m.clearReason === 'hidden'));
             const batNotClear = onFarClip && results.some((m) => m.clearReason === 'bat');
             const shoulderHidden = onFarClip && results.some((m) => m.key === 'shoulderLevel' && m.clearReason === 'far');
             // The reason named is always one a measure actually reported, and so is the part named with it
@@ -2181,7 +2182,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   );
                 })()}
                 {(() => {
-                  const skipped = [eyesFar && 'eyes level', batNotClear && 'bat angle', shoulderHidden && 'shoulder alignment'].filter(Boolean) as string[];
+                  const skipped = [eyesFar && 'eyes level at stance', eyesOnBallFar && 'eyes on the ball at contact', batNotClear && 'bat angle', shoulderHidden && 'shoulder alignment'].filter(Boolean) as string[];
                   const excludedChecks = scoreBreakdown(results).skipped;
                   if (skipped.length === 0 && excludedChecks.length === 0 && !farNote) return null;
                   const title = onFarClip ? 'Far clip' : 'About this clip';
@@ -2189,7 +2190,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   return (
                     <div className="mt-4" data-testid="clip-notes">
                       <Disclosure variant="pill" title={title} badge={badge}>
-                        {eyesFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes level was too far to read at this distance, so it is left out of the score.</p>}
+                        {eyesFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes level at stance was too far to read at this distance, so it is left out of the score.</p>}
+                        {eyesOnBallFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes on the ball at contact could not be read reliably on this clip, so it is left out of the score.</p>}
                         {batNotClear && <p className="text-sm leading-relaxed text-neutral-300">Bat not clear: the bat could not be seen well enough to measure its angle, so it is left out of the score.</p>}
                         {shoulderHidden && <p className="text-sm leading-relaxed text-neutral-300">Shoulder alignment is not shown on far clips yet, so it is left out of the score.</p>}
                         {excludedChecks.length > 0 && (

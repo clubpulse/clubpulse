@@ -6,6 +6,7 @@ import type { Mode } from '@/lib/analysis/pose-metrics';
 const BATTING: Record<string, string> = {
   headStability: 'skills-grip-stance',
   headLevel: 'skills-grip-stance',
+  eyesOnBall: 'skills-grip-stance',
   headOverKnee: 'skills-grip-stance',
   headOverFront: 'skills-grip-stance',
   shoulderLevel: 'skills-grip-stance',

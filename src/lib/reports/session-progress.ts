@@ -5,7 +5,8 @@ import { compareAnalyses, describeKind, rebuild, sameKind, trendOver, type Saved
 import { oneFixOf } from '@/lib/coach/simple-read';
 import { dayLabel, fileSafe, plainReportText } from './text';
 import type { ReportDoc, ReportStill } from './model';
-import { STILLS_MISSING, keyPhaseFor, phaseLabel, stillsOf } from './stills';
+import { STILLS_MISSING } from './stills';
+import { drillAction, gameOutcome } from './meaning';
 
 export type ProgressClip = SavedAnalysis & {
   id: string;
@@ -58,6 +59,31 @@ export function sessionProgressOf(clipsNewestFirst: ProgressClip[], currentId?: 
   };
 }
 
+function sessionIdOf(c: ProgressClip): string {
+  return c.sessionId || c.createdAt.slice(0, 10);
+}
+
+function mean(values: number[]): number | null {
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+}
+
+function stdev(values: number[]): number | null {
+  if (values.length < 2) return null;
+  const m = mean(values) as number;
+  return Math.sqrt(values.reduce((s, v) => s + (v - m) ** 2, 0) / values.length);
+}
+
+export function sessionClipsOf(clipsNewestFirst: ProgressClip[], currentId?: string | null): { current: ProgressClip[]; previous: ProgressClip[] } | null {
+  const validClips = clipsNewestFirst.filter(valid);
+  if (!validClips.length) return null;
+  const current = (currentId && validClips.find((c) => c.id === currentId)) || validClips[0];
+  const sid = sessionIdOf(current);
+  const currentSession = validClips.filter((c) => sessionIdOf(c) === sid && sameKind(c, current));
+  const previousClip = validClips.find((c) => sessionIdOf(c) !== sid && sameKind(c, current));
+  const previous = previousClip ? validClips.filter((c) => sessionIdOf(c) === sessionIdOf(previousClip) && sameKind(c, current)) : [];
+  return { current: currentSession, previous };
+}
+
 export function sessionProgressReport(input: {
   playerName: string;
   progress: SessionProgress | null;
@@ -65,6 +91,10 @@ export function sessionProgressReport(input: {
   previousStill?: ReportStill | null;
   currentStill?: ReportStill | null;
   thumbs?: Array<ReportStill | null>;
+  sessionClips?: ProgressClip[];
+  previousSessionClips?: ProgressClip[];
+  bestStill?: ReportStill | null;
+  worstStill?: ReportStill | null;
 }): ReportDoc {
   const date = dayLabel(input.progress?.current.createdAt ?? new Date().toISOString());
   const name = plainReportText(input.playerName, 'Player');
@@ -79,62 +109,67 @@ export function sessionProgressReport(input: {
     };
   }
   const p = input.progress;
+  const session = input.sessionClips?.length ? input.sessionClips : [p.current];
+  const prev = input.previousSessionClips ?? [];
+  const marks = session.map((c) => c.overall);
+  const sessionMark = mean(marks);
+  const lastMark = mean(prev.map((c) => c.overall));
+  const spread = marks.length ? Math.max(...marks) - Math.min(...marks) : 0;
+  const sd = stdev(marks);
+  const verdict = sessionMark == null
+    ? `${name}, this session could not be marked.`
+    : lastMark == null
+      ? `${name}, today's session Mark is ${sessionMark.toFixed(1)}. No earlier session.`
+      : sessionMark > lastMark
+        ? `${name}, today's session Mark is ${sessionMark.toFixed(1)}, up from ${lastMark.toFixed(1)} last session.`
+        : sessionMark < lastMark
+          ? `${name}, today's session Mark is ${sessionMark.toFixed(1)}, down from ${lastMark.toFixed(1)} last session.`
+          : `${name}, today's session Mark is ${sessionMark.toFixed(1)}, level with last session.`;
+  const focus = p.oneFix;
+  const focusKey = session[0]?.metrics.slice().sort((a, b) => a.score - b.score)[0]?.key;
+  const counted = (clips: ProgressClip[], key: string | undefined) => clips.map((c) => c.metrics.find((m) => m.key === key && !m.excused)?.score).filter((v): v is number => typeof v === 'number');
+  const firstFocus = counted(session, focusKey)[counted(session, focusKey).length - 1] ?? null;
+  const lastFocus = counted(session, focusKey)[0] ?? null;
   const blocks: ReportDoc['blocks'] = [
-    { type: 'para', text: p.kind },
-    { type: 'stat', label: 'This session', value: String(Math.round(p.current.overall)), note: dayLabel(p.current.createdAt) },
+    { type: 'verdict', text: verdict },
+    { type: 'stat', label: 'Session Mark', value: sessionMark == null ? 'n/c' : sessionMark.toFixed(1), note: `${session.length} analysed ${session.length === 1 ? 'clip' : 'clips'}. Average of the session.` },
+    { type: 'scale', mark: sessionMark, average: lastMark, last: lastMark, note: lastMark == null ? 'No earlier session. Shaded band is on target, 85 and above.' : 'Today against last session. Shaded band is on target, 85 and above.' },
+    { type: 'heading', text: 'Did the focus improve' },
+    { type: 'para', text: focus ?? 'No focus was set before this session.' },
+    { type: 'para', text: firstFocus == null || lastFocus == null ? 'The focus was not counted on enough balls.' : `First counted reading ${Math.round(firstFocus)}. Last counted reading ${Math.round(lastFocus)}. Change ${Math.round(lastFocus - firstFocus)}. Session average ${Math.round(mean(counted(session, focusKey)) ?? 0)}.` },
+    { type: 'heading', text: 'This session against last session' },
   ];
-  if (p.comparison) {
-    blocks.push({ type: 'heading', text: 'Against the last session of this kind' });
-    blocks.push({ type: 'para', text: p.comparison.headline });
-    if (p.comparison.better.length) {
-      blocks.push({ type: 'heading', text: 'What improved' });
-      blocks.push({ type: 'list', items: p.comparison.better.map((c) => `${c.label}. ${c.text}`) });
-    }
-    if (p.comparison.worse.length) {
-      blocks.push({ type: 'heading', text: 'What dropped' });
-      blocks.push({ type: 'list', items: p.comparison.worse.map((c) => `${c.label}. ${c.text}`) });
-    }
-  } else if (p.compareEmpty) {
-    blocks.push({ type: 'empty', text: p.compareEmpty });
+  const keys = [...new Set(session.flatMap((c) => c.metrics.map((m) => m.key)))];
+  blocks.push({
+    type: 'table',
+    headers: ['Measure', 'Today', 'Last session', 'What this means'],
+    rows: keys.map((key) => {
+      const label = session.flatMap((c) => c.metrics).find((m) => m.key === key)?.label ?? key;
+      const today = mean(counted(session, key));
+      const last = mean(counted(prev, key));
+      return [label, today == null ? 'n/c' : String(Math.round(today)), prev.length ? (last == null ? 'n/c' : String(Math.round(last))) : 'No earlier session', gameOutcomeSafe(key, label)];
+    }),
+  });
+  blocks.push({ type: 'para', text: `Consistency: spread ${Math.round(spread)} (highest minus lowest Mark). Standard deviation ${sd == null ? 'n/c' : sd.toFixed(1)}. ${spread <= 8 ? 'The Marks stayed close together.' : 'The Marks moved around more than a settled session.'}` });
+  blocks.push({ type: 'break' });
+  const best = [...session].sort((a, b) => b.overall - a.overall)[0];
+  const worst = [...session].sort((a, b) => a.overall - b.overall)[0];
+  blocks.push({ type: 'heading', text: 'Best ball and worst ball' });
+  if (best) {
+    blocks.push({ type: 'para', text: `Best ball: Mark ${Math.round(best.overall)}. ${best.oneFix ?? 'No One Fix saved.'}` });
+    if (input.bestStill?.jpeg) blocks.push({ type: 'stills', items: [input.bestStill], empty: STILLS_MISSING });
+    else blocks.push({ type: 'empty', text: STILLS_MISSING });
   }
-  if (p.oneFix) {
-    blocks.push({ type: 'heading', text: 'One fix' });
-    blocks.push({ type: 'para', text: p.oneFix });
+  if (worst && worst.id !== best?.id) {
+    blocks.push({ type: 'para', text: `Worst ball: Mark ${Math.round(worst.overall)}. ${worst.oneFix ?? 'No One Fix saved.'}` });
+    if (input.worstStill?.jpeg) blocks.push({ type: 'stills', items: [input.worstStill], empty: STILLS_MISSING });
+    else blocks.push({ type: 'empty', text: STILLS_MISSING });
+    blocks.push({ type: 'para', text: `The difference is ${Math.round(best.overall - worst.overall)} Marks. The worst ball is the one to learn from.` });
   }
-  const phase = phaseLabel(keyPhaseFor(p.current.mode), stillsOf(p.current.result_json)?.contactKind);
-  blocks.push({ type: 'heading', text: `One Fix phase: ${phase}` });
-  if (p.previous && input.previousStill?.jpeg && input.currentStill?.jpeg) {
-    const change = p.comparison
-      ? p.comparison.overallNow === p.comparison.overallBefore
-        ? 'The mark held at this phase.'
-        : p.comparison.overallNow > p.comparison.overallBefore
-          ? `The mark rose from ${Math.round(p.comparison.overallBefore)} to ${Math.round(p.comparison.overallNow)}.`
-          : `The mark fell from ${Math.round(p.comparison.overallBefore)} to ${Math.round(p.comparison.overallNow)}.`
-      : 'Compare the same phase on both clips.';
-    blocks.push({
-      type: 'pair',
-      left: { ...input.previousStill, label: `Previous. ${input.previousStill.label}` },
-      right: { ...input.currentStill, label: `This session. ${input.currentStill.label}` },
-      caption: `${change} ${p.oneFix ?? ''}`.trim(),
-      empty: STILLS_MISSING,
-    });
-  } else {
-    blocks.push({ type: 'empty', text: STILLS_MISSING });
-  }
-  blocks.push({ type: 'heading', text: 'Last five clips of this kind' });
-  if (p.progressionEmpty) blocks.push({ type: 'empty', text: p.progressionEmpty });
-  else {
-    const oldestFirst = [...p.clips].reverse();
-    blocks.push({ type: 'bars', items: oldestFirst.map((c, i) => ({ label: `${i + 1}. ${dayLabel(c.createdAt)}`, value: Math.round(c.overall) })) });
-    const newestFirst = input.thumbs ?? [];
-    const thumbs = oldestFirst.map((c, i) => newestFirst[p.clips.length - 1 - i] ?? { label: `${dayLabel(c.createdAt)} mark ${Math.round(c.overall)}`, jpeg: null });
-    if (thumbs.some((t) => t.jpeg)) {
-      blocks.push({ type: 'stills', compact: true, items: thumbs.map((t, i) => ({ ...t, label: `${i + 1}. ${t.label}` })), empty: STILLS_MISSING });
-    } else {
-      blocks.push({ type: 'empty', text: STILLS_MISSING });
-    }
-    if (p.trend) blocks.push({ type: 'para', text: p.trend.text });
-  }
+  blocks.push({ type: 'heading', text: 'Plan for next session' });
+  blocks.push({ type: 'para', text: focus ?? 'Set one focus before the next session.' });
+  blocks.push({ type: 'heading', text: 'One action' });
+  blocks.push({ type: 'para', text: drillAction(focus, null) });
   return {
     kind: 'session-progress',
     title: 'Session progress',
@@ -143,4 +178,8 @@ export function sessionProgressReport(input: {
     filename: `shiftup-session-progress-${fileSafe(name)}.pdf`,
     blocks,
   };
+}
+
+function gameOutcomeSafe(key: string, label: string): string {
+  return gameOutcome(key, label);
 }

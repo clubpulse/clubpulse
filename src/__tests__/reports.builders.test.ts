@@ -6,15 +6,16 @@ import { FIXTURE_CLIPS, FIXTURE_NET_LAB, FIXTURE_SQUAD, fixtureClip } from '@/li
 import { renderReportPdf } from '@/lib/reports/document';
 
 describe('report builders', () => {
-  it('builds a single analysis report with mark, one fix and missing stills', () => {
+  it('builds a single analysis report with a verdict, mark, one fix and missing stills', () => {
     const doc = analysisReport({
       playerName: 'Alex Player', createdAt: '2026-12-20T10:00:00Z', mode: 'batting', view: 'side', shot: 'Drive',
       overall: 74, speedKph: null, oneFix: 'Keep your head still through the shot.',
-      metrics: [{ label: 'Head still', score: 74 }], coachNotes: [], stills: [], stillsSaved: false,
+      metrics: [{ key: 'headStability', label: 'Head still', score: 74 }], coachNotes: [], stills: [], stillsSaved: false,
     });
     const text = reportPlainText(doc);
     expect(text).toContain('74');
     expect(text).toContain('Stills not available for this older clip.');
+    expect(text).toContain('No focus was set before this ball.');
     expect(text).not.toContain('Release speed');
     expect(hasForbiddenMarks(text)).toBe(false);
   });
@@ -28,20 +29,24 @@ describe('report builders', () => {
     expect(reportPlainText(doc)).toContain('118 km/h');
   });
 
-  it('builds progress by kind and says when a trend needs three clips', () => {
+  it('builds player progress with a worm, scorecard and honest empty milestone', () => {
     const one = progressReport({ playerName: 'Alex Player', clips: [fixtureClip({ id: 'a', overall: 60, createdAt: '2026-12-01T10:00:00Z' })] });
-    expect(reportPlainText(one)).toContain('A trend needs at least three');
+    expect(reportPlainText(one)).toContain('No earlier session saved.');
     const many = progressReport({ playerName: 'Alex Player', clips: FIXTURE_CLIPS });
-    expect(reportPlainText(many)).toContain('Batting');
+    expect(reportPlainText(many)).toContain('Mark over time');
     expect(reportPlainText(many)).toContain('74');
+    expect(reportPlainText(many)).toContain('None yet');
   });
 
-  it('builds a Net Lab report and writes Not yet for missing readings', () => {
+  it('builds a Net Lab report and hides ball speed when tracking is missing', () => {
     const doc = netLabReport({ playerName: 'Alex Player', session: FIXTURE_NET_LAB });
     const text = reportPlainText(doc);
-    expect(text).toContain('Release');
-    expect(text).toContain('Not yet');
     expect(text).toContain('112');
+    const none = netLabReport({
+      playerName: 'Alex Player',
+      session: { ...FIXTURE_NET_LAB, balls: FIXTURE_NET_LAB.balls.map((b) => ({ ...b, ballSpeedKph: null })) },
+    });
+    expect(reportPlainText(none)).toContain('No ball tracking was recorded, so no ball speed is shown.');
   });
 
   it('builds a squad report and a calm empty state', () => {
@@ -59,15 +64,19 @@ describe('report builders', () => {
     expect(text).not.toMatch(/mood|soreness|check-in/i);
   });
 
-  it('builds session progress with comparison, one fix and a 5-clip story', () => {
+  it('builds session progress at session level with no ball-by-ball listing', () => {
     const progress = sessionProgressOf(FIXTURE_CLIPS, 'c5');
-    expect(progress?.comparison).not.toBeNull();
-    expect(progress?.progressionEmpty).toBeNull();
-    const doc = sessionProgressReport({ playerName: 'Alex Player', progress });
+    const doc = sessionProgressReport({
+      playerName: 'Alex Player',
+      progress,
+      sessionClips: FIXTURE_CLIPS.filter((c) => c.sessionId === 's3'),
+      previousSessionClips: FIXTURE_CLIPS.filter((c) => c.sessionId === 's2'),
+    });
     const text = reportPlainText(doc);
-    expect(text).toContain('What improved');
-    expect(text).toContain('One fix');
-    expect(text).toContain('Last five clips');
+    expect(text).toContain('Session Mark');
+    expect(text).toContain('Best ball');
+    expect(text).not.toContain('Last five clips');
+    expect(text).not.toMatch(/ball-by-ball|Ball 1/i);
   });
 
   it('shows honest empty states when there are fewer than 2 or 5 clips', () => {
@@ -79,16 +88,8 @@ describe('report builders', () => {
 
   it('puts best and latest stills on the progress report, and an honest empty state when they are missing', () => {
     const missing = progressReport({ playerName: 'Alex Player', clips: FIXTURE_CLIPS });
-    expect(reportPlainText(missing)).toContain('Best and latest key-phase stills');
+    expect(reportPlainText(missing)).toContain('Best and latest at contact');
     expect(reportPlainText(missing)).toContain('Stills not available for this older clip.');
-  });
-
-  it('compares the One Fix phase stills on the session progress report', () => {
-    const progress = sessionProgressOf(FIXTURE_CLIPS, 'c5');
-    const doc = sessionProgressReport({ playerName: 'Alex Player', progress });
-    const text = reportPlainText(doc);
-    expect(text).toContain('One Fix phase');
-    expect(text).toContain('Stills not available for this older clip.');
   });
 
   it('renders a PDF with no emoji in the document text', async () => {
