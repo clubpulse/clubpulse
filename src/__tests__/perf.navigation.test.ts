@@ -29,7 +29,7 @@ describe('signed-in navigation stays instant', () => {
     }
     const skel = read('src/components/layout/AppRouteSkeleton.tsx');
     expect(skel).toContain('#0A1024');
-    expect(skel).toContain('#121A36');
+    expect(skel).toContain('#F5F4EF');
   });
 
   it('prefetches the sidebar, phone tabs and section tabs in full', () => {

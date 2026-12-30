@@ -25,7 +25,7 @@ export default function PointsScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
         {error && <CommunityError message={error} onSaved={load} />}
-        {!table && !error && <ActivityIndicator size="large" color={colors.brandSky} />}
+        {!table && !error && <ActivityIndicator size="large" color={colors.forest} />}
         {table?.reason === 'junior' && <Text style={styles.body}>The points table is for adults.</Text>}
         {table?.reason === 'none' && <Text style={styles.body}>You are not in a club yet.</Text>}
         {table?.reason === 'error' && <Text style={styles.body}>Could not load the points table.</Text>}
@@ -51,10 +51,10 @@ export default function PointsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  club: { fontFamily: display.heavy, fontSize: 22, color: colors.white },
+  club: { fontFamily: display.heavy, fontSize: 22, color: colors.text },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md },
-  rank: { width: 28, fontWeight: '800', color: colors.gold },
-  name: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.white },
-  scores: { fontWeight: '800', color: colors.white },
+  rank: { width: 28, fontWeight: '800', color: colors.forest },
+  name: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
+  scores: { fontWeight: '800', color: colors.text },
 });

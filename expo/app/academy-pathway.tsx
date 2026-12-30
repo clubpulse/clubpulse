@@ -22,7 +22,7 @@ export default function PathwayScreen() {
           <View key={step.tier}>
             <Text style={fonts.title}>{step.tierLabel} · {step.status === 'secure' ? 'Secure' : step.status === 'learning' ? 'Learning' : 'Not marked'}</Text>
             <Pressable onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: step.lessonId } })}>
-              <Text style={{ color: colors.brandSky, fontWeight: '700', marginTop: 4 }}>{step.lessonTitle}</Text>
+              <Text style={{ color: colors.forest, fontWeight: '700', marginTop: 4 }}>{step.lessonTitle}</Text>
             </Pressable>
             <Text style={[fonts.small, { marginTop: 4 }]}>{step.drill}</Text>
           </View>

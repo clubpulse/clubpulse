@@ -17,8 +17,8 @@ import { createClient } from '@/lib/supabase/client';
 import { HIGHLIGHT_UPLOAD_ENABLED, HIGHLIGHTS_BUCKET, MAX_CLIPS, SEGMENT_SECONDS } from '@/lib/highlights';
 import { seedDemoHighlights } from '@/app/analyse/actions';
 import { NetLabClient } from '@/components/analyse/NetLabClient';
-import { PoseFigure } from '@/components/analyse/PoseFigure';
-import { REFERENCE_SIZE, getReference, referenceBat, referencePose } from '@/lib/analysis/reference';
+import './workspace.css';
+import { getReference } from '@/lib/analysis/reference';
 import { lessonIdForMark } from '@/lib/academy/fixit-map';
 import {
   ELBOW_EXTENSION_LIMIT, ELBOW_KIND_LABELS, MIN_VISIBILITY, detectView, ON_TARGET, SHOT_TYPE_LABELS, UNIQUE_ACTIONS, analyseDetailed, drillFor, formatRange, formatValue,
@@ -41,8 +41,9 @@ import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-ca
 import type { BatRead } from '@/lib/analysis/bat-line';
 import { readBat } from '@/lib/analysis/bat-read';
 import { contactLabel, scanContact, type ContactStill } from '@/lib/analysis/contact-still';
-import { phaseTimes, captureStills } from '@/lib/analysis/phase-stills';
+import { phaseTimes, bowlingPhaseTimes, captureStills, highlightJoint, type PhaseTime } from '@/lib/analysis/phase-stills';
 import { LowerThird, type LowerThirdStill } from '@/components/analyse/LowerThird';
+import { AnalysisResultView, type Moment } from '@/components/analyse/AnalysisResultView';
 import { lastFarFailure, MODEL_UNAVAILABLE, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
 
 /** An earlier analysis, tagged with the recording it came from */
@@ -383,6 +384,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     onClipRef.current?.({ id, replay: clip ? { ...replayData(clip), at: String(id) } : null });
   }, []);
   const [phaseStills, setPhaseStills] = useState<LowerThirdStill[]>([]);
+  const phaseTimesRef = useRef<PhaseTime[]>([]);
+  const contactKindRef = useRef<'ball' | 'estimated'>('estimated');
+  const stillCaptureRef = useRef<{ frames: NormalizedLandmark[][]; times: number[]; mode: 'batting' | 'bowling'; hand: 'right' | 'left'; view: 'side' | 'front'; metrics: MetricResult[]; highlight: number | null } | null>(null);
+  // Moments of the analysed clip, in seconds, for the video-first review (the measured key position is always one of them)
+  const [reviewMoments, setReviewMoments] = useState<Moment[]>([]);
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; display?: NormalizedLandmark[][]; world?: Array<NormalizedLandmark[] | null>; times: number[]; seen: number; extra: number } | null>(null);
   const sessionRef = useRef<Session | null>(null);
   const trackedPose = useRef<NormalizedLandmark[] | null>(null);
@@ -549,6 +555,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     recordingRef.current = null;
     replayRef.current = null;
     setPhaseStills([]);
+    setReviewMoments([]);
     liveProbe.current = { t0: 0, frames: [], locked: false };
     setReplaying(false);
     const video = videoRef.current;
@@ -603,6 +610,27 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         body: JSON.stringify({ analysis_type: 'pose', result_json: resultJson, coaching_paragraph: paragraph, ...(sid ? { session_id: sid } : {}), ...extra }),
       });
       if (res.ok && aliveRef.current) setTechSession((cur) => (cur ? { ...cur, balls: cur.balls + 1 } : cur));
+      if (res.ok) {
+        const saved = await res.json().catch(() => null) as { id?: string } | null;
+        const src = videoRef.current?.currentSrc;
+        if (saved?.id && src) {
+          void (async () => {
+            try {
+              const { captureStills } = await import('@/lib/analysis/phase-stills');
+              const phases = phaseTimesRef.current;
+              if (!phases.length) return;
+              const cap = stillCaptureRef.current;
+              const shots = await captureStills(src, phases, 480, cap ? { frames: cap.frames, times: cap.times, mode: cap.mode, hand: cap.hand, view: cap.view, metrics: cap.metrics, highlight: cap.highlight } : {});
+              const times: Record<string, number> = {};
+              for (const p of phases) times[p.key] = p.time;
+              const body: Record<string, unknown> = { analysisId: saved.id ?? '', contactKind: contactKindRef.current ?? 'estimated', times };
+              if (!body.analysisId) return;
+              for (const s of shots) body[s.key] = s.src;
+              await fetch('/api/analysis/stills', { method: 'POST', headers: { 'Content-Type': 'application/json', ...consent.getHeaders() }, body: JSON.stringify(body) });
+            } catch { /* stills are best-effort */ }
+          })();
+        }
+      }
     } catch { /* history is a nice-to-have */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ensureTechSession]);
@@ -678,7 +706,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             ...(historyRef.current.get(kind) ?? []),
           ]);
           const lessonParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lesson') : null;
-          const withRead = { ...resultJson, ...(summary ? { summary } : {}), ...(coachData?.oneFix ? { oneFix: coachData.oneFix } : {}) };
+          const phaseTimesSaved = Object.fromEntries(phaseTimesRef.current.map((p) => [p.key, p.time]));
+          const withRead = { ...resultJson, ...(summary ? { summary } : {}), ...(coachData?.oneFix ? { oneFix: coachData.oneFix } : {}), ...(phaseTimesRef.current.length ? { phaseTimes: phaseTimesSaved } : {}) };
           return saveBall(withRead, paragraph ?? null, lessonParam ? { lesson_id: lessonParam, score: overall, analysis: m } : {}).finally(() => { pendingSaves.current -= 1; });
         })
         .catch(() => { if (seq === compareSeq.current) setCoaching({ state: 'idle' }); if (save) pendingSaves.current = Math.max(0, pendingSaves.current - 1); });
@@ -910,11 +939,21 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setFrameAt(fromFile ? { index: analysis.keyFrame, total: recording.frames.length, key: analysis.keyFrame } : null);
     setPhase('done');
 
-    // Stance, bat-lift and contact stills for the lower-third, read from the landmarks already measured
+    // Phase stills for the lower-third and the analysis result, read from the landmarks already measured
     setPhaseStills([]);
-    if (fromFile && settingsRef.current.mode === 'batting' && video.currentSrc) {
-      const phases = phaseTimes(recording.frames, recording.times, analysis.keyFrame, still?.kind === 'ball' ? still.time : undefined);
-      void captureStills(video.currentSrc, phases).then(setPhaseStills).catch(() => setPhaseStills([]));
+    phaseTimesRef.current = [];
+    stillCaptureRef.current = null;
+    contactKindRef.current = still?.kind === 'ball' ? 'ball' : 'estimated';
+    setReviewMoments(fromFile ? [{ key: 'key', label: 'Key position', at: recording.times[analysis.keyFrame] ?? 0 }] : []);
+    if (fromFile && video.currentSrc) {
+      const phases = settingsRef.current.mode === 'batting'
+        ? phaseTimes(recording.frames, recording.times, analysis.keyFrame, still?.kind === 'ball' ? still.time : undefined)
+        : bowlingPhaseTimes(recording.frames, recording.times, hd, video.videoWidth, video.videoHeight);
+      phaseTimesRef.current = phases;
+      const weak = weakestMeasure(analysis.metrics);
+      stillCaptureRef.current = { frames: recording.frames, times: recording.times, mode: settingsRef.current.mode, hand: hd, view: vw, metrics: analysis.metrics, highlight: highlightJoint(weak?.key, hd) };
+      if (phases.length) setReviewMoments(phases.map((ph) => ({ key: ph.key === 'contact' || ph.key === 'release' ? 'key' : ph.key, label: ph.key === 'contact' ? 'Contact' : ph.label, at: ph.time })));
+      void captureStills(video.currentSrc, phases, 480, stillCaptureRef.current).then(setPhaseStills).catch(() => setPhaseStills([]));
     }
 
     if (fromFile) {
@@ -1673,7 +1712,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   };
 
   return (
-    <div className="space-y-6">
+    <div className="aw v8-studio space-y-6">
       {consent.gate}
       {tab === 'pose' && (
         <p className="text-sm text-neutral-400">Film or upload a clip to see your technique. Clips stay on this phone.</p>
@@ -1765,11 +1804,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         </div>
       )}
 
-      <Card>
+      <Card data-aw="stage">
         {/* With the skeleton showing, the clean clip is always on the left and the skeleton on the right, at every width, with one shared shape so the two heights match */}
         <div className={`mx-auto grid w-full items-stretch ${showSkeleton ? (portrait ? 'grid-cols-2 gap-2 sm:gap-3' : 'grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3') : 'gap-3'}`}
           style={{ maxWidth: showSkeleton ? `calc(2 * 70vh * ${panelAspect} + 0.75rem)` : `calc(70vh * ${aspect})` }}>
-        <div className={`relative w-full rounded-xl bg-black ${idleView ? 'min-h-[20rem] overflow-visible' : `overflow-hidden ${showSkeleton ? panelCap : 'max-h-[70vh]'}`}`}
+        <div data-aw="media" className={`relative w-full rounded-[10px] bg-[#101211] ring-1 ring-white/10 ${idleView ? 'min-h-[20rem] overflow-visible' : `overflow-hidden ${showSkeleton ? panelCap : 'max-h-[70vh]'}`}`}
           style={idleView ? undefined : { aspectRatio: String(showSkeleton ? panelAspect : aspect) }}>
           {/* Mirrored so it behaves like a mirror; landmarks are computed on the unmirrored frame. The picture is never drawn on: the skeleton has its own panel. */}
           {/* Nothing to show yet: the video stays out of sight so iOS Safari and the Expo web view cannot draw their native play button over the instructions. The ref is kept so a camera or an upload can attach to it. */}
@@ -1837,8 +1876,40 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         </div>
         </div>
 
+        {fileShown && phase === 'done' && results && overall !== null && detail && reviewMoments.length > 0 && videoRef.current?.currentSrc && (() => {
+          const far = detail.farPx !== undefined;
+          const tooSmall = far ? (detail.farPx as number) < SMALL_PLAYER_PX : detail.playerSize < 0.36;
+          const plan = retakePlan(results, mode, view, { playerSize: tooSmall ? 0 : 1, viewMismatch: false });
+          // Same gate as the score card: a clip the analysis could not read well gets no review panel and no mark
+          if (hideOverallScore(detail.confidence, plan.withhold, far, results)) return null;
+          const fix = topFix(results);
+          const weak = weakestMeasure(results);
+          const dur = videoRef.current?.duration;
+          const lastAt = reviewMoments[reviewMoments.length - 1]?.at ?? 0;
+          return (
+            <div className="mt-4" data-analysis-review>
+              <AnalysisResultView
+                title={`${mode === 'batting' ? 'Batting' : 'Bowling'} clip`} dateLabel="Just analysed" mark={overall}
+                poster={phaseStills.find((s) => s.key === 'contact' || s.key === 'release')?.src ?? (phaseStills.length ? phaseStills[phaseStills.length - 1].src : null)}
+                contactStill={phaseStills.find((s) => s.key === 'contact' || s.key === 'release')?.src ?? (phaseStills.length ? phaseStills[phaseStills.length - 1].src : null)}
+                phaseStills={phaseStills}
+                overlayStill={false}
+                src={videoRef.current?.currentSrc ?? null}
+                duration={dur && Number.isFinite(dur) ? dur : lastAt + 1}
+                moments={reviewMoments} measuredKey="key"
+                pose={withBatLandmarks(detail.pose, results)} poseSize={[detail.width, detail.height]} metrics={results}
+                focus={{ heading: weak ? weak.label : 'Technical focus', cue: fix ? fix.fix : weak ? workOnPhrase(weak) : '' }}
+                comparison={compare.state === 'ready' ? compare.data ?? null : null} trend={compare.state === 'ready' ? compare.trend ?? null : null}
+                replayHref={null}
+                drillsHref={weak ? `/academy/lessons/${lessonIdForMark(weak.key, mode)}` : null}
+                mode={mode} hand={hand} view={view} shot={mode === 'batting' ? (shotType === 'auto' ? reading?.shot : shotType) : undefined}
+              />
+            </div>
+          );
+        })()}
+
         {fileShown && phase === 'done' && frameAt && frameAt.total > 1 && (
-          <div className="mt-2 sm:mt-4">
+          <div className="mt-2 sm:mt-4 rounded-[10px] bg-[#252925] p-2 sm:p-3">
             <div className="flex items-center gap-2">
               <Button variant="secondary" className="min-h-[44px] min-w-[44px] shrink-0 !px-2 sm:!px-4" onClick={() => showFrame((frameAt.index ?? frameAt.key) - 1)}
                 disabled={frameAt.index === 0} aria-label="Previous frame"><ChevronLeft aria-hidden size={20} className="inline sm:mr-1" /><span className="hidden sm:inline">Frame</span></Button>
@@ -1862,7 +1933,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               </span>
             </div>
             {zoomBox && (
-              <div role="radiogroup" aria-label="Clean clip framing" className="mt-3 inline-flex rounded-full border border-white/15 bg-[#121A36] p-1">
+              <div role="radiogroup" aria-label="Clean clip framing" className="mt-3 inline-flex rounded-full border border-white/15 bg-[#101211] p-1">
                 {([['full', 'Full frame'], ['zoom', 'Zoom on batter']] as const).map(([value, label]) => {
                   const active = (value === 'zoom') === zoomOn;
                   return (
@@ -1961,7 +2032,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       </Card>
 
       {shots && phase === 'done' && liveResult && (
-        <Card title="Your session">
+        <Card title="Your session" data-aw="side">
           <FilmBalls
             selected={shotPick + 1}
             onPick={(n) => { const entry = shots[n - 1]; if (entry) pickShot(entry, n - 1); }}
@@ -1975,7 +2046,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       )}
 
       {shots && phase === 'done' && !liveResult && (
-          <Card title={mode === 'bowling' ? 'Deliveries in this clip' : 'Shots in this clip'}
+          <Card data-aw="side" title={mode === 'bowling' ? 'Deliveries in this clip' : 'Shots in this clip'}
             description={`We found ${shots.length} ${mode === 'bowling' ? (shots.length === 1 ? 'delivery' : 'deliveries') : (shots.length === 1 ? 'shot' : 'shots')} and marked each one. Tap one to see it in full.`}>
             {pick && (
               <p className="mb-4 text-sm leading-relaxed text-neutral-300">
@@ -2021,6 +2092,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
       {results && overall !== null && detail && (
         <Card
+          data-aw="side" data-aw-results=""
           title={shots ? `${mode === 'bowling' ? 'Ball' : 'Shot'} ${shotPick + 1} of ${shots.length}` : `${mode === 'bowling' ? 'Bowling' : 'Batting'} analysis`}
         >
           {(() => {
@@ -2030,6 +2102,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             const onFarClip = detail.farPx !== undefined;
             const fewClear = onFarClip && !hasEnoughClear(results);
             const eyesFar = onFarClip && results.some((m) => m.key === 'headLevel' && m.clearReason === 'far');
+            const eyesOnBallFar = onFarClip && results.some((m) => m.key === 'eyesOnBall' && (m.clearReason === 'far' || m.clearReason === 'hidden'));
             const batNotClear = onFarClip && results.some((m) => m.clearReason === 'bat');
             const shoulderHidden = onFarClip && results.some((m) => m.key === 'shoulderLevel' && m.clearReason === 'far');
             // The reason named is always one a measure actually reported, and so is the part named with it
@@ -2054,28 +2127,6 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                     <span className="text-[#BEBEC4]">What does this score mean? </span>{scoreMeaning(overall)}
                   </p>
                 )}
-                {!hidden && (() => {
-                  const breakdown = scoreBreakdown(results);
-                  if (breakdown.counted.length === 0) return null;
-                  return (
-                    <div className="mt-3" data-testid="score-breakdown">
-                      <p className="text-sm font-medium text-white">{breakdown.line}</p>
-                      <ul className="mt-2 grid gap-1">
-                        {breakdown.counted.map((row) => {
-                          const isFix = !!fix && weak?.key === row.key;
-                          return (
-                            <li key={row.key} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm"
-                              style={{ background: 'rgba(240,226,190,0.06)', border: isFix ? '1px solid rgba(198,255,26,0.5)' : '1px solid transparent' }}>
-                              <span className="min-w-0 flex-1 truncate text-neutral-200">{row.label}</span>
-                              {isFix && <span className="text-xs font-semibold text-[#C6FF1A]">One fix</span>}
-                              <span className="w-8 text-right font-semibold tabular-nums" style={{ color: scoreColour(row.score) }}>{row.score}</span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  );
-                })()}
                 {retakeText && (
                   <div className="mt-4 rounded-lg border border-amber-900/80 bg-amber-950/40 px-3 py-3">
                     <p className="text-sm font-medium text-white">Retake recommended</p>
@@ -2108,8 +2159,30 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                     <span className="text-[#BEBEC4]">{weak.score >= ON_TARGET ? 'Keep an eye on' : 'Work on'}. </span>{workOnPhrase(weak)}
                   </p>
                 )}
+                {!hidden && (() => {
+                  const breakdown = scoreBreakdown(results);
+                  if (breakdown.counted.length === 0) return null;
+                  return (
+                    <div className="mt-3" data-testid="score-breakdown">
+                      <p className="text-sm font-medium text-white">{breakdown.line}</p>
+                      <ul className="mt-2 grid gap-1">
+                        {breakdown.counted.map((row) => {
+                          const isFix = !!fix && weak?.key === row.key;
+                          return (
+                            <li key={row.key} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm"
+                              style={{ background: 'rgba(240,226,190,0.06)', border: isFix ? '1px solid rgba(198,255,26,0.5)' : '1px solid transparent' }}>
+                              <span className="min-w-0 flex-1 truncate text-neutral-200">{row.label}</span>
+                              {isFix && <span className="text-xs font-semibold text-[#C6FF1A]">One fix</span>}
+                              <span className="w-8 text-right font-semibold tabular-nums" style={{ color: scoreColour(row.score) }}>{row.score}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  );
+                })()}
                 {(() => {
-                  const skipped = [eyesFar && 'eyes level', batNotClear && 'bat angle', shoulderHidden && 'shoulder alignment'].filter(Boolean) as string[];
+                  const skipped = [eyesFar && 'eyes level at stance', eyesOnBallFar && 'eyes on the ball at contact', batNotClear && 'bat angle', shoulderHidden && 'shoulder alignment'].filter(Boolean) as string[];
                   const excludedChecks = scoreBreakdown(results).skipped;
                   if (skipped.length === 0 && excludedChecks.length === 0 && !farNote) return null;
                   const title = onFarClip ? 'Far clip' : 'About this clip';
@@ -2117,7 +2190,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   return (
                     <div className="mt-4" data-testid="clip-notes">
                       <Disclosure variant="pill" title={title} badge={badge}>
-                        {eyesFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes level was too far to read at this distance, so it is left out of the score.</p>}
+                        {eyesFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes level at stance was too far to read at this distance, so it is left out of the score.</p>}
+                        {eyesOnBallFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes on the ball at contact could not be read reliably on this clip, so it is left out of the score.</p>}
                         {batNotClear && <p className="text-sm leading-relaxed text-neutral-300">Bat not clear: the bat could not be seen well enough to measure its angle, so it is left out of the score.</p>}
                         {shoulderHidden && <p className="text-sm leading-relaxed text-neutral-300">Shoulder alignment is not shown on far clips yet, so it is left out of the score.</p>}
                         {excludedChecks.length > 0 && (
@@ -2227,38 +2301,30 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             const shownShot: ShotType = shotType === 'auto' ? (reading?.shot ?? 'drive') : shotType;
             const reference = getReference(mode, mode === 'batting' ? shownShot : undefined, view);
             const otherView: View = view === 'side' ? 'front' : 'side';
-            const other = getReference(mode, mode === 'batting' ? shownShot : undefined, otherView);
             return (
               <div className="mb-6">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">You · {detail.keyLabel}</p>
-                    <PoseFigure pose={withBatLandmarks(detail.pose, results)} width={detail.width} height={detail.height} metrics={results} mode={mode} hand={hand}
-                      view={view} shot={mode === 'batting' ? shownShot : undefined} mirrored={mirrored} size={300} />
-                  </div>
-                  <div>
+                <div>
                     <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: GOLD }}>
                       {reference.title} · {reference.moment}
                     </p>
-                    <PoseFigure pose={referencePose(reference, hand)} width={REFERENCE_SIZE} height={REFERENCE_SIZE} metrics={results}
-                      mode={mode} hand={hand} view={view} shot={mode === 'batting' ? shownShot : undefined} labels="target" bat={referenceBat(reference, hand)} size={300}
-                      label={`Diagram of the ${reference.title.toLowerCase()} with the target joint angles marked`} />
-                  </div>
+                    <ul className="mt-1 list-disc space-y-1.5 pl-5 text-sm text-neutral-300">
+                      {results.filter((m) => !m.excused).map((m) => (
+                        <li key={m.key}>{m.label}: target {formatRange(m)}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+                      No cleared photograph of the textbook position is available. These ranges are the same coaching targets the measurements use.
+                    </p>
                 </div>
                 <p className="mt-2 text-xs text-neutral-500">
-                  On your figure, gold is on target, amber is close, red needs work. The textbook figure shows the range to aim for at
-                  the same places. It is drawn {hand === 'right' ? 'right' : 'left'}-handed from {view === 'side' ? 'side-on' : 'front-on'}, so
-                  it may face the other way from your video.
+                  On the contact frame, gold is on target, amber is close, red needs work. The textbook ranges are for a {hand === 'right' ? 'right' : 'left'}-handed player seen {view === 'side' ? 'side-on' : 'front-on'}, so the clip may face the other way.
                 </p>
 
                 <div className="mt-4 rounded-lg border border-neutral-800 bg-neutral-950/60 px-4 py-3">
                   <p className="mb-2 text-xs font-medium uppercase tracking-wide text-neutral-500">
                     The same position from {otherView === 'side' ? 'side-on' : 'front-on'}
                   </p>
-                  <PoseFigure pose={referencePose(other, hand)} width={REFERENCE_SIZE} height={REFERENCE_SIZE} metrics={[]}
-                    mode={mode} hand={hand} view={otherView} labels="target" bat={referenceBat(other, hand)} size={240}
-                    label={`Diagram of the ${other.title.toLowerCase()}`} />
-                  <p className="mt-2 text-xs text-neutral-500">
+                  <p className="text-sm leading-relaxed text-neutral-300">
                     Film a {otherView === 'side' ? 'side-on' : 'front-on'} clip to have this side of your technique measured too.
                   </p>
                 </div>
@@ -2298,7 +2364,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   <span className="font-medium text-white">
                     {m.label}
                     {m.excused && m.confidence !== 'low' && (
-                      <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: 'rgba(198,255,26,0.15)', color: '#E4FF8F' }}>
+                      <span className="ml-2 rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: 'rgba(198,255,26,0.15)', color: '#E4FF8F' }}>
                         unique action · not counted
                       </span>
                     )}

@@ -26,7 +26,7 @@ const PLAYER: RoleTab[] = [
   HOME,
   { name: 'technique', title: 'Analysis', icon: 'analytics', color: '#FBBF24' },
   { name: 'community', title: 'Community', icon: 'people', color: '#60A5FA', hideForJunior: true },
-  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6', hideForJunior: true },
+  { name: 'wellness', title: 'Wellness', icon: 'heart', color: '#F472B6' },
   { name: 'learn', title: 'Academy', icon: 'school', color: '#2DD4BF' },
 ];
 

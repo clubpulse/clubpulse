@@ -59,7 +59,7 @@ export default function RecoveryScreen() {
           <TextInput value={activity} onChangeText={setActivity} placeholder="What did you do? (match, nets, gym…)" placeholderTextColor={colors.textSubtle} maxLength={200} style={styles.input} accessibilityLabel="Activity" />
           <TextInput value={notes} onChangeText={setNotes} placeholder="Notes (optional)" placeholderTextColor={colors.textSubtle} multiline maxLength={500} style={[styles.input, { minHeight: 70, textAlignVertical: 'top' }]} accessibilityLabel="Notes" />
           <Pressable onPress={save} disabled={busy} accessibilityRole="button" style={[styles.btn, busy && { opacity: 0.4 }]}>{busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.btnText}>Save today</Text>}</Pressable>
-          {note && <Text style={[fonts.small, { color: colors.white }]} accessibilityRole="alert">{note}</Text>}
+          {note && <Text style={[fonts.small, { color: colors.text }]} accessibilityRole="alert">{note}</Text>}
         </View>
 
         <Text style={styles.section} accessibilityRole="header">Your entries</Text>
@@ -83,11 +83,11 @@ export default function RecoveryScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  title: { fontFamily: display.heavy, fontSize: 26, color: colors.white },
+  title: { fontFamily: display.heavy, fontSize: 26, color: colors.text },
   para: { fontSize: 15, lineHeight: 23, color: colors.text },
-  section: { fontFamily: display.bold, fontSize: 17, color: colors.white, marginTop: spacing.sm },
+  section: { fontFamily: display.bold, fontSize: 17, color: colors.text, marginTop: spacing.sm },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: 8 },
-  name: { fontFamily: display.bold, fontSize: 16, color: colors.white },
+  name: { fontFamily: display.bold, fontSize: 16, color: colors.text },
   scale: { flexDirection: 'row', gap: 8 },
   dot: { flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, alignItems: 'center', justifyContent: 'center' },
   dotText: { color: colors.text, fontWeight: '700', fontSize: 16 },

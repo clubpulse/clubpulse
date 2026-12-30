@@ -83,7 +83,7 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
                 <Text style={styles.headline}>{headline}</Text>
               </View>
               <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={styles.close}>
-                <Ionicons name="close" size={18} color={colors.white} />
+                <Ionicons name="close" size={18} color={colors.text} />
               </Pressable>
             </View>
             <Text style={fonts.small}>{offer.title}</Text>
@@ -92,7 +92,7 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
             </View>
             <View style={styles.terms}>
               <View style={styles.termsHead}>
-                <Ionicons name="document-text-outline" size={14} color="rgba(255,255,255,0.78)" />
+                <Ionicons name="document-text-outline" size={14} color="#3d4440" />
                 <Text style={styles.termsTitle}>Terms & conditions</Text>
               </View>
               <ScrollView style={styles.termsBody} nestedScrollEnabled>
@@ -108,7 +108,7 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
                 <View style={styles.actions}>
                   {!!offer.voucherCode && (
                     <Pressable style={styles.quiet} accessibilityRole="button" onPress={copyCode}>
-                      <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={16} color={colors.white} />
+                      <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={16} color={colors.text} />
                       <Text style={styles.quietText}>{copied ? 'Copied' : 'Copy code'}</Text>
                     </Pressable>
                   )}
@@ -144,29 +144,29 @@ const styles = StyleSheet.create({
   },
   body: { gap: spacing.sm },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  brand: { fontFamily: display.heavy, fontSize: 22, color: colors.white },
-  headline: { fontFamily: display.heavy, fontSize: 36, lineHeight: 38, letterSpacing: -0.8, color: colors.brandPrimary },
-  close: { width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  brand: { fontFamily: display.heavy, fontSize: 22, color: colors.text },
+  headline: { fontFamily: display.heavy, fontSize: 36, lineHeight: 38, letterSpacing: -0.8, color: colors.forest },
+  close: { width: 44, height: 44, borderRadius: 4, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   note: { fontSize: 12, lineHeight: 17, color: colors.textMuted as string },
   usagePill: {
-    alignSelf: 'flex-start', minHeight: 22, paddingHorizontal: 8, borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center',
+    alignSelf: 'flex-start', minHeight: 22, paddingHorizontal: 8, borderRadius: 4,
+    backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
   },
-  usageText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.78)' },
+  usageText: { fontSize: 11, fontWeight: '700', color: '#3d4440' },
   terms: {
     gap: 8, padding: 12, borderRadius: radius.md, backgroundColor: colors.background,
     borderWidth: 1, borderColor: colors.border,
   },
   termsHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  termsTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase', color: 'rgba(255,255,255,0.78)' },
+  termsTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase', color: '#3d4440' },
   termsBody: { maxHeight: 160 },
-  termsText: { fontSize: 13, lineHeight: 20, color: 'rgba(255,255,255,0.78)' },
-  termsMeta: { fontSize: 12, lineHeight: 17, color: 'rgba(255,255,255,0.62)' },
-  code: { fontFamily: 'monospace', fontSize: 18, fontWeight: '700', letterSpacing: 1, color: colors.white, backgroundColor: colors.background, borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 12, textAlign: 'center' },
+  termsText: { fontSize: 13, lineHeight: 20, color: '#3d4440' },
+  termsMeta: { fontSize: 12, lineHeight: 17, color: '#3d4440' },
+  code: { fontFamily: 'monospace', fontSize: 18, fontWeight: '700', letterSpacing: 1, color: colors.text, backgroundColor: colors.background, borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)', borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 12, textAlign: 'center' },
   actions: { flexDirection: 'column', gap: spacing.sm },
-  cta: { flex: 1, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
+  cta: { flex: 1, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.md, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   ctaWide: { alignSelf: 'stretch' },
   ctaText: { color: colors.ink, fontWeight: '700', fontSize: 14, fontFamily: display.bold },
-  quiet: { flex: 1, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
-  quietText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  quiet: { flex: 1, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
+  quietText: { color: colors.text, fontWeight: '700', fontSize: 14 },
 });

@@ -22,8 +22,8 @@
  * }
  */
 
+import { parseFaceValueGbp } from '@/lib/rewards/face-value';
 import { NextRequest, NextResponse } from 'next/server';
-import { SCORES_PER_GBP } from '@/lib/types/scores';
 import { createAdminClient }         from '@/lib/supabase/admin';
 import { getRequestAuth }            from '@/lib/supabase/request-auth';
 import { isTangoApiConfigured, placeTangoOrder } from '@/lib/tango/client';
@@ -57,6 +57,12 @@ export async function POST(req: NextRequest) {
 
   if (!reward.tango_utid) {
     return NextResponse.json({ error: 'This reward is not a gift card' }, { status: 400 });
+  }
+
+  // Explicit catalogue face value only; reject before any debit or order (no inferred fallback).
+  const amountGBP = parseFaceValueGbp(reward.tango_amount_gbp);
+  if (amountGBP === null) {
+    return NextResponse.json({ error: 'This gift card is not available right now.' }, { status: 422 });
   }
 
   // ── 3. Atomic Scores deduction via RPC ────────────────────────────────────
@@ -105,7 +111,6 @@ export async function POST(req: NextRequest) {
   const email = userData?.user?.email ?? 'player@shiftup.club';
 
   // ── 5. Place Tango order ───────────────────────────────────────────────────
-  const amountGBP = reward.tango_amount_gbp ?? reward.creds_cost / SCORES_PER_GBP; // fallback: app-wide rate
   const tangoResult = await placeTangoOrder(
     reward.tango_utid,
     amountGBP,

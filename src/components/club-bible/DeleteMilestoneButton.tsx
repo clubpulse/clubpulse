@@ -27,7 +27,7 @@ export function DeleteMilestoneButton({ milestoneId }: Props) {
         border: '1px solid rgba(248,113,113,0.25)',
         borderRadius: '7px',
         color: '#f87171',
-        fontSize: '11px',
+        fontSize: '12px',
         padding: '3px 10px',
         cursor: isPending ? 'not-allowed' : 'pointer',
         fontFamily: "'Inter', sans-serif",

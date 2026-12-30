@@ -12,7 +12,7 @@ export function NemesisWidget({ nemesis }: { nemesis: NemesisPair | null }) {
           <span style={{ fontSize: '20px' }} aria-hidden><Glyph e="japanese-ogre" size={16} /></span>
           <span style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' }}>Your Nemesis</span>
         </div>
-        <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>No nemesis yet — keep playing</p>
+        <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>No nemesis yet. Keep playing</p>
       </div>
     );
   }
@@ -30,7 +30,7 @@ export function NemesisWidget({ nemesis }: { nemesis: NemesisPair | null }) {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
           <span style={{ fontSize: '20px' }} aria-hidden><Glyph e="japanese-ogre" size={16} /></span>
-          <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,180,180,0.7)' }}>Your Nemesis</span>
+          <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,180,180,0.7)' }}>Your Nemesis</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px' }}>
           <div>
@@ -39,7 +39,7 @@ export function NemesisWidget({ nemesis }: { nemesis: NemesisPair | null }) {
           </div>
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
             <p style={{ margin: 0, fontSize: '36px', fontWeight: 800, color: '#ff6b6b', lineHeight: 1 }}>{nemesis.dismissals}</p>
-            <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,180,180,0.6)', fontWeight: 600, letterSpacing: '0.05em' }}>DISMISSALS</p>
+            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,180,180,0.6)', fontWeight: 600, letterSpacing: '0.05em' }}>DISMISSALS</p>
           </div>
         </div>
         <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'rgba(255,200,200,0.5)' }}>

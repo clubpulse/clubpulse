@@ -3,7 +3,7 @@
 
 import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from './LogoLoader';
+import { StateNotice } from './StateNotice';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
@@ -34,7 +34,7 @@ export function MyPartnerships() {
     <View style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor={BLUE} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         {error && <CommunityError message={error} onSaved={load} />}
-        {!rows && !error && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!rows && !error && <StateNotice kind="loading" title="Loading your partnerships" />}
 
         {group('incoming').length > 0 && <Text style={styles.section} accessibilityRole="header">Want to partner with you</Text>}
         {group('incoming').map((r) => (
@@ -78,12 +78,12 @@ export function MyPartnerships() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  section: { fontFamily: display.heavy, fontSize: 17, color: colors.white, marginTop: spacing.sm },
-  card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
+  section: { fontFamily: display.heavy, fontSize: 17, color: colors.text, marginTop: spacing.sm },
+  card: { backgroundColor: colors.navyLight, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  name: { fontSize: 15, fontWeight: '700', color: colors.white },
-  btn: { flex: 1, minHeight: 46, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  name: { fontSize: 15, fontWeight: '700', color: colors.text },
+  btn: { flex: 1, minHeight: 46, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
-  btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
-  btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 15 },
+  btnGhost: { borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)' },
+  btnGhostText: { color: colors.text, fontWeight: '700', fontSize: 15 },
 });

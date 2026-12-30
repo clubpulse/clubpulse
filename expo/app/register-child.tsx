@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useRouter } from 'expo-router';
 import { api, ApiError } from '../lib/api';
 import { CONSENTS } from '../lib/consents';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { colors, display, fonts, radius, spacing, touch, v7 } from '../constants/theme';
 
 // A parent adds a child to their club. The server (POST /api/juniors) re-checks everything
 // here and links the parent to the new record; a club admin then verifies the link.
@@ -101,7 +101,7 @@ export default function RegisterChildScreen() {
           headerShown: true,
           title: 'Add a child',
           headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.white,
+          headerTintColor: colors.text,
         }}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
@@ -113,14 +113,14 @@ export default function RegisterChildScreen() {
           <Text style={styles.sectionLabel}>CHILD</Text>
           <TextInput
             value={firstName} onChangeText={setFirstName} placeholder="First name" placeholderTextColor={colors.textMuted}
-            autoCapitalize="words" autoComplete="off" maxLength={60} style={styles.input}
+            autoCapitalize="words" autoComplete="off" maxLength={60} style={styles.input} accessibilityLabel="First name"
           />
           <TextInput
             value={lastName} onChangeText={setLastName} placeholder="Last name" placeholderTextColor={colors.textMuted}
-            autoCapitalize="words" autoComplete="off" maxLength={60} style={styles.input}
+            autoCapitalize="words" autoComplete="off" maxLength={60} style={styles.input} accessibilityLabel="Last name"
           />
 
-          <Text style={fonts.regular}>Date of birth</Text>
+          <Text style={styles.fieldLabel}>Date of birth</Text>
           <View style={styles.row}>
             <TextInput
               value={day}
@@ -141,27 +141,27 @@ export default function RegisterChildScreen() {
             />
           </View>
 
-          <Text style={fonts.regular}>Gender (optional)</Text>
+          <Text style={styles.fieldLabel}>Gender (optional)</Text>
           <Choices options={GENDERS} value={gender} onChange={(v) => setGender(v === gender ? null : v)} />
 
-          <Text style={fonts.regular}>You are their</Text>
+          <Text style={styles.fieldLabel}>You are their</Text>
           <Choices options={RELATIONSHIPS} value={relationship} onChange={setRelationship} />
 
           <Text style={styles.sectionLabel}>EMERGENCY CONTACT</Text>
           <TextInput
             value={contactName} onChangeText={setContactName} placeholder="Name" placeholderTextColor={colors.textMuted}
-            autoCapitalize="words" maxLength={100} style={styles.input}
+            autoCapitalize="words" maxLength={100} style={styles.input} accessibilityLabel="Emergency contact name"
           />
           <TextInput
             value={contactPhone} onChangeText={setContactPhone} placeholder="Phone number" placeholderTextColor={colors.textMuted}
-            keyboardType="phone-pad" maxLength={20} style={styles.input}
+            keyboardType="phone-pad" maxLength={20} style={styles.input} accessibilityLabel="Emergency contact phone number"
           />
 
           <Text style={styles.sectionLabel}>MEDICAL NOTES (OPTIONAL)</Text>
           <TextInput
             value={medicalNotes} onChangeText={setMedicalNotes} multiline maxLength={1000}
             placeholder="Allergies, conditions or anything coaches should know" placeholderTextColor={colors.textMuted}
-            style={[styles.input, styles.notes]}
+            style={[styles.input, styles.notes]} accessibilityLabel="Medical notes"
           />
 
           <Text style={styles.sectionLabel}>CONSENTS</Text>
@@ -184,9 +184,9 @@ export default function RegisterChildScreen() {
             Each consent is your choice and you can change it at any time from your child&apos;s screen.
           </Text>
 
-          {error && <Text style={styles.error}>{error}</Text>}
+          {error && <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</Text>}
 
-          <Pressable onPress={submit} disabled={saving} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
+          <Pressable onPress={submit} disabled={saving} accessibilityRole="button" accessibilityLabel="Add child" accessibilityState={{ disabled: saving, busy: saving }} style={({ pressed }) => [styles.button, saving && { opacity: 0.6 }, pressed && { opacity: 0.8 }]}>
             {saving ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.buttonText}>Add child</Text>}
           </Pressable>
         </ScrollView>
@@ -226,31 +226,32 @@ function Choices<T extends string>({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  sectionLabel: { fontSize: 11, fontWeight: '600', color: 'rgba(232,237,245,0.4)', letterSpacing: 0.5, marginTop: spacing.md },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl + spacing.lg },
+  sectionLabel: { fontSize: 12, fontWeight: '700', color: '#3d4440', letterSpacing: 0.8, marginTop: spacing.lg },
+  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#3d4440' },
   input: {
-    backgroundColor: colors.surface1, color: colors.white, borderRadius: radius.md, borderWidth: 1,
-    borderColor: colors.border as string, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 16,
+    backgroundColor: colors.surface1, color: colors.text, borderRadius: radius.md, borderWidth: 1,
+    borderColor: v7.ruleStrong, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 16, minHeight: touch.min + 4,
   },
   row: { flexDirection: 'row', gap: spacing.sm },
-  dateShort: { width: 72, textAlign: 'center' },
-  dateLong: { width: 100, textAlign: 'center' },
-  notes: { minHeight: 90, textAlignVertical: 'top' },
+  dateShort: { width: 72, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  dateLong: { width: 100, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  notes: { minHeight: 100, textAlignVertical: 'top' },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   choice: {
-    paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.pill,
-    backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border as string,
+    minHeight: touch.min, paddingHorizontal: spacing.lg, justifyContent: 'center', borderRadius: radius.pill,
+    backgroundColor: colors.surface1, borderWidth: 1, borderColor: v7.ruleStrong,
   },
-  choiceSelected: { backgroundColor: colors.brandPrimaryDim, borderColor: colors.brandPrimary },
-  choiceText: { color: colors.textMuted as string, fontSize: 14, fontWeight: '500' },
-  choiceTextSelected: { color: colors.brandSky },
+  choiceSelected: { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary },
+  choiceText: { color: colors.text, fontSize: 14, fontWeight: '600' },
+  choiceTextSelected: { color: v7.carbon, fontWeight: '700' },
   card: {
     backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1,
-    borderColor: colors.border as string, paddingHorizontal: spacing.md,
+    borderColor: v7.rule, paddingHorizontal: spacing.md,
   },
-  consentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
-  divider: { borderTopWidth: 1, borderTopColor: colors.border as string },
-  error: { color: colors.danger },
-  button: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: spacing.lg, alignItems: 'center', marginTop: spacing.sm },
-  buttonText: { color: colors.navy, fontWeight: '700', fontSize: 16 },
+  consentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, minHeight: 56 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: v7.ruleStrong },
+  error: { color: colors.danger, fontSize: 14, lineHeight: 20 },
+  button: { backgroundColor: colors.brandPrimary, borderRadius: radius.md, minHeight: touch.min + 8, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
+  buttonText: { color: v7.carbon, fontFamily: display.bold, fontSize: 20 },
 });

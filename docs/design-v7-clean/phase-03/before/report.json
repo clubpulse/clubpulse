@@ -1,0 +1,122 @@
+{
+ "analysis-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "analysis-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "analysis-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "analysis-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "analysis-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "analysis-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "academy-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "academy-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "academy-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "academy-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "academy-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "academy-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "wellness-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "wellness-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "wellness-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "wellness-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "wellness-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "wellness-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "community-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "community-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "community-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "community-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "community-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "community-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ }
+}

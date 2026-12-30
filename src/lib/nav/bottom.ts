@@ -1,5 +1,5 @@
 // The phone tab bar on the website. It follows the role Home is showing, the same five jobs as the app.
-// Defined once in hubs.ts. A junior never sees Wellness or the senior Community.
+// Defined once in hubs.ts. A junior never sees the senior Community. Wellness is shown and gated on the server (src/lib/wellness/eligibility.ts).
 
 import { barFor } from './hubs';
 import type { Audience } from './menu';

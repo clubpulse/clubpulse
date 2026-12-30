@@ -1,6 +1,6 @@
 // Mirror of src/lib/nav/hubs.ts for the app: the same tabs, segments and website paths. A test
 // (src/__tests__/expo.hubs-parity.test.ts) keeps the two in step, so edit both together.
-// Rules: Wellness is never shown on an under-18 account, a junior has no senior Community,
+// Rules: Wellness is shown to a junior but gated on the server (consent and age, src/lib/wellness/eligibility.ts), a junior has no senior Community,
 // a parent has no adult-to-child messaging.
 
 export type HubRole = 'player' | 'coach' | 'parent' | 'admin';
@@ -15,7 +15,7 @@ const PLAYER: HubTab[] = [
     segments: [seg('clip', 'Clip', '/analyse', ['/analyse/replay']), seg('net-lab', 'Net Lab', '/analyse?tab=netlab'), seg('history', 'History', '/coaching-history', ['/highlights'])] },
   { key: 'community', label: 'Community', icon: '', color: '#60A5FA', web: '/community', hideForJunior: true,
     segments: [seg('feed', 'Feed', '/community/feed', ['/community/challenges']), seg('play', 'Play Near You', '/community/near', ['/community/match']), seg('coaches', 'Coaches', '/coaching'), seg('inbox', 'Inbox', '/community/notifications', ['/community/messages'])] },
-  { key: 'wellness', label: 'Wellness', icon: '', color: '#F472B6', web: '/wellness', hideForJunior: true,
+  { key: 'wellness', label: 'Wellness', icon: '', color: '#F472B6', web: '/wellness',
     segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery and workload', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('support', 'Support', '/wellness/support')] },
   { key: 'academy', label: 'Academy', icon: '', color: '#2DD4BF', web: '/academy', owns: ['/games'],
     segments: [seg('levels', 'Levels', '/academy', ['/academy/level', '/academy/lesson', '/academy/lessons', '/academy/pathways', '/academy/tracks', '/academy/progress', '/academy/certificate']), seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('cricket-iq', 'Cricket IQ', '/academy/iq'), seg('coach-ai', 'Coach AI', '/companion')] },
@@ -54,9 +54,17 @@ export const COACH_MENU: { key: string; label: string; web: string }[] = [
   { key: 'form-guide', label: 'Form Guide', web: '/form-guide' },
 ];
 
+const JUNIOR_WELLNESS = new Set(['overview', 'skills', 'support']);
+
 export function tabsFor(role: HubRole, opts: { junior?: boolean } = {}): HubTab[] {
   const all = role === 'coach' ? COACH : role === 'parent' ? PARENT : role === 'admin' ? ADMIN : PLAYER;
-  return all.filter((t) => !(opts.junior && t.hideForJunior));
+  return all.filter((t) => !(opts.junior && t.hideForJunior)).map((t) => {
+    if (opts.junior && t.key === 'wellness') return { ...t, segments: t.segments.filter((s) => JUNIOR_WELLNESS.has(s.key)) };
+    if (role === 'parent' && t.key === 'juniors') {
+      return { ...t, segments: [...t.segments, seg('routine', 'My Routine', '/parent/routine')] };
+    }
+    return t;
+  });
 }
 
 const pathOf = (web: string) => web.split('?')[0];

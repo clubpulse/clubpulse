@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from './LogoLoader';
+import { StateNotice } from './StateNotice';
 import { useRouter } from 'expo-router';
 import { api, ApiError } from '../lib/api';
 import { cardTarget, type HomeCard } from '../lib/homeCards';
@@ -44,7 +44,7 @@ export function HomeCards({ cards, tint }: { cards: HomeCard[] | null; tint: str
     else router.push({ pathname: '/web', params: { path: to.web, title: to.title, camera: to.camera ? '1' : '0' } });
   };
 
-  if (!cards) return <ActivityIndicator size="large" color={tint} style={{ marginTop: spacing.lg }} />;
+  if (!cards) return <StateNotice kind="loading" title="Loading your cards" />;
   return (
     <View style={styles.wrap}>
       {cards.map((card, i) => {
@@ -65,6 +65,6 @@ export function HomeCards({ cards, tint }: { cards: HomeCard[] | null; tint: str
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
-  headline: { fontFamily: display.heavy, fontSize: 21, color: colors.white, letterSpacing: -0.3, marginTop: 6 },
+  headline: { fontFamily: display.heavy, fontSize: 21, color: colors.text, letterSpacing: -0.3, marginTop: 6 },
   link: { fontSize: 14, fontWeight: '700', marginTop: spacing.md },
 });

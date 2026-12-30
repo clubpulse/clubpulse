@@ -4,15 +4,15 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, fonts, radius, spacing } from '../../constants/theme';
+import { colors, display, fonts, spacing, v7 } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
 const GAMES: Array<{ key: string; icon: keyof typeof Ionicons.glyphMap; title: string; detail: string; when: string; tint: string; route: string; params?: Record<string, string> }> = [
-  { key: 'umpire', icon: 'hand-left-outline', title: "Umpire's Call", detail: 'Five decisions. What would you give?', when: 'Daily', tint: '#C6FF1A', route: '/knowledge/[game]', params: { game: 'umpire' } },
+  { key: 'umpire', icon: 'hand-left-outline', title: "Umpire's Call", detail: 'Five decisions. What would you give?', when: 'Daily', tint: '#10251E', route: '/knowledge/[game]', params: { game: 'umpire' } },
   { key: 'whoami', icon: 'search-outline', title: 'Who Am I?', detail: 'Name three cricketers from as few clues as you can.', when: 'Daily', tint: '#A78BFA', route: '/knowledge/[game]', params: { game: 'whoami' } },
   { key: 'scorecard', icon: 'grid-outline', title: 'Scorecard Detective', detail: 'Five scorecards with a number missing.', when: 'Daily', tint: '#22C55E', route: '/knowledge/[game]', params: { game: 'scorecard' } },
   { key: 'manager', icon: 'clipboard-outline', title: 'Season Manager', detail: 'Pick your eleven and see where you finish.', when: 'One match a day', tint: '#F97316', route: '/season-manager' },
-  { key: 'auction', icon: 'hammer-outline', title: 'Auction Room', detail: 'Build a squad of 15.', when: 'Daily', tint: '#C6FF1A', route: '/auction-room' },
+  { key: 'auction', icon: 'hammer-outline', title: 'Auction Room', detail: 'Build a squad of 15.', when: 'Daily', tint: '#10251E', route: '/auction-room' },
 ];
 
 export default function GamesScreen() {
@@ -22,12 +22,12 @@ export default function GamesScreen() {
       <BackBar />
       <ScrollView contentContainerStyle={styles.content}>
         <View>
-          <Text style={fonts.heading}>Games</Text>
+          <Text style={fonts.heading} accessibilityRole="header">Games</Text>
           <Text style={[fonts.small, { marginTop: 2 }]}>You earn Scores for doing well, and nothing is ever staked.</Text>
         </View>
-        <Pressable onPress={() => router.push('/scores-games')} accessibilityRole="button" style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]}>
-          <View style={[styles.icon, { backgroundColor: '#C6FF1A26', borderColor: '#C6FF1A66' }]}>
-            <Ionicons name="star-outline" size={22} color="#C6FF1A" />
+        <Pressable onPress={() => router.push('/scores-games')} accessibilityRole="button" accessibilityLabel="Daily Scores. Spin, quiz, timing, higher or lower" style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+          <View style={[styles.icon, { backgroundColor: '#C6FF1A', borderColor: '#C6FF1A' }]}>
+            <Ionicons name="star-outline" size={22} color="#0A1024" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={fonts.title}>Daily Scores</Text>
@@ -40,7 +40,8 @@ export default function GamesScreen() {
             key={g.key}
             onPress={() => router.push((g.params ? { pathname: g.route, params: g.params } : g.route) as never)}
             accessibilityRole="button"
-            style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]}
+            accessibilityLabel={`${g.title}. ${g.detail} ${g.when}`}
+            style={({ pressed }) => [styles.card, pressed && styles.pressed]}
           >
             <View style={[styles.icon, { backgroundColor: `${g.tint}26`, borderColor: `${g.tint}66` }]}>
               <Ionicons name={g.icon} size={22} color={g.tint} />
@@ -61,7 +62,8 @@ export default function GamesScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border as string, padding: spacing.lg },
-  icon: { width: 48, height: 48, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  when: { fontSize: 11, fontWeight: '700', marginTop: 4, letterSpacing: 0.3 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 72, backgroundColor: colors.surface1, borderRadius: 4, borderWidth: 1, borderColor: v7.rule, padding: spacing.lg },
+  pressed: { backgroundColor: colors.surface2 },
+  icon: { width: 48, height: 48, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  when: { fontFamily: display.bold, fontSize: 13, marginTop: 4, letterSpacing: 0.6, textTransform: 'uppercase' },
 });

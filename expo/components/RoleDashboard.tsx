@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from './LogoLoader';
+import { StateNotice } from './StateNotice';
 import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { ROLE_PAGES, type PageRole, type Target } from '../lib/rolePages';
@@ -126,7 +126,7 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
   });
   const pairs: TileItem[][] = [];
   for (let i = 0; i < tiles.length; i += 2) pairs.push(tiles.slice(i, i + 2));
-  const rows: Row[] = more.map((m) => ({ key: m.screen, title: m.label, color: C.lime, icon: MORE_ICON[m.screen] ?? 'chevron-forward-outline', onPress: () => router.push(m.screen as never) }));
+  const rows: Row[] = more.map((m) => ({ key: m.screen, title: m.label, color: '#10251E', icon: MORE_ICON[m.screen] ?? 'chevron-forward-outline', onPress: () => router.push(m.screen as never) }));
 
   return (
     <View style={styles.wrap}>
@@ -141,7 +141,7 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
 
       {nextSlot}
 
-      {!cards ? <ActivityIndicator color={C.lime} style={{ marginTop: spacing.lg }} /> : (
+      {!cards ? <StateNotice kind="loading" title="Loading your dashboard" /> : (
         <>
           {lead && <LimeCard label={lead.title.toUpperCase()} title={lead.headline} body={lead.detail || undefined} cta={leadTarget ? lead.cta : undefined} onPress={leadTarget ? () => go(leadTarget) : undefined} />}
           {role === 'player' && <Prompt text="Ask Coach AI about your last clip" onPress={() => router.navigate('/(tabs)/companion' as never)} />}
@@ -152,7 +152,7 @@ export function RoleDashboard({ role, firstName, data, error, onRetry, cards, ch
       {rows.length > 0 && <List items={rows} />}
 
       {error && !data && !cards && (
-        <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: C.lime }]}>Try again</Text></Pressable>
+        <Pressable onPress={onRetry} accessibilityRole="button"><Text style={[styles.link, { color: '#10251E' }]}>Try again</Text></Pressable>
       )}
 
       {data?.next && <Note text={`COMING UP · ${data.next.title}`} />}

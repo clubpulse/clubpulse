@@ -145,11 +145,11 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
           <input style={inputStyle} placeholder="Auction name e.g. 2026 Summer Auction" value={newName} onChange={(e) => setNewName(e.target.value)} required />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             <div>
-              <label style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Bidding opens</label>
+              <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Bidding opens</label>
               <input style={inputStyle} type="datetime-local" value={newOpens} onChange={(e) => setNewOpens(e.target.value)} />
             </div>
             <div>
-              <label style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Bidding closes</label>
+              <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Bidding closes</label>
               <input style={inputStyle} type="datetime-local" value={newCloses} onChange={(e) => setNewCloses(e.target.value)} />
             </div>
           </div>
@@ -171,21 +171,21 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
             </select>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
-                <label style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Player user ID</label>
+                <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Player user ID</label>
                 <input style={inputStyle} placeholder="UUID" value={lotPlayer} onChange={(e) => setLotPlayer(e.target.value)} required />
               </div>
               <div>
-                <label style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Display name</label>
+                <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Display name</label>
                 <input style={inputStyle} placeholder="Joe Bloggs" value={lotName} onChange={(e) => setLotName(e.target.value)} required />
               </div>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '10px' }}>
               <div>
-                <label style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Role (optional)</label>
+                <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Role (optional)</label>
                 <input style={inputStyle} placeholder="Opening Batsman" value={lotRole} onChange={(e) => setLotRole(e.target.value)} />
               </div>
               <div>
-                <label style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Base price</label>
+                <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '4px' }}>Base price</label>
                 <input style={inputStyle} type="number" min={1} value={lotBase} onChange={(e) => setLotBase(Number(e.target.value))} required />
               </div>
             </div>
@@ -218,7 +218,7 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
                   <div>
                     <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#fff' }}>{auction.name}</p>
-                    <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
                       Season {auction.season} · {auctionLots.length} lots
                     </p>
                   </div>
@@ -226,7 +226,7 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
                     <span style={{
                       padding: '3px 10px',
                       borderRadius: '20px',
-                      fontSize: '11px',
+                      fontSize: '12px',
                       fontWeight: 600,
                       background: 'rgba(255,255,255,0.06)',
                       color: STATUS_COLOURS[auction.status as AuctionStatus],
@@ -259,7 +259,7 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
                 {/* Lots standings */}
                 {auctionLots.length > 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <p style={{ margin: '0 0 4px', fontSize: '11px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    <p style={{ margin: '0 0 4px', fontSize: '12px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                       Current Standings
                     </p>
                     {auctionLots
@@ -279,7 +279,7 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
                             <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {lot.display_name}
                             </p>
-                            {lot.role && <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>{lot.role}</p>}
+                            {lot.role && <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>{lot.role}</p>}
                           </div>
                           <span style={{
                             fontSize: '13px',
@@ -291,7 +291,7 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
                           <span style={{
                             padding: '2px 8px',
                             borderRadius: '20px',
-                            fontSize: '10px',
+                            fontSize: '12px',
                             fontWeight: 600,
                             background: lot.status === 'sold' ? 'rgba(198,255,26,0.15)' : lot.status === 'unsold' ? 'rgba(248,113,113,0.1)' : 'rgba(255,255,255,0.05)',
                             color: lot.status === 'sold' ? '#C6FF1A' : lot.status === 'unsold' ? '#f87171' : 'rgba(255,255,255,0.4)',
@@ -311,7 +311,7 @@ export function AdminAuctionClient({ clubId, auctions, lots, members }: Props) {
 
       {auctions.length === 0 && (
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', textAlign: 'center', marginTop: '20px' }}>
-          No auctions yet — create one above.
+          No auctions yet. Create one above.
         </p>
       )}
     </div>

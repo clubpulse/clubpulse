@@ -9,7 +9,7 @@ import { LBW_NOTE } from '@/lib/net-lab/contest/copy';
 import { ballLabel } from '@/lib/net-lab/contest/session';
 import type { BallCall, Field, Format, Outcome, ReviewVerdict } from '@/lib/net-lab/contest/types';
 import { impactLabel } from '@/lib/net-lab/contest/impact';
-import { callFacts, footLabel, shotPoints } from '@/lib/net-lab/contest/view';
+import { callFacts, footLabel, paceTile, PACE_ESTIMATE_NOTE, shotPoints } from '@/lib/net-lab/contest/view';
 import { DrsView } from './DrsView';
 import { FootFrame } from './FootFrame';
 import { Ground3D } from './Ground3D';
@@ -23,7 +23,7 @@ const WICKETS = new Set<Outcome>(['bowled', 'caught', 'lbw']);
 type Called = BallCall & { outcome: Outcome };
 
 const panel = 'rounded-3xl bg-[#0F1730] p-4 text-white ring-1 ring-white/10 sm:p-5';
-const label = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]';
+const label = 'text-xs font-semibold uppercase tracking-[0.08em] text-[#8A93B2]';
 
 export function ResultLoading({ fps, number }: { fps?: number | null; number?: number }) {
   return (
@@ -69,10 +69,11 @@ export function ResultCard({ call, field, boundary, format = {}, onAccept, onRep
   const accent = wicket ? '#D0112B' : call.outcome === '4' || call.outcome === '6' ? '#F8509A' : call.outcome === 'dot' ? '#F0E2BE' : '#C6FF1A';
   const sub = call.extras.noBall && call.runsOffBat ? `No-ball + ${call.runsOffBat} off the bat` : call.totalRuns > 0 && !wicket ? `${call.totalRuns} run${call.totalRuns === 1 ? '' : 's'}` : null;
   const facts = callFacts(call);
+  const pace = paceTile(call);
   const foot = footLabel(call.evidence.footMarginM);
   const tiles: Array<[string, string | null]> = call.outcome === 'no-ball'
     ? [['Front foot', foot], ['Frame', call.evidence.landingFrame != null ? String(call.evidence.landingFrame) : null]]
-    : [['Pace', facts.pace != null ? `${facts.pace} km/h` : null], ['Line', facts.line], ['Length', facts.length]];
+    : [...(pace ? [[pace.label, pace.value] as [string, string]] : []), ['Line', facts.line], ['Length', facts.length]];
   const sure = Math.round(call.confidence * 100);
   return (
     <section aria-label="This ball" className={`${panel} lg:grid lg:grid-cols-2 lg:gap-6`}>
@@ -113,6 +114,7 @@ export function ResultCard({ call, field, boundary, format = {}, onAccept, onRep
           </div>
         )}
 
+        {pace && <p className="text-xs text-[#8A93B2]">{PACE_ESTIMATE_NOTE}</p>}
         <dl className="grid grid-cols-2 gap-2">
           {tiles.map(([k, v]) => (
             <div key={k} className="rounded-2xl bg-[#121A36] p-3"><dt className={label}>{k}</dt><dd className="text-xl font-extrabold">{v ?? 'Not read'}</dd></div>

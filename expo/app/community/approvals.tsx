@@ -3,21 +3,20 @@
 // decisions as Parent Community on the website, through /api/community/approvals.
 
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from '../../components/LogoLoader';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api';
 import { CommunityError } from '../../components/CommunityBits';
-import { BLUE, approvalMessage, type ApprovalRequest, type ApprovalState } from '../../lib/community';
-import { colors, display, fonts, radius, spacing } from '../../constants/theme';
+import { approvalMessage, type ApprovalRequest, type ApprovalState } from '../../lib/community';
+import { Btn, EmptyState, LoadingState, Notice, Panel, StatusTag, WsPage } from '../../components/workspaces/Kit';
+import { Text, View } from 'react-native';
+import { colors } from '../../constants/theme';
 
 export default function ApprovalsScreen() {
   const [items, setItems] = useState<ApprovalRequest[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try { setItems((await api<{ approvals: ApprovalRequest[] }>('/api/community/approvals')).approvals); setError(null); }
@@ -46,48 +45,32 @@ export default function ApprovalsScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor={BLUE} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        <Text style={fonts.small}>Nothing happens unless you approve. Both young people’s parents are asked, and any parent can say no.</Text>
-        {error && <CommunityError message={error} onSaved={load} />}
-        {notice && <Text accessibilityRole="alert" style={[fonts.small, { color: colors.success }]}>{notice}</Text>}
-        {!items && !error && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
-        {items && items.length === 0 && !error && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>Nothing is waiting for you.</Text>}
+    <WsPage intro="Nothing happens unless you approve. Both young people’s parents are asked, and any parent can say no." onRefresh={load}>
+      {error && <CommunityError message={error} onSaved={load} />}
+      {notice && <Notice tone="good">{notice}</Notice>}
+      {!items && !error && <LoadingState label="Loading your approvals" />}
+      {items && items.length === 0 && !error && <EmptyState title="Nothing is waiting for you" />}
 
-        {items?.map((a) => {
-          const key = `${a.connectionId}:${a.childId}`;
-          return (
-            <View key={key} style={styles.card}>
-              <Text style={styles.title}>{a.childName} would like to connect with {a.otherName}</Text>
-              {!!a.otherClub && <Text style={fonts.small}>{a.otherName} is from {a.otherClub}.</Text>}
-              {a.decided === 'approved' ? (
-                <Text style={[fonts.small, { color: BLUE }]}>You have said yes. Waiting for the other young person’s parent.</Text>
-              ) : (
-                <View style={styles.row}>
-                  <Pressable disabled={busy === key} onPress={() => ask(a, false)} style={[styles.btn, styles.btnGhost, busy === key && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`Decline ${a.childName} connecting with ${a.otherName}`}>
-                    <Text style={styles.btnGhostText}>Decline</Text>
-                  </Pressable>
-                  <Pressable disabled={busy === key} onPress={() => ask(a, true)} style={[styles.btn, { backgroundColor: BLUE }, busy === key && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={`Approve ${a.childName} connecting with ${a.otherName}`}>
-                    <Text style={styles.btnText}>Approve</Text>
-                  </Pressable>
-                </View>
-              )}
-            </View>
-          );
-        })}
-      </ScrollView>
-    </SafeAreaView>
+      {items?.map((a) => {
+        const key = `${a.connectionId}:${a.childId}`;
+        return (
+          <Panel key={key} accent={a.decided === 'approved' ? 'good' : 'warn'}>
+            <Text style={{ fontSize: 16, fontWeight: '700', lineHeight: 22, color: colors.text }}>{a.childName} would like to connect with {a.otherName}</Text>
+            {!!a.otherClub && <Text style={{ fontSize: 13, color: '#3d4440' }}>{a.otherName} is from {a.otherClub}.</Text>}
+            {a.decided === 'approved' ? (
+              <>
+                <StatusTag label="You have said yes" tone="good" />
+                <Text style={{ fontSize: 13, color: '#3d4440' }}>Waiting for the other young person’s parent.</Text>
+              </>
+            ) : (
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={{ flex: 1 }}><Btn full label="Decline" a11yLabel={`Decline ${a.childName} connecting with ${a.otherName}`} disabled={busy === key} onPress={() => ask(a, false)} /></View>
+                <View style={{ flex: 1 }}><Btn full kind="primary" label="Approve" a11yLabel={`Approve ${a.childName} connecting with ${a.otherName}`} disabled={busy === key} onPress={() => ask(a, true)} /></View>
+              </View>
+            )}
+          </Panel>
+        );
+      })}
+    </WsPage>
   );
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
-  title: { fontFamily: display.heavy, fontSize: 16, color: colors.white },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  btn: { flex: 1, minHeight: 46, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
-  btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
-  btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 15 },
-});

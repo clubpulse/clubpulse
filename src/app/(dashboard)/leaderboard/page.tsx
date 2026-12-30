@@ -70,7 +70,7 @@ export default async function LeaderboardPage() {
           letterSpacing: '-0.3px',
         }}>Leaderboard &amp; Badges</h1>
         <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
-          {currentSeason} season — who&apos;s stacking Scores and collecting bragging rights?
+          {currentSeason} season: who&apos;s stacking Scores and collecting bragging rights?
         </p>
       </div>
 
@@ -116,7 +116,7 @@ export default async function LeaderboardPage() {
           }}>
             <p style={{ margin: '0 0 6px', fontSize: '22px' }}><Glyph e="trophy" /></p>
             <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
-              No badges yet — keep playing, predicting, and engaging to earn your first!
+              No badges yet. Keep playing, predicting, and engaging to earn your first!
             </p>
           </div>
         ) : (

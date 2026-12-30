@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { accountLockFor } from '@/lib/account/lock';
 import { coachHasValidDbs } from '@/lib/payments/checkout';
+import { CoachProfileView } from '@/components/phase09b/CoachProfileView';
 import { BookCoach } from '@/components/coach/BookCoach';
 
 export const metadata: Metadata = { title: 'Coach profile' };
@@ -29,11 +30,15 @@ export default async function CoachProfilePage({ params }: { params: Promise<{ i
   const name = person?.display_name || person?.full_name || 'Coach';
 
   return (
-    <div style={{ padding: '8px 0 40px', maxWidth: 820 }}>
-      <p style={{ margin: 0, fontSize: 12, letterSpacing: '.08em', textTransform: 'uppercase', color: '#C6FF1A' }}>DBS verified</p>
-      <h1 style={{ fontFamily: 'var(--font-syne)', fontWeight: 800, fontSize: 'clamp(30px,4vw,44px)', margin: '6px 0 8px' }}>{name}</h1>
-      {profile.bio ? <p style={{ color: 'rgba(255,255,255,.85)', lineHeight: 1.6, margin: '0 0 24px' }}>{profile.bio}</p> : null}
+    <CoachProfileView
+      name={name}
+      bio={profile.bio as string | null}
+      specialisations={profile.specialisations as string[] | null}
+      experienceYears={profile.experience_years as number | null}
+      avgRating={profile.avg_rating as number | null}
+      totalRatings={profile.total_ratings as number | null}
+    >
       <BookCoach coachId={id} sheets={list} canBook={!lock.junior && user.id !== id} canUseScores={!lock.junior} />
-    </div>
+    </CoachProfileView>
   );
 }

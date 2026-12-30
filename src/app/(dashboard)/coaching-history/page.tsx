@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { loadProgress } from '@/lib/analysis/session-server';
+import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
 
 export const metadata: Metadata = {
   title: 'My Progress',
@@ -27,7 +28,7 @@ function Series({ label, values, unit, color, delta }: { label: string; values: 
   const whole = unit === '/100';
   return (
     <div style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '18px', overflow: 'hidden', minWidth: 0 }}>
-      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, margin: '0 0 4px' }}>{label}</p>
+      <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, margin: '0 0 4px' }}>{label}</p>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
         <span style={{ fontSize: '28px', fontWeight: 800, color: '#fff', fontFamily: SYNE }}>{whole ? Math.round(latest) : latest.toFixed(1)}</span>
         <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>{unit}</span>
@@ -36,7 +37,7 @@ function Series({ label, values, unit, color, delta }: { label: string; values: 
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: '3px', height: '36px', marginTop: '10px', overflow: 'hidden' }} aria-hidden>
         {values.map((v, i) => <div key={i} style={{ flex: '1 1 0', minWidth: 0, height: `${height(v)}px`, borderRadius: '3px', background: i === values.length - 1 ? color : `${color}66` }} />)}
       </div>
-      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '8px 0 0' }}>Latest {values.length}, oldest to newest</p>
+      <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '8px 0 0' }}>Latest {values.length}, oldest to newest</p>
     </div>
   );
 }
@@ -59,7 +60,10 @@ export default async function MyProgressPage() {
               : `${report.count} session${report.count === 1 ? '' : 's'} · ${report.poseCount + report.ballCount} ball${report.poseCount + report.ballCount === 1 ? '' : 's'}`}
           </p>
         </div>
-        <Link href="/analyse" style={{ padding: '10px 20px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>New session</Link>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <DownloadReportButton href="/api/reports/progress" filename="shiftup-progress.pdf" />
+          <Link href="/analyse" style={{ padding: '10px 20px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>New session</Link>
+        </div>
       </div>
 
       {report.count === 0 ? (

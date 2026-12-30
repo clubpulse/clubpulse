@@ -9,7 +9,7 @@ import { connectAction } from '@/lib/actions/community-social';
 export type Shortage = { id: string; club: string; clubId: string; format: string; playAt: string; need: number; place: string; note: string; distance: string | null; mine: boolean; replied: boolean; replies: number; canReply: boolean };
 const FORMAT: Record<string, string> = { league: 'League game', friendly: 'Friendly', t20: 'T20', indoor: 'Indoor' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const field = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', color: 'inherit', marginBottom: 10 } as const;
+const field = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(16,18,17,0.18)', background: '#ffffff', color: 'inherit', marginBottom: 10 } as const;
 
 function Replies({ id }: { id: string }) {
   const [list, setList] = useState<Array<{ id: string; name: string; club: string | null }> | null>(null);
@@ -34,7 +34,7 @@ export function ShortageList({ shortages }: { shortages: Shortage[] }) {
   return (
     <div>
       {shortages.map((s) => (
-        <div key={s.id} style={{ border: '1px solid rgba(255,255,255,0.15)', borderRadius: 14, padding: 14, marginBottom: 12, background: 'rgba(255,255,255,0.04)' }}>
+        <div key={s.id} style={{ border: '1px solid rgba(16,18,17,0.18)', borderRadius: 0, padding: 14, marginBottom: 12, background: '#ffffff' }}>
           <strong>{s.club}</strong> needs {s.need} player{s.need === 1 ? '' : 's'}
           <div style={{ opacity: 0.75 }}>{FORMAT[s.format] ?? s.format} · {when(s.playAt)}{s.distance ? ` · ${s.distance}` : ''}</div>
           <div>{s.place}</div>

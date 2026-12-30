@@ -10,10 +10,10 @@ import { listCoachDesk } from '@/lib/academy/refine';
 
 export const metadata: Metadata = { title: 'Practice plan | Academy' };
 
-const TEAL = '#2DD4BF';
+const TEAL = '#0B5E57';
 const SYNE = "var(--font-syne), 'Barlow Condensed', sans-serif";
-const panel = { background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16 } as const;
-const eyebrow = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' } as const;
+const panel = { background: '#ffffff', border: '1px solid rgba(16,18,17,0.18)', borderRadius: 0, padding: 16 } as const;
+const eyebrow = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#3d4440' } as const;
 const h2 = { margin: 0, fontFamily: SYNE, fontWeight: 800, fontSize: 20, letterSpacing: '-0.01em' } as const;
 
 type Day = { day: number; title: string; minutes: number; activity: string; lessonId?: string | null; lessonTitle?: string | null };
@@ -26,10 +26,10 @@ function DayCards({ days }: { days: Day[] }) {
         <article key={d.day} style={{ ...panel, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ padding: '4px 10px', borderRadius: 999, background: 'rgba(45,212,191,0.16)', color: TEAL, fontSize: 12, fontWeight: 700, letterSpacing: '0.06em' }}>DAY {d.day}</span>
-            <span style={{ padding: '4px 10px', borderRadius: 999, background: 'rgba(255,255,255,0.08)', color: TEAL, fontSize: 12, fontWeight: 700 }}>{d.minutes} min</span>
+            <span style={{ padding: '4px 10px', borderRadius: 999, background: '#ffffff', color: TEAL, fontSize: 12, fontWeight: 700 }}>{d.minutes} min</span>
           </div>
           <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{d.title}</h3>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.82)' }}>{d.activity}</p>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#3d4440' }}>{d.activity}</p>
           {d.lessonId && (
             <Link href={`/academy/lessons/${d.lessonId}`} style={{ color: TEAL, fontSize: 14, fontWeight: 700, textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
               Lesson: {d.lessonTitle}
@@ -61,10 +61,10 @@ export default async function AcademyPlanPage({ searchParams }: { searchParams: 
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* Inside the phone app the Academy hub above already has the tab and its segments */}
-      <Link href="/academy" className="app-arrow-link app-hide-in-app" style={{ margin: 0, color: '#fff' }}>← Academy</Link>
+      <Link href="/academy" className="app-arrow-link app-hide-in-app" style={{ margin: 0, color: '#101211' }}>← Academy</Link>
       <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <h1 style={{ margin: 0, fontFamily: SYNE, fontWeight: 800, fontSize: 28, letterSpacing: '-0.02em' }}>Your practice plan</h1>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: 'rgba(255,255,255,0.78)' }}>A one-week plan built from your latest marks, your trend and what you tell us.</p>
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: '#3d4440' }}>A one-week plan built from your latest marks, your trend and what you tell us.</p>
       </header>
 
       {(a.fix || a.trend) && (
@@ -79,11 +79,11 @@ export default async function AcademyPlanPage({ searchParams }: { searchParams: 
               <Link href={`/academy/lessons/${a.fix.lessonId}`} style={{ color: TEAL, fontSize: 14, fontWeight: 700, textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>{a.fix.lessonTitle}</Link>
             </div>
           )}
-          {a.fix && a.trend && <hr style={{ border: 0, borderTop: '1px solid rgba(255,255,255,0.12)', margin: 0 }} />}
+          {a.fix && a.trend && <hr style={{ border: 0, borderTop: '1px solid rgba(16,18,17,0.18)', margin: 0 }} />}
           {a.trend && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <p style={eyebrow}>Last five clips</p>
-              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.86)' }}>{a.trend}</p>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#3d4440' }}>{a.trend}</p>
             </div>
           )}
         </section>
@@ -104,7 +104,7 @@ export default async function AcademyPlanPage({ searchParams }: { searchParams: 
           <div>
             <p style={eyebrow}>From your coach</p>
             <h2 style={h2}>{item.title}</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.78)' }}>{item.plan?.summary}</p>
+            <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5, color: '#3d4440' }}>{item.plan?.summary}</p>
           </div>
           <DayCards days={item.plan?.days ?? []} />
         </section>
@@ -115,7 +115,7 @@ export default async function AcademyPlanPage({ searchParams }: { searchParams: 
           <div>
             <p style={eyebrow}>This week</p>
             <h2 style={h2}>{a.plan.focus}</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5, color: 'rgba(255,255,255,0.78)' }}>{a.plan.summary}</p>
+            <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5, color: '#3d4440' }}>{a.plan.summary}</p>
           </div>
           <PlanVerification
             planId={a.plan.verification.id}
@@ -129,11 +129,11 @@ export default async function AcademyPlanPage({ searchParams }: { searchParams: 
           />
           <DayCards days={a.plan.days} />
           {a.plan.gameNote && <p style={{ ...panel, margin: 0, fontSize: 14, lineHeight: 1.5 }}>{a.plan.gameNote}</p>}
-          <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.65)' }}>{a.plan.fromCoachAi ? 'Written with your latest marks and the Academy lessons.' : 'Built from your latest marks and the Academy lessons.'}</p>
+          <p style={{ margin: 0, fontSize: 13, color: '#3d4440' }}>{a.plan.fromCoachAi ? 'Written with your latest marks and the Academy lessons.' : 'Built from your latest marks and the Academy lessons.'}</p>
         </section>
       )}
 
-      <p style={{ margin: '4px 0 0', fontSize: 12, lineHeight: 1.5, color: 'rgba(255,255,255,0.6)' }}>General cricket practice, not medical advice. Use a soft ball unless you are in a supervised net.</p>
+      <p style={{ margin: '4px 0 0', fontSize: 12, lineHeight: 1.5, color: '#3d4440' }}>General cricket practice, not medical advice. Use a soft ball unless you are in a supervised net.</p>
     </div>
   );
 }

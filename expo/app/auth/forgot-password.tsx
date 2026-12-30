@@ -60,7 +60,7 @@ export default function ForgotPasswordScreen() {
             />
             {needsCaptcha ? <Turnstile ref={captcha} onToken={setToken} /> : null}
             {error && <Text style={styles.error}>{error}</Text>}
-            <Pressable onPress={submit} disabled={loading || (needsCaptcha && !token)} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
+            <Pressable onPress={submit} disabled={loading || (needsCaptcha && !token)} style={({ pressed }) => [styles.button, (loading || (needsCaptcha && !token)) && { opacity: 0.55 }, pressed && { opacity: 0.8 }]}>
               {loading ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.buttonText}>Send reset link</Text>}
             </Pressable>
           </>
@@ -73,14 +73,14 @@ export default function ForgotPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.navy },
+  safe: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.md },
   input: {
-    backgroundColor: colors.navyLight, color: colors.white, borderRadius: radius.md, borderWidth: 1,
-    borderColor: colors.navyBorder, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, fontSize: 16,
+    backgroundColor: '#FFFFFF', color: colors.text, borderRadius: radius.md, borderWidth: 1,
+    borderColor: colors.navyBorder, paddingHorizontal: spacing.lg, paddingVertical: spacing.lg, fontSize: 16, minHeight: 52,
   },
-  button: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: spacing.lg, alignItems: 'center', marginTop: spacing.sm },
+  button: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: spacing.lg, alignItems: 'center', justifyContent: 'center', minHeight: 52, marginTop: spacing.sm },
   buttonText: { color: colors.navy, fontWeight: '700', fontSize: 16 },
-  error: { color: colors.danger, textAlign: 'center' },
-  back: { color: colors.brandSky, textAlign: 'center', marginTop: spacing.lg, fontSize: 14 },
+  error: { color: colors.danger, textAlign: 'center', lineHeight: 20 },
+  back: { color: '#10251E', textAlign: 'center', marginTop: spacing.lg, fontSize: 14, paddingVertical: 12, fontWeight: '700' },
 });

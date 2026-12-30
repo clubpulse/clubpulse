@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ActivityIndicator } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -66,7 +67,7 @@ function LiveFeed() {
           <TextInput value={draft} onChangeText={setDraft} placeholder="Share something with cricket people near you" placeholderTextColor={colors.textSubtle} multiline maxLength={1000}
             style={styles.input} accessibilityLabel="Write a post" />
           <View style={styles.composerRow}>
-            <Text style={[fonts.small, { flex: 1 }]}>The Third Umpire checks every post before anyone sees it.</Text>
+            <Text style={[fonts.small, { flex: 1, color: '#F5F4EF' }]}>The Third Umpire checks every post before anyone sees it.</Text>
             <Pressable onPress={post} disabled={!draft.trim() || busy} accessibilityRole="button" style={[styles.postBtn, (!draft.trim() || busy) && { opacity: 0.4 }]}>
               {busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.postBtnText}>Post</Text>}
             </Pressable>
@@ -75,7 +76,7 @@ function LiveFeed() {
         {tell && <Stopped tell={tell} onClose={() => setTell(null)} />}
 
         {error && <CommunityError message={error} onSaved={load} />}
-        {!feed && !error && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!feed && !error && <StateNotice kind="loading" title="Loading the feed" />}
         {feed && feed.posts.length === 0 && <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.xl }]}>Nothing here yet. Be the first to post.</Text>}
 
         {feed?.posts.map((p) => (
@@ -96,7 +97,7 @@ function LiveFeed() {
             </View>
             <Text style={styles.body}>{p.body}</Text>
             {p.held ? (
-              <Text style={[fonts.small, { color: colors.gold }]}>With the Third Umpire. Only you can see this until it is checked.</Text>
+              <Text style={[fonts.small, { color: colors.forest }]}>With the Third Umpire. Only you can see this until it is checked.</Text>
             ) : (
               <View style={styles.actions}>
                 <Pressable onPress={() => applaud(p)} style={styles.action} accessibilityRole="button" accessibilityLabel={p.liked ? 'Applauded. Tap to remove your Applause' : 'Give Applause'} hitSlop={8}>
@@ -143,7 +144,7 @@ function Replies({ postId, onChange }: { postId: string; onChange: () => void })
       {!list && <ActivityIndicator size="large" color={BLUE} />}
       {list?.map((c) => (
         <Pressable key={c.id} onLongPress={() => !c.mine && safetyMenu('comment', c.id, c.author, load)} accessibilityHint={c.mine ? undefined : 'Hold to report or block'}>
-          <Text style={styles.reply}><Text style={{ fontWeight: '700', color: colors.white }}>{c.author.name}  </Text>{c.body}</Text>
+          <Text style={styles.reply}><Text style={{ fontWeight: '700', color: colors.text }}>{c.author.name}  </Text>{c.body}</Text>
         </Pressable>
       ))}
       {tell && <Stopped tell={tell} onClose={() => setTell(null)} />}
@@ -157,25 +158,25 @@ function Replies({ postId, onChange }: { postId: string; onChange: () => void })
   );
 }
 
-const HAIR = 'rgba(255,255,255,0.08)';
+const HAIR = 'rgba(16,18,17,0.12)';
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   head: { borderLeftWidth: 3, borderLeftColor: BLUE, paddingLeft: 14 },
-  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.white },
-  count: { fontSize: 16, color: colors.white },
-  composer: { backgroundColor: '#111936', borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: BLUE, padding: spacing.md, gap: spacing.sm },
+  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.text },
+  count: { fontSize: 16, color: colors.text },
+  composer: { backgroundColor: colors.forest, borderRadius: 0, borderLeftWidth: 3, borderLeftColor: BLUE, padding: spacing.md, gap: spacing.sm },
   composerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  input: { color: colors.white, fontSize: 15, lineHeight: 21, minHeight: 44, textAlignVertical: 'top' },
-  postBtn: { backgroundColor: BLUE, borderRadius: radius.md, paddingHorizontal: 20, minHeight: 44, minWidth: 76, alignItems: 'center', justifyContent: 'center' },
+  input: { color: colors.text, fontSize: 15, lineHeight: 21, minHeight: 44, textAlignVertical: 'top', backgroundColor: colors.surface1, paddingHorizontal: 12 },
+  postBtn: { backgroundColor: colors.brandPrimary, borderRadius: radius.md, paddingHorizontal: 20, minHeight: 44, minWidth: 76, alignItems: 'center', justifyContent: 'center' },
   postBtnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
   card: { borderBottomWidth: 1, borderBottomColor: HAIR, paddingVertical: spacing.md, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  name: { fontSize: 15, fontWeight: '700', color: colors.white },
+  name: { fontSize: 15, fontWeight: '700', color: colors.text },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   actions: { flexDirection: 'row', gap: spacing.xl },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
   replies: { borderTopWidth: 1, borderTopColor: HAIR, paddingTop: spacing.md, gap: spacing.sm },
   reply: { fontSize: 14, lineHeight: 20, color: colors.text },
-  replyInput: { flex: 1, backgroundColor: colors.background, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: HAIR },
+  replyInput: { flex: 1, backgroundColor: colors.surface1, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: HAIR },
 });

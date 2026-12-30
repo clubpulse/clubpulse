@@ -21,7 +21,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
       <p>{t.done} of {t.total} passed. Do the lessons in any order.</p>
       <ol style={{ padding: 0, listStyle: 'none' }}>
         {t.lessons.map((l, i) => (
-          <li key={l.id} style={{ padding: '12px 0', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          <li key={l.id} style={{ padding: '12px 0', borderTop: '1px solid rgba(16,18,17,0.18)' }}>
             <Link href={`/academy/lessons/${l.id}`}><strong>{i + 1}. {l.title}</strong></Link> <span style={{ opacity: 0.7 }}>· {l.minutes} min</span>
             <div>{l.passed ? `Passed${l.bestScore !== null ? ` (${l.bestScore}/3)` : ''}` : l.bestScore !== null ? `Best so far ${l.bestScore}/3` : 'Not started'}</div>
           </li>

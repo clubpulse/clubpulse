@@ -29,7 +29,7 @@ export default function JuniorScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
-        {!view && !error && <ActivityIndicator size="large" color={colors.gold} />}
+        {!view && !error && <ActivityIndicator size="large" color={colors.forest} />}
         {error && <Text style={{ color: colors.danger }}>{error}</Text>}
         {view && (
           <View style={{ gap: spacing.md }}>

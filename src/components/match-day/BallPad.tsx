@@ -31,7 +31,7 @@ const DISMISSALS: { value: DismissalType; label: string }[] = [
 ];
 
 const select: React.CSSProperties = { background: '#0E1530', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '8px 10px', fontSize: 14, minWidth: 0, flex: 1 };
-const label: React.CSSProperties = { fontSize: 11, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 };
+const label: React.CSSProperties = { fontSize: 12, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 };
 
 // A phone-friendly ball pad: pick the batters and bowler, then tap the outcome of each ball.
 export function BallPad({ scorecard, roster, deliveries, onChange }: Props) {

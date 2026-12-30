@@ -57,7 +57,7 @@ export default async function AdminTravelPage() {
                     <th key={h} style={{
                       padding: '10px 14px',
                       textAlign: 'left',
-                      fontSize: '10px',
+                      fontSize: '12px',
                       textTransform: 'uppercase',
                       letterSpacing: '0.8px',
                       color: 'rgba(255,255,255,0.3)',
@@ -105,7 +105,7 @@ export default async function AdminTravelPage() {
                     <th key={h} style={{
                       padding: '10px 14px',
                       textAlign: 'left',
-                      fontSize: '10px',
+                      fontSize: '12px',
                       textTransform: 'uppercase',
                       letterSpacing: '0.8px',
                       color: 'rgba(255,255,255,0.3)',

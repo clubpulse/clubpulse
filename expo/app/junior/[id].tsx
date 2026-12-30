@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { ActivityIndicator } from '../../components/LogoLoader';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { api, ApiError } from '../../lib/api';
 import { CONSENTS } from '../../lib/consents';
-import { colors, fonts, radius, spacing } from '../../constants/theme';
+import { colors, display, v7 } from '../../constants/theme';
+import { EmptyState, LoadingState, Row, RowList, SectionLabel, StatusTag, WsPage } from '../../components/workspaces/Kit';
 
 // A child is a record their parent manages, not an account of their own: they have no
 // sign-in, steps or wallet. This screen shows the record and lets the parent give or
@@ -36,7 +35,6 @@ export default function JuniorScreen() {
   const [junior, setJunior] = useState<Junior | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -52,12 +50,6 @@ export default function JuniorScreen() {
   }, [id]);
 
   useEffect(() => { load(); }, [load]);
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await load();
-    setRefreshing(false);
-  };
 
   async function setConsent(type: string, granted: boolean) {
     if (!junior) return;
@@ -79,106 +71,75 @@ export default function JuniorScreen() {
   const initials = junior?.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase() ?? '?';
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
+    <WsPage onRefresh={load}>
       <Stack.Screen
         options={{
           title: junior?.full_name ?? 'Junior',
           headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.white,
+          headerTintColor: colors.text,
         }}
       />
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
+        <LoadingState label="Loading" />
       ) : !junior ? (
-        <View style={styles.center}>
-          <Text style={fonts.title}>Not available</Text>
-          <Text style={[fonts.small, { textAlign: 'center' }]}>{error}</Text>
-        </View>
+        <EmptyState title="Not available" body={error ?? undefined} />
       ) : (
-        <ScrollView
-          contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandSky} />}
-        >
-          <View style={styles.profileCard}>
+        <>
+          <View style={styles.profile}>
             <View style={styles.avatar}><Text style={styles.avatarText}>{initials}</Text></View>
-            <Text style={fonts.title}>{junior.full_name}</Text>
-            <Text style={fonts.small}>Born {formatDate(junior.date_of_birth)}</Text>
-            <View style={[styles.pill, junior.link_verified ? styles.greenPill : styles.orangePill]}>
-              <Text style={[styles.pillText, { color: junior.link_verified ? colors.success : colors.orange }]}>
-                {junior.link_verified ? `Verified ${junior.relationship}` : 'Waiting for your club to verify you'}
-              </Text>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.name} accessibilityRole="header">{junior.full_name}</Text>
+              <Text style={styles.meta}>Born {formatDate(junior.date_of_birth)}</Text>
+              <StatusTag
+                label={junior.link_verified ? `Verified ${junior.relationship}` : 'Waiting for your club to verify you'}
+                tone={junior.link_verified ? 'good' : 'warn'}
+              />
             </View>
           </View>
 
-          <Text style={styles.sectionLabel}>CONSENTS</Text>
-          <View style={styles.card}>
+          <SectionLabel>Consents</SectionLabel>
+          <RowList>
             {CONSENTS.map((c, index) => (
-              <View key={c.type} style={[styles.consentRow, index > 0 && styles.divider]}>
-                <View style={{ flex: 1 }}>
-                  <Text style={fonts.regular}>{c.label}</Text>
-                  <Text style={fonts.small}>{c.detail}</Text>
-                </View>
-                <Switch
-                  value={junior.consents[c.type] === 'granted'}
-                  onValueChange={(value) => setConsent(c.type, value)}
-                  disabled={saving !== null}
-                  trackColor={{ true: colors.success, false: colors.navyBorder }}
-                />
-              </View>
+              <Row
+                key={c.type} title={c.label} sub={c.detail} last={index === CONSENTS.length - 1}
+                trailing={(
+                  <Switch
+                    value={junior.consents[c.type] === 'granted'}
+                    onValueChange={(value) => setConsent(c.type, value)}
+                    disabled={saving !== null}
+                    accessibilityLabel={`${c.label}: ${junior.consents[c.type] === 'granted' ? 'given' : 'not given'}`}
+                    trackColor={{ true: colors.success, false: colors.navyBorder }}
+                  />
+                )}
+              />
             ))}
-          </View>
-          <Text style={fonts.small}>
+          </RowList>
+          <Text style={styles.note}>
             Each change is recorded with the date and your name, and your club can see it. You can withdraw a consent at any time.
           </Text>
 
-          <Text style={styles.sectionLabel}>EMERGENCY CONTACT</Text>
-          <View style={styles.card}>
-            <Text style={fonts.regular}>{junior.emergency_contact_name ?? 'Not given'}</Text>
-            {junior.emergency_contact_phone && <Text style={fonts.small}>{junior.emergency_contact_phone}</Text>}
-          </View>
+          <SectionLabel>Emergency contact</SectionLabel>
+          <RowList>
+            <Row last title={junior.emergency_contact_name ?? 'Not given'} sub={junior.emergency_contact_phone ?? undefined} />
+          </RowList>
 
-          <Text style={styles.sectionLabel}>MEDICAL NOTES</Text>
-          <View style={styles.card}>
-            <Text style={fonts.regular}>{junior.medical_notes?.trim() || 'None recorded'}</Text>
-          </View>
-          <Text style={fonts.small}>To change these details, contact your club.</Text>
-        </ScrollView>
+          <SectionLabel>Medical notes</SectionLabel>
+          <RowList>
+            <Row last title={junior.medical_notes?.trim() || 'None recorded'} />
+          </RowList>
+          <Text style={styles.note}>To change these details, contact your club.</Text>
+        </>
       )}
-    </SafeAreaView>
+    </WsPage>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.sm },
-  content: { padding: spacing.lg, gap: spacing.md },
-  profileCard: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.surface1,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border as string,
-    padding: spacing.lg,
-  },
-  avatar: {
-    width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: colors.orangeDim, marginBottom: spacing.xs,
-  },
-  avatarText: { color: colors.orange, fontSize: 22, fontWeight: '700' },
-  pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, marginTop: spacing.xs },
-  greenPill: { backgroundColor: colors.successDim },
-  orangePill: { backgroundColor: colors.orangeDim },
-  pillText: { fontSize: 12, fontWeight: '600' },
-  sectionLabel: { fontSize: 11, fontWeight: '600', color: 'rgba(232,237,245,0.4)', letterSpacing: 0.5, marginTop: spacing.sm },
-  card: {
-    backgroundColor: colors.surface1,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border as string,
-    padding: spacing.md,
-  },
-  consentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-  divider: { borderTopWidth: 1, borderTopColor: colors.border as string },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  avatar: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: v7.graphite },
+  avatarText: { fontFamily: display.heavy, color: '#F5F4EF', fontSize: 24 },
+  name: { fontFamily: display.heavy, fontSize: 28, lineHeight: 30, color: colors.text },
+  meta: { fontSize: 13, color: '#3d4440' },
+  note: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
 });

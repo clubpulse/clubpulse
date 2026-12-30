@@ -7,7 +7,7 @@ export function ClubProfileEditor({ initial, onSave }: { initial: V; onSave: (v:
   const [v, setV] = useState(initial);
   const [pending, start] = useTransition();
   const [note, setNote] = useState<string | null>(null);
-  const field = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', color: 'inherit', marginBottom: 12 } as const;
+  const field = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(16,18,17,0.18)', background: '#ffffff', color: 'inherit', marginBottom: 12 } as const;
   return (
     <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await onSave(v); setNote(r.success ? (r.message ?? 'Saved.') : (r.error ?? 'Could not save.')); }); }}>
       <label>Headline<input style={field} maxLength={80} value={v.headline} onChange={(e) => setV({ ...v, headline: e.target.value })} /></label>

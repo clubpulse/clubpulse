@@ -32,7 +32,7 @@ export function RecentActivity({ items }: { items: WalletTransaction[] }) {
             }}>
               <div style={{ minWidth: 0 }}>
                 <p style={{ fontSize: '13px', color: '#fff', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</p>
-                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '2px 0 0' }}>{formatDate(item.occurred_at)}</p>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '2px 0 0' }}>{formatDate(item.occurred_at)}</p>
               </div>
               <span style={{
                 flexShrink: 0,

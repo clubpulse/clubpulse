@@ -96,7 +96,7 @@ export function NominationCard({
                 <span
                   style={{
                     marginLeft: '6px',
-                    fontSize: '11px',
+                    fontSize: '12px',
                     color: 'rgba(220,38,38,0.8)',
                     fontFamily: "'Inter', sans-serif",
                     fontWeight: 500,

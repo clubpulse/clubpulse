@@ -29,13 +29,13 @@ export function DobForm() {
       <label style={{ display: 'grid', gap: 6 }}>
         <span>Date of birth</span>
         <input type="date" required max={today} value={dob} onChange={(e) => setDob(e.target.value)}
-          style={{ padding: 10, borderRadius: 8, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent', color: 'inherit' }} />
+          style={{ padding: 10, borderRadius: 8, border: '1px solid rgba(16,18,17,0.18)', background: 'transparent', color: 'inherit' }} />
       </label>
       {under13 && (
         <label style={{ display: 'grid', gap: 6 }}>
           <span>Parent or guardian email</span>
           <input type="email" required value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)}
-            style={{ padding: 10, borderRadius: 8, border: '1px solid rgba(255,255,255,0.25)', background: 'transparent', color: 'inherit' }} />
+            style={{ padding: 10, borderRadius: 8, border: '1px solid rgba(16,18,17,0.18)', background: 'transparent', color: 'inherit' }} />
         </label>
       )}
       {error && <p role="alert" style={{ color: '#f87171', margin: 0 }}>{error}</p>}

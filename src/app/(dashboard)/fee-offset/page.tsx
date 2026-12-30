@@ -3,6 +3,8 @@ import { requireUser } from '@/lib/auth/server';
 import { createClient } from '@/lib/supabase/server';
 import { getMyFeeOffsetStatus } from '@/lib/actions/fee-offsets';
 import { FeeOffsetCalculator } from '@/components/fee-offset/FeeOffsetCalculator';
+import { adultServiceAccess } from '@/lib/safeguarding/adult-services-server';
+import { AdultServiceNotice } from '@/components/safeguarding/AdultServiceNotice';
 
 function formatPounds(pence: number) {
   return `£${(pence / 100).toFixed(2)}`;
@@ -32,6 +34,8 @@ function statusBadge(status: string) {
 
 export default async function FeeOffsetPage() {
   const user = await requireUser();
+  const gate = await adultServiceAccess(user.id);
+  if (!gate.allowed) return <AdultServiceNotice decision={gate} />;
   const supabase = await createClient();
 
   // Get the user's first club membership
@@ -112,7 +116,7 @@ export default async function FeeOffsetPage() {
                       <p style={{ margin: '0 0 2px', fontSize: '18px', fontWeight: 700, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
                         {tile.value}
                       </p>
-                      <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         {tile.label}
                       </p>
                     </div>
@@ -123,7 +127,7 @@ export default async function FeeOffsetPage() {
                 {card(
                   <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
                     Conversion rate: <strong style={{ color: '#C6FF1A' }}>{settings.scores_per_pound.toLocaleString()} Scores = £1.00 off</strong>
-                    {' '}— max offset is {settings.max_offset_percent}% of your {annualFee} fee
+                    {'. '}Max offset is {settings.max_offset_percent}% of your {annualFee} fee
                     {' '}({formatPounds(Math.floor(settings.annual_fee_pence * settings.max_offset_percent / 100))}).
                     You can apply up to <strong style={{ color: '#fff' }}>{maxScoresAllowed.toLocaleString()} Scores</strong>.
                   </p>
@@ -141,13 +145,13 @@ export default async function FeeOffsetPage() {
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                         <div>
-                          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores spent</p>
+                          <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Scores spent</p>
                           <p style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#C6FF1A', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
                             {myApplication.scores_applied.toLocaleString()}
                           </p>
                         </div>
                         <div>
-                          <p style={{ margin: '0 0 2px', fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fee discount</p>
+                          <p style={{ margin: '0 0 2px', fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Fee discount</p>
                           <p style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#4ade80', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
                             {formatPounds(myApplication.pence_offset)}
                           </p>

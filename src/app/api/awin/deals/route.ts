@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
+import { refuseIfNotAdult } from '@/lib/safeguarding/adult-services-server';
 import {
   AWIN_MERCHANTS,
   AWIN_CATEGORIES,
@@ -77,6 +78,7 @@ export async function GET(request: NextRequest) {
   // never from the query string, or anyone could attach their clicks to someone else's account.
   const { user } = await getRequestAuth(request);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  { const denied = await refuseIfNotAdult(user.id); if (denied) return denied; }
   const { searchParams } = new URL(request.url);
   const category = searchParams.get('category') as AwinCategory | null;
   const userId   = user.id;
@@ -128,6 +130,7 @@ export async function POST(request: NextRequest) {
 
   const { user } = await getRequestAuth(request);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  { const denied = await refuseIfNotAdult(user.id); if (denied) return denied; }
   const userId = user.id;
 
   try {

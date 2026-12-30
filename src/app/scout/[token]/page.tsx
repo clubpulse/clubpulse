@@ -1,4 +1,5 @@
-import { Glyph } from '@/components/icons/Glyph';
+import { MessagePage } from '@/components/public/pages/system/TokenFrame';
+import { ScoutReportView } from '@/components/public/pages/system/RecordViews';
 import { APP_URL } from '@/lib/share-urls';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { ScoutSession, AnonymousPlayerStat } from '@/lib/types/scout';
@@ -13,7 +14,15 @@ export default async function ScoutSharePage({ params }: Props) {
 
   // The share link is the credential: the page is public and reads one session by its token. scout_sessions has no public
   // SELECT policy on purpose, so this uses the server-only admin client, and asks only for the columns the page shows.
-  const supabase = createAdminClient();
+  // If the server cannot create its admin client (a missing server setting, for example in a preview), the visitor sees the same
+  // unavailable page instead of an error. The cause is logged on the server, never shown, and nothing about access is loosened.
+  let supabase: ReturnType<typeof createAdminClient>;
+  try {
+    supabase = createAdminClient();
+  } catch (cause) {
+    console.error('[scout] report unavailable:', cause instanceof Error ? cause.message : 'admin client could not be created');
+    return <MessagePage eyebrow="Scout Mode" title="Report no longer available"><p>This Scout Mode report is no longer available.</p></MessagePage>;
+  }
 
   const { data: session, error } = await supabase
     .from('scout_sessions')
@@ -23,17 +32,7 @@ export default async function ScoutSharePage({ params }: Props) {
     .single();
 
   if (error || !session) {
-    return (
-      <main style={{
-        minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: '#0A1024', fontFamily: "'Inter', sans-serif",
-      }}>
-        <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontSize: '14px' }}>
-          <p style={{ fontSize: '32px', margin: '0 0 16px' }}><Glyph e="left-pointing-magnifying-glass" /></p>
-          <p style={{ margin: 0 }}>This Scout Mode report is no longer available.</p>
-        </div>
-      </main>
-    );
+    return <MessagePage eyebrow="Scout Mode" title="Report no longer available"><p>This Scout Mode report is no longer available.</p></MessagePage>;
   }
 
   const typedSession = session as unknown as Pick<ScoutSession, 'session_name' | 'date_from' | 'date_to' | 'player_codes'> & { clubs?: { name: string } | Array<{ name: string }> | null };
@@ -72,118 +71,14 @@ export default async function ScoutSharePage({ params }: Props) {
   const club = Array.isArray(typedSession.clubs) ? typedSession.clubs[0] : typedSession.clubs;
   const clubName = club?.name ?? 'Your club';
 
-  const thStyle: React.CSSProperties = {
-    padding: '10px 12px',
-    textAlign: 'left',
-    fontSize: '10px',
-    fontWeight: 600,
-    letterSpacing: '0.7px',
-    textTransform: 'uppercase',
-    color: 'rgba(255,255,255,0.3)',
-    borderBottom: '1px solid rgba(255,255,255,0.06)',
-    whiteSpace: 'nowrap',
-  };
-
-  const tdStyle: React.CSSProperties = {
-    padding: '10px 12px',
-    fontSize: '13px',
-    color: 'rgba(255,255,255,0.75)',
-    borderBottom: '1px solid rgba(255,255,255,0.04)',
-    fontVariantNumeric: 'tabular-nums',
-  };
-
   return (
-    <main style={{
-      minHeight: '100vh',
-      background: '#0A1024',
-      fontFamily: "'Inter', sans-serif",
-      padding: '40px 20px',
-    }}>
-      <div style={{ maxWidth: '760px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        {/* Header */}
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-            <span style={{ fontSize: '22px' }}><Glyph e="left-pointing-magnifying-glass" /></span>
-            <h1 style={{
-              fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800,
-              fontSize: '22px', color: '#fff', margin: 0, letterSpacing: '-0.3px',
-            }}>
-              Scout Mode Report
-            </h1>
-          </div>
-          <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px', color: 'rgba(255,255,255,0.7)', margin: '0 0 6px' }}>
-            {typedSession.session_name}
-          </h2>
-          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
-            {typedSession.date_from} → {typedSession.date_to}
-          </p>
-        </div>
-
-        {/* Notice */}
-        <div style={{
-          background: 'rgba(198,255,26,0.07)',
-          border: '1px solid rgba(198,255,26,0.22)',
-          borderRadius: '12px',
-          padding: '12px 16px',
-          fontSize: '12px',
-          color: 'rgba(255,255,255,0.5)',
-        }}>
-          All players are shown as anonymous codes. Names are never revealed on this page.
-        </div>
-
-        {/* Stats table */}
-        <div style={{
-          background: '#111936',
-          border: '1px solid rgba(255,255,255,0.07)',
-          borderRadius: '14px',
-          overflow: 'hidden',
-        }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={thStyle}>Player</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Matches</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Runs</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Wickets</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Catches</th>
-                <th style={{ ...thStyle, textAlign: 'right' }}>Avail %</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.length === 0 ? (
-                <tr>
-                  <td colSpan={6} style={{ ...tdStyle, textAlign: 'center', color: 'rgba(255,255,255,0.25)', padding: '24px' }}>
-                    No player data available.
-                  </td>
-                </tr>
-              ) : (
-                stats.map((stat) => (
-                  <tr key={stat.code}>
-                    <td style={{ ...tdStyle, fontWeight: 600, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>
-                      {stat.code}
-                    </td>
-                    <td style={{ ...tdStyle, textAlign: 'right' }}>{stat.matches}</td>
-                    <td style={{ ...tdStyle, textAlign: 'right' }}>{stat.runs ?? '—'}</td>
-                    <td style={{ ...tdStyle, textAlign: 'right' }}>{stat.wickets ?? '—'}</td>
-                    <td style={{ ...tdStyle, textAlign: 'right' }}>{stat.catches ?? '—'}</td>
-                    <td style={{ ...tdStyle, textAlign: 'right' }}>
-                      {stat.availability_rate != null ? `${stat.availability_rate}%` : '—'}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Footer */}
-        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)', textAlign: 'center', margin: 0 }}>
-          This anonymous report was generated by {clubName} on{' '}
-          <a href={APP_URL} style={{ color: 'rgba(255,255,255,0.35)', textDecoration: 'none' }}>
-            SHIFTUP
-          </a>
-        </p>
-      </div>
-    </main>
+    <ScoutReportView
+      sessionName={typedSession.session_name}
+      dateFrom={typedSession.date_from}
+      dateTo={typedSession.date_to}
+      clubName={clubName}
+      rows={stats}
+      appUrl={APP_URL}
+    />
   );
 }

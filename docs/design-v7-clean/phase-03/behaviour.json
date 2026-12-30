@@ -1,0 +1,55 @@
+{
+ "analysis": {
+  "hidden": 0,
+  "live": false,
+  "links": [
+   "/auth/sign-up",
+   "#how",
+   "/roles/players",
+   "/roles/coaches",
+   "/roles/parents",
+   "/auth/sign-up"
+  ],
+  "h1": "Understand your technique.",
+  "imgsBroken": 0
+ },
+ "academy": {
+  "hidden": 0,
+  "live": false,
+  "links": [
+   "/auth/sign-up",
+   "/auth/sign-up",
+   "/roles/players",
+   "/roles/coaches",
+   "/roles/parents"
+  ],
+  "h1": "Develop your cricket skills.",
+  "imgsBroken": 0
+ },
+ "wellness": {
+  "hidden": 0,
+  "live": false,
+  "links": [
+   "/auth/sign-up",
+   "/auth/sign-up",
+   "/roles/players",
+   "/roles/coaches",
+   "/roles/parents"
+  ],
+  "h1": "Prepare to perform.",
+  "imgsBroken": 0
+ },
+ "community": {
+  "hidden": 0,
+  "live": false,
+  "links": [
+   "/auth/sign-up",
+   "/roles/players",
+   "/roles/coaches",
+   "/roles/parents",
+   "/auth/sign-up"
+  ],
+  "h1": "Connect through cricket.",
+  "imgsBroken": 0
+ }
+}

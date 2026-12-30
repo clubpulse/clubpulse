@@ -52,7 +52,7 @@ export default async function HighlightsPage({ searchParams }: { searchParams: P
     <div className="space-y-6">
       {isDemoHighlight(data) && (
         <div role="status" className="rounded-xl border border-yellow-500/40 bg-yellow-400/10 px-4 py-3 text-sm text-yellow-200">
-          <span className="font-semibold text-yellow-300">Demo mode</span> — showing sample data. Record a session on{' '}
+          <span className="font-semibold text-yellow-300">Demo mode</span>: showing sample data. Record a session on{' '}
           <Link href="/analyse" className="font-semibold text-yellow-300 underline underline-offset-2">/analyse</Link>{' '}
           to generate real highlights.
         </div>

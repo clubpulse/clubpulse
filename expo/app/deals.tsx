@@ -42,7 +42,7 @@ function DealsList() {
           headerShown: true,
           title: 'Deals and discounts',
           headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.white,
+          headerTintColor: colors.text,
         }}
       />
 
@@ -77,7 +77,7 @@ function DealsList() {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator color={colors.gold} size="large" />
+          <ActivityIndicator color={colors.forest} size="large" />
         </View>
       ) : error ? (
         <View style={styles.center}>
@@ -118,7 +118,7 @@ function DealCard({ deal, onPress }: { deal: AwinDeal; onPress: () => void }) {
           <View style={styles.codeBadge}>
             <Text style={styles.codeText}>CODE: {deal.code}</Text>
           </View>
-          <Text style={[fonts.small, { color: colors.brandSky }]}>Shop now →</Text>
+          <Text style={[fonts.small, { color: colors.forest }]}>Shop now →</Text>
         </View>
       </Card>
     </Pressable>
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     borderColor: colors.brandPrimary,
   },
   filterText: { fontSize: 12, color: colors.textMuted as string, fontWeight: '500' },
-  filterTextActive: { color: colors.brandSky },
+  filterTextActive: { color: colors.forest },
 
   list: { padding: spacing.lg, gap: spacing.md },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.sm,
   },
-  discountText: { color: '#22C55E', fontSize: 11, fontWeight: '800' },
+  discountText: { color: '#22C55E', fontSize: 12, fontWeight: '800' },
   dealFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   codeBadge: {
     backgroundColor: colors.surface2,
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border as string,
   },
-  codeText: { color: colors.gold, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
+  codeText: { color: colors.forest, fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
 
   retryBtn: {
     marginTop: spacing.md,

@@ -5,6 +5,7 @@ import { getAudience } from '@/lib/nav/audience';
 import { Note, PageTitle } from '@/components/app/blocks';
 import { CoachRoster } from '@/components/coach/CoachRoster';
 import { PlayersProgress } from '@/components/coaching/PlayersProgress';
+import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
 
 export const metadata: Metadata = {
   title: 'Form Guide',
@@ -34,9 +35,15 @@ export default async function FormGuidePage({ searchParams }: { searchParams: Pr
         <Link href="/form-guide" style={{ color: '#C6FF1A', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>My Students</Link>
         <PageTitle>Technique progress</PageTitle>
         <Note>Latest against the one before, and the run across recent sessions. Wellness is never shown for under-18s.</Note>
+        <DownloadReportButton href={`/api/reports/progress?player=${encodeURIComponent(student)}`} filename="shiftup-progress.pdf" />
         <PlayersProgress embedded only={student} />
       </div>
     );
   }
-  return <CoachRoster mode="students" />;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <DownloadReportButton href="/api/reports/squad" filename="shiftup-squad.pdf" />
+      <CoachRoster mode="students" />
+    </div>
+  );
 }

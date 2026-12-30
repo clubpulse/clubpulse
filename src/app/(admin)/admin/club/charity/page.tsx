@@ -107,7 +107,7 @@ export default function AdminCharityPage() {
         <div style={{ background: '#111936', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '14px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
             <div style={{ flex: '0 0 200px' }}>
-              <label style={{ display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginBottom: '4px' }}>Scores per £1 donated</label>
+              <label style={{ display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.4)', marginBottom: '4px' }}>Scores per £1 donated</label>
               <input type="number" value={scoresPerPound} onChange={e => setScoresPerPound(e.target.value)} style={iStyle} />
             </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'rgba(255,255,255,0.6)', cursor: 'pointer' }}>
@@ -143,7 +143,7 @@ export default function AdminCharityPage() {
           {charities.map(ch => (
             <div key={ch.id} style={{ background: '#111936', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '12px', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div>
-                <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: ch.is_active ? '#fff' : 'rgba(255,255,255,0.35)' }}>{ch.name} {ch.charity_number && <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)', fontWeight: 400 }}>#{ch.charity_number}</span>}</p>
+                <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: ch.is_active ? '#fff' : 'rgba(255,255,255,0.35)' }}>{ch.name} {ch.charity_number && <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', fontWeight: 400 }}>#{ch.charity_number}</span>}</p>
                 {ch.description && <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>{ch.description}</p>}
                 <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.3)' }}>{ch.total_scores_donated.toLocaleString()} Scores donated · £{(ch.total_donated_pence / 100).toFixed(2)} processed</p>
               </div>
@@ -181,7 +181,7 @@ export default function AdminCharityPage() {
         {batches.length === 0 ? <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' }}>No batches processed yet.</p> : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-              <thead><tr>{['Charity','Scores','£ total','Reference','Date'].map(h => <th key={h} style={{ textAlign: 'left', padding: '6px 10px', fontSize: '11px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid rgba(255,255,255,0.06)', whiteSpace: 'nowrap' }}>{h}</th>)}</tr></thead>
+              <thead><tr>{['Charity','Scores','£ total','Reference','Date'].map(h => <th key={h} style={{ textAlign: 'left', padding: '6px 10px', fontSize: '12px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid rgba(255,255,255,0.06)', whiteSpace: 'nowrap' }}>{h}</th>)}</tr></thead>
               <tbody>
                 {batches.map(b => (
                   <tr key={b.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>

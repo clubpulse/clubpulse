@@ -1,0 +1,49 @@
+{
+ "pricing_players": [
+  "Free",
+  "ProRECOMMENDED",
+  "Elite",
+  "LegendFLAGSHIP"
+ ],
+ "pricing_Coaches": [
+  "Coach Free",
+  "Coach ProMOST POPULAR",
+  "Coach AcademyFLAGSHIP"
+ ],
+ "pricing_Parents": [
+  "Free for every parent",
+  "Parent PassONE FLAT FEE"
+ ],
+ "club_switch_plans": [
+  "Free for every parent",
+  "Parent PassONE FLAT FEE"
+ ],
+ "clubs_panel": "SHIFTUP CLUB PLANS COMING SOON\n\nFrom \u00a329.99 /mo\n\nFor clubs and academies bringing SHIFTUP to every squad.\n\nRegister club",
+ "modal_open": 1,
+ "faq_count": 14,
+ "faq_first_expanded": "true",
+ "faq_after_click": [
+  "false",
+  "true",
+  "false"
+ ],
+ "scores_tab_changes": true,
+ "contact_native_required_blocks": true,
+ "contact_needs_message": "Tick what you need, or tell us a little in the message.",
+ "contact_fields": [
+  "name",
+  "email",
+  "club",
+  "role",
+  "members",
+  "checkbox",
+  "checkbox",
+  "checkbox",
+  "checkbox",
+  "checkbox",
+  "website",
+  "message"
+ ],
+ "post_requests_made": [],
+ "page_errors": []
+}

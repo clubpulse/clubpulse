@@ -3,11 +3,11 @@
  *
  * - Smooth scrolling is strictly desktop + marketing pages + motion allowed. It is off on phones and tablets (under 1060px),
  *   for people who prefer reduced motion, for touch-first devices, and anywhere that is not a marketing page (the signed-in app).
- * - The preloader runs once per browser session, never for reduced motion, and never longer than PRELOADER_HARD_CAP_MS.
+ * - The preloader belongs to the homepage only. It plays on every eligible entry to the homepage (there is no once-per-session suppression),
+ *   never for reduced motion, and never longer than PRELOADER_HARD_CAP_MS.
  */
 
 export const DESKTOP_MIN_WIDTH = 1060;
-export const PRELOADER_KEY = 'su-preloaded';
 
 /** Seconds for each preloader beat: Grassroots in and held, fade the rest, Grassroots out and Greatness in, hold and zoom out. About 5.5s end to end. */
 export const PRELOADER_STEPS = [1.9, 0.3, 1.8, 1.2] as const;
@@ -49,27 +49,8 @@ export function allowFooterPhysics(env: MotionEnv): boolean {
   return allowSmoothScroll(env);
 }
 
-export function shouldRunPreloader(env: MotionEnv, alreadySeen: boolean): boolean {
-  return allowMotion(env) && !alreadySeen && !env.automated;
-}
-
-type Store = Pick<Storage, 'getItem' | 'setItem'> | null;
-
-/** Has the preloader already been seen this session? Storage can throw (private mode), in which case it counts as seen: skipped rather than repeated. */
-export function preloaderSeen(storage: Store): boolean {
-  if (!storage) return true;
-  try {
-    return storage.getItem(PRELOADER_KEY) === '1';
-  } catch {
-    return true;
-  }
-}
-
-/** Call when the preloader has played out (or been skipped), not when it starts: a page left or remounted mid-way has not shown it yet. */
-export function markPreloaderSeen(storage: Store): void {
-  try {
-    storage?.setItem(PRELOADER_KEY, '1');
-  } catch {
-    /* storage unavailable: nothing to remember */
-  }
+/** Only the homepage has an opening. Every eligible entry to it plays the opening; nothing is remembered between entries. */
+export function shouldRunPreloader(env: MotionEnv): boolean {
+  const p = env.pathname && env.pathname.length > 1 ? env.pathname.replace(/\/+$/, '') : env.pathname;
+  return p === '/' && allowMotion(env) && !env.automated;
 }

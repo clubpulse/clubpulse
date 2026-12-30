@@ -78,7 +78,7 @@ export default function AcademyPlanScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.safe} edges={['bottom']}>
-        <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />
+        <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.xxl }} />
       </SafeAreaView>
     );
   }
@@ -138,7 +138,7 @@ export default function AcademyPlanScreen() {
               disabled={creating || focus.trim().length < 3 || plansLeft <= 0}
               style={[styles.primaryBtn, (creating || focus.trim().length < 3 || plansLeft <= 0) && { opacity: 0.4 }]}
             >
-              {creating ? <ActivityIndicator color={colors.background} /> : <Text style={styles.primaryBtnText}>Make my plan</Text>}
+              {creating ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.primaryBtnText}>Make my plan</Text>}
             </Pressable>
             <Text style={[fonts.small, { textAlign: 'center', marginTop: spacing.sm }]}>
               {creating
@@ -176,11 +176,11 @@ export default function AcademyPlanScreen() {
                 <Text style={[fonts.regular, { marginTop: spacing.sm, lineHeight: 21 }]}>{d.activity}</Text>
                 {d.lessonId && (
                   <Pressable onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: d.lessonId! } })} style={styles.lessonLink}>
-                    <Ionicons name="book-outline" size={15} color={colors.brandSky} />
+                    <Ionicons name="book-outline" size={15} color={colors.forest} />
                     <Text style={styles.lessonLinkText} numberOfLines={1}>
                       Lesson: {d.lessonTitle}
                     </Text>
-                    <Ionicons name="chevron-forward" size={14} color={colors.brandSky} />
+                    <Ionicons name="chevron-forward" size={14} color={colors.forest} />
                   </Pressable>
                 )}
               </View>
@@ -199,7 +199,7 @@ export default function AcademyPlanScreen() {
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.chip, on && styles.chipOn]}>
-      <Text style={[styles.chipText, on && { color: colors.background }]}>{label}</Text>
+      <Text style={[styles.chipText, on && { color: colors.ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -212,26 +212,26 @@ const styles = StyleSheet.create({
   },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   input: {
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, color: colors.white, fontSize: 16,
+    borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, color: colors.text, fontSize: 16,
     paddingHorizontal: 12, paddingVertical: 12, marginTop: spacing.md, minHeight: 52,
   },
   label: { color: colors.textMuted as string, fontSize: 13, fontWeight: '700', marginTop: spacing.lg },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
-  chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.navyBorder, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { minHeight: 44, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.navyBorder, paddingHorizontal: 14, paddingVertical: 8 },
   chipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
   chipText: { color: colors.text, fontSize: 14, fontWeight: '700' },
   ideaChip: { borderRadius: radius.pill, backgroundColor: colors.surface2, paddingHorizontal: 12, paddingVertical: 6 },
-  ideaChipText: { color: colors.brandSky, fontSize: 13, fontWeight: '600' },
-  dayLabel: { color: colors.gold, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  ideaChipText: { color: colors.forest, fontSize: 13, fontWeight: '600' },
+  dayLabel: { color: colors.forest, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   lessonLink: {
     flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md, paddingTop: spacing.md,
     borderTopWidth: 1, borderTopColor: colors.border,
   },
-  lessonLinkText: { color: colors.brandSky, fontSize: 14, fontWeight: '700', flex: 1 },
+  lessonLinkText: { color: colors.forest, fontSize: 14, fontWeight: '700', flex: 1 },
   primaryBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 13, alignItems: 'center', marginTop: spacing.lg },
-  primaryBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
+  primaryBtnText: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   outlineBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md,
   },
-  outlineBtnText: { color: colors.brandSky, fontSize: 15, fontWeight: '700' },
+  outlineBtnText: { color: colors.forest, fontSize: 15, fontWeight: '700' },
 });

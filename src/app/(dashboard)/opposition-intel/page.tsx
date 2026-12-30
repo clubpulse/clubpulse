@@ -41,7 +41,7 @@ type Fixture = {
 const CONFIDENCE_CONFIG = {
   high:   { label: 'High confidence', color: '#2ecc71', bg: 'rgba(46,204,113,0.08)', desc: 'Based on real PlayCricket match data' },
   medium: { label: 'Medium confidence', color: '#C6FF1A', bg: 'rgba(198,255,26,0.08)', desc: 'Based on limited PlayCricket data' },
-  low:    { label: 'AI estimate', color: '#94a3b8', bg: 'rgba(148,163,184,0.08)', desc: 'No PlayCricket data — general tactical briefing' },
+  low:    { label: 'AI estimate', color: '#94a3b8', bg: 'rgba(148,163,184,0.08)', desc: 'No PlayCricket data: general tactical briefing' },
 };
 
 export default function OppositionIntelPage() {
@@ -129,7 +129,7 @@ export default function OppositionIntelPage() {
           Opposition Intelligence
         </h1>
         <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
-          AI-powered captain&apos;s briefing — threats, opportunities and tactical tips before you take the field.
+          AI-powered captain&apos;s briefing: threats, opportunities and tactical tips before you take the field.
         </p>
       </div>
 
@@ -191,7 +191,7 @@ export default function OppositionIntelPage() {
                   <option value="">Choose a fixture…</option>
                   {fixtures.map(f => (
                     <option key={f.id} value={f.id}>
-                      vs {f.opponent} — {new Date(f.match_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}{f.format ? ` (${f.format})` : ''}
+                      vs {f.opponent}, {new Date(f.match_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}{f.format ? ` (${f.format})` : ''}
                     </option>
                   ))}
                 </select>
@@ -215,7 +215,7 @@ export default function OppositionIntelPage() {
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' }}>
-                  PlayCricket site ID <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(optional — for real data)</span>
+                  PlayCricket site ID <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(optional, for real data)</span>
                 </label>
                 <input
                   value={manualSiteId}
@@ -223,7 +223,7 @@ export default function OppositionIntelPage() {
                   placeholder="e.g. 12345"
                   style={{ width: '100%', padding: '11px 14px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff', fontSize: '14px', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' }}
                 />
-                <p style={{ margin: '5px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                <p style={{ margin: '5px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                   Find this on play-cricket.com in the club&apos;s URL. Without it, SHIFTUP generates a general tactical briefing.
                 </p>
               </div>
@@ -342,7 +342,7 @@ export default function OppositionIntelPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {result.briefing.tacticalTips.map((tip, i) => (
                 <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                  <div style={{ width: '22px', height: '22px', borderRadius: '6px', background: 'rgba(198,255,26,0.12)', border: '1px solid rgba(198,255,26,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '11px', fontWeight: 700, color: '#C6FF1A' }}>
+                  <div style={{ width: '22px', height: '22px', borderRadius: '6px', background: 'rgba(198,255,26,0.12)', border: '1px solid rgba(198,255,26,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '12px', fontWeight: 700, color: '#C6FF1A' }}>
                     {i + 1}
                   </div>
                   <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', lineHeight: 1.5, margin: 0 }}>{tip}</p>
@@ -363,10 +363,10 @@ export default function OppositionIntelPage() {
           )}
 
           {/* Data source notice */}
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
+          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
             {result.dataSource === 'playcricket'
               ? `ℹ Briefing generated from ${result.matchesAnalysed} PlayCricket matches this season.`
-              : 'ℹ No PlayCricket data available — briefing is an AI tactical estimate. Add the opposition\'s PlayCricket site ID for real data.'}
+              : 'ℹ No PlayCricket data available. Briefing is an AI tactical estimate. Add the opposition\'s PlayCricket site ID for real data.'}
           </p>
 
           {/* Actions */}

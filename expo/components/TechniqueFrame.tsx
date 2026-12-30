@@ -45,7 +45,7 @@ export function TechniqueFrame() {
     );
   }
 
-  if (!source) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={colors.gold} /></View>;
+  if (!source) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={colors.forest} /></View>;
 
   return (
     <WebView

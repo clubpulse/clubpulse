@@ -3,7 +3,7 @@ import { getNearby, getNearbyClubs } from '@/lib/community/service';
 import { isScope, LOOKING_FOR, WITHIN_MILES, type LookingFor, type Scope } from '@/lib/community/rules';
 import { filtersFrom } from '@/lib/community/filters';
 import { CardStack } from '@/components/community/CardStack';
-import { cardStyle } from '@/components/community/ui';
+import { cardStyle, statusCardStyle } from '@/components/community/ui';
 
 const LABEL: Record<LookingFor, string> = { net_partner: 'Net partner', club: 'A club', coach: 'A coach', teammates: 'Teammates' };
 export type FindQ = { scope?: string; want?: string; role?: string; standard?: string; availability?: string; within?: string; open?: string };
@@ -21,7 +21,7 @@ export async function FindAPartner({ userId, sp }: { userId: string; sp: FindQ }
     for (const [k, v] of Object.entries(change)) { if (v === null) delete next[k]; else if (v !== undefined) next[k] = v; }
     return `/community/partnerships?${new URLSearchParams({ view: 'find', ...next }).toString()}`;
   };
-  const chip = (on: boolean) => ({ padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.25)', background: on ? '#C6FF1A' : 'transparent', color: on ? '#0A1024' : 'inherit' }) as const;
+  const chip = (on: boolean) => ({ padding: '6px 12px', borderRadius: 999, border: '1px solid rgba(16,18,17,0.18)', background: on ? '#C6FF1A' : 'transparent', color: on ? '#0A1024' : 'inherit' }) as const;
   const group = (title: string, items: Array<{ label: string; to: string; on: boolean }>) => (
     <div style={{ marginBottom: 10 }}>
       <span style={{ fontSize: 13, opacity: 0.7, marginRight: 8 }}>{title}</span>
@@ -39,7 +39,7 @@ export async function FindAPartner({ userId, sp }: { userId: string; sp: FindQ }
       {group('Club', [{ label: 'Open to a new club', to: href({ open: sp.open === '1' ? null : '1' }), on: sp.open === '1' }])}
       {group('Within', WITHIN_MILES.map((m) => ({ label: `${m} miles`, to: href({ within: sp.within === String(m) ? null : String(m) }), on: sp.within === String(m) })))}
 
-      {r.success && r.data.notice && <p style={cardStyle}>{r.data.notice}</p>}
+      {r.success && r.data.notice && <p style={statusCardStyle}>{r.data.notice}</p>}
       {r.success && <CardStack key={JSON.stringify(sp)} people={r.data.people} />}
 
       {clubs.success && clubs.data.clubs.length > 0 && (

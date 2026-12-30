@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useDialog } from '@/components/ui/useDialog';
 import { COACHING_TYPE_CONFIG, type CoachingType, type SessionFormat } from '@/lib/types/coaching';
 import { createListing } from '@/lib/actions/coaching';
+import '@/components/phase10c/p10c.css';
 interface Props {
   clubId: string;
   onCreated?: () => void;
@@ -55,13 +56,7 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
 
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        style={{
-          padding: '8px 16px', borderRadius: '10px', border: 'none',
-          background: '#C6FF1A', color: '#0A1024', fontSize: '13px', fontWeight: 600, cursor: 'pointer',
-        }}
-      >
+      <button type="button" onClick={() => setOpen(true)} className="p10c p10c-btn primary sm">
         + List a Session
       </button>
 
@@ -73,171 +68,77 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
           aria-labelledby="list-session-title"
           tabIndex={-1}
           onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 50,
-            background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
-            padding: '24px 16px', overflowY: 'auto',
-          }}
+          className="p10c"
+          style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '24px 16px', overflowY: 'auto' }}
         >
-          <form
-            onSubmit={handleSubmit}
-            style={{
-              background: '#1a1a1a', border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '16px', padding: '24px', width: '100%', maxWidth: '480px',
-              fontFamily: "'Inter', sans-serif", display: 'flex', flexDirection: 'column', gap: '16px',
-            }}
-          >
-            <h3 id="list-session-title" style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '18px', color: '#fff' }}>
-              List a Coaching Session
-            </h3>
+          <form onSubmit={handleSubmit} className="p10c-plate p10c-pad" style={{ width: '100%', maxWidth: 480, display: 'flex', flexDirection: 'column', gap: 16, background: '#1a1a1a' }}>
+            <h3 id="list-session-title" className="p10c-h2" style={{ margin: 0, fontSize: 18 }}>List a Coaching Session</h3>
 
-            {/* Title */}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Session title *</span>
-              <input
-                required
-                value={form.title}
-                onChange={(e) => set('title', e.target.value)}
-                placeholder="e.g. Advanced Batting Masterclass"
-                style={inputStyle}
-              />
+            <label className="p10c-fieldgroup">
+              <span className="p10c-label">Session title *</span>
+              <input className="p10c-field" required value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="e.g. Advanced Batting Masterclass" />
             </label>
 
-            {/* Description */}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Description</span>
-              <textarea
-                value={form.description}
-                onChange={(e) => set('description', e.target.value)}
-                rows={3}
-                placeholder="What will players learn or work on?"
-                style={{ ...inputStyle, resize: 'vertical' }}
-              />
+            <label className="p10c-fieldgroup">
+              <span className="p10c-label">Description</span>
+              <textarea className="p10c-field" value={form.description} onChange={(e) => set('description', e.target.value)} rows={3} placeholder="What will players learn or work on?" />
             </label>
 
-            {/* Coaching type */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Coaching type *</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            <div className="p10c-fieldgroup">
+              <span className="p10c-label">Coaching type *</span>
+              <div className="p10c-amounts" role="group" aria-label="Coaching type">
                 {(Object.keys(COACHING_TYPE_CONFIG) as CoachingType[]).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => set('coaching_type', t)}
-                    style={{
-                      padding: '5px 10px', borderRadius: '8px', border: '1px solid',
-                      borderColor: form.coaching_type === t ? '#C6FF1A' : 'rgba(255,255,255,0.1)',
-                      background: form.coaching_type === t ? 'rgba(198,255,26,0.22)' : 'rgba(255,255,255,0.04)',
-                      color: form.coaching_type === t ? '#fff' : 'rgba(255,255,255,0.5)',
-                      fontSize: '12px', cursor: 'pointer',
-                    }}
-                  >
+                  <button key={t} type="button" onClick={() => set('coaching_type', t)} aria-pressed={form.coaching_type === t}>
                     {COACHING_TYPE_CONFIG[t].label}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Format + duration row */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Format *</span>
-                <select value={form.session_format} onChange={(e) => set('session_format', e.target.value as SessionFormat)} style={selectStyle}>
+            <div className="p10c-form">
+              <label className="p10c-fieldgroup">
+                <span className="p10c-label">Format *</span>
+                <select className="p10c-field" value={form.session_format} onChange={(e) => set('session_format', e.target.value as SessionFormat)}>
                   {FORMATS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
                 </select>
               </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Duration *</span>
-                <select value={form.duration_minutes} onChange={(e) => set('duration_minutes', Number(e.target.value))} style={selectStyle}>
+              <label className="p10c-fieldgroup">
+                <span className="p10c-label">Duration *</span>
+                <select className="p10c-field" value={form.duration_minutes} onChange={(e) => set('duration_minutes', Number(e.target.value))}>
                   {DURATIONS.map((d) => <option key={d} value={d}>{d} min</option>)}
                 </select>
               </label>
             </div>
 
-            {/* Max players (group only) */}
             {form.session_format === 'group' && (
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Max players *</span>
-                <input
-                  type="number"
-                  min={2}
-                  max={20}
-                  value={form.max_players}
-                  onChange={(e) => set('max_players', Number(e.target.value))}
-                  style={inputStyle}
-                />
+              <label className="p10c-fieldgroup">
+                <span className="p10c-label">Max players *</span>
+                <input className="p10c-field" type="number" min={2} max={20} value={form.max_players} onChange={(e) => set('max_players', Number(e.target.value))} />
               </label>
             )}
 
-            {/* Scores cost */}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Scores price (0 = free)</span>
-              <input
-                type="number"
-                min={0}
-                step={10}
-                value={form.scores_cost}
-                onChange={(e) => set('scores_cost', Number(e.target.value))}
-                style={inputStyle}
-              />
+            <label className="p10c-fieldgroup">
+              <span className="p10c-label">Scores price (0 = free)</span>
+              <input className="p10c-field" type="number" min={0} step={10} value={form.scores_cost} onChange={(e) => set('scores_cost', Number(e.target.value))} />
             </label>
 
-            {/* Qualification + location */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Qualification</span>
-                <input
-                  value={form.qualification}
-                  onChange={(e) => set('qualification', e.target.value)}
-                  placeholder="ECB Level 2"
-                  style={inputStyle}
-                />
+            <div className="p10c-form">
+              <label className="p10c-fieldgroup">
+                <span className="p10c-label">Qualification</span>
+                <input className="p10c-field" value={form.qualification} onChange={(e) => set('qualification', e.target.value)} placeholder="ECB Level 2" />
               </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Location</span>
-                <input
-                  value={form.location}
-                  onChange={(e) => set('location', e.target.value)}
-                  placeholder="Club nets / Zoom"
-                  style={inputStyle}
-                />
+              <label className="p10c-fieldgroup">
+                <span className="p10c-label">Location</span>
+                <input className="p10c-field" value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="Club nets / Zoom" />
               </label>
             </div>
 
-            {error && (
-              <p style={{ margin: 0, fontSize: '13px', color: '#f87171', background: 'rgba(248,113,113,0.1)', padding: '10px', borderRadius: '8px' }}>
-                {error}
-              </p>
-            )}
+            {error && <p className="p10c-status" data-kind="err" role="alert">{error}</p>}
+            {success && <p className="p10c-status" data-kind="ok" role="status">Listing created.</p>}
 
-            {success && (
-              <p style={{ margin: 0, fontSize: '13px', color: '#C6FF1A', background: 'rgba(198,255,26,0.1)', padding: '10px', borderRadius: '8px', textAlign: 'center' }}>
-                Listing created.
-              </p>
-            )}
-
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                style={{
-                  flex: 1, padding: '10px', borderRadius: '10px',
-                  background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)',
-                  color: 'rgba(255,255,255,0.6)', fontSize: '14px', cursor: 'pointer',
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading || success}
-                style={{
-                  flex: 2, padding: '10px', borderRadius: '10px', border: 'none',
-                  background: loading || success ? 'rgba(198,255,26,0.4)' : '#C6FF1A',
-                  color: '#fff', fontSize: '14px', fontWeight: 600,
-                  cursor: loading || success ? 'not-allowed' : 'pointer',
-                }}
-              >
+            <div className="p10c-actions">
+              <button type="button" onClick={() => setOpen(false)} className="p10c-btn" style={{ flex: 1 }}>Cancel</button>
+              <button type="submit" disabled={loading || success} className="p10c-btn primary" style={{ flex: 2 }}>
                 {loading ? 'Creating…' : 'Create Listing'}
               </button>
             </div>
@@ -247,21 +148,3 @@ export function CreateListingForm({ clubId, onCreated }: Props) {
     </>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  borderRadius: '8px',
-  background: 'rgba(255,255,255,0.07)',
-  border: '1px solid rgba(255,255,255,0.12)',
-  color: '#fff',
-  fontSize: '14px',
-  width: '100%',
-  boxSizing: 'border-box',
-  outline: 'none',
-  fontFamily: "'Inter', sans-serif",
-};
-
-const selectStyle: React.CSSProperties = {
-  ...inputStyle,
-  appearance: 'none',
-};

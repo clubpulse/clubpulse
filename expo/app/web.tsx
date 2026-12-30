@@ -15,6 +15,7 @@ import { supabase } from '../lib/supabase';
 import { buildAppSessionSource, createRetryGuard, isSignInUrl } from '../lib/appSession';
 import { parseXiOpen } from '../lib/xiLaunch';
 import { parsePageMessage, stepsStateScript, type StepsBridge } from '../lib/stepsBridge';
+import { shareReportBase64 } from '../lib/reports';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -174,6 +175,13 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
               router.push({ pathname: '/xi', params: { url: xiUrl } } as never);
               return;
             }
+            try {
+              const payload = JSON.parse(event.nativeEvent.data) as { type?: string; filename?: string; base64?: string };
+              if (payload?.type === 'report:file' && payload.filename && payload.base64) {
+                void shareReportBase64(payload.filename, payload.base64);
+                return;
+              }
+            } catch { /* not a report message */ }
             if (!steps) return;
             const message = parsePageMessage(event.nativeEvent.data);
             if (message === 'steps:ready') web.current?.injectJavaScript(stepsStateScript(steps.state));
@@ -196,7 +204,7 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
 
       {loading && !error && (
         <View style={styles.cover} pointerEvents="none">
-          <ActivityIndicator size="large" color={colors.gold} />
+          <ActivityIndicator size="large" color={colors.forest} />
         </View>
       )}
 
@@ -214,7 +222,7 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  web: { flex: 1, backgroundColor: '#0B0B0B' },
+  web: { flex: 1, backgroundColor: colors.background },
   cover: {
     position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
     alignItems: 'center',
@@ -223,6 +231,6 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   errorText: { textAlign: 'center', marginBottom: spacing.lg },
-  retry: { backgroundColor: colors.gold, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.md },
+  retry: { backgroundColor: colors.gold, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.md, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   retryText: { color: colors.navy, fontWeight: '700', fontSize: 16 },
 });

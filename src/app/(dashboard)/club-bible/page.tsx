@@ -111,7 +111,7 @@ export default async function ClubBiblePage() {
           {bible.last_generated_at && (
             <p style={{
               marginTop: '24px',
-              fontSize: '11px',
+              fontSize: '12px',
               color: '#999',
               textAlign: 'right',
               fontFamily: "'Inter', sans-serif",

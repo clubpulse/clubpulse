@@ -21,7 +21,7 @@ const EXPERIENCE = [{ key: 'beginner', label: 'Beginner' }, { key: 'improving', 
 
 function Chip({ label, on, onPress, off }: { label: string; on: boolean; onPress: () => void; off?: boolean }) {
   return (
-    <Pressable onPress={onPress} disabled={off} style={[styles.chip, on && styles.chipOn, off && { opacity: 0.4 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} disabled={off} style={[styles.chip, on && styles.chipOn, off && { opacity: 0.4 }]}>
       <Text style={[styles.chipText, on && { color: colors.ink }]}>{label}</Text>
     </Pressable>
   );
@@ -115,13 +115,13 @@ export function CoachPlanBuilder({ players, squads, onDone }: { players: Builder
         <View style={styles.row}>{[15, 30, 45].map((n) => <Chip key={n} label={String(n)} on={minutes === n} onPress={() => setMinutes(n)} />)}</View>
         <Text style={styles.label}>Guidance for the AI (optional)</Text>
         <TextInput value={guidance} onChangeText={setGuidance} maxLength={500} multiline placeholder="Anything you want the week to cover" placeholderTextColor={colors.textSubtle} style={[styles.input, { minHeight: 72 }]} />
-        <Pressable onPress={build} disabled={busy || !ready} style={[styles.primary, (busy || !ready) && { opacity: 0.5 }]}>
+        <Pressable accessibilityRole="button" onPress={build} disabled={busy || !ready} style={[styles.primary, (busy || !ready) && { opacity: 0.5 }]}>
           <Text style={styles.primaryText}>{busy && !preview ? 'Building' : 'Build AI coach plan'}</Text>
         </Pressable>
       </View>
 
       {error && <Text style={{ color: '#F8509A' }}>{error}</Text>}
-      {done && <Text style={{ color: colors.gold }}>{done}</Text>}
+      {done && <Text style={{ color: colors.forest }}>{done}</Text>}
 
       {preview && (
         <View style={styles.card}>
@@ -130,8 +130,8 @@ export function CoachPlanBuilder({ players, squads, onDone }: { players: Builder
           <DayEditor days={preview.plan.days} onChange={(days) => setPreview({ ...preview, plan: { ...preview.plan, days } })} />
           <Text style={styles.label}>Your note to the player</Text>
           <TextInput value={coachNote} onChangeText={setCoachNote} maxLength={500} multiline style={[styles.input, { minHeight: 72 }]} placeholderTextColor={colors.textSubtle} />
-          <Pressable onPress={approve} disabled={busy} style={[styles.primary, busy && { opacity: 0.5 }]}><Text style={styles.primaryText}>{busy ? 'Saving' : 'Approve & assign'}</Text></Pressable>
-          <Pressable onPress={build} disabled={busy} style={styles.quiet}><Text style={styles.quietText}>Build again</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={approve} disabled={busy} style={[styles.primary, busy && { opacity: 0.5 }]}><Text style={styles.primaryText}>{busy ? 'Saving' : 'Approve & assign'}</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={build} disabled={busy} style={styles.quiet}><Text style={styles.quietText}>Build again</Text></Pressable>
         </View>
       )}
     </View>
@@ -162,13 +162,13 @@ function ReviewCard({ item, onChanged }: { item: ReviewPlan; onChanged: () => vo
       <Text style={fonts.title}>{item.playerName}</Text>
       <Text style={fonts.small}>{item.focus} · {item.sessions} sessions of {item.minutes} minutes{item.fromAi ? ' · AI plan' : ' · Library plan'}</Text>
       <Text style={fonts.regular}>{item.plan.summary}</Text>
-      <Pressable onPress={() => setOpen((v) => !v)} style={styles.quiet}><Text style={styles.quietText}>{open ? 'Hide the days' : 'Open the days'}</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => setOpen((v) => !v)} style={styles.quiet}><Text style={styles.quietText}>{open ? 'Hide the days' : 'Open the days'}</Text></Pressable>
       {open && <DayEditor days={days} onChange={setDays} />}
       <Text style={styles.label}>Your note (needed to request changes)</Text>
       <TextInput value={noteText} onChangeText={setNoteText} maxLength={500} multiline style={[styles.input, { minHeight: 72 }]} placeholderTextColor={colors.textSubtle} />
       {error && <Text style={{ color: '#F8509A', fontSize: 13 }}>{error}</Text>}
-      <Pressable onPress={() => act('verify_plan')} disabled={busy} style={[styles.primary, busy && { opacity: 0.5 }]}><Text style={styles.primaryText}>Verify plan</Text></Pressable>
-      <Pressable onPress={() => act('request_changes')} disabled={busy || noteText.trim().length < 3} style={[styles.quiet, (busy || noteText.trim().length < 3) && { opacity: 0.5 }]}><Text style={styles.quietText}>Request changes</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => act('verify_plan')} disabled={busy} style={[styles.primary, busy && { opacity: 0.5 }]}><Text style={styles.primaryText}>Verify plan</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => act('request_changes')} disabled={busy || noteText.trim().length < 3} style={[styles.quiet, (busy || noteText.trim().length < 3) && { opacity: 0.5 }]}><Text style={styles.quietText}>Request changes</Text></Pressable>
     </View>
   );
 }
@@ -216,7 +216,7 @@ export function CoachIqAssign({ players }: { players: BuilderPlayer[] }) {
       ))}
       <Text style={styles.label}>Short note (optional)</Text>
       <TextInput value={noteText} onChangeText={setNoteText} maxLength={200} style={styles.input} placeholderTextColor={colors.textSubtle} />
-      <Pressable onPress={send} disabled={busy} style={[styles.primary, busy && { opacity: 0.5 }]}><Text style={styles.primaryText}>{busy ? 'Saving' : 'Set this bite'}</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={send} disabled={busy} style={[styles.primary, busy && { opacity: 0.5 }]}><Text style={styles.primaryText}>{busy ? 'Saving' : 'Set this bite'}</Text></Pressable>
       {error && <Text style={[fonts.small, { color: '#F8509A' }]}>{error}</Text>}
       {done && <Text style={fonts.small}>{done}</Text>}
     </View>
@@ -228,12 +228,12 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   label: { color: colors.textMuted as string, fontSize: 13, fontWeight: '700', marginTop: spacing.xs },
   dayLabel: { color: '#2DD4BF', fontSize: 12, fontWeight: '800', letterSpacing: 1 },
-  input: { borderWidth: 1, borderColor: colors.navyBorder, borderRadius: radius.md, color: colors.white, fontSize: 16, padding: 12 },
-  chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.navyBorder, paddingHorizontal: 14, paddingVertical: 8 },
+  input: { borderWidth: 1, borderColor: colors.navyBorder, borderRadius: radius.md, color: colors.text, fontSize: 16, padding: 12 },
+  chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: colors.navyBorder, paddingHorizontal: 14, paddingVertical: 12, minHeight: 44, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
   chipText: { color: colors.text, fontSize: 14, fontWeight: '700' },
   primary: { backgroundColor: colors.gold, borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
   primaryText: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   quiet: { borderWidth: 1, borderColor: colors.navyBorder, borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  quietText: { color: colors.white, fontSize: 15, fontWeight: '700' },
+  quietText: { color: colors.text, fontSize: 15, fontWeight: '700' },
 });

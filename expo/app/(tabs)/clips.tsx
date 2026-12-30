@@ -4,9 +4,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
 import { api } from '../../lib/api';
-import { LogoLoader } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { C, Button, InfoCard, List, Note, Page, Seg, Title, type Row } from '../../components/v6/Blocks';
 
 type Student = { id: string; name: string; junior: boolean; sessions: number; lastSession: string; mark: number | null; fix: string | null; blocked: boolean };
@@ -41,7 +40,7 @@ export default function Reviews() {
   return (
     <Page bar top onRefresh={load}>
       <Title title="Student Clips" tag={data ? `${pending.length} PENDING` : undefined} />
-      {!data && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
+      {!data && !error && <StateNotice kind="loading" title="Loading your reviews" />}
       {error === NOT_A_COACH && (
         <>
           <InfoCard label="ONE STEP LEFT" text="Finish your coach profile" sub="Your reviews appear here once your profile is set up and a student books a session." color={C.lime} />
@@ -49,10 +48,7 @@ export default function Reviews() {
         </>
       )}
       {!!error && error !== NOT_A_COACH && (
-        <>
-          <InfoCard label="COULD NOT LOAD" text="Your reviews did not load." sub={error} color={C.pinkB} />
-          <Button text="Try again" onPress={load} />
-        </>
+        <StateNotice kind="error" title="Your reviews did not load" body={error} onRetry={load} />
       )}
       {data && (
         <>

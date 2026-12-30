@@ -4,6 +4,7 @@
  * Every function re-checks club admin rights (service-role client bypasses RLS).
  */
 
+import { withPolicyPrice } from '@/lib/scores/pack-pricing';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isClubAdmin } from '@/lib/auth/admin';
 import { isUuid } from '@/lib/utils/validate';
@@ -107,7 +108,8 @@ export async function getScoresPacksForClub(
   return {
     success: true,
     data: {
-      packs: (packsRes.data ?? []) as ScoresPack[],
+      // Server-derived price (GBP 5 per 500 Scores); a stale catalogue price is never shown and a pack that cannot be priced is hidden.
+      packs: ((packsRes.data ?? []) as ScoresPack[]).flatMap((p) => withPolicyPrice(p) ?? []),
       poolBalance: (clubRes.data as Record<string, unknown>)?.scores_pool_balance as number ?? 0,
       recentPurchases: (purchasesRes.data ?? []) as ScoresPackPurchase[],
     },

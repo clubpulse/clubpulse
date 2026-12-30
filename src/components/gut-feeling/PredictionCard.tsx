@@ -100,7 +100,7 @@ export function PredictionCard({
             </span>
             {isCorrect && credsAwarded > 0 && (
               <span style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 fontWeight: 700,
                 color: '#c9a84c',
                 background: 'rgba(201,168,76,0.12)',
@@ -117,7 +117,7 @@ export function PredictionCard({
         {/* Awaiting result badge */}
         {submitted && !isResolved && (
           <span style={{
-            fontSize: '11px',
+            fontSize: '12px',
             color: 'rgba(255,255,255,0.72)',
             background: 'rgba(255,255,255,0.06)',
             border: '1px solid rgba(255,255,255,0.1)',
@@ -164,7 +164,7 @@ export function PredictionCard({
             >
               <span style={{ fontSize: '20px', lineHeight: 1 }}><Glyph e={outcome.emoji} /></span>
               <span style={{
-                fontSize: '10px',
+                fontSize: '12px',
                 fontWeight: 700,
                 letterSpacing: '0.5px',
                 textTransform: 'uppercase',

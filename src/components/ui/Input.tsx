@@ -21,10 +21,10 @@ export function Input({ label, error, className = '', id, ...props }: InputProps
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
-        className={`w-full min-h-[44px] rounded-xl border bg-[#121A36] px-3.5 py-2 text-white placeholder-white/50 outline-none focus:ring-2 ${
+        className={`w-full min-h-[44px] rounded-[4px] border bg-[#101211] px-3.5 py-2 text-white placeholder-white/50 outline-none focus:ring-2 ${
           error
             ? 'border-red-700 focus:border-red-600 focus:ring-red-600'
-            : 'border-white/20 focus:border-[#C6FF1A] focus:ring-[#C6FF1A]/40'
+            : 'border-white/45 focus:border-[#C6FF1A] focus:ring-[#C6FF1A]/40'
         } ${className}`}
         {...props}
       />

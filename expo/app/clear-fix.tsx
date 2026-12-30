@@ -23,7 +23,7 @@ export default function ClearFix() {
   const change = fix?.mark != null && fix.before != null ? fix.mark - fix.before : null;
   return (
     <Screen title="My progress" onRefresh={load}>
-      {!fix && !error && <ActivityIndicator size="large" color={colors.white} />}
+      {!fix && !error && <ActivityIndicator size="large" color={colors.text} />}
       {!!error && <Text style={fonts.small}>{error}</Text>}
       {fix?.empty && (
         <GlowCard tint="#38BDF8">
@@ -36,13 +36,13 @@ export default function ClearFix() {
         <>
           <GlowCard tint="#38BDF8">
             <Text style={fonts.small}>YOUR ONE FIX</Text>
-            <Text style={{ fontFamily: display.heavy, fontSize: 26, color: colors.white, marginTop: 6 }}>{fix.fixLabel ?? 'Keep going'}</Text>
+            <Text style={{ fontFamily: display.heavy, fontSize: 26, color: colors.text, marginTop: 6 }}>{fix.fixLabel ?? 'Keep going'}</Text>
             {!!fix.advice && <Text style={[fonts.regular, { marginTop: spacing.sm, lineHeight: 22 }]}>{fix.advice}</Text>}
             <Pressable onPress={() => router.push('/academy-plan')} accessibilityRole="button" style={btn('#38BDF8')}><Text style={btnText}>Turn it into a drill</Text></Pressable>
           </GlowCard>
           <GlowCard tint="#34D399">
             <Text style={fonts.small}>BEFORE AND AFTER</Text>
-            <Text style={{ fontFamily: display.heavy, fontSize: 30, color: colors.white, marginTop: 6 }}>{fix.before != null ? `${fix.before} → ${fix.mark}` : `${fix.mark}`}</Text>
+            <Text style={{ fontFamily: display.heavy, fontSize: 30, color: colors.text, marginTop: 6 }}>{fix.before != null ? `${fix.before} → ${fix.mark}` : `${fix.mark}`}</Text>
             <Text style={[fonts.small, { marginTop: 4 }]}>
               {change === null ? 'This is your first clip of this kind. Film another to see the change.' : change > 0 ? `Up ${change} since your last clip.` : change < 0 ? `Down ${-change} since your last clip.` : 'Level with your last clip.'}
             </Text>
@@ -53,5 +53,5 @@ export default function ClearFix() {
     </Screen>
   );
 }
-const btn = (bg: string) => ({ alignSelf: 'flex-start' as const, backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.md });
+const btn = (bg: string) => ({ alignSelf: 'flex-start' as const, backgroundColor: bg, borderRadius: radius.md, minHeight: 44, justifyContent: 'center' as const, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.md });
 const btnText = { fontSize: 14, fontWeight: '800' as const, color: '#0A1024' };

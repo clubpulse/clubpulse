@@ -48,7 +48,7 @@ function ConcernAlert({ week }: { week: WellbeingAggregate }) {
       marginTop: '8px',
     }}>
       <p style={{ margin: 0, fontSize: '12px', color: '#f87171', fontWeight: 600 }}>
-         Squad concern — {formatWeek(week.check_week)}
+         Squad concern: {formatWeek(week.check_week)}
       </p>
       {concerns.map((c) => (
         <p key={c} style={{ margin: '3px 0 0', fontSize: '12px', color: 'rgba(248,113,113,0.8)' }}>• {c} (over 20% of respondents)</p>
@@ -76,7 +76,7 @@ export default async function AdminWellbeingPage() {
           Squad Wellbeing
         </h1>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
-          Anonymous group averages — last 4 weeks
+          Anonymous group averages: last 4 weeks
         </p>
       </div>
 
@@ -94,7 +94,7 @@ export default async function AdminWellbeingPage() {
         <span style={{ fontSize: '16px', flexShrink: 0 }}><Glyph e="lock" /></span>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.6 }}>
           <strong style={{ color: 'rgba(255,255,255,0.7)' }}>These are anonymous group averages.</strong>{' '}
-          No individual data is shown. Player responses are strictly private and cannot be attributed to any individual — only aggregated counts and averages are visible here.
+          No individual data is shown. Player responses are strictly private and cannot be attributed to any individual, only aggregated counts and averages are visible here.
         </p>
       </div>
 
@@ -145,7 +145,7 @@ export default async function AdminWellbeingPage() {
                   Week of {formatWeek(week.check_week)}
                 </h3>
                 <span style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   color: 'rgba(255,255,255,0.35)',
                   background: 'rgba(255,255,255,0.06)',
                   padding: '3px 8px',
@@ -163,10 +163,10 @@ export default async function AdminWellbeingPage() {
                   </p>
                   <RatingBar value={Number(week.avg_physical)} />
                   <div style={{ marginTop: '6px', display: 'flex', gap: '12px' }}>
-                    <span style={{ fontSize: '11px', color: '#dc2626' }}>
+                    <span style={{ fontSize: '12px', color: '#dc2626' }}>
                       {week.physical_concern_count} concern{week.physical_concern_count === 1 ? '' : 's'} (≤2)
                     </span>
-                    <span style={{ fontSize: '11px', color: '#059669' }}>
+                    <span style={{ fontSize: '12px', color: '#059669' }}>
                       {week.physical_good_count} good (≥4)
                     </span>
                   </div>
@@ -179,10 +179,10 @@ export default async function AdminWellbeingPage() {
                   </p>
                   <RatingBar value={Number(week.avg_mental)} />
                   <div style={{ marginTop: '6px', display: 'flex', gap: '12px' }}>
-                    <span style={{ fontSize: '11px', color: '#dc2626' }}>
+                    <span style={{ fontSize: '12px', color: '#dc2626' }}>
                       {week.mental_concern_count} concern{week.mental_concern_count === 1 ? '' : 's'} (≤2)
                     </span>
-                    <span style={{ fontSize: '11px', color: '#059669' }}>
+                    <span style={{ fontSize: '12px', color: '#059669' }}>
                       {week.mental_good_count} good (≥4)
                     </span>
                   </div>

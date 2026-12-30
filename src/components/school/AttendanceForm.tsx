@@ -32,7 +32,7 @@ const inputStyle: React.CSSProperties = {
   outline: 'none', boxSizing: 'border-box',
 };
 const labelStyle: React.CSSProperties = {
-  display: 'block', fontSize: '11px',
+  display: 'block', fontSize: '12px',
   color: 'rgba(255,255,255,0.72)',
   textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px',
 };
@@ -112,8 +112,8 @@ export function AttendanceForm({ clubId, members, onSuccess }: AttendanceFormPro
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
           <label style={labelStyle}>Attendees ({attendees.size})</label>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <button type="button" onClick={() => setAttendees(new Set(members.map((m) => m.user_id)))} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.72)', fontSize: '11px', cursor: 'pointer' }}>All</button>
-            <button type="button" onClick={() => setAttendees(new Set())} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.72)', fontSize: '11px', cursor: 'pointer' }}>Clear</button>
+            <button type="button" onClick={() => setAttendees(new Set(members.map((m) => m.user_id)))} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.72)', fontSize: '12px', cursor: 'pointer' }}>All</button>
+            <button type="button" onClick={() => setAttendees(new Set())} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.72)', fontSize: '12px', cursor: 'pointer' }}>Clear</button>
           </div>
         </div>
         <div style={{ maxHeight: '260px', overflowY: 'auto', background: '#111', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.12)' }}>

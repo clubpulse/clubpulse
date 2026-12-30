@@ -1,6 +1,6 @@
 'use client';
 
-import { Glyph } from '@/components/icons/Glyph';
+import '@/components/phase10c/p10c.css';
 /**
  * /scores-pay
  *
@@ -109,154 +109,99 @@ export default function ScoresPayPage() {
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
-  return (
-    <div style={{ maxWidth: 420, margin: '0 auto', padding: '24px 16px', fontFamily: 'system-ui, sans-serif' }}>
+  const reset = () => { setStep('amount'); setInput(''); setSession(null); };
+  const equivalent = (n: number) => (scoresToPence(n) / 100).toFixed(2);
 
-      {/* Header */}
-      <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0A1024', margin: 0 }}>Pay with Scores</h1>
+  return (
+    <div className="p10c p10c-page narrow">
+      <header className="p10c-head">
+        <h1>Pay with Scores</h1>
         {balance !== null && (
-          <p style={{ color: '#6b7280', margin: '6px 0 0', fontSize: 14 }}>
-            Balance: <strong style={{ color: '#D0112B' }}>{balance.toLocaleString()} Scores</strong>
+          <p>
+            Balance: <b style={{ color: '#C6FF1A', fontVariantNumeric: 'tabular-nums' }}>{balance.toLocaleString()} Scores</b>
           </p>
         )}
-      </div>
+      </header>
 
-      {/* Step: enter amount */}
       {step === 'amount' && (
-        <div>
-          <label style={{ display: 'block', fontWeight: 600, marginBottom: 8, fontSize: 14, color: '#374151' }}>
-            How many Scores?
-          </label>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        <div className="p10c-plate p10c-pad" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <label className="p10c-fieldgroup">
+            <span className="p10c-label">How many Scores?</span>
             <input
+              className="p10c-field"
               type="number"
               min={1}
               max={balance ?? 99999}
               value={inputAmount}
               onChange={e => setInput(e.target.value)}
               placeholder="e.g. 200"
-              style={{
-                flex: 1, padding: '10px 14px', borderRadius: 10, border: '1.5px solid #d1d5db',
-                fontSize: 18, fontWeight: 600, color: '#0A1024',
-              }}
+              style={{ fontSize: 18, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
             />
-          </div>
+          </label>
 
-          {/* Quick amounts */}
-          <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
+          <div className="p10c-amounts" role="group" aria-label="Quick amounts">
             {[50, 100, 200, 500].map(amt => (
-              <button
-                key={amt}
-                onClick={() => setInput(String(amt))}
-                style={{
-                  padding: '6px 14px', borderRadius: 20, border: '1.5px solid #d1d5db',
-                  background: inputAmount === String(amt) ? '#C6FF1A' : '#f9fafb',
-                  color: inputAmount === String(amt) ? '#0A1024' : '#374151',
-                  fontWeight: 600, fontSize: 13, cursor: 'pointer',
-                }}
-              >
+              <button key={amt} type="button" onClick={() => setInput(String(amt))} aria-pressed={inputAmount === String(amt)}>
                 {amt}
               </button>
             ))}
           </div>
 
           {inputAmount && (
-            <p style={{ color: '#6b7280', fontSize: 13, marginBottom: 16 }}>
-              ≈ £{(scoresToPence(parseInt(inputAmount)) / 100).toFixed(2)} equivalent
+            <p className="p10c-muted">
+              ≈ £{equivalent(parseInt(inputAmount))} equivalent
             </p>
           )}
 
           <button
+            type="button"
             onClick={handleGenerateQR}
             disabled={loading || !inputAmount || parseInt(inputAmount) < 1}
-            style={{
-              width: '100%', padding: '14px', borderRadius: 12,
-              background: '#C6FF1A', color: '#0A1024', fontWeight: 700,
-              fontSize: 16, border: 'none', cursor: 'pointer',
-              opacity: (loading || !inputAmount) ? 0.6 : 1,
-            }}
+            className="p10c-btn primary block"
           >
             {loading ? 'Generating…' : 'Generate QR Code'}
           </button>
         </div>
       )}
 
-      {/* Step: show QR */}
       {step === 'qr' && session && (
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
-            background: '#fff', borderRadius: 16, padding: 20,
-            boxShadow: '0 4px 24px rgba(0,0,0,0.08)', display: 'inline-block', marginBottom: 16,
-          }}>
-            {qrDataUrl && <img src={qrDataUrl} alt="Payment QR" style={{ display: 'block', width: 280, height: 280 }} />}
+        <div className="p10c-plate p10c-pad" style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center', textAlign: 'center' }}>
+          <div className="p10c-qr">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {qrDataUrl && <img src={qrDataUrl} alt="Payment QR" width={280} height={280} />}
           </div>
 
-          <div style={{
-            background: '#F7FFE0', borderRadius: 12, padding: '12px 16px', marginBottom: 16,
-          }}>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: 20, color: '#D0112B' }}>
-              {session.scores_amount.toLocaleString()} Scores
-            </p>
-            <p style={{ margin: '4px 0 0', color: '#6b7280', fontSize: 13 }}>
-              ≈ £{(scoresToPence(session.scores_amount) / 100).toFixed(2)}
-            </p>
+          <div className="p10c-figure" style={{ width: '100%' }}>
+            <b style={{ color: '#C6FF1A' }}>{session.scores_amount.toLocaleString()} Scores</b>
+            <small>≈ £{equivalent(session.scores_amount)}</small>
           </div>
 
-          <p style={{ color: secondsLeft < 60 ? '#ef4444' : '#6b7280', fontSize: 13, margin: '0 0 16px' }}>
+          <p className="p10c-status" data-kind={secondsLeft < 60 ? 'err' : undefined} role="timer" style={{ fontVariantNumeric: 'tabular-nums' }}>
             Expires in {mins}:{secs}
           </p>
 
-          <p style={{ color: '#374151', fontSize: 14, marginBottom: 20 }}>
-            Show this to the barman to complete payment
-          </p>
+          <p className="p10c-muted">Show this to the barman to complete payment</p>
 
-          <button
-            onClick={() => { setStep('amount'); setInput(''); setSession(null); }}
-            style={{
-              padding: '10px 24px', borderRadius: 10, border: '1.5px solid #d1d5db',
-              background: '#f9fafb', color: '#374151', fontWeight: 600, cursor: 'pointer',
-            }}
-          >
-            Cancel
-          </button>
+          <button type="button" onClick={reset} className="p10c-btn">Cancel</button>
         </div>
       )}
 
-      {/* Step: confirmed */}
       {step === 'confirmed' && session && (
-        <div style={{ textAlign: 'center', padding: '32px 0' }}>
-          <div style={{ fontSize: 56, marginBottom: 16 }}><Glyph e="white-heavy-check-mark" /></div>
-          <h2 style={{ fontSize: 22, fontWeight: 700, color: '#0A1024', margin: '0 0 8px' }}>Payment confirmed!</h2>
-          <p style={{ color: '#6b7280', fontSize: 15, marginBottom: 24 }}>
-            <strong style={{ color: '#D0112B' }}>{session.scores_amount.toLocaleString()} Scores</strong> spent
+        <div className="p10c-plate p10c-pad" style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }} role="status">
+          <span className="p10c-tag" data-kind="ok">Confirmed</span>
+          <h2 className="p10c-h2" style={{ fontSize: 22, margin: 0 }}>Payment confirmed!</h2>
+          <p className="p10c-muted">
+            <b style={{ color: '#C6FF1A' }}>{session.scores_amount.toLocaleString()} Scores</b> spent
           </p>
-          <button
-            onClick={() => { setStep('amount'); setInput(''); setSession(null); }}
-            style={{
-              padding: '12px 32px', borderRadius: 12, border: 'none',
-              background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 16, cursor: 'pointer',
-            }}
-          >
-            Done
-          </button>
+          <button type="button" onClick={reset} className="p10c-btn primary">Done</button>
         </div>
       )}
 
-      {/* Step: error */}
       {step === 'error' && (
-        <div style={{ textAlign: 'center', padding: '32px 0' }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}><Glyph e="warning-sign" /></div>
-          <p style={{ color: '#374151', fontSize: 15, marginBottom: 24 }}>{errorMsg}</p>
-          <button
-            onClick={() => { setStep('amount'); setErrorMsg(''); }}
-            style={{
-              padding: '12px 32px', borderRadius: 12, border: 'none',
-              background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: 16, cursor: 'pointer',
-            }}
-          >
-            Try again
-          </button>
+        <div className="p10c-plate p10c-pad" style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }} role="alert">
+          <span className="p10c-tag" data-kind="err">Could not complete</span>
+          <p className="p10c-muted">{errorMsg}</p>
+          <button type="button" onClick={() => { setStep('amount'); setErrorMsg(''); }} className="p10c-btn primary">Try again</button>
         </div>
       )}
     </div>

@@ -121,7 +121,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
               <div style={{ fontSize: '18px', fontWeight: 800, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", marginTop: '4px' }}>
                 {count}
               </div>
-              <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+              <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
                 {pct}%
               </div>
             </div>
@@ -133,7 +133,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
       {!resolved ? (
         <>
           <div>
-            <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
               Actual result
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
@@ -156,7 +156,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
                   }}
                 >
                   <span style={{ fontSize: '18px' }}><Glyph e={o.emoji} /></span>
-                  <span style={{ fontSize: '10px', fontWeight: 700, color: selected === o.value ? '#fff' : 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: selected === o.value ? '#fff' : 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
                     {o.label}
                   </span>
                 </button>
@@ -197,7 +197,7 @@ function FixtureResolveCard({ fixture }: { fixture: PendingFixture }) {
           color: '#22c55e',
           fontWeight: 600,
         }}>
-           Resolved — {correctCount} {correctCount === 1 ? 'player' : 'players'} earned 100 Scores
+           Resolved: {correctCount} {correctCount === 1 ? 'player' : 'players'} earned 100 Scores
         </div>
       )}
     </div>

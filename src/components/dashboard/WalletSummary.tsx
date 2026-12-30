@@ -17,7 +17,7 @@ export function WalletSummary({ flexi, reward }: { flexi: number; reward: number
         fontFamily: "'Inter', sans-serif",
       }}>
         <p style={{
-          fontSize: '11px', fontWeight: 600,
+          fontSize: '12px', fontWeight: 600,
           textTransform: 'uppercase', letterSpacing: '1px',
           color: '#C6FF1A', margin: 0,
         }}>Total Scores</p>
@@ -44,7 +44,7 @@ export function WalletSummary({ flexi, reward }: { flexi: number; reward: number
               background: 'rgba(255,255,255,0.03)',
               padding: '12px',
             }}>
-              <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>{label}</p>
+              <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>{label}</p>
               <p style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '20px', color: '#fff', margin: '4px 0 2px' }}>{formatScores(value)}</p>
               <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>{formatGBP(scoresToPence(value))}</p>
             </div>

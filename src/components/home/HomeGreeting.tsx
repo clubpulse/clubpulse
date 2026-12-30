@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { Check, ChevronDown } from 'lucide-react';
 import type { PageRole, RolePage } from '@/lib/nav/role-pages';
 import { setViewedRole } from '@/lib/nav/viewed-role';
+import './player-app.css';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 
 const SYNE = "var(--font-syne), 'Barlow Condensed', sans-serif";
@@ -43,7 +44,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
   };
 
   return (
-    <div className="app-hide-in-app" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+    <div className="app-hide-in-app pa-identity" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
     <span className="app-mark"><BrandLogo variant="symbol" height={40} /></span>
     <div ref={box} style={{ position: 'relative', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <h1 style={{ order: 2, fontFamily: SYNE, fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0, letterSpacing: '-0.02em' }}>{greeting}</h1>
@@ -55,6 +56,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
             aria-haspopup="listbox"
             aria-label={`${current.title}. Switch role`}
             onClick={() => setOpen((v) => !v)}
+            className="pa-role"
             style={{
               order: 1, alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 0', minHeight: '28px',
               background: 'none', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: 500,
@@ -99,7 +101,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
           )}
         </>
       ) : current ? (
-        <p style={{ order: 1, margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.75)' }}>{current.title}</p>
+        <p className="pa-role" style={{ order: 1, margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.75)' }}>{current.title}</p>
       ) : null}
     </div>
     </div>

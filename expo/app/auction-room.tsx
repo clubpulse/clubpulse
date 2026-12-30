@@ -57,8 +57,8 @@ type Payout =
 
 const ROLE_SHORT: Record<Role, string> = { BAT: 'BAT', WK: 'WK', AR: 'A-R', PACE: 'PACE', SPIN: 'SPIN' };
 const ROLE_COLOR: Record<Role, string> = {
-  BAT: colors.brandSky,
-  WK: colors.gold,
+  BAT: colors.forest,
+  WK: '#B45309',
   AR: colors.success,
   PACE: colors.orange,
   SPIN: '#C084FC',
@@ -331,7 +331,7 @@ function Lobby(props: {
 
       <View style={[styles.card, { borderColor: colors.goldBorder }]}>
         <Text style={fonts.title}>Today&apos;s auction</Text>
-        {loading && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.md }} />}
+        {loading && <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.md }} />}
         {statusError && (
           <>
             <Text style={[fonts.small, { marginTop: spacing.sm }]}>{statusError}</Text>
@@ -377,7 +377,7 @@ function Lobby(props: {
         {startError && <Text style={[fonts.small, { color: colors.danger, marginTop: spacing.sm }]}>{startError}</Text>}
         {canPlayDaily && (
           <Pressable onPress={props.onDaily} disabled={starting} style={[styles.primaryBtn, starting && { opacity: 0.6 }]}>
-            {starting ? <ActivityIndicator color={colors.background} /> : <Text style={styles.primaryBtnText}>Play today&apos;s auction</Text>}
+            {starting ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.primaryBtnText}>Play today&apos;s auction</Text>}
           </Pressable>
         )}
       </View>
@@ -453,12 +453,12 @@ function BiddingView(props: {
             <Pressable onPress={props.onToggleFast} accessibilityRole="button"
               accessibilityLabel={props.fast ? 'Auction speed fast. Switch to normal speed.' : 'Auction speed normal. Switch to fast.'}
               style={[styles.modePill, props.fast && { backgroundColor: colors.brandPrimaryDim }]}>
-              <Text style={[styles.modePillText, props.fast && { color: colors.brandSky }]}>
+              <Text style={[styles.modePillText, props.fast && { color: colors.forest }]}>
                 <Ionicons name={props.fast ? 'play-forward' : 'play'} size={11} /> {props.fast ? 'Fast' : 'Normal'}
               </Text>
             </Pressable>
             <View style={[styles.modePill, game.mode === 'daily' && { backgroundColor: colors.goldDim }]}>
-              <Text style={[styles.modePillText, game.mode === 'daily' && { color: colors.gold }]}>
+              <Text style={[styles.modePillText, game.mode === 'daily' && { color: colors.forest }]}>
                 {game.mode === 'daily' ? 'Daily' : 'Practice'}
               </Text>
             </View>
@@ -581,7 +581,7 @@ function BiddingView(props: {
             return (
               <View key={rival.name} style={styles.rivalRow}>
                 <Ionicons name={holding ? 'hammer' : 'shield-outline'} size={13} color={holding ? colors.gold : colors.textSubtle} />
-                <Text style={[styles.rivalName, holding && { color: colors.gold, fontWeight: '700' }]} numberOfLines={1}>
+                <Text style={[styles.rivalName, holding && { color: colors.forest, fontWeight: '700' }]} numberOfLines={1}>
                   {rival.name}
                 </Text>
                 <Text style={fonts.small}>
@@ -670,7 +670,7 @@ function ResultView(props: {
         {payout.state === 'practice' && <Text style={fonts.regular}>Practice game. No Scores for this one.</Text>}
         {payout.state === 'saving' && (
           <View style={styles.cardRow}>
-            <ActivityIndicator size="large" color={colors.gold} />
+            <ActivityIndicator size="large" color={colors.forest} />
             <Text style={fonts.regular}>Checking your result…</Text>
           </View>
         )}
@@ -697,12 +697,12 @@ function ResultView(props: {
         <Text style={fonts.title}>Final table</Text>
         {table.map((row) => (
           <View key={row.team} style={styles.tableRow}>
-            <Text style={[styles.tablePlace, row.team === 0 && { color: colors.gold }]}>{row.place}</Text>
-            <Text style={[fonts.regular, { flex: 1 }, row.team === 0 && { color: colors.gold, fontWeight: '700' }]} numberOfLines={1}>
+            <Text style={[styles.tablePlace, row.team === 0 && { color: colors.forest }]}>{row.place}</Text>
+            <Text style={[fonts.regular, { flex: 1 }, row.team === 0 && { color: colors.forest, fontWeight: '700' }]} numberOfLines={1}>
               {row.name}
             </Text>
             <Text style={fonts.small}>{formatMoney(row.purse)} left</Text>
-            <Text style={[styles.tableScore, row.team === 0 && { color: colors.gold }]}>{row.score}</Text>
+            <Text style={[styles.tableScore, row.team === 0 && { color: colors.forest }]}>{row.score}</Text>
           </View>
         ))}
       </View>
@@ -760,21 +760,21 @@ const styles = StyleSheet.create({
     width: 22, height: 22, borderRadius: 11, backgroundColor: colors.brandPrimaryDim,
     alignItems: 'center', justifyContent: 'center',
   },
-  ruleNumText: { color: colors.brandSky, fontSize: 12, fontWeight: '700' },
+  ruleNumText: { color: colors.forest, fontSize: 12, fontWeight: '700' },
 
   prizeRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   prize: { flex: 1, alignItems: 'center', backgroundColor: colors.goldDim, borderRadius: radius.md, paddingVertical: spacing.md },
-  prizeAmount: { color: colors.gold, fontSize: 16, fontWeight: '800' },
+  prizeAmount: { color: colors.forest, fontSize: 16, fontWeight: '800' },
 
   primaryBtn: {
     backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center', marginTop: spacing.md,
   },
-  primaryBtnText: { color: colors.background, fontSize: 16, fontWeight: '800' },
+  primaryBtnText: { color: colors.ink, fontSize: 16, fontWeight: '800' },
   secondaryBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 13, alignItems: 'center',
     marginTop: spacing.sm,
   },
-  secondaryBtnText: { color: colors.brandSky, fontSize: 15, fontWeight: '700' },
+  secondaryBtnText: { color: colors.forest, fontSize: 15, fontWeight: '700' },
 
   modePill: { backgroundColor: colors.surface2, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   modePillText: { color: colors.textMuted as string, fontSize: 12, fontWeight: '700' },
@@ -784,27 +784,27 @@ const styles = StyleSheet.create({
   pillRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   rolePill: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   rolePillText: { fontSize: 12, fontWeight: '800' },
-  lotName: { color: colors.white, fontFamily: display.heavy, fontSize: 21, marginTop: spacing.sm },
+  lotName: { color: colors.text, fontFamily: display.heavy, fontSize: 21, marginTop: spacing.sm },
   ratingBox: {
     alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface2, borderRadius: radius.md,
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm, minWidth: 68,
   },
-  ratingNum: { color: colors.white, fontFamily: display.heavy, fontSize: 26 },
-  ratingLabel: { color: colors.textMuted as string, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
+  ratingNum: { color: colors.text, fontFamily: display.heavy, fontSize: 26 },
+  ratingLabel: { color: colors.textMuted as string, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   bidBox: { alignItems: 'center', marginTop: spacing.lg, minHeight: 104 },
   callRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 4, minHeight: 26 },
-  bidPrice: { color: colors.gold, fontFamily: display.heavy, fontSize: 34 },
+  bidPrice: { color: colors.forest, fontFamily: display.heavy, fontSize: 34 },
   callText: { color: colors.orange, fontSize: 16, fontWeight: '800' },
 
-  purse: { color: colors.gold, fontSize: 16, fontWeight: '800' },
+  purse: { color: colors.forest, fontSize: 16, fontWeight: '800' },
   slotPlayer: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   slotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: spacing.md },
   slot: {
     width: '18%', height: 46, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.navyBorder, borderStyle: 'dashed',
     alignItems: 'center', justifyContent: 'center',
   },
-  slotRole: { fontSize: 10, fontWeight: '800' },
-  slotRating: { color: colors.white, fontSize: 15, fontWeight: '800' },
+  slotRole: { fontSize: 12, fontWeight: '800' },
+  slotRating: { color: colors.text, fontSize: 15, fontWeight: '800' },
   slotEmpty: { color: colors.textSubtle, fontSize: 18 },
 
   rivalRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 10 },
@@ -822,11 +822,11 @@ const styles = StyleSheet.create({
   },
   passBtnText: { color: colors.text, fontSize: 16, fontWeight: '700' },
   bidBtn: { flex: 2, borderRadius: radius.md, backgroundColor: colors.gold, paddingVertical: 16, alignItems: 'center' },
-  bidBtnText: { color: colors.background, fontSize: 18, fontWeight: '800' },
+  bidBtnText: { color: colors.ink, fontSize: 18, fontWeight: '800' },
 
   tableRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
   tablePlace: { color: colors.textMuted as string, fontSize: 15, fontWeight: '800', width: 20 },
-  tableScore: { color: colors.white, fontSize: 16, fontWeight: '800', width: 48, textAlign: 'right' },
+  tableScore: { color: colors.text, fontSize: 16, fontWeight: '800', width: 48, textAlign: 'right' },
 
   objectiveWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: spacing.md },
   objectiveRow: { flexDirection: 'row', alignItems: 'center', gap: 6, width: '50%', marginTop: 6 },

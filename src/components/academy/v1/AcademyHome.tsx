@@ -10,7 +10,7 @@ import { featuredBite, readLabel } from '@/lib/academy/cricket-iq';
 import { loadIqCompleted } from '@/lib/academy/iq-service';
 import { ukToday } from '@/lib/utils/uk-date';
 import { PillarBadge } from '@/components/academy/iq/ui';
-import { Ring, card, eyebrow, primaryButton } from '@/components/academy/v1/ui';
+import '@/components/v8/v8.css';
 
 export async function AcademyHome({ userId }: { userId: string }) {
   const [age, rows, iqCompleted] = await Promise.all([getAgeInfo(userId), loadProgress(userId), loadIqCompleted(userId)]);
@@ -23,42 +23,69 @@ export async function AcademyHome({ userId }: { userId: string }) {
   const iqDone = iqCompleted.includes(iqToday.id);
   const nextAt = next ? trackOf(next.id) : null;
   const nextLabel = next && nextAt ? `${nextAt.level.title} ${nextAt.track.title} ${nextAt.index + 1}` : null;
+  return <AcademyHomeView band={age.band} levels={levels} next={next ? { id: next.id } : null} nextLabel={nextLabel} started={started} iqToday={iqToday} iqDone={iqDone} />;
+}
+
+type HomeLevel = { key: string; unlocked: boolean; passed: number; written: number; total: number };
+
+/** The Academy home as pure presentation: the same markup the page renders, so the development preview can show it with synthetic values. */
+export function AcademyHomeView({ band, levels, next, nextLabel, started, iqToday, iqDone }: {
+  band: keyof typeof BAND_LABELS | null; levels: HomeLevel[]; next: { id: string } | null; nextLabel: string | null; started: boolean;
+  iqToday: ReturnType<typeof featuredBite>; iqDone: boolean;
+}) {
   return (
-    <section data-academy-screen="A1" style={{ display: 'grid', gap: 18 }} aria-label="Academy levels">
-      <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.8)' }}>Your group: <strong>{age.band ? BAND_LABELS[age.band] : ''}</strong>. You can change your age in Profile.</p>
-      {next && (
-        <Link href={`/academy/lesson/${next.id}`} style={primaryButton} data-academy-continue={next.id}>
-          {started ? 'Continue' : 'Start'} {nextLabel}
-        </Link>
-      )}
-      <Link href={`/academy/iq/${iqToday.id}`} data-academy-iq-today={iqToday.id} style={{ ...card, display: 'grid', gap: 6, textDecoration: 'none', color: '#fff', borderLeftColor: iqDone ? 'rgba(255,255,255,0.2)' : '#2DD4BF' }}>
-        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-          <span style={{ ...eyebrow, color: '#2DD4BF' }}>Today&apos;s Cricket IQ</span>
+    <section data-academy-screen="A1" className="v8-acad" aria-label="Academy levels">
+      <div className="v8-acad-lead">
+        <div className="v8-acad-lead-copy">
+          <p className="v8-eyebrow" data-tone="teal">Academy</p>
+          <h2 className="v8-h1">Learn the game properly.</h2>
+          <p className="v8-lede">Your group: <strong>{band ? BAND_LABELS[band] : ''}</strong>. You can change your age in Profile.</p>
+        </div>
+        {next && (
+          <Link href={`/academy/lesson/${next.id}`} className="v8-btn" data-variant="primary" data-academy-continue={next.id}>
+            {started ? 'Continue' : 'Start'} {nextLabel}
+          </Link>
+        )}
+      </div>
+
+      <Link href={`/academy/iq/${iqToday.id}`} data-academy-iq-today={iqToday.id} className="v8-iq">
+        <span className="v8-iq-head">
+          <span className="v8-eyebrow v8-iq-kicker">Today&apos;s Cricket IQ</span>
           <PillarBadge pillar={iqToday.pillar} />
         </span>
-        <strong style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{iqToday.title}</strong>
-        <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)' }}>{iqToday.rule}</span>
-        <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>{iqDone ? 'Done today. Open it again any time.' : `${readLabel(iqToday)} read`}</span>
+        <strong className="v8-iq-title">{iqToday.title}</strong>
+        <span className="v8-iq-rule">{iqToday.rule}</span>
+        <span className="v8-iq-meta">{iqDone ? 'Done today. Open it again any time.' : `${readLabel(iqToday)} read`}</span>
       </Link>
-      {levels.map((lv, i) => {
-        const level = LEVELS.find((l) => l.key === lv.key)!;
-        // The next level lights up once it opens and nothing in it has been passed yet
-        const highlight = i > 0 && lv.unlocked && lv.passed === 0 && lv.written > 0;
-        return (
-          <Link key={lv.key} href={`/academy/level/${lv.key}`} data-academy-level={lv.key} data-level-unlocked={lv.unlocked ? 'true' : 'false'}
-            style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: '#fff', borderLeftColor: highlight ? '#C6FF1A' : 'rgba(255,255,255,0.2)' }}>
-            <Ring value={lv.total ? lv.passed / lv.total : 0} label={`${lv.passed} of ${lv.total} lessons passed`} />
-            <div style={{ flex: 1, display: 'grid', gap: 2 }}>
-              <strong style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{level.title}</strong>
-              <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>
-                {lv.unlocked ? (lv.written ? `${lv.passed} of ${lv.total} lessons passed` : 'Lessons coming soon') : (lv.key === 'club' ? 'Finish Foundation to unlock' : 'Finish Club to unlock')}
-              </span>
-            </div>
-            {!lv.unlocked && <Glyph e="lock" size={22} motion="none" />}
-          </Link>
-        );
-      })}
-      {!started && <p style={{ ...eyebrow, color: 'rgba(255,255,255,0.6)' }}>Foundation is open. Club and Performance open as you go.</p>}
+
+      <div>
+        <div className="v8-section-head"><h3 className="v8-eyebrow">Levels</h3></div>
+        <ol className="v8-levels">
+          {levels.map((lv, i) => {
+            const level = LEVELS.find((l) => l.key === lv.key)!;
+            const highlight = i > 0 && lv.unlocked && lv.passed === 0 && lv.written > 0;
+            const state = !lv.unlocked ? 'locked' : lv.passed > 0 && lv.passed === lv.total ? 'complete' : highlight ? 'next' : 'open';
+            return (
+              <li key={lv.key}>
+                <Link href={`/academy/level/${lv.key}`} data-academy-level={lv.key} data-level-unlocked={lv.unlocked ? 'true' : 'false'} data-state={state} className="v8-level">
+                  <span className="v8-num v8-level-n" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                  <span className="v8-level-body">
+                    <strong className="v8-level-title">{level.title}</strong>
+                    <span className="v8-level-sub">
+                      {lv.unlocked ? (lv.written ? `${lv.passed} of ${lv.total} lessons passed` : 'Lessons coming soon') : (lv.key === 'club' ? 'Finish Foundation to unlock' : 'Finish Club to unlock')}
+                    </span>
+                    {lv.total > 0 && <span className="v8-seg" role="img" aria-label={`${lv.passed} of ${lv.total} lessons passed`}>{Array.from({ length: lv.total }, (_, n) => <i key={n} className={n < lv.passed ? 'on' : undefined} />)}</span>}
+                  </span>
+                  <span className="v8-level-state">
+                    {!lv.unlocked ? (<><Glyph e="lock" size={18} motion="none" /><span>Locked</span></>) : <span>{state === 'complete' ? 'Complete' : state === 'next' ? 'Next level' : lv.passed > 0 ? 'In progress' : 'Open'}</span>}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      {!started && <p className="v8-drill">Foundation is open. Club and Performance open as you go.</p>}
     </section>
   );
 }

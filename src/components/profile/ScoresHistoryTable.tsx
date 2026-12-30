@@ -1,7 +1,7 @@
-import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { formatScores, formatDate } from '@/lib/utils/format';
 import type { WalletTransaction, WalletTransactionKind } from '@/lib/types/scores';
+import '@/components/phase09b/p9b.css';
 
 const KIND_LABEL: Record<WalletTransactionKind, string> = {
   performance:  'Performance',
@@ -11,37 +11,41 @@ const KIND_LABEL: Record<WalletTransactionKind, string> = {
   redemption:   'Redeemed',
 };
 
+/** Ledger of Scores activity. The direction label comes only from the sign of the recorded amount. */
 export function ScoresHistoryTable({ items }: { items: WalletTransaction[] }) {
   return (
     <Card title="Scores history">
-      {items.length === 0 ? (
-        <p className="text-sm text-neutral-500">No Scores activity yet.</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-neutral-800 text-xs uppercase text-neutral-500">
-                <th className="py-2 pr-4 font-medium">Date</th>
-                <th className="py-2 pr-4 font-medium">What</th>
-                <th className="py-2 pr-4 font-medium">Type</th>
-                <th className="py-2 text-right font-medium">Scores</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-900">
-              {items.map((item) => (
-                <tr key={item.id}>
-                  <td className="whitespace-nowrap py-2.5 pr-4 text-neutral-400">{formatDate(item.occurred_at)}</td>
-                  <td className="py-2.5 pr-4 text-white">{item.title}</td>
-                  <td className="py-2.5 pr-4"><Badge tone={item.amount < 0 ? 'red' : 'neutral'}>{KIND_LABEL[item.kind]}</Badge></td>
-                  <td className={`py-2.5 text-right font-semibold tabular-nums ${item.amount >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                    {item.amount >= 0 ? '+' : ''}{formatScores(item.amount)}
-                  </td>
+      <div className="p9b" style={{ maxWidth: 'none' }}>
+        {items.length === 0 ? (
+          <p style={{ margin: 0, fontSize: 13, color: '#3d4440' }}>No Scores activity yet.</p>
+        ) : (
+          <div className="p9b-tablewrap" role="region" aria-label="Scores history" tabIndex={0}>
+            <table className="p9b-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">What</th>
+                  <th scope="col">Type</th>
+                  <th scope="col" className="num">Scores</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {items.map((item) => {
+                  const dir = item.amount >= 0 ? 'in' : 'out';
+                  return (
+                    <tr key={item.id}>
+                      <td className="date">{formatDate(item.occurred_at)}</td>
+                      <td>{item.title}</td>
+                      <td><span className="p9b-dir" data-dir={dir}>{KIND_LABEL[item.kind]}</span></td>
+                      <td className="num p9b-amt" data-dir={dir}>{item.amount >= 0 ? '+' : ''}{formatScores(item.amount)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </Card>
   );
 }

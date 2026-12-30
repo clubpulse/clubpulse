@@ -124,7 +124,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
             background: '#121A36', border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '12px', padding: '16px',
           }}>
-            <p style={{ margin: '0 0 6px', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)' }}>
+            <p style={{ margin: '0 0 6px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.72)' }}>
               {s.label}
             </p>
             <p style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '28px', color: '#fff' }}>
@@ -144,13 +144,13 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
           <div>
-            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '0 0 6px' }}>How members get cards</p>
+            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '0 0 6px' }}>How members get cards</p>
             <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', margin: 0, lineHeight: 1.5 }}>
               Cards are earned, never bought: the tasks you choose below, a seven-day check-in streak, a Scores milestone, or a card you award.
             </p>
           </div>
           <div>
-            <label style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', display: 'block', marginBottom: '6px' }}>
+            <label style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', display: 'block', marginBottom: '6px' }}>
               A card every N Scores earned (optional)
             </label>
             <input
@@ -208,7 +208,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
                     aria-label={`${def.label}: completions per card`}
                   />
                 </label>
-                <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', flex: 1, minWidth: '180px' }}>{def.help}</span>
+                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', flex: 1, minWidth: '180px' }}>{def.help}</span>
               </div>
             );
           })}
@@ -235,13 +235,13 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
         <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '14px', color: '#fff', margin: '0 0 4px' }}>
           Prize Pool
         </h2>
-        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '0 0 16px' }}>
+        <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '0 0 16px' }}>
           Prizes are selected by weighted random draw. Higher weight = more likely.
         </p>
 
         {prizes.length === 0 && (
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', marginBottom: '16px' }}>
-            No prizes configured yet — add your first prize below.
+            No prizes configured yet. Add your first prize below.
           </p>
         )}
 
@@ -257,18 +257,18 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
                   opacity: p.is_active ? 1 : 0.5,
                 }}>
                   <span style={{
-                    fontSize: '11px', fontWeight: 700,
+                    fontSize: '12px', fontWeight: 700,
                     color: PRIZE_TYPE_COLOR[p.prize_type],
                     minWidth: '90px',
                   }}>
                     {PRIZE_TYPE_LABELS[p.prize_type]}
                   </span>
                   <span style={{ fontSize: '13px', color: '#fff', flex: 1 }}>{p.label}</span>
-                  <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', minWidth: '60px', textAlign: 'right' }}>
+                  <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', minWidth: '60px', textAlign: 'right' }}>
                     wt {p.weight} · {pct}%
                   </span>
                   {p.weekly_cap != null && (
-                    <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)' }}>
+                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                       cap {p.weekly_cap}/wk
                     </span>
                   )}
@@ -290,7 +290,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
           paddingTop: '16px',
           display: 'flex', flexDirection: 'column', gap: '12px',
         }}>
-          <p style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
+          <p style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
             Add prize
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -381,7 +381,7 @@ export function AdminScratchCardsPanel({ clubId, config, prizes: initialPrizes, 
                 <span style={{ color: c.status === 'scratched' ? '#4ade80' : '#facc15' }}>
                   {c.status === 'scratched' ? '✓' : 'hourglass-with-flowing-sand'}
                 </span>
-                <span style={{ flex: 1, fontFamily: 'monospace', fontSize: '10px', color: 'rgba(255,255,255,0.2)' }}>
+                <span style={{ flex: 1, fontFamily: 'monospace', fontSize: '12px', color: 'rgba(255,255,255,0.2)' }}>
                   {c.id.slice(0, 8)}
                 </span>
                 <span>{c.source}</span>
@@ -410,7 +410,7 @@ const inputStyle: React.CSSProperties = {
 };
 
 const labelStyle: React.CSSProperties = {
-  fontSize: '11px', color: 'rgba(255,255,255,0.72)',
+  fontSize: '12px', color: 'rgba(255,255,255,0.72)',
   display: 'block', marginBottom: '6px',
 };
 

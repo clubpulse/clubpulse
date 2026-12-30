@@ -61,7 +61,7 @@ export default async function CoachManagementPage() {
             >
               <p
                 style={{
-                  fontSize: '10px',
+                  fontSize: '12px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.8px',
                   color: 'rgba(255,255,255,0.3)',

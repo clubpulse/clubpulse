@@ -2,7 +2,7 @@
 
 This is the Expo side of the December 2026 launch restructure. **This pull request does not run an EAS build, an OTA update or a store submit, and it applies no database migration.** Nothing here is shipped until Ishwar says so.
 
-Version stays **1.0.0**. `app.json` says build 13 (`ios.buildNumber`, `android.versionCode`), but with `appVersionSource: remote` and `autoIncrement` in `eas.json` the number EAS uses comes from its own counter, which is already past 13. The number in the file is only a label; check the number EAS reports when a build starts.
+Version is **1.1.0** (SDK 57 runtime, `runtimeVersion` 1.1.0; bumped in `076abd11` on 17 December 2026 and asserted by tests; owner confirmed, RC1). `app.json` says build 13 (`ios.buildNumber`, `android.versionCode`), but with `appVersionSource: remote` and `autoIncrement` in `eas.json` the number EAS uses comes from its own counter, which is already past 13. The number in the file is only a label; check the number EAS reports when a build starts.
 
 ## What the app shows
 
@@ -56,7 +56,7 @@ Supabase Auth captcha applies to the whole project, including this app. Sign-in,
 
 ## App Store notes
 
-- Community is off in this build. Before a build that turns it on, update the App Privacy answers and the age rating, and add the moderation contact.
+- Community is **on** in the development, preview and production profiles of `eas.json` (`c3c5f2a2`, 17 December 2026; owner approved retaining it, RC1, subject to safeguarding verification: under-18s see the locked screen, the pages and API refuse them without consent, see `COMMUNITY.md`). Keep the App Privacy answers, the age rating and the moderation contact in step with that. Before a build that turns it on, update the App Privacy answers and the age rating, and add the moderation contact.
 - Wellness screens save a readiness score, a recovery log and a sharing choice to the person's account (linked to the user, not used for tracking). General wellbeing information, not medical advice.
 - Review notes: a demo account is in `scripts/seed-demo-club.ts` (demo project only).
 

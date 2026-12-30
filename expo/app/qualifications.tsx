@@ -1,9 +1,8 @@
+// Qualifications: log a course you have completed. Phase 10B: presentation only. The screen shows what the
+// person has logged and makes no claim about verification.
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { ActivityIndicator } from '../components/LogoLoader';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError } from '../lib/api';
-import { colors, fonts, radius, spacing } from '../constants/theme';
+import { Btn, EmptyState, Field, LoadingState, Notice, Row, RowList, SectionLabel, WsPage } from '../components/workspaces/Kit';
 
 type Course = { id: string; name: string; category: string };
 type Mine = { id: string; completed_date: string; course: { name: string } | { name: string }[] | null };
@@ -35,29 +34,29 @@ export default function QualificationsScreen() {
   }
 
   const nameOf = (q: Mine) => Array.isArray(q.course) ? q.course[0]?.name : q.course?.name;
+  const mine = data?.mine ?? [];
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
-        <Text style={fonts.heading}>Qualifications</Text>
-        <Text style={fonts.small}>Log a course you have completed.</Text>
-        {data?.unavailable && <Text style={fonts.small}>{data.unavailable}</Text>}
-        {!data?.clubId && data && <Text style={fonts.small}>Join a club before you log a qualification.</Text>}
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} />}
-        {error && <Text style={{ color: colors.danger }}>{error}</Text>}
-        {notice && <Text style={{ color: colors.success }}>{notice}</Text>}
-        <Text style={fonts.title}>Yours</Text>
-        {(data?.mine ?? []).map((q) => <Text key={q.id} style={fonts.regular}>{nameOf(q) ?? 'Course'} · {q.completed_date}</Text>)}
-        {(data?.mine ?? []).length === 0 && <Text style={fonts.small}>Nothing logged yet.</Text>}
-        {!!data?.courses.length && (
-          <View style={{ gap: 8 }}>
-            <Text style={fonts.title}>Log one</Text>
-            <Text style={fonts.regular}>{data.courses[course]?.name}</Text>
-            <Pressable onPress={() => setCourse((n) => (n + 1) % data.courses.length)}><Text style={{ color: colors.brandSky }}>Next course</Text></Pressable>
-            <TextInput value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.textSubtle} style={{ borderWidth: 1, borderColor: colors.navyBorder, borderRadius: radius.md, color: colors.text, padding: 10 }} />
-            <Pressable onPress={log} style={{ backgroundColor: colors.gold, borderRadius: radius.md, padding: 12, alignItems: 'center' }}><Text style={{ fontWeight: '800', color: colors.background }}>Save</Text></Pressable>
-          </View>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+    <WsPage title="Qualifications" intro="Log a course you have completed.">
+      {data?.unavailable && <Notice tone="warn">{data.unavailable}</Notice>}
+      {!data?.clubId && data && <Notice tone="info">Join a club before you log a qualification.</Notice>}
+      {!data && !error && <LoadingState label="Loading qualifications" />}
+      {!!error && <Notice tone="bad">{error}</Notice>}
+      {!!notice && <Notice tone="good">{notice}</Notice>}
+      <SectionLabel>Yours</SectionLabel>
+      {mine.length > 0 ? (
+        <RowList>
+          {mine.map((q, i) => <Row key={q.id} title={nameOf(q) ?? 'Course'} sub={q.completed_date} last={i === mine.length - 1} />)}
+        </RowList>
+      ) : <EmptyState title="Nothing logged yet" />}
+      {!!data?.courses.length && (
+        <>
+          <SectionLabel>Log one</SectionLabel>
+          <Row title={data.courses[course]?.name ?? ''} sub="Selected course" last />
+          <Btn label="Next course" onPress={() => setCourse((n) => (n + 1) % data.courses.length)} />
+          <Field label="Date completed" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" hint="Year, month, day." autoCapitalize="none" keyboardType="numbers-and-punctuation" />
+          <Btn label="Save" kind="primary" full onPress={log} />
+        </>
+      )}
+    </WsPage>
   );
 }

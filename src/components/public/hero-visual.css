@@ -1,0 +1,22 @@
+/* Hero visuals: fixed grids, no overlap. Pillar hero layout (copy left, visual right) lives in .pp-hero2. */
+.pub .hv{display:grid;gap:12px;min-width:0;width:100%}
+.pub .hv .pp-shot,.pub .hv .pp-shot-box{min-width:0}
+.pub .hv .pp-shot figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pub .hv .pp-shot-box{border:1px solid rgba(0,0,0,.18);box-shadow:none;border-radius:4px}
+.pub .hv-asset{margin:0}.pub .hv-asset img{display:block;width:100%;height:auto;border-radius:4px}
+.pub .hv-card{margin:0;padding:16px;background:#0d1424;color:#f5f4ef;border-top:3px solid var(--pub-lime);border-radius:2px;display:grid}
+.pub .hv-card div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+.pub .hv-card div:first-child{border-top:0}.pub .hv-card dt{font-size:14px;color:rgba(245,244,239,.75)}.pub .hv-card dd{margin:0;font-weight:700;font-size:15px;text-align:right}
+.pub .hv-parents{grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-template-rows:auto auto}
+.pub .hv-parents .hv-a{grid-row:1 / span 2}.pub .hv-parents .hv-b{grid-column:2}.pub .hv-parents .hv-c{grid-column:2}
+.pub .hv-parents .hv-a .pp-shot-box{height:100%;aspect-ratio:auto!important;min-height:280px}
+.pub .hv-academy{grid-template-columns:minmax(0,1fr)}
+.pub .hv-wellness{grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:start}
+.pub .hv-community{grid-template-columns:minmax(0,1fr);align-content:start}
+@media (max-width:480px){.pub .hv-wellness,.pub .hv-community{grid-template-columns:minmax(0,1fr)}.pub .hv-wellness .pp-shot-box{aspect-ratio:auto!important}}
+
+/* Pillar and Parents hero: balanced grid, capped headline */
+.pub .pp-hero2{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+@media (min-width:1024px){.pub .pp-hero2{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.pub .pp-hero2>*{min-width:0}
+.pub .pp-hero2 h1{font-size:clamp(44px,calc(24px + 5.2vw),104px);line-height:.92;overflow-wrap:break-word}

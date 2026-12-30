@@ -21,7 +21,7 @@ const QUICK_COMMENTS: Array<{ label: string; message: string; event_type: EventT
   { label: 'Four!', message: 'FOUR! Ball races to the boundary.', event_type: 'boundary' },
   { label: 'Six!', message: 'SIX! That\'s gone all the way!', event_type: 'six' },
   { label: 'Wicket!', message: 'WICKET! That\'s a huge moment.', event_type: 'wicket' },
-  { label: 'Maiden', message: 'Maiden over — tight bowling.', event_type: 'update' },
+  { label: 'Maiden', message: 'Maiden over: tight bowling.', event_type: 'update' },
 ];
 
 export function ScorerPanel({ scorecard, players, onUpdate }: Props) {
@@ -154,7 +154,7 @@ export function ScorerPanel({ scorecard, players, onUpdate }: Props) {
   };
 
   const labelStyle: React.CSSProperties = {
-    color: 'rgba(255,255,255,0.72)', fontSize: '11px', fontWeight: 600,
+    color: 'rgba(255,255,255,0.72)', fontSize: '12px', fontWeight: 600,
     textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '4px', display: 'block',
   };
 

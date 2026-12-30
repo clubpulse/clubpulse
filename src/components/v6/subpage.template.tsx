@@ -481,7 +481,7 @@ export function renderSubpage(v: any, C: any) {
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                           <path d="M7 11V20H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19c1.2 0 2 1 1.8 2.2l-1.2 6A2 2 0 0 1 17.6 20H7" />
                                         </svg>
-                                        Respect
+                                        Applaud
                                       </span>
                                       <span style={css(`display:inline-flex;align-items:center;gap:6px;min-height:28px`)}>
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

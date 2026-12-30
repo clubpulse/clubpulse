@@ -135,7 +135,7 @@ export default async function QualificationsPage() {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#fff' }}>{course.name}</p>
                         {course.description && (
-                          <p style={{ margin: '2px 0 0', fontSize: 11, color: 'rgba(255,255,255,0.72)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <p style={{ margin: '2px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.72)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {course.description}
                           </p>
                         )}
@@ -143,7 +143,7 @@ export default async function QualificationsPage() {
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, flexShrink: 0 }}>
                         <span style={{ fontSize: 13, fontWeight: 700, color: '#f87171' }}>+{course.creds_reward}</span>
                         {course.validity_months && (
-                          <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)' }}>Renews {course.validity_months}mo</span>
+                          <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>Renews {course.validity_months}mo</span>
                         )}
                       </div>
                     </div>

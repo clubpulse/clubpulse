@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { LENGTHS, LENGTH_LABEL, LINES, LINE_LABEL, groupCount, wagonEnd, type Hand, type NetLabBall } from '../../lib/net-lab';
-import { colors, fonts, radius } from '../../constants/theme';
+import { fonts } from '../../constants/theme';
 
 export function PitchMap({ balls, hand, selected, onSelect }: {
   balls: NetLabBall[];
@@ -96,17 +96,17 @@ export function WagonWheel({ balls, hand, selected, onSelect }: {
           );
         })}
       </View>
-      <Text style={fonts.small}>Simulated / projected</Text>
+      <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>Simulated / projected</Text>
     </View>
   );
 }
 
-const card = { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 8 } as const;
-const heading = { fontFamily: 'BarlowCondensed_700Bold', color: colors.white, fontSize: 15 } as const;
-const pitch = { height: 260, borderRadius: 8, backgroundColor: 'rgba(198,255,26,0.08)', borderWidth: 1, borderColor: colors.border, overflow: 'hidden' as const };
-const stripTop = { position: 'absolute' as const, left: 0, right: 0, top: 36, height: 1, backgroundColor: colors.border };
-const stripBottom = { position: 'absolute' as const, left: 0, right: 0, bottom: 36, height: 1, backgroundColor: colors.border };
-const endLabel = { position: 'absolute' as const, top: 6, left: 0, right: 0, textAlign: 'center' as const, color: colors.textMuted, fontSize: 11 };
-const ground = { width: 220, height: 220, alignSelf: 'center' as const, borderRadius: 110, backgroundColor: 'rgba(198,255,26,0.06)', borderWidth: 1, borderColor: colors.border, overflow: 'hidden' as const };
-const inner = { position: 'absolute' as const, left: 48, right: 48, top: 28, bottom: 28, borderRadius: 80, borderWidth: 1, borderColor: colors.border };
+const card = { backgroundColor: '#161816', borderRadius: 4, borderWidth: 1, borderColor: 'rgba(245,244,239,0.16)', padding: 12, gap: 8 } as const;
+const heading = { fontFamily: 'BarlowCondensed_700Bold', color: '#F5F4EF', fontSize: 15 } as const;
+const pitch = { height: 260, borderRadius: 4, backgroundColor: 'rgba(198,255,26,0.08)', borderWidth: 1, borderColor: 'rgba(245,244,239,0.16)', overflow: 'hidden' as const };
+const stripTop = { position: 'absolute' as const, left: 0, right: 0, top: 36, height: 1, backgroundColor: 'rgba(245,244,239,0.16)' };
+const stripBottom = { position: 'absolute' as const, left: 0, right: 0, bottom: 36, height: 1, backgroundColor: 'rgba(245,244,239,0.16)' };
+const endLabel = { position: 'absolute' as const, top: 6, left: 0, right: 0, textAlign: 'center' as const, color: 'rgba(245,244,239,0.74)', fontSize: 11 };
+const ground = { width: 220, height: 220, alignSelf: 'center' as const, borderRadius: 110, backgroundColor: 'rgba(198,255,26,0.06)', borderWidth: 1, borderColor: 'rgba(245,244,239,0.16)', overflow: 'hidden' as const };
+const inner = { position: 'absolute' as const, left: 48, right: 48, top: 28, bottom: 28, borderRadius: 80, borderWidth: 1, borderColor: 'rgba(245,244,239,0.16)' };
 const pitchMark = { position: 'absolute' as const, left: 100, top: 78, width: 20, height: 64, borderRadius: 3, backgroundColor: 'rgba(198,255,26,0.18)' };

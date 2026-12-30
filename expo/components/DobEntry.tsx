@@ -46,7 +46,7 @@ export function DobEntry({ onSaved }: { onSaved: () => void }) {
           autoCapitalize="none" autoComplete="email" keyboardType="email-address" autoCorrect={false} style={styles.input} />
       ) : null}
       {error ? <Text style={{ color: '#f87171' }}>{error}</Text> : null}
-      <Pressable onPress={save} disabled={saving} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.white, alignSelf: 'flex-start' }]}>
+      <Pressable onPress={save} disabled={saving} accessibilityRole="button" style={[styles.btn, { backgroundColor: colors.text, alignSelf: 'flex-start' }]}>
         {saving ? <ActivityIndicator color="#0A1024" /> : <Text style={[styles.btnText, { color: '#0A1024' }]}>Save</Text>}
       </Pressable>
     </View>
@@ -55,9 +55,9 @@ export function DobEntry({ onSaved }: { onSaved: () => void }) {
 
 const styles = StyleSheet.create({
   input: {
-    backgroundColor: 'rgba(255,255,255,0.08)', color: colors.white, borderRadius: radius.md, borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)', paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16,
+    backgroundColor: '#FFFFFF', color: colors.text, borderRadius: radius.md, borderWidth: 1,
+    borderColor: 'rgba(16,18,17,0.18)', paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, minHeight: 48,
   },
-  btn: { borderRadius: radius.md, paddingVertical: 11, paddingHorizontal: 18 },
+  btn: { borderRadius: radius.md, minHeight: 48, justifyContent: 'center', paddingHorizontal: 20 },
   btnText: { fontSize: 14, fontWeight: '700' },
 });

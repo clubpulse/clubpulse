@@ -38,7 +38,7 @@ export default async function ScoutModePage({ searchParams }: Props) {
            Scout Mode
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
-          Generate anonymous performance reports — players become Alpha, Beta, Gamma…
+          Generate anonymous performance reports: players become Alpha, Beta, Gamma…
         </p>
       </div>
 
@@ -75,7 +75,7 @@ export default async function ScoutModePage({ searchParams }: Props) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <span style={{ fontWeight: 600, fontSize: '14px', color: '#fff' }}>{s.session_name}</span>
                       <span style={{
-                        fontSize: '10px', fontWeight: 600, letterSpacing: '0.5px',
+                        fontSize: '12px', fontWeight: 600, letterSpacing: '0.5px',
                         padding: '2px 8px', borderRadius: '20px',
                         background: s.is_active ? 'rgba(34,197,94,0.1)' : 'rgba(255,255,255,0.06)',
                         color: s.is_active ? '#4ade80' : 'rgba(255,255,255,0.3)',
@@ -87,7 +87,7 @@ export default async function ScoutModePage({ searchParams }: Props) {
                     <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
                       {s.date_from} → {s.date_to}
                     </p>
-                    <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.2)', fontFamily: 'monospace', wordBreak: 'break-all' }}>
+                    <p style={{ margin: '6px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.2)', fontFamily: 'monospace', wordBreak: 'break-all' }}>
                       Share: {shareUrl}
                     </p>
                   </div>
@@ -140,7 +140,7 @@ export default async function ScoutModePage({ searchParams }: Props) {
           {sessionData.success ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <h2 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '15px', color: '#fff', margin: 0 }}>
-                Anonymous performance — {sessionData.session.session_name}
+                Anonymous performance: {sessionData.session.session_name}
               </h2>
               <ScoutDataTable
                 stats={sessionData.data}

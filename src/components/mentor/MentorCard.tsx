@@ -89,7 +89,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
               border: '1px solid rgba(198,255,26,0.4)',
               borderRadius: '20px',
               padding: '3px 10px',
-              fontSize: '11px',
+              fontSize: '12px',
               color: '#f87171',
               fontWeight: 600,
               whiteSpace: 'nowrap',
@@ -104,7 +104,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
           {mentor.batting_style && (
             <span style={{
               background: 'rgba(255,255,255,0.06)', borderRadius: '8px',
-              padding: '3px 9px', fontSize: '11px', color: 'rgba(255,255,255,0.6)',
+              padding: '3px 9px', fontSize: '12px', color: 'rgba(255,255,255,0.6)',
             }}>
               Bat: {STYLE_LABELS[mentor.batting_style] ?? mentor.batting_style}
             </span>
@@ -112,7 +112,7 @@ export function MentorCard({ mentor, clubId, alreadyRequested = false }: Props) 
           {mentor.bowling_style && mentor.bowling_style !== 'none' && (
             <span style={{
               background: 'rgba(255,255,255,0.06)', borderRadius: '8px',
-              padding: '3px 9px', fontSize: '11px', color: 'rgba(255,255,255,0.6)',
+              padding: '3px 9px', fontSize: '12px', color: 'rgba(255,255,255,0.6)',
             }}>
               Bowl: {STYLE_LABELS[mentor.bowling_style] ?? mentor.bowling_style}
             </span>

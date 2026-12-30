@@ -44,25 +44,25 @@ export default async function FinanceAdminPage() {
       {/* Stat tiles */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
         <div style={tileStyle}>
-          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+          <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
             Total Income
           </p>
           <p style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '28px', color: '#22c55e', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
             {stats ? formatPence(stats.total_income_pence) : '—'}
           </p>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', margin: '4px 0 0' }}>{stats?.income_count ?? 0} entries</p>
+          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: '4px 0 0' }}>{stats?.income_count ?? 0} entries</p>
         </div>
         <div style={tileStyle}>
-          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+          <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
             Total Expenses
           </p>
           <p style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '28px', color: '#ef4444', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
             {stats ? formatPence(stats.total_expense_pence) : '—'}
           </p>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', margin: '4px 0 0' }}>{stats?.expense_count ?? 0} entries</p>
+          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: '4px 0 0' }}>{stats?.expense_count ?? 0} entries</p>
         </div>
         <div style={tileStyle}>
-          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+          <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
             Net Balance
           </p>
           <p style={{

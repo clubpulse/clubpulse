@@ -29,8 +29,8 @@ export function statusPill(status: VerificationStatus, coachName?: string | null
 export const canSubmit = (status: VerificationStatus) => status === 'draft' || status === 'changes_requested';
 
 export const TONES: Record<PillTone, { bg: string; fg: string; border: string }> = {
-  lime: { bg: 'rgba(198,255,26,0.14)', fg: '#C6FF1A', border: 'rgba(198,255,26,0.5)' },
-  cream: { bg: 'rgba(240,226,190,0.14)', fg: '#F0E2BE', border: 'rgba(240,226,190,0.5)' },
-  pink: { bg: 'rgba(248,80,154,0.14)', fg: '#F8509A', border: 'rgba(248,80,154,0.55)' },
-  plain: { bg: 'rgba(255,255,255,0.08)', fg: '#FFFFFF', border: 'rgba(255,255,255,0.25)' },
+  lime: { bg: 'rgba(198,255,26,0.22)', fg: '#10251E', border: 'rgba(16,37,30,0.35)' },
+  cream: { bg: '#F0E2BE', fg: '#0A1024', border: 'rgba(16,18,17,0.18)' },
+  pink: { bg: 'rgba(248,80,154,0.14)', fg: '#9D174D', border: 'rgba(157,23,77,0.35)' },
+  plain: { bg: '#F5F4EF', fg: '#101211', border: 'rgba(16,18,17,0.18)' },
 };

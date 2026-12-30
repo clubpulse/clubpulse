@@ -180,12 +180,12 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
               ); })}
             </div>
           </div>
-          {notes.length > 0 && <ul aria-label="What is not clear" className="flex flex-wrap gap-2">{notes.map((n) => <li key={n} role="note" className="rounded-full bg-[#0F1730] px-3 py-1 text-xs font-semibold text-[#F0E2BE] ring-1 ring-white/10">{n}</li>)}</ul>}
+          {notes.length > 0 && <ul aria-label="What is not clear" className="flex flex-wrap gap-2">{notes.map((n) => <li key={n} className="rounded-full bg-[#0F1730] px-3 py-1 text-xs font-semibold text-[#F0E2BE] ring-1 ring-white/10">{n}</li>)}</ul>}
         </div>
 
         <div className="min-w-0 space-y-3">
           <section aria-label="Body" className="rounded-2xl bg-[#121A36] p-3">
-            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">Body</h3>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">Body</h3>
             <div className="relative overflow-hidden rounded-xl bg-[#0F1730]" style={{ aspectRatio: a ? `${a.width} / ${a.height}` : '16 / 9', maxHeight: '32dvh' }}>
               <canvas ref={bodyCanvas} role="img" aria-label="Skeleton of the batter, drawn beside the clip" className="absolute inset-0 h-full w-full" />
               {(body.state !== 'ready' || !rs.poseOk) && (
@@ -198,13 +198,13 @@ export function ClipReplay({ ballId, clipUrl, hand, cameraEnd, title, pose = nul
             </div>
           </section>
           <section aria-label="At impact" className="rounded-2xl bg-[#121A36] p-3">
-            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">At impact</h3>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">At impact</h3>
             {impact == null && a && <p className="mb-2 text-xs text-[#8A93B2]">No impact found in this clip.</p>}
             {impact != null && a?.events.impactKind !== 'ball' && <p className="mb-2 text-xs text-[#8A93B2]">Impact is estimated from the swing and the ball&apos;s turn. The ball touching the bat was not seen.</p>}
             <dl className="grid gap-2">
               {(prep?.measures ?? []).map((m) => (
                 <div key={m.key} className="rounded-xl bg-[#0F1730] p-3">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">{m.label}</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">{m.label}</dt>
                   <dd className={`mt-1 ${m.ok ? 'text-xl font-extrabold' : 'text-sm text-[#8A93B2]'}`}>{m.value}{m.ok && m.detail && <span className="mt-0.5 block text-xs font-normal text-[#E7EBF8]">{m.detail}</span>}</dd>
                 </div>
               ))}

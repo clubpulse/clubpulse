@@ -20,6 +20,10 @@
 import { getStripe } from './client';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { ScoresPack } from '@/lib/types/subscription';
+import { packPricePence, withPolicyPrice } from '@/lib/scores/pack-pricing';
+
+/** New checkout sessions stay open for one hour, so a session created at an older price cannot linger for days. */
+const CHECKOUT_LIFETIME_SECONDS = 60 * 60;
 
 const PLATFORM_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://shiftup.club';
 
@@ -45,7 +49,13 @@ export async function createScoresPackCheckout(
     .maybeSingle();
 
   if (!pack) throw new Error('Pack not found or inactive');
-  const scoresPack = pack as ScoresPack;
+  // The price is derived on the server from the pack's Scores amount (GBP 5 per 500 Scores). Nothing from the browser
+  // and not the catalogue's price column is charged; a pack that cannot be priced is refused.
+  const priced = withPolicyPrice(pack as ScoresPack);
+  if (!priced) throw new Error('Pack cannot be priced');
+  const scoresPack = priced;
+  const pricePence = packPricePence(scoresPack.scores_amount);
+  if (pricePence === null || pricePence !== scoresPack.price_pence) throw new Error('Pack cannot be priced');
 
   // Get club name for the description
   const { data: club } = await admin
@@ -62,7 +72,7 @@ export async function createScoresPackCheckout(
       pack_id: packId,
       purchased_by: adminUserId,
       scores_amount: scoresPack.scores_amount,
-      price_pence: scoresPack.price_pence,
+      price_pence: pricePence,
       payment_status: 'pending',
     })
     .select('id')
@@ -77,7 +87,7 @@ export async function createScoresPackCheckout(
       {
         price_data: {
           currency: 'gbp',
-          unit_amount: scoresPack.price_pence,
+          unit_amount: pricePence,
           product_data: {
             name: scoresPack.name,
             description: `${scoresPack.scores_amount.toLocaleString()} Scores for ${club?.name ?? 'your club'}`,
@@ -97,6 +107,7 @@ export async function createScoresPackCheckout(
       scores_amount: String(scoresPack.scores_amount),
     },
     customer_email: adminEmail,
+    expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_LIFETIME_SECONDS,
   });
 
   // Store checkout ID on the purchase
@@ -118,7 +129,8 @@ export async function listScoresPacks(): Promise<ScoresPack[]> {
     .eq('is_active', true)
     .order('sort_order');
 
-  return (data ?? []) as ScoresPack[];
+  // Show the server-derived price, never a stale catalogue value; a pack that cannot be priced is not offered.
+  return ((data ?? []) as ScoresPack[]).flatMap((p) => withPolicyPrice(p) ?? []);
 }
 
 /**

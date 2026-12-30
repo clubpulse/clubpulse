@@ -12,7 +12,7 @@ describe('desktop content width', () => {
     expect(rule).toMatch(/margin-inline: auto/);
     expect(rule).not.toMatch(/1400px/);
     expect(css).toMatch(/@media \(min-width: 768px\) \{\s*\.app-v6 \.app-topbar \{ padding-left: max\(32px, calc\(\(100% - 1080px\) \/ 2 \+ 32px\)\)/);
-    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.app-v6 \.app-content \{ max-width: none; margin-inline: 0; padding: 0 18px calc\(96px \+ env\(safe-area-inset-bottom\)\); gap: 14px; \}/);
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.app-v6 \.app-content \{ max-width: none; margin-inline: 0; padding: 0 18px calc\(128px \+ env\(safe-area-inset-bottom\)\); gap: 14px; \}/);
   });
 
   it('page wrappers no longer cap themselves at 980 px', () => {

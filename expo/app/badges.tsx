@@ -80,14 +80,14 @@ export default function BadgesScreen() {
             {(['all', 'earned'] as const).map((f) => (
               <Pressable key={f} onPress={() => setOnly(f)} accessibilityRole="button" accessibilityState={{ selected: only === f }}
                 style={[styles.chip, only === f && styles.chipOn]}>
-                <Text style={[styles.chipText, only === f && { color: colors.background }]}>{f === 'all' ? `All ${data.total}` : `Earned ${data.earned}`}</Text>
+                <Text style={[styles.chipText, only === f && { color: colors.ink }]}>{f === 'all' ? `All ${data.total}` : `Earned ${data.earned}`}</Text>
               </Pressable>
             ))}
           </View>
         )}
 
         {error && <Text style={[fonts.regular, { color: colors.danger }]}>{error}</Text>}
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xl }} />}
+        {!data && !error && <ActivityIndicator size="large" color={colors.forest} style={{ marginTop: spacing.xl }} />}
 
         {data && GROUPS.map((g) => {
           const all = data.badges.filter((b) => b.group === g.key);
@@ -120,7 +120,7 @@ export default function BadgesScreen() {
                   {b.earned ? (
                     <Pressable onPress={() => shareBadge(b)} accessibilityRole="button" accessibilityLabel={`Share the ${b.title} badge`}
                       style={({ pressed }) => [styles.shareBtn, { backgroundColor: g.tint }, pressed && { opacity: 0.8 }]}>
-                      <Ionicons name="share-outline" size={15} color={colors.background} />
+                      <Ionicons name="share-outline" size={15} color={colors.ink} />
                       <Text style={styles.shareText}>Share</Text>
                     </Pressable>
                   ) : (
@@ -143,11 +143,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.xl, paddingBottom: spacing.xxl },
   hero: { borderRadius: radius.xl, borderWidth: 1, borderColor: colors.goldBorder, backgroundColor: colors.goldDim, padding: spacing.xl, alignItems: 'center', gap: 4 },
-  heroKicker: { fontSize: 12, fontWeight: '800', letterSpacing: 2, color: colors.gold },
-  heroCount: { fontFamily: display.heavy, fontSize: 40, color: colors.white },
+  heroKicker: { fontSize: 12, fontWeight: '800', letterSpacing: 2, color: colors.forest },
+  heroCount: { fontFamily: display.heavy, fontSize: 40, color: colors.text },
   heroText: { fontSize: 14, lineHeight: 20, color: colors.text, textAlign: 'center' },
   filter: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' },
-  chip: { borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 8 },
+  chip: { minHeight: 44, justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 8 },
   chipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
   chipText: { fontSize: 13, fontWeight: '800', color: colors.text },
   groupHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
@@ -156,9 +156,9 @@ const styles = StyleSheet.create({
   medal: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   medalLocked: { borderColor: colors.border, backgroundColor: 'transparent' },
   medalIcon: { fontSize: 26 },
-  badgeTitle: { fontSize: 16, fontWeight: '800', color: colors.white },
+  badgeTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden', marginTop: 2 },
   fill: { height: 6, borderRadius: 3 },
   shareBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-  shareText: { fontSize: 13, fontWeight: '800', color: colors.background },
+  shareText: { fontSize: 13, fontWeight: '800', color: colors.ink },
 });

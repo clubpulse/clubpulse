@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { grantVerifiedMembership } from '@/lib/club/join';
-import MarketingNav from '@/components/marketing/MarketingNav';
+import { MessagePage } from '@/components/public/pages/system/TokenFrame';
 
 export const metadata = { title: 'Join your club' };
 
@@ -21,13 +21,8 @@ export default async function JoinClub({ params }: { params: Promise<{ token: st
       ? 'This club has removed you, so this link cannot put you back. Ask a club admin if you should rejoin.'
       : 'Ask your club for a new invite link.';
   return (
-    <div style={{ minHeight: '100vh', background: '#0A1024', color: '#fff' }}>
-      <MarketingNav />
-      <main style={{ maxWidth: 560, margin: '0 auto', padding: '120px 24px' }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 40, fontWeight: 800, margin: 0 }}>{heading}</h1>
-        <p style={{ marginTop: 16, color: 'rgba(255,255,255,.85)', lineHeight: 1.55 }}>{detail}</p>
-        <a href="/dashboard" style={{ display: 'inline-block', marginTop: 24, padding: '14px 24px', borderRadius: 12, background: '#C6FF1A', color: '#0A1024', fontWeight: 700, textDecoration: 'none' }}>Go to the app</a>
-      </main>
-    </div>
+    <MessagePage eyebrow="Club invite" title={heading} cta={{ href: '/dashboard', label: 'Go to the app' }}>
+      <p>{detail}</p>
+    </MessagePage>
   );
 }

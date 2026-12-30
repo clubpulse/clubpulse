@@ -2,6 +2,7 @@
 
 import { useState, useTransition, useRef } from 'react';
 import { addFinanceEntry } from '@/lib/actions/finance';
+import '@/components/phase09c/p9c.css';
 import { INCOME_CATEGORIES, EXPENSE_CATEGORIES, type EntryType } from '@/lib/types/finance';
 
 interface Props {
@@ -43,133 +44,53 @@ export function AddEntryForm({ clubId }: Props) {
     });
   }
 
-  const pillStyle = (active: boolean, color: string) => ({
-    flex: 1,
-    padding: '10px 0',
-    borderRadius: '10px',
-    border: active ? `1.5px solid ${color}` : '1.5px solid rgba(255,255,255,0.1)',
-    background: active ? `${color}18` : 'transparent',
-    color: active ? color : 'rgba(255,255,255,0.4)',
-    fontFamily: "'Inter', sans-serif",
-    fontSize: '14px',
-    fontWeight: 600,
-    cursor: 'pointer',
-    transition: 'all 0.15s',
-    textAlign: 'center' as const,
-  });
-
-  const inputStyle = {
-    width: '100%',
-    background: '#121A36',
-    border: '1px solid rgba(255,255,255,0.1)',
-    borderRadius: '10px',
-    padding: '10px 12px',
-    color: '#fff',
-    fontSize: '14px',
-    fontFamily: "'Inter', sans-serif",
-    outline: 'none',
-    boxSizing: 'border-box' as const,
-  };
+  const kind = entryType === 'income' ? '#4ade80' : '#f87171';
 
   return (
-    <div style={{
-      background: '#111',
-      border: '1px solid rgba(255,255,255,0.12)',
-      borderRadius: '16px',
-      padding: '20px',
-    }}>
-      <h2 style={{
-        fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif",
-        fontWeight: 700,
-        fontSize: '16px',
-        color: '#fff',
-        margin: '0 0 16px',
-      }}>
-        Add Entry
-      </h2>
+    <section className="p9c p9c-plate p9c-pad" style={{ gap: 14 }} aria-label="Add entry">
+      <h2 className="p9c-h2" style={{ margin: 0 }}>Add entry</h2>
 
-      <form ref={formRef} onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {/* Income / Expense toggle */}
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button type="button" style={pillStyle(entryType === 'income', '#22c55e')} onClick={() => setEntryType('income')}>
-            + Income
-          </button>
-          <button type="button" style={pillStyle(entryType === 'expense', '#ef4444')} onClick={() => setEntryType('expense')}>
-            − Expense
-          </button>
+      <form ref={formRef} onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
+        <div className="p9c-toggle" role="group" aria-label="Entry type" style={{ ['--k' as string]: kind }}>
+          <button type="button" aria-pressed={entryType === 'income'} style={{ ['--k' as string]: '#4ade80' }} onClick={() => setEntryType('income')}>Income</button>
+          <button type="button" aria-pressed={entryType === 'expense'} style={{ ['--k' as string]: '#f87171' }} onClick={() => setEntryType('expense')}>Expense</button>
         </div>
 
-        {/* Category */}
-        <select name="category" required style={{ ...inputStyle, appearance: 'none' as const }}>
-          <option value="">Select category…</option>
-          {categories.map(c => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
-
-        {/* Description */}
-        <input
-          name="description"
-          type="text"
-          placeholder="Description"
-          required
-          maxLength={200}
-          style={inputStyle}
-        />
-
-        {/* Amount */}
-        <div style={{ position: 'relative' }}>
-          <span style={{
-            position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)',
-            color: 'rgba(255,255,255,0.72)', fontSize: '14px', pointerEvents: 'none',
-          }}>£</span>
-          <input
-            name="amount"
-            type="number"
-            placeholder="0.00"
-            step="0.01"
-            min="0.01"
-            required
-            style={{ ...inputStyle, paddingLeft: '24px' }}
-          />
+        <div className="p9c-fieldgroup">
+          <label className="p9c-label" htmlFor="fe-category">Category</label>
+          <select id="fe-category" name="category" required className="p9c-field">
+            <option value="">Select category…</option>
+            {categories.map(c => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
         </div>
 
-        {/* Date */}
-        <input
-          name="entry_date"
-          type="date"
-          defaultValue={today}
-          required
-          style={inputStyle}
-        />
+        <div className="p9c-fieldgroup">
+          <label className="p9c-label" htmlFor="fe-description">Description</label>
+          <input id="fe-description" name="description" type="text" placeholder="Description" required maxLength={200} className="p9c-field" />
+        </div>
 
-        {error && (
-          <p style={{ margin: 0, fontSize: '12px', color: '#f87171' }}>{error}</p>
-        )}
-        {success && (
-          <p style={{ margin: 0, fontSize: '12px', color: '#4ade80' }}>Entry added successfully.</p>
-        )}
+        <div className="p9c-fieldgroup">
+          <label className="p9c-label" htmlFor="fe-amount">Amount</label>
+          <div className="p9c-amount">
+            <span aria-hidden="true">£</span>
+            <input id="fe-amount" name="amount" type="number" placeholder="0.00" step="0.01" min="0.01" required className="p9c-field" />
+          </div>
+        </div>
 
-        <button
-          type="submit"
-          disabled={isPending}
-          style={{
-            background: entryType === 'income' ? '#22c55e' : '#ef4444',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '10px',
-            padding: '11px',
-            fontSize: '14px',
-            fontWeight: 600,
-            fontFamily: "'Inter', sans-serif",
-            cursor: isPending ? 'not-allowed' : 'pointer',
-            opacity: isPending ? 0.6 : 1,
-            transition: 'opacity 0.15s',
-          }}
-        >
-          {isPending ? 'Saving…' : `Add ${entryType === 'income' ? 'Income' : 'Expense'}`}
+        <div className="p9c-fieldgroup">
+          <label className="p9c-label" htmlFor="fe-date">Date</label>
+          <input id="fe-date" name="entry_date" type="date" defaultValue={today} required className="p9c-field" />
+        </div>
+
+        {error && <p className="p9c-status" data-kind="err" role="alert">{error}</p>}
+        {success && <p className="p9c-status" data-kind="ok" role="status">Entry added successfully.</p>}
+
+        <button type="submit" disabled={isPending} className="p9c-btn primary">
+          {isPending ? 'Saving…' : `Add ${entryType === 'income' ? 'income' : 'expense'}`}
         </button>
       </form>
-    </div>
+    </section>
   );
 }

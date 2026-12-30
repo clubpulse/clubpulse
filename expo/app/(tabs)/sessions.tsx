@@ -4,9 +4,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
 import { api } from '../../lib/api';
-import { LogoLoader } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { C, Button, Calendar, InfoCard, Note, Page, Section, Seg, Stats, Tiles, Title, type CalRow } from '../../components/v6/Blocks';
 
 type Booking = { id: string; date: string; time: string | null; status: string; paid: number; title: string; player: string; junior: boolean };
@@ -46,7 +45,7 @@ export default function Sessions() {
   return (
     <Page bar top onRefresh={load}>
       <Title title="My Sessions" tag={data ? `${upcoming.length} UPCOMING` : undefined} />
-      {!data && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
+      {!data && !error && <StateNotice kind="loading" title="Loading your sessions" />}
       {error === NOT_A_COACH && (
         <>
           <InfoCard label="ONE STEP LEFT" text="Finish your coach profile" sub="Your sessions appear here once your profile is set up and someone books you." color={C.lime} />
@@ -54,21 +53,18 @@ export default function Sessions() {
         </>
       )}
       {!!error && error !== NOT_A_COACH && (
-        <>
-          <InfoCard label="COULD NOT LOAD" text="Your sessions did not load." sub={error} color={C.pinkB} />
-          <Button text="Try again" onPress={load} />
-        </>
+        <StateNotice kind="error" title="Your sessions did not load" body={error} onRetry={load} />
       )}
       {data && (
         <>
-          <Stats items={[{ l: 'Upcoming', v: upcoming.length }, { l: 'Past', v: past.length }, { l: 'Scores earned', v: earned, c: C.lime }]} />
+          <Stats items={[{ l: 'Upcoming', v: upcoming.length }, { l: 'Past', v: past.length }, { l: 'Scores earned', v: earned, c: '#10251E' }]} />
           <Seg<Which> value={which} onChange={setWhich} items={[['upcoming', 'Upcoming'], ['past', 'Past']]} />
           {cal.length > 0 ? <Calendar items={cal} /> : (
             <InfoCard label={which === 'upcoming' ? 'NOTHING BOOKED' : 'NO PAST SESSIONS'} text={which === 'upcoming' ? 'New bookings appear here.' : 'Finished sessions appear here.'} color={C.lime} bg={C.card} border={C.line} />
           )}
           <Section title="Manage" />
           <Tiles items={[
-            { label: 'LISTINGS', title: 'My sessions', sub: 'Create and edit', color: C.lime, icon: 'calendar-outline', onPress: () => web('/coaching?tab=coach', 'My sessions') },
+            { label: 'LISTINGS', title: 'My sessions', sub: 'Create and edit', color: '#10251E', icon: 'calendar-outline', onPress: () => web('/coaching?tab=coach', 'My sessions') },
             { label: 'GROUPS', title: 'Small-Group Sessions', sub: 'Up to six players', color: C.teal, icon: 'people-outline', onPress: () => web('/small-group', 'Small-Group Sessions') },
             { label: 'PAYOUTS', title: 'Prices and earnings', sub: 'Your two price sheets', color: C.cream, icon: 'wallet-outline', onPress: () => web('/coach/payouts', 'Payouts & Pricing') },
           ]} />

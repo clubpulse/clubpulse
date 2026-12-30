@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from './LogoLoader';
+import { StateNotice } from './StateNotice';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
@@ -76,7 +76,7 @@ export function FindAPartner({ focus }: { focus?: 'coach' }) {
 
         {note && <Text style={styles.note} accessibilityRole="alert">{note}</Text>}
         {error && <CommunityError message={error} onSaved={load} />}
-        {!people && <ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xl }} />}
+        {!people && !error && <StateNotice kind="loading" title="Finding players near you" />}
 
         {people && !person && (
           <View style={styles.empty}>
@@ -104,7 +104,7 @@ export function FindAPartner({ focus }: { focus?: 'coach' }) {
             </View>
             <View style={styles.buttons}>
               <Pressable onPress={() => answer(false)} disabled={busy} accessibilityRole="button" style={[styles.btn, styles.btnGhost]}>
-                <Ionicons name="close" size={20} color={colors.white} /><Text style={styles.btnGhostText}>Not now</Text>
+                <Ionicons name="close" size={20} color={colors.text} /><Text style={styles.btnGhostText}>Not now</Text>
               </Pressable>
               <Pressable onPress={() => answer(true)} disabled={busy} accessibilityRole="button" style={[styles.btn, { backgroundColor: BLUE }]}>
                 <Ionicons name="checkmark" size={20} color="#0A1024" /><Text style={styles.btnText}>Partner up</Text>
@@ -121,22 +121,22 @@ export function FindAPartner({ focus }: { focus?: 'coach' }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  note: { fontSize: 14, lineHeight: 20, color: colors.white, backgroundColor: 'rgba(198,255,26,0.14)', borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(198,255,26,0.4)', padding: spacing.md },
-  card: { backgroundColor: colors.navyLight, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
-  photo: { height: 200, borderRadius: radius.lg, backgroundColor: '#1A2410', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
-  name: { fontFamily: display.heavy, fontSize: 24, color: colors.white },
+  note: { fontSize: 14, lineHeight: 20, color: colors.text, backgroundColor: 'rgba(198,255,26,0.14)', borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(198,255,26,0.4)', padding: spacing.md },
+  card: { backgroundColor: colors.navyLight, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
+  photo: { height: 200, borderRadius: 8, backgroundColor: '#1A2410', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  name: { fontFamily: display.heavy, fontSize: 24, color: colors.text },
   headline: { fontSize: 15, lineHeight: 22, color: colors.text },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.08)' },
+  tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#FFFFFF' },
   tagText: { fontSize: 13, fontWeight: '600', color: colors.text },
   link: { fontSize: 14, fontWeight: '600', color: BLUE, paddingVertical: 6 },
   buttons: { flexDirection: 'row', gap: spacing.md },
-  btn: { flex: 1, minHeight: 52, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  btn: { flex: 1, minHeight: 52, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
-  btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
-  btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 16 },
+  btnGhost: { borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)' },
+  btnGhostText: { color: colors.text, fontWeight: '700', fontSize: 16 },
   empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },
-  emptyTitle: { fontFamily: display.heavy, fontSize: 20, color: colors.white },
-  ghost: { marginTop: spacing.sm, borderWidth: 1, borderColor: BLUE, borderRadius: radius.pill, paddingHorizontal: 20, minHeight: 44, justifyContent: 'center' },
+  emptyTitle: { fontFamily: display.heavy, fontSize: 20, color: colors.text },
+  ghost: { marginTop: spacing.sm, borderWidth: 1, borderColor: BLUE, borderRadius: radius.md, paddingHorizontal: 20, minHeight: 44, justifyContent: 'center' },
   ghostText: { color: BLUE, fontWeight: '700' },
 });

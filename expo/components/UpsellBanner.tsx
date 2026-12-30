@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
-  altBtnText: { color: colors.brandSky, fontWeight: '600', fontSize: 13 },
+  altBtnText: { color: colors.forest, fontWeight: '600', fontSize: 13 },
 
   compactBanner: {
     flexDirection: 'row',
@@ -115,5 +115,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   compactText: { color: colors.textMuted as string, fontSize: 12, flex: 1 },
-  compactCta: { color: colors.gold, fontSize: 12, fontWeight: '700', marginLeft: spacing.sm },
+  compactCta: { color: colors.forest, fontSize: 12, fontWeight: '700', marginLeft: spacing.sm },
 });

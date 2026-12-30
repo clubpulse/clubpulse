@@ -19,7 +19,7 @@ export function MilestoneTimeline({ milestones }: Props) {
   if (sorted.length === 0) {
     return (
       <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif", textAlign: 'center', padding: '32px 0' }}>
-        No milestones yet — admins can add them via the Club Admin panel.
+        No milestones yet. Admins can add them via the Club Admin panel.
       </p>
     );
   }
@@ -63,7 +63,7 @@ export function MilestoneTimeline({ milestones }: Props) {
                   <div style={{
                     width: '58px',
                     textAlign: 'center',
-                    fontSize: '10px',
+                    fontSize: '12px',
                     fontWeight: 700,
                     letterSpacing: '1px',
                     textTransform: 'uppercase',
@@ -117,7 +117,7 @@ export function MilestoneTimeline({ milestones }: Props) {
                 }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '4px' }}>
                     <span style={{
-                      fontSize: '11px',
+                      fontSize: '12px',
                       fontWeight: 700,
                       color: 'rgba(255,255,255,0.72)',
                       letterSpacing: '0.5px',
@@ -126,7 +126,7 @@ export function MilestoneTimeline({ milestones }: Props) {
                       {m.year}
                     </span>
                     <span style={{
-                      fontSize: '11px',
+                      fontSize: '12px',
                       color: 'rgba(255,255,255,0.2)',
                       background: 'rgba(255,255,255,0.06)',
                       padding: '1px 6px',
@@ -135,7 +135,7 @@ export function MilestoneTimeline({ milestones }: Props) {
                       {config.label}
                     </span>
                     {isFeatured && (
-                      <span style={{ fontSize: '10px', color: '#e2725b', fontWeight: 600, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+                      <span style={{ fontSize: '12px', color: '#e2725b', fontWeight: 600, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
                         Featured
                       </span>
                     )}

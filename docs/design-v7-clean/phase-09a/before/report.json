@@ -1,0 +1,267 @@
+{
+ "coach-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "coach-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "coach-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "coach-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "coach-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "coach-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "coach-convo-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "coach-convo-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "coach-convo-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "coach-convo-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "coach-convo-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "coach-convo-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "insights-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "insights-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "insights-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "insights-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "insights-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "insights-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "insights-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "insights-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "insights-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "insights-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "insights-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "insights-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "inbox-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "inbox-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "inbox-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "inbox-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "inbox-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "inbox-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "inbox-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "inbox-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "inbox-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "inbox-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "inbox-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "account-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "account-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "account-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "account-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "account-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "account-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "guardian-confirm-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "guardian-confirm-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "guardian-confirm-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "guardian-confirm-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "guardian-confirm-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "guardian-confirm-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "guardian-used-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "guardian-used-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "guardian-used-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "guardian-used-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "guardian-used-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "guardian-used-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ }
+}

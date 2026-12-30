@@ -51,8 +51,8 @@ export function HubScreen({ tab, camera, steps }: { tab: string; camera?: boolea
               {segs.map((s, i) => {
                 const on = !menuPath && i === open;
                 return (
-                  <Pressable key={s.key} onPress={() => { setMenuPath(null); setOpen(i); }} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.pill, on && { backgroundColor: colors.brandPrimary as string }]}>
-                    <Text style={[styles.pillText, on && { color: '#0A1024' }]}>{s.label}</Text>
+                  <Pressable key={s.key} onPress={() => { setMenuPath(null); setOpen(i); }} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.pill, on && { borderBottomColor: '#10251E' }]}>
+                    <Text style={[styles.pillText, on && { color: '#101211' }]}>{s.label}</Text>
                   </Pressable>
                 );
               })}
@@ -72,19 +72,19 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   pills: { paddingVertical: 8, paddingRight: 24 },
-  seg: { flexDirection: 'row', padding: 4, borderRadius: 8, backgroundColor: '#111936' },
-  pill: { minHeight: 40, paddingHorizontal: 11, borderRadius: 6, justifyContent: 'center' },
-  pillText: { fontFamily: display.bold, color: 'rgba(255,255,255,0.8)', fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
-  fade: { alignSelf: 'stretch', width: 20, marginLeft: -20, backgroundColor: 'rgba(10,16,36,0.55)' },
+  seg: { flexDirection: 'row', padding: 0, borderRadius: 0, backgroundColor: 'transparent', borderBottomWidth: 1, borderBottomColor: 'rgba(16,18,17,0.12)' },
+  pill: { minHeight: 44, paddingHorizontal: 11, borderRadius: 0, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
+  pillText: { fontFamily: display.bold, color: '#3d4440', fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
+  fade: { alignSelf: 'stretch', width: 20, marginLeft: -20, backgroundColor: 'rgba(245,244,239,0.85)' },
   fallback: { flex: 1, padding: spacing.lg, justifyContent: 'center' },
-  fallbackCard: { backgroundColor: '#121A36', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', padding: spacing.lg },
-  fallbackTitle: { fontFamily: display.heavy, color: colors.white as string, fontSize: 26, textTransform: 'uppercase' },
+  fallbackCard: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)', padding: spacing.lg },
+  fallbackTitle: { fontFamily: display.heavy, color: colors.text as string, fontSize: 26, textTransform: 'uppercase' },
   fallbackBtn: { backgroundColor: '#C6FF1A', borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.md },
   fallbackBtnText: { color: '#0A1024', fontSize: 15, fontWeight: '800' },
-  menuBtn: { width: 44, height: 44, marginVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(198,255,26,0.35)', backgroundColor: '#121A36', alignItems: 'center', justifyContent: 'center' },
-  menuText: { color: colors.white as string, fontWeight: '800' },
+  menuBtn: { width: 44, height: 44, marginVertical: 8, borderRadius: 4, borderWidth: 1, borderColor: 'rgba(198,255,26,0.35)', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  menuText: { color: colors.text as string, fontWeight: '800' },
   scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-start', paddingTop: 90, paddingHorizontal: 12 },
   sheet: { backgroundColor: colors.surface2 as string, borderRadius: radius.lg, padding: 6, alignSelf: 'flex-start', minWidth: 240 },
   item: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14 },
-  itemText: { color: colors.white as string, fontSize: 15, fontWeight: '700' },
+  itemText: { color: colors.text as string, fontSize: 15, fontWeight: '700' },
 });

@@ -92,7 +92,7 @@ export default async function ClubHealthReportPage() {
         borderRadius: '14px',
         padding: '16px 20px',
       }}>
-        <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 12px' }}>
+        <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 12px' }}>
           Status thresholds
         </p>
         <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>

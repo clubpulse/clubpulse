@@ -1,0 +1,17 @@
+/* Cricket CV, V8: a player profile in scorecard form. Forest identity band, large tabular figures, a two-column body with a side rail.
+   Used on the signed-in preview and the public CV, so it is scoped to .p9c-cv rather than .app-v6. */
+.p9c-cv { border-radius: 0; border: 0; border-top: 0; background: #101211; max-width: 1180px; margin-inline: auto; }
+.p9c-cv-id { padding: 40px clamp(20px, 4vw, 48px) 32px; gap: 28px; border-bottom: 3px solid #C6FF1A; }
+.p9c-cv-name { font-size: clamp(40px, 6vw, 72px) !important; line-height: .95 !important; letter-spacing: -.01em; text-transform: uppercase; }
+.p9c-cv-profile { border-radius: 0 !important; }
+.p9c-cv-body { grid-template-columns: minmax(0, 1fr); padding: 32px clamp(20px, 4vw, 48px) 40px; gap: 40px; }
+.p9c-cv-main, .p9c-cv-side { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+.p9c-cv-sec h2 { font-size: 13px; letter-spacing: .14em; color: rgba(245,244,239,.74); border-bottom: 1px solid rgba(245,244,239,.28); padding-bottom: 10px; margin-bottom: 14px; }
+.p9c-cv-figures { gap: 0; border-top: 3px solid #C6FF1A; }
+.p9c-cv-figure { border-radius: 0; border-top: 0; background: transparent; padding: 18px 18px 18px 0; border-left: 1px solid rgba(245,244,239,.14); padding-left: 18px; }
+.p9c-cv-figure:first-child { border-left: 0; padding-left: 0; }
+.p9c-cv-figure b { font-size: clamp(32px, 4vw, 56px); white-space: nowrap; }
+.p9c-table th { font-size: 12px; letter-spacing: .1em; }
+.p9c-table td.num { font-variant-numeric: tabular-nums; }
+.p9c-cv-badges li, .p9c-cv-quals li { border-radius: 0; }
+@media (min-width: 1024px) { .p9c-cv-body { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 56px; } .p9c-cv-side { border-left: 1px solid rgba(245,244,239,.14); padding-left: 32px; } }

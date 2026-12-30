@@ -60,7 +60,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
         {(showDetail || !!tile.detail) && <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>}
       </View>
       {(waiting[tile.key] ?? 0) > 0 && <View style={styles.badge} accessibilityLabel={`${waiting[tile.key]} waiting`}><Text style={styles.badgeText}>{waiting[tile.key]}</Text></View>}
-      <Feather name="chevron-right" size={18} color="rgba(255,255,255,0.72)" />
+      <Feather name="chevron-right" size={18} color="#3d4440" />
     </Pressable>
   );
 
@@ -78,7 +78,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
             <Text style={styles.earnText}>{EARN[key]}</Text>
           </View>
           <Text style={styles.earnLink}>My tasks</Text>
-          <Feather name="chevron-right" size={16} color={colors.gold} />
+          <Feather name="chevron-right" size={16} color={colors.forest} />
         </Pressable>}
 
         {/* Warm-Up opens with the thought for the day */}
@@ -86,12 +86,12 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
         {key === 'wellness' && (
           <Pressable onPress={() => open('/warmup/fitness')} accessibilityRole="button" accessibilityLabel="Fitness basics. Strength, mobility and speed by age group."
             style={({ pressed }) => [styles.earn, pressed && { opacity: 0.75 }]}>
-            <Feather name="activity" size={22} color={colors.gold} />
+            <Feather name="activity" size={22} color={colors.forest} />
             <View style={{ flex: 1 }}>
               <Text style={styles.earnTitle}>Fitness basics</Text>
               <Text style={styles.earnText}>Strength, mobility and speed, by age group.</Text>
             </View>
-            <Feather name="chevron-right" size={16} color={colors.gold} />
+            <Feather name="chevron-right" size={16} color={colors.forest} />
           </Pressable>
         )}
 
@@ -123,7 +123,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
                 <Text style={styles.moreTitle}>More</Text>
                 <Text style={styles.cardDetail}>{more.length} more tools</Text>
               </View>
-              <Feather name={moreOpen ? 'chevron-up' : 'chevron-down'} size={18} color="rgba(255,255,255,0.72)" />
+              <Feather name={moreOpen ? 'chevron-up' : 'chevron-down'} size={18} color="#3d4440" />
             </Pressable>
             {moreOpen && (
               <View style={styles.moreList}>
@@ -135,7 +135,7 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
                       <Text style={styles.moreTitle}>{tile.label}</Text>
                       <Text style={styles.cardDetail} numberOfLines={2}>{tile.detail}</Text>
                     </View>
-                    <Feather name="chevron-right" size={16} color="rgba(255,255,255,0.72)" />
+                    <Feather name="chevron-right" size={16} color="#3d4440" />
                   </Pressable>
                 ))}
               </View>
@@ -167,29 +167,29 @@ export function PillarScreen({ pillar: key }: { pillar: PillarKey }) {
   );
 }
 
-const HAIR = 'rgba(255,255,255,0.08)';
+const HAIR = 'rgba(16,18,17,0.12)';
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: 22, paddingBottom: spacing.xxl },
-  earn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: 8, borderLeftWidth: 3, borderLeftColor: colors.gold, backgroundColor: '#111936', paddingHorizontal: spacing.md, paddingVertical: 10 },
-  earnTitle: { fontFamily: pillarDisplay.bold, fontSize: 17, color: colors.gold, letterSpacing: 0.4, textTransform: 'uppercase' },
+  earn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: 0, borderLeftWidth: 3, borderLeftColor: '#10251E', backgroundColor: colors.surface1, paddingHorizontal: spacing.md, paddingVertical: 10 },
+  earnTitle: { fontFamily: pillarDisplay.bold, fontSize: 17, color: colors.forest, letterSpacing: 0.4, textTransform: 'uppercase' },
   earnText: { fontSize: 13, lineHeight: 18, color: colors.text },
-  earnLink: { fontSize: 13, fontWeight: '700', color: colors.gold },
-  section: { fontFamily: pillarDisplay.heavy, fontSize: 22, lineHeight: 24, color: colors.white, letterSpacing: 0.2, textTransform: 'uppercase', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: HAIR },
+  earnLink: { fontSize: 13, fontWeight: '700', color: colors.forest },
+  section: { fontFamily: pillarDisplay.heavy, fontSize: 22, lineHeight: 24, color: colors.text, letterSpacing: 0.2, textTransform: 'uppercase', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: HAIR },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: HAIR },
   rowIcon: { width: 28, alignItems: 'center' },
-  cardLabel: { fontSize: 16, fontWeight: '600', color: colors.white },
-  cardDetail: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.72)', marginTop: 2 },
+  cardLabel: { fontSize: 16, fontWeight: '600', color: colors.text },
+  cardDetail: { fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 2 },
   moreBtn: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: HAIR, paddingVertical: 12 },
-  moreTitle: { fontSize: 16, fontWeight: '600', color: colors.white },
+  moreTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
   moreList: { marginTop: 0 },
   moreRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: HAIR, paddingVertical: 12 },
   badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { fontSize: 12, fontWeight: '800', color: colors.white },
+  badgeText: { fontSize: 12, fontWeight: '800', color: colors.text },
   empty: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: HAIR, paddingVertical: 22 },
-  emptyText: { fontSize: 15, lineHeight: 24, color: 'rgba(255,255,255,0.7)' },
+  emptyText: { fontSize: 15, lineHeight: 24, color: colors.textMuted },
   soonBox: { gap: 4 },
   soonItem: { minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: HAIR },
-  soonPillText: { fontSize: 14, lineHeight: 18, color: 'rgba(255,255,255,0.72)' },
-  soonText: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.7)' },
+  soonPillText: { fontSize: 14, lineHeight: 18, color: '#3d4440' },
+  soonText: { fontSize: 14, lineHeight: 20, color: '#3d4440' },
 });

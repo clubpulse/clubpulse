@@ -11,6 +11,7 @@ jest.mock('@/lib/account/lock', () => {
   };
 });
 jest.mock('@/lib/auth/server', () => ({ requireUser: async () => ({ id: 'kid' }) }));
+jest.mock('@/lib/wellness/eligibility-server', () => ({ wellnessDeniedAction: async () => null, refuseIfWellnessDenied: async () => null, wellnessAccessFor: async () => ({ allowed: true, reason: 'ok', message: null }) })); // RC1-C: the Wellness gate has its own tests (wellness.eligibility*.test.ts)
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }));
 jest.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => { throw new Error('db'); } }));
 jest.mock('@/lib/supabase/server', () => ({ createClient: async () => { throw new Error('db'); } }));

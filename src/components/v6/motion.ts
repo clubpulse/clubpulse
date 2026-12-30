@@ -10,12 +10,12 @@
  *  1. The design scrolls an inner `#scroll-container`; the live site scrolls the window, so every scrollTop read/write
  *     goes through getY/setY/maxY and ScrollTrigger uses the window scroller.
  *  2. `init` returns a `destroy` that undoes everything (listeners, ticker, tweens, split text), so React can mount/unmount.
- *  3. The preloader is marked "seen" once it has finished or been skipped, not the moment it starts.
+ *  3. The preloader is no longer suppressed for the rest of the session: it plays once per eligible entry (the host remounts the page and calls
+ *     initMotion again for each), and the skip control is armed as soon as the engine starts, before the libraries have loaded.
  *  4. Libraries come from npm (dynamic import) instead of CDN script tags.
  *  5. Ctrl+wheel (pinch zoom) is not hijacked, and the scroll limit is read live so late-loading images cannot strand it.
  */
-import { HERO_REPLAY_EVENT } from '@/lib/marketing/routes';
-import { DESKTOP_MIN_WIDTH, PRELOADER_HARD_CAP_MS, PRELOADER_KEY } from '@/components/site/motion/gates';
+import { DESKTOP_MIN_WIDTH, PRELOADER_HARD_CAP_MS } from '@/components/site/motion/gates';
 
 const wait = (t: number) => new Promise<void>((r) => setTimeout(r, t));
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -46,16 +46,20 @@ function finalState(root: HTMLElement, sc: HTMLElement, loader: HTMLElement | nu
 /**
  * Starts the engine. The returned handle exists immediately, so a component that unmounts mid-start can still cancel it.
  */
-export function initMotion(root: HTMLElement): V6Motion {
+export function initMotion(root: HTMLElement, entryStart = 0): V6Motion {
   const ctl: any = { cancelled: false };
-  run(root, ctl)
-    .catch((e) => { if (process.env.NODE_ENV !== 'production') console.error('[v6 motion]', e); })
+  run(root, ctl, entryStart)
+    .catch((e) => {
+      if (process.env.NODE_ENV !== 'production') console.error('[v6 motion]', e);
+      /* Never leave a blank page: if anything failed, show the page as it is. */
+      try { const sc = root.querySelector<HTMLElement>('#scroll-container'); if (sc && !ctl.cancelled) finalState(root, sc, root.querySelector<HTMLElement>('#loader')); } catch {}
+    })
     // Whatever happened (finished, skipped, failed), the page must never be left with scrolling locked.
     .finally(() => { if (!ctl.cancelled) lockScroll(false); });
   return { destroy() { ctl.cancelled = true; ctl.destroy?.(); } };
 }
 
-async function run(root: HTMLElement, ctl: any): Promise<void> {
+async function run(root: HTMLElement, ctl: any, entryStart: number): Promise<void> {
   const t0 = performance.now();
   if ((root as any).__su) return;
   (root as any).__su = true;
@@ -67,8 +71,23 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
 
   const sc = root.querySelector<HTMLElement>('#scroll-container')!;
   const loader = root.querySelector<HTMLElement>('#loader');
+  /* Skip is armed now, not when the preloader starts: the libraries and the hero symbol load first, and a visitor who clicks Skip during
+     that wait must be skipped at once. Any pointer press or key press counts, as it always did. Removed again when the preloader takes over. */
+  /* A press made before this engine started (while the page was still loading) was recorded by the inline guard in HomeStage; honour it once. */
+  const w = window as unknown as { __suSkip?: boolean; __suEngine?: boolean };
+  const earlySkip = { v: !!w.__suSkip };
+  w.__suSkip = false;
+  w.__suEngine = true;
+  const markSkip = () => { earlySkip.v = true; };
+  const skipBtn = loader?.querySelector('[data-skip]') ?? null;
+  skipBtn?.addEventListener('click', markSkip);
+  window.addEventListener('pointerdown', markSkip);
+  window.addEventListener('keydown', markSkip);
+  const disarmEarly = () => { skipBtn?.removeEventListener('click', markSkip); window.removeEventListener('pointerdown', markSkip); window.removeEventListener('keydown', markSkip); };
+  undo.push(disarmEarly);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) {
+    disarmEarly();
     finalState(root, sc, loader);
     ctl.destroy = () => { (root as any).__su = false; };
     return;
@@ -81,7 +100,7 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
     undo.splice(0).reverse().forEach((f) => { try { f(); } catch {} });
     timeouts.forEach((t) => clearTimeout(t));
     tweens.forEach((t) => { try { t.scrollTrigger?.kill(); t.kill(); } catch {} });
-    try { ctl.ST?.getAll().forEach((t: any) => t.kill()); } catch {}
+    /* Only this engine's own ScrollTriggers are killed (they belong to its tweens, above); triggers made by other components on the page are left alone. */
     splits.forEach((x) => { try { x.revert(); } catch {} });
     P.forEach((el) => { if (el.__orig != null) { el.innerHTML = el.__orig; el.style.textIndent = el.__ind; el.__revealed = false; } });
     lockScroll(false);
@@ -418,22 +437,10 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
     const o = hero.querySelectorAll('[data-a-o]'); g.to(o, { opacity: 1, duration: 0.8, ease: 'power3.out' });
     const hl = hero.querySelectorAll('[data-a-l]'); g.to(hl, { scaleX: 1, duration: 1, ease: 'power1.inOut', delay: 0.4 });
   };
-  /* replay the hero entrance (logo click on Home) */
-  const replay = () => {
-    const hero = root.querySelector('[data-hero]');
-    if (!hero || ss.fixed) return;
-    ss.target = 0;
-    hero.querySelectorAll<any>('[data-a-h]').forEach((el) => { g0.killTweensOf(el._s.chars); g.set(el._s.chars, { yPercent: 100, scaleY: 1.5, opacity: 0, transformOrigin: '50% 100%' }); });
-    hero.querySelectorAll<any>('[data-a-p]').forEach((el) => { el.__revealed = false; wrapLines(el); g.set(el.querySelectorAll('.line-inner'), { yPercent: 100, opacity: 0 }); });
-    g.set(hero.querySelectorAll('[data-a-t]'), { yPercent: 100, opacity: 0 });
-    g.set(hero.querySelectorAll('[data-a-l]'), { scaleX: 0 });
-    later(heroIn, 350);
-  };
-  on(window, HERO_REPLAY_EVENT, replay);
-
   /* preloader */
   setup();
-  const dotOv = await preload(loader, g, byChars, byLines, SplitType, () => ctl.cancelled, t0);
+  disarmEarly();
+  const dotOv = await preload(loader, g, byChars, byLines, SplitType, () => ctl.cancelled, entryStart, earlySkip.v);
   if (ctl.cancelled) { dotOv?.remove(); return; }
   ss.fixed = false; setup();
   splitP();
@@ -449,10 +456,10 @@ async function run(root: HTMLElement, ctl: any): Promise<void> {
 
 }
 
-async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines: any, SplitType: any, isDead: () => boolean, t0: number): Promise<HTMLElement | null> {
+async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines: any, SplitType: any, isDead: () => boolean, entryStart: number, skippedEarly = false): Promise<HTMLElement | null> {
   if (!loader) return null;
-  let seen = false; try { seen = sessionStorage.getItem(PRELOADER_KEY) === '1'; } catch (e) { seen = true; }
-  if (seen) { loader.remove(); return null; }
+  /* Skipped while the engine was still loading: no overlay animation at all, just the short fade to the hero. */
+  if (skippedEarly) { g.killTweensOf(loader); await new Promise<void>((r) => g.to(loader, { opacity: 0, duration: 0.2, onComplete: r })); loader.remove(); return null; }
   let skipped = false;
   const btn = loader.querySelector('[data-skip]');
   const skip = () => { skipped = true; };
@@ -543,13 +550,13 @@ async function preload(loader: HTMLElement | null, g: any, byChars: any, byLines
     };
     requestAnimationFrame(tick);
   });
-  /* Hard cap, counted from page start so a slow script load cannot stretch the overlay, but always leaving 0.5s so it never just blinks. */
-  const cap = wait(Math.max(500, PRELOADER_HARD_CAP_MS - performance.now())).then(skip);
+  /* Hard cap, counted from the start of this entry (page start for a fresh document load, so a slow script load cannot stretch the overlay;
+     the moment the page was entered for a return visit), but always leaving 0.5s so it never just blinks. */
+  const cap = wait(Math.max(500, PRELOADER_HARD_CAP_MS - (performance.now() - entryStart))).then(skip);
   await Promise.race([play(), cap]);
   unhook();
   if (isDead()) return null;
   if (skipped) { g.killTweensOf(loader); await new Promise<void>((r) => g.to(loader, { opacity: 0, duration: 0.2, onComplete: r })); }
-  try { sessionStorage.setItem(PRELOADER_KEY, '1'); } catch (e) {}
   loader.remove();
   return null;
 }

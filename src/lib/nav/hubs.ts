@@ -2,7 +2,8 @@
 // tab bar, the section tabs under it, and mirrored by expo/lib/hubs.ts (a test keeps the two in step).
 //
 // Rules kept here so they cannot drift:
-// - Wellness is never shown on an under-18 account.
+// - Wellness is shown to a junior tab bar; what a junior can do inside it is decided on the server by
+//   src/lib/wellness/eligibility.ts (parental consent and age), never by this list. Hiding a tab is not access control.
 // - Community is not shown on a junior's own tabs (the senior Community stays closed to juniors).
 // - A parent has no direct adult-to-child messaging anywhere.
 
@@ -27,7 +28,7 @@ export type HubTab = {
   segments: Segment[];
   /** Path prefixes that belong to this tab even when no segment lists them. */
   owns?: string[];
-  /** Never shown to an under-18 account. */
+  /** Never shown to an under-18 account. Navigation only: routes and APIs enforce their own rules on the server. */
   hideForJunior?: boolean;
 };
 
@@ -39,7 +40,7 @@ const PLAYER: HubTab[] = [
     segments: [seg('clip', 'Clip', '/analyse', ['/analyse/replay']), seg('net-lab', 'Net Lab', '/analyse?tab=netlab'), seg('history', 'History', '/coaching-history', ['/highlights'])] },
   { key: 'community', label: 'Community', icon: 'handshake', color: '#60A5FA', web: '/community', hideForJunior: true,
     segments: [seg('feed', 'Feed', '/community/feed', ['/community/challenges']), seg('play', 'Play Near You', '/community/near', ['/community/match']), seg('coaches', 'Coaches', '/coaching'), seg('inbox', 'Inbox', '/community/notifications', ['/community/messages'])] },
-  { key: 'wellness', label: 'Wellness', icon: 'orange-heart', color: '#F472B6', web: '/wellness', hideForJunior: true,
+  { key: 'wellness', label: 'Wellness', icon: 'orange-heart', color: '#F472B6', web: '/wellness',
     segments: [seg('overview', 'Overview', '/wellness'), seg('skills', 'Mental Skills', '/wellness/skills'), seg('routine', 'My Routine', '/wellness/routine'), seg('recovery', 'Recovery and workload', '/wellness/recovery'), seg('fitness', 'Fitness', '/wellness/fitness'), seg('support', 'Support', '/wellness/support')] },
   { key: 'academy', label: 'Academy', icon: 'books', color: '#2DD4BF', web: '/academy', owns: ['/games'],
     segments: [seg('levels', 'Levels', '/academy', ['/academy/level', '/academy/lesson', '/academy/lessons', '/academy/pathways', '/academy/tracks', '/academy/progress', '/academy/certificate']), seg('match-play', 'Match Play', '/academy/play'), seg('net-plan', 'Net Plan', '/academy/plan'), seg('cricket-iq', 'Cricket IQ', '/academy/iq'), seg('coach-ai', 'Coach AI', '/companion')] },
@@ -78,9 +79,17 @@ export const COACH_MENU: { key: string; label: string; web: string }[] = [
   { key: 'form-guide', label: 'Form Guide', web: '/form-guide' },
 ];
 
+const JUNIOR_WELLNESS = new Set(['overview', 'skills', 'support']);
+
 export function tabsFor(role: HubRole, opts: { junior?: boolean } = {}): HubTab[] {
   const all = role === 'coach' ? COACH : role === 'parent' ? PARENT : role === 'admin' ? ADMIN : PLAYER;
-  return all.filter((t) => !(opts.junior && t.hideForJunior));
+  return all.filter((t) => !(opts.junior && t.hideForJunior)).map((t) => {
+    if (opts.junior && t.key === 'wellness') return { ...t, segments: t.segments.filter((s) => JUNIOR_WELLNESS.has(s.key)) };
+    if (role === 'parent' && t.key === 'juniors') {
+      return { ...t, segments: [...t.segments, seg('routine', 'My Routine', '/parent/routine')] };
+    }
+    return t;
+  });
 }
 
 /** Where a role lands after signing in: their first tab, as on the phone. Players and club admins keep the Home page. */

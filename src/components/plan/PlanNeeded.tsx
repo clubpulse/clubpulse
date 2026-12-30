@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { card, cardTitle, muted } from '@/components/play/ui';
+import '@/components/phase10c/p10c.css';
 
 /**
  * Shown in place of a paid feature. Inside the phone app there is no link to the payment page:
@@ -7,19 +7,17 @@ import { card, cardTitle, muted } from '@/components/play/ui';
  */
 export function PlanNeeded({ feature, inApp }: { feature: string; inApp: boolean }) {
   return (
-    <div style={{ maxWidth: '560px', margin: '40px auto', fontFamily: "'Inter', sans-serif" }}>
-      <div style={card}>
-        <p style={cardTitle}>{feature} is part of a paid plan</p>
-        <p style={{ ...muted, fontSize: '14px', lineHeight: 1.6 }}>
+    <div className="p10c" style={{ maxWidth: 560, margin: '40px auto' }}>
+      <div className="p10c-plate p10c-pad" style={{ display: 'grid', gap: 12, borderTop: '3px solid var(--p10c-lime)' }}>
+        <h2 className="p10c-h2" style={{ margin: 0 }}>{feature} is part of a paid plan</h2>
+        <p className="p10c-muted" style={{ fontSize: 14, lineHeight: 1.6 }}>
           It covers analysis on your own phone, coaching, and AI analysis sessions. Scores, rewards, the Academy and your club
           tools stay free.
         </p>
         {inApp ? (
-          <p style={{ ...muted, fontSize: '14px', marginTop: '12px' }}>You can manage your plan from your account on the SHIFTUP website.</p>
+          <p className="p10c-muted" style={{ fontSize: 14 }}>You can manage your plan from your account on the SHIFTUP website.</p>
         ) : (
-          <Link href="/plan" style={{ display: 'inline-block', marginTop: '16px', background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: '14px', padding: '10px 20px', borderRadius: '10px', textDecoration: 'none' }}>
-            See plans
-          </Link>
+          <div className="p10c-actions"><Link href="/plan" className="p10c-btn primary">See plans</Link></div>
         )}
       </div>
     </div>

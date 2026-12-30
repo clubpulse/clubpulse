@@ -1,0 +1,62 @@
+{
+ "home-progress-adult-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "home-progress-adult-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "home-progress-adult-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "home-progress-adult-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "home-progress-adult-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "home-progress-adult-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "progress-junior-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "progress-junior-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "progress-junior-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "progress-junior-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "progress-junior-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "progress-junior-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ }
+}

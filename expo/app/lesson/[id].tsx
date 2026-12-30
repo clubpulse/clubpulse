@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -69,7 +70,7 @@ export default function LessonScreen() {
               </Pressable>
             </View>
           ) : (
-            <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />
+            <StateNotice kind="loading" title="Loading the lesson" />
           )}
         </View>
       </SafeAreaView>
@@ -105,12 +106,12 @@ export default function LessonScreen() {
           <Text style={fonts.title}>Try it</Text>
           <Text style={[fonts.regular, { marginTop: spacing.sm, lineHeight: 21 }]}>{lesson.tryIt}</Text>
           <Pressable disabled={!lesson.clip?.url} onPress={() => lesson.clip?.url && Linking.openURL(lesson.clip.url)} style={{ marginTop: spacing.md, minHeight: 120, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brandSky, alignItems: 'center', justifyContent: 'center', padding: spacing.md }}>
-            <Ionicons name="play-circle-outline" size={36} color={colors.brandSky} />
+            <Ionicons name="play-circle-outline" size={36} color={colors.forest} />
             <Text style={[fonts.small, { marginTop: 8, textAlign: 'center' }]}>{lesson.clip?.url ? (lesson.clip.title || 'Play clip') : (lesson.clip?.title || 'A short clip from a SHIFTUP session can be played here.')}</Text>
           </Pressable>
           {lesson.feedback && (
             <View style={{ marginTop: spacing.md }}>
-              <Text style={[fonts.small, { color: colors.gold, fontWeight: '700' }]}>From your coach</Text>
+              <Text style={[fonts.small, { color: colors.forest, fontWeight: '700' }]}>From your coach</Text>
               <Text style={[fonts.regular, { marginTop: 4 }]}>{lesson.feedback.note}</Text>
               <Text style={[fonts.small, { marginTop: 4 }]}>Focus. {lesson.feedback.focus}</Text>
             </View>
@@ -155,7 +156,7 @@ export default function LessonScreen() {
           {submitError && <Text style={[fonts.small, { color: colors.danger, marginTop: spacing.md }]}>{submitError}</Text>}
           {!result && (
             <Pressable onPress={submit} disabled={!allAnswered || submitting} style={[styles.primaryBtn, (!allAnswered || submitting) && { opacity: 0.4 }]}>
-              {submitting ? <ActivityIndicator color={colors.background} /> : <Text style={styles.primaryBtnText}>Check my answers</Text>}
+              {submitting ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.primaryBtnText}>Check my answers</Text>}
             </Pressable>
           )}
         </View>
@@ -199,18 +200,18 @@ const styles = StyleSheet.create({
   pointNum: {
     width: 22, height: 22, borderRadius: 11, backgroundColor: colors.brandPrimaryDim, alignItems: 'center', justifyContent: 'center', marginTop: 1,
   },
-  pointNumText: { color: colors.brandSky, fontSize: 12, fontWeight: '700' },
-  question: { color: colors.white, fontSize: 15, fontWeight: '600', lineHeight: 21 },
+  pointNumText: { color: colors.forest, fontSize: 12, fontWeight: '700' },
+  question: { color: colors.text, fontSize: 15, fontWeight: '600', lineHeight: 21 },
   option: { borderRadius: radius.sm, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 11, paddingHorizontal: 12, marginTop: 8 },
   optionPicked: { borderColor: colors.brandSky, backgroundColor: colors.brandPrimaryDim },
   optionRight: { borderColor: colors.success, backgroundColor: colors.successDim },
   optionWrong: { borderColor: colors.danger },
   optionText: { color: colors.text, fontSize: 14, lineHeight: 20 },
-  resultTitle: { color: colors.white, fontFamily: display.heavy, fontSize: 17 },
+  resultTitle: { color: colors.text, fontFamily: display.heavy, fontSize: 17 },
   primaryBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 13, alignItems: 'center', marginTop: spacing.lg },
-  primaryBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
+  primaryBtnText: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   outlineBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md,
   },
-  outlineBtnText: { color: colors.brandSky, fontSize: 15, fontWeight: '700' },
+  outlineBtnText: { color: colors.forest, fontSize: 15, fontWeight: '700' },
 });

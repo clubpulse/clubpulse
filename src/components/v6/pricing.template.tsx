@@ -110,7 +110,7 @@ export function RenderPricing(v: any, C: any) {
             ) : null}
           </div>
           <p style={css(`margin:14px 0 0;min-height:42px;font-size:13px;line-height:1.6;color:rgba(255,255,255,.78);max-width:90ch;visibility:${clubNoteVis}`)}>
-            Preview calculator. The 20% club saving is verified at sign-up through your club invite link, club code or club admin approval, and ends automatically if the club plan ends or you leave the club. It stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores (500 Scores = £1), never below £0.
+            Preview calculator. The 20% club saving is verified at sign-up through your club invite link, club code or club admin approval, and ends automatically if the club plan ends or you leave the club. It stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores (100 Scores = £1), never below £0.
           </p>
           <div style={css(`display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(12px,1.0416666667vw,24px);margin-top:24px;align-items:stretch`)}>
             {plans.map((pl, __i) => (
@@ -178,7 +178,7 @@ export function RenderPricing(v: any, C: any) {
             <li style={css(`display:flex;gap:10px`)}>
               <span aria-hidden="true" style={css(`flex:none;width:6px;height:6px;margin-top:8px;border-radius:50%;background:#C6FF1A`)}></span>
               <span>
-                {"Earn Scores as you train, coach or support. 500 Scores = £1. "}
+                {"Earn Scores as you train, coach or support. 100 Scores = £1. "}
                 <Link href="/scores" style={css(`color:#C6FF1A;text-decoration:underline;text-underline-offset:4px`)}>
                   How Scores work
                 </Link>

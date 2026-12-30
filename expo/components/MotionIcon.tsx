@@ -1,4 +1,4 @@
-// A small animated vector icon. The same drift the hero uses, on an Ionicons glyph.
+// A small animated vector icon. A slow, small lift on an Ionicons glyph.
 // Stops when the phone is set to reduce motion.
 
 import { useEffect, useRef } from 'react';
@@ -15,8 +15,8 @@ export function MotionIcon({ name, color, size = 22 }: { name: Name; color: stri
   useEffect(() => {
     if (reduced) return;
     const loop = Animated.loop(Animated.sequence([
-      Animated.timing(drift, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.timing(drift, { toValue: 0, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(drift, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(drift, { toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
     ]));
     loop.start();
     return () => loop.stop();
@@ -24,8 +24,8 @@ export function MotionIcon({ name, color, size = 22 }: { name: Name; color: stri
 
   const motion = reduced ? undefined : {
     transform: [
-      { translateY: drift.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) },
-      { scale: drift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
+      { translateY: drift.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) },
+      { scale: drift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) },
     ],
   };
 

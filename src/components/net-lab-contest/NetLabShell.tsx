@@ -35,6 +35,6 @@ export function NetLabShell({ tab, onTab, title, onBack, children, wide = false 
 }
 
 export const card = 'rounded-3xl bg-[#0F1730] p-4 ring-1 ring-white/10 sm:p-5';
-export const eyebrow = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]';
+export const eyebrow = 'text-xs font-semibold uppercase tracking-[0.08em] text-[#8A93B2]';
 export const primary = 'min-h-[52px] w-full rounded-full bg-[#C6FF1A] text-lg font-bold text-[#0A1024] transition-transform duration-150 active:scale-[0.98]';
 export const ghost = 'min-h-[48px] rounded-full bg-transparent px-5 font-bold text-white ring-1 ring-white/25';

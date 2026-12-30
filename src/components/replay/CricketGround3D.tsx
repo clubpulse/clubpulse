@@ -1,13 +1,15 @@
 'use client';
 
 // The 3D replay: the player's clip as a figure standing in a cricket ground (outfield with mowing stripes, the
-// square, pitch, creases, stumps, rope, pavilion, stands and a sky), never an empty void. Drag to turn, scroll to zoom.
+// square, pitch, creases, stumps, rope and a graded horizon), never an empty void. Drag to turn, scroll to zoom.
 
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GROUND, creaseLines, stumpPositions, type P3, type V3 } from '@/lib/replay/ground';
-import { batFor, figureSequence, type Pose } from '@/lib/replay/figure';
+import { batFor, type Pose } from '@/lib/replay/figure';
+import { playbackSeconds, pose33Clip } from '@/lib/replay/motion-source';
+import { landmarkError, retargetPose } from '@/lib/replay/retarget';
 import type { ReplayData } from '@/lib/replay/clip';
 
 // Ink, Cream and Cherry are from the V6 palette; the kit is cricket whites.
@@ -17,8 +19,11 @@ function stripedGrass(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 256;
   const g = c.getContext('2d')!;
-  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#3f8f3a' : '#4aa043'; g.fillRect(0, i * 32, 256, 32); }
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#2F6A33' : '#377537'; g.fillRect(0, i * 32, 256, 32); }
+  // Fine grain so the turf reads as grass rather than flat colour (a fixed pattern, not derived from any data)
+  for (let n = 0; n < 2600; n++) { const x = (n * 73) % 256, y = (n * 151) % 256; g.fillStyle = n % 2 ? 'rgba(20,60,25,0.16)' : 'rgba(120,170,90,0.10)'; g.fillRect(x, y, 1, 3); }
   const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(5, 5);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -30,10 +35,25 @@ function skyTexture(): THREE.CanvasTexture {
   c.width = 4; c.height = 256;
   const g = c.getContext('2d')!;
   const grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#3b82c4'); grad.addColorStop(0.7, '#9cd0f0'); grad.addColorStop(1, '#e8f3fb');
+  grad.addColorStop(0, '#0E1412'); grad.addColorStop(0.62, '#1B2823'); grad.addColorStop(1, '#2A3A33');
   g.fillStyle = grad; g.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Dry clay with a slightly darker, worn centre line. A fixed procedural pattern: it carries no measurement. */
+function pitchTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 512;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#BFAE86'; g.fillRect(0, 0, 128, 512);
+  const wear = g.createLinearGradient(0, 0, 128, 0);
+  wear.addColorStop(0, 'rgba(120,100,70,0)'); wear.addColorStop(0.5, 'rgba(120,100,70,0.28)'); wear.addColorStop(1, 'rgba(120,100,70,0)');
+  g.fillStyle = wear; g.fillRect(0, 0, 128, 512);
+  for (let n = 0; n < 1800; n++) { g.fillStyle = n % 2 ? 'rgba(90,75,50,0.10)' : 'rgba(235,225,200,0.10)'; g.fillRect((n * 37) % 128, (n * 91) % 512, 2, 1); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 
@@ -44,10 +64,10 @@ function buildGround(): THREE.Group {
   const outfield = new THREE.Mesh(new THREE.CircleGeometry(GROUND.boundaryRadius + 30, 96), new THREE.MeshStandardMaterial({ map: stripedGrass(), roughness: 1 }));
   outfield.rotation.x = -Math.PI / 2; outfield.receiveShadow = true; g.add(outfield);
 
-  const square = new THREE.Mesh(new THREE.PlaneGeometry(GROUND.squareSize, GROUND.squareSize), mat('#5aae50'));
+  const square = new THREE.Mesh(new THREE.PlaneGeometry(GROUND.squareSize, GROUND.squareSize), mat('#3E8440'));
   square.rotation.x = -Math.PI / 2; square.position.y = 0.004; square.receiveShadow = true; g.add(square);
 
-  const pitch = new THREE.Mesh(new THREE.PlaneGeometry(GROUND.pitchWidth, GROUND.pitchLength + 2.4), mat('#c9b27c', 1));
+  const pitch = new THREE.Mesh(new THREE.PlaneGeometry(GROUND.pitchWidth, GROUND.pitchLength + 2.4), new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: 1 }));
   pitch.rotation.x = -Math.PI / 2; pitch.position.y = 0.008; pitch.receiveShadow = true; g.add(pitch);
 
   const white = mat('#ffffff', 0.6);
@@ -68,39 +88,10 @@ function buildGround(): THREE.Group {
     bail.rotation.z = Math.PI / 2; bail.position.set(dx, GROUND.stumpHeight + 0.01, z); g.add(bail);
   }
 
-  const rope = new THREE.Mesh(new THREE.TorusGeometry(GROUND.boundaryRadius, 0.14, 8, 160), mat('#f4f4f4', 0.7));
-  rope.rotation.x = Math.PI / 2; rope.position.y = 0.14; g.add(rope);
+  const rope = new THREE.Mesh(new THREE.TorusGeometry(GROUND.boundaryRadius, 0.05, 8, 160), mat('#f4f4f4', 0.7));
+  rope.rotation.x = Math.PI / 2; rope.position.y = 0.05; g.add(rope);
 
-  // Pavilion with a roof and windows, and stepped stands curving round behind it.
-  const p = GROUND.pavilion;
-  const pav = new THREE.Group(); pav.position.set(0, 0, p.z);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(p.width, p.height, p.depth), mat('#efe6cf')); body.position.y = p.height / 2; body.castShadow = true; pav.add(body);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(p.width + 3, 0.8, p.depth + 3), mat('#7a2b2b')); roof.position.y = p.height + 0.4; roof.castShadow = true; pav.add(roof);
-  const glass = mat('#2d4a63', 0.3);
-  for (let i = -6; i <= 6; i++) { const w = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.8, 0.1), glass); w.position.set(i * 2.6, 4.4, p.depth / 2 + 0.06); pav.add(w); }
-  const balcony = new THREE.Mesh(new THREE.BoxGeometry(p.width, 0.3, 2.4), mat('#d9cfb6')); balcony.position.set(0, 2.6, p.depth / 2 + 1.2); pav.add(balcony);
-  g.add(pav);
-
-  const stand = mat('#5b6b7a', 0.8), seat = mat('#c0392b', 0.8);
-  for (let i = 0; i < 18; i++) {
-    const a = Math.PI * (0.18 + (i / 17) * 0.64) + Math.PI; // behind the bowler's end, round both sides
-    const r = GROUND.boundaryRadius + 6;
-    for (let tier = 0; tier < 3; tier++) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(11, 1.2, 4), tier === 1 ? seat : stand);
-      b.position.set(Math.cos(a) * (r + tier * 4), 0.6 + tier * 1.2, Math.sin(a) * (r + tier * 4));
-      b.rotation.y = -a + Math.PI / 2; b.castShadow = true; g.add(b);
-    }
-  }
-  const screen = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 0.4), mat('#f6f6f2')); screen.position.set(0, 3, GROUND.boundaryRadius + 3); g.add(screen);
-
-  const leaf = mat('#2e6b34'), trunk = mat('#5a3d27');
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2, r = GROUND.boundaryRadius + 40 + (i % 3) * 6;
-    const t = new THREE.Group(); t.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 4, 8), trunk); tr.position.y = 2; t.add(tr);
-    const cr = new THREE.Mesh(new THREE.SphereGeometry(4 + (i % 4), 12, 10), leaf); cr.position.y = 7; t.add(cr);
-    g.add(t);
-  }
+  // No pavilion, stands, sight screen or trees: a practice and sports-science view keeps only the turf, the pitch and its markings.
   return g;
 }
 
@@ -137,7 +128,7 @@ function buildBody() {
     limbs.push({ mesh, a, b, ends: [ball(ra, m), ball(rb, m)] });
   };
   for (const [hip, knee, ankle, heel, toe] of [[23, 25, 27, 29, 31], [24, 26, 28, 30, 32]]) {
-    limb(hip, knee, 0.085, 0.066, whites); limb(knee, ankle, 0.062, 0.05, pads); limb(ankle, toe, 0.05, 0.042, shoe); limb(ankle, heel, 0.05, 0.045, shoe);
+    limb(hip, knee, 0.085, 0.066, whites); limb(knee, ankle, 0.078, 0.062, pads); limb(ankle, toe, 0.05, 0.042, shoe); limb(ankle, heel, 0.05, 0.045, shoe);
   }
   for (const [sh, el, wr] of [[11, 13, 15], [12, 14, 16]]) { limb(sh, el, 0.05, 0.043, whites); limb(el, wr, 0.042, 0.034, skin); }
 
@@ -147,6 +138,7 @@ function buildBody() {
   const head = ball(0.105, skin);
   const helmet = add(new THREE.Mesh(new THREE.SphereGeometry(0.122, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), ink)) as THREE.Mesh;
   const peak = add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.09), ink)) as THREE.Mesh;
+  const grille = [0.02, 0.0, -0.02].map(() => add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.006, 0.006), std('#9AA3AD', 0.35))) as THREE.Mesh);
   const gloves = [ball(0.055, cherry), ball(0.055, cherry)];
 
   const bat = new THREE.Group();
@@ -191,8 +183,13 @@ function buildBody() {
     const face = v(p[0]).sub(v(ears)); face.y = 0; if (face.lengthSq() < 1e-6) face.set(0, 0, 1); face.normalize();
     peak.position.copy(v(headC)).addScaledVector(face, 0.115).add(new THREE.Vector3(0, 0.025, 0));
     peak.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), face);
+    grille.forEach((bar, k) => { bar.position.copy(v(headC)).addScaledVector(face, 0.118).add(new THREE.Vector3(0, -0.01 - k * 0.032, 0)); bar.quaternion.copy(peak.quaternion); });
     gloves[0].position.copy(v(mid(p[15], p[19]))); gloves[1].position.copy(v(mid(p[16], p[20])));
-    const { shoulder: h, toe } = batFor(p);
+    const held = batFor(p);
+    // Presentation only: the estimated bat sits on the body's centre line, so the pads hide it. Place it on the pad faces.
+    const fwd = v(retargetPose(p).chestFwd);
+    const h = { x: held.shoulder.x + fwd.x * 0.16, y: held.shoulder.y, z: held.shoulder.z + fwd.z * 0.16 };
+    const toe = { x: held.toe.x + fwd.x * 0.16, y: held.toe.y, z: held.toe.z + fwd.z * 0.16 };
     const dir = v(toe).sub(v(h)).normalize();
     const faceDir = new THREE.Vector3(0, 0, 1);
     const yA = dir.clone().negate(); // blade hangs along -y of the bat group, so +y points back up the handle
@@ -215,16 +212,30 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
  * The 3D replay. `positionRef` is how far through the clip we are (0..1); it is kept in a ref by the page so the 2D
  * and 3D views stay at the same moment without re-rendering anything. The scene stays built while `visible` is false.
  */
+
+/** Realistic figure unless the device says it cannot carry it (low memory) or it is asked for lite. Lite is the primitive body, kept as the fallback. */
+function wantRealistic(): boolean {
+  try {
+    const asked = process.env.NODE_ENV !== 'production' ? new URLSearchParams(window.location.search).get('figure') : null;
+    if (asked === 'lite') return false;
+    if (asked === 'realistic') return true;
+    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    return !(typeof mem === 'number' && mem < 3);
+  } catch { return true; }
+}
+
 export function CricketGround3D({ data, positionRef, visible }: { data: ReplayData; positionRef: MutableRefObject<number>; visible: boolean }) {
   const host = useRef<HTMLDivElement>(null);
-  const poses = useMemo(() => figureSequence(data.world as unknown as P3[][], { world: true, hand: data.hand }), [data.world, data.hand]);
+  const clip = useMemo(() => pose33Clip(data), [data.world, data.hand, data.span]);
+  const poses = useMemo(() => clip.frames.map((f) => f.joints as Pose), [clip]);
   const state = useRef<{ playing: boolean; visible: boolean; wake: () => void; draw?: (p: number) => void }>({ playing: false, visible, wake: () => {} });
   const [playing, setPlaying] = useState(false);
+  const [unavailable, setUnavailable] = useState<null | 'webgl' | 'context'>(null);
   const [position, setPosition] = useState(0);
   const [wasVisible, setWasVisible] = useState(visible);
   // Leaving the 3D view pauses it; coming back, it waits to be played again.
   if (wasVisible !== visible) { setWasVisible(visible); if (!visible) setPlaying(false); }
-  const seconds = Math.min(8, Math.max(2, (data.span ? data.span[1] - data.span[0] : poses.length * 0.16) * 2));
+  const seconds = playbackSeconds(clip);
 
   useEffect(() => {
     const el = host.current;
@@ -232,8 +243,22 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     if (!el || !poses.length) return;
     const width = () => el.clientWidth || 640;
     const height = () => Math.max(320, Math.round(width() * 0.62));
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // No WebGL (hardware acceleration off, a blocked graphics driver, too many open contexts) must not crash the page or leave a
+    // loading skeleton for ever: the viewer says so and the 2D view beside it carries on. Nothing about the scene changes.
+    let renderer: THREE.WebGLRenderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { queueMicrotask(() => setUnavailable('webgl')); return; }
+    // A lost context is often restored by the browser within a moment (preventDefault allows that and three.js re-uploads everything), so the panel
+    // is only shown if it has not come back after a few seconds.
+    let lostTimer = 0;
+    const onContextLost = (e: Event) => { e.preventDefault(); window.clearTimeout(lostTimer); lostTimer = window.setTimeout(() => setUnavailable('context'), 4000); };
+    const onContextRestored = () => { window.clearTimeout(lostTimer); };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+    // Ordinary phones: a lower pixel ratio and shadow map keep the replay smooth
+    const small = window.innerWidth < 600;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
     renderer.setSize(width(), height());
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -241,11 +266,11 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
 
     const scene = new THREE.Scene();
     scene.background = skyTexture();
-    scene.fog = new THREE.Fog('#cfe6f5', 90, 230);
-    scene.add(new THREE.HemisphereLight('#cfe6ff', '#4a7a40', 0.85));
-    const sun = new THREE.DirectionalLight('#fff4d6', 1.6);
+    scene.fog = new THREE.Fog('#2A3A33', 24, 95);
+    scene.add(new THREE.HemisphereLight('#E4ECF2', '#3C5E38', 1.05));
+    const sun = new THREE.DirectionalLight('#FFF6E4', 2.05);
     sun.position.set(-24, 40, 18); sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
     sun.shadow.radius = 4;
     Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 120 });
     scene.add(sun);
@@ -262,17 +287,60 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     const shadow = blobShadow();
     stand.add(shadow);
 
+    // The realistic human (the rigged model already in the repository) is a presentation layer over the same pose: `retargetPose` only reads it.
+    // The primitive body stays built and is the fallback while the model loads, if it fails, or on a device that asks for lite.
+    type RigFig = import('@/components/net-lab-contest/scene3d/rig').Figure;
+    let figure: RigFig | null = null, alive = true, worstMm = 0;
+    const loadStart = performance.now();
+    const w3 = (p: V3) => new THREE.Vector3(p.x, p.y, p.z).applyMatrix4(stand.matrixWorld);
+    const d3 = (p: V3) => new THREE.Vector3(p.x, p.y, p.z).transformDirection(stand.matrixWorld);
+    const dev = process.env.NODE_ENV !== 'production';
+    let current: Pose = poses[0];
+    const drawFigure = (pose: Pose) => {
+      if (!figure) return;
+      const t = retargetPose(pose);
+      figure.pose({
+        pelvis: w3(t.pelvis).setY(t.pelvis.y - figure.hipOffset.l.y), pelvisFwd: d3(t.pelvisFwd), chestFwd: d3(t.chestFwd), lean: t.lean, headDir: d3(t.headDir),
+        footL: { p: w3(t.footL.p), dir: d3(t.footL.dir) }, footR: { p: w3(t.footR.p), dir: d3(t.footR.dir) }, handL: w3(t.handL), handR: w3(t.handR),
+        kneeL: w3(t.kneeL), kneeR: w3(t.kneeR), elbowL: w3(t.elbowL), elbowR: w3(t.elbowR),
+      });
+      // Presentation only: keep the estimated bat on the pad faces so a stance is readable. Grip-to-toe direction is unchanged.
+      const hold = d3(t.chestFwd).multiplyScalar(0.16);
+      figure.setBat(w3(t.bat.grip).add(hold), w3(t.bat.toe).add(hold), d3(t.bat.face));
+      if (dev) {
+        // how far the rigged joints sit from the supported landmarks they follow (a check on the presentation, never an input to anything)
+        const e = landmarkError([[figure.joint('wristL'), w3(t.handL)], [figure.joint('wristR'), w3(t.handR)], [figure.joint('ankleL'), w3(t.footL.p)], [figure.joint('ankleR'), w3(t.footR.p)]].map(([a, b]) => [{ x: a.x, y: a.y, z: a.z }, { x: b.x, y: b.y, z: b.z }] as [V3, V3]));
+        worstMm = Math.max(worstMm, Math.round(e.max * 1000));
+        el.dataset.landmarkErrMm = String(worstMm);
+      }
+    };
     const draw = (p: number) => {
       const f = clamp01(p) * (poses.length - 1);
       const i = Math.min(Math.floor(f), poses.length - 1), j = Math.min(i + 1, poses.length - 1);
-      body.update(i === j ? poses[i] : blend(poses[i], poses[j], f - i));
+      current = i === j ? poses[i] : blend(poses[i], poses[j], f - i);
+      body.update(current);
+      drawFigure(current);
     };
+    if (wantRealistic()) {
+      void import('@/components/net-lab-contest/scene3d/rig').then(async (rig) => {
+        const tpl = await rig.loadRig();
+        if (!alive) return;
+        const h = Math.min(1.95, Math.max(1.3, retargetPose(poses[0]).height));
+        figure = rig.createFigure(tpl, { skin: SKIN, cap: 0x1b2a5c, kind: 'batter', scale: h / 1.8, boot: 0x1b2238 });
+        stand.updateMatrixWorld(true);
+        scene.add(figure.root);
+        body.group.visible = false;
+        if (dev) el.dataset.figure = `realistic:${Math.round(performance.now() - loadStart)}ms`;
+        drawFigure(current);
+      }).catch(() => { if (dev) el.dataset.figure = 'lite:model-unavailable'; });
+    } else if (dev) el.dataset.figure = 'lite';
     draw(clamp01(positionRef.current));
 
-    const camera = new THREE.PerspectiveCamera(45, width() / height(), 0.1, 400);
-    camera.position.set(4.6, 1.7, crease + 4.2);
+    const camera = new THREE.PerspectiveCamera(38, width() / height(), 0.1, 400);
+    // Front three-quarter from the bowler's side: a square side view shows only the bat edge, and the pads hide it.
+    camera.position.set(1.72, 1.46, crease - 3.28);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.95, crease);
+    controls.target.set(0.04, 0.9, crease);
     controls.enableDamping = true; controls.minDistance = 2; controls.maxDistance = 45; controls.maxPolarAngle = Math.PI / 2 - 0.04;
     controls.update();
 
@@ -293,6 +361,7 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
       last = now;
       controls.update();
       renderer.render(scene, camera);
+      if (dev) el.dataset.renderInfo = `${renderer.info.render.triangles}t/${renderer.info.render.calls}c`;
     };
     s0.draw = draw;
     s0.wake = () => {
@@ -303,11 +372,14 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
     if (s0.visible) s0.wake();
 
     return () => {
+      alive = false; figure?.dispose();
       cancelAnimationFrame(raf);
       s0.wake = () => {}; s0.draw = undefined;
       window.removeEventListener('resize', onResize);
       controls.dispose();
       scene.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mt = m.material as THREE.Material | THREE.Material[] | undefined; if (mt) (Array.isArray(mt) ? mt : [mt]).forEach((x) => x.dispose()); });
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored); window.clearTimeout(lostTimer);
       renderer.dispose();
       renderer.domElement.remove();
     };
@@ -322,14 +394,25 @@ export function CricketGround3D({ data, positionRef, visible }: { data: ReplayDa
 
   const seek = (n: number) => { positionRef.current = n; setPosition(n); state.current.draw?.(n); };
 
+  if (unavailable) {
+    return (
+      <div role="status" data-replay-unavailable={unavailable} style={{ width: '100%', minHeight: 200, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8, padding: '24px 20px', borderRadius: 10, background: '#101211', color: '#F5F4EF' }}>
+        <strong style={{ fontSize: 16 }}>3D replay unavailable on this device</strong>
+        <span style={{ fontSize: 14, lineHeight: 1.5, color: 'rgba(245,244,239,0.75)' }}>
+          {unavailable === 'context' ? 'The graphics context was lost, often because the browser ran short of memory.' : 'This browser cannot start WebGL, which the 3D view needs.'} Your analysis and the 2D view are not affected. Try another browser, turn on hardware acceleration, or reload the page.
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div style={{ width: '100%' }}>
-      <div ref={host} role="img" aria-label="3D replay of your clip on a cricket ground. Drag to turn the view." style={{ width: '100%', minHeight: 320, aspectRatio: '1 / 0.62', borderRadius: 18, overflow: 'hidden', background: '#9cd0f0', touchAction: 'none' }} />
+      <div ref={host} role="img" aria-label="3D replay of your clip on a cricket ground. Drag to turn the view." style={{ width: '100%', minHeight: 320, aspectRatio: '1 / 0.62', borderRadius: 10, overflow: 'hidden', background: '#101211', touchAction: 'none' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
         <button type="button" onClick={() => setPlaying((p) => !p)} style={{ minHeight: 44, minWidth: 84, padding: '0 22px', borderRadius: 999, border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 800, cursor: 'pointer' }}>{playing ? 'Pause' : 'Play'}</button>
         <input aria-label="Position in the clip" type="range" min={0} max={1000} value={Math.round(position * 1000)} onChange={(e) => seek(Number(e.target.value) / 1000)} style={{ flex: 1, accentColor: '#C6FF1A' }} />
       </div>
-      <p style={{ margin: '8px 0 0', fontSize: 13, color: 'rgba(240,226,190,.7)' }}>Drag to turn, pinch or scroll to zoom.</p>
+      <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.45, color: 'rgba(245,244,239,0.7)' }}>Drag to turn, pinch or scroll to zoom. This 3D view is estimated from your video. It is not motion capture, and the ground and kit are for context only.</p>
     </div>
   );
 }

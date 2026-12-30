@@ -48,7 +48,7 @@ function SelectionBadge({ rank }: { rank: number }) {
       color: '#c9a84c',
       border: '1px solid rgba(201,168,76,0.3)',
       borderRadius: '6px',
-      fontSize: '10px',
+      fontSize: '12px',
       fontWeight: 700,
       padding: '2px 7px',
       letterSpacing: '0.5px',
@@ -80,7 +80,7 @@ export default async function FormGuidePage() {
           Form Guide
         </h1>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>
-          Live form ratings for every player — sorted by recent performance. Top 11 marked for selection.
+          Live form ratings for every player, sorted by recent performance. Top 11 marked for selection.
         </p>
       </div>
 
@@ -116,7 +116,7 @@ export default async function FormGuidePage() {
             gap: '12px',
             padding: '12px 20px',
             borderBottom: '1px solid rgba(255,255,255,0.06)',
-            fontSize: '10px',
+            fontSize: '12px',
             fontWeight: 700,
             letterSpacing: '0.8px',
             textTransform: 'uppercase',
@@ -153,7 +153,7 @@ export default async function FormGuidePage() {
                     {entry.display_name || entry.full_name}
                   </span>
                   {entry.display_name && entry.full_name !== entry.display_name && (
-                    <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>
+                    <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)' }}>
                       {entry.full_name}
                     </span>
                   )}
@@ -177,7 +177,7 @@ export default async function FormGuidePage() {
                   <span style={{ fontSize: '18px', color: trendColor, lineHeight: 1 }}>
                     {TREND_ARROW[entry.trend]}
                   </span>
-                  <span style={{ fontSize: '10px', color: trendColor, fontWeight: 600, textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '12px', color: trendColor, fontWeight: 600, textTransform: 'uppercase' }}>
                     {entry.trend}
                   </span>
                 </div>
@@ -214,7 +214,7 @@ export default async function FormGuidePage() {
         ].map(({ color, label }) => (
           <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: color }} />
-            <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>{label}</span>
+            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>{label}</span>
           </div>
         ))}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -223,11 +223,11 @@ export default async function FormGuidePage() {
             color: '#c9a84c',
             border: '1px solid rgba(201,168,76,0.3)',
             borderRadius: '4px',
-            fontSize: '9px',
+            fontSize: '12px',
             fontWeight: 700,
             padding: '1px 5px',
           }}>XI</span>
-          <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)' }}>Top 11 for selection</span>
+          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>Top 11 for selection</span>
         </div>
       </div>
     </div>

@@ -13,7 +13,7 @@ export default function FrontDoors() {
         .fd-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #C6FF1A; }
         .fd-title { font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 800; line-height: 1.1; }
         .fd-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14.5px; color: rgba(232,237,245,0.75); line-height: 1.45; }
-        .fd-list li::before { content: '●'; color: #C6FF1A; margin-right: 8px; font-size: 10px; }
+        .fd-list li::before { content: '●'; color: #C6FF1A; margin-right: 8px; font-size:12px; }
         .fd-cta { margin-top: 8px; font-size: 14px; font-weight: 700; color: #fff; }
       `}</style>
       <div className="fd-grid">
@@ -33,7 +33,7 @@ export default function FrontDoors() {
           <ul className="fd-list">
             <li>Player Analysis: video, Coach AI, stats and your Cricket CV</li>
             <li>Community, Wellness and Academy</li>
-            <li>Scores earned across all of it, never sold</li>
+            <li>Scores earned across all of it, earned, not bought by players</li>
           </ul>
           <span className="fd-cta">See the four pillars →</span>
         </Link>

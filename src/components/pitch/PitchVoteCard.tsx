@@ -69,7 +69,7 @@ export function PitchVoteCard({
       fontFamily: "'Inter', sans-serif",
     }}>
       <div>
-        <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+        <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           Upcoming fixture
         </p>
         <p style={{ margin: '2px 0 0', fontSize: '15px', fontWeight: 600, color: '#fff' }}>{fixtureLabel}</p>
@@ -108,11 +108,11 @@ export function PitchVoteCard({
             >
               <div style={{ fontSize: '22px', marginBottom: '4px' }}><Glyph e={cfg.emoji} /></div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#fff' }}>{cfg.label}</div>
-              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px', lineHeight: 1.4 }}>
+              <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px', lineHeight: 1.4 }}>
                 {cfg.description}
               </div>
-              {isCorrect && <div style={{ fontSize: '11px', color: '#4ade80', marginTop: '4px', fontWeight: 600 }}><Glyph e="white-heavy-check-mark" size={16} /> Correct! +75 Scores</div>}
-              {isWrong && <div style={{ fontSize: '11px', color: '#f87171', marginTop: '4px', fontWeight: 600 }}>Wrong call</div>}
+              {isCorrect && <div style={{ fontSize: '12px', color: '#4ade80', marginTop: '4px', fontWeight: 600 }}><Glyph e="white-heavy-check-mark" size={16} /> Correct! +75 Scores</div>}
+              {isWrong && <div style={{ fontSize: '12px', color: '#f87171', marginTop: '4px', fontWeight: 600 }}>Wrong call</div>}
             </button>
           );
         })}
@@ -125,7 +125,7 @@ export function PitchVoteCard({
       {/* Vote distribution */}
       {aggregates.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
             Club predictions · {totalVotes} vote{totalVotes !== 1 ? 's' : ''}
           </p>
           {aggregates
@@ -162,7 +162,7 @@ export function PitchVoteCard({
 
       {selected && !resolvedCondition && (
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center' }}>
-          Vote locked in — result revealed after the match <Glyph e="lock" size={16} />
+          Vote locked in. Result revealed after the match <Glyph e="lock" size={16} />
         </p>
       )}
     </div>
