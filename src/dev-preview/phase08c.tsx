@@ -51,7 +51,7 @@ const fx = (id: string, opponent: string, date: string, format: string, my_statu
   ({ id, club_id: 'example', opponent, match_date: date, match_time: '13:00:00', venue: 'Example Ground', format, my_status, my_note: null, xi } as unknown as FixtureWithMyStatus);
 export function FixturesPreview({ state }: { state: 'populated' | 'empty' | 'no-club' }) {
   if (state === 'no-club') return <Box label="fixtures, person not in a club"><FixturesView noClub fixtures={[]} canSelect={false} /></Box>;
-  const list = state === 'empty' ? [] : [fx('1', 'Sample CC', '2027-04-24', 'league', 'available', 'in'), fx('2', 'Sample Village CC', '2027-05-01', 'cup', 'maybe', 'pending'), fx('3', 'Invented CC', '2027-05-08', 'friendly', 'unavailable', 'out')];
+  const list = state === 'empty' ? [] : [fx('1', 'Sample CC', '2027-04-24', 'league', 'available', 'in'), fx('2', 'Sample Village CC', '2027-05-01', 'cup', 'maybe', 'pending'), fx('3', 'Example Town CC', '2027-05-08', 'friendly', 'unavailable', 'out')];
   return <Box label={`fixtures and availability, ${state}`}><FixturesView clubName="Example Cricket Club" fixtures={list} canSelect={state !== 'empty'} /></Box>;
 }
 

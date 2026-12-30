@@ -18,7 +18,7 @@ const Box = ({ label, children }: { label: string; children: ReactNode }) => (
 
 export function Replay() {
   const pos = useRef(0);
-  return <Box label="invented body points through a drive, real 3D ground"><ReplayViewer data={replayData} positionRef={pos} visible /></Box>;
+  return <Box label="sample body points through a drive, real 3D ground"><ReplayViewer data={replayData} positionRef={pos} visible /></Box>;
 }
 export function EmptyReplay() {
   return <Box label="no replayable clip"><ReplayEmpty onGuide={() => {}} /></Box>;
@@ -53,7 +53,7 @@ const reviewSession: NetLabSession = {
 export function NetLabReviewPreview() {
   const [selected, setSelected] = useState<string | null>(reviewBalls[1]?.id ?? null);
   return (
-    <Box label="invented session of six balls; no network">
+    <Box label="sample session of six balls; no network">
       <NetLabReview session={reviewSession} selected={selected} onSelect={setSelected} onRuns={() => {}} onWicket={() => {}} onRecordNext={() => {}} onSessions={() => {}} onRemove={() => {}} armed={null} />
     </Box>
   );
@@ -61,7 +61,7 @@ export function NetLabReviewPreview() {
 
 export function AnalysisResultPreview() {
   return (
-    <Box label="invented clip, real figure and metric definitions; the live client renders the same component">
+    <Box label="sample clip, real figure and metric definitions; the live client renders the same component">
       <AnalysisResultView
         title="Front-foot drive" dateLabel="28 December 2026" mark={72} poster="/site/media/net-clip-pose.png" contactStill="/site/media/net-clip-pose.png" overlayStill={false} duration={2.4}
         moments={[{ key: 'set', label: 'Set-up', at: 0.3 }, { key: 'load', label: 'Backlift', at: 0.9 }, { key: 'contact', label: 'Contact', at: 1.4 }, { key: 'follow', label: 'Follow-through', at: 1.9 }]}

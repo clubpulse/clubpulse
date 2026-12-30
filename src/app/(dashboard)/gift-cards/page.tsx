@@ -60,13 +60,19 @@ export default function GiftCardsPage() {
   const [error, setError]         = useState('');
   const [loading, setLoading]     = useState(false);
   const [copied, setCopied]       = useState(false);
+  const [cardsReady, setCardsReady] = useState(false);
+  const [cardsError, setCardsError] = useState(false);
 
   useEffect(() => {
     // Load gift cards from marketplace
     fetch('/api/marketplace/rewards?category=gift_card')
-      .then(r => r.json())
-      .then(d => setCards(Array.isArray(d) ? d : (d.rewards ?? [])))
-      .catch(() => {});
+      .then(async (r) => {
+        if (!r.ok) { setCardsError(true); setCards([]); return; }
+        const d = await r.json();
+        setCards(Array.isArray(d) ? d : (d.rewards ?? []));
+      })
+      .catch(() => { setCardsError(true); setCards([]); })
+      .finally(() => setCardsReady(true));
 
     // Load balance
     fetch('/api/profile/wallet')
@@ -126,8 +132,14 @@ export default function GiftCardsPage() {
 
       {step === 'browse' && (
         <ul className="p10c-list">
-          {cards.length === 0 && (
+          {!cardsReady && (
             <li className="p10c-note p10c-plate" data-kind="loading"><span role="status">Loading gift cards…</span></li>
+          )}
+          {cardsReady && cardsError && (
+            <li className="p10c-note p10c-plate" data-kind="err"><span role="status">Gift cards could not be loaded.</span></li>
+          )}
+          {cardsReady && !cardsError && cards.length === 0 && (
+            <li className="p10c-note p10c-plate"><span role="status">No gift cards are available right now.</span></li>
           )}
           {cards.map(card => {
             const canAfford = balance !== null && balance >= card.creds_cost;

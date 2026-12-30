@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef } from 'react';
-import { Gauge, PersonStanding, Smartphone, Video, X, type LucideIcon } from 'lucide-react';
+import { Gauge, Scan, Smartphone, Video, X, type LucideIcon } from 'lucide-react';
 import { GUIDE_ROWS, GUIDE_VIEWS, guideKey, type GuideCardId } from '@/lib/analysis/film-guide';
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
 };
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-const ICONS: Record<(typeof GUIDE_ROWS)[number]['icon'], LucideIcon> = { person: PersonStanding, phone: Smartphone, gauge: Gauge, video: Video };
+const ICONS: Record<(typeof GUIDE_ROWS)[number]['icon'], LucideIcon> = { person: Scan, phone: Smartphone, gauge: Gauge, video: Video };
 const HEADING = { fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800 } as const;
 
 /** How to film, on one sheet: two real photos, four short rows, one button. */

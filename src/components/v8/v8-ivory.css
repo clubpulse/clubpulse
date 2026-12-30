@@ -1066,7 +1066,7 @@ body .app-v6 .v8-tabbar {
 .app-v6 .v8-report .v8-hist-row { grid-template-columns: minmax(92px, 168px) minmax(0, 1fr) 48px; }
 .app-v6 .v8-today { padding-bottom: 24px; }
 @media (max-width: 767px) {
-  .app-v6 .v8-today, .app-v6 .v8-scores, .app-v6 .v8-profile, .app-v6 .v8-report, .app-v6 .v8-ar, .app-v6 .v8-nl, .app-v6 .v8-acad, .app-v6 .wellness-page, .app-v6 .feed-layout { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .app-v6 .v8-today, .app-v6 .v8-scores, .app-v6 .v8-profile, .app-v6 .v8-report, .app-v6 .v8-ar, .app-v6 .v8-nl, .app-v6 .v8-acad, .app-v6 .wellness-page, .app-v6 .feed-layout, .app-v6 .p9a, .app-v6 .p9b, .app-v6 .p9c, .app-v6 .p10c, .app-v6 .p11a { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
 }
 .app-v6 .v8-home-more { display: grid; gap: 0; border-top: 2px solid rgba(16, 18, 17, 0.16); }
 .app-v6 .v8-home-more a { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 4px; border-bottom: 1px solid rgba(16, 18, 17, 0.12); color: #101211; text-decoration: none; font-weight: 700; }

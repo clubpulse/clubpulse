@@ -49,8 +49,10 @@ export function AppIcon({ name, size = 20, stroke = 1.75, draw = true, style }: 
   if (name === 'bat') {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flex: 'none', ...style }}>
-        <rect x="10.85" y="1.7" width="2.3" height="6.1" rx="0.7" />
-        <path d="M7.15 7.6h9.7v10.15c0 1.85-2.15 3.25-4.85 3.25s-4.85-1.4-4.85-3.25V7.6z" />
+        <g transform="rotate(-32 12 13)">
+          <rect x="11.15" y="1.15" width="1.7" height="5.7" rx="0.4" />
+          <path d="M6.05 6.65h11.9c.5 0 .95.42.95.95v11.35c0 1.4-1.05 2.35-2.55 2.35H7.65c-1.5 0-2.55-.95-2.55-2.35V7.6c0-.53.45-.95.95-.95z" />
+        </g>
       </svg>
     );
   }

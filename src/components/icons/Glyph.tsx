@@ -14,7 +14,7 @@ import {
   Plane, Plus, PoundSterling, Puzzle, RefreshCw, Repeat, Ruler, ScanSearch, School, ScrollText, Search, Settings, Shirt, ShieldCheck,
   ShoppingBag, ShoppingCart, Shuffle, Siren, SlidersHorizontal, Skull, Smartphone, Sparkles, Sprout, Star, StickyNote, Swords, Tag, Target,
   Ticket, Tornado, TreePalm, TrendingDown, TrendingUp, Trophy, TriangleAlert, Upload, User, Users, Video, Vote, Wrench, X, Zap, CloudRain,
-  Activity, Anchor, Armchair, ArrowUp, Bird, Castle, Circle, CircleDot, Cloud, DoorOpen, Drama, EyeOff, FerrisWheel, FolderOpen, Frown, Gem, Ghost, Globe, HardHat, Hourglass, Image, Layers, Leaf, Meh, MessageSquare, Microscope, Minus, MountainSnow, Orbit, Package, Palette, Paperclip, PenLine, Percent, PersonStanding, Receipt, Rocket, Scale, Smile, Snowflake, Telescope, Thermometer, ThumbsDown, ThumbsUp, Timer, TrainFront, Trash2, Wallet,
+  Activity, Anchor, Armchair, ArrowUp, Bird, Castle, Circle, CircleDot, Cloud, DoorOpen, Drama, EyeOff, FerrisWheel, FolderOpen, Frown, Gem, Ghost, Globe, HardHat, Hourglass, Image, Layers, Leaf, Meh, MessageSquare, Microscope, Minus, MountainSnow, Orbit, Package, Palette, Paperclip, PenLine, Percent, Receipt, Rocket, Scale, Smile, Snowflake, Telescope, Thermometer, ThumbsDown, ThumbsUp, Timer, TrainFront, Trash2, Wallet,
   AlarmClock, Crown, WandSparkles, Sandwich,
   type LucideIcon,
 } from 'lucide-react';
@@ -94,7 +94,7 @@ const MAP: Record<string, Def> = {
   'last-quarter-moon-symbol': d(Moon, PURPLE, 'float'), 'left-speech-bubble': d(MessageSquare, BLUE, 'float'), 'leg': d(Activity, PINK, 'float'),
   'man-girl': d(Users, PURPLE, 'float'), 'man-woman-girl': d(Users, PURPLE, 'float'), 'medium-white-circle': d(Circle, MUTED, 'none'),
   'microscope': d(Microscope, TEAL, 'float'), 'mountain': d(MountainSnow, GREEN, 'float'), 'neutral-face': d(Meh, AMBER, 'float'),
-  'performing-arts': d(Drama, PINK, 'float'), 'person-doing-cartwheel': d(PersonStanding, GREEN, 'wiggle'), 'purse': d(Wallet, GREEN, 'float'),
+  'performing-arts': d(Drama, PINK, 'float'), 'person-doing-cartwheel': d(CircleDot, GREEN, 'wiggle'), 'purse': d(Wallet, GREEN, 'float'),
   'railway-track': d(TrainFront, BLUE, 'float'), 'receipt': d(Receipt, BLUE, 'float'), 'right-pointing-magnifying-glass': d(Search, BLUE, 'float'),
   'ringed-planet': d(Orbit, PURPLE, 'spin'), 'rocket': d(Rocket, ORANGE, 'float'), 'safety-pin': d(Paperclip, AMBER, 'float'),
   'scales': d(Scale, GOLD, 'float'), 'see-no-evil-monkey': d(EyeOff, MUTED, 'float'), 'shrug': d(Meh, AMBER, 'float'),
