@@ -15,6 +15,9 @@ export type BallMetric = {
   score: number | null;
   /** Part of a unique action: shown muted, left out of the mark */
   excused: boolean;
+  readFrom?: string | null;
+  ideal?: [number, number] | null;
+  confidence?: string | null;
 };
 
 export type BallDetail = {
@@ -49,7 +52,22 @@ export function metricsOf(json: unknown): BallMetric[] {
     const m = obj(raw);
     const label = str(m?.label);
     if (!m || !label) return;
-    out.push({ key: str(m.key) ?? `m${i}`, label, value: num(m.value), unit: str(m.unit), score: num(m.score) === null ? null : Math.round(num(m.score)!), excused: m.excused === true });
+    const readFrom = str(m.readFrom);
+    const ideal = Array.isArray(m.ideal) && m.ideal.length === 2 && num(m.ideal[0]) != null && num(m.ideal[1]) != null
+      ? [num(m.ideal[0]) as number, num(m.ideal[1]) as number] as [number, number]
+      : null;
+    const confidence = str(m.confidence);
+    out.push({
+      key: str(m.key) ?? `m${i}`,
+      label,
+      value: num(m.value),
+      unit: str(m.unit),
+      score: num(m.score) === null ? null : Math.round(num(m.score)!),
+      excused: m.excused === true,
+      ...(readFrom ? { readFrom } : {}),
+      ...(ideal ? { ideal } : {}),
+      ...(confidence ? { confidence } : {}),
+    });
   });
   return out;
 }

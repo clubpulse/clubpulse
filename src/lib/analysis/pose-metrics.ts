@@ -68,6 +68,12 @@ export type MetricResult = MetricDef & {
   clearReason?: ClearReason;
   /** The bat line found in the picture (far clips), full-frame normalised: where the angle was read from */
   bat?: { handle: { x: number; y: number }; toe: { x: number; y: number } };
+  /** Phase or window this reading was taken from, for the result and the report caption. */
+  readFrom?: string;
+  /** Frame index of the worst moment, when the measure reports one. */
+  worstFrame?: number;
+  /** Seconds of the worst moment, when the measure reports one. */
+  worstTime?: number;
 };
 
 /** Index of the two extra points a far clip's bat line is drawn with, after the 33 pose landmarks */
@@ -184,8 +190,8 @@ const SHOT_TIPS: Partial<Record<ShotType, Partial<Record<string, string>>>> = {
 const SHOT_SKIPS: Partial<Record<ShotType, string[]>> = {
   // Back foot shots: the head is not meant to be over the front knee
   // The front elbow's 2D angle collapses as the shoulders turn, and the head is not over the front knee.
-  pull: ['headOverKnee', 'headOverFront', 'frontElbow'],
-  cut: ['headOverKnee', 'headOverFront'],
+  pull: ['frontElbow'],
+  cut: [],
   // No shot is played, so there is nothing to measure in the arms or bat
   leave: ['frontElbow', 'backElbow', 'wristCock', 'batSwingPlane'],
 };
@@ -213,8 +219,8 @@ const METRICS: Record<Mode, MetricDef[]> = {
       tip: 'Lead with a high front elbow — it keeps the bat face straight and the shot controlled.' },
     { key: 'kneeFlex', label: 'Knee flex', unit: '°', ideal: [140, 165], tolerance: 30,
       tip: 'Maintain a slight bend at the knees so you can move powerfully in either direction.' },
-    { key: 'headOverKnee', label: 'Head position', unit: '', ideal: [0, 0.3], tolerance: 0.6,
-      tip: 'Get your head over the front knee to stay balanced and keep the ball down.' },
+    { key: 'headOverKnee', label: 'Head over the front foot', unit: '', ideal: [0, 0.3], tolerance: 0.6,
+      tip: 'Get your head over the foot that carries your weight. On a front-foot shot that is the front foot; on a back-foot shot it is the back foot.' },
     { key: 'shoulderLevel', label: 'Shoulder alignment', unit: '°', ideal: [0, 10], tolerance: 20,
       tip: 'Level shoulders at the point of contact give you the most control over shot direction.' },
     { key: 'headStability', label: 'Head stability', unit: '', ideal: [0, 0.15], tolerance: 0.35,
@@ -225,7 +231,7 @@ const METRICS: Record<Mode, MetricDef[]> = {
     { key: 'weightTransfer', label: 'Weight transfer', unit: '', ideal: [0.55, 0.85], tolerance: 0.35,
       tip: 'Shift weight from back to front foot as you play — it converts momentum into shot power.' },
     { key: 'batSwingPlane', label: 'Bat angle from vertical', unit: '°', ideal: [0, 30], tolerance: 35,
-      tip: 'Play straight-bat shots with the bat close to vertical. It gives more margin for error than swinging across the line.' },
+      tip: 'The bat angle is how the bat comes down to meet the ball, from the top of the backlift to contact. What happens after contact does not count.' },
     { key: 'backElbow', label: 'Back elbow position', unit: '°', ideal: [60, 100], tolerance: 35,
       tip: 'A raised back elbow at the top of the backswing powers the downswing — don\'t let it collapse.' },
     { key: 'wristCock', label: 'Wrist cock', unit: '°', ideal: [100, 145], tolerance: 35,
@@ -251,16 +257,18 @@ const FRONT_METRICS: Record<Mode, MetricDef[]> = {
       tip: 'Keep your eyes level and your head steady over your body through the delivery stride.' },
   ],
   batting: [
-    { key: 'headLevel', label: 'Eyes level', unit: '°', ideal: [0, 8], tolerance: 20,
-      tip: 'Keep your eyes level. A tilted head makes the line and length harder to judge.' },
+    { key: 'headLevel', label: 'Eyes level at stance', unit: '°', ideal: [0, 8], tolerance: 20,
+      tip: 'Set your eyes level in your stance so you judge line and length clearly.' },
+    { key: 'eyesOnBall', label: 'Eyes on the ball at contact', unit: '°', ideal: [0, 25], tolerance: 35,
+      tip: 'Look at the ball as it meets the bat. A head tilted down toward the ball at contact is what you want.' },
     { key: 'headOverFront', label: 'Head over the front foot', unit: '', ideal: [0, 0.3], tolerance: 0.5,
-      tip: 'Get your head over your front foot and in line with the ball. A head that falls away to the off side plays across the line.' },
+      tip: 'Get your head over the foot that carries your weight, in line with the ball. Front-foot shots use the front foot; back-foot shots use the back foot.' },
     { key: 'batSwingPlane', label: 'Bat angle from vertical', unit: '°', ideal: [0, 20], tolerance: 35,
-      tip: 'Bring the bat down straight, with the full face showing to the bowler.' },
+      tip: 'The bat angle is how the bat comes down to meet the ball, from the top of the backlift to contact. What happens after contact does not count.' },
     { key: 'shoulderLevel', label: 'Shoulder alignment', unit: '°', ideal: [0, 12], tolerance: 20,
       tip: 'Level shoulders at contact give you the most control over the direction of the shot.' },
     { key: 'balance', label: 'Balanced base', unit: '', ideal: [0, 0.25], tolerance: 0.4,
-      tip: 'Keep your hips between your feet. Falling to one side takes your head and bat off line.' },
+      tip: 'Keep the whole body balanced from the start of the downswing, through contact, and just after. Falling, slipping, or the head falling away loses the shot.' },
     { key: 'headStability', label: 'Head stability', unit: '', ideal: [0, 0.12], tolerance: 0.3,
       tip: 'A still head is the single biggest help to clean contact. Keep your eyes locked on the ball.' },
   ],
@@ -1246,11 +1254,35 @@ export function findContactFrame(frames: Landmark[][], hand: Hand, w: number, h:
 
 /** How far the head sits to the side of the front foot, in trunk lengths. Front-on only. */
 export function headOverFrontFoot(lm: Landmark[], hand: Hand, w: number, h: number): number | null {
-  const frontAnkle = hand === 'right' ? L.lAnkle : L.rAnkle;
-  if (!visible(lm, L.nose, frontAnkle) || !coreVisible(lm)) return null;
+  return headOverFoot(lm, hand === 'right' ? L.lAnkle : L.rAnkle, w, h);
+}
+
+/** How far the head sits to the side of the back foot, in trunk lengths. */
+export function headOverBackFoot(lm: Landmark[], hand: Hand, w: number, h: number): number | null {
+  return headOverFoot(lm, hand === 'right' ? L.rAnkle : L.lAnkle, w, h);
+}
+
+function headOverFoot(lm: Landmark[], ankle: number, w: number, h: number): number | null {
+  if (!visible(lm, L.nose, ankle) || !coreVisible(lm)) return null;
   const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
   const size = torsoOf(lm, w, h);
-  return size ? Math.abs(px(L.nose).x - px(frontAnkle).x) / size : null;
+  return size ? Math.abs(px(L.nose).x - px(ankle).x) / size : null;
+}
+
+/**
+ * Front-foot or back-foot stroke. Uses the shot when it is known, else weight and stride at contact.
+ * Null when it cannot be told reliably.
+ */
+export function baseFootOf(lm: Landmark[], hand: Hand, w: number, h: number, shotType?: ShotType): 'front' | 'back' | null {
+  if (shotType === 'pull' || shotType === 'cut') return 'back';
+  if (shotType === 'drive' || shotType === 'defence' || shotType === 'sweep') return 'front';
+  // A leave is a balanced stance, not a back-foot shot. The head stays over the stance.
+  if (shotType === 'leave') return 'front';
+  const weight = battingValue(lm, 'weightTransfer', hand, w, h);
+  if (weight == null) return null;
+  if (weight >= 0.58) return 'front';
+  if (weight <= 0.42) return 'back';
+  return null;
 }
 
 /**
@@ -1279,6 +1311,18 @@ export function headBehindFrontKnee(lm: Landmark[], hand: Hand, w: number, h: nu
   let ahead = aheadOf(frontKnee);
   if (visible(lm, frontAnkle)) ahead = Math.max(ahead, aheadOf(frontAnkle));
   return Math.max(0, -ahead) / size;
+}
+
+/**
+ * How far the head sits from the back knee, in trunk lengths. Side-on back-foot shots.
+ * Falling behind the back foot and lunging onto the front foot both count.
+ */
+export function headOverBackKnee(lm: Landmark[], hand: Hand, w: number, h: number): number | null {
+  const backKnee = hand === 'right' ? L.rKnee : L.lKnee;
+  if (!visible(lm, L.nose, backKnee) || !coreVisible(lm)) return null;
+  const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  const size = torsoOf(lm, w, h);
+  return size ? Math.abs(px(L.nose).x - px(backKnee).x) / size : null;
 }
 
 /**
@@ -1429,6 +1473,7 @@ function battingNeeds(key: string, hand: Hand): number[] {
     case 'backElbow': return [back.shoulder, back.elbow, back.wrist];
     case 'balance': return [L.lHip, L.rHip, L.lAnkle, L.rAnkle];
     case 'headLevel': return [2, 5];
+    case 'eyesOnBall': return [0, 2, 5];
     default: return [L.lShoulder, L.rShoulder, L.lHip, L.rHip];
   }
 }
@@ -1490,6 +1535,46 @@ function battingValue(lm: Landmark[], key: string, hand: Hand, w: number, h: num
   return null;
 }
 
+function handsHeight(lm: Landmark[] | undefined): number | null {
+  if (!lm) return null;
+  const ys = [L.lWrist, L.rWrist].map((i) => lm[i]).filter((p) => p && (p.visibility ?? 0) >= 0.5).map((p) => p.y);
+  return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : null;
+}
+
+/** Top of the backlift: the highest the hands get before contact. */
+export function backliftIndex(frames: Landmark[][], contact: number): number {
+  let lift = 0;
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 0; i <= contact; i++) {
+    const y = handsHeight(frames[i]);
+    if (y === null) continue;
+    if (y < best) { best = y; lift = i; }
+  }
+  return lift;
+}
+
+/** How much balance is lost on one frame. A controlled step that stays over the feet scores near 0. */
+export function balanceLoss(lm: Landmark[], prev: Landmark[] | undefined, w: number, h: number): number | null {
+  if (!visible(lm, L.lHip, L.rHip, L.lAnkle, L.rAnkle, L.nose)) return null;
+  const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  const size = torsoOf(lm, w, h);
+  if (!size) return null;
+  const hips = mid(px(L.lHip), px(L.rHip));
+  const left = px(L.lAnkle), right = px(L.rAnkle);
+  const lo = Math.min(left.x, right.x), hi = Math.max(left.x, right.x);
+  const outside = hips.x < lo ? (lo - hips.x) / size : hips.x > hi ? (hips.x - hi) / size : 0;
+  const headAway = Math.abs(px(L.nose).x - hips.x) / size;
+  let slip = 0;
+  if (prev && visible(prev, L.lAnkle, L.rAnkle)) {
+    const pp = (i: number): Point => ({ x: prev[i].x * w, y: prev[i].y * h });
+    const slide = Math.max(Math.abs(left.x - pp(L.lAnkle).x), Math.abs(right.x - pp(L.rAnkle).x)) / size;
+    const lift = Math.max(pp(L.lAnkle).y - left.y, pp(L.rAnkle).y - right.y) / size;
+    // A step that stays in control is allowed. A sudden slide or a foot lifting to catch a fall is not.
+    if (outside > 0.12 || headAway > 0.35) slip = Math.max(slide > 0.18 ? slide : 0, lift > 0.12 ? lift : 0);
+  }
+  return Math.max(outside, Math.max(0, headAway - 0.25), slip);
+}
+
 /** Wrists closer than this many pixels cannot give a bat line: a fraction of a pixel of jitter swings the angle by degrees */
 export const MIN_WRIST_GAP_PX = 10;
 
@@ -1530,6 +1615,11 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
   const at = clock[contact] ?? 0;
   const window = frames.filter((_, i) => Math.abs((clock[i] ?? 0) - at) <= 0.1);
   const scored = window.length > 0 ? window : [frames[contact]];
+  const lift = backliftIndex(frames, contact);
+  const downswing = frames.slice(lift, contact + 1);
+  const balanceEnd = clock.findIndex((t, i) => i >= contact && (t ?? 0) >= at + 0.3);
+  const balanceWindow = frames.slice(lift, (balanceEnd < 0 ? frames.length - 1 : balanceEnd) + 1);
+  const base = baseFootOf(framesIn[contact] ?? frames[contact], hand, w, h, shotType);
   const defs = METRICS_BY_VIEW[view][ 'batting' ].filter((def) => !NOT_SCORED.includes(def.key) && !(shotType && (SHOT_SKIPS[shotType] ?? []).includes(def.key)));
   const overrides = shotType ? (SHOT_OVERRIDES[shotType] ?? {}) : {};
   const metrics: MetricResult[] = [];
@@ -1555,17 +1645,32 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
       }
     }
     else if (def.key === 'headLevel') {
-      const head = headLine(scored, w, h, view, medianTrunk(frames, w, h));
+      // Eyes level is judged in the stance, never at contact. A head looking down at the ball at contact is not a fault.
+      const stance = stanceFrames(frames, w, h, { times: clock, contactTime: at }, far !== undefined);
+      const head = headLine(stance.length ? stance : frames.slice(0, Math.max(1, contact)), w, h, view, medianTrunk(frames, w, h));
       lastEyeTrace = head.trace;
       if (head.line === 'none') {
         // Too far to read: shown as a set-aside measure, never as a score
         if (head.trace.sepPx > 0 || head.trace.earSepPx != null) {
           const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
-          metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far' });
+          metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far', readFrom: 'Stance' });
         }
         continue;
       }
       value = head.value;
+    } else if (def.key === 'eyesOnBall') {
+      const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+      if (far) {
+        metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far', readFrom: 'Contact' });
+        continue;
+      }
+      const point = contactPoint(framesIn[contact] ?? frames[contact], far, w, h);
+      const gaze = eyesOnBall(framesIn[contact] ?? frames[contact], point, w, h);
+      if (gaze === null) {
+        metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'hidden', readFrom: 'Contact' });
+        continue;
+      }
+      value = gaze;
     } else if (def.key === 'shoulderLevel' && far) {
       // Not shown on far clips until it has been checked against hand-marked frames
       const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
@@ -1583,13 +1688,14 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
       fixedKeys.add(def.key);
       metrics.push({
         ...def, tip: shotTip(def, shotType), ideal: ideal0, value: read.value, score: scoreFor(read.value, ideal0, def.tolerance, def.best), confidence: 'medium',
+        readFrom: 'Downswing to contact',
         ...(read.handle && read.toe ? { bat: { handle: read.handle, toe: read.toe } } : {}),
       });
       continue;
     } else if (def.key === 'batSwingPlane') {
-      // The wrist line is the reading. Only when the hands are under MIN_WRIST_GAP_PX apart is the clearer forearm used.
-      const wristValue = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
-      const close = wristGapAndForearm(scored, w, h);
+      // Downswing only: top of the backlift through contact. Frames after contact are left out.
+      const wristValue = medianOrNull(downswing.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
+      const close = wristGapAndForearm(downswing, w, h);
       if (close.gapPx !== null && close.gapPx < MIN_WRIST_GAP_PX) {
         value = close.forearm;
         lastBatTrace = { line: value === null ? 'none' : 'forearm', sepPx: Math.round(close.gapPx * 10) / 10, frames: scored.length, value: value === null ? null : Math.round(value * 100) / 100 };
@@ -1603,10 +1709,42 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
         value = wristValue;
         lastBatTrace = { line: wristValue === null ? 'none' : 'wrists', sepPx: close.gapPx === null ? 0 : Math.round(close.gapPx * 10) / 10, frames: scored.length, value: wristValue === null ? null : Math.round(wristValue * 100) / 100 };
       }
+    } else if (def.key === 'headOverFront' || def.key === 'headOverKnee') {
+      const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+      if (!base) {
+        metrics.push({ ...def, label: 'Head over the base foot', tip: 'Could not tell reliably whether this was a front-foot or back-foot shot, so head position was not scored.', ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'hidden', readFrom: 'Contact' });
+        continue;
+      }
+      const contactLm = frames[contact];
+      value = def.key === 'headOverFront'
+        ? (base === 'back' ? headOverBackFoot(contactLm, hand, w, h) : headOverFrontFoot(contactLm, hand, w, h))
+        : (base === 'back' ? headOverBackKnee(contactLm, hand, w, h) : battingValue(contactLm, 'headOverKnee', hand, w, h));
+      if (value === null) continue;
+      const label = base === 'back' ? 'Head over the back foot' : def.label;
+      const tip = base === 'back'
+        ? 'On a back-foot shot, get your head over the back foot and in line with the ball.'
+        : shotTip(def, shotType);
+      metrics.push({ ...def, label, tip, ideal: ideal0, value, score: scoreFor(value, ideal0, def.tolerance, def.best), readFrom: 'Contact' });
+      continue;
+    } else if (def.key === 'balance') {
+      let worst = -1;
+      let worstAt = contact;
+      for (let i = 0; i < balanceWindow.length; i++) {
+        const frameIndex = lift + i;
+        const loss = balanceLoss(balanceWindow[i], i > 0 ? balanceWindow[i - 1] : undefined, w, h);
+        if (loss == null) continue;
+        if (loss > worst) { worst = loss; worstAt = frameIndex; }
+      }
+      if (worst < 0) continue;
+      value = worst;
+      const ideal: [number, number] = overrides[def.key] ?? def.ideal;
+      metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best), readFrom: 'Downswing through 0.3s after contact', worstFrame: worstAt, worstTime: clock[worstAt] });
+      continue;
     } else value = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
     if (value === null) continue;
     const ideal: [number, number] = overrides[def.key] ?? def.ideal;
-    metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best) });
+    const readFrom = def.key === 'headLevel' ? 'Stance' : def.key === 'eyesOnBall' ? 'Contact' : def.key === 'batSwingPlane' ? 'Downswing to contact' : 'Contact window';
+    metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best), readFrom });
   }
   // Measures already set aside keep their reason; the rest are judged on how well they were seen
   const aside = [...metrics.filter((m) => m.excused && m.clearReason), ...metrics.filter((m) => fixedKeys.has(m.key))];
@@ -1682,6 +1820,47 @@ function headLine(window: Landmark[][], w: number, h: number, view: View, clipTr
     return { line: 'ears', value, trace: { ...base, line: 'ears', decision: 'eyes too close together, scored on the ear line (side view)' } };
   }
   return { line: 'none', value: null, trace: { ...base, line: 'none', decision: 'set aside: too far to read the eyes' } };
+}
+
+/** Contact point for the eyes-on-the-ball check: the bat toe when it was read, else the hands.
+ * On a leave the bat is lifted out of the way, so the ball is taken as passing the pad. */
+function contactPoint(lm: Landmark[] | undefined, far: FarBat | undefined, w: number, h: number): Point | null {
+  if (far?.bat?.toe) return { x: far.bat.toe.x * w, y: far.bat.toe.y * h };
+  if (!lm) return null;
+  const wrists = [L.lWrist, L.rWrist].map((i) => lm[i]).filter((p) => p && (p.visibility ?? 0) >= MIN_VISIBILITY);
+  if (!wrists.length) return null;
+  const hands = { x: wrists.reduce((s, p) => s + p.x, 0) / wrists.length * w, y: wrists.reduce((s, p) => s + p.y, 0) / wrists.length * h };
+  const nose = lm[0];
+  if (nose && (nose.visibility ?? 0) >= 0.3 && hands.y < nose.y * h) {
+    const knees = [L.lKnee, L.rKnee].map((i) => lm[i]).filter((p) => p && (p.visibility ?? 0) >= MIN_VISIBILITY);
+    const padY = knees.length ? knees.reduce((s, p) => s + p.y, 0) / knees.length * h : hands.y + (torsoOf(lm, w, h) ?? h * 0.2);
+    return { x: nose.x * w, y: padY };
+  }
+  return hands;
+}
+
+/**
+ * How far the face is from looking down at the ball, in degrees. Looking down toward the ball is the intended
+ * position, so a downward tilt is not a fault. Head over the hands is scored separately. Null when the eyes,
+ * nose or contact point cannot be read.
+ */
+export function eyesOnBall(lm: Landmark[] | undefined, contact: Point | null, w: number, h: number): number | null {
+  if (!lm || !contact) return null;
+  if ((lm[0]?.visibility ?? 0) < 0.3 || (lm[2]?.visibility ?? 0) < 0.3 || (lm[5]?.visibility ?? 0) < 0.3) return null;
+  const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  const eyes = mid(px(2), px(5));
+  const nose = px(0);
+  const size = torsoOf(lm, w, h);
+  if (!size) return null;
+  const face = { x: nose.x - eyes.x, y: nose.y - eyes.y };
+  // 0° is looking straight down the pitch at the ball. Eye-line tilt is not used.
+  const downAngle = Math.abs((Math.atan2(face.x, face.y) * 180) / Math.PI);
+  const lookingDown = nose.y + size * 0.02 >= eyes.y;
+  const toward = contact.y + size * 0.05 >= nose.y;
+  if (lookingDown && toward) return Math.min(90, downAngle);
+  // A level head over the ball is not a zero. Looking away from the contact line still counts.
+  const over = Math.abs(nose.x - contact.x) / size;
+  return over * 40 + 25;
 }
 
 /** How far a line is from level, 0 to 90 degrees, whichever way it runs */
@@ -2431,6 +2610,8 @@ export function metricJoints(key: string, mode: Mode, hand: Hand): [number, numb
     case 'frontElbow': return [[front.shoulder, front.elbow, front.wrist]];
     case 'backElbow': return mode === 'batting' ? [[back.shoulder, back.elbow, back.wrist]] : [];
     case 'kneeFlex': return [[L.lHip, L.lKnee, L.lAnkle], [L.rHip, L.rKnee, L.rAnkle]];
+    case 'headLevel':
+    case 'eyesOnBall': return [[2, 0, 5]];
     default: return [];
   }
 }
@@ -2472,6 +2653,8 @@ export function metricGuides(key: string, lm: Landmark[], mode: Mode, hand: Hand
       return seen(...core) ? [{ from: between(L.lHip, L.rHip), to: between(L.lShoulder, L.rShoulder) }] : [];
     case 'headLevel':
       return seen(EYES.left, EYES.right) ? [stretched(at(EYES.left), at(EYES.right), 4)] : [];
+    case 'eyesOnBall':
+      return seen(0, EYES.left, EYES.right) ? [{ from: at(0), to: { x: (lm[EYES.left].x + lm[EYES.right].x) / 2, y: lm[0].y } }] : [];
     case 'shoulderLevel':
       return seen(L.lShoulder, L.rShoulder) ? [stretched(at(L.lShoulder), at(L.rShoulder), 1.4)] : [];
     case 'batSwingPlane':

@@ -109,17 +109,33 @@ const RULES: Record<string, CauseRule> = {
     },
   },
   headOverFront: {
-    problem: () => 'Head is not over the front foot',
+    problem: () => 'Head is not over the base foot',
     picks: [
       {
         when: (valueOf) => (valueOf('shoulderLevel') ?? 0) > 15,
         likelyCause: 'The shoulders may be tilting and taking the head away',
-        fix: 'Keep the shoulders level and the head over the front foot',
+        fix: 'Keep the shoulders level and the head over the foot that carries your weight',
       },
     ],
     fallback: {
       likelyCause: 'The head may be falling away to the side',
-      fix: 'Watch the ball with your head over the front foot',
+      fix: 'Watch the ball with your head over the foot that carries your weight',
+    },
+  },
+  headLevel: {
+    problem: () => 'Eyes are not level in the stance',
+    picks: [],
+    fallback: {
+      likelyCause: 'The head may be tilted before the trigger, which makes line and length harder to judge',
+      fix: 'Set your eyes level in your stance so you judge line and length clearly',
+    },
+  },
+  eyesOnBall: {
+    problem: () => 'Eyes are not on the ball at contact',
+    picks: [],
+    fallback: {
+      likelyCause: 'The head may be looking away as the ball meets the bat',
+      fix: 'Look at the ball as it meets the bat. A head tilted down toward the ball is fine',
     },
   },
   headStability: {

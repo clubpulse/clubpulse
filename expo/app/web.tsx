@@ -15,6 +15,7 @@ import { supabase } from '../lib/supabase';
 import { buildAppSessionSource, createRetryGuard, isSignInUrl } from '../lib/appSession';
 import { parseXiOpen } from '../lib/xiLaunch';
 import { parsePageMessage, stepsStateScript, type StepsBridge } from '../lib/stepsBridge';
+import { shareReportBase64 } from '../lib/reports';
 import { colors, fonts, radius, spacing } from '../constants/theme';
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -174,6 +175,13 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
               router.push({ pathname: '/xi', params: { url: xiUrl } } as never);
               return;
             }
+            try {
+              const payload = JSON.parse(event.nativeEvent.data) as { type?: string; filename?: string; base64?: string };
+              if (payload?.type === 'report:file' && payload.filename && payload.base64) {
+                void shareReportBase64(payload.filename, payload.base64);
+                return;
+              }
+            } catch { /* not a report message */ }
             if (!steps) return;
             const message = parsePageMessage(event.nativeEvent.data);
             if (message === 'steps:ready') web.current?.injectJavaScript(stepsStateScript(steps.state));

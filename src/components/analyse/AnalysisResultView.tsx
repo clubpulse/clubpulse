@@ -24,6 +24,8 @@ export type AnalysisResultProps = {
   poster: string | null;
   /** Contact frame. Falls back to the poster. Null shows the empty still state. */
   contactStill?: string | null;
+  /** Phase stills from the same clip, already carrying the pose overlay when they were captured that way. */
+  phaseStills?: Array<{ key: string; label: string; src: string }>;
   /** Paint the pose overlay on the contact still. Off when the still already carries it. */
   overlayStill?: boolean;
   src?: string | null;
@@ -150,6 +152,22 @@ export function AnalysisResultView(p: AnalysisResultProps) {
             <p className="v8-ar-focus-head">{p.focus.heading}</p>
             <p className="v8-ar-cue">{p.focus.cue}</p>
           </div>
+          {p.phaseStills && p.phaseStills.length > 0 && (
+            <div className="v8-ar-stills" aria-label="Phase stills">
+              <p className="v8-eyebrow">Phase stills</p>
+              <ul>
+                {p.phaseStills.map((s) => (
+                  <li key={s.key}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={s.src} alt={`${s.label} still`} />
+                    <strong>{s.label}</strong>
+                    <span>{p.focus.cue ? `${s.label}. ${p.focus.cue}` : s.label}</span>
+                    <span>What to look for: {p.focus.heading}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="v8-ar-fig">
             <p className="v8-eyebrow">{frameCaption}</p>
             <PhaseStill

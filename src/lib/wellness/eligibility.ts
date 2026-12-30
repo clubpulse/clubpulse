@@ -65,7 +65,7 @@ export type WellnessSubject = {
   consent: ConsentState;
 };
 
-export type WellnessReason = 'ok' | 'consent_required' | 'consent_withdrawn' | 'age_restricted' | 'age_unknown' | 'not_available_to_juniors';
+export type WellnessReason = 'ok' | 'consent_required' | 'consent_withdrawn' | 'age_restricted' | 'age_unknown' | 'not_available_to_juniors' | 'managed_by_parent';
 
 export type WellnessDecision = { allowed: boolean; reason: WellnessReason; message: string | null };
 
@@ -75,12 +75,18 @@ export const WELLNESS_MESSAGES: Record<Exclude<WellnessReason, 'ok'>, string> = 
   age_restricted: 'This part of Wellness is not open to your age group yet.',
   age_unknown: 'Add your date of birth so we can show the right parts of Wellness.',
   not_available_to_juniors: 'This is not available on junior accounts.',
+  managed_by_parent: 'Your parent manages My Routine, recovery and fitness for you.',
 };
+
+/** Juniors keep Overview, Mental Skills and Support. Routine, recovery and fitness sit with the parent. */
+export const PARENT_MANAGED_FEATURES: ReadonlySet<WellnessFeature> = new Set([
+  'routine', 'recovery_education', 'recovery_log', 'fitness_bands', 'fitness_programme', 'warmup_general',
+]);
 
 const deny = (reason: Exclude<WellnessReason, 'ok'>): WellnessDecision => ({ allowed: false, reason, message: WELLNESS_MESSAGES[reason] });
 
-/** Pure. Adults are allowed; a junior needs consent, then the feature's age rule. Order matters: consent is checked first. */
-export function wellnessDecision(feature: WellnessFeature, s: WellnessSubject): WellnessDecision {
+/** Age and consent for a junior, used when a verified parent manages the child's routine. */
+export function wellnessDecisionForChild(feature: WellnessFeature, s: WellnessSubject): WellnessDecision {
   if (!s.junior || POLICY[feature].essential) return { allowed: true, reason: 'ok', message: null };
   if (s.consent === 'withdrawn') return deny('consent_withdrawn');
   if (s.consent !== 'granted') return deny('consent_required');
@@ -93,6 +99,14 @@ export function wellnessDecision(feature: WellnessFeature, s: WellnessSubject): 
   return { allowed: true, reason: 'ok', message: null };
 }
 
+/** Pure. Adults are allowed; a junior needs consent, then the feature's age rule. Order matters: consent is checked first. */
+export function wellnessDecision(feature: WellnessFeature, s: WellnessSubject): WellnessDecision {
+  const child = wellnessDecisionForChild(feature, s);
+  if (!child.allowed) return child;
+  if (s.junior && PARENT_MANAGED_FEATURES.has(feature)) return deny('managed_by_parent');
+  return child;
+}
+
 /** Navigation: which Wellness sections a junior's menu may list. Derived from the table, not a separate list. */
 export const SECTION_FEATURE: Record<'overview' | 'skills' | 'routine' | 'recovery' | 'fitness' | 'support', WellnessFeature> = {
   overview: 'overview',
@@ -103,4 +117,5 @@ export const SECTION_FEATURE: Record<'overview' | 'skills' | 'routine' | 'recove
   support: 'support',
 };
 
-export const sectionVisibleToJunior = (section: keyof typeof SECTION_FEATURE): boolean => juniorsCanEverUse(SECTION_FEATURE[section]);
+export const sectionVisibleToJunior = (section: keyof typeof SECTION_FEATURE): boolean =>
+  juniorsCanEverUse(SECTION_FEATURE[section]) && !PARENT_MANAGED_FEATURES.has(SECTION_FEATURE[section]);

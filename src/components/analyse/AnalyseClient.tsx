@@ -41,7 +41,7 @@ import { scoreMeaning, topFix, coachingChains } from '@/lib/analysis/coaching-ca
 import type { BatRead } from '@/lib/analysis/bat-line';
 import { readBat } from '@/lib/analysis/bat-read';
 import { contactLabel, scanContact, type ContactStill } from '@/lib/analysis/contact-still';
-import { phaseTimes, captureStills } from '@/lib/analysis/phase-stills';
+import { phaseTimes, bowlingPhaseTimes, captureStills, highlightJoint, type PhaseTime } from '@/lib/analysis/phase-stills';
 import { LowerThird, type LowerThirdStill } from '@/components/analyse/LowerThird';
 import { AnalysisResultView, type Moment } from '@/components/analyse/AnalysisResultView';
 import { lastFarFailure, MODEL_UNAVAILABLE, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
@@ -384,6 +384,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     onClipRef.current?.({ id, replay: clip ? { ...replayData(clip), at: String(id) } : null });
   }, []);
   const [phaseStills, setPhaseStills] = useState<LowerThirdStill[]>([]);
+  const phaseTimesRef = useRef<PhaseTime[]>([]);
+  const contactKindRef = useRef<'ball' | 'estimated'>('estimated');
+  const stillCaptureRef = useRef<{ frames: NormalizedLandmark[][]; times: number[]; mode: 'batting' | 'bowling'; hand: 'right' | 'left'; view: 'side' | 'front'; metrics: MetricResult[]; highlight: number | null } | null>(null);
   // Moments of the analysed clip, in seconds, for the video-first review (the measured key position is always one of them)
   const [reviewMoments, setReviewMoments] = useState<Moment[]>([]);
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; display?: NormalizedLandmark[][]; world?: Array<NormalizedLandmark[] | null>; times: number[]; seen: number; extra: number } | null>(null);
@@ -607,6 +610,27 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         body: JSON.stringify({ analysis_type: 'pose', result_json: resultJson, coaching_paragraph: paragraph, ...(sid ? { session_id: sid } : {}), ...extra }),
       });
       if (res.ok && aliveRef.current) setTechSession((cur) => (cur ? { ...cur, balls: cur.balls + 1 } : cur));
+      if (res.ok) {
+        const saved = await res.json().catch(() => null) as { id?: string } | null;
+        const src = videoRef.current?.currentSrc;
+        if (saved?.id && src) {
+          void (async () => {
+            try {
+              const { captureStills } = await import('@/lib/analysis/phase-stills');
+              const phases = phaseTimesRef.current;
+              if (!phases.length) return;
+              const cap = stillCaptureRef.current;
+              const shots = await captureStills(src, phases, 480, cap ? { frames: cap.frames, times: cap.times, mode: cap.mode, hand: cap.hand, view: cap.view, metrics: cap.metrics, highlight: cap.highlight } : {});
+              const times: Record<string, number> = {};
+              for (const p of phases) times[p.key] = p.time;
+              const body: Record<string, unknown> = { analysisId: saved.id ?? '', contactKind: contactKindRef.current ?? 'estimated', times };
+              if (!body.analysisId) return;
+              for (const s of shots) body[s.key] = s.src;
+              await fetch('/api/analysis/stills', { method: 'POST', headers: { 'Content-Type': 'application/json', ...consent.getHeaders() }, body: JSON.stringify(body) });
+            } catch { /* stills are best-effort */ }
+          })();
+        }
+      }
     } catch { /* history is a nice-to-have */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ensureTechSession]);
@@ -682,7 +706,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             ...(historyRef.current.get(kind) ?? []),
           ]);
           const lessonParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lesson') : null;
-          const withRead = { ...resultJson, ...(summary ? { summary } : {}), ...(coachData?.oneFix ? { oneFix: coachData.oneFix } : {}) };
+          const phaseTimesSaved = Object.fromEntries(phaseTimesRef.current.map((p) => [p.key, p.time]));
+          const withRead = { ...resultJson, ...(summary ? { summary } : {}), ...(coachData?.oneFix ? { oneFix: coachData.oneFix } : {}), ...(phaseTimesRef.current.length ? { phaseTimes: phaseTimesSaved } : {}) };
           return saveBall(withRead, paragraph ?? null, lessonParam ? { lesson_id: lessonParam, score: overall, analysis: m } : {}).finally(() => { pendingSaves.current -= 1; });
         })
         .catch(() => { if (seq === compareSeq.current) setCoaching({ state: 'idle' }); if (save) pendingSaves.current = Math.max(0, pendingSaves.current - 1); });
@@ -914,13 +939,21 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setFrameAt(fromFile ? { index: analysis.keyFrame, total: recording.frames.length, key: analysis.keyFrame } : null);
     setPhase('done');
 
-    // Stance, bat-lift and contact stills for the lower-third, read from the landmarks already measured
+    // Phase stills for the lower-third and the analysis result, read from the landmarks already measured
     setPhaseStills([]);
+    phaseTimesRef.current = [];
+    stillCaptureRef.current = null;
+    contactKindRef.current = still?.kind === 'ball' ? 'ball' : 'estimated';
     setReviewMoments(fromFile ? [{ key: 'key', label: 'Key position', at: recording.times[analysis.keyFrame] ?? 0 }] : []);
-    if (fromFile && settingsRef.current.mode === 'batting' && video.currentSrc) {
-      const phases = phaseTimes(recording.frames, recording.times, analysis.keyFrame, still?.kind === 'ball' ? still.time : undefined);
-      if (phases.length) setReviewMoments(phases.map((ph) => ({ key: ph.key === 'contact' ? 'key' : ph.key, label: ph.key === 'contact' ? 'Contact' : ph.label, at: ph.time })));
-      void captureStills(video.currentSrc, phases).then(setPhaseStills).catch(() => setPhaseStills([]));
+    if (fromFile && video.currentSrc) {
+      const phases = settingsRef.current.mode === 'batting'
+        ? phaseTimes(recording.frames, recording.times, analysis.keyFrame, still?.kind === 'ball' ? still.time : undefined)
+        : bowlingPhaseTimes(recording.frames, recording.times, hd, video.videoWidth, video.videoHeight);
+      phaseTimesRef.current = phases;
+      const weak = weakestMeasure(analysis.metrics);
+      stillCaptureRef.current = { frames: recording.frames, times: recording.times, mode: settingsRef.current.mode, hand: hd, view: vw, metrics: analysis.metrics, highlight: highlightJoint(weak?.key, hd) };
+      if (phases.length) setReviewMoments(phases.map((ph) => ({ key: ph.key === 'contact' || ph.key === 'release' ? 'key' : ph.key, label: ph.key === 'contact' ? 'Contact' : ph.label, at: ph.time })));
+      void captureStills(video.currentSrc, phases, 480, stillCaptureRef.current).then(setPhaseStills).catch(() => setPhaseStills([]));
     }
 
     if (fromFile) {
@@ -1857,9 +1890,10 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             <div className="mt-4" data-analysis-review>
               <AnalysisResultView
                 title={`${mode === 'batting' ? 'Batting' : 'Bowling'} clip`} dateLabel="Just analysed" mark={overall}
-                poster={phaseStills.find((s) => s.key === 'contact')?.src ?? (phaseStills.length ? phaseStills[phaseStills.length - 1].src : null)}
-                contactStill={phaseStills.find((s) => s.key === 'contact')?.src ?? (phaseStills.length ? phaseStills[phaseStills.length - 1].src : null)}
-                overlayStill
+                poster={phaseStills.find((s) => s.key === 'contact' || s.key === 'release')?.src ?? (phaseStills.length ? phaseStills[phaseStills.length - 1].src : null)}
+                contactStill={phaseStills.find((s) => s.key === 'contact' || s.key === 'release')?.src ?? (phaseStills.length ? phaseStills[phaseStills.length - 1].src : null)}
+                phaseStills={phaseStills}
+                overlayStill={false}
                 src={videoRef.current?.currentSrc ?? null}
                 duration={dur && Number.isFinite(dur) ? dur : lastAt + 1}
                 moments={reviewMoments} measuredKey="key"
@@ -2068,6 +2102,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             const onFarClip = detail.farPx !== undefined;
             const fewClear = onFarClip && !hasEnoughClear(results);
             const eyesFar = onFarClip && results.some((m) => m.key === 'headLevel' && m.clearReason === 'far');
+            const eyesOnBallFar = onFarClip && results.some((m) => m.key === 'eyesOnBall' && (m.clearReason === 'far' || m.clearReason === 'hidden'));
             const batNotClear = onFarClip && results.some((m) => m.clearReason === 'bat');
             const shoulderHidden = onFarClip && results.some((m) => m.key === 'shoulderLevel' && m.clearReason === 'far');
             // The reason named is always one a measure actually reported, and so is the part named with it
@@ -2147,7 +2182,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   );
                 })()}
                 {(() => {
-                  const skipped = [eyesFar && 'eyes level', batNotClear && 'bat angle', shoulderHidden && 'shoulder alignment'].filter(Boolean) as string[];
+                  const skipped = [eyesFar && 'eyes level at stance', eyesOnBallFar && 'eyes on the ball at contact', batNotClear && 'bat angle', shoulderHidden && 'shoulder alignment'].filter(Boolean) as string[];
                   const excludedChecks = scoreBreakdown(results).skipped;
                   if (skipped.length === 0 && excludedChecks.length === 0 && !farNote) return null;
                   const title = onFarClip ? 'Far clip' : 'About this clip';
@@ -2155,7 +2190,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   return (
                     <div className="mt-4" data-testid="clip-notes">
                       <Disclosure variant="pill" title={title} badge={badge}>
-                        {eyesFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes level was too far to read at this distance, so it is left out of the score.</p>}
+                        {eyesFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes level at stance was too far to read at this distance, so it is left out of the score.</p>}
+                        {eyesOnBallFar && <p className="text-sm leading-relaxed text-neutral-300">Eyes on the ball at contact could not be read reliably on this clip, so it is left out of the score.</p>}
                         {batNotClear && <p className="text-sm leading-relaxed text-neutral-300">Bat not clear: the bat could not be seen well enough to measure its angle, so it is left out of the score.</p>}
                         {shoulderHidden && <p className="text-sm leading-relaxed text-neutral-300">Shoulder alignment is not shown on far clips yet, so it is left out of the score.</p>}
                         {excludedChecks.length > 0 && (

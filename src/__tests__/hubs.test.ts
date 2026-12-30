@@ -20,7 +20,7 @@ describe('v6 tabs', () => {
     expect(t('player', 'community')).toEqual(['Feed', 'Play Near You', 'Coaches', 'Inbox']);
     expect(t('coach', 'community')).toEqual(['Feed', 'Discover', 'Play Near You']);
     expect(t('coach', 'sessions')).toContain('Small-Group Sessions');
-    expect(t('parent', 'juniors')).toEqual(['Juniors', 'Calendar']);
+    expect(t('parent', 'juniors')).toEqual(['Juniors', 'Calendar', 'My Routine']);
     expect(t('parent', 'community')).toEqual(['Club & Parents', "My Junior's U-18 Space"]);
   });
   it('puts Payouts & Pricing in the Coach menu', () => {

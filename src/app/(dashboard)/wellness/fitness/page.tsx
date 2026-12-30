@@ -12,6 +12,10 @@ export default async function FitnessPage() {
   const user = await requireUser();
   const access = await wellnessAccessFor(user.id, 'fitness_programme');
   if (!access.allowed) {
+    if (access.reason === 'managed_by_parent') {
+      const { ParentManagedNotice } = await import('@/components/wellness/v1/ParentManagedNotice');
+      return <ParentManagedNotice current="fitness" />;
+    }
     // A consented junior who is not yet old enough for the strength sessions can still see the general warm-up and
     // cool-down lines. Anyone else (no consent, withdrawn) sees only the notice.
     const warm = access.reason === 'age_restricted' || access.reason === 'age_unknown' ? await wellnessAccessFor(user.id, 'warmup_general') : null;

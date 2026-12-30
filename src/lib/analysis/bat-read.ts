@@ -1,5 +1,5 @@
 /**
- * Reads the bat's angle from the video around contact (far clips). For a few frames either side of contact the
+ * Reads the bat's angle from the video on the downswing up to contact (far clips). For a few frames up to contact the
  * hands are found from the pose, a picture of the area around them is cut out, and the bat line is looked for in
  * it (see bat-line.ts). The wrist keypoints from RTMPose place the search; there is no object detector, so the whole
  * area around the hands is searched and the bat line is chosen by its geometry (straight, anchored at the hands, away from the forearm and body).
@@ -7,8 +7,8 @@
 import { combineBatFrames, findBatLine, minBatShare, toGray, type BatRead, type Pt } from '@/lib/analysis/bat-line';
 import { L, type Landmark } from '@/lib/analysis/pose-metrics';
 
-/** Frames read either side of contact, in seconds */
-export const BAT_OFFSETS = [-0.05, -0.025, 0, 0.025, 0.05];
+/** Frames read on the downswing up to and including contact, in seconds. Nothing after contact. */
+export const BAT_OFFSETS = [-0.08, -0.05, -0.025, 0];
 
 export type BatReadOptions = {
   video: HTMLVideoElement;
