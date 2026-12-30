@@ -14,6 +14,7 @@ interface KitRewardCardProps {
 function kitMark(reward: KitReward): string {
   const text = `${reward.category} ${reward.title} ${reward.brand ?? ''}`.toLowerCase();
   if (/pad|glove|helmet|protect/.test(text)) return 'shield';
+  if (/shoe|footwear|boot/.test(text)) return 'shoe';
   if (/white|wear|shirt|cloth|apparel/.test(text)) return 'shirt';
   if (/bat/.test(text)) return 'bat';
   return 'star';
