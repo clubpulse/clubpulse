@@ -63,7 +63,7 @@ const CAT: RewardsCatalogue = {
 const OFFERS: MemberOfferView[] = [
   offer(1, 'Sample Kit Store', '20% off all bats', false, 'repeatable'),
   offer(2, 'Sample Footwear', '10% off footwear', false, 'one_time'),
-  offer(3, 'Invented Outfitters', '15% off team wear', true, 'repeatable'),
+  offer(3, 'Sample Outfitters', '15% off team wear', true, 'repeatable'),
   offer(4, 'Example Supplements', '5% off', true, 'one_time'),
 ];
 export function RewardsPreview({ state }: { state: 'offers' | 'offers-empty' | 'cashback-soon' | 'cashback-live' | 'gift' | 'redeemed' | 'redeemed-empty' | 'club-admin' }) {
