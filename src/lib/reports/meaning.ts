@@ -39,9 +39,40 @@ export function whatThisMeans(mark: number | null, average: number | null): stri
   return 'No earlier Mark is saved to compare with.';
 }
 
+/** Drop trailing sentence punctuation so a saved focus can sit inside a longer sentence. */
+export function focusClause(text: string | null | undefined): string {
+  return String(text ?? '').replace(/\s+/g, ' ').trim().replace(/[.!?,;:]+$/g, '').trim();
+}
+
+/** End one sentence with a single stop. Collapses doubled stops and '.,'. */
+export function endSentence(text: string | null | undefined): string {
+  const clean = String(text ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\.\s*,/g, ',')
+    .replace(/,\s*\./g, '.')
+    .replace(/([.!?])\1+/g, '$1')
+    .replace(/[.!?,;:]+$/g, '');
+  return clean ? `${clean}.` : '';
+}
+
+/** Join clauses into sentences. Empty parts are skipped. */
+export function joinSentences(...parts: Array<string | null | undefined>): string {
+  return parts.map((part) => endSentence(part)).filter(Boolean).join(' ');
+}
+
+/** Put a focus into a sentence that continues after it, without '.,' or a doubled stop. */
+export function joinFocusTail(lead: string, focus: string | null | undefined, tail: string): string {
+  const core = focusClause(focus);
+  const head = lead.replace(/\s+/g, ' ').trim().replace(/[,:;]+$/g, '');
+  const rest = tail.replace(/\s+/g, ' ').trim().replace(/^[,.\s]+/, '');
+  if (!core) return endSentence([head, rest].filter(Boolean).join(' '));
+  return endSentence(`${head} ${core}, ${rest}`);
+}
+
 export function drillAction(fix: string | null, drill: string | null): string {
   if (drill) return drill;
-  if (fix) return `Next session: ${fix} Do it slowly five times, then film one ball and check that point.`;
+  if (focusClause(fix)) return joinSentences(`Next session: ${focusClause(fix)}`, 'Do it slowly five times, then film one ball and check that point');
   return 'Next session: film three balls of the same kind and check the one focus.';
 }
 

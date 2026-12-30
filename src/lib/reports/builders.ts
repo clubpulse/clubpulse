@@ -4,7 +4,7 @@ import { describeKind, progressByKind, type SavedAnalysis } from '@/lib/analysis
 import { oneFixOf } from '@/lib/coach/simple-read';
 import type { NetLabBall, NetLabSession } from '@/lib/net-lab/model';
 import type { ReportDoc, ReportStill } from './model';
-import { drillAction, gameOutcome, readingText, scoreText, statusOf, targetText, whatThisMeans } from './meaning';
+import { drillAction, endSentence, focusClause, gameOutcome, joinFocusTail, joinSentences, readingText, scoreText, statusOf, targetText, whatThisMeans } from './meaning';
 import { lookForLine, stillCaption } from './still-copy';
 import { STILL_KEYS, STILLS_MISSING, keyPhaseFor, phaseLabel, stillsOf, type SavedStills, type StillKey } from './stills';
 import { dayLabel, fileSafe, plainReportText } from './text';
@@ -73,10 +73,10 @@ export function analysisReport(input: AnalysisReportInput): ReportDoc {
     const reading = weak.value == null ? `score ${scoreText(weak.score, weak.excused)}` : `${readingText(weak.value, weak.unit, weak.key)}, score ${scoreText(weak.score, weak.excused)}`;
     blocks.push({ type: 'para', text: `This ball: ${reading}. ${targetText(weak.ideal, weak.unit, weak.key)}` });
   }
-  const previousFix = (input.previousFix ?? '').replace(/\.+$/, '');
+  const previousFix = focusClause(input.previousFix);
   if (!previousFix) blocks.push({ type: 'para', text: 'No focus was set before this ball.' });
-  else if (input.oneFix && previousFix === input.oneFix.replace(/\.+$/, '')) blocks.push({ type: 'para', text: `The focus set on the ball before was the same: ${previousFix}. It has not moved on yet.` });
-  else blocks.push({ type: 'para', text: `The focus set on the ball before: ${previousFix}.` });
+  else if (input.oneFix && previousFix === focusClause(input.oneFix)) blocks.push({ type: 'para', text: joinSentences(`The focus set on the ball before was the same: ${previousFix}`, 'It has not moved on yet') });
+  else blocks.push({ type: 'para', text: endSentence(`The focus set on the ball before: ${previousFix}`) });
   blocks.push({ type: 'heading', text: 'Measures' });
   if (!input.metrics.length) blocks.push({ type: 'empty', text: 'No measures were saved for this ball.' });
   else {
@@ -298,7 +298,7 @@ export function progressReport(input: { playerName: string; clips: ProgressClip[
   }
   blocks.push({ type: 'heading', text: 'Next 4-week block' });
   const currentFix = newestFirst[0]?.oneFix ?? null;
-  blocks.push({ type: 'para', text: currentFix ? `Work this One Fix for four weeks: ${currentFix} Film the same kind of ball each week and compare with your own earlier Marks.` : 'No One Fix is saved yet. Film the same kind of ball each week and compare with your own earlier Marks.' });
+  blocks.push({ type: 'para', text: currentFix ? joinSentences(`Work this One Fix for four weeks: ${focusClause(currentFix)}`, 'Film the same kind of ball each week and compare with your own earlier Marks') : 'No One Fix is saved yet. Film the same kind of ball each week and compare with your own earlier Marks.' });
   blocks.push({ type: 'para', text: 'Data note: only counted readings are drawn. A gap means the measure was not counted.' });
   blocks.push({ type: 'heading', text: 'One action' });
   blocks.push({ type: 'para', text: drillAction(currentFix, null) });
@@ -404,7 +404,7 @@ export function squadReport(input: { coachName: string; rows: SquadRow[] }): Rep
       { type: 'verdict', text: squadAvg == null ? `${name}, the squad has no analysed Marks yet.` : `${name}, the squad average Mark is ${Math.round(squadAvg)}. Plan the next session around the shared focus.` },
       { type: 'stat', label: 'Squad average', value: squadAvg == null ? 'n/c' : String(Math.round(squadAvg)), note: 'Planning line only, not a ranking.' },
       { type: 'heading', text: 'Squad focus' },
-      { type: 'para', text: shared ? `${shared[0]} (${shared[1]} ${shared[1] === 1 ? 'player' : 'players'}).` : 'No shared One Fix is saved yet.' },
+      { type: 'para', text: shared ? endSentence(`${focusClause(shared[0])} (${shared[1]} ${shared[1] === 1 ? 'player' : 'players'})`) : 'No shared One Fix is saved yet.' },
       { type: 'table', headers: ['Player', 'Sessions', 'Mark', 'Change', 'Focus'], sparks: input.rows.map((r) => r.marks ?? (r.mark != null && r.change != null ? [r.mark - r.change, r.mark] : [])), rows: input.rows.map((r) => [
         r.junior ? `${r.name} U18` : r.name,
         String(r.sessions),
@@ -419,10 +419,10 @@ export function squadReport(input: { coachName: string; rows: SquadRow[] }): Rep
       { type: 'para', text: improved.length ? `Improved: ${improved.map((r) => r.name).join(', ')}.` : 'No player is marked as improving yet.' },
       { type: 'para', text: dropped.length ? `Dropped: ${dropped.map((r) => r.name).join(', ')}.` : 'No player is marked as dropping yet.' },
       { type: 'heading', text: 'Suggested groups' },
-      { type: 'para', text: shared ? `One group works on: ${shared[0]}` : 'Group by the One Fix once clips are analysed.' },
+      { type: 'para', text: shared ? endSentence(`One group works on: ${focusClause(shared[0])}`) : 'Group by the One Fix once clips are analysed.' },
       { type: 'para', text: 'Junior check-ins and mood stay private. Routine, recovery and bowling limits sit with the parent. Junior stills stay inside the club.' },
       { type: 'heading', text: 'One action' },
-      { type: 'para', text: shared ? `Next squad session: 15 minutes on ${shared[0]}, then film one ball each.` : 'Next squad session: film one analysed ball for each player.' },
+      { type: 'para', text: shared ? joinFocusTail('Next squad session: 15 minutes on', shared[0], 'then film one ball each') : 'Next squad session: film one analysed ball for each player.' },
     ],
   };
 }
@@ -474,11 +474,11 @@ export function parentReport(input: {
     { type: 'heading', text: 'Effort and attendance' },
     { type: 'para', text: `${sessions} ${sessions === 1 ? 'session' : 'sessions'}, ${input.clips.length} ${input.clips.length === 1 ? 'clip' : 'clips'} analysed.` },
     { type: 'heading', text: 'The one thing being worked on' },
-    { type: 'para', text: input.latestFix ?? 'No focus was set before this session.' },
+    { type: 'para', text: input.latestFix ? endSentence(focusClause(input.latestFix)) : 'No focus was set before this session.' },
     { type: 'para', text: sessions < 2 ? 'This is the first session, so there is nothing to compare yet.' : latest >= first ? 'That focus is moving in the right direction.' : 'That focus has not stuck yet.' },
     { type: 'heading', text: 'Wins' },
     { type: 'list', items: sessions < 2
-      ? ['The first session is on the record.', input.latestFix ? `The one thing to practise is: ${input.latestFix}` : 'No focus was set yet.']
+      ? ['The first session is on the record.', input.latestFix ? endSentence(`The one thing to practise is: ${focusClause(input.latestFix)}`) : 'No focus was set yet.']
       : [
         latest >= first ? `The latest Mark is ${latest}, up from ${first} at the start.` : `The latest Mark is ${latest}. The start was ${first}.`,
         latest >= first ? 'The one focus is moving in the right direction.' : 'The one focus has not stuck yet. Keep the sessions regular.',

@@ -149,8 +149,8 @@ class Cursor {
     }
     drawTracked(this.page, this.meta.title, MARGIN + 120, PAGE.h - 26, this.fonts.body, 8, colour(IVORY), 0.6);
     const right = `${plainReportText(this.meta.name)}   ${plainReportText(this.meta.date)}`;
-    const rw = this.fonts.body.widthOfTextAtSize(right, 9);
-    this.page.drawText(right, { x: PAGE.w - MARGIN - rw, y: PAGE.h - 26, size: 9, font: this.fonts.body, color: colour(IVORY) });
+    const rw = this.fonts.body.widthOfTextAtSize(right, 10);
+    this.page.drawText(right, { x: PAGE.w - MARGIN - rw, y: PAGE.h - 26, size: 10, font: this.fonts.body, color: colour(IVORY) });
     this.y = PAGE.h - 60;
   }
 
@@ -370,7 +370,7 @@ function drawSpeedStrip(cur: Cursor, speeds: number[]) {
   cur.ensure(80);
   cur.heading('Release speed estimate');
   const x = MARGIN;
-  const h = 36;
+  const h = 30;
   const y = cur.y - h;
   const w = CONTENT_W;
   const lo = Math.min(...speeds);
@@ -401,8 +401,8 @@ function drawSpeedStrip(cur: Cursor, speeds: number[]) {
 }
 
 function drawPitch(cur: Cursor, block: Extract<ReportBlock, { type: 'pitch' }>) {
-  const after = block.speeds?.length ? 268 : 164;
-  const h = Math.min(block.speeds?.length ? 168 : 216, Math.max(132, cur.y - FOOTER - after));
+  const after = block.speeds?.length ? 360 : 176;
+  const h = Math.min(block.speeds?.length ? 118 : 210, Math.max(108, cur.y - FOOTER - after));
   const w = 292;
   const axis = 52;
   cur.ensure(h + 72);
@@ -461,8 +461,8 @@ function drawPitch(cur: Cursor, block: Extract<ReportBlock, { type: 'pitch' }>) 
       let cx = tx;
       cells.forEach((cell, i) => {
         const text = plainReportText(cell);
-        const twid = cur.fonts.body.widthOfTextAtSize(text, 9);
-        cur.page.drawText(text, { x: i > 0 ? cx + cols[i] - 6 - twid : cx + 4, y: ty - 13, size: 9, font: cur.fonts.body, color: colour(CARBON) });
+        const twid = cur.fonts.body.widthOfTextAtSize(text, 10);
+        cur.page.drawText(text, { x: i > 0 ? cx + cols[i] - 6 - twid : cx + 4, y: ty - 13, size: 10, font: cur.fonts.body, color: colour(CARBON) });
         cx += cols[i];
       });
       ty -= 18;
@@ -472,14 +472,18 @@ function drawPitch(cur: Cursor, block: Extract<ReportBlock, { type: 'pitch' }>) 
       { fill: NAVY, ring: IVORY, label: 'Boundary' },
       { fill: CARBON, ring: IVORY, label: 'Wicket' },
     ];
-    legend.forEach((item, i) => {
-      const lx = tx;
-      const ly = ty - 16 - i * 14;
+    let lx = tx;
+    const ly = ty - 14;
+    legend.forEach((item) => {
       cur.page.drawCircle({ x: lx + 5, y: ly, size: 4, color: colour(item.fill), borderColor: colour(item.ring), borderWidth: 1 });
       cur.page.drawText(item.label, { x: lx + 12, y: ly - 3, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+      lx += 12 + cur.fonts.body.widthOfTextAtSize(item.label, 8) + 6;
     });
+    ty -= 22;
+    cur.y = Math.min(cur.y - h, ty) - 16;
+  } else {
+    cur.y -= h + 24;
   }
-  cur.y -= h + 24;
   cur.muted(block.balls.some((b) => b.pitch) ? 'Top-down pitch map. Batter at the bottom. Bounce points from ball tracking. Forest with a lime ring is a scoring shot, navy is a boundary, carbon is a wicket.' : 'Top-down pitch map. Batter at the bottom. Marks sit in the recorded line and length zone. Forest with a lime ring is a scoring shot, navy is a boundary, carbon is a wicket. Bounce coordinates were not saved.');
   if (block.speeds?.length) drawSpeedStrip(cur, block.speeds);
 }
@@ -499,26 +503,26 @@ function drawScorecard(cur: Cursor, block: Extract<ReportBlock, { type: 'table' 
   }
   const session = block.headers[1] === 'Today';
   const cols = session
-    ? [CONTENT_W * 0.22, CONTENT_W * 0.12, CONTENT_W * 0.09, CONTENT_W * 0.08, CONTENT_W * 0.09, CONTENT_W * 0.20, CONTENT_W * 0.20]
-    : [CONTENT_W * 0.24, CONTENT_W * 0.13, CONTENT_W * 0.10, CONTENT_W * 0.14, CONTENT_W * 0.16, CONTENT_W * 0.08, CONTENT_W * 0.15];
+    ? [CONTENT_W * 0.25, CONTENT_W * 0.13, CONTENT_W * 0.08, CONTENT_W * 0.075, CONTENT_W * 0.075, CONTENT_W * 0.19, CONTENT_W * 0.20]
+    : [CONTENT_W * 0.26, CONTENT_W * 0.12, CONTENT_W * 0.10, CONTENT_W * 0.12, CONTENT_W * 0.17, CONTENT_W * 0.08, CONTENT_W * 0.15];
   const headers = session
     ? ['Measure', 'Phase', 'Today', 'Unit', 'Last', 'Against target', 'Status']
     : ['Measure', 'Phase', 'Reading', 'Unit', 'Against target', block.headers[1], 'Status'];
   const colX = (i: number) => MARGIN + cols.slice(0, i).reduce((a, b) => a + b, 0);
-  const rowH = 22;
-  const tableH = 18 + block.rows.length * rowH + 8;
+  const rowH = session ? 20 : 22;
+  const tableH = 20 + block.rows.length * rowH + 8;
   if (tableH < PAGE.h - 120 && cur.y - tableH < FOOTER) cur.ensure(tableH);
-  cur.ensure(20 + rowH);
-  cur.page.drawRectangle({ x: MARGIN, y: cur.y - 18, width: CONTENT_W, height: 18, color: colour(NAVY) });
+  cur.ensure(22 + rowH);
+  cur.page.drawRectangle({ x: MARGIN, y: cur.y - 20, width: CONTENT_W, height: 20, color: colour(NAVY) });
   headers.forEach((h, i) => {
     const right = session ? i === 2 || i === 4 : i === 2 || i === 5;
     if (right) {
       const label = plainReportText(h).toUpperCase();
-      const tw = trackedWidth(label, cur.fonts.bodyBold, 7, 0.3);
-      drawTracked(cur.page, h, colX(i) + cols[i] - 6 - tw, cur.y - 12, cur.fonts.bodyBold, 7, colour(IVORY), 0.3);
-    } else drawTracked(cur.page, h, colX(i) + 4, cur.y - 12, cur.fonts.bodyBold, 7, colour(IVORY), 0.3);
+      const tw = trackedWidth(label, cur.fonts.bodyBold, 8, 0.2);
+      drawTracked(cur.page, h, colX(i) + cols[i] - 6 - tw, cur.y - 13, cur.fonts.bodyBold, 8, colour(IVORY), 0.2);
+    } else drawTracked(cur.page, h, colX(i) + 4, cur.y - 13, cur.fonts.bodyBold, 8, colour(IVORY), 0.2);
   });
-  cur.y -= 18;
+  cur.y -= 20;
   block.rows.forEach((row, ri) => {
     const label = row[0] ?? '';
     const score = scoreOf(row[1] ?? '');
@@ -531,51 +535,51 @@ function drawScorecard(cur: Cursor, block: Extract<ReportBlock, { type: 'table' 
       : { ...splitReading(measured || (score == null ? 'n/c' : String(Math.round(score)))), last: '' };
     const pill = pillOf(score, status === 'Not counted' ? 'Not counted' : undefined);
     const pageBefore = cur.pageIndex;
-    cur.ensure(rowH + 18);
+    cur.ensure(rowH + 20);
     if (cur.pageIndex !== pageBefore) {
-      cur.page.drawRectangle({ x: MARGIN, y: cur.y - 18, width: CONTENT_W, height: 18, color: colour(NAVY) });
+      cur.page.drawRectangle({ x: MARGIN, y: cur.y - 20, width: CONTENT_W, height: 20, color: colour(NAVY) });
       headers.forEach((h, i) => {
         const right = session ? i === 2 || i === 4 : i === 2 || i === 5;
         if (right) {
-          const tw = trackedWidth(h, cur.fonts.bodyBold, 7, 0.3);
-          drawTracked(cur.page, h, colX(i) + cols[i] - 6 - tw, cur.y - 12, cur.fonts.bodyBold, 7, colour(IVORY), 0.3);
-        } else drawTracked(cur.page, h, colX(i) + 4, cur.y - 12, cur.fonts.bodyBold, 7, colour(IVORY), 0.3);
+          const tw = trackedWidth(h, cur.fonts.bodyBold, 8, 0.2);
+          drawTracked(cur.page, h, colX(i) + cols[i] - 6 - tw, cur.y - 13, cur.fonts.bodyBold, 8, colour(IVORY), 0.2);
+        } else drawTracked(cur.page, h, colX(i) + 4, cur.y - 13, cur.fonts.bodyBold, 8, colour(IVORY), 0.2);
       });
-      cur.y -= 18;
+      cur.y -= 20;
     }
     cur.page.drawRectangle({ x: MARGIN, y: cur.y - rowH, width: CONTENT_W, height: rowH, color: colour(ri % 2 === 0 ? WHITE : ZEBRA) });
     const name = plainReportText(label);
-    const nameSize = cur.fonts.bodyBold.widthOfTextAtSize(name, 10) > cols[0] - 8 ? 8 : 10;
-    cur.page.drawText(name, { x: colX(0) + 4, y: cur.y - 14, size: nameSize, font: cur.fonts.bodyBold, color: colour(CARBON) });
+    const nameSize = cur.fonts.bodyBold.widthOfTextAtSize(name, 10) > cols[0] - 8 ? 9.5 : 10;
+    cur.page.drawText(name, { x: colX(0) + 4, y: cur.y - (session ? 13 : 14), size: nameSize, font: cur.fonts.bodyBold, color: colour(CARBON) });
     if (phase) {
-      const pw = Math.min(cols[1] - 8, cur.fonts.body.widthOfTextAtSize(phase, 7) + 10);
-      cur.page.drawRectangle({ x: colX(1) + 4, y: cur.y - 16, width: pw, height: 12, color: colour(BAND) });
-      cur.page.drawText(phase, { x: colX(1) + 8, y: cur.y - 13, size: 7, font: cur.fonts.body, color: colour(FOREST) });
+      const pw = Math.min(cols[1] - 8, cur.fonts.body.widthOfTextAtSize(phase, 8) + 10);
+      cur.page.drawRectangle({ x: colX(1) + 4, y: cur.y - 17, width: pw, height: 13, color: colour(BAND) });
+      cur.page.drawText(phase, { x: colX(1) + 8, y: cur.y - 14, size: 8, font: cur.fonts.body, color: colour(FOREST) });
     }
     const reading = plainReportText(split.value);
     const rw = cur.fonts.bodyBold.widthOfTextAtSize(reading, 10);
-    cur.page.drawText(reading, { x: colX(2) + cols[2] - 6 - rw, y: cur.y - 14, size: 10, font: cur.fonts.bodyBold, color: colour(CARBON) });
-    cur.page.drawText(plainReportText(split.unit), { x: colX(3) + 4, y: cur.y - 14, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+    cur.page.drawText(reading, { x: colX(2) + cols[2] - 6 - rw, y: cur.y - 15, size: 10, font: cur.fonts.bodyBold, color: colour(CARBON) });
+    cur.page.drawText(plainReportText(split.unit), { x: colX(3) + 4, y: cur.y - 15, size: 8, font: cur.fonts.body, color: colour(MUTED) });
     if (session) {
       const last = plainReportText(split.last);
       const lw = cur.fonts.bodyBold.widthOfTextAtSize(last, 10);
-      cur.page.drawText(last, { x: colX(4) + cols[4] - 6 - lw, y: cur.y - 14, size: 10, font: cur.fonts.bodyBold, color: colour(CARBON) });
+      cur.page.drawText(last, { x: colX(4) + cols[4] - 6 - lw, y: cur.y - 15, size: 10, font: cur.fonts.bodyBold, color: colour(CARBON) });
     }
     const barCol = session ? 5 : 4;
     const barX = colX(barCol) + 4;
     const barW = cols[barCol] - 10;
-    cur.page.drawRectangle({ x: barX, y: cur.y - 14, width: barW, height: 6, color: colour(RULE) });
-    if (score != null) cur.page.drawRectangle({ x: barX, y: cur.y - 14, width: Math.max(2, (Math.min(100, score) / 100) * barW), height: 6, color: colour(FOREST) });
-    cur.page.drawRectangle({ x: barX + barW * 0.85, y: cur.y - 16, width: 1, height: 10, color: colour(NAVY) });
+    cur.page.drawRectangle({ x: barX, y: cur.y - 15, width: barW, height: 6, color: colour(RULE) });
+    if (score != null) cur.page.drawRectangle({ x: barX, y: cur.y - 15, width: Math.max(2, (Math.min(100, score) / 100) * barW), height: 6, color: colour(FOREST) });
+    cur.page.drawRectangle({ x: barX + barW * 0.85, y: cur.y - 17, width: 1, height: 10, color: colour(NAVY) });
     const pillCol = session ? 6 : 6;
     if (!session) {
       const scoreText = score == null ? 'n/c' : String(Math.round(score));
       const sw = cur.fonts.displayBold.widthOfTextAtSize(scoreText, 11);
-      cur.page.drawText(scoreText, { x: colX(5) + cols[5] - 6 - sw, y: cur.y - 15, size: 11, font: cur.fonts.displayBold, color: colour(CARBON) });
+      cur.page.drawText(scoreText, { x: colX(5) + cols[5] - 6 - sw, y: cur.y - 16, size: 11, font: cur.fonts.displayBold, color: colour(CARBON) });
     }
-    const pillW = Math.min(cols[pillCol] - 8, cur.fonts.bodyBold.widthOfTextAtSize(pill, 7) + 10);
-    cur.page.drawRectangle({ x: colX(pillCol) + 4, y: cur.y - 16, width: pillW, height: 12, color: colour(pillFill(pill)) });
-    cur.page.drawText(pill, { x: colX(pillCol) + 8, y: cur.y - 13, size: 7, font: cur.fonts.bodyBold, color: colour(pillInk(pill)) });
+    const pillW = Math.min(cols[pillCol] - 8, cur.fonts.bodyBold.widthOfTextAtSize(pill, 8) + 10);
+    cur.page.drawRectangle({ x: colX(pillCol) + 4, y: cur.y - 17, width: pillW, height: 13, color: colour(pillFill(pill)) });
+    cur.page.drawText(pill, { x: colX(pillCol) + 8, y: cur.y - 14, size: 8, font: cur.fonts.bodyBold, color: colour(pillInk(pill)) });
     cur.page.drawLine({ start: { x: MARGIN, y: cur.y - rowH }, end: { x: MARGIN + CONTENT_W, y: cur.y - rowH }, thickness: 0.3, color: colour(RULE) });
     cur.y -= rowH;
   });
@@ -591,15 +595,15 @@ function drawPlainTable(cur: Cursor, block: Extract<ReportBlock, { type: 'table'
       : Array.from({ length: cols }, () => CONTENT_W / cols);
   const colX = (i: number) => MARGIN + widths.slice(0, i).reduce((a, b) => a + b, 0);
   const numeric = (i: number) => i > 0 && !/focus|player|session|when|length|measure|stuck/i.test(block.headers[i] ?? '');
-  const headerLines = Math.max(1, ...block.headers.map((h, i) => Math.min(2, wrap(h, cur.fonts.bodyBold, 7, widths[i] - 8).length)));
-  const headerH = headerLines === 1 ? 20 : 30;
+  const headerLines = Math.max(1, ...block.headers.map((h, i) => Math.min(2, wrap(h, cur.fonts.bodyBold, 8, widths[i] - 8).length)));
+  const headerH = headerLines === 1 ? 20 : 32;
   const drawHead = () => {
     cur.page.drawRectangle({ x: MARGIN, y: cur.y - headerH, width: CONTENT_W, height: headerH, color: colour(NAVY) });
     block.headers.forEach((h, i) => {
-      const lines = wrap(h, cur.fonts.bodyBold, 7, widths[i] - 8);
+      const lines = wrap(h, cur.fonts.bodyBold, 8, widths[i] - 8);
       lines.slice(0, 2).forEach((line, li) => {
-        const tw = cur.fonts.bodyBold.widthOfTextAtSize(line, 7);
-        cur.page.drawText(line, { x: numeric(i) ? colX(i) + widths[i] - 6 - tw : colX(i) + 4, y: cur.y - 13 - li * 10, size: 7, font: cur.fonts.bodyBold, color: colour(IVORY) });
+        const tw = cur.fonts.bodyBold.widthOfTextAtSize(line, 8);
+        cur.page.drawText(line, { x: numeric(i) ? colX(i) + widths[i] - 6 - tw : colX(i) + 4, y: cur.y - 13 - li * 11, size: 8, font: cur.fonts.bodyBold, color: colour(IVORY) });
       });
     });
     cur.y -= headerH;
@@ -609,9 +613,9 @@ function drawPlainTable(cur: Cursor, block: Extract<ReportBlock, { type: 'table'
   cur.ensure(headerH + 18);
   drawHead();
   block.rows.forEach((row, ri) => {
-    const wrapped = row.map((cell, i) => wrap(cell, cur.fonts.body, 9, widths[i] - 8));
+    const wrapped = row.map((cell, i) => wrap(cell, cur.fonts.body, 10, widths[i] - 8));
     const lines = Math.max(1, ...wrapped.map((w) => w.length));
-    const rowH = Math.max(22, lines * 12 + 8);
+    const rowH = Math.max(20, lines * 13 + 6);
     const pageBefore = cur.pageIndex;
     cur.ensure(rowH + 4);
     if (cur.pageIndex !== pageBefore) drawHead();
@@ -621,9 +625,9 @@ function drawPlainTable(cur: Cursor, block: Extract<ReportBlock, { type: 'table'
       if (/stuck/i.test(header)) {
         const stuck = /yes/i.test(row[i] ?? '');
         const pill = stuck ? 'Stuck' : 'Not yet';
-        const pillW = Math.min(widths[i] - 8, cur.fonts.bodyBold.widthOfTextAtSize(pill, 7) + 10);
-        cur.page.drawRectangle({ x: colX(i) + 4, y: cur.y - 16, width: pillW, height: 12, color: colour(pillFill(pill)) });
-        cur.page.drawText(pill, { x: colX(i) + 8, y: cur.y - 13, size: 7, font: cur.fonts.bodyBold, color: colour(pillInk(pill)) });
+        const pillW = Math.min(widths[i] - 8, cur.fonts.bodyBold.widthOfTextAtSize(pill, 8) + 10);
+        cur.page.drawRectangle({ x: colX(i) + 4, y: cur.y - 17, width: pillW, height: 13, color: colour(pillFill(pill)) });
+        cur.page.drawText(pill, { x: colX(i) + 8, y: cur.y - 14, size: 8, font: cur.fonts.bodyBold, color: colour(pillInk(pill)) });
         return;
       }
       if (/^mark$/i.test(header)) {
@@ -635,8 +639,8 @@ function drawPlainTable(cur: Cursor, block: Extract<ReportBlock, { type: 'table'
         }
       }
       cellLines.forEach((text, li) => {
-        const tw = cur.fonts.body.widthOfTextAtSize(text, 9);
-        cur.page.drawText(text, { x: numeric(i) ? colX(i) + widths[i] - 6 - tw : colX(i) + 4, y: cur.y - 14 - li * 12, size: 9, font: cur.fonts.body, color: colour(CARBON) });
+        const tw = cur.fonts.body.widthOfTextAtSize(text, 10);
+        cur.page.drawText(text, { x: numeric(i) ? colX(i) + widths[i] - 6 - tw : colX(i) + 4, y: cur.y - 15 - li * 13, size: 10, font: cur.fonts.body, color: colour(CARBON) });
       });
     });
     cur.page.drawLine({ start: { x: MARGIN, y: cur.y - rowH }, end: { x: MARGIN + CONTENT_W, y: cur.y - rowH }, thickness: 0.3, color: colour(RULE) });
@@ -649,18 +653,19 @@ function withHowKnown(title: string, lines: string[], kind: string): string[] {
   const copy = lines.map((line) => line.replace(/^How to check it worked:/i, "How you'll know it worked:"));
   if (!/^(One Fix|One action|Plan for next session)$/i.test(title)) return copy;
   if (copy.some((line) => /how you.?ll know it worked/i.test(line))) return copy;
+  if (kind === 'net-lab') return [...copy, "How you'll know it worked: the next session shows more balls of that length played with the same shot."];
   if (!/^(analysis|progress|session-progress)$/.test(kind)) return copy;
   return [...copy, "How you'll know it worked: the next counted reading for this point sits closer to the target, against earlier balls of the same kind."];
 }
 
-function calloutHeight(cur: Cursor, title: string, lines: string[], width: number, leadSize: number) {
+function calloutHeight(cur: Cursor, title: string, lines: string[], width: number, leadSize: number, restLead = 14) {
   const leadLines = wrap(lines[0] ?? title, cur.fonts.displayBold, leadSize, width - 32);
   const rest = lines.slice(1).flatMap((line) => wrap(line, cur.fonts.body, BODY, width - 32));
-  return { leadLines, rest, h: 26 + leadLines.length * (leadSize + 2) + rest.length * 14 + 10 };
+  return { leadLines, rest, h: 26 + leadLines.length * (leadSize + 2) + rest.length * restLead + 10 };
 }
 
-function paintCallout(cur: Cursor, title: string, lines: string[], x: number, width: number, top: number, h: number, leadSize: number) {
-  const { leadLines, rest } = calloutHeight(cur, title, lines, width, leadSize);
+function paintCallout(cur: Cursor, title: string, lines: string[], x: number, width: number, top: number, h: number, leadSize: number, restLead = 14) {
+  const { leadLines, rest } = calloutHeight(cur, title, lines, width, leadSize, restLead);
   cur.page.drawRectangle({ x, y: top - h, width, height: h, color: colour(FOREST) });
   cur.page.drawRectangle({ x, y: top - h, width: 4, height: h, color: colour(LIME) });
   drawTracked(cur.page, title, x + 16, top - 16, cur.fonts.bodyBold, 8, colour(IVORY), 0.7);
@@ -668,28 +673,32 @@ function paintCallout(cur: Cursor, title: string, lines: string[], x: number, wi
     cur.page.drawText(line, { x: x + 16, y: top - 34 - i * (leadSize + 2), size: leadSize, font: cur.fonts.displayBold, color: colour(IVORY) });
   });
   rest.forEach((line, i) => {
-    cur.page.drawText(line, { x: x + 16, y: top - 34 - leadLines.length * (leadSize + 2) - i * 14, size: BODY, font: cur.fonts.body, color: colour(IVORY) });
+    cur.page.drawText(line, { x: x + 16, y: top - 34 - leadLines.length * (leadSize + 2) - i * restLead, size: BODY, font: cur.fonts.body, color: colour(IVORY) });
   });
 }
 
 function drawCallout(cur: Cursor, title: string, lines: string[]) {
-  const { h } = calloutHeight(cur, title, lines, CONTENT_W, 20);
-  cur.ensure(h + 4, 44);
-  paintCallout(cur, title, lines, MARGIN, CONTENT_W, cur.y, h, 20);
+  const room = cur.y - FOOTER;
+  let leadSize = 20;
+  if (calloutHeight(cur, title, lines, CONTENT_W, 20).h + 8 > room && room > 56) leadSize = 16;
+  if (calloutHeight(cur, title, lines, CONTENT_W, leadSize).h + 8 > room && room > 52) leadSize = 14;
+  const { h } = calloutHeight(cur, title, lines, CONTENT_W, leadSize);
+  cur.ensure(h + 4, 40);
+  paintCallout(cur, title, lines, MARGIN, CONTENT_W, cur.y, h, leadSize);
   cur.y -= h + 8;
 }
 
-function drawCalloutPair(cur: Cursor, leftTitle: string, leftLines: string[], rightTitle: string, rightLines: string[], fill = false) {
+function drawCalloutPair(cur: Cursor, leftTitle: string, leftLines: string[], rightTitle: string, rightLines: string[], fill = false, leadSize = 16, restLead = 14) {
   const gap = 8;
   const colW = (CONTENT_W - gap) / 2;
-  const left = calloutHeight(cur, leftTitle, leftLines, colW, 16);
-  const right = calloutHeight(cur, rightTitle, rightLines, colW, 16);
+  const left = calloutHeight(cur, leftTitle, leftLines, colW, leadSize, restLead);
+  const right = calloutHeight(cur, rightTitle, rightLines, colW, leadSize, restLead);
   let h = Math.max(left.h, right.h);
   if (fill && cur.y - FOOTER > h + 16) h = Math.max(h, Math.min(h + 20, cur.y - FOOTER - 12));
   cur.ensure(h + 4);
   const top = cur.y;
-  paintCallout(cur, leftTitle, leftLines, MARGIN, colW, top, h, 16);
-  paintCallout(cur, rightTitle, rightLines, MARGIN + colW + gap, colW, top, h, 16);
+  paintCallout(cur, leftTitle, leftLines, MARGIN, colW, top, h, leadSize, restLead);
+  paintCallout(cur, rightTitle, rightLines, MARGIN + colW + gap, colW, top, h, leadSize, restLead);
   cur.y = top - h - 8;
 }
 
@@ -699,9 +708,9 @@ function drawEmptyPair(cur: Cursor, leftTitle: string, leftText: string, rightTi
   const leftLines = wrap(leftText, cur.fonts.body, BODY, colW - 28);
   const rightLines = wrap(rightText, cur.fonts.body, BODY, colW - 28);
   const room = cur.y - FOOTER;
-  const h = Math.max(60, 36 + Math.max(leftLines.length, rightLines.length) * LEAD);
-  cur.ensure(28 + h);
-  cur.y -= 8;
+  const h = Math.max(48, 28 + Math.max(leftLines.length, rightLines.length) * LEAD);
+  cur.ensure(24 + h);
+  cur.y -= 4;
   drawTracked(cur.page, leftTitle, MARGIN, cur.y - 10, cur.fonts.bodyBold, 8, colour(FOREST), 0.8);
   drawTracked(cur.page, rightTitle, MARGIN + colW + gap, cur.y - 10, cur.fonts.bodyBold, 8, colour(FOREST), 0.8);
   cur.y -= 20;
@@ -761,11 +770,11 @@ function showCards(kind: string): Array<{ title: string; text: string }> {
 }
 
 function drawEmptyPreview(cur: Cursor, kind: string, x: number, y: number, w: number, h: number, title = '') {
-  if (h < 28 || w < 40) return;
+  if (h < 14 || w < 40) return;
   const label = title.toLowerCase();
   if (kind === 'net-lab' && /speed/.test(label)) {
     cur.page.drawRectangle({ x, y: y + h * 0.42, width: w, height: 6, color: colour(RULE) });
-    cur.page.drawText('km/h', { x, y: y + 4, size: 7, font: cur.fonts.body, color: colour(MUTED) });
+    cur.page.drawText('km/h', { x, y: y + 4, size: 8, font: cur.fonts.body, color: colour(MUTED) });
     return;
   }
   if (kind === 'net-lab' && /outcome|length/.test(label)) {
@@ -784,13 +793,15 @@ function drawEmptyPreview(cur: Cursor, kind: string, x: number, y: number, w: nu
   }
   if (kind === 'squad' && /recent|spark/.test(label)) {
     cur.page.drawLine({ start: { x: x + 4, y: y + h * 0.45 }, end: { x: x + w - 4, y: y + h * 0.45 }, thickness: 0.8, color: colour(RULE) });
-    cur.page.drawText('No Marks yet', { x: x + 4, y: y + 4, size: 7, font: cur.fonts.body, color: colour(MUTED) });
+    cur.page.drawText('No Marks yet', { x: x + 4, y: y + 4, size: 8, font: cur.fonts.body, color: colour(MUTED) });
     return;
   }
-  cur.page.drawRectangle({ x, y: y + h * 0.38, width: w, height: 8, color: colour(RULE) });
-  cur.page.drawRectangle({ x: x + w * 0.85, y: y + h * 0.38, width: w * 0.15, height: 8, color: colour(BAND) });
-  cur.page.drawRectangle({ x: x + w * 0.85, y: y + h * 0.28, width: 1, height: 16, color: colour(NAVY) });
-  cur.page.drawText('85', { x: x + w * 0.85 - 6, y: y + 4, size: 7, font: cur.fonts.body, color: colour(MUTED) });
+  const barH = Math.min(8, Math.max(4, h * 0.28));
+  const barY = y + Math.max(2, h * 0.38);
+  cur.page.drawRectangle({ x, y: barY, width: w, height: barH, color: colour(RULE) });
+  cur.page.drawRectangle({ x: x + w * 0.85, y: barY, width: w * 0.15, height: barH, color: colour(BAND) });
+  cur.page.drawRectangle({ x: x + w * 0.85, y: barY - 2, width: 1, height: barH + 4, color: colour(NAVY) });
+  if (h >= 22) cur.page.drawText('85', { x: x + w * 0.85 - 6, y: y + 4, size: 8, font: cur.fonts.body, color: colour(MUTED) });
 }
 
 function drawShowRow(cur: Cursor, kind: string, fill = false) {
@@ -798,9 +809,10 @@ function drawShowRow(cur: Cursor, kind: string, fill = false) {
   const gap = 8;
   const colW = (CONTENT_W - gap * 2) / 3;
   const room = cur.y - FOOTER;
-  let h = fill ? Math.min(180, Math.max(128, room - 28)) : 72;
-  if (h + 28 > room - 4) h = Math.max(56, Math.floor(room - 32));
-  if (h < 52 || room < 80) return;
+  const compact = !fill && room < 108;
+  let h = fill ? Math.min(180, Math.max(128, room - 28)) : compact ? 56 : 72;
+  if (h + 28 > room - 4) h = Math.max(48, Math.floor(room - 32));
+  if (h < 48 || room < 52) return;
   if (cur.y - (h + 28) <= FOOTER) cur.ensure(h + 28);
   cur.heading('What this report will show');
   const top = cur.y;
@@ -808,18 +820,43 @@ function drawShowRow(cur: Cursor, kind: string, fill = false) {
     const x = MARGIN + i * (colW + gap);
     cur.page.drawRectangle({ x, y: top - h, width: colW, height: h, color: colour(WHITE), borderColor: colour(RULE), borderWidth: 0.8 });
     cur.page.drawRectangle({ x, y: top - h, width: 4, height: h, color: colour(FOREST) });
-    wrap(item.title, cur.fonts.displayBold, 16, colW - 24).forEach((line, li) => {
-      cur.page.drawText(line, { x: x + 14, y: top - 28 - li * 18, size: 16, font: cur.fonts.displayBold, color: colour(FOREST) });
+    const titleSize = compact || h < 68 ? 12 : 16;
+    wrap(item.title, cur.fonts.displayBold, titleSize, colW - 24).slice(0, 2).forEach((line, li) => {
+      cur.page.drawText(line, { x: x + 14, y: top - 22 - li * (titleSize + 2), size: titleSize, font: cur.fonts.displayBold, color: colour(FOREST) });
     });
-    const textLines = wrap(item.text, cur.fonts.body, BODY, colW - 24).slice(0, 3);
-    textLines.forEach((line, li) => {
-      cur.page.drawText(line, { x: x + 14, y: top - 52 - li * LEAD, size: BODY, font: cur.fonts.body, color: colour(CARBON) });
-    });
-    const textBottom = 52 + textLines.length * LEAD;
-    const previewH = Math.min(40, h - textBottom - 16);
-    if (previewH >= 16) drawEmptyPreview(cur, kind, x + 14, top - h + 14, colW - 28, previewH, item.title);
+    if (!compact && h >= 68) {
+      const textLines = wrap(item.text, cur.fonts.body, BODY, colW - 24).slice(0, 3);
+      textLines.forEach((line, li) => {
+        cur.page.drawText(line, { x: x + 14, y: top - 52 - li * LEAD, size: BODY, font: cur.fonts.body, color: colour(CARBON) });
+      });
+      const textBottom = 52 + textLines.length * LEAD;
+      const previewH = Math.min(40, h - textBottom - 16);
+      if (previewH >= 16) drawEmptyPreview(cur, kind, x + 14, top - h + 14, colW - 28, previewH, item.title);
+    } else {
+      const previewH = Math.min(22, h - 36);
+      if (previewH >= 14) drawEmptyPreview(cur, kind, x + 14, top - h + 10, colW - 28, previewH, item.title);
+    }
   });
   cur.y = top - h - 12;
+}
+
+function drawCompactShow(cur: Cursor, kind: string) {
+  const items = showCards(kind);
+  const gap = 8;
+  const colW = (CONTENT_W - gap * 2) / 3;
+  const room = cur.y - FOOTER;
+  if (room < 36) return;
+  const h = Math.min(52, room - 4);
+  const top = cur.y;
+  items.forEach((item, i) => {
+    const x = MARGIN + i * (colW + gap);
+    cur.page.drawRectangle({ x, y: top - h, width: colW, height: h, color: colour(WHITE), borderColor: colour(RULE), borderWidth: 0.8 });
+    cur.page.drawRectangle({ x, y: top - h, width: 4, height: h, color: colour(FOREST) });
+    cur.page.drawText(item.title, { x: x + 12, y: top - 16, size: 11, font: cur.fonts.displayBold, color: colour(FOREST) });
+    const previewH = Math.max(14, h - 28);
+    drawEmptyPreview(cur, kind, x + 12, top - h + 8, colW - 24, previewH, item.title);
+  });
+  cur.y = top - h - 6;
 }
 
 function drawUnlockRow(cur: Cursor, kind: string, fill = false, reserve = 0) {
@@ -827,10 +864,10 @@ function drawUnlockRow(cur: Cursor, kind: string, fill = false, reserve = 0) {
   const gap = 8;
   const colW = (CONTENT_W - gap * 2) / 3;
   const room = cur.y - FOOTER;
-  const compact = !fill && room < 124;
-  const keep = reserve > 0 && room - reserve >= 88 ? reserve : 0;
+  const keep = reserve > 0 ? Math.min(reserve, Math.max(0, room - 84)) : 0;
+  const compact = !fill && (room < 124 || reserve > 0);
   let h = compact ? 56 : fill ? Math.max(80, Math.min(120, room - keep - 32)) : 88;
-  if (h + 28 > room - keep - 4) h = Math.max(56, Math.floor(room - keep - 32));
+  if (h + 28 > room - keep - 4) h = Math.max(52, Math.floor(room - keep - 32));
   if (h < 52) return;
   if (cur.y - (h + 28) <= FOOTER) cur.ensure(h + 28);
   cur.heading('How this unlocks');
@@ -912,9 +949,9 @@ function milestoneParts(text: string): { label: string; value: string } {
   return { label: split[1], value: split[2] };
 }
 
-function drawEmptyCard(cur: Cursor, text: string) {
+function drawEmptyCard(cur: Cursor, text: string, compact = false) {
   const lines = wrap(text, cur.fonts.body, BODY, CONTENT_W - 36);
-  const h = Math.max(52, 32 + lines.length * LEAD);
+  const h = Math.max(compact ? 44 : 52, (compact ? 26 : 32) + lines.length * LEAD);
   cur.ensure(h + 8);
   cur.page.drawRectangle({ x: MARGIN, y: cur.y - h, width: CONTENT_W, height: h, color: colour(WHITE), borderColor: colour(RULE), borderWidth: 0.8 });
   cur.page.drawRectangle({ x: MARGIN, y: cur.y - h, width: 4, height: h, color: colour(FOREST) });
@@ -981,7 +1018,7 @@ async function drawFilmstrip(cur: Cursor, items: ReportStill[], empty: string, o
     for (let i = 0; i < row.length; i += 1) {
       const x = MARGIN + i * (slot + gap);
       await drawStill(cur, row[i], x, top, slot, frameH);
-      cur.page.drawText(plainReportText(row[i].label), { x, y: top - frameH - 14, size: 9, font: cur.fonts.bodyBold, color: colour(CARBON) });
+      cur.page.drawText(plainReportText(row[i].label), { x, y: top - frameH - 14, size: 10, font: cur.fonts.bodyBold, color: colour(CARBON) });
       const cap = [row[i].time, row[i].caption].filter(Boolean).join('  ');
       wrap(cap, cur.fonts.body, 8, slot).slice(0, 2).forEach((line, li) => {
         cur.page.drawText(line, { x, y: top - frameH - 26 - li * 10, size: 8, font: cur.fonts.body, color: colour(MUTED) });
@@ -992,27 +1029,27 @@ async function drawFilmstrip(cur: Cursor, items: ReportStill[], empty: string, o
 }
 
 function drawSquadRows(cur: Cursor, block: Extract<ReportBlock, { type: 'table' }>, sparks: number[][]) {
-  const cols = [CONTENT_W * 0.26, CONTENT_W * 0.16, CONTENT_W * 0.09, CONTENT_W * 0.08, CONTENT_W * 0.08, CONTENT_W * 0.18, CONTENT_W * 0.15];
+  const cols = [CONTENT_W * 0.19, CONTENT_W * 0.16, CONTENT_W * 0.10, CONTENT_W * 0.08, CONTENT_W * 0.09, CONTENT_W * 0.18, CONTENT_W * 0.20];
   const headers = ['Player', 'Recent Marks', 'Sessions', 'Mark', 'Change', 'Focus', 'This week'];
   const colX = (i: number) => MARGIN + cols.slice(0, i).reduce((a, b) => a + b, 0);
   cur.ensure(22);
-  cur.page.drawRectangle({ x: MARGIN, y: cur.y - 18, width: CONTENT_W, height: 18, color: colour(NAVY) });
+  cur.page.drawRectangle({ x: MARGIN, y: cur.y - 20, width: CONTENT_W, height: 20, color: colour(NAVY) });
   headers.forEach((h, i) => {
     const right = i === 2 || i === 3 || i === 4;
     if (right) {
-      const tw = trackedWidth(h, cur.fonts.bodyBold, 7, 0.3);
-      drawTracked(cur.page, h, colX(i) + cols[i] - 6 - tw, cur.y - 12, cur.fonts.bodyBold, 7, colour(IVORY), 0.3);
-    } else drawTracked(cur.page, h, colX(i) + 4, cur.y - 12, cur.fonts.bodyBold, 7, colour(IVORY), 0.3);
+      const tw = trackedWidth(h, cur.fonts.bodyBold, 8, 0.2);
+      drawTracked(cur.page, h, colX(i) + cols[i] - 6 - tw, cur.y - 13, cur.fonts.bodyBold, 8, colour(IVORY), 0.2);
+    } else drawTracked(cur.page, h, colX(i) + 4, cur.y - 13, cur.fonts.bodyBold, 8, colour(IVORY), 0.2);
   });
-  cur.y -= 18;
+  cur.y -= 20;
   block.rows.forEach((row, ri) => {
-    const focusLines = wrap(row[4] ?? '', cur.fonts.body, 9, cols[5] - 8);
-    const rowH = Math.max(34, 12 + focusLines.length * 11);
+    const focusLines = wrap(row[4] ?? '', cur.fonts.body, 10, cols[5] - 8);
+    const rowH = Math.max(32, 12 + focusLines.length * 13);
     cur.ensure(rowH);
     cur.page.drawRectangle({ x: MARGIN, y: cur.y - rowH, width: CONTENT_W, height: rowH, color: colour(ri % 2 === 0 ? WHITE : ZEBRA) });
-    const nameLines = wrap(row[0] ?? '', cur.fonts.bodyBold, 9, cols[0] - 8).slice(0, 2);
+    const nameLines = wrap(row[0] ?? '', cur.fonts.bodyBold, 10, cols[0] - 8).slice(0, 2);
     nameLines.forEach((line, li) => {
-      cur.page.drawText(line, { x: colX(0) + 4, y: cur.y - 18 - li * 12, size: 9, font: cur.fonts.bodyBold, color: colour(CARBON) });
+      cur.page.drawText(line, { x: colX(0) + 4, y: cur.y - 18 - li * 13, size: 10, font: cur.fonts.bodyBold, color: colour(CARBON) });
     });
     const series = sparks[ri] ?? [];
     const sx = colX(1) + 6;
@@ -1039,22 +1076,22 @@ function drawSquadRows(cur: Cursor, block: Extract<ReportBlock, { type: 'table' 
         cur.page.drawCircle({ x: px, y: py, size: 1.8, color: colour(NAVY) });
       });
     } else {
-      cur.page.drawText('No trend yet', { x: sx, y: cur.y - 16, size: 7, font: cur.fonts.body, color: colour(MUTED) });
+      cur.page.drawText('No trend yet', { x: sx, y: cur.y - 16, size: 8, font: cur.fonts.body, color: colour(MUTED) });
     }
     [row[1], row[2], row[3]].forEach((cell, i) => {
       const text = plainReportText(cell ?? '');
-      const tw = cur.fonts.body.widthOfTextAtSize(text, 9);
-      cur.page.drawText(text, { x: colX(i + 2) + cols[i + 2] - 6 - tw, y: cur.y - 18, size: 9, font: cur.fonts.body, color: colour(CARBON) });
+      const tw = cur.fonts.body.widthOfTextAtSize(text, 10);
+      cur.page.drawText(text, { x: colX(i + 2) + cols[i + 2] - 6 - tw, y: cur.y - 18, size: 10, font: cur.fonts.body, color: colour(CARBON) });
     });
     focusLines.slice(0, 2).forEach((line, li) => {
-      cur.page.drawText(line, { x: colX(5) + 4, y: cur.y - 16 - li * 12, size: 9, font: cur.fonts.body, color: colour(CARBON) });
+      cur.page.drawText(line, { x: colX(5) + 4, y: cur.y - 16 - li * 13, size: 10, font: cur.fonts.body, color: colour(CARBON) });
     });
     const needs = /Hidden|No clips|slipping/i.test(row.join(' ')) || (scoreOf(row[2] ?? '') != null && (scoreOf(row[2] ?? '') as number) < 70);
     if (needs) {
       const label = 'Needs you this week';
-      const tw = Math.min(cols[6] - 8, cur.fonts.bodyBold.widthOfTextAtSize(label, 6.5) + 8);
-      cur.page.drawRectangle({ x: colX(6) + 4, y: cur.y - 18, width: tw, height: 12, color: colour(NAVY) });
-      cur.page.drawText(label, { x: colX(6) + 8, y: cur.y - 15, size: 6.5, font: cur.fonts.bodyBold, color: colour(IVORY) });
+      const tw = Math.min(cols[6] - 8, cur.fonts.bodyBold.widthOfTextAtSize(label, 8) + 10);
+      cur.page.drawRectangle({ x: colX(6) + 4, y: cur.y - 19, width: tw, height: 13, color: colour(NAVY) });
+      cur.page.drawText(label, { x: colX(6) + 8, y: cur.y - 16, size: 8, font: cur.fonts.bodyBold, color: colour(IVORY) });
     }
     cur.page.drawLine({ start: { x: MARGIN, y: cur.y - rowH }, end: { x: MARGIN + CONTENT_W, y: cur.y - rowH }, thickness: 0.3, color: colour(RULE) });
     cur.y -= rowH;
@@ -1218,7 +1255,7 @@ async function drawBlock(cur: Cursor, block: ReportBlock, report: ReportDoc, opt
     return;
   }
   if (block.type === 'bars') {
-    const twoCol = report.kind === 'session-progress' && cur.y - FOOTER < block.items.length * 22 + 8 && cur.y - FOOTER > Math.ceil(block.items.length / 2) * 24 + 8;
+    const twoCol = report.kind === 'session-progress' && cur.y - FOOTER < block.items.length * 20 + 8 && cur.y - FOOTER > Math.ceil(block.items.length / 2) * 20 + 8;
     if (twoCol) {
       const gap = 16;
       const colW = (CONTENT_W - gap) / 2;
@@ -1229,19 +1266,19 @@ async function drawBlock(cur: Cursor, block: ReportBlock, report: ReportDoc, opt
           const item = block.items[r + c * rows];
           if (!item) continue;
           const x0 = MARGIN + c * (colW + gap);
-          cur.page.drawText(plainReportText(item.label), { x: x0, y: cur.y - 12, size: 9, font: cur.fonts.body, color: colour(CARBON) });
-          const barW = colW - 128;
-          const x = x0 + 118;
+          cur.page.drawText(plainReportText(item.label), { x: x0, y: cur.y - 12, size: 10, font: cur.fonts.body, color: colour(CARBON) });
+          const barW = colW - 148;
+          const x = x0 + 136;
           cur.page.drawRectangle({ x, y: cur.y - 16, width: barW, height: 8, color: colour(RULE) });
           cur.page.drawRectangle({ x, y: cur.y - 16, width: Math.max(2, (Math.min(100, item.value) / 100) * barW), height: 8, color: colour(FOREST) });
           cur.page.drawRectangle({ x: x + barW * 0.85, y: cur.y - 18, width: 1, height: 12, color: colour(NAVY) });
           cur.page.drawText(String(item.value), { x: x + barW + 6, y: cur.y - 14, size: 11, font: cur.fonts.displayBold, color: colour(CARBON) });
         }
-        cur.y -= 22;
+        cur.y -= 20;
       }
       return;
     }
-    const barStep = report.kind === 'squad' ? 18 : 20;
+    const barStep = report.kind === 'squad' ? 16 : 20;
     cur.ensure(block.items.length * barStep + 8);
     for (const item of block.items) {
       cur.ensure(barStep);
@@ -1404,7 +1441,7 @@ function stampFooters(doc: PDFDocument, fonts: Fonts, report: ReportDoc) {
       ? 'Source: ball tracking and saved line and length. Release speed is an estimate at release, not radar-validated.'
       : 'Source: analysed clips. Confidence: counted readings only. Not counted readings stay blank.';
     const note = junior ? `Private and confidential. ${source}` : source;
-    page.drawText(note, { x: MARGIN, y: 14, size: 7, font: fonts.body, color: colour(MUTED) });
+    page.drawText(note, { x: MARGIN, y: 14, size: 8, font: fonts.body, color: colour(MUTED) });
   });
 }
 
@@ -1445,7 +1482,7 @@ export async function renderReportPdf(report: ReportDoc): Promise<Uint8Array> {
     const stillsAt = blocks.findIndex((b) => b.type === 'heading' && /^Phase stills$/i.test(b.text));
     const stillsEmpty = stillsAt >= 0 && blocks[stillsAt + 1]?.type === 'empty' ? blocks[stillsAt + 1] : null;
     cur.heading('Phase stills');
-    drawEmptyCard(cur, stillsEmpty && stillsEmpty.type === 'empty' ? stillsEmpty.text : 'Stills not available for this older clip.');
+    drawEmptyCard(cur, stillsEmpty && stillsEmpty.type === 'empty' ? stillsEmpty.text : 'Stills not available for this older clip.', true);
     const collect = (title: string) => {
       const at = blocks.findIndex((b) => b.type === 'heading' && b.text.toLowerCase() === title.toLowerCase());
       const lines: string[] = [];
@@ -1459,7 +1496,7 @@ export async function renderReportPdf(report: ReportDoc): Promise<Uint8Array> {
     };
     const oneFix = withHowKnown('One Fix', [...collect('One Fix'), ...collect('Drill and reps')], report.kind);
     const oneAction = withHowKnown('One action', collect('One action'), report.kind);
-    drawCalloutPair(cur, 'One Fix', oneFix.length ? oneFix : ['No fix was saved for this clip.'], 'One action', oneAction.length ? oneAction : ['Next session: film three balls of the same kind and check the one focus.']);
+    drawCalloutPair(cur, 'One Fix', oneFix.length ? oneFix : ['No fix was saved for this clip.'], 'One action', oneAction.length ? oneAction : ['Next session: film three balls of the same kind and check the one focus.'], false, 14, 11);
     const measuresAt = blocks.findIndex((b) => b.type === 'heading' && /^Measures$/i.test(b.text));
     const lookAt = blocks.findIndex((b) => b.type === 'heading' && /^What good looks like$/i.test(b.text));
     const measuresEmpty = measuresAt >= 0 ? blocks[measuresAt + 1] : null;
@@ -1471,11 +1508,10 @@ export async function renderReportPdf(report: ReportDoc): Promise<Uint8Array> {
       'What good looks like',
       lookEmpty && lookEmpty.type === 'empty' ? lookEmpty.text : 'Stills not available for this older clip.',
     );
-    if (cur.y - FOOTER > 248) {
-      drawUnlockRow(cur, report.kind, true, 156);
-      if (cur.y - FOOTER > 72) drawShowRow(cur, report.kind, true);
-    } else if (cur.y - FOOTER > 64) {
-      drawUnlockRow(cur, report.kind, true, 0);
+    if (cur.y - FOOTER > 56) {
+      drawUnlockRow(cur, report.kind, false, 88);
+      if (cur.y - FOOTER > 52) drawShowRow(cur, report.kind, false);
+      else drawCompactShow(cur, report.kind);
     }
     stampFooters(doc, fonts, report);
     return doc.save();
@@ -1557,15 +1593,14 @@ export async function renderReportPdf(report: ReportDoc): Promise<Uint8Array> {
     if (report.kind === 'progress' && block.type === 'heading' && /^Milestones$/i.test(block.text)) {
       const cards = blocks.slice(i + 1, i + 4).filter((b) => b.type === 'para').map((b) => b.type === 'para' ? b.text : '');
       if (cards.length === 3) {
-        cur.ensure(168);
+        if (cur.y - FOOTER < 176) cur.ensure(176);
         cur.heading(block.text);
         const gap = 8;
         const colW = (CONTENT_W - gap * 2) / 3;
         const parts = cards.map(milestoneParts);
         const leftover = cur.y - FOOTER;
-        const countRoom = leftover > 228 ? 100 : 0;
-        const h = Math.max(132, Math.min(countRoom ? 176 : 220, leftover - 12 - countRoom));
-        cur.ensure(h + 8);
+        const countRoom = leftover > 248 ? 108 : leftover > 220 ? 96 : 0;
+        const h = Math.max(132, Math.min(countRoom ? 168 : 176, leftover - 12 - countRoom));
         const top = cur.y;
         parts.forEach((part, ci) => {
           const x = MARGIN + ci * (colW + gap);
@@ -1584,29 +1619,41 @@ export async function renderReportPdf(report: ReportDoc): Promise<Uint8Array> {
             const mark = Number(part.value);
             const gapToTarget = Number.isFinite(mark) ? Math.max(0, 85 - mark) : 0;
             const gapLine = gapToTarget === 0 ? 'On the 85 target.' : `${gapToTarget} points from the 85 target.`;
-            wrap(note, cur.fonts.body, BODY, colW - 28).forEach((line, li) => {
+            const noteLines = wrap(note, cur.fonts.body, BODY, colW - 28);
+            noteLines.forEach((line, li) => {
               cur.page.drawText(line, { x: x + 14, y: valueY - (compact ? 16 : 22) - li * LEAD, size: BODY, font: cur.fonts.body, color: colour(CARBON) });
             });
-            if (!compact) cur.page.drawText(gapLine, { x: x + 14, y: valueY - 40, size: BODY, font: cur.fonts.body, color: colour(CARBON) });
             if (Number.isFinite(mark)) {
               const barW = colW - 28;
-              const barY = compact ? top - h + (h >= 128 ? 40 : 28) : top - h + 52;
-              cur.page.drawRectangle({ x: x + 14, y: barY, width: barW, height: compact ? 8 : 12, color: colour(RULE) });
-              cur.page.drawRectangle({ x: x + 14, y: barY, width: Math.max(2, (Math.min(100, mark) / 100) * barW), height: compact ? 8 : 12, color: colour(FOREST) });
+              const barH = compact ? 8 : 12;
+              const showScale = h >= 128;
+              const footerNote = h >= 156;
+              const barY = top - h + (footerNote ? 42 : showScale ? 30 : 20);
+              const noteBottom = valueY - (compact ? 16 : 22) - Math.max(0, noteLines.length - 1) * LEAD - 12;
+              const gapY = barY + barH + 12;
+              if (gapY + 10 < noteBottom) {
+                cur.page.drawText(gapLine, { x: x + 14, y: gapY, size: compact ? 8 : BODY, font: cur.fonts.body, color: colour(CARBON) });
+              }
+              cur.page.drawRectangle({ x: x + 14, y: barY, width: barW, height: barH, color: colour(RULE) });
+              cur.page.drawRectangle({ x: x + 14, y: barY, width: Math.max(2, (Math.min(100, mark) / 100) * barW), height: barH, color: colour(FOREST) });
               cur.page.drawRectangle({ x: x + 14 + barW * 0.85, y: barY - 3, width: 1, height: compact ? 14 : 18, color: colour(NAVY) });
-              if (!compact) {
-                cur.page.drawText('0', { x: x + 14, y: barY - 14, size: 8, font: cur.fonts.body, color: colour(MUTED) });
-                cur.page.drawText('85', { x: x + 14 + barW * 0.85 - 6, y: barY - 14, size: 8, font: cur.fonts.body, color: colour(MUTED) });
-                cur.page.drawText('100', { x: x + 14 + barW - 16, y: barY - 14, size: 8, font: cur.fonts.body, color: colour(MUTED) });
-                cur.page.drawLine({ start: { x: x + 14, y: top - h + 28 }, end: { x: x + colW - 14, y: top - h + 28 }, thickness: 0.4, color: colour(RULE) });
-                cur.page.drawText('The notch is the 85 target.', { x: x + 14, y: top - h + 12, size: 8, font: cur.fonts.body, color: colour(MUTED) });
-              } else if (h >= 128) {
+              if (showScale) {
                 cur.page.drawText('0', { x: x + 14, y: barY - 12, size: 8, font: cur.fonts.body, color: colour(MUTED) });
                 cur.page.drawText('85', { x: x + 14 + barW * 0.85 - 6, y: barY - 12, size: 8, font: cur.fonts.body, color: colour(MUTED) });
                 cur.page.drawText('100', { x: x + 14 + barW - 16, y: barY - 12, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+              }
+              if (footerNote) {
+                cur.page.drawText(gapY + 10 < noteBottom ? 'The notch is the 85 target.' : gapLine, { x: x + 14, y: top - h + 12, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+              } else if (gapY + 10 >= noteBottom) {
                 cur.page.drawText(gapLine, { x: x + 14, y: top - h + 12, size: 8, font: cur.fonts.body, color: colour(MUTED) });
-              } else {
-                cur.page.drawText(gapLine, { x: x + 14, y: top - h + 12, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+              }
+              if (!countRoom) {
+                const countLine = 'Highest counted Mark in this report.';
+                const bandTop = noteBottom - 2;
+                const bandBottom = barY + barH + 6;
+                if (bandTop - 10 > bandBottom) {
+                  cur.page.drawText(countLine, { x: x + 14, y: bandTop - 10, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+                }
               }
             }
           } else {
@@ -1621,12 +1668,29 @@ export async function renderReportPdf(report: ReportDoc): Promise<Uint8Array> {
             const tagY = valueTop - valueLines.length * (compact ? 18 : 22) - 6;
             cur.page.drawRectangle({ x: x + 14, y: tagY, width: tagW, height: 14, color: colour(tag === 'Counted' ? FOREST : '#F0E2BE') });
             cur.page.drawText(tag, { x: x + 20, y: tagY + 4, size: 8, font: cur.fonts.bodyBold, color: colour(tag === 'Counted' ? IVORY : CARBON) });
-            if (note) wrap(note, cur.fonts.body, BODY, colW - 28).forEach((line, li) => {
+            const noteLines = note ? wrap(note, cur.fonts.body, BODY, colW - 28) : [];
+            noteLines.forEach((line, li) => {
               cur.page.drawText(line, { x: x + 14, y: tagY - 20 - li * LEAD, size: BODY, font: cur.fonts.body, color: colour(CARBON) });
             });
-            if (!compact || h >= 156) {
-              cur.page.drawLine({ start: { x: x + 14, y: top - h + 28 }, end: { x: x + colW - 14, y: top - h + 28 }, thickness: 0.4, color: colour(RULE) });
-              cur.page.drawText(tag === 'Counted' ? 'From counted readings only.' : 'Not counted as mastered yet.', { x: x + 14, y: top - h + 12, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+            const countNote = /consistent/i.test(part.label)
+              ? 'Most consistent skill has the smallest spread across counted readings.'
+              : /mastered/i.test(part.label)
+                ? 'A fix is mastered after the last three counted readings sit at 85 or above.'
+                : tag === 'Counted' ? 'From counted readings only.' : 'Not counted as mastered yet.';
+            const fullCount = wrap(countNote, cur.fonts.body, 8, colW - 28);
+            const shortCount = /consistent/i.test(part.label)
+              ? 'Smallest spread of counted readings.'
+              : /mastered/i.test(part.label)
+                ? 'Mastered after three readings at 85+.'
+                : tag === 'Counted' ? 'From counted readings only.' : 'Not counted as mastered yet.';
+            const noteBottom = tagY - 20 - Math.max(0, noteLines.length - 1) * LEAD - 12;
+            const fullNeed = 16 + fullCount.length * 10;
+            const countLines = top - h + fullNeed < noteBottom - 4 ? fullCount : wrap(shortCount, cur.fonts.body, 8, colW - 28);
+            if (top - h + 10 + countLines.length * 10 < noteBottom - 2) {
+              cur.page.drawLine({ start: { x: x + 14, y: top - h + 8 + countLines.length * 10 }, end: { x: x + colW - 14, y: top - h + 8 + countLines.length * 10 }, thickness: 0.4, color: colour(RULE) });
+              countLines.forEach((line, li) => {
+                cur.page.drawText(line, { x: x + 14, y: top - h + 8 + (countLines.length - 1 - li) * 10, size: 8, font: cur.fonts.body, color: colour(MUTED) });
+              });
             }
           }
         });
@@ -1665,7 +1729,7 @@ export async function renderReportPdf(report: ReportDoc): Promise<Uint8Array> {
         : next?.type === 'table' ? 28 + 22 + next.rows.length * 24 + 16
         : next?.type === 'empty' ? 92
         : next?.type === 'worm' || next?.type === 'skills' || next?.type === 'pitch' ? 88
-        : next?.type === 'bars' ? 36 + Math.ceil(next.items.length / 2) * 24
+        : next?.type === 'bars' ? (report.kind === 'session-progress' ? 28 + Math.ceil(next.items.length / 2) * 20 : 36 + Math.ceil(next.items.length / 2) * 24)
         : 36;
       cur.ensure(keep);
     }

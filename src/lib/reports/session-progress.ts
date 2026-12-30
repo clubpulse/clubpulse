@@ -7,7 +7,7 @@ import { dayLabel, fileSafe, plainReportText } from './text';
 import type { ReportDoc, ReportStill } from './model';
 import { STILLS_MISSING } from './stills';
 import { measureOnStill } from './builders';
-import { drillAction, gameOutcome } from './meaning';
+import { drillAction, endSentence, focusClause, gameOutcome, joinSentences } from './meaning';
 
 export type ProgressClip = SavedAnalysis & {
   id: string;
@@ -176,26 +176,26 @@ export function sessionProgressReport(input: {
       type: 'pair',
       left: { ...input.bestStill, label: `Best. Mark ${Math.round(best.overall)}`, measure: input.bestStill.measure ?? measureOnStill('Ball on bat', best.metrics) },
       right: { ...input.worstStill, label: `Worst. Mark ${Math.round(worst.overall)}`, measure: input.worstStill.measure ?? measureOnStill('Ball on bat', worst.metrics) },
-      caption: `Best: ${best.oneFix ?? 'No One Fix saved.'} ${measureLine(best)}. Worst: ${worst.oneFix ?? 'No One Fix saved.'} ${measureLine(worst)}.`,
+      caption: joinSentences(`Best: ${focusClause(best.oneFix) || 'No One Fix saved'}`, measureLine(best), `Worst: ${focusClause(worst.oneFix) || 'No One Fix saved'}`, measureLine(worst)),
       empty: STILLS_MISSING,
       maxH: 210,
     });
     blocks.push({ type: 'para', text: `The difference is ${Math.round(best.overall - worst.overall)} Marks. The worst ball is the one to learn from.` });
   } else {
     if (best) {
-      blocks.push({ type: 'para', text: `Best ball: Mark ${Math.round(best.overall)}. ${best.oneFix ?? 'No One Fix saved.'} ${measureLine(best)}.` });
+      blocks.push({ type: 'para', text: joinSentences(`Best ball: Mark ${Math.round(best.overall)}`, focusClause(best.oneFix) || 'No One Fix saved', measureLine(best)) });
       if (input.bestStill?.jpeg) blocks.push({ type: 'stills', items: [input.bestStill], empty: STILLS_MISSING });
       else blocks.push({ type: 'empty', text: STILLS_MISSING });
     }
     if (worst && worst.id !== best?.id) {
-      blocks.push({ type: 'para', text: `Worst ball: Mark ${Math.round(worst.overall)}. ${worst.oneFix ?? 'No One Fix saved.'} ${measureLine(worst)}.` });
+      blocks.push({ type: 'para', text: joinSentences(`Worst ball: Mark ${Math.round(worst.overall)}`, focusClause(worst.oneFix) || 'No One Fix saved', measureLine(worst)) });
       if (input.worstStill?.jpeg) blocks.push({ type: 'stills', items: [input.worstStill], empty: STILLS_MISSING });
       else blocks.push({ type: 'empty', text: STILLS_MISSING });
       blocks.push({ type: 'para', text: `The difference is ${Math.round((best?.overall ?? 0) - worst.overall)} Marks. The worst ball is the one to learn from.` });
     }
   }
   blocks.push({ type: 'heading', text: 'Plan for next session' });
-  blocks.push({ type: 'para', text: focus ?? 'Set one focus before the next session.' });
+  blocks.push({ type: 'para', text: focus ? endSentence(focusClause(focus)) : 'Set one focus before the next session.' });
   blocks.push({ type: 'heading', text: 'One action' });
   blocks.push({ type: 'para', text: drillAction(focus, null) });
   return {
