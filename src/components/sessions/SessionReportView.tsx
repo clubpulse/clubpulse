@@ -7,6 +7,9 @@ import type { SessionReport } from '@/lib/analysis/session';
 import type { BallNote } from '@/lib/analysis/ball-notes';
 import { CoachNotes, NoteComposer } from '@/components/sessions/BallNotes';
 import { defaultBall, pickHighlights, type BallDetail } from '@/lib/analysis/session-detail';
+import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
+import { SessionProgressPanel } from '@/components/reports/SessionProgressPanel';
+import type { SessionProgress } from '@/lib/reports/session-progress';
 
 const INK = '#0A1024';
 const PANEL = '#121A36';
@@ -37,7 +40,7 @@ function Block({ icon: Icon, title, text }: { icon: typeof Activity; title: stri
 }
 
 /** The same V6 report on web and in the phone's web view: session mark, ball strip, what worked, main focus, next drill. */
-export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMark, report, details = [], notes = {}, viewer = 'player' }: {
+export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMark, report, details = [], notes = {}, viewer = 'player', sessionParam, progress = null }: {
   startedAt: string; mode: string | null; ballCount: number; avgMark: number | null; bestMark: number | null; report: SessionReport;
   /** Per-ball replay and biomechanics. Optional so the report still renders from the saved report alone. */
   details?: BallDetail[];
@@ -45,6 +48,8 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
   notes?: Record<string, BallNote[]>;
   /** A linked coach can add notes; the player reads and hears them */
   viewer?: 'player' | 'coach';
+  sessionParam?: string;
+  progress?: SessionProgress | null;
 }) {
   const [picked, setPicked] = useState<number | null>(() => (details.length ? defaultBall(details) : null));
   const panel = useRef<HTMLElement | null>(null);
@@ -187,6 +192,14 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
       <Block icon={ThumbsUp} title="What worked" text={report.wentWell} />
       <Block icon={Target} title="Main focus" text={report.mainFix} />
       <Block icon={Dumbbell} title="Next session drill" text={report.nextSessionDrill} />
+
+      {sessionParam && <SessionProgressPanel progress={progress} sessionParam={sessionParam} />}
+      {sessionParam && (
+        <DownloadReportButton
+          href={`/api/reports/analysis?session=${encodeURIComponent(sessionParam)}${detail ? `&ball=${encodeURIComponent(detail.id)}` : ''}`}
+          filename="shiftup-analysis.pdf"
+        />
+      )}
 
       {viewer === 'player' && <Link href="/analyse" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, borderRadius: 999, background: LIME, color: INK, fontWeight: 800, fontSize: 16, textDecoration: 'none' }}>
         Start another session

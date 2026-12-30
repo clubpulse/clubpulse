@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Trash2 } from 'lucide-react';
 import type { NetLabBall, NetLabSession, RunValue } from '@/lib/net-lab/model';
 import { PitchMap, WagonWheel } from '@/components/analyse/NetLabDiagrams';
+import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
 
 const RUN_CHOICES: RunValue[] = [0, 1, 2, 3, 4, 6];
 
@@ -128,6 +129,7 @@ export function NetLabReview({ session, selected, onSelect, onRuns, onWicket, on
       </div>
 
       <div className="v8-nl-foot">
+        <DownloadReportButton href={`/api/reports/net-lab?session=${encodeURIComponent(session.id)}`} filename="shiftup-net-lab.pdf" />
         {!session.full && <button type="button" className="v8-btn" data-variant="primary" onClick={onRecordNext}>Record next ball</button>}
         <button type="button" className="v8-btn" data-variant="ghost" onClick={onSessions}>Sessions</button>
         <button type="button" className="v8-nl-danger" onClick={() => onRemove('session')}><Trash2 size={14} aria-hidden /> {armed === 'session' ? 'Tap again to delete the session' : 'Delete session'}</button>

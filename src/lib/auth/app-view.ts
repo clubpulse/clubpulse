@@ -28,6 +28,7 @@ const APP_PATHS = [
   '/parent/juniors',
   '/parent/calendar',
   '/parent/progress',
+  '/parent/routine',
   '/parent/messages',
   '/parent/community',
   '/parent/safety',
@@ -50,7 +51,7 @@ const APP_PATHS = [
 // Whole sections the app may open at any depth. A path under these needs no entry of its own, so a new Wellness or
 // Academy page can never fall through to the first entry (Analyse) because someone forgot to list it.
 // A parent's child pages (/parent/juniors/new, /parent/juniors/<id>) and a coach-outreach contact page sit under their tab.
-const APP_PREFIXES = ['/wellness', '/academy', '/sessions', '/parent/juniors', '/parent/community', '/coaching/rate'];
+const APP_PREFIXES = ['/wellness', '/academy', '/sessions', '/parent/juniors', '/parent/community', '/parent/routine', '/parent/progress', '/coaching/rate'];
 
 // Retired pages and where their old links go now. Matches the redirects in next.config.ts.
 export const LEGACY_WELLNESS_PATHS: Record<string, string> = {

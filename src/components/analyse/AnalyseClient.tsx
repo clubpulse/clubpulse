@@ -384,6 +384,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     onClipRef.current?.({ id, replay: clip ? { ...replayData(clip), at: String(id) } : null });
   }, []);
   const [phaseStills, setPhaseStills] = useState<LowerThirdStill[]>([]);
+  const phaseTimesRef = useRef<ReturnType<typeof phaseTimes>>([]);
+  const contactKindRef = useRef<'ball' | 'estimated'>('estimated');
   // Moments of the analysed clip, in seconds, for the video-first review (the measured key position is always one of them)
   const [reviewMoments, setReviewMoments] = useState<Moment[]>([]);
   const replayRef = useRef<{ frames: NormalizedLandmark[][]; display?: NormalizedLandmark[][]; world?: Array<NormalizedLandmark[] | null>; times: number[]; seen: number; extra: number } | null>(null);
@@ -607,6 +609,24 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         body: JSON.stringify({ analysis_type: 'pose', result_json: resultJson, coaching_paragraph: paragraph, ...(sid ? { session_id: sid } : {}), ...extra }),
       });
       if (res.ok && aliveRef.current) setTechSession((cur) => (cur ? { ...cur, balls: cur.balls + 1 } : cur));
+      if (res.ok && settingsRef.current.mode === 'batting') {
+        const saved = await res.json().catch(() => null) as { id?: string } | null;
+        const src = videoRef.current?.currentSrc;
+        if (saved?.id && src) {
+          void (async () => {
+            try {
+              const { captureStills } = await import('@/lib/analysis/phase-stills');
+              const phases = phaseTimesRef.current;
+              if (!phases.length) return;
+              const shots = await captureStills(src, phases, 480);
+              const body: Record<string, string> = { analysisId: saved.id ?? '', contactKind: contactKindRef.current ?? 'estimated' };
+              if (!body.analysisId) return;
+              for (const s of shots) body[s.key] = s.src;
+              await fetch('/api/analysis/stills', { method: 'POST', headers: { 'Content-Type': 'application/json', ...consent.getHeaders() }, body: JSON.stringify(body) });
+            } catch { /* stills are best-effort */ }
+          })();
+        }
+      }
     } catch { /* history is a nice-to-have */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ensureTechSession]);
@@ -916,9 +936,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
 
     // Stance, bat-lift and contact stills for the lower-third, read from the landmarks already measured
     setPhaseStills([]);
+    phaseTimesRef.current = [];
+    contactKindRef.current = still?.kind === 'ball' ? 'ball' : 'estimated';
     setReviewMoments(fromFile ? [{ key: 'key', label: 'Key position', at: recording.times[analysis.keyFrame] ?? 0 }] : []);
     if (fromFile && settingsRef.current.mode === 'batting' && video.currentSrc) {
       const phases = phaseTimes(recording.frames, recording.times, analysis.keyFrame, still?.kind === 'ball' ? still.time : undefined);
+      phaseTimesRef.current = phases;
       if (phases.length) setReviewMoments(phases.map((ph) => ({ key: ph.key === 'contact' ? 'key' : ph.key, label: ph.key === 'contact' ? 'Contact' : ph.label, at: ph.time })));
       void captureStills(video.currentSrc, phases).then(setPhaseStills).catch(() => setPhaseStills([]));
     }

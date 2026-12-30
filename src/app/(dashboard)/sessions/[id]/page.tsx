@@ -6,6 +6,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { ballDetails, loadBallNotes, loadSession, reportFor } from '@/lib/analysis/session-server';
 import { sessionStats } from '@/lib/analysis/session';
 import { SessionReportView } from '@/components/sessions/SessionReportView';
+import { clipsFromRows } from '@/lib/reports/clips';
+import { sessionProgressOf } from '@/lib/reports/session-progress';
 
 export const metadata: Metadata = { title: 'Session report', robots: { index: false } };
 
@@ -23,6 +25,9 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     const { data } = await createAdminClient().from('profiles').select('id, full_name').in('id', ids);
     return new Map(((data ?? []) as Array<{ id: string; full_name: string | null }>).filter((p) => p.full_name).map((p) => [p.id, p.full_name as string]));
   });
+  const { data: pose } = await supabase.from('analysis_results').select('id, created_at, result_json, coaching_paragraph, session_id').eq('user_id', loaded.ownerId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(80);
+  const currentId = loaded.rows[loaded.rows.length - 1]?.id ?? loaded.rows[0]?.id ?? null;
+  const progress = sessionProgressOf(clipsFromRows((pose ?? []) as Array<{ id: string; created_at: string; result_json: unknown; coaching_paragraph: string | null; session_id?: string | null }>), currentId);
   return (
     <SessionReportView
       startedAt={loaded.session.started_at}
@@ -34,6 +39,8 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
       details={details}
       notes={notes}
       viewer={loaded.viewer}
+      sessionParam={decodeURIComponent(id)}
+      progress={progress}
     />
   );
 }
