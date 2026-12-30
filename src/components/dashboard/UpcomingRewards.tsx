@@ -45,7 +45,7 @@ export function UpcomingRewards({ rewards, balance }: { rewards: Reward[]; balan
                     <span style={{ fontSize: '13px', fontWeight: 500, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {reward.title}
                     </span>
-                    <span style={{ flexShrink: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                    <span style={{ flexShrink: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                       {formatScores(reward.creds_cost - balance)} to go
                     </span>
                   </div>

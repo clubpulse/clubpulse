@@ -9,8 +9,8 @@ import { DrillClip } from '@/components/academy/DrillClip';
 
 export const metadata: Metadata = { title: 'Academy lesson' };
 
-const card: CSSProperties = { background: '#121A36', border: '1px solid rgba(255,255,255,0.10)', borderRadius: 18, padding: 22 };
-const eyebrow: CSSProperties = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#2DD4BF' };
+const card: CSSProperties = { background: '#ffffff', border: '1px solid rgba(16,18,17,0.18)', borderRadius: 0, padding: 22 };
+const eyebrow: CSSProperties = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#0B5E57' };
 const pill: CSSProperties = { display: 'inline-flex', alignItems: 'center', minHeight: 28, padding: '0 12px', borderRadius: 999, fontSize: 12, fontWeight: 700 };
 
 /** "Grip: hold it softly" gives a lead-in and the rest; a point with no colon has no lead-in. */
@@ -29,15 +29,15 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const practise = `/academy/plan?focus=${encodeURIComponent(lesson.title.slice(0, 200))}`;
   return (
     <article data-academy-lesson style={{ maxWidth: 680, margin: '0 auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <Link href={`/academy/tracks/${lesson.track}`} style={{ color: '#2DD4BF', fontWeight: 700, fontSize: 14, textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>← {lesson.trackTitle}</Link>
+      <Link href={`/academy/tracks/${lesson.track}`} style={{ color: '#0B5E57', fontWeight: 700, fontSize: 14, textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>← {lesson.trackTitle}</Link>
 
       <header style={{ display: 'grid', gap: 12 }}>
         <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 'clamp(28px, 6vw, 36px)', lineHeight: 1.1, letterSpacing: '-0.02em' }}>{lesson.title}</h1>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <span style={{ ...pill, background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.85)' }}>{lesson.minutes} min</span>
+          <span style={{ ...pill, background: '#ffffff', color: '#3d4440' }}>{lesson.minutes} min</span>
           {lesson.passed && <span style={{ ...pill, background: '#C6FF1A', color: '#0A1024' }}>Passed</span>}
         </div>
-        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: 'rgba(255,255,255,0.86)' }}>{lesson.intro}</p>
+        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: '#3d4440' }}>{lesson.intro}</p>
       </header>
 
       <section style={{ ...card, display: 'grid', gap: 6 }} aria-label="Key points">
@@ -46,10 +46,10 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           {lesson.points.map((p, i) => {
             const { lead, rest } = splitPoint(p);
             return (
-              <li key={i} style={{ display: 'flex', gap: 12, padding: '14px 0', borderTop: i === 0 ? 0 : '1px solid rgba(255,255,255,0.08)' }}>
+              <li key={i} style={{ display: 'flex', gap: 12, padding: '14px 0', borderTop: i === 0 ? 0 : '1px solid rgba(16,18,17,0.18)' }}>
                 <span aria-hidden style={{ flexShrink: 0, width: 8, height: 8, borderRadius: 999, background: '#2DD4BF', marginTop: 9 }} />
-                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: 'rgba(255,255,255,0.86)' }}>
-                  {lead && <strong style={{ display: 'block', color: '#fff', fontWeight: 700 }}>{lead}</strong>}
+                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: '#3d4440' }}>
+                  {lead && <strong style={{ display: 'block', color: '#101211', fontWeight: 700 }}>{lead}</strong>}
                   {rest}
                 </p>
               </li>
@@ -60,16 +60,16 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
       <section style={{ ...card, display: 'grid', gap: 10 }} aria-label="Try it">
         <p style={eyebrow}>Try it</p>
-        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: 'rgba(255,255,255,0.86)' }}>{lesson.tryIt}</p>
+        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: '#3d4440' }}>{lesson.tryIt}</p>
         <DrillClip clip={lesson.clip} />
-        <Link href={practise} style={{ color: '#2DD4BF', fontWeight: 700, fontSize: 15, textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Practise in Net Plan</Link>
+        <Link href={practise} style={{ color: '#0B5E57', fontWeight: 700, fontSize: 15, textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start' }}>Practise in Net Plan</Link>
       </section>
 
       {lesson.feedback && (
         <aside style={{ ...card, borderColor: 'rgba(198,255,26,0.35)', display: 'grid', gap: 8 }}>
-          <p style={{ ...eyebrow, color: '#C6FF1A' }}>From your coach</p>
+          <p style={{ ...eyebrow, color: '#10251E' }}>From your coach</p>
           <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6 }}>{lesson.feedback.note}</p>
-          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: 'rgba(255,255,255,0.8)' }}><strong style={{ color: '#fff' }}>Focus.</strong> {lesson.feedback.focus}</p>
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: '#3d4440' }}><strong style={{ color: '#101211' }}>Focus.</strong> {lesson.feedback.focus}</p>
         </aside>
       )}
 

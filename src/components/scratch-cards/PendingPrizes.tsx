@@ -33,7 +33,7 @@ export function PendingPrizes({ clubId, cards }: { clubId: string; cards: Pendin
           <div key={c.id} style={{ ...row, flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 200px', minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#fff' }}>{c.player_name} · {prize.label ?? 'Prize'}</p>
-              <p style={{ ...muted, fontSize: '11px' }}>
+              <p style={{ ...muted, fontSize: '12px' }}>
                 Won {c.scratched_at ? formatDate(c.scratched_at) : ''}{c.fulfilment_notes ? ` · ${c.fulfilment_notes}` : ''}
               </p>
             </div>

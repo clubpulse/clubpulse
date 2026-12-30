@@ -5,7 +5,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../constants/theme';
 
 export function BackBar() {
   const router = useRouter();
@@ -17,13 +16,13 @@ export function BackBar() {
       accessibilityLabel="Back"
       style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
     >
-      <Ionicons name="chevron-back" size={20} color={colors.brandSky} />
+      <Ionicons name="chevron-back" size={20} color="#10251E" />
       <Text style={styles.text}>Back</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  back: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingHorizontal: 12, paddingTop: 6, paddingBottom: 2 },
-  text: { color: colors.brandSky, fontSize: 16, fontWeight: '600' },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', paddingHorizontal: 12, paddingTop: 6, paddingBottom: 2, minHeight: 44 },
+  text: { color: '#10251E', fontSize: 16, fontWeight: '600' },
 });

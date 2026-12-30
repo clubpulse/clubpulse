@@ -63,7 +63,7 @@ export function JoinForm({ clubId, clubName }: JoinFormProps) {
         </p>
         <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.72)', margin: '0 0 24px', lineHeight: 1.6 }}>
           We&apos;ll be in touch when a spot opens at {clubName}.<br />
-          You&apos;ll earn Scores just for waiting — and a joining bonus when approved.
+          You&apos;ll earn Scores just for waiting, and a joining bonus when approved.
         </p>
         <div style={{
           display: 'inline-flex',

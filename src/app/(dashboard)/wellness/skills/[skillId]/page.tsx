@@ -2,12 +2,16 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/server';
 import { W } from '@/lib/wellness/v1';
+import { wellnessAccessFor } from '@/lib/wellness/eligibility-server';
+import { WellnessNotice } from '@/components/wellness/v1/WellnessNotice';
 import { WellnessFrame, card, eyebrow } from '@/components/wellness/v1/WellnessFrame';
 
 export const metadata: Metadata = { title: 'Mental Skills | Wellness' };
 
 export default async function SkillPage({ params }: { params: Promise<{ skillId: string }> }) {
-  await requireUser();
+  const user = await requireUser();
+  const access = await wellnessAccessFor(user.id, 'mental_skills');
+  if (!access.allowed) return <WellnessFrame current="skills"><WellnessNotice decision={access} /></WellnessFrame>;
   const { skillId } = await params;
   const m = W.mental.find((x) => x.id === `wellness.mental.${skillId}`);
   if (!m) notFound();

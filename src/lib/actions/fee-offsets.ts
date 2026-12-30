@@ -5,6 +5,7 @@ import { requireUser } from '@/lib/auth/server';
 import { getAdminContext } from '@/lib/auth/admin';
 import type { ActionResult } from '@/lib/types/action';
 import type { ClubFeeSettings, FeeOffsetApplication, FeeOffsetSummary } from '@/lib/types/fee-offsets';
+import { adultServiceDeniedAction } from '@/lib/safeguarding/adult-services-server';
 
 export async function getClubFeeSettings(clubId: string): Promise<ActionResult<ClubFeeSettings | null>> {
   const supabase = await createClient();
@@ -64,7 +65,8 @@ export async function applyFeeOffset(
   clubId: string,
   scoresToApply: number,
 ): Promise<ActionResult<{ scores_applied: number; pence_offset: number; pounds_offset: number }>> {
-  await requireUser();
+  const applicant = await requireUser();
+  { const denied = await adultServiceDeniedAction(applicant.id); if (denied) return denied; }
   const supabase = await createClient();
 
   const { data, error } = await supabase.rpc('apply_fee_offset', {

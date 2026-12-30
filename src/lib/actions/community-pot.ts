@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { requireUser } from '@/lib/auth/server';
 import type { ActionResult } from '@/lib/types/action';
 import type { CommunityPot, PotProposal, PotContribution } from '@/lib/types/community-pot';
+import { adultServiceDeniedAction } from '@/lib/safeguarding/adult-services-server';
 
 export async function getCommunityPot(clubId: string): Promise<ActionResult<CommunityPot>> {
   const supabase = await createClient();
@@ -35,7 +36,8 @@ export async function contributeToPot(
   scores: number
 ): Promise<ActionResult<{ scores_contributed: number }>> {
   const supabase = await createClient();
-  await requireUser();
+  const member = await requireUser();
+  { const denied = await adultServiceDeniedAction(member.id); if (denied) return denied; }
 
   const { data, error } = await supabase.rpc('contribute_to_pot', {
     p_club_id: clubId,
@@ -87,7 +89,8 @@ export async function voteOnProposal(
   vote: 'for' | 'against'
 ): Promise<ActionResult<{ vote: string }>> {
   const supabase = await createClient();
-  await requireUser();
+  const voter = await requireUser();
+  { const denied = await adultServiceDeniedAction(voter.id); if (denied) return denied; }
 
   const { data, error } = await supabase.rpc('vote_on_proposal', {
     p_proposal_id: proposalId,

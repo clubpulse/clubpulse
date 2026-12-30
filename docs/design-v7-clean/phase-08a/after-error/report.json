@@ -1,0 +1,128 @@
+{
+ "coach-roster-unavailable-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-roster-unavailable-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-roster-unavailable-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-roster-unavailable-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-roster-unavailable-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-roster-unavailable-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-sessions-unavailable-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-sessions-unavailable-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-sessions-unavailable-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-sessions-unavailable-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-sessions-unavailable-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "coach-sessions-unavailable-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+ },
+ "p7-community-closed-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "p7-community-closed-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "p7-community-closed-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "p7-community-closed-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "p7-community-closed-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "p7-community-closed-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ }
+}

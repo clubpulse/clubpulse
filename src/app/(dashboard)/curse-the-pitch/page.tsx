@@ -82,7 +82,7 @@ export default async function CurseThePitchPage() {
           letterSpacing: '-0.3px',
         }}>Curse the Pitch</h1>
         <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
-          Think you know what the surface will do? Predict right — earn 75 Scores.
+          Think you know what the surface will do? Predict right, earn 75 Scores.
         </p>
       </div>
 
@@ -106,7 +106,7 @@ export default async function CurseThePitchPage() {
               minWidth: '80px',
             }}>
               <div style={{ fontSize: '20px', fontWeight: 700, color: '#fff' }}>{value}</div>
-              <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>{label}</div>
+              <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>{label}</div>
             </div>
           ))}
         </div>
@@ -220,7 +220,7 @@ export default async function CurseThePitchPage() {
                     <div style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>
                       <Glyph e={cfg.emoji} /> {cfg.label}
                     </div>
-                    <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', marginTop: '1px' }}>
+                    <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', marginTop: '1px' }}>
                       {new Date(vote.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </div>
                   </div>

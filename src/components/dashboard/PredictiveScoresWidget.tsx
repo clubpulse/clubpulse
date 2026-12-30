@@ -53,7 +53,7 @@ export function PredictiveScoresWidget() {
             <p style={{ margin: 0, fontSize: '32px', fontWeight: 700, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>
               {formatScores(data.forecast)}
             </p>
-            <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+            <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
               {formatScores(data.currentPace)} / week lately
             </p>
           </div>
@@ -66,7 +66,7 @@ export function PredictiveScoresWidget() {
             }} />
           </div>
 
-          <p style={{ margin: '8px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+          <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
             {data.nextTier
               ? `Next tier: ${formatScores(data.nextTier)}${data.sessionsNeeded ? ` · ~${data.sessionsNeeded} sessions away` : ''}`
               : 'Top tier reached '}

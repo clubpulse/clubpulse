@@ -25,9 +25,9 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <View style={styles.header}>
-        <Text style={fonts.heading}>Coach AI</Text>
+        <Text style={fonts.heading} accessibilityRole="header">Coach AI</Text>
         {messages.length > 0 && (
-          <Pressable onPress={onReset} disabled={sending}><Text style={{ color: colors.gold }}>New chat</Text></Pressable>
+          <Pressable onPress={onReset} disabled={sending} accessibilityRole="button" accessibilityLabel="Start a new chat" hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.forest, fontWeight: '700' }}>New chat</Text></Pressable>
         )}
       </View>
 
@@ -44,26 +44,26 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
         }
         renderItem={({ item }) => (
           <View style={[styles.bubble, item.role === 'user' ? styles.user : styles.assistant]}>
-            <Text style={{ color: colors.white, lineHeight: 21 }}>{item.content}</Text>
+            <Text style={{ color: item.role === 'user' ? '#F5F4EF' : colors.text, lineHeight: 21 }}>{item.content}</Text>
           </View>
         )}
-        ListFooterComponent={sending ? <ActivityIndicator color={colors.gold} style={{ alignSelf: 'flex-start', margin: spacing.sm }} /> : null}
+        ListFooterComponent={sending ? <ActivityIndicator color={colors.forest} style={{ alignSelf: 'flex-start', margin: spacing.sm }} /> : null}
       />
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
 
       <View style={styles.inputRow}>
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder="Ask your coach…"
+          placeholder="Ask your coach…" accessibilityLabel="Message to Coach AI"
           placeholderTextColor={colors.textMuted}
           style={styles.input}
           multiline
           maxLength={2000}
           editable={!sending}
         />
-        <Pressable onPress={submit} disabled={sending || !text.trim()} style={[styles.send, (sending || !text.trim()) && { opacity: 0.4 }]}>
+        <Pressable onPress={submit} disabled={sending || !text.trim()} accessibilityRole="button" accessibilityLabel="Send message" accessibilityState={{ disabled: sending || !text.trim() }} style={[styles.send, (sending || !text.trim()) && { opacity: 0.4 }]}>
           <Text style={{ color: colors.navy, fontWeight: '700' }}>Send</Text>
         </Pressable>
       </View>
@@ -73,14 +73,14 @@ export function CompanionChat({ messages, sending, error, onSend, onReset }: Pro
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
-  bubble: { maxWidth: '85%', padding: spacing.md, borderRadius: radius.lg },
-  user: { alignSelf: 'flex-end', backgroundColor: colors.red },
-  assistant: { alignSelf: 'flex-start', backgroundColor: colors.navyLight, borderWidth: 1, borderColor: colors.navyBorder },
+  bubble: { maxWidth: '85%', padding: spacing.md, borderRadius: 8 },
+  user: { alignSelf: 'flex-end', backgroundColor: colors.forest },
+  assistant: { alignSelf: 'flex-start', backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border },
   error: { color: colors.danger, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.navyBorder },
   input: {
-    flex: 1, maxHeight: 120, backgroundColor: colors.navyLight, color: colors.white, borderRadius: radius.lg,
+    flex: 1, maxHeight: 120, backgroundColor: colors.navyLight, color: colors.text, borderRadius: 8, minHeight: 44,
     paddingHorizontal: spacing.md, paddingVertical: spacing.md, borderWidth: 1, borderColor: colors.navyBorder,
   },
-  send: { backgroundColor: colors.gold, borderRadius: radius.lg, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  send: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.gold, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
 });

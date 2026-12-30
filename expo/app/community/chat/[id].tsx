@@ -78,10 +78,10 @@ export default function ChatScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.sm },
-  bubble: { maxWidth: '82%', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10 },
+  bubble: { maxWidth: '82%', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
   mine: { alignSelf: 'flex-end', backgroundColor: BLUE },
   theirs: { alignSelf: 'flex-start', backgroundColor: '#1A2410' },
-  bubbleText: { fontSize: 15, lineHeight: 21, color: colors.white },
+  bubbleText: { fontSize: 15, lineHeight: 21, color: colors.text },
   bar: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
-  input: { flex: 1, color: colors.white, fontSize: 15, lineHeight: 21, maxHeight: 120, minHeight: 44, backgroundColor: colors.navyLight, borderRadius: radius.lg, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, borderWidth: 1, borderColor: colors.border },
+  input: { flex: 1, color: colors.text, fontSize: 15, lineHeight: 21, maxHeight: 120, minHeight: 44, backgroundColor: colors.navyLight, borderRadius: radius.lg, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, borderWidth: 1, borderColor: colors.border },
 });

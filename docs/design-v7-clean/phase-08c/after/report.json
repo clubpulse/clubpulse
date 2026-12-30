@@ -1,0 +1,542 @@
+{
+ "finance-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=1DtURHhJwKMd6WnPnMoAa' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=1DtURHhJwKMd6WnPnMoAa' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=1DtURHhJwKMd6WnPnMoAa' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=1DtURHhJwKMd6WnPnMoAa' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=S9xeTakwhZpisXKGL_62L' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=S9xeTakwhZpisXKGL_62L' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=S9xeTakwhZpisXKGL_62L' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=S9xeTakwhZpisXKGL_62L' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=6zKelFCIzc-5y-VOurq4E' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=6zKelFCIzc-5y-VOurq4E' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=6zKelFCIzc-5y-VOurq4E' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=6zKelFCIzc-5y-VOurq4E' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=Ws3A_Lwk1TfzGw5ve33Fm' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=Ws3A_Lwk1TfzGw5ve33Fm' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=Ws3A_Lwk1TfzGw5ve33Fm' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=Ws3A_Lwk1TfzGw5ve33Fm' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=5PQdQ1jhAZDM1VnYyn_jx' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=5PQdQ1jhAZDM1VnYyn_jx' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=5PQdQ1jhAZDM1VnYyn_jx' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=5PQdQ1jhAZDM1VnYyn_jx' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=rjRle37CjsQbYrHysRn5O' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=rjRle37CjsQbYrHysRn5O' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=rjRle37CjsQbYrHysRn5O' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=rjRle37CjsQbYrHysRn5O' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=wr7kOp8bRFU0IsE4XWoi2' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=wr7kOp8bRFU0IsE4XWoi2' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=wr7kOp8bRFU0IsE4XWoi2' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=wr7kOp8bRFU0IsE4XWoi2' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ZvszUFXndGs0J_riWnQSC' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ZvszUFXndGs0J_riWnQSC' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ZvszUFXndGs0J_riWnQSC' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ZvszUFXndGs0J_riWnQSC' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=sgZTHfiMvRGHwSprKbpIM' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=sgZTHfiMvRGHwSprKbpIM' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=sgZTHfiMvRGHwSprKbpIM' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=sgZTHfiMvRGHwSprKbpIM' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=RZoDQF1x_CF3ksehkqzuL' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=RZoDQF1x_CF3ksehkqzuL' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=RZoDQF1x_CF3ksehkqzuL' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=RZoDQF1x_CF3ksehkqzuL' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=Lm77ZAoew1mMpGQVQhCUo' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=Lm77ZAoew1mMpGQVQhCUo' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=Lm77ZAoew1mMpGQVQhCUo' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=Lm77ZAoew1mMpGQVQhCUo' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=wL9gBBu6kCB8ep0I9ppi-' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=wL9gBBu6kCB8ep0I9ppi-' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=wL9gBBu6kCB8ep0I9ppi-' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=wL9gBBu6kCB8ep0I9ppi-' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-unavailable-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=_jUBtly0dp5OqZ6aq3lcg' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=_jUBtly0dp5OqZ6aq3lcg' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=_jUBtly0dp5OqZ6aq3lcg' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=_jUBtly0dp5OqZ6aq3lcg' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-unavailable-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=HTamxfU9DskMXy9OZWYEc' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=HTamxfU9DskMXy9OZWYEc' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=HTamxfU9DskMXy9OZWYEc' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=HTamxfU9DskMXy9OZWYEc' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-unavailable-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ZELieOwmBcIit0K2gPITm' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ZELieOwmBcIit0K2gPITm' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ZELieOwmBcIit0K2gPITm' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ZELieOwmBcIit0K2gPITm' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-unavailable-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2Czi-Pw2UPaiHksDU77zX' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2Czi-Pw2UPaiHksDU77zX' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2Czi-Pw2UPaiHksDU77zX' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2Czi-Pw2UPaiHksDU77zX' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-unavailable-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=UUtlIEiKUqOtEfV87fc6-' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=UUtlIEiKUqOtEfV87fc6-' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=UUtlIEiKUqOtEfV87fc6-' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=UUtlIEiKUqOtEfV87fc6-' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "finance-unavailable-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=fz_nH_DcaOpbkzTiVNNaQ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=fz_nH_DcaOpbkzTiVNNaQ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=fz_nH_DcaOpbkzTiVNNaQ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=fz_nH_DcaOpbkzTiVNNaQ' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=acICRLf57iZdWeHm7PZnH' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=acICRLf57iZdWeHm7PZnH' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=acICRLf57iZdWeHm7PZnH' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=acICRLf57iZdWeHm7PZnH' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=q1XWfCujtl2pf4Rq-ZCMM' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=q1XWfCujtl2pf4Rq-ZCMM' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=q1XWfCujtl2pf4Rq-ZCMM' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=q1XWfCujtl2pf4Rq-ZCMM' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=U0CqduEcJl-ZN8TkPcqqM' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=U0CqduEcJl-ZN8TkPcqqM' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=U0CqduEcJl-ZN8TkPcqqM' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=U0CqduEcJl-ZN8TkPcqqM' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=l1kKDH74w-wGD7-jbCeRv' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=l1kKDH74w-wGD7-jbCeRv' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=l1kKDH74w-wGD7-jbCeRv' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=l1kKDH74w-wGD7-jbCeRv' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=6dtXaR1jwoWOVH2Vw8gm5' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=6dtXaR1jwoWOVH2Vw8gm5' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=6dtXaR1jwoWOVH2Vw8gm5' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=6dtXaR1jwoWOVH2Vw8gm5' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=JjcKQflr7H6o4ymein2JY' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=JjcKQflr7H6o4ymein2JY' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=JjcKQflr7H6o4ymein2JY' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=JjcKQflr7H6o4ymein2JY' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=yKVBD1bY8SVYUY0eMgm61' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=yKVBD1bY8SVYUY0eMgm61' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=yKVBD1bY8SVYUY0eMgm61' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=yKVBD1bY8SVYUY0eMgm61' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=PgO9BNBW1o6DK6iYoBygt' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=PgO9BNBW1o6DK6iYoBygt' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=PgO9BNBW1o6DK6iYoBygt' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=PgO9BNBW1o6DK6iYoBygt' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=uk4AB28Jes2y5-0Mq2943' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=uk4AB28Jes2y5-0Mq2943' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=uk4AB28Jes2y5-0Mq2943' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=uk4AB28Jes2y5-0Mq2943' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=K73ASy45DX4jYuPSC9e34' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=K73ASy45DX4jYuPSC9e34' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=K73ASy45DX4jYuPSC9e34' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=K73ASy45DX4jYuPSC9e34' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=xDLtYE-3Qi9d8U9433CXI' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=xDLtYE-3Qi9d8U9433CXI' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=xDLtYE-3Qi9d8U9433CXI' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=xDLtYE-3Qi9d8U9433CXI' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "members-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=S6FfpCpXkZcufBTemhB5v' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=S6FfpCpXkZcufBTemhB5v' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=S6FfpCpXkZcufBTemhB5v' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=S6FfpCpXkZcufBTemhB5v' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2KLGR9m90OvB7yCOqu07S' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2KLGR9m90OvB7yCOqu07S' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2KLGR9m90OvB7yCOqu07S' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2KLGR9m90OvB7yCOqu07S' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ov7SuoMKMMLoUeLdaMVzy' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ov7SuoMKMMLoUeLdaMVzy' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ov7SuoMKMMLoUeLdaMVzy' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=ov7SuoMKMMLoUeLdaMVzy' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=FNydfsLZfxX7RvWFc2APJ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=FNydfsLZfxX7RvWFc2APJ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=FNydfsLZfxX7RvWFc2APJ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=FNydfsLZfxX7RvWFc2APJ' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=kst0t4ZOD6CEMUiIonbZp' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=kst0t4ZOD6CEMUiIonbZp' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=kst0t4ZOD6CEMUiIonbZp' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=kst0t4ZOD6CEMUiIonbZp' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=O1KoYFWPTkDTAeWySrcO4' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=O1KoYFWPTkDTAeWySrcO4' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=O1KoYFWPTkDTAeWySrcO4' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=O1KoYFWPTkDTAeWySrcO4' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=lSI5IZWjMYCa-JDh3LXHC' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=lSI5IZWjMYCa-JDh3LXHC' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=lSI5IZWjMYCa-JDh3LXHC' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=lSI5IZWjMYCa-JDh3LXHC' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=_N76-kBaMafi6jMFk1OYJ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=_N76-kBaMafi6jMFk1OYJ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=_N76-kBaMafi6jMFk1OYJ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=_N76-kBaMafi6jMFk1OYJ' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=i6BTUMJ2ZINFtAZOP-IO7' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=i6BTUMJ2ZINFtAZOP-IO7' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=i6BTUMJ2ZINFtAZOP-IO7' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=i6BTUMJ2ZINFtAZOP-IO7' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=pfrypFasAznJF5Hf9tI6R' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=pfrypFasAznJF5Hf9tI6R' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=pfrypFasAznJF5Hf9tI6R' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=pfrypFasAznJF5Hf9tI6R' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=P4kdYUnvdle7msdJYSBC5' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=P4kdYUnvdle7msdJYSBC5' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=P4kdYUnvdle7msdJYSBC5' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=P4kdYUnvdle7msdJYSBC5' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=kPCNIvtB5_xJRkZZHT76i' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=kPCNIvtB5_xJRkZZHT76i' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=kPCNIvtB5_xJRkZZHT76i' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=kPCNIvtB5_xJRkZZHT76i' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "fixtures-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=VsCOwzgMQd2JpupFdMsmS' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=VsCOwzgMQd2JpupFdMsmS' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=VsCOwzgMQd2JpupFdMsmS' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=VsCOwzgMQd2JpupFdMsmS' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=0KcRjmXeccSx-r1mSfkot' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=0KcRjmXeccSx-r1mSfkot' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=0KcRjmXeccSx-r1mSfkot' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=0KcRjmXeccSx-r1mSfkot' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=k9DgCe3vEVBX5SNmlAXeH' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=k9DgCe3vEVBX5SNmlAXeH' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=k9DgCe3vEVBX5SNmlAXeH' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=k9DgCe3vEVBX5SNmlAXeH' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=zUiSR4rSMxdcXf9aiAQ2C' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=zUiSR4rSMxdcXf9aiAQ2C' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=zUiSR4rSMxdcXf9aiAQ2C' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=zUiSR4rSMxdcXf9aiAQ2C' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=bL6Y_dGnlBkM_nRnoFBsZ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=bL6Y_dGnlBkM_nRnoFBsZ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=bL6Y_dGnlBkM_nRnoFBsZ' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=bL6Y_dGnlBkM_nRnoFBsZ' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=qfdrXzQ0WVJMLQvmmxFYD' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=qfdrXzQ0WVJMLQvmmxFYD' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=qfdrXzQ0WVJMLQvmmxFYD' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=qfdrXzQ0WVJMLQvmmxFYD' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=bBh5rJX1_LixeJrXCE962' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=bBh5rJX1_LixeJrXCE962' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=bBh5rJX1_LixeJrXCE962' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=bBh5rJX1_LixeJrXCE962' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=y-8scpN3NK27JFqp4J_MA' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=y-8scpN3NK27JFqp4J_MA' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=y-8scpN3NK27JFqp4J_MA' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=y-8scpN3NK27JFqp4J_MA' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=sBiSGEGCqRPGXEsNTLHUA' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=sBiSGEGCqRPGXEsNTLHUA' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=sBiSGEGCqRPGXEsNTLHUA' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=sBiSGEGCqRPGXEsNTLHUA' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2W9EFm2AQizaaQ63yhcZX' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2W9EFm2AQizaaQ63yhcZX' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2W9EFm2AQizaaQ63yhcZX' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=2W9EFm2AQizaaQ63yhcZX' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=1-1p7v1PR_guywJrZPKbi' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=1-1p7v1PR_guywJrZPKbi' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=1-1p7v1PR_guywJrZPKbi' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=1-1p7v1PR_guywJrZPKbi' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=RE3TnpCXA3DuYWcqa7WDY' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=RE3TnpCXA3DuYWcqa7WDY' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=RE3TnpCXA3DuYWcqa7WDY' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=RE3TnpCXA3DuYWcqa7WDY' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ },
+ "squad-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=rdOKSLN0RM1B8nL6B0asc' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=rdOKSLN0RM1B8nL6B0asc' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=rdOKSLN0RM1B8nL6B0asc' failed: Error during WebSocket handshake: net::ERR_INVALID_",
+   "WebSocket connection to 'ws://127.0.0.1:3200/_next/hmr?id=rdOKSLN0RM1B8nL6B0asc' failed: Error during WebSocket handshake: net::ERR_INVALID_"
+  ]
+ }
+}

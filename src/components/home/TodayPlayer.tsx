@@ -8,10 +8,16 @@ import { quoteFor } from '@/lib/home/today';
 import { lastSessionVideo, netsSessionsThisWeek } from '@/lib/home/nets';
 import { AppIcon } from '@/components/app/AppIcon';
 import { OneFixCard } from '@/components/home/OneFixCard';
-import { LastSessionThumb } from '@/components/home/LastSessionThumb';
+import { LastSessionThumb, type FootageState } from '@/components/home/LastSessionThumb';
+import { MarkSpark } from '@/components/home/MarkSpark';
+import { EditorialPhoto } from '@/components/v8/EditorialPhoto';
+import './player-app.css';
 import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
+import { describeKind } from '@/lib/analysis/compare';
 
-type Row = { created_at: string; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
+type Row = { id: string; created_at: string; session_id?: string | null; coaching_paragraph: string | null; result_json: Partial<SavedAnalysis> | null };
+const sessionHref = (id: string, sessionId?: string | null) => (sessionId ? `/sessions/${sessionId}` : `/sessions/r-${id}`);
+const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(iso));
 
 
 /**
@@ -21,7 +27,10 @@ type Row = { created_at: string; coaching_paragraph: string | null; result_json:
 export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }: { userId: string; firstName: string; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null }) {
   const admin = createAdminClient();
   const weekAgo = daysAgoIso(7);
-  const { data } = await admin.from('analysis_results').select('created_at, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30);
+  const selected = await admin.from('analysis_results').select('id, created_at, session_id, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30);
+  const data = selected.error
+    ? (await admin.from('analysis_results').select('id, created_at, coaching_paragraph, result_json').eq('user_id', userId).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(30)).data
+    : selected.data;
   const rows = ((data ?? []) as Row[]).filter((r) => r.result_json && typeof r.result_json.mode === 'string' && typeof r.result_json.overall === 'number' && Array.isArray(r.result_json.metrics));
   const latest = rows[0]?.result_json as SavedAnalysis | undefined;
   const before = latest ? rows.slice(1).map((r) => r.result_json as SavedAnalysis).find((r) => sameKind(latest, r)) ?? null : null;
@@ -36,63 +45,125 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
     createClient().then((db) => lastSessionVideo(db, rows)).catch(() => null),
   ]);
 
+  const card = fix?.fixLabel ? oneFixFor((rows[0]?.result_json as { oneFix?: unknown } | undefined)?.oneFix, fix.fixLabel) : null;
+  const delta = fix && fix.before != null ? fix.mark - fix.before : null;
+  const chips = fix ? [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])] : [];
+  const kindMarks = latest
+    ? rows.filter((r) => sameKind(latest, r.result_json as SavedAnalysis)).slice(0, 8).map((r) => Math.round((r.result_json as SavedAnalysis).overall)).reverse()
+    : [];
+  const recent = rows.slice(0, 4).map((r) => ({
+    id: r.id,
+    date: when(r.created_at),
+    mark: Math.round((r.result_json as SavedAnalysis).overall),
+    kind: describeKind(r.result_json as SavedAnalysis),
+    href: sessionHref(r.id, r.session_id),
+  }));
+  return <TodayView firstName={firstName} weekday={weekday} thought={quoteFor(today)} fix={card ? { card, bullets: whyBullets(card, null), chips } : null} thumb={thumb} footage={fix ? 'unavailable' : 'none'} sessions={sessions} scoresThisWeek={scoresThisWeek} nextUp={nextUp} marks={kindMarks} recent={recent} />;
+}
+
+export type TodayViewProps = {
+  firstName: string; weekday: string; thought: string;
+  fix: { card: ReturnType<typeof oneFixFor>; bullets: string[]; chips: string[] } | null;
+  thumb: string | null; footage?: FootageState; poster?: string | null; sessions: number; scoresThisWeek: number; nextUp: { title: string; detail: string; href: string } | null;
+  /** Same-kind Technique Marks, oldest first. Shown only when there are three or more. */
+  marks?: number[];
+  /** Recent analysed clips, newest first. Real marks only. */
+  recent?: Array<{ id: string; date: string; mark: number; kind?: string; href?: string }>;
+};
+
+/** British long date for an ISO date such as 2026-05-02 ("2 May 2026"); anything else is returned unchanged. */
+function britishDate(v: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (!m) return v;
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])));
+}
+
+/** Presentation only: every value arrives as a prop, nothing is read or calculated here. */
+export function TodayView({ firstName, weekday, thought, fix, thumb, footage, poster, sessions, scoresThisWeek, nextUp, marks = [], recent = [] }: TodayViewProps) {
   return (
-    <section aria-label="Today" className="bc-stack">
-      <header className="bc-head">
-        <div className="bc-head-top">
-          <h2 className="bc-title">{firstName ? `Ready for nets, ${firstName}?` : 'Ready for nets?'}</h2>
-          <span className="bc-day">{weekday}</span>
+    <section aria-label="Today" className="v8-today">
+      <header className="v8-mast">
+        <div className="v8-mast-copy">
+          <p className="v8-eyebrow" data-tone="lime">{weekday}</p>
+          <h2 className="v8-h1">{firstName ? `Ready for nets, ${firstName}?` : 'Ready for nets?'}</h2>
+          <p data-cricket-thought className="v8-thought">{thought}</p>
         </div>
-        <p data-cricket-thought className="bc-thought">{quoteFor(today)}</p>
+        <dl className="v8-week" aria-label="This week at nets">
+          <div><dt>Nets sessions, last 7 days</dt><dd className="v8-num">{sessions}</dd></div>
+          <div><dt>Scores this week</dt><dd className="v8-num"><Link href="/launch-scores" aria-label={`${scoresThisWeek} Scores earned this week. Open Scores and rewards`}>{scoresThisWeek}</Link></dd></div>
+        </dl>
       </header>
 
-      {fix?.fixLabel ? (() => {
-        // The card shows a validated short answer, never the paragraph. Older clips with no answer get the safe default.
-        const card = oneFixFor((rows[0]?.result_json as { oneFix?: unknown } | undefined)?.oneFix, fix.fixLabel);
-        const delta = fix.before != null ? fix.mark - fix.before : null;
-        const chips = [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])];
-        return <OneFixCard fix={card} bullets={whyBullets(card, null)} chips={chips} thumb={thumb} />;
-      })() : (
-        <div className="hero-strip one-fix-card">
-          <div className="one-fix-body">
-            <LastSessionThumb src={thumb} />
-            <div className="one-fix-copy">
-              <h2 className="hero-kicker">Your one fix</h2>
-              <p className="hero-title">Film one clip to get one clear fix.</p>
+      <div className="v8-home-band">
+        <EditorialPhoto slot="nets" kicker="Today at the club" />
+        <MarkSpark marks={marks} label="Mark, same kind of clip" />
+      </div>
+
+      {fix ? (
+        <OneFixCard fix={fix.card} bullets={fix.bullets} chips={fix.chips} thumb={thumb} footage={footage ?? 'unavailable'} poster={poster} />
+      ) : (
+        <div className="v8-focus one-fix-card" data-footage="empty">
+          <div className="v8-focus-body">
+            <div className="v8-focus-empty">
+              <h2 className="v8-eyebrow" data-tone="lime">Technical focus</h2>
+              <p className="v8-focus-title">Film one clip to get your first technical focus.</p>
+              <p className="v8-drill">Your Technique Mark and focus appear here once a clip has been analysed.</p>
             </div>
+            <span className="v8-focus-ctas"><Link href="/analyse" className="v8-btn" data-variant="primary">Film a clip</Link></span>
           </div>
-          <span className="one-fix-ctas">
-            <Link href="/analyse" className="app-lime-btn">Film a clip</Link>
-          </span>
         </div>
       )}
 
-      <div className="bc-section">
-        <h3 className="bc-section-head">This week at nets</h3>
-        <div className="bc-rows">
-          <div className="bc-row"><span className="bc-row-main">Nets sessions</span><span className="stat-num bc-row-num">{sessions}</span></div>
-          <Link href="/launch-scores" aria-label="Scores earned this week. Open Scores and rewards" className="bc-row"><span className="bc-row-main">Scores earned</span><span className="stat-num bc-row-num" style={{ color: '#C6FF1A' }}>{scoresThisWeek}</span></Link>
+      <div className="v8-next">
+        <div>
+          <div className="v8-section-head"><h3 className="v8-eyebrow">Coach AI</h3></div>
+          <ul className="v8-list">
+            <li><Link href="/companion" data-today-row="coach-ai" className="v8-row">
+              <span className="v8-row-ico"><AppIcon name="chat" size={20} stroke={1.9} /></span>
+              <span><strong>Ask Coach AI</strong><small>Ask anything about your game</small></span>
+              <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+            </Link></li>
+          </ul>
+        </div>
+        <div>
+          <div className="v8-section-head"><h3 className="v8-eyebrow">Next up</h3></div>
+          <ul className="v8-list">
+            <li><Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="v8-row">
+              <span className="v8-row-ico"><AppIcon name="cal" size={20} stroke={1.9} /></span>
+              <span><strong>{nextUp?.title ?? 'Film a clip'}</strong><small>{britishDate(nextUp?.detail || '') || 'Your next session'}</small></span>
+              <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+            </Link></li>
+          </ul>
         </div>
       </div>
 
-      <div className="bc-rows today-actions">
-        <Link href="/companion" data-today-row="coach-ai" className="bc-row today-action">
-          <span className="bc-ico" style={{ color: '#C6FF1A' }}><AppIcon name="chat" size={22} stroke={1.9} /></span>
-          <span className="bc-row-main">
-            <strong>Ask Coach AI</strong>
-            <span className="bc-sub">Ask anything about your game</span>
-          </span>
-          <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
-        </Link>
-        <Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="bc-row today-action">
-          <span className="bc-ico" style={{ color: '#2DD4BF' }}><AppIcon name="cal" size={22} stroke={1.9} /></span>
-          <span className="bc-row-main">
-            <strong>Next up: {nextUp?.title ?? 'Film a clip'}</strong>
-            <span className="bc-sub">{nextUp?.detail || 'Your next session'}</span>
-          </span>
-          <span className="bc-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
-        </Link>
-      </div>
+      <section className="v8-home-sessions" aria-label="Recent sessions">
+        <div className="v8-section-head"><h3 className="v8-eyebrow">Recent sessions</h3><span className="v8-eyebrow">Mark, 0 to 100</span></div>
+        {recent.length === 0 ? (
+          <p className="v8-drill">Analysed sessions will appear here.</p>
+        ) : (
+          <>
+            <p className="v8-drill">Marks are estimates from the analysed clip. Footage appears only when that clip is still available.</p>
+            <ol className="v8-hist">
+              {recent.map((r) => (
+                <li key={r.id}>
+                  <Link href={r.href ?? `/sessions/r-${r.id}`} className="v8-hist-row" aria-label={`${r.date}, ${r.kind ?? 'technique'} analysis, technique mark ${r.mark} out of 100. Open the saved result`}>
+                    <span className="v8-hist-date">{r.date}<small>{r.kind ?? 'Technique'}</small></span>
+                    <span className="v8-hist-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, r.mark))}%` }} /></span>
+                    <span className="v8-num v8-hist-n">{r.mark}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
+
+      <nav className="v8-home-more" aria-label="Continue">
+        <Link href="/analyse"><span>Film a clip<small>One clear fix from the next analysed clip</small></span><span aria-hidden>Open</span></Link>
+        <Link href="/dashboard?seg=progress"><span>Progress<small>{marks.length >= 3 ? `Latest same-kind mark ${marks[marks.length - 1]}` : 'Marks appear after analysed clips'}</small></span><span aria-hidden>Open</span></Link>
+        <Link href="/launch-scores"><span>Scores<small>{scoresThisWeek} earned this week</small></span><span aria-hidden>Open</span></Link>
+      </nav>
     </section>
   );
 }

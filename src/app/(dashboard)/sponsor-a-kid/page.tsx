@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server';
 import { getSponsorshipPackages, getJuniorSlots, getMySponsorships } from '@/lib/actions/sponsor';
 import { AGE_GROUP_LABELS } from '@/lib/types/sponsor';
 import { SponsorPackagesClient } from '@/components/sponsor/SponsorPackagesClient';
+import { adultServiceAccess } from '@/lib/safeguarding/adult-services-server';
+import { AdultServiceNotice } from '@/components/safeguarding/AdultServiceNotice';
 
 async function getClubId(userId: string) {
   const supabase = await createClient();
@@ -27,6 +29,8 @@ async function getWalletBalance(userId: string) {
 
 export default async function SponsorAKidPage() {
   const user = await requireUser();
+  const gate = await adultServiceAccess(user.id);
+  if (!gate.allowed) return <AdultServiceNotice decision={gate} />;
   const clubId = await getClubId(user.id);
 
   if (!clubId) {
@@ -57,7 +61,7 @@ export default async function SponsorAKidPage() {
           color: '#fff', margin: '0 0 8px', letterSpacing: '-0.3px',
         }}>Sponsor a Kid</h1>
         <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: '0 0 4px', lineHeight: 1.6 }}>
-          Your Scores help young players access cricket — covering membership, kit, and coaching.
+          Your Scores help young players access cricket, covering membership, kit, and coaching.
           Every contribution is fulfilled by your club admin.
         </p>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
@@ -86,7 +90,7 @@ export default async function SponsorAKidPage() {
             Young players awaiting support
           </h2>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: '0 0 14px' }}>
-            Labels only — no personal details are shared to protect privacy.
+            Labels only. No personal details are shared to protect privacy.
           </p>
           <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
             {slots.map(slot => (

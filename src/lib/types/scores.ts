@@ -1,4 +1,5 @@
-// V1 Rewards benchmark rate: 100 Scores = £1 (500 Scores = £5 in UK gift cards; 1 Score = 1p).
+// Standard conversion, owner-approved (RC1): 100 Scores = £1, so 1 Score = 1p. Charity rates, club fee-offset rates, reward
+// prices, earning rates, joining bonuses and club-funded pack prices are separate and are NOT derived from this constant.
 export const SCORES_PER_GBP = 100;
 
 // SHIFTUP keeps 20% when a club cashes out Scores taken through Scores Pay.
@@ -13,6 +14,20 @@ export function scoresToPence(scores: number): number {
 /** What a club receives, in pence, for cashing out Scores (face value less the margin). */
 export function cashoutPence(scores: number): number {
   return Math.floor(((scores * 100) / SCORES_PER_GBP) * (1 - CASHOUT_MARGIN));
+}
+
+export type CashoutQuote = { scores: number; grossPence: number; marginPence: number; netPence: number };
+
+/**
+ * What a new cash-out is worth, shown to the club before it confirms: gross value at the standard rate, the 20% margin,
+ * and the net amount paid. Net uses cashoutPence so rounding is exactly the existing rule (floor). Queued or historical
+ * cash-outs are never re-quoted with this.
+ */
+export function cashoutQuote(scores: number): CashoutQuote {
+  const s = Math.max(0, Math.floor(scores));
+  const grossPence = scoresToPence(s);
+  const netPence = cashoutPence(s);
+  return { scores: s, grossPence, marginPence: grossPence - netPence, netPence };
 }
 
 export type ScoresWallet = {

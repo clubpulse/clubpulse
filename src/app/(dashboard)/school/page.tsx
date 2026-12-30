@@ -62,7 +62,7 @@ export default async function SchoolPage() {
     padding: '16px',
   };
   const dim: React.CSSProperties = {
-    fontSize: '10px',
+    fontSize: '12px',
     textTransform: 'uppercase',
     letterSpacing: '0.8px',
     color: 'rgba(255,255,255,0.72)',
@@ -101,7 +101,7 @@ export default async function SchoolPage() {
           </>
         ) : (
           <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)' }}>
-            No age group assigned yet — ask your coach.
+            No age group assigned yet. Ask your coach.
           </span>
         )}
       </div>
@@ -111,14 +111,14 @@ export default async function SchoolPage() {
         <div style={card}>
           <p style={dim}>Attendance</p>
           <p style={big}>{rate !== null ? `${rate}%` : '—'}</p>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' }}>
             {attended} of {total} sessions
           </p>
         </div>
         <div style={card}>
           <p style={dim}>Selected for</p>
           <p style={big}>{mySelections.length}</p>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: '4px 0 0' }}>
             upcoming {mySelections.length === 1 ? 'match' : 'matches'}
           </p>
         </div>
@@ -137,7 +137,7 @@ export default async function SchoolPage() {
                 {nextSession.session_name ?? nextSession.session_type.charAt(0).toUpperCase() + nextSession.session_type.slice(1)}
               </p>
               {nextSession.age_group && (
-                <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                   {nextSession.age_group}
                 </p>
               )}
@@ -159,11 +159,11 @@ export default async function SchoolPage() {
               }}>
                 <div>
                   <p style={{ margin: 0, fontSize: '13px', color: '#fff', fontWeight: 500 }}>vs {sel.opposition}</p>
-                  <p style={{ margin: '2px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                     {new Date(sel.match_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · {sel.age_group}
                   </p>
                 </div>
-                <span style={{ background: 'rgba(34,197,94,0.15)', color: '#4ade80', borderRadius: '6px', padding: '3px 10px', fontSize: '11px', fontWeight: 600 }}>
+                <span style={{ background: 'rgba(34,197,94,0.15)', color: '#4ade80', borderRadius: '6px', padding: '3px 10px', fontSize: '12px', fontWeight: 600 }}>
                   Selected ✓
                 </span>
               </div>

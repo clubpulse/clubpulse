@@ -4,7 +4,7 @@ const BASE = 'https://www.shiftup.club';
 
 // Public marketing pages only.
 const PATHS = [
-  '', '/pricing', '/scores', '/safeguarding', '/faq',
+  '', '/pricing', '/scores', '/safeguarding', '/support', '/faq',
   '/pillars/analysis', '/pillars/academy', '/pillars/wellness', '/pillars/community',
   '/roles/players', '/roles/coaches', '/roles/parents',
   '/about', '/our-story', '/contact', '/get-started',

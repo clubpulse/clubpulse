@@ -14,6 +14,7 @@ import type { RolePage, RoleTool } from '@/lib/nav/role-pages';
 import type { RoleData } from '@/lib/roles/data';
 import type { HomeCard } from '@/lib/home/cards';
 import { quoteForZone } from '@/lib/cricket/quotes';
+import '@/components/phase08/p8.css';
 
 const SYNE = "var(--font-syne), 'Barlow Condensed', sans-serif";
 
@@ -50,7 +51,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
   const quote = home ? quoteForZone('Europe/London') : null;
 
   return (
-    <div style={{ ...colours, display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
+    <div className="p8-role" data-role={page.role} data-home={home ? 'true' : undefined} style={{ ...colours, display: 'flex', flexDirection: 'column', gap: '16px', fontFamily: "'Inter', sans-serif" }}>
       <RememberRole role={page.role} />
       {home ? (
         page.role !== 'player' && quote ? (
@@ -62,7 +63,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
         ) : null
       ) : (
       <>
-      <section className="mg-hero mg-in" style={{ padding: 'clamp(22px, 4vw, 40px)' }}>
+      <section className="mg-hero mg-in p8-hero" style={{ padding: 'clamp(22px, 4vw, 40px)' }}>
         <div className="mg-dots" aria-hidden />
         <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: -1 }}>
           {METEORS.map((m, i) => <span key={i} className="mg-meteor" style={{ '--t': m.t, '--l': m.l, '--d': m.d, '--s': m.s } as CSSProperties} />)}
@@ -74,7 +75,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
             <p style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', margin: 0, fontSize: '12px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)' }}>
               <span className="mg-live" aria-hidden /> {name}, {page.lead}
             </p>
-            <h1 className="mg-shine" style={{ fontFamily: SYNE, fontWeight: 800, fontSize: 'clamp(34px, 6.5vw, 68px)', lineHeight: 1, overflowWrap: 'anywhere', letterSpacing: '-0.03em', margin: '10px 0 12px' }}>
+            <h1 className="mg-shine p8-title" style={{ fontFamily: SYNE, fontWeight: 800, fontSize: 'clamp(34px, 6.5vw, 68px)', lineHeight: 1, overflowWrap: 'anywhere', letterSpacing: '-0.03em', margin: '10px 0 12px' }}>
               {page.title}
             </h1>
             {quote ? (
@@ -92,13 +93,13 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
               </div>
             )}
           </div>
-          <div aria-hidden style={{
+          <div aria-hidden className="p8-glyph" style={{
             fontSize: 'clamp(54px, 9vw, 96px)', lineHeight: 1, filter: `drop-shadow(0 12px 34px ${page.from})`, transform: 'rotate(-6deg)',
           }}><Glyph e={page.icon} /></div>
         </div>
 
         {!home && pages.length > 1 && (
-          <nav aria-label="Your pages" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '26px' }}>
+          <nav aria-label="Your pages" className="p8-pages" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '26px' }}>
             {pages.map((p) => (
               <Link key={p.role} href={home ? `/dashboard?as=${p.role}` : p.href} className="mg-pill" aria-current={p.role === page.role ? 'page' : undefined}>
                 <span aria-hidden><Glyph e={p.icon} /></span> {p.title}
@@ -127,9 +128,9 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
         </section>
       ) : (<>
       {/* Figures */}
-      <section className="mg-bento mg-two" aria-label="At a glance">
+      <section className="mg-bento mg-two p8-stats" aria-label="At a glance">
         {data.stats.map((stat, i) => (
-          <MagicCard key={stat.label} tint={i % 2 === 0 ? page.from : page.to} index={i + 1} style={{ padding: '22px' }}>
+          <MagicCard key={stat.label} tint={i % 2 === 0 ? page.from : page.to} index={i + 1} className="p8-stat" style={{ padding: '22px' }}>
             <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{stat.label}</p>
             <p style={{ fontFamily: SYNE, fontWeight: 800, fontSize: 'clamp(30px, 7vw, 46px)', lineHeight: 1, letterSpacing: '-0.03em', margin: '12px 0 10px', color: '#fff' }}>
               {stat.value !== undefined ? <NumberTicker value={stat.value} /> : stat.text}
@@ -141,8 +142,8 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
       </section>
 
       {/* Next, and the list */}
-      <section className="mg-bento">
-        <MagicCard href={next?.href ?? data.nothingNext.href} tint={page.from} index={5} className="mg-wide" style={{ padding: '26px' }}>
+      <section className="mg-bento p8-panels">
+        <MagicCard href={next?.href ?? data.nothingNext.href} tint={page.from} index={5} className="mg-wide p8-next" style={{ padding: '26px' }}>
           <div className="mg-beam" aria-hidden />
           <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: page.from }}>
             {next ? next.eyebrow : 'Coming up'}
@@ -154,12 +155,12 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
           <p className="app-cta" style={{ margin: '20px 0 0', fontSize: '14px', fontWeight: 700 }}>{next ? next.cta : data.nothingNext.cta} <span aria-hidden>→</span></p>
         </MagicCard>
 
-        <MagicCard tint={page.to} index={6} className="mg-wide" style={{ padding: '26px' }}>
+        <MagicCard tint={page.to} index={6} className="mg-wide p8-list" style={{ padding: '26px' }}>
           <h2 style={{ margin: '0 0 14px', fontSize: '15px', fontWeight: 700, color: '#fff' }}>{data.listTitle}</h2>
           {data.rows.length === 0 ? (
             <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.55, color: 'rgba(255,255,255,0.72)' }}>{data.empty}</p>
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <ul className="p8-rows" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {data.rows.map((row, i) => {
                 const inner = (
                   <>
@@ -168,12 +169,12 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
                       <span style={{ display: 'block', fontSize: '12.5px', color: 'rgba(255,255,255,0.72)', marginTop: '2px' }}>{row.detail}</span>
                     </span>
                     {row.badge && (
-                      <span style={{ flexShrink: 0, fontSize: '12px', fontWeight: 700, color: page.to, background: `color-mix(in srgb, ${page.to} 14%, transparent)`, border: `1px solid color-mix(in srgb, ${page.to} 35%, transparent)`, borderRadius: '999px', padding: '4px 10px' }}>{row.badge}</span>
+                      <span className="p8-badge" style={{ flexShrink: 0, fontSize: '12px', fontWeight: 700, color: page.to, background: `color-mix(in srgb, ${page.to} 14%, transparent)`, border: `1px solid color-mix(in srgb, ${page.to} 35%, transparent)`, borderRadius: '999px', padding: '4px 10px' }}>{row.badge}</span>
                     )}
                   </>
                 );
                 const rowStyle: CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 13px', borderRadius: '14px', background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', textDecoration: 'none' };
-                return <li key={i}>{row.href ? <Link href={row.href} style={rowStyle}>{inner}</Link> : <div style={rowStyle}>{inner}</div>}</li>;
+                return <li key={i}>{row.href ? <Link href={row.href} className="p8-row" style={rowStyle}>{inner}</Link> : <div className="p8-row" style={rowStyle}>{inner}</div>}</li>;
               })}
             </ul>
           )}
@@ -185,7 +186,7 @@ export function RolePageView({ page, pages, name, data, tools, home = false, car
       {page.role === 'admin' && !pages.some((p) => p.role === 'player') && <AddPlayerSide />}
 
       {/* Tools */}
-      <section aria-label={`${page.title} tools`}>
+      <section aria-label={`${page.title} tools`} className="p8-tools">
         <h2 className="app-section">Your {page.title.toLowerCase()} tools</h2>
         <div className="app-tiles">
           {tools.map((tool) => (

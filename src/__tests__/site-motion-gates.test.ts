@@ -1,12 +1,9 @@
 import {
   PRELOADER_HARD_CAP_MS,
-  PRELOADER_KEY,
   PRELOADER_TOTAL_MS,
   allowFooterPhysics,
   allowMotion,
   allowSmoothScroll,
-  markPreloaderSeen,
-  preloaderSeen,
   isMarketingPath,
   shouldRunPreloader,
   type MotionEnv,
@@ -59,27 +56,19 @@ describe('preloader', () => {
     expect(PRELOADER_HARD_CAP_MS).toBeLessThanOrEqual(8000);
     expect(PRELOADER_HARD_CAP_MS).toBeGreaterThanOrEqual(PRELOADER_TOTAL_MS);
   });
-  it('runs only when unseen, on marketing pages, with motion allowed', () => {
-    expect(shouldRunPreloader(desktop, false)).toBe(true);
-    expect(shouldRunPreloader(desktop, true)).toBe(false);
-    expect(shouldRunPreloader({ ...desktop, reducedMotion: true }, false)).toBe(false);
-    expect(shouldRunPreloader({ ...desktop, pathname: '/analyse' }, false)).toBe(false);
-    expect(shouldRunPreloader({ ...desktop, automated: true }, false)).toBe(false);
+  it('runs on the homepage only, with motion allowed, and is never remembered between entries', () => {
+    expect(shouldRunPreloader(desktop)).toBe(true);
+    expect(shouldRunPreloader(desktop)).toBe(true); // asking again changes nothing: there is no once-per-session state
+    expect(shouldRunPreloader({ ...desktop, reducedMotion: true })).toBe(false);
+    expect(shouldRunPreloader({ ...desktop, pathname: '/analyse' })).toBe(false);
+    expect(shouldRunPreloader({ ...desktop, pathname: '/pricing' })).toBe(false);
+    expect(shouldRunPreloader({ ...desktop, automated: true })).toBe(false);
   });
-  it('runs once per session, and is only counted once it has played', () => {
-    const data = new Map<string, string>();
-    const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
-    expect(preloaderSeen(storage)).toBe(false);
-    expect(preloaderSeen(storage)).toBe(false); // looking does not use it up (a remount or a quick navigation must not lose it)
-    markPreloaderSeen(storage);
-    expect(data.get(PRELOADER_KEY)).toBe('1');
-    expect(preloaderSeen(storage)).toBe(true);
-  });
-  it('is skipped, not repeated, when storage is unavailable', () => {
-    expect(preloaderSeen(null)).toBe(true);
-    const broken = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
-    expect(preloaderSeen(broken)).toBe(true);
-    expect(() => markPreloaderSeen(broken)).not.toThrow();
-    expect(() => markPreloaderSeen(null)).not.toThrow();
+  it('has no session storage suppression any more', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const gates = require('@/components/site/motion/gates');
+    expect(gates.PRELOADER_KEY).toBeUndefined();
+    expect(gates.preloaderSeen).toBeUndefined();
+    expect(gates.markPreloaderSeen).toBeUndefined();
   });
 });

@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getTeamMood } from '@/lib/actions/match-mood';
 import { MOOD_CONFIG, type MoodType } from '@/lib/types/match-mood';
 
-export const metadata = { title: 'Team Mood — Club Admin' };
+export const metadata = { title: 'Team Mood, Club Admin' };
 
 export default async function AdminMatchMoodPage() {
   const user = await requireUser();
@@ -92,7 +92,7 @@ export default async function AdminMatchMoodPage() {
               <span style={{ fontSize: '22px' }}><Glyph e="police-cars-revolving-light" /></span>
               <div>
                 <div style={{ fontSize: '14px', fontWeight: 700, color: '#fca5a5' }}>
-                  Injury alert — {injuredCount} player{injuredCount > 1 ? 's' : ''} marked injured
+                  Injury alert: {injuredCount} player{injuredCount > 1 ? 's' : ''} marked injured
                 </div>
                 <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', marginTop: '2px' }}>
                   Consider reviewing your squad selection before this fixture.
@@ -109,8 +109,8 @@ export default async function AdminMatchMoodPage() {
             padding: '24px',
             fontFamily: "'Inter', sans-serif",
           }}>
-            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>
-              Next Match — {new Date(nextFixture.match_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
+            <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>
+              Next Match: {new Date(nextFixture.match_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
             </div>
             <div style={{ fontSize: '20px', fontWeight: 700, color: '#fff', marginBottom: '20px' }}>
               vs {nextFixture.opponent}

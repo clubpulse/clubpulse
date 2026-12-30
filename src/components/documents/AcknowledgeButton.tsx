@@ -69,7 +69,7 @@ export function AcknowledgeButton({ documentId, initialAcknowledgedAt }: Props) 
         {isPending ? 'Saving…' : '✓ I have read this document'}
       </button>
       {error && (
-        <span style={{ fontSize: '11px', color: '#f87171', fontFamily: "'Inter', sans-serif" }}>
+        <span style={{ fontSize: '12px', color: '#f87171', fontFamily: "'Inter', sans-serif" }}>
           {error}
         </span>
       )}

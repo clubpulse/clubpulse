@@ -29,7 +29,7 @@ const emptyForm = {
 };
 
 function labelStyle(): React.CSSProperties {
-  return { fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px', display: 'block' };
+  return { fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px', display: 'block' };
 }
 
 function inputStyle(): React.CSSProperties {
@@ -225,7 +225,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
               style={{ width: '16px', height: '16px', accentColor: '#C6FF1A', cursor: 'pointer' }}
             />
             <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', fontFamily: "'Inter', sans-serif" }}>
-              Mandatory — members must acknowledge they have read this
+              Mandatory: members must acknowledge they have read this
             </span>
           </label>
 
@@ -309,15 +309,15 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                         {doc.title}
                       </span>
                       {doc.version && (
-                        <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '20px', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
+                        <span style={{ fontSize: '12px', padding: '1px 7px', borderRadius: '20px', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
                           {doc.version}
                         </span>
                       )}
-                      <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '20px', background: '#121A36', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
+                      <span style={{ fontSize: '12px', padding: '1px 7px', borderRadius: '20px', background: '#121A36', color: 'rgba(255,255,255,0.72)', fontFamily: "'Inter', sans-serif" }}>
                         {cat.label}
                       </span>
                       {doc.is_mandatory && (
-                        <span style={{ fontSize: '10px', padding: '1px 7px', borderRadius: '20px', background: 'rgba(239,68,68,0.15)', color: '#f87171', fontFamily: "'Inter', sans-serif", fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+                        <span style={{ fontSize: '12px', padding: '1px 7px', borderRadius: '20px', background: 'rgba(239,68,68,0.15)', color: '#f87171', fontFamily: "'Inter', sans-serif", fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                           Mandatory
                         </span>
                       )}
@@ -380,7 +380,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                       {ack.unacked.length > 0 && (
                         <button
                           onClick={() => setExpandedAck(isExpanded ? null : doc.id)}
-                          style={{ fontSize: '11px', color: '#f87171', background: 'none', border: 'none', cursor: 'pointer', fontFamily: "'Inter', sans-serif", padding: 0 }}
+                          style={{ fontSize: '12px', color: '#f87171', background: 'none', border: 'none', cursor: 'pointer', fontFamily: "'Inter', sans-serif", padding: 0 }}
                         >
                           {isExpanded ? 'Hide' : `Show ${ack.unacked.length} who haven't read`}
                         </button>
@@ -390,7 +390,7 @@ export function AdminDocumentsClient({ clubId, initialDocs, ackMap }: Props) {
                       <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                         {ack.unacked.map((m) => (
                           <span key={m.user_id} style={{
-                            fontSize: '11px',
+                            fontSize: '12px',
                             padding: '2px 9px',
                             borderRadius: '20px',
                             background: 'rgba(239,68,68,0.1)',

@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import type { SafeguardingIncident, IncidentSeverity, IncidentStatus, IncidentCategory } from '@/lib/types/parent';
 import { SEVERITY_LABELS, STATUS_LABELS, CATEGORY_LABELS } from '@/lib/types/parent';
-import { card, cardTitle, muted, primaryBtn, input as inputStyle } from '@/components/play/ui';
-import { Glyph } from '@/components/icons/Glyph';
+import '@/components/phase09c/p9c.css';
 
 interface Props {
   initialIncidents: SafeguardingIncident[];
@@ -12,9 +11,9 @@ interface Props {
 
 const SEVERITY_COLORS: Record<IncidentSeverity, string> = {
   low: 'rgba(255,255,255,0.5)',
-  medium: '#C6FF1A',
-  high: '#ff9800',
-  critical: '#ff5252',
+  medium: '#fbbf24',
+  high: '#fb923c',
+  critical: '#f87171',
 };
 
 export default function IncidentList({ initialIncidents }: Props) {
@@ -79,72 +78,57 @@ export default function IncidentList({ initialIncidents }: Props) {
   const closed = incidents.filter(i => ['resolved', 'closed'].includes(i.status));
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={cardTitle}>Safeguarding Incidents</h3>
-        <button style={primaryBtn} onClick={() => setShowForm(!showForm)}>
-          {showForm ? 'Cancel' : '+ Report Incident'}
+    <section className="p9c">
+      <div className="p9c-section-title">
+        <h3 className="p9c-h2" style={{ margin: 0 }}>Safeguarding incidents</h3>
+        <button type="button" className="p9c-btn primary" aria-expanded={showForm} onClick={() => setShowForm(!showForm)}>
+          {showForm ? 'Cancel' : 'Report incident'}
         </button>
       </div>
 
       {showForm && (
-        <div style={{ ...card, marginTop: '0.5rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+        <div className="p9c-plate p9c-pad" style={{ display: 'grid', gap: 14 }}>
+          <div className="p9c-form">
             <div>
-              <label style={muted}>Category</label>
-              <select style={inputStyle} value={category} onChange={e => setCategory(e.target.value as IncidentCategory)}>
+              <label className="p9c-label" htmlFor="inc-category">Category</label>
+              <select id="inc-category" className="p9c-field" value={category} onChange={e => setCategory(e.target.value as IncidentCategory)}>
                 {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
                   <option key={k} value={k}>{v}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label style={muted}>Severity</label>
-              <select style={inputStyle} value={severity} onChange={e => setSeverity(e.target.value as IncidentSeverity)}>
+              <label className="p9c-label" htmlFor="inc-severity">Severity</label>
+              <select id="inc-severity" className="p9c-field" value={severity} onChange={e => setSeverity(e.target.value as IncidentSeverity)}>
                 {Object.entries(SEVERITY_LABELS).map(([k, v]) => (
                   <option key={k} value={k}>{v}</option>
                 ))}
               </select>
             </div>
-            <div style={{ gridColumn: '1 / -1' }}>
-              <label style={muted}>Description</label>
+            <div className="wide">
+              <label className="p9c-label" htmlFor="inc-desc">Description</label>
               <textarea
-                style={{ ...inputStyle, minHeight: '4rem' }}
+                id="inc-desc"
+                className="p9c-field"
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Describe the concern in detail..."
               />
             </div>
           </div>
-          <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'flex-end' }}>
-            <button style={primaryBtn} onClick={handleReport} disabled={saving || !description}>
-              {saving ? 'Submitting...' : 'Submit Report'}
+          <div className="p9c-actions end">
+            <button type="button" className="p9c-btn primary" onClick={handleReport} disabled={saving || !description}>
+              {saving ? 'Submitting...' : 'Submit report'}
             </button>
           </div>
         </div>
       )}
 
-      {/* Open incidents */}
-      <div style={{ marginTop: '1rem' }}>
-        <div style={{ ...muted, fontWeight: 600, marginBottom: '0.5rem' }}>Open ({open.length})</div>
-        {open.length === 0 && <p style={muted}>No open incidents.</p>}
-        {open.map(inc => (
-          <IncidentCard
-            key={inc.id}
-            incident={inc}
-            expanded={expanded === inc.id}
-            onToggle={() => setExpanded(expanded === inc.id ? null : inc.id)}
-            onStatusUpdate={handleStatusUpdate}
-            isUpdating={updating === inc.id}
-          />
-        ))}
-      </div>
-
-      {/* Resolved */}
-      {closed.length > 0 && (
-        <div style={{ marginTop: '1rem' }}>
-          <div style={{ ...muted, fontWeight: 600, marginBottom: '0.5rem' }}>Resolved ({closed.length})</div>
-          {closed.map(inc => (
+      <div style={{ display: 'grid', gap: 10 }}>
+        <h4 className="p9c-h2" style={{ margin: 0 }}>Open ({open.length})</h4>
+        {open.length === 0 && <p className="p9c-plate p9c-note">No open incidents.</p>}
+        <ul className="p9c-list">
+          {open.map(inc => (
             <IncidentCard
               key={inc.id}
               incident={inc}
@@ -154,9 +138,27 @@ export default function IncidentList({ initialIncidents }: Props) {
               isUpdating={updating === inc.id}
             />
           ))}
+        </ul>
+      </div>
+
+      {closed.length > 0 && (
+        <div style={{ display: 'grid', gap: 10 }}>
+          <h4 className="p9c-h2" style={{ margin: 0 }}>Resolved ({closed.length})</h4>
+          <ul className="p9c-list">
+            {closed.map(inc => (
+              <IncidentCard
+                key={inc.id}
+                incident={inc}
+                expanded={expanded === inc.id}
+                onToggle={() => setExpanded(expanded === inc.id ? null : inc.id)}
+                onStatusUpdate={handleStatusUpdate}
+                isUpdating={updating === inc.id}
+              />
+            ))}
+          </ul>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -170,78 +172,43 @@ function IncidentCard({
   isUpdating: boolean;
 }) {
   return (
-    <div style={{ ...card, marginBottom: '0.5rem' }}>
-      <div
-        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
-        onClick={onToggle}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <span style={{
-            width: 10, height: 10, borderRadius: '50%',
-            background: SEVERITY_COLORS[incident.severity],
-            display: 'inline-block',
-          }} />
-          <div>
-            <div style={{ fontWeight: 600, color: '#fff' }}>
-              {CATEGORY_LABELS[incident.category]}
-              {incident.is_confidential && <span style={{ color: '#ff5252', fontSize: '0.8rem', marginLeft: '0.5rem' }}><Glyph e="lock" size={16} /> Confidential</span>}
-            </div>
-            <div style={muted}>
-              {SEVERITY_LABELS[incident.severity]} · {STATUS_LABELS[incident.status]} · {new Date(incident.created_at).toLocaleDateString()}
-            </div>
-          </div>
-        </div>
-        <span style={{ color: 'rgba(255,255,255,0.72)' }}>{expanded ? '▲' : '▼'}</span>
-      </div>
+    <li className="p9c-row" style={{ ['--k' as string]: SEVERITY_COLORS[incident.severity] }}>
+      <button type="button" className="p9c-row-btn" aria-expanded={expanded} onClick={onToggle}>
+        <span>
+          <b>
+            {CATEGORY_LABELS[incident.category]}
+            {incident.is_confidential && <span className="p9c-tag" data-k="bad" style={{ marginLeft: 8 }}>Confidential</span>}
+          </b>
+          <small>
+            {SEVERITY_LABELS[incident.severity]} · {STATUS_LABELS[incident.status]} · {new Date(incident.created_at).toLocaleDateString('en-GB')}
+          </small>
+        </span>
+        <span className="side">{expanded ? 'Hide' : 'Show'}</span>
+      </button>
 
       {expanded && (
-        <div style={{ marginTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '0.75rem' }}>
-          <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '0.75rem' }}>{incident.description}</p>
-
-          {incident.actions_taken && (
-            <div style={{ marginBottom: '0.5rem' }}>
-              <span style={muted}>Actions taken: </span>
-              <span style={{ color: 'rgba(255,255,255,0.7)' }}>{incident.actions_taken}</span>
-            </div>
-          )}
-          {incident.outcome && (
-            <div style={{ marginBottom: '0.5rem' }}>
-              <span style={muted}>Outcome: </span>
-              <span style={{ color: 'rgba(255,255,255,0.7)' }}>{incident.outcome}</span>
-            </div>
+        <div className="p9c-row-body">
+          <p>{incident.description}</p>
+          {(incident.actions_taken || incident.outcome) && (
+            <dl className="p9c-dl">
+              {incident.actions_taken && (<><dt>Actions taken</dt><dd>{incident.actions_taken}</dd></>)}
+              {incident.outcome && (<><dt>Outcome</dt><dd>{incident.outcome}</dd></>)}
+            </dl>
           )}
 
-          {/* Status actions */}
           {!['resolved', 'closed'].includes(incident.status) && (
-            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
+            <div className="p9c-actions">
               {incident.status === 'reported' && (
-                <button
-                  style={{ ...smallBtn, background: 'rgba(198,255,26,0.15)', color: '#C6FF1A' }}
-                  disabled={isUpdating}
-                  onClick={() => onStatusUpdate(incident.id, 'under_review')}
-                >Review</button>
+                <button type="button" className="p9c-btn sm" disabled={isUpdating} onClick={() => onStatusUpdate(incident.id, 'under_review')}>Review</button>
               )}
               {['reported', 'under_review'].includes(incident.status) && (
-                <button
-                  style={{ ...smallBtn, background: 'rgba(255,82,82,0.15)', color: '#ff5252' }}
-                  disabled={isUpdating}
-                  onClick={() => onStatusUpdate(incident.id, 'escalated')}
-                >Escalate</button>
+                <button type="button" className="p9c-btn sm danger" disabled={isUpdating} onClick={() => onStatusUpdate(incident.id, 'escalated')}>Escalate</button>
               )}
-              <button
-                style={{ ...smallBtn, background: 'rgba(0,200,83,0.15)', color: '#00C853' }}
-                disabled={isUpdating}
-                onClick={() => onStatusUpdate(incident.id, 'resolved')}
-              >Resolve</button>
+              <button type="button" className="p9c-btn sm ok" disabled={isUpdating} onClick={() => onStatusUpdate(incident.id, 'resolved')}>Resolve</button>
             </div>
           )}
         </div>
       )}
-    </div>
+    </li>
   );
 }
-
-const smallBtn: React.CSSProperties = {
-  padding: '4px 10px', borderRadius: 4, border: 'none',
-  cursor: 'pointer', fontSize: '0.8rem', fontWeight: 500,
-};

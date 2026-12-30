@@ -82,7 +82,7 @@ export default async function MentorMatchPage() {
           letterSpacing: '-0.3px',
         }}>Mentor Match</h1>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-          Peer coaching — earn Scores for every session
+          Peer coaching: earn Scores for every session
         </p>
       </div>
 
@@ -107,17 +107,17 @@ export default async function MentorMatchPage() {
             <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', marginBottom: '20px' }}>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff' }}>{myMentorProfile.total_sessions}</div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Total sessions</div>
+                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Total sessions</div>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff' }}>
                   {myMentorProfile.avg_rating != null ? myMentorProfile.avg_rating.toFixed(1) : '—'}
                 </div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Avg rating</div>
+                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Avg rating</div>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', fontWeight: 800, color: '#fff' }}>{activeMentees.length}</div>
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>Active mentees</div>
+                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>Active mentees</div>
               </div>
             </div>
 
@@ -128,7 +128,7 @@ export default async function MentorMatchPage() {
         <section style={cardStyle}>
           <h2 style={sectionHeadingStyle}>Become a mentor</h2>
           <p style={{ margin: '0 0 20px', fontSize: '14px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.6 }}>
-            Share your experience with junior players. Earn <strong style={{ color: '#C6FF1A' }}>Scores</strong> for every session you run — 2 per minute, up to 300 per session.
+            Share your experience with junior players. Earn <strong style={{ color: '#C6FF1A' }}>Scores</strong> for every session you run: 2 per minute, up to 300 per session.
           </p>
           <RegisterMentorForm clubId={clubId} />
         </section>

@@ -27,7 +27,7 @@ export default function ScoresPage() {
         .sr-nav-cta:hover { opacity:0.88; }
 
         .sr-hero { max-width:1200px;margin:0 auto;padding:80px 40px 64px;display:grid;grid-template-columns:1fr 400px;gap:64px;align-items:start; }
-        .sr-eyebrow { font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:16px; }
+        .sr-eyebrow { font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:16px; }
         .sr-h1 { font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(36px,5vw,64px);letter-spacing:-0.03em;line-height:1.05;color:var(--fg);margin-bottom:20px; }
         .sr-h1 .gold { color:var(--gold); }
         .sr-sub { font-size:17px;color:var(--fg2);line-height:1.65;max-width:520px;margin-bottom:36px; }
@@ -41,18 +41,18 @@ export default function ScoresPage() {
         .sr-board { background:#0A1024;border:1px solid var(--border);border-radius:20px;padding:20px; }
         .sr-board-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:14px; }
         .sr-board-title { font-family:'Bricolage Grotesque',sans-serif;font-size:13px;font-weight:800;color:var(--fg); }
-        .sr-board-season { font-size:10px;color:var(--fg3); }
+        .sr-board-season { font-size:12px;color:var(--fg3); }
         .sr-rows { display:flex;flex-direction:column;gap:3px;margin-bottom:16px; }
         .sr-row { display:grid;grid-template-columns:26px 1fr 48px 48px;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;background:#111;border:1px solid transparent;transition:border-color 0.12s; }
         .sr-row.top { border-color:rgba(198,255,26,0.2);background:rgba(198,255,26,0.05);animation:sr-glow 3s ease-in-out infinite; }
-        .sr-rank { font-size:11px;font-weight:700; }
+        .sr-rank { font-size:12px;font-weight:700; }
         .sr-rank.gold-rank { color:var(--gold); }
         .sr-rank.silver { color:#aaa; }
         .sr-rank.bronze { color:#cd7f32; }
         .sr-player-info { display:flex;flex-direction:column;gap:1px; }
         .sr-player-name { font-size:13px;font-weight:600;color:var(--fg); }
-        .sr-player-role { font-size:10px;color:var(--fg3); }
-        .sr-pts-badge { background:rgba(198,255,26,0.12);border:1px solid rgba(198,255,26,0.2);border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;color:var(--gold);text-align:center; }
+        .sr-player-role { font-size:12px;color:var(--fg3); }
+        .sr-pts-badge { background:rgba(198,255,26,0.12);border:1px solid rgba(198,255,26,0.2);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:700;color:var(--gold);text-align:center; }
         .sr-pts-label { font-size:9px;color:var(--fg3);text-align:center; }
         .sr-pts-header { font-size:9px;font-weight:700;letter-spacing:0.06em;color:var(--fg3);text-transform:uppercase;text-align:center; }
         .sr-milestone-row { background:#111;border:1px solid var(--border);border-radius:10px;padding:10px 14px; }
@@ -62,7 +62,7 @@ export default function ScoresPage() {
 
         /* POINTS GRID */
         .sr-section { max-width:1200px;margin:0 auto;padding:80px 40px; }
-        .sr-section-eyebrow { font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:14px; }
+        .sr-section-eyebrow { font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:14px; }
         .sr-section-h2 { font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(26px,3.5vw,40px);font-weight:800;letter-spacing:-0.025em;color:var(--fg);margin-bottom:12px; }
         .sr-section-sub { font-size:15px;color:var(--fg2);max-width:560px;line-height:1.65;margin-bottom:48px; }
 
@@ -125,7 +125,7 @@ export default function ScoresPage() {
           <div>
             <p className="sr-eyebrow">Scores</p>
             <h1 className="sr-h1">Scores you earn <span className="gold">by taking part.</span></h1>
-            <p className="sr-sub">Players earn Scores for taking part. Scores are never sold and are not a fifth pillar. 500 Scores equal £1. A tier multiplies what you earn: Bronze 1×, Silver 2×, Gold 3× and Platinum 4×.</p>
+            <p className="sr-sub">Players earn Scores for taking part. Players never buy Scores and Scores are not a fifth pillar. 100 Scores equal £1. A tier multiplies what you earn: Bronze 1×, Silver 2×, Gold 3× and Platinum 4×.</p>
             <div className="sr-btns">
               <Link href="/contact" className="sr-btn-red">Get started →</Link>
               <Link href="/for-players" className="sr-btn-ghost">See the four pillars</Link>
@@ -135,7 +135,7 @@ export default function ScoresPage() {
           <div className="sr-board">
             <div className="sr-board-header">
               <div className="sr-board-title">Scores you can earn</div>
-              <div className="sr-board-season">500 Scores = £1</div>
+              <div className="sr-board-season">100 Scores = £1</div>
             </div>
             <div className="sr-rows">
               <div className="sr-row" style={{gridTemplateColumns:'26px 1fr 48px 48px',padding:'6px 10px',background:'transparent',border:'none'}}>
@@ -167,7 +167,7 @@ export default function ScoresPage() {
                 <div className="sr-milestone-bar" style={{flex:1}}>
                   <div className="sr-milestone-fill" style={{width:'50%',background:'linear-gradient(90deg,#C6FF1A,#e8c86a)'}} />
                 </div>
-                <span style={{fontSize:'10px',color:'var(--gold)',fontWeight:700}}>250/500 · £0.50</span>
+                <span style={{fontSize: '12px',color:'var(--gold)',fontWeight:700}}>250/500 · £0.50</span>
               </div>
             </div>
           </div>
@@ -178,7 +178,7 @@ export default function ScoresPage() {
           <div className="sr-section">
             <p className="sr-section-eyebrow">How Scores work</p>
             <h2 className="sr-section-h2">How you earn them.</h2>
-            <p className="sr-section-sub">Scores are a reward for taking part, not a runs-and-wickets leaderboard. Scores are never sold and are not a fifth pillar. 500 Scores equal £1. Your tier multiplies what you earn: Bronze 1×, Silver 2×, Gold 3× and Platinum 4×.</p>
+            <p className="sr-section-sub">Scores are a reward for taking part, not a runs-and-wickets leaderboard. Players never buy Scores and Scores are not a fifth pillar. 100 Scores equal £1. Your tier multiplies what you earn: Bronze 1×, Silver 2×, Gold 3× and Platinum 4×.</p>
             <div className="sr-pts-grid">
               {[
                 { icon:'calendar', h:'Daily check-in', body:'The base is 5 Scores. The first two days pay that, days 3 and 4 pay double, days 5 and 6 pay triple, and day 7 is a scratch card.', val:'Base 5' },
@@ -203,13 +203,13 @@ export default function ScoresPage() {
         <div className="sr-rewards">
           <div className="sr-rewards-inner">
             <p className="sr-section-eyebrow">Rewards</p>
-            <h2 className="sr-section-h2">500 Scores is £1.</h2>
+            <h2 className="sr-section-h2">100 Scores is £1.</h2>
             <p className="sr-section-sub">Scores are worth money at a fixed rate, and a higher tier makes the same action worth more. The amounts below are the defaults.</p>
             <div className="sr-reward-cards">
               <div className="sr-reward-card featured">
                 <div className="sr-reward-icon"><Glyph e="banknote-with-pound-sign" /></div>
                 <div className="sr-reward-pts">The rate</div>
-                <div className="sr-reward-h">500 Scores = £1</div>
+                <div className="sr-reward-h">100 Scores = £1</div>
                 <div className="sr-reward-body">1,250 Scores are £2.50. The rate is the same everywhere in SHIFTUP.</div>
               </div>
               <div className="sr-reward-card">
@@ -234,13 +234,13 @@ export default function ScoresPage() {
           <h2 className="sr-section-h2">Common questions about Scores & Rewards.</h2>
           <div className="sr-faq-list">
             {[
-              ['What is a Score worth?', '500 Scores equal £1. That rate is the same across the app.'],
+              ['What is a Score worth?', '100 Scores equal £1. That rate is the same across the app.'],
               ['What do the tiers do?', 'They multiply what you earn. Bronze is 1×, Silver is 2×, Gold is 3× and Platinum is 4×. Free is Bronze, Pro is Silver, Elite is Gold and Legend is Platinum.'],
               ['How do players earn them?', 'By taking part: a daily check-in, training, an Academy lesson, a Community post, a wellness check-in, and the daily games and tasks. Each rule has its own default amount.'],
               ['Are Scores a performance leaderboard?', 'No. They are not calculated from runs, wickets or catches on the scorecard.'],
               ['Can a club change the amounts?', 'Yes. A club can override an amount or switch a rule off. The defaults are the starting point, and the weekly cap starts at 300 Scores.'],
               ['Do the games cost Scores?', 'No. The games pay Scores. Nothing is staked and nothing is lost.'],
-              ['Are Scores sold, or a fifth pillar?', 'No. You earn them by taking part. They are never sold, and they are not a fifth pillar.'],            ].map(([q, a], i) => (
+              ['Are Scores sold, or a fifth pillar?', 'No. Players earn Scores by taking part and cannot buy them. A club can fund Scores packs for its own members, and Scores are not a fifth pillar.'],            ].map(([q, a], i) => (
               <div key={i} className="sr-faq-item">
                 <div className="sr-faq-q">{q}</div>
                 <div className="sr-faq-a">{a}</div>
@@ -253,7 +253,7 @@ export default function ScoresPage() {
           <div className="sr-cta-inner">
             <div>
               <h2 className="sr-cta-h">Scores players can earn.</h2>
-              <p className="sr-cta-sub">500 Scores equal £1, with tiers from Bronze 1× to Platinum 4×.</p>
+              <p className="sr-cta-sub">100 Scores equal £1, with tiers from Bronze 1× to Platinum 4×.</p>
             </div>
             <Link href="/contact" className="sr-cta-btn">Get started →</Link>
           </div>

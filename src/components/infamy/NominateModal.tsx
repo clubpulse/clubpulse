@@ -243,7 +243,7 @@ export function NominateModal({
               />
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   color: reason.length < 10 ? 'rgba(220,38,38,0.6)' : 'rgba(255,255,255,0.3)',
                   fontFamily: "'Inter', sans-serif",
                 }}

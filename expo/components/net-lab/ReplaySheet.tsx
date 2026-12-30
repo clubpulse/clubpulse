@@ -16,7 +16,7 @@ const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 export function ReplayButton({ ballId, onOpen }: { ballId: string; onOpen: (id: string) => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel="Replay this ball from your clip" onPress={() => onOpen(ballId)}
-      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: radius.pill, backgroundColor: colors.gold }}>
+      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: radius.md, backgroundColor: colors.gold }}>
       <Feather name="play" size={16} color={colors.navy} />
       <Text style={{ color: colors.navy, fontWeight: '700' }}>Replay with overlays</Text>
     </Pressable>

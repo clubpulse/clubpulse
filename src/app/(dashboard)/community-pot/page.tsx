@@ -4,6 +4,8 @@ import { getCommunityPot, getProposals, getMyContributions } from '@/lib/actions
 import { PotContributeForm } from '@/components/pot/PotContributeForm';
 import { ProposalCard } from '@/components/pot/ProposalCard';
 import { Card } from '@/components/ui/Card';
+import { adultServiceAccess } from '@/lib/safeguarding/adult-services-server';
+import { AdultServiceNotice } from '@/components/safeguarding/AdultServiceNotice';
 
 async function getClubId(userId: string) {
   const supabase = await createClient();
@@ -18,6 +20,8 @@ async function getClubId(userId: string) {
 
 export default async function CommunityPotPage() {
   const user = await requireUser();
+  const gate = await adultServiceAccess(user.id);
+  if (!gate.allowed) return <AdultServiceNotice decision={gate} />;
   const clubId = await getClubId(user.id);
 
   if (!clubId) {
@@ -54,7 +58,7 @@ export default async function CommunityPotPage() {
           letterSpacing: '-0.3px',
         }}>Community Pot</h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
-          Pool Scores together to fund club initiatives — voted on by members.
+          Pool Scores together to fund club initiatives, voted on by members.
         </p>
       </div>
 
@@ -66,7 +70,7 @@ export default async function CommunityPotPage() {
         padding: '28px',
         textAlign: 'center',
       }}>
-        <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)', margin: '0 0 10px' }}>
+        <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)', margin: '0 0 10px' }}>
           Scores in the pot
         </p>
         <p style={{

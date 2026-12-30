@@ -44,7 +44,7 @@ export function CreateScoutForm({ clubId }: Props) {
 
   const labelStyle: React.CSSProperties = {
     display: 'block',
-    fontSize: '11px',
+    fontSize: '12px',
     fontWeight: 600,
     letterSpacing: '0.6px',
     textTransform: 'uppercase',

@@ -25,7 +25,7 @@ export function SaveSnapshotButton({ clubId }: Props) {
   const label =
     state === 'saving' ? 'Saving…'
     : state === 'saved' ? '✓ Snapshot saved'
-    : state === 'error' ? 'Error — retry'
+    : state === 'error' ? 'Error, retry'
     : 'Save snapshot';
 
   const bg =

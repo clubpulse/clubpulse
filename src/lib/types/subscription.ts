@@ -45,9 +45,8 @@ export type ClubStripeAccount = {
 
 // ── Scores Packs ─────────────────────────────────────────────────────────────
 
-/** Price the club pays per 500 Scores (in pence). 500 Scores = £1 face value, sold at £1.50. */
-export const SCORES_PACK_MARKUP = 1.5; // 50% markup
-export const SCORES_PER_PACK_UNIT = 500;
+/** Club-funded Scores packs are priced in src/lib/scores/pack-pricing.ts (RC2: GBP 5 per 500 Scores, server-derived). */
+export { SCORES_PER_PACK_UNIT, PACK_PRICE_PENCE_PER_UNIT } from '@/lib/scores/pack-pricing';
 
 export type ScoresPack = {
   id: string;
@@ -70,7 +69,7 @@ export type ScoresPackPurchase = {
   price_pence: number;
   stripe_payment_intent: string | null;
   stripe_checkout_id: string | null;
-  payment_status: 'pending' | 'succeeded' | 'failed';
+  payment_status: 'pending' | 'succeeded' | 'failed' | 'review';
   credited_to_club: boolean;
   credited_at: string | null;
   created_at: string;

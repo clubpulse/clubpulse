@@ -1,0 +1,82 @@
+{
+ "club-320": {
+  "overflow": false,
+  "errors": []
+ },
+ "club-390": {
+  "overflow": false,
+  "errors": []
+ },
+ "club-430": {
+  "overflow": false,
+  "errors": []
+ },
+ "club-768": {
+  "overflow": false,
+  "errors": []
+ },
+ "shifts-320": {
+  "overflow": false,
+  "errors": []
+ },
+ "shifts-390": {
+  "overflow": false,
+  "errors": []
+ },
+ "shifts-430": {
+  "overflow": false,
+  "errors": []
+ },
+ "shifts-768": {
+  "overflow": false,
+  "errors": []
+ },
+ "welfare-320": {
+  "overflow": false,
+  "errors": []
+ },
+ "welfare-390": {
+  "overflow": false,
+  "errors": []
+ },
+ "welfare-430": {
+  "overflow": false,
+  "errors": []
+ },
+ "welfare-768": {
+  "overflow": false,
+  "errors": []
+ },
+ "safeguarding-queue-320": {
+  "overflow": false,
+  "errors": []
+ },
+ "safeguarding-queue-390": {
+  "overflow": false,
+  "errors": []
+ },
+ "safeguarding-queue-430": {
+  "overflow": false,
+  "errors": []
+ },
+ "safeguarding-queue-768": {
+  "overflow": false,
+  "errors": []
+ },
+ "post-shift-320": {
+  "overflow": false,
+  "errors": []
+ },
+ "post-shift-390": {
+  "overflow": false,
+  "errors": []
+ },
+ "post-shift-430": {
+  "overflow": false,
+  "errors": []
+ },
+ "post-shift-768": {
+  "overflow": false,
+  "errors": []
+ }
+}

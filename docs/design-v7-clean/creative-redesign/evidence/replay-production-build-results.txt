@@ -1,0 +1,58 @@
+PASS first arrival plays
+PASS first arrival: skip removes loader {"has":false,"visible":false}
+PASS first arrival: scroll not trapped scrollY=600 overflow visible/visible
+PASS refresh plays
+PASS refresh: skip removes loader {"has":false,"visible":false}
+PASS refresh: scroll not trapped scrollY=600 overflow visible/visible
+PASS hard refresh (cache disabled) plays
+PASS hard refresh: skip removes loader {"has":false,"visible":false}
+PASS hard refresh: scroll not trapped scrollY=600 overflow visible/visible
+PASS Analysis page has no homepage loader
+PASS Back from Analysis to home plays
+PASS back from Analysis: skip removes loader {"has":false,"visible":false}
+PASS back from Analysis: scroll not trapped scrollY=600 overflow visible/visible
+PASS Forward then Back to home plays (Analysis)
+PASS fwd-back Analysis: skip removes loader {"has":false,"visible":false}
+PASS fwd-back Analysis: scroll not trapped scrollY=600 overflow visible/visible
+PASS Academy page has no homepage loader
+PASS Back from Academy to home plays
+PASS back from Academy: skip removes loader {"has":false,"visible":false}
+PASS back from Academy: scroll not trapped scrollY=600 overflow visible/visible
+PASS Forward then Back to home plays (Academy)
+PASS fwd-back Academy: skip removes loader {"has":false,"visible":false}
+PASS fwd-back Academy: scroll not trapped scrollY=600 overflow visible/visible
+PASS Pricing page has no homepage loader
+PASS Back from Pricing to home plays
+PASS back from Pricing: skip removes loader {"has":false,"visible":false}
+PASS back from Pricing: scroll not trapped scrollY=600 overflow visible/visible
+PASS Forward then Back to home plays (Pricing)
+PASS fwd-back Pricing: skip removes loader {"has":false,"visible":false}
+PASS fwd-back Pricing: scroll not trapped scrollY=600 overflow visible/visible
+PASS logo click from Pricing plays
+PASS logo click: skip removes loader {"has":false,"visible":false}
+PASS logo click: scroll not trapped scrollY=600 overflow visible/visible
+PASS home link from Analysis plays
+PASS home link: skip removes loader {"has":false,"visible":false}
+PASS home link: scroll not trapped scrollY=600 overflow visible/visible
+PASS five consecutive returns all play [true,true,true,true,true]
+PASS no replay on resize
+PASS no replay on scroll
+PASS no replay on anchor click
+PASS no replay on visibilitychange
+PASS exactly one loader in DOM per entry count=1
+PASS dup check: skip removes loader {"has":false,"visible":false}
+PASS dup check: scroll not trapped scrollY=600 overflow visible/visible
+PASS pageshow persisted replays (simulated)
+PASS pageshow: skip removes loader {"has":false,"visible":false}
+PASS pageshow: scroll not trapped scrollY=600 overflow visible/visible
+PASS no page errors
+PASS reduced motion: no loader blocking, h1 visible {"has":false,"visible":false} h1=true
+PASS mobile first arrival plays
+PASS mobile: skip removes loader {"has":false,"visible":false}
+PASS mobile: scroll not trapped scrollY=600 overflow visible/visible
+PASS mobile back plays
+PASS mobile back: skip removes loader {"has":false,"visible":false}
+PASS mobile back: scroll not trapped scrollY=600 overflow visible/visible
+PASS mobile no horizontal overflow ov=0
+
+TOTAL 56 FAILED 0 []

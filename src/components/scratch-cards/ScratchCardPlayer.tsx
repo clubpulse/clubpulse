@@ -149,7 +149,7 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         }}>
           <div>
-            <p style={{ margin: 0, fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)' }}>
+            <p style={{ margin: 0, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)' }}>
               SHIFTUP
             </p>
             <p style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '16px', color: '#fff' }}>
@@ -159,7 +159,7 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
           {hasFreeCard && (
             <span style={{
               background: '#16a34a', borderRadius: '20px', padding: '3px 10px',
-              fontSize: '10px', fontWeight: 700, color: '#fff', textTransform: 'uppercase',
+              fontSize: '12px', fontWeight: 700, color: '#fff', textTransform: 'uppercase',
             }}>
               FREE
             </span>
@@ -274,12 +274,12 @@ export function ScratchCardPlayer({ clubId, config, unscratched, walletBalance }
           width: '300px', boxSizing: 'border-box', padding: '12px 14px', borderRadius: '12px',
           background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.35)', textAlign: 'center',
         }}>
-          <p style={{ margin: 0, fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)' }}>Voucher code</p>
+          <p style={{ margin: 0, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255,255,255,0.72)' }}>Voucher code</p>
           <p style={{ margin: '4px 0 0', fontFamily: 'monospace', fontSize: '15px', fontWeight: 700, color: '#fff', wordBreak: 'break-all', userSelect: 'all' }}>
             {prize.voucher.token}
           </p>
           {prize.voucher.instructions && (
-            <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>{prize.voucher.instructions}</p>
+            <p style={{ margin: '6px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>{prize.voucher.instructions}</p>
           )}
         </div>
       )}

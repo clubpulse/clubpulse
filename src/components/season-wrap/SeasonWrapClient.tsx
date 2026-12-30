@@ -20,7 +20,7 @@ function getSuperlative(stats: SeasonStats): { title: string; subtitle: string }
   if (stats.wickets > 20) return { title: 'The Destroyer',   subtitle: 'Batters saw you warm up and rethought their life choices.' };
   if (stats.runs > 300 && stats.wickets > 10) return { title: 'The All-Rounder', subtitle: 'Two skills, one unstoppable player.' };
   if (stats.wickets > stats.runs / 15) return { title: 'The Speedster', subtitle: 'You made bowling look like an art form.' };
-  if (stats.runs > 200)  return { title: 'The Wall',         subtitle: "You didn't give your wicket away — batters had to earn it." };
+  if (stats.runs > 200)  return { title: 'The Wall',         subtitle: "You didn't give your wicket away, batters had to earn it." };
   return { title: 'The Comeback Kid', subtitle: 'Every innings was a fresh chapter. Always dangerous.' };
 }
 
@@ -156,7 +156,7 @@ export function SeasonWrapClient({ stats }: { stats: SeasonStats }) {
     <div key="score" className="sw-slide">
       <p style={{ fontSize: '13px', letterSpacing: '4px', color: '#6ee7b7', textTransform: 'uppercase', marginBottom: '16px' }}>Your SHIFTUP score</p>
       <div className="sw-gold-pulse" style={{ ...BIG, color: '#f59e0b', fontSize: 'clamp(80px, 20vw, 130px)' }}>{scoreDisplay}</div>
-      <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.72)', marginTop: '24px', maxWidth: '280px', lineHeight: 1.5 }}>Every match played, every contribution made — it all counts.</p>
+      <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.72)', marginTop: '24px', maxWidth: '280px', lineHeight: 1.5 }}>Every match played, every contribution made, it all counts.</p>
       <button
         onClick={(e) => { e.stopPropagation(); handleShare(); }}
         style={{ marginTop: '32px', padding: '14px 32px', background: copied ? '#065f46' : '#f59e0b', color: copied ? '#6ee7b7' : '#0f2318', border: 'none', borderRadius: '10px', fontWeight: 900, fontSize: '15px', cursor: 'pointer', letterSpacing: '0.5px', transition: 'all 0.2s' }}

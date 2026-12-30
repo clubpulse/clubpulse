@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ActivityIndicator } from '../../components/LogoLoader';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Card } from '../../components/Card';
 import { api } from '../../lib/api';
-import { colors, display, fonts, radius, spacing } from '../../constants/theme';
+import { colors, display, v7 } from '../../constants/theme';
+import { EmptyState, Figure, FigureRow, LoadingState, Panel, SectionLabel, StatusTag, WsPage, Wrap } from '../../components/workspaces/Kit';
 
 type CoachDetail = {
   id: string;
@@ -36,145 +33,84 @@ export default function CoachDetailScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <Stack.Screen options={{ title: 'Coach', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />
-        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
-      </SafeAreaView>
+      <WsPage>
+        <Stack.Screen options={{ title: 'Coach', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text }} />
+        <LoadingState label="Loading coach" />
+      </WsPage>
     );
   }
 
   if (!coach) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <Stack.Screen options={{ title: 'Coach', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />
-        <View style={styles.center}><Text style={fonts.regular}>Coach not found.</Text></View>
-      </SafeAreaView>
+      <WsPage>
+        <Stack.Screen options={{ title: 'Coach', headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text }} />
+        <EmptyState title="Coach not found." />
+      </WsPage>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <Stack.Screen options={{ title: coach.full_name, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.white }} />
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Header */}
-        <View style={{ alignItems: 'center', gap: spacing.md }}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {coach.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
-            </Text>
-          </View>
-          <Text style={fonts.heading}>{coach.full_name}</Text>
-          <View style={styles.badgeRow}>
-            {coach.ecb_level != null && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>ECB Level {coach.ecb_level}</Text>
-              </View>
-            )}
-            {coach.dbs_verified && (
-              <View style={[styles.badge, { backgroundColor: colors.successDim, flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-                <Ionicons name="shield-checkmark-outline" size={13} color={colors.success} />
-                <Text style={[styles.badgeText, { color: colors.success }]}>DBS verified</Text>
-              </View>
-            )}
-          </View>
+    <WsPage>
+      <Stack.Screen options={{ title: coach.full_name, headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.text }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>
+            {coach.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+          </Text>
         </View>
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={styles.name} accessibilityRole="header">{coach.full_name}</Text>
+          <Wrap>
+            {coach.ecb_level != null && <Text style={styles.level}>ECB Level {coach.ecb_level}</Text>}
+            {coach.dbs_verified && <StatusTag label="DBS verified" tone="good" />}
+          </Wrap>
+        </View>
+      </View>
 
-        {/* Stats */}
-        <Card>
-          <View style={styles.statsRow}>
-            {coach.rating != null && (
-              <View style={styles.stat}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Ionicons name="star" size={16} color={colors.gold} />
-                  <Text style={[styles.statVal, { color: colors.gold }]}>{coach.rating.toFixed(1)}</Text>
-                </View>
-                <Text style={fonts.small}>Rating</Text>
-              </View>
-            )}
-            <View style={styles.stat}>
-              <Text style={[styles.statVal, { color: colors.brandSky }]}>{coach.sessions_count}</Text>
-              <Text style={fonts.small}>Sessions</Text>
-            </View>
-            {coach.hourly_rate != null && (
-              <View style={styles.stat}>
-                <Text style={[styles.statVal, { color: colors.success }]}>{coach.hourly_rate}</Text>
-                <Text style={fonts.small}>Scores per hour</Text>
-              </View>
-            )}
-          </View>
-        </Card>
+      <FigureRow>
+        {coach.rating != null && <Figure label="Rating" value={coach.rating.toFixed(1)} />}
+        <Figure label="Sessions" value={coach.sessions_count} />
+        {coach.hourly_rate != null && <Figure label="Scores per hour" value={coach.hourly_rate} />}
+      </FigureRow>
 
-        {/* Bio */}
-        {coach.bio && (
-          <Card>
-            <Text style={fonts.title}>About</Text>
-            <Text style={[fonts.regular, { marginTop: spacing.sm }]}>{coach.bio}</Text>
-          </Card>
+      {coach.bio && (
+        <Panel>
+          <SectionLabel>About</SectionLabel>
+          <Text style={styles.body}>{coach.bio}</Text>
+        </Panel>
+      )}
+
+      {coach.specialisations.length > 0 && (
+        <Panel>
+          <SectionLabel>Specialisations</SectionLabel>
+          <Wrap>
+            {coach.specialisations.map((s) => <Text key={s} style={styles.spec}>{s}</Text>)}
+          </Wrap>
+        </Panel>
+      )}
+
+      <Panel>
+        <SectionLabel>Availability</SectionLabel>
+        {coach.availability.length === 0 ? (
+          <Text style={styles.body}>No regular slots listed yet.</Text>
+        ) : (
+          coach.availability.map((slot) => <Text key={slot} style={styles.body}>{slot}</Text>)
         )}
+      </Panel>
 
-        {/* Specialisations */}
-        {coach.specialisations.length > 0 && (
-          <Card>
-            <Text style={fonts.title}>Specialisations</Text>
-            <View style={[styles.badgeRow, { marginTop: spacing.sm }]}>
-              {coach.specialisations.map((s) => (
-                <View key={s} style={[styles.badge, { backgroundColor: 'rgba(198,255,26,0.12)' }]}>
-                  <Text style={[styles.badgeText, { color: colors.brandSky }]}>{s}</Text>
-                </View>
-              ))}
-            </View>
-          </Card>
-        )}
-
-        {/* Availability */}
-        <Card>
-          <Text style={fonts.title}>Availability</Text>
-          {coach.availability.length === 0 ? (
-            <Text style={[fonts.small, { marginTop: spacing.sm }]}>No regular slots listed yet.</Text>
-          ) : (
-            coach.availability.map((slot) => (
-              <Text key={slot} style={[fonts.regular, { marginTop: spacing.sm }]}>{slot}</Text>
-            ))
-          )}
-        </Card>
-
-        <Text style={[fonts.small, { textAlign: 'center' }]}>
-          To book a session, speak to {coach.full_name.split(' ')[0]} or your club. Booking in the app is coming.
-        </Text>
-      </ScrollView>
-    </SafeAreaView>
+      <Text style={styles.note}>
+        To book a session, speak to {coach.full_name.split(' ')[0]} or your club. Booking in the app is coming.
+      </Text>
+    </WsPage>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: spacing.lg, gap: spacing.lg },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'rgba(198,255,26,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { color: colors.brandSky, fontSize: 28, fontWeight: '800' },
-  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  badge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.sm,
-    backgroundColor: 'rgba(198,255,26,0.12)',
-  },
-  badgeText: { fontSize: 12, fontWeight: '600', color: colors.brandSky },
-  statsRow: { flexDirection: 'row', gap: spacing.md },
-  stat: { flex: 1, alignItems: 'center', gap: spacing.xs },
-  statVal: { fontFamily: display.heavy, fontSize: 20 },
-  bookBtn: {
-    backgroundColor: colors.brandPrimary,
-    paddingVertical: 16,
-    borderRadius: radius.lg,
-    alignItems: 'center',
-  },
-  bookBtnText: { color: colors.ink, fontSize: 17, fontWeight: '700' },
+  avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: v7.graphite, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: display.heavy, color: '#F5F4EF', fontSize: 28 },
+  name: { fontFamily: display.heavy, fontSize: 28, lineHeight: 30, color: colors.text },
+  level: { fontSize: 13, fontWeight: '700', color: '#3d4440' },
+  body: { fontSize: 15, lineHeight: 22, color: colors.text },
+  spec: { fontSize: 13, fontWeight: '600', color: colors.text, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5 },
+  note: { fontSize: 13, lineHeight: 19, color: colors.textMuted, textAlign: 'center' },
 });

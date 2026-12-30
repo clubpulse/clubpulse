@@ -139,7 +139,7 @@ export default function AdminQueryPage() {
               Ask your data a question
             </p>
             <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-              Statistics, form, availability, performance trends — all in plain English.
+              Statistics, form, availability, performance trends: all in plain English.
             </p>
           </div>
         ) : (
@@ -166,7 +166,7 @@ export default function AdminQueryPage() {
                   {m.text}
                 </div>
                 {m.dataUsed && m.dataUsed.length > 0 && (
-                  <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', margin: '4px 4px 0', fontStyle: 'italic' }}>
+                  <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: '4px 4px 0', fontStyle: 'italic' }}>
                     Sources: {m.dataUsed.join(', ')}
                   </p>
                 )}

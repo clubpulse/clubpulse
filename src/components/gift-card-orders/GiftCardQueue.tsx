@@ -42,7 +42,7 @@ function OrderRow({ order }: { order: GiftCardOrder }) {
         <p style={{ ...muted, fontSize: '12px', userSelect: 'all', wordBreak: 'break-all' }}>
           {order.player_name} · {order.email ?? 'no email on file'}
         </p>
-        <p style={{ ...muted, fontSize: '11px' }}>
+        <p style={{ ...muted, fontSize: '12px' }}>
           {order.kind === 'scratch_card' ? 'Scratch card prize' : 'Bought with Scores'}
           {order.requested_at ? ` · ${formatDate(order.requested_at)}` : ''}
           {order.tango_utid ? ` · UTID ${order.tango_utid}` : ' · not linked to a Tango product'}

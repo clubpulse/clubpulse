@@ -118,7 +118,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
 
         {/* Our innings — big */}
         <div style={{ marginBottom: '16px' }}>
-          <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px 0', fontWeight: 600 }}>
+          <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px 0', fontWeight: 600 }}>
             Our XI
           </p>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
@@ -144,7 +144,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
 
         {/* Their innings — smaller */}
         <div>
-          <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px 0', fontWeight: 600 }}>
+          <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px 0', fontWeight: 600 }}>
             {scorecard.opposition}
           </p>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
@@ -201,7 +201,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
                 <thead>
                   <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
                     {['Batter', 'R', 'B', '4s', '6s', 'SR', 'How out'].map(h => (
-                      <th key={h} style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', fontWeight: 600, textAlign: h === 'Batter' ? 'left' : 'center', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
+                      <th key={h} style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', fontWeight: 600, textAlign: h === 'Batter' ? 'left' : 'center', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -234,7 +234,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
                 <thead>
                   <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
                     {['Bowler', 'O', 'M', 'R', 'W', 'Econ'].map(h => (
-                      <th key={h} style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', fontWeight: 600, textAlign: h === 'Bowler' ? 'left' : 'center', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
+                      <th key={h} style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.72)', fontWeight: 600, textAlign: h === 'Bowler' ? 'left' : 'center', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -272,7 +272,7 @@ export function LiveScorecard({ scorecard: initial, isAdmin, roster = [], shareU
                 <p style={{ color: EVENT_COLOURS[c.event_type] ?? EVENT_COLOURS.update, margin: 0, fontSize: '13px', flex: 1 }}>
                   {c.message}
                 </p>
-                <span style={{ color: 'rgba(255,255,255,0.25)', fontSize: '11px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                <span style={{ color: 'rgba(255,255,255,0.25)', fontSize: '12px', whiteSpace: 'nowrap', flexShrink: 0 }}>
                   {new Date(c.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>

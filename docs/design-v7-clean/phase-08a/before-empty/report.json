@@ -1,0 +1,332 @@
+{
+ "coach-home-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "coach-home-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "coach-home-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "coach-home-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "coach-home-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "coach-home-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "coach-roster-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "coach-roster-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "coach-roster-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "coach-roster-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "coach-roster-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "coach-roster-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "coach-sessions-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "coach-sessions-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "coach-sessions-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "coach-sessions-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "coach-sessions-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "coach-sessions-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "parent-home-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "parent-home-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "parent-home-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "parent-home-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "parent-home-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "parent-home-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "my-juniors-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "my-juniors-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "my-juniors-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "my-juniors-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "my-juniors-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "my-juniors-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "consent-list-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "consent-list-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "consent-list-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "consent-list-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "consent-list-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "consent-list-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "club-home-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "club-home-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "club-home-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "club-home-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "club-home-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "club-home-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "club-coaches-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "club-coaches-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "club-coaches-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "club-coaches-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "club-coaches-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "club-coaches-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "role-loading-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "role-loading-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "role-loading-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "role-loading-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "role-loading-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "role-loading-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "p7-academy-new-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "p7-academy-new-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "p7-academy-new-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "p7-academy-new-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "p7-academy-new-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "p7-academy-new-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "p7-community-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "p7-community-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "p7-community-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "p7-community-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "p7-community-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "p7-community-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ }
+}

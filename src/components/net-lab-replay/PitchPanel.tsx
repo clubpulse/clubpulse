@@ -79,8 +79,8 @@ export const PitchPanel = forwardRef<PitchPanelHandle, { path: PitchPath | null;
   return (
     <section aria-label="The ball on the pitch" className="rounded-2xl bg-[#121A36] p-3">
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">On the pitch</h3>
-        {path?.estimated && <span className="rounded-full bg-[#0F1730] px-2 py-0.5 text-[11px] font-semibold text-[#F0E2BE]">Estimate from the video</span>}
+        <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#8A93B2]">On the pitch</h3>
+        {path?.estimated && <span className="rounded-full bg-[#0F1730] px-2 py-0.5 text-xs font-semibold text-[#F0E2BE]">Estimate from the video</span>}
       </div>
       {path ? (
         <div className="grid grid-cols-[88px_1fr] gap-2">

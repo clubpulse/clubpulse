@@ -23,7 +23,7 @@ export function BidForm({ lotId, minBid, balance, onSuccess, onCancel }: BidForm
       return;
     }
     if (amount > balance) {
-      setError(`Not enough Scores — you have ${balance}`);
+      setError(`Not enough Scores: you have ${balance}`);
       return;
     }
     setError(null);
@@ -31,8 +31,8 @@ export function BidForm({ lotId, minBid, balance, onSuccess, onCancel }: BidForm
       const res = await placeBid(lotId, amount);
       if (!res.success) {
         const msg: Record<string, string> = {
-          bid_too_low: `Bid too low — minimum is ${(res as { data?: { minimum?: number } }).data?.minimum ?? minBid}`,
-          insufficient_balance: `Not enough Scores — you have ${balance}`,
+          bid_too_low: `Bid too low: minimum is ${(res as { data?: { minimum?: number } }).data?.minimum ?? minBid}`,
+          insufficient_balance: `Not enough Scores: you have ${balance}`,
           auction_not_open: 'This auction is not open for bidding',
           bidding_closed: 'Bidding has closed',
           lot_not_available: 'This lot is no longer available',
@@ -47,7 +47,7 @@ export function BidForm({ lotId, minBid, balance, onSuccess, onCancel }: BidForm
 
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
         Your balance: <strong style={{ color: '#C6FF1A' }}>{balance} Scores</strong>
       </p>
 
@@ -111,7 +111,7 @@ export function BidForm({ lotId, minBid, balance, onSuccess, onCancel }: BidForm
       </div>
 
       {error && (
-        <p style={{ margin: 0, fontSize: '11px', color: '#f87171' }}>{error}</p>
+        <p style={{ margin: 0, fontSize: '12px', color: '#f87171' }}>{error}</p>
       )}
     </form>
   );

@@ -1,0 +1,315 @@
+{
+  "generated": "2026-12-29",
+  "note": "Responsive WebP, EXIF stripped. Originals are private (not in the repo). Pexels licence: https://www.pexels.com/license/ (free commercial use and editing; attribution not required; do not imply endorsement by depicted people or brands).",
+  "sources": {
+    "P01": {
+      "creator": "aksinfo7 universe",
+      "sourceUrl": "https://www.pexels.com/photo/outdoor-cricket-net-practice-area-with-bright-stumps-36676877/",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "sha256Verified": true,
+      "clearance": "CLEARED for protected preview"
+    },
+    "P03": {
+      "creator": "Imtiaz Ahmed",
+      "sourceUrl": "https://www.pexels.com/photo/cricket-20652472/",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "sha256Verified": true,
+      "clearance": "CLEARED for protected preview"
+    },
+    "P04": {
+      "creator": "Manoj Poosam",
+      "sourceUrl": "https://www.pexels.com/photo/close-up-of-a-blue-cricket-helmet-outdoors-30401164/",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "sha256Verified": true,
+      "clearance": "CLEARED for protected preview"
+    },
+    "P11": {
+      "creator": "Riccardo Parretti",
+      "sourceUrl": "https://www.pexels.com/photo/a-person-in-white-uniform-playing-cricket-on-green-grass-field-10469894/",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "sha256Verified": true,
+      "clearance": "USED ON PROTECTED PREVIEW PENDING OWNER VENUE AND IDENTIFIABILITY CONFIRMATION; wide display only"
+    }
+  },
+  "slots": {
+    "home-hero-match": {
+      "source": "P11",
+      "ratio": "4/5",
+      "position": "50% 50%",
+      "alt": "An adult batter playing a shot at a club match, the ball just ahead of the bat, on a tree-lined ground",
+      "caption": "A club match",
+      "creator": "Riccardo Parretti",
+      "sourceUrl": "https://www.pexels.com/photo/a-person-in-white-uniform-playing-cricket-on-green-grass-field-10469894/",
+      "licence": "Pexels License",
+      "clearance": "USED ON PROTECTED PREVIEW PENDING OWNER VENUE AND IDENTIFIABILITY CONFIRMATION; wide display only",
+      "pages": [
+        "/"
+      ],
+      "colour": "rgb(75,89,59)",
+      "files": [
+        {
+          "file": "/site/photo/home-hero-match-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 28208
+        },
+        {
+          "file": "/site/photo/home-hero-match-768.webp",
+          "width": 768,
+          "height": 960,
+          "bytes": 65734
+        },
+        {
+          "file": "/site/photo/home-hero-match-1200.webp",
+          "width": 1200,
+          "height": 1500,
+          "bytes": 136872
+        }
+      ]
+    },
+    "home-played-nets": {
+      "source": "P01",
+      "ratio": "3/2",
+      "position": "50% 50%",
+      "alt": "An empty covered cricket net with stumps set at each end, on green artificial turf",
+      "caption": "A practice net with stumps set",
+      "creator": "aksinfo7 universe",
+      "sourceUrl": "https://www.pexels.com/photo/outdoor-cricket-net-practice-area-with-bright-stumps-36676877/",
+      "licence": "Pexels License",
+      "clearance": "CLEARED for protected preview",
+      "pages": [
+        "/"
+      ],
+      "colour": "rgb(124,181,118)",
+      "files": [
+        {
+          "file": "/site/photo/home-played-nets-480.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 20554
+        },
+        {
+          "file": "/site/photo/home-played-nets-768.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 56228
+        },
+        {
+          "file": "/site/photo/home-played-nets-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 154160
+        },
+        {
+          "file": "/site/photo/home-played-nets-1920.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 412508
+        }
+      ]
+    },
+    "home-played-scorebook": {
+      "source": "P03",
+      "ratio": "1/1",
+      "position": "50% 50%",
+      "alt": "A red cricket ball resting on dry ground beside the base of the stumps",
+      "caption": "Ball and stumps",
+      "creator": "Imtiaz Ahmed",
+      "sourceUrl": "https://www.pexels.com/photo/cricket-20652472/",
+      "licence": "Pexels License",
+      "clearance": "CLEARED for protected preview",
+      "pages": [
+        "/"
+      ],
+      "colour": "rgb(102,77,67)",
+      "files": [
+        {
+          "file": "/site/photo/home-played-scorebook-480.webp",
+          "width": 480,
+          "height": 480,
+          "bytes": 15272
+        },
+        {
+          "file": "/site/photo/home-played-scorebook-768.webp",
+          "width": 768,
+          "height": 768,
+          "bytes": 28300
+        },
+        {
+          "file": "/site/photo/home-played-scorebook-1200.webp",
+          "width": 1200,
+          "height": 1200,
+          "bytes": 46072
+        },
+        {
+          "file": "/site/photo/home-played-scorebook-1920.webp",
+          "width": 1920,
+          "height": 1920,
+          "bytes": 85896
+        }
+      ]
+    },
+    "academy-drill-nets": {
+      "source": "P01",
+      "ratio": "16/10",
+      "position": "50% 40%",
+      "alt": "A covered cricket practice net with a bat lying on green artificial turf and stumps at each end",
+      "caption": "A practice net",
+      "creator": "aksinfo7 universe",
+      "sourceUrl": "https://www.pexels.com/photo/outdoor-cricket-net-practice-area-with-bright-stumps-36676877/",
+      "licence": "Pexels License",
+      "clearance": "CLEARED for protected preview",
+      "pages": [
+        "/pillars/academy"
+      ],
+      "colour": "rgb(125,181,117)",
+      "files": [
+        {
+          "file": "/site/photo/academy-drill-nets-480.webp",
+          "width": 480,
+          "height": 300,
+          "bytes": 18808
+        },
+        {
+          "file": "/site/photo/academy-drill-nets-768.webp",
+          "width": 768,
+          "height": 480,
+          "bytes": 50512
+        },
+        {
+          "file": "/site/photo/academy-drill-nets-1200.webp",
+          "width": 1200,
+          "height": 750,
+          "bytes": 140186
+        },
+        {
+          "file": "/site/photo/academy-drill-nets-1920.webp",
+          "width": 1920,
+          "height": 1200,
+          "bytes": 379372
+        }
+      ]
+    },
+    "parents-hero-club-nets": {
+      "source": "P04",
+      "ratio": "4/5",
+      "position": "50% 50%",
+      "alt": "A navy blue cricket helmet with a steel face guard resting on a wall, with green foliage behind",
+      "caption": "A batter’s helmet",
+      "creator": "Manoj Poosam",
+      "sourceUrl": "https://www.pexels.com/photo/close-up-of-a-blue-cricket-helmet-outdoors-30401164/",
+      "licence": "Pexels License",
+      "clearance": "CLEARED for protected preview",
+      "pages": [
+        "/roles/parents"
+      ],
+      "colour": "rgb(105,110,96)",
+      "files": [
+        {
+          "file": "/site/photo/parents-hero-club-nets-480.webp",
+          "width": 480,
+          "height": 600,
+          "bytes": 28668
+        },
+        {
+          "file": "/site/photo/parents-hero-club-nets-768.webp",
+          "width": 768,
+          "height": 960,
+          "bytes": 57500
+        },
+        {
+          "file": "/site/photo/parents-hero-club-nets-1200.webp",
+          "width": 1200,
+          "height": 1500,
+          "bytes": 110802
+        }
+      ]
+    },
+    "safeguarding-nets": {
+      "source": "P04",
+      "ratio": "3/2",
+      "position": "50% 50%",
+      "alt": "A navy blue cricket helmet with a steel face guard resting on a wall, with green foliage behind",
+      "caption": "A batter’s helmet",
+      "creator": "Manoj Poosam",
+      "sourceUrl": "https://www.pexels.com/photo/close-up-of-a-blue-cricket-helmet-outdoors-30401164/",
+      "licence": "Pexels License",
+      "clearance": "CLEARED for protected preview",
+      "pages": [
+        "/safeguarding"
+      ],
+      "colour": "rgb(95,104,88)",
+      "files": [
+        {
+          "file": "/site/photo/safeguarding-nets-480.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 20770
+        },
+        {
+          "file": "/site/photo/safeguarding-nets-768.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 42226
+        },
+        {
+          "file": "/site/photo/safeguarding-nets-1200.webp",
+          "width": 1200,
+          "height": 800,
+          "bytes": 72660
+        },
+        {
+          "file": "/site/photo/safeguarding-nets-1920.webp",
+          "width": 1920,
+          "height": 1280,
+          "bytes": 145484
+        }
+      ]
+    },
+    "community-hero": {
+      "source": "P11",
+      "ratio": "4/3",
+      "position": "50% 50%",
+      "alt": "Two adult cricketers at a club match: a batter playing a shot and a wicketkeeper behind the stumps, with trees behind",
+      "caption": "A club match",
+      "creator": "Riccardo Parretti",
+      "sourceUrl": "https://www.pexels.com/photo/a-person-in-white-uniform-playing-cricket-on-green-grass-field-10469894/",
+      "licence": "Pexels License",
+      "clearance": "USED ON PROTECTED PREVIEW PENDING OWNER VENUE AND IDENTIFIABILITY CONFIRMATION; wide display only",
+      "pages": [
+        "/pillars/community"
+      ],
+      "colour": "rgb(74,87,59)",
+      "files": [
+        {
+          "file": "/site/photo/community-hero-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 23176
+        },
+        {
+          "file": "/site/photo/community-hero-768.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 51448
+        },
+        {
+          "file": "/site/photo/community-hero-1200.webp",
+          "width": 1200,
+          "height": 900,
+          "bytes": 103360
+        },
+        {
+          "file": "/site/photo/community-hero-1920.webp",
+          "width": 1920,
+          "height": 1440,
+          "bytes": 227614
+        }
+      ]
+    }
+  }
+}

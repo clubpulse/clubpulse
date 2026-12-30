@@ -9,24 +9,24 @@ import { offerTermsDisplay } from '@/lib/rewards/offerTerms';
 import { usageForOffer } from '@/lib/rewards/offerUsage';
 import type { MemberOfferView } from '@/lib/awin/promotions';
 
-const H2: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff' };
-const HEADLINE: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '36px', lineHeight: 1.05, letterSpacing: '-0.03em', color: '#C6FF1A' };
-const P: React.CSSProperties = { margin: 0, fontSize: '14px', lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' };
-const NOTE: React.CSSProperties = { margin: 0, fontSize: '12px', lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' };
+const H2: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', color: '#101211' };
+const HEADLINE: React.CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '36px', lineHeight: 1.05, letterSpacing: 0, color: '#10251E', fontVariantNumeric: 'tabular-nums' };
+const P: React.CSSProperties = { margin: 0, fontSize: '14px', lineHeight: 1.45, color: '#3d4440' };
+const NOTE: React.CSSProperties = { margin: 0, fontSize: '12px', lineHeight: 1.45, color: '#3d4440' };
 const BUTTON: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', padding: '0 16px', borderRadius: '999px',
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', minHeight: '44px', padding: '0 18px', borderRadius: '4px',
   border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: '14px', cursor: 'pointer', textDecoration: 'none',
 };
-const QUIET: React.CSSProperties = { ...BUTTON, background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,0.24)' };
+const QUIET: React.CSSProperties = { ...BUTTON, background: 'transparent', color: '#101211', border: '1px solid rgba(16,18,17,0.22)' };
 const CODE: React.CSSProperties = {
   margin: 0, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '18px', fontWeight: 700, letterSpacing: '0.06em',
-  color: '#fff', background: '#0A1024', border: '1px solid rgba(255,255,255,0.24)', borderRadius: '12px', padding: '12px', textAlign: 'center',
+  color: '#101211', background: '#F5F4EF', border: '1px solid rgba(16,18,17,0.18)', borderRadius: '4px', padding: '12px', textAlign: 'center', fontVariantNumeric: 'tabular-nums',
   userSelect: 'all',
 };
 const USAGE: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', minHeight: '22px', padding: '0 8px',
-  borderRadius: '999px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.02em',
-  background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.78)',
+  borderRadius: '4px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em',
+  background: '#F5F4EF', border: '1px solid rgba(16,18,17,0.18)', color: '#3d4440',
 };
 
 export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
@@ -90,7 +90,7 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
   return (
     <>
       <div onClick={onClose} className="app-scrim" aria-hidden />
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={`${offer.advertiserName} offer`} tabIndex={-1} className="app-sheet">
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={`${offer.advertiserName} offer`} tabIndex={-1} className="app-sheet offer-sheet">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0 }}>
             <h2 style={H2}>{offer.advertiserName}</h2>
@@ -137,7 +137,7 @@ export function OfferUnlockSheet({ offer, balance, onClose, onUnlocked }: {
             {short > 0 && !error && <p style={NOTE}>{formatScores(short)} more Scores needed</p>}
           </div>
         )}
-        {error && <p role="alert" style={{ ...NOTE, color: '#F8509A' }}>{error}</p>}
+        {error && <p role="alert" style={{ ...NOTE, color: '#9f1239' }}>{error}</p>}
       </div>
     </>
   );

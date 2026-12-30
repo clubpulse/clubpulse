@@ -1,0 +1,398 @@
+{
+ "video-analysis-entry-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "analysis-pose-comparison-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "analysis-pose-comparison-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "analysis-pose-comparison-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "analysis-pose-comparison-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "analysis-pose-comparison-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "analysis-pose-comparison-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "ball-tracking-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "ball-tracking-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "ball-tracking-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "ball-tracking-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "ball-tracking-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "ball-tracking-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "pitch-map-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "pitch-map-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "pitch-map-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "pitch-map-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "pitch-map-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "pitch-map-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "net-lab-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "net-lab-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "net-lab-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "net-lab-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "net-lab-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "net-lab-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "net-lab-diagrams-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happe"
+  ]
+ },
+ "net-lab-diagrams-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happe"
+  ]
+ },
+ "net-lab-diagrams-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happe"
+  ]
+ },
+ "net-lab-diagrams-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happe"
+  ]
+ },
+ "net-lab-diagrams-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happe"
+  ]
+ },
+ "net-lab-diagrams-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happe"
+  ]
+ },
+ "replay-3d-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "replay-3d-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "replay-3d-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "replay-3d-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "replay-3d-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "replay-3d-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "replay-3d-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "replay-3d-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "replay-3d-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "replay-3d-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "replay-3d-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "replay-3d-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "performance-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": []
+ },
+ "performance-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": []
+ },
+ "performance-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": []
+ },
+ "performance-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": []
+ },
+ "performance-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": []
+ },
+ "performance-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": []
+ },
+ "video-analysis-entry-junior-320": {
+  "overflow": false,
+  "sw": 320,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-junior-390": {
+  "overflow": false,
+  "sw": 390,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-junior-768": {
+  "overflow": false,
+  "sw": 768,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-junior-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-junior-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ },
+ "video-analysis-entry-junior-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+ }
+}

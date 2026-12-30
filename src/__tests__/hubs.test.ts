@@ -8,9 +8,9 @@ describe('v6 tabs', () => {
     expect(labels('coach')).toEqual(['Students', 'Reviews', 'Sessions', 'Messages', 'Community']);
     expect(labels('parent')).toEqual(['My Juniors', 'Progress', 'Messages', 'Community', 'Safety']);
   });
-  it('never shows Wellness (or the senior Community) to an under-18', () => {
-    expect(labels('player', true)).toEqual(['Home', 'Analysis', 'Academy']);
-    expect(barFor('player', { junior: true }).map((b) => b.label)).not.toContain('Wellness');
+  it('never shows the senior Community to an under-18; Wellness is shown and gated on the server (RC1-C)', () => {
+    expect(labels('player', true)).toEqual(['Home', 'Analysis', 'Wellness', 'Academy']);
+    expect(barFor('player', { junior: true }).map((b) => b.label)).not.toContain('Community');
   });
   it('has the sub-tabs the brief asks for', () => {
     const t = (r: 'player' | 'coach' | 'parent', k: string) => tabsFor(r).find((x) => x.key === k)!.segments.map((s) => s.label);

@@ -2,17 +2,15 @@
 
 import { useUploadConsent } from '@/components/safeguarding/UploadConsentGate';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Crosshair, Trash2, Upload, Video } from 'lucide-react';
+import { Crosshair, Upload, Video } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
   CAMERA_LABEL, CLIP_BYTES, NET_LAB_BUCKET, OVER_LABEL, clipType,
   type CameraEnd, type Hand, type NetLabBall, type NetLabSession, type OverChoice, type RunValue, type SessionSummary,
 } from '@/lib/net-lab/model';
-import { PitchMap, WagonWheel } from '@/components/analyse/NetLabDiagrams';
+import { NetLabReview } from '@/components/analyse/NetLabReview';
 
 type Step = 'setup' | 'record' | 'review';
-
-const RUN_CHOICES: RunValue[] = [0, 1, 2, 3, 4, 6];
 
 async function call<T>(path: string, method = 'GET', body?: unknown, extra: Record<string, string> = {}): Promise<T> {
   const res = await fetch(path, {
@@ -25,7 +23,8 @@ async function call<T>(path: string, method = 'GET', body?: unknown, extra: Reco
   return json as T;
 }
 
-export function NetLabClient() {
+/** `fixture` is for the design preview only: it skips the network call so a fixture is not shown an authorisation error. */
+export function NetLabClient({ fixture = false }: { fixture?: boolean } = {}) {
   // Nothing is recorded, chosen or uploaded until the safeguarding consent is recorded on the server
   const consent = useUploadConsent('netlab');
   const [step, setStep] = useState<Step>('setup');
@@ -62,6 +61,7 @@ export function NetLabClient() {
   }, []);
 
   useEffect(() => {
+    if (fixture) return;
     let live = true;
     call<{ sessions: SessionSummary[] }>('/api/net-lab/sessions').then((data) => {
       if (live) setPast(data.sessions);
@@ -69,7 +69,7 @@ export function NetLabClient() {
       if (live) setError(err instanceof Error ? err.message : 'Could not load Net Lab.');
     });
     return () => { live = false; };
-  }, []);
+  }, [fixture]);
 
   useEffect(() => {
     if (!session) return;
@@ -207,11 +207,10 @@ export function NetLabClient() {
     }
   };
 
-  const current = session?.balls.find((ball) => ball.id === selected) ?? null;
   const nextLabel = session ? nextBallLabel(session.balls.length) : '1.1';
 
   return (
-    <section style={{ display: 'grid', gap: 16 }}>
+    <section className="v8-studio" style={{ display: 'grid', gap: 16 }}>
       {consent.gate}
       <header>
         <h2 style={title}><Crosshair size={18} color="#C6FF1A" aria-hidden /> Net Lab</h2>
@@ -268,58 +267,17 @@ export function NetLabClient() {
       )}
 
       {step === 'review' && session && (
-        <div style={{ display: 'grid', gap: 16 }}>
-          <div style={strip}>
-            <Stat label="Runs" value={String(session.score.runs)} />
-            <Stat label="Wickets" value={String(session.score.wickets)} />
-            <Stat label="Overs" value={session.score.overs} />
-            <Stat label="Run rate" value={session.score.runRate} />
-          </div>
-          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-            <PitchMap balls={session.balls} hand={session.handedness} selected={selected} onSelect={setSelected} />
-            <WagonWheel balls={session.balls} hand={session.handedness} selected={selected} onSelect={setSelected} />
-          </div>
-          <div style={card}>
-            <h3 style={sub}>Ball by ball</h3>
-            {session.balls.length === 0 && <p style={quiet}>No balls yet.</p>}
-            <ul style={list}>
-              {session.balls.map((ball) => (
-                <li key={ball.id}>
-                  <button type="button" onClick={() => setSelected(ball.id)} style={{ ...rowBtn, outline: ball.id === selected ? '1px solid #C6FF1A' : 'none' }}>
-                    <strong style={{ color: '#fff' }}>{ball.label}</strong>
-                    <span style={{ color: ball.colour }}>{ball.wicket ? 'Wicket' : `${ball.scoredRuns} runs`}</span>
-                    <span style={quiet}>{stateLabel(ball.state)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {current && (
-              <div style={{ display: 'grid', gap: 10 }}>
-                {current.clipUrl && <a href={`/net-lab-replay/${current.id}`} style={{ ...primary, textDecoration: 'none' }}>Replay</a>}
-                <p style={quiet}>{current.note ?? stateCopy(current.state)}</p>
-                <dl style={facts}>
-                  <Fact label="Release speed" value={speed(current.ballSpeedKph)} num />
-                  <Fact label="Shot speed" value={speed(current.shotSpeedKph)} num />
-                  <Fact label="Line" value={current.lineLabel ?? 'Not yet'} />
-                  <Fact label="Length" value={current.lengthLabel ?? 'Not yet'} />
-                  <Fact label="Projected runs" value={current.projectedRuns === null ? 'Not yet' : String(current.projectedRuns)} />
-                </dl>
-                <Field label="Runs">
-                  <Chips value={String(current.runs ?? current.scoredRuns)} onChange={(value) => mark(current, { runs: Number(value) as RunValue })} options={RUN_CHOICES.map((n) => [String(n), String(n)])} />
-                </Field>
-                <button type="button" onClick={() => mark(current, { wicket: !current.wicket })} style={current.wicket ? primary : quietBtn}>
-                  {current.wicket ? 'Wicket marked' : 'Mark wicket'}
-                </button>
-                <button type="button" onClick={() => remove('ball')} style={danger}><Trash2 size={14} aria-hidden /> {armed === 'ball' ? 'Tap again to delete this ball' : 'Delete this ball'}</button>
-              </div>
-            )}
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {!session.full && <button type="button" style={primary} onClick={() => { setClip(null); setStep('record'); }}>Record next ball</button>}
-            <button type="button" style={quietBtn} onClick={() => setStep('setup')}>Sessions</button>
-            <button type="button" style={danger} onClick={() => remove('session')}><Trash2 size={14} aria-hidden /> {armed === 'session' ? 'Tap again to delete the session' : 'Delete session'}</button>
-          </div>
-        </div>
+        <NetLabReview
+          session={session}
+          selected={selected}
+          onSelect={setSelected}
+          onRuns={(ball, runs) => mark(ball, { runs })}
+          onWicket={(ball) => mark(ball, { wicket: !ball.wicket })}
+          onRecordNext={() => { setClip(null); setStep('record'); }}
+          onSessions={() => setStep('setup')}
+          onRemove={remove}
+          armed={armed}
+        />
       )}
     </section>
   );
@@ -328,24 +286,6 @@ export function NetLabClient() {
 function nextBallLabel(count: number) {
   const over = Math.floor(count / 6) + 1;
   return `${over}.${(count % 6) + 1}`;
-}
-
-function stateLabel(state: NetLabBall['state']) {
-  if (state === 'pending') return 'Waiting';
-  if (state === 'processing') return 'Reading';
-  if (state === 'manual') return 'Set the runs';
-  return 'Read';
-}
-
-function stateCopy(state: NetLabBall['state']) {
-  if (state === 'pending') return 'Waiting for the tracker. You can set the runs.';
-  if (state === 'processing') return 'Reading this ball.';
-  if (state === 'manual') return 'Set the runs for this ball. Speed, line and length appear when the tracker has read it.';
-  return 'Simulated / projected.';
-}
-
-function speed(value: number | null) {
-  return value === null ? 'Not yet' : `${value} km/h`;
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -367,33 +307,16 @@ function Chips<T extends string>({ value, onChange, options }: { value: T; onCha
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p style={kicker}>{label}</p>
-      <p className="stat-num" style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 28, color: '#fff' }}>{value}</p>
-    </div>
-  );
-}
-
-function Fact({ label, value, num }: { label: string; value: string; num?: boolean }) {
-  return <div><dt style={kicker}>{label}</dt><dd className={num ? 'stat-num' : undefined} style={{ margin: 0, color: '#fff', ...(num ? { fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 24 } : null) }}>{value}</dd></div>;
-}
-
 const title: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 22, color: '#fff' };
 const sub: CSSProperties = { margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: 16, color: '#fff' };
-const quiet: CSSProperties = { margin: 0, color: 'rgba(232,237,245,0.55)', fontSize: 13, fontFamily: "'Inter', sans-serif", lineHeight: 1.45 };
-const kicker: CSSProperties = { margin: 0, fontSize: 11, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'rgba(232,237,245,0.45)', fontFamily: "'Inter', sans-serif" };
+const quiet: CSSProperties = { margin: 0, color: 'rgba(232,237,245,0.72)', fontSize: 13, fontFamily: "'Inter', sans-serif", lineHeight: 1.45 };
+const kicker: CSSProperties = { margin: 0, fontSize: 12, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'rgba(232,237,245,0.72)', fontFamily: "'Inter', sans-serif" };
 const card: CSSProperties = { display: 'grid', gap: 14, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: 16 };
-const strip: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8, background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: 14 };
 const primary: CSSProperties = { minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 16px', borderRadius: 8, border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 700, cursor: 'pointer' };
 const quietBtn: CSSProperties = { ...primary, background: 'transparent', color: '#E8EDF5', border: '1px solid rgba(255,255,255,0.16)' };
-const danger: CSSProperties = { ...quietBtn, color: '#F87171', borderColor: 'rgba(248,113,113,0.4)' };
 const textBtn: CSSProperties = { minHeight: 44, background: 'none', border: 'none', color: '#C6FF1A', fontWeight: 700, cursor: 'pointer', padding: '8px 0' };
 const chip: CSSProperties = { minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid', fontWeight: 600, cursor: 'pointer', fontFamily: "'Inter', sans-serif" };
 const preview: CSSProperties = { width: '100%', maxHeight: 280, borderRadius: 12, background: '#0A1024' };
 const list: CSSProperties = { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 };
 const row: CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, color: '#E8EDF5', fontSize: 14 };
-const rowBtn: CSSProperties = { ...row, width: '100%', minHeight: 44, padding: '8px 10px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.03)', cursor: 'pointer', textAlign: 'left' };
-const facts: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, margin: 0 };
 const alert: CSSProperties = { margin: 0, color: '#F87171', fontSize: 14 };

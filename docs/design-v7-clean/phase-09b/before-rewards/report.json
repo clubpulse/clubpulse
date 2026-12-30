@@ -1,0 +1,284 @@
+{
+ "rewards-offers-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-offers-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-gift-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-gift-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-gift-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-gift-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-gift-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-gift-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-soon-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-soon-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-soon-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-soon-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-soon-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-soon-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-live-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-live-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-live-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-cashback-live-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 2,
+  "errors": []
+ },
+ "rewards-cashback-live-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 4,
+  "errors": []
+ },
+ "rewards-cashback-live-1920": {
+  "failed": true
+ },
+ "rewards-redeemed-320": {
+  "failed": true
+ },
+ "rewards-redeemed-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 2,
+  "errors": []
+ },
+ "rewards-redeemed-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-redeemed-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-redeemed-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-redeemed-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-redeemed-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-redeemed-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-redeemed-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-redeemed-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-redeemed-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-redeemed-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-club-admin-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-club-admin-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-club-admin-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-club-admin-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-club-admin-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "rewards-club-admin-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ }
+}

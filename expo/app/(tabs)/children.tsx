@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoles } from '../../hooks/useRoles';
 import WebScreen from '../web';
 import { C, Button, Header, InfoCard, List, Note, Page, Seg, type Row } from '../../components/v6/Blocks';
-import { LogoLoader } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { TopBar } from '../../components/v6/TopBar';
 import { colors } from '../../constants/theme';
 
@@ -48,7 +48,7 @@ export default function MyJuniorsTab() {
       <Page bar onRefresh={refresh}>
         <Header sub="Parent account" title="My Juniors" />
         <Seg<View_> value={view} onChange={setView} items={[['juniors', 'Juniors'], ['calendar', 'Calendar']]} />
-        {loading && juniors.length === 0 && <View style={{ paddingVertical: 40 }}><LogoLoader size="large" /></View>}
+        {loading && juniors.length === 0 && <StateNotice kind="loading" title="Loading your juniors" />}
         {!loading && juniors.length === 0 && (
           <InfoCard label="NO JUNIORS YET" text="Add your child to link them to their club." sub="Under-16s need a linked parent before they can take part. The club approves each link." color={C.lime} bg={C.card} border={C.line} />
         )}

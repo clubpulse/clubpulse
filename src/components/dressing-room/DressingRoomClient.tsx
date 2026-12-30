@@ -149,7 +149,7 @@ export function DressingRoomClient({
                     background: '#f59e0b',
                     color: '#000',
                     borderRadius: '999px',
-                    fontSize: '10px',
+                    fontSize: '12px',
                     fontWeight: 700,
                     padding: '1px 6px',
                     lineHeight: 1.4,
@@ -181,7 +181,7 @@ export function DressingRoomClient({
         {activeTab === 'chat' && (
           <>
             {chatPosts.length === 0 && (
-              <EmptyState icon="speech-balloon" message="No messages yet — say hello!" />
+              <EmptyState icon="speech-balloon" message="No messages yet. Say hello!" />
             )}
             {chatPosts.map((p) => (
               <PostBubble key={p.id} post={p} isOwn={p.user_id === currentUserId} />

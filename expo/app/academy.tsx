@@ -4,6 +4,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../components/LogoLoader';
+import { StateNotice } from '../components/StateNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -57,7 +58,7 @@ export default function AcademyScreen() {
         <View style={styles.head}>
           <Text accessibilityRole="header" style={styles.title}>Academy</Text>
         </View>
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} style={{ marginTop: spacing.xxl }} />}
+        {!data && !error && <StateNotice kind="loading" title="Loading the Academy" />}
         {error && (
           <View style={styles.card}>
             <Text style={fonts.regular}>{error}</Text>
@@ -77,7 +78,7 @@ export default function AcademyScreen() {
 
             {data.next && (
               <View style={[styles.card, { borderLeftColor: colors.gold }]}>
-                <Text style={[fonts.small, { color: colors.gold, fontWeight: '700' }]}>{data.next.kicker}</Text>
+                <Text style={[fonts.small, { color: colors.forest, fontWeight: '700' }]}>{data.next.kicker}</Text>
                 <Text style={styles.level}>{data.next.title}</Text>
                 <Text style={[fonts.small, { marginTop: 4 }]}>{data.next.detail}</Text>
                 <Pressable onPress={() => openNext(data.next!.href)} style={styles.primaryBtn}>
@@ -161,24 +162,24 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   head: { borderLeftWidth: 3, borderLeftColor: TEAL, paddingLeft: 14 },
-  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.white },
-  count: { fontSize: 18, color: colors.white },
+  title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.text },
+  count: { fontSize: 18, color: colors.text },
   card: {
-    backgroundColor: '#111936', borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: TEAL, padding: spacing.lg,
+    backgroundColor: colors.surface1, borderRadius: 0, borderLeftWidth: 3, borderLeftColor: TEAL, padding: spacing.lg,
   },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  level: { color: colors.gold, fontFamily: display.heavy, fontSize: 28, textTransform: 'uppercase', marginTop: 2 },
+  level: { color: colors.forest, fontFamily: display.heavy, fontSize: 28, textTransform: 'uppercase', marginTop: 2 },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.surface2, marginTop: spacing.md, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.gold },
   lessonRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', marginTop: spacing.sm,
+    borderTopWidth: 1, borderTopColor: 'rgba(16,18,17,0.12)', marginTop: spacing.sm,
   },
   lessonTitle: { color: colors.text, fontSize: 15, fontWeight: '600' },
   primaryBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 13, alignItems: 'center', marginTop: spacing.md },
-  primaryBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
+  primaryBtnText: { color: '#0A1024', fontSize: 15, fontWeight: '800' },
   outlineBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md,
   },
-  outlineBtnText: { color: colors.brandSky, fontSize: 15, fontWeight: '700' },
+  outlineBtnText: { color: colors.forest, fontSize: 15, fontWeight: '700' },
 });

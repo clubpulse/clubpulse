@@ -70,14 +70,14 @@ export function TeamSelectionForm({ clubId, members, onSuccess }: TeamSelectionF
     outline: 'none', boxSizing: 'border-box',
   };
   const labelStyle: React.CSSProperties = {
-    display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.72)',
+    display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.72)',
     textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px',
   };
 
   if (success) {
     return (
       <div style={{ padding: '16px', background: 'rgba(34,197,94,0.08)', borderRadius: '10px', border: '1px solid rgba(34,197,94,0.2)', fontSize: '13px', color: '#4ade80' }}>
-        Team selection published — players can now see they&apos;ve been picked.{' '}
+        Team selection published. Players can now see they&apos;ve been picked.{' '}
         <button onClick={() => setSuccess(false)} style={{ background: 'none', border: 'none', color: '#4ade80', textDecoration: 'underline', cursor: 'pointer', fontSize: '13px' }}>
           Select another team
         </button>
@@ -142,7 +142,7 @@ export function TeamSelectionForm({ clubId, members, onSuccess }: TeamSelectionF
                 />
                 <span style={{ fontSize: '13px', color: checked ? '#fff' : 'rgba(255,255,255,0.6)' }}>{name}</span>
                 {checked && (
-                  <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#f87171', fontWeight: 600 }}>
+                  <span style={{ marginLeft: 'auto', fontSize: '12px', color: '#f87171', fontWeight: 600 }}>
                     #{Array.from(selected).indexOf(m.user_id) + 1}
                   </span>
                 )}

@@ -12,6 +12,10 @@ import { useFonts } from 'expo-font';
 import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { useLock } from '../hooks/useLock';
 import { LockedScreen } from '../components/LockedScreen';
 import { AppHeader } from '../components/AppHeader';
@@ -40,7 +44,7 @@ function AuthGate() {
   const onProfile = segments[0] === '(tabs)' && (segments as string[])[1] === 'profile';
 
   // Register push notifications once authenticated
-  usePushNotifications(!!session);
+  usePushNotifications(!!session, !!lock);
 
   // Keep steps syncing while the app is closed, for signed-in users only
   useEffect(() => {
@@ -60,7 +64,7 @@ function AuthGate() {
   if (loading) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={colors.gold} />
+        <ActivityIndicator size="large" color={colors.forest} />
       </View>
     );
   }
@@ -158,8 +162,10 @@ function AuthGate() {
 }
 
 export default function RootLayout() {
-  // Headings and numbers use Barlow Condensed, the same face as the website. The app does not wait for it to load.
-  const [fontsLoaded] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold });
+  // Headings and numbers use Barlow Condensed and interface text uses Inter, the same faces as the website. Both are bundled
+  // with the app (no network fetch). If loading fails, `fontError` releases the opening so the app never waits on a font, and
+  // text falls back to the phone's own font.
+  const [fontsLoaded, fontError] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   // The opening plays once per launch over the app, which loads underneath it
   const [opening, setOpening] = useState(true);
   return (
@@ -167,7 +173,7 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <View style={{ flex: 1 }}>
         <AuthGate />
-        {opening ? <OpeningAnimation ready={fontsLoaded} onDone={() => setOpening(false)} /> : null}
+        {opening ? <OpeningAnimation ready={fontsLoaded || !!fontError} onDone={() => setOpening(false)} /> : null}
       </View>
     </AuthProvider>
   );

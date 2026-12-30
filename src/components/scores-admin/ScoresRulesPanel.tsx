@@ -37,7 +37,7 @@ function RuleRow({ clubId, rule }: { clubId: string; rule: ClubScoresRule }) {
         <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#fff' }}>
           {rule.label}{!rule.counts_to_cap && <span style={{ fontWeight: 400, color: 'rgba(255,255,255,0.72)' }}> · outside the weekly limit</span>}
         </p>
-        <p style={{ ...muted, fontSize: '11px' }}>{rule.description}</p>
+        <p style={{ ...muted, fontSize: '12px' }}>{rule.description}</p>
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.6)' }}>
         <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> On

@@ -5,6 +5,7 @@ import { useDialog } from '@/components/ui/useDialog';
 import { COACHING_TYPE_CONFIG, SESSION_FORMAT_LABEL, type CoachingListing } from '@/lib/types/coaching';
 import { bookSession } from '@/lib/actions/coaching';
 import { formatScores } from '@/lib/utils/format';
+import '@/components/phase09b/p9b.css';
 import { CoachingTypeIcon } from '@/components/coaching/CoachingTypeIcon';
 interface Props {
   listing: CoachingListing;
@@ -36,115 +37,64 @@ export function CoachingCard({ listing, userBalance }: Props) {
 
   return (
     <>
-      <div style={{
-        background: '#121A36',
-        border: '1px solid rgba(255,255,255,0.12)',
-        borderRadius: '14px',
-        padding: '18px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-        fontFamily: "'Inter', sans-serif",
-      }}>
-        {/* Header */}
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-          <div style={{
-            width: '44px', height: '44px', borderRadius: '12px',
-            background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', color: '#94A3B8', flexShrink: 0,
-          }}>
+      <article className="p9b-listing">
+        <div className="top">
+          <div className="icon" aria-hidden="true">
             <CoachingTypeIcon type={listing.coaching_type} size={20} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: '0 0 2px', fontWeight: 700, fontSize: '14px', color: '#fff', lineHeight: 1.3 }}>
-              {listing.title}
-            </p>
+            <h3>{listing.title}</h3>
             {listing.coach_profile && (
-              <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
+              <p className="by">
                 {listing.coach_profile.full_name}
                 {listing.qualification && (
-                  <span style={{
-                    marginLeft: '6px', fontSize: '10px', fontWeight: 600,
-                    background: 'rgba(198,255,26,0.15)', color: '#C6FF1A',
-                    border: '1px solid rgba(198,255,26,0.3)',
-                    borderRadius: '4px', padding: '1px 5px',
-                  }}>
-                    {listing.qualification}
-                  </span>
+                  <span className="p9b-tag qual" style={{ marginLeft: 6 }}>{listing.qualification}</span>
                 )}
               </p>
             )}
           </div>
         </div>
 
-        {/* Description */}
-        {listing.description && (
-          <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
-            {listing.description}
-          </p>
-        )}
+        {listing.description && <p className="desc">{listing.description}</p>}
 
-        {/* Meta row */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+        <div className="p9b-tags">
           {[
             typeConfig.label,
             SESSION_FORMAT_LABEL[listing.session_format],
             `${listing.duration_minutes} min`,
             listing.location ?? null,
           ].filter(Boolean).map((tag) => (
-            <span key={tag} style={{
-              fontSize: '11px', padding: '2px 8px', borderRadius: '20px',
-              background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.72)',
-            }}>
-              {tag}
-            </span>
+            <span key={tag} className="p9b-tag">{tag}</span>
           ))}
           {listing.session_format === 'group' && listing.max_players > 1 && (
-            <span style={{
-              fontSize: '11px', padding: '2px 8px', borderRadius: '20px',
-              background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.72)',
-            }}>
-              Up to {listing.max_players} players
-            </span>
+            <span className="p9b-tag">Up to {listing.max_players} players</span>
           )}
         </div>
 
-        {/* Rating + cost + book */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '4px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="foot">
+          <div>
             {listing.avg_rating != null && (
-              <span className="stat-num" style={{ fontSize: '15px', color: '#C6FF1A' }}>
-                 {listing.avg_rating.toFixed(1)}
-                <span style={{ color: 'rgba(255,255,255,0.72)', marginLeft: '4px' }}>
-                  ({listing.total_sessions_delivered})
-                </span>
+              <span className="rate">
+                {listing.avg_rating.toFixed(1)} <span>({listing.total_sessions_delivered})</span>
               </span>
             )}
             {listing.avg_rating == null && listing.total_sessions_delivered > 0 && (
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-                {listing.total_sessions_delivered} sessions
-              </span>
+              <span className="rate"><span>{listing.total_sessions_delivered} sessions</span></span>
             )}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: listing.scores_cost === 0 ? '#C6FF1A' : '#C6FF1A' }}>
-              {listing.scores_cost === 0 ? 'Free' : `${formatScores(listing.scores_cost)} Scores`}
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="price">{listing.scores_cost === 0 ? 'Free' : `${formatScores(listing.scores_cost)} Scores`}</span>
             <button
+              type="button"
+              className="p9b-book"
               onClick={() => setShowModal(true)}
               disabled={!canAfford && listing.scores_cost > 0}
-              style={{
-                padding: '6px 14px', borderRadius: '8px', border: 'none', cursor: canAfford || listing.scores_cost === 0 ? 'pointer' : 'not-allowed',
-                background: canAfford || listing.scores_cost === 0 ? '#C6FF1A' : 'rgba(255,255,255,0.08)',
-                color: canAfford || listing.scores_cost === 0 ? '#fff' : 'rgba(255,255,255,0.3)',
-                fontSize: '12px', fontWeight: 600,
-              }}
             >
               {canAfford || listing.scores_cost === 0 ? 'Book' : 'Insufficient Scores'}
             </button>
           </div>
         </div>
-      </div>
+      </article>
 
       {/* Book modal */}
       {showModal && (

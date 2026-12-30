@@ -29,7 +29,7 @@ export default async function AdminCommunityPotPage() {
           margin: '0 0 4px',
           letterSpacing: '-0.3px',
         }}>
-           Community Pot — Admin
+           Community Pot: Admin
         </h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
           Create proposals, manage voting, and fund approved initiatives.
@@ -48,7 +48,7 @@ export default async function AdminCommunityPotPage() {
           borderRadius: '14px',
           padding: '20px',
         }}>
-          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+          <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
             Scores in pot
           </p>
           <p style={{
@@ -68,7 +68,7 @@ export default async function AdminCommunityPotPage() {
           borderRadius: '14px',
           padding: '20px',
         }}>
-          <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+          <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
             Contributors
           </p>
           <p style={{

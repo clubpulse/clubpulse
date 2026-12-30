@@ -79,7 +79,7 @@ function DropZone({ onFile, disabled, gate }: DropZoneProps) {
       <p style={{ fontSize: '15px', fontWeight: 600, color: '#f0ece4', marginBottom: '6px' }}>
         Drop a bowling video here
       </p>
-      <p style={{ fontSize: '12px', color: 'rgba(240,236,228,0.45)', lineHeight: 1.5 }}>
+      <p style={{ fontSize: '12px', color: 'rgba(240,236,228,0.72)', lineHeight: 1.5 }}>
         MP4 · MOV · AVI · WebM &nbsp;·&nbsp; max {MAX_MB} MB<br />
         Side-on camera angle gives the best results
       </p>
@@ -110,7 +110,7 @@ function ProgressBar({ label }: { label: string }) {
         marginBottom: '14px',
       }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-      <p style={{ fontSize: '13px', color: 'rgba(240,236,228,0.55)' }}>{label}</p>
+      <p style={{ fontSize: '13px', color: 'rgba(240,236,228,0.72)' }}>{label}</p>
     </div>
   );
 }
@@ -250,7 +250,7 @@ function VideoOverlay({ videoSrc, ballPositions, fps, bounceFrame, releaseKph }:
         background: 'rgba(0,0,0,0.6)',
         borderRadius: '8px',
         padding:    '6px 10px',
-        fontSize:   '11px',
+        fontSize: '12px',
         color:      'rgba(240,236,228,0.7)',
         lineHeight: 1.6,
         backdropFilter: 'blur(4px)',
@@ -298,7 +298,7 @@ function DeliverySummary({ result }: { result: TrackResult }) {
       <dl style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 24px' }}>
         {rows.map(([label, value]) => (
           <div key={label}>
-            <dt style={{ fontSize: '11px', color: 'rgba(240,236,228,0.4)', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '3px' }}>
+            <dt style={{ fontSize: '12px', color: 'rgba(240,236,228,0.72)', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '3px' }}>
               {label}
             </dt>
             <dd style={{ fontSize: '15px', fontWeight: 600, color: '#f0ece4', margin: 0 }}>
@@ -307,7 +307,7 @@ function DeliverySummary({ result }: { result: TrackResult }) {
           </div>
         ))}
       </dl>
-      <p style={{ fontSize: '11px', color: 'rgba(240,236,228,0.3)', marginTop: '16px', lineHeight: 1.5 }}>
+      <p style={{ fontSize: '12px', color: 'rgba(240,236,228,0.72)', marginTop: '16px', lineHeight: 1.5 }}>
         {calNote}
       </p>
     </div>
@@ -340,7 +340,7 @@ function ResultTabs({ active, onChange }: { active: ResultTab; onChange: (t: Res
             cursor:       'pointer',
             transition:   'all 0.15s',
             background:   active === key ? 'rgba(255,255,255,0.08)' : 'transparent',
-            color:        active === key ? '#f0ece4' : 'rgba(240,236,228,0.45)',
+            color:        active === key ? '#f0ece4' : 'rgba(240,236,228,0.72)',
             boxShadow:    active === key ? '0 1px 3px rgba(0,0,0,0.3)' : 'none',
           }}
         >
@@ -378,7 +378,7 @@ function CoachingCard({ paragraph, loading }: { paragraph: string | null; loadin
             animation: 'spin 0.8s linear infinite',
             flexShrink: 0,
           }} />
-          <span style={{ fontSize: '13px', color: 'rgba(240,236,228,0.45)' }}>Generating coaching insight…</span>
+          <span style={{ fontSize: '13px', color: 'rgba(240,236,228,0.72)' }}>Generating coaching insight…</span>
           <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
       ) : (
@@ -496,14 +496,14 @@ export function BallTrackClient() {
   const uploading = status === 'uploading';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="v8-studio" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
       {/* Header */}
       <div>
         <h2 style={{ fontSize: '20px', fontWeight: 600, color: '#f0ece4', marginBottom: '6px' }}>
           Ball Tracking
         </h2>
-        <p style={{ fontSize: '13px', color: 'rgba(240,236,228,0.5)', lineHeight: 1.6 }}>
+        <p style={{ fontSize: '13px', color: 'rgba(240,236,228,0.72)', lineHeight: 1.6 }}>
           Pick a bowling clip. SHIFTUP finds the ball frame by frame, tracks its path, finds the
           bounce point and estimates release speed and swing. It reads the first 10 seconds, on this device:
           the video is not uploaded. Keep the phone still and film from side-on for the best result.
@@ -512,7 +512,7 @@ export function BallTrackClient() {
 
       {/* Ball colour toggle */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '13px', color: 'rgba(240,236,228,0.55)' }}>Ball colour</span>
+        <span style={{ fontSize: '13px', color: 'rgba(240,236,228,0.72)' }}>Ball colour</span>
         <div
           role="radiogroup"
           aria-label="Ball colour"
@@ -537,7 +537,7 @@ export function BallTrackClient() {
                 fontWeight:   600,
                 cursor:       uploading ? 'not-allowed' : 'pointer',
                 background:   ball === value ? 'rgba(255,255,255,0.14)' : 'transparent',
-                color:        ball === value ? '#fff' : 'rgba(240,236,228,0.5)',
+                color:        ball === value ? '#fff' : 'rgba(240,236,228,0.72)',
                 transition:   'all 0.15s',
               }}
             >
@@ -575,7 +575,7 @@ export function BallTrackClient() {
         <>
           {/* File info + re-analyse */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '13px', color: 'rgba(240,236,228,0.45)' }}>
+            <span style={{ fontSize: '13px', color: 'rgba(240,236,228,0.72)' }}>
                {file?.name} &nbsp;·&nbsp; {result.frames_processed} frames
             </span>
             <Button variant="secondary" onClick={reset}>
@@ -615,7 +615,7 @@ export function BallTrackClient() {
             >
               {/* Pitch map */}
               <div>
-                <p style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(240,236,228,0.35)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '12px' }}>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(240,236,228,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '12px' }}>
                   Pitch Map
                 </p>
                 <PitchMap
@@ -630,7 +630,7 @@ export function BallTrackClient() {
 
               {/* Delivery summary */}
               <div>
-                <p style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(240,236,228,0.35)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '12px' }}>
+                <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(240,236,228,0.72)', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: '12px' }}>
                   Delivery Stats
                 </p>
                 <DeliverySummary result={result} />

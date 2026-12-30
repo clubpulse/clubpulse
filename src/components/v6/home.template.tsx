@@ -93,7 +93,7 @@ export function renderHome(v: any, C: any) {
                 <div data-a-l="" style={css(`flex:none;height:1px;background:var(--hairline-dark);margin-top:clamp(20px,min(3vw,4vh),56px)`)}></div>
                 <div style={css(`flex:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px clamp(16px,1.0416666667vw,40px);padding-top:clamp(20px,1.6vw,32px);align-items:end`)}>
                   <p data-a-p="" data-indent="0px" style={css(`grid-column:${heroPCol};margin:0;font-size:max(14px,.9375vw);line-height:1.55;text-transform:uppercase;color:rgba(255,255,255,.88);max-width:${redMax};text-wrap:pretty`)}>
-                    Every athlete has a journey. Make yours count. SHIFTUP brings analysis, learning, wellbeing and community together in one connected platform.
+                    Every cricketer has a journey. Make yours count. SHIFTUP brings analysis, learning, wellbeing and community together in one connected platform.
                   </p>
                   <div style={css(`grid-column:${heroCtaCol};display:flex;flex-direction:column;gap:16px;align-items:${heroCtaAlign}`)}>
                     <span style={css(`display:inline-block;overflow:hidden;padding:4px`)}>
@@ -707,7 +707,7 @@ export function renderHome(v: any, C: any) {
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M7 11V20H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19c1.2 0 2 1 1.8 2.2l-1.2 6A2 2 0 0 1 17.6 20H7" />
                               </svg>
-                              Respect
+                              Applaud
                             </span>
                             <span style={css(`display:inline-flex;align-items:center;gap:6px`)}>
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -750,7 +750,7 @@ export function renderHome(v: any, C: any) {
                             <span data-mini-fill="" style={css(`position:absolute;left:0;top:0;bottom:0;width:50%;background:#C6FF1A;border-radius:4px;transform-origin:left`)}></span>
                           </div>
                           <span style={css(`font-size:12px;font-weight:600`)}>
-                            500 Scores = £1
+                            100 Scores = £1
                           </span>
                         </div>
                         </>

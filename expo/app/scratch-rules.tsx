@@ -96,6 +96,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.navyBorder, padding: spacing.lg },
-  heading: { color: colors.white, fontSize: 16, fontWeight: '800', marginBottom: spacing.xs },
+  heading: { color: colors.text, fontSize: 16, fontWeight: '800', marginBottom: spacing.xs },
   line: { marginTop: spacing.sm, lineHeight: 21 },
 });

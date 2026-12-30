@@ -60,7 +60,7 @@ export function AdminSchoolTabs({
     outline: 'none', boxSizing: 'border-box',
   };
   const labelStyle: React.CSSProperties = {
-    display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.72)',
+    display: 'block', fontSize: '12px', color: 'rgba(255,255,255,0.72)',
     textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '6px',
   };
 
@@ -159,7 +159,7 @@ export function AdminSchoolTabs({
                   }}>{g}</span>
                 ))}
               </div>
-              <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+              <p style={{ margin: '6px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                 All age groups (U11–U18 + Open) are included by default.
               </p>
             </div>
@@ -185,7 +185,7 @@ export function AdminSchoolTabs({
       {activeTab === 'Age Groups' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
-            Assign each member to an age group for the current academic year. No personal data is stored — this links their account to a group only.
+            Assign each member to an age group for the current academic year. No personal data is stored. This links their account to a group only.
           </p>
           {members.length === 0 ? (
             <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>No members to assign.</p>
@@ -239,7 +239,7 @@ export function AdminSchoolTabs({
           <AttendanceForm clubId={clubId} members={members} />
           {recentSessions.length > 0 && (
             <div>
-              <p style={{ margin: '0 0 10px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.72)' }}>
+              <p style={{ margin: '0 0 10px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.72)' }}>
                 Recent sessions
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -254,16 +254,16 @@ export function AdminSchoolTabs({
                         {s.session_name ?? s.session_type}
                       </span>
                       {s.age_group && (
-                        <span style={{ marginLeft: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                        <span style={{ marginLeft: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                           · {s.age_group}
                         </span>
                       )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                      <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                         {new Date(s.session_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                       </span>
-                      <span style={{ fontSize: '11px', color: '#4ade80', fontWeight: 600 }}>
+                      <span style={{ fontSize: '12px', color: '#4ade80', fontWeight: 600 }}>
                         {s.attendees.length} attended
                       </span>
                     </div>
@@ -281,7 +281,7 @@ export function AdminSchoolTabs({
           <TeamSelectionForm clubId={clubId} members={members} />
           {upcomingSelections.length > 0 && (
             <div>
-              <p style={{ margin: '0 0 10px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.72)' }}>
+              <p style={{ margin: '0 0 10px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.6px', color: 'rgba(255,255,255,0.72)' }}>
                 Upcoming selections
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -295,15 +295,15 @@ export function AdminSchoolTabs({
                       <span style={{ fontSize: '12px', color: '#fff', fontWeight: 500 }}>
                         vs {sel.opposition}
                       </span>
-                      <span style={{ marginLeft: '6px', fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                      <span style={{ marginLeft: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                         · {sel.age_group}
                       </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)' }}>
+                      <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)' }}>
                         {new Date(sel.match_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                       </span>
-                      <span style={{ fontSize: '11px', color: '#f87171', fontWeight: 600 }}>
+                      <span style={{ fontSize: '12px', color: '#f87171', fontWeight: 600 }}>
                         {sel.selected_players.length} selected
                       </span>
                     </div>

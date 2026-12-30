@@ -52,7 +52,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
 
   const labelStyle: React.CSSProperties = {
     display: 'block',
-    fontSize: '11px',
+    fontSize: '12px',
     textTransform: 'uppercase',
     letterSpacing: '0.8px',
     color: 'rgba(255,255,255,0.72)',
@@ -88,7 +88,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
       {/* Distance */}
       <div>
         <label style={labelStyle}>
-          Round-trip distance — <strong style={{ color: '#fff' }}>{distance} miles</strong>
+          Round-trip distance: <strong style={{ color: '#fff' }}>{distance} miles</strong>
         </label>
         <input
           type="range"
@@ -99,7 +99,7 @@ export function LogTravelForm({ clubId, onSuccess, onCancel }: Props) {
           onChange={e => setDistance(Number(e.target.value))}
           style={{ width: '100%', accentColor: '#C6FF1A' }}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'rgba(255,255,255,0.25)', marginTop: '4px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'rgba(255,255,255,0.25)', marginTop: '4px' }}>
           <span>0 mi</span><span>150 mi</span><span>300 mi</span>
         </div>
       </div>

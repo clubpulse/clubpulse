@@ -25,7 +25,7 @@ export function RewardCard({ reward, balance }: { reward: Reward; balance: numbe
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
           <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#fff' }}>{reward.title}</h3>
           {reward.category && (
-            <span style={{ flexShrink: 0, fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.72)', borderRadius: '6px', padding: '2px 7px' }}>
+            <span style={{ flexShrink: 0, fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.72)', borderRadius: '6px', padding: '2px 7px' }}>
               {reward.category}
             </span>
           )}
@@ -40,9 +40,9 @@ export function RewardCard({ reward, balance }: { reward: Reward; balance: numbe
             {formatScores(reward.creds_cost)} Scores
           </span>
           {outOfStock ? (
-            <span style={{ fontSize: '11px', color: '#f87171', fontWeight: 500 }}>Out of stock</span>
+            <span style={{ fontSize: '12px', color: '#f87171', fontWeight: 500 }}>Out of stock</span>
           ) : affordable ? (
-            <span style={{ fontSize: '11px', color: '#34d399', fontWeight: 500 }}>✓ You can afford this</span>
+            <span style={{ fontSize: '12px', color: '#34d399', fontWeight: 500 }}>✓ You can afford this</span>
           ) : null}
         </div>
       </div>

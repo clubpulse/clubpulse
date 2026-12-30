@@ -21,7 +21,7 @@ export function WaitlistAdminTable({ entries: initial }: WaitlistAdminTableProps
       setEntries((prev) =>
         prev.map((e) => (e.id === id ? { ...e, status: 'approved', joining_bonus_awarded: result.data.joining_bonus } : e))
       );
-      setFlash({ id, message: `Approved — +${result.data.joining_bonus} Scores joining bonus sent`, ok: true });
+      setFlash({ id, message: `Approved: +${result.data.joining_bonus} Scores joining bonus sent`, ok: true });
     } else {
       setFlash({ id, message: result.error, ok: false });
     }
@@ -117,7 +117,7 @@ export function WaitlistAdminTable({ entries: initial }: WaitlistAdminTableProps
                 {entry.cricket_background}
               </p>
             )}
-            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
+            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)', margin: 0 }}>
               Applied {new Date(entry.applied_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
             </p>
           </div>
@@ -125,7 +125,7 @@ export function WaitlistAdminTable({ entries: initial }: WaitlistAdminTableProps
           {/* Status + actions */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px', flexShrink: 0 }}>
             <span style={{
-              fontSize: '11px',
+              fontSize: '12px',
               fontWeight: 700,
               color: statusColor[entry.status] ?? '#fff',
               background: `${statusColor[entry.status] ?? '#fff'}18`,

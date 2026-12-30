@@ -41,14 +41,14 @@ export function QualificationBadge({ qual }: { qual: MemberQualification }) {
         </span>
 
         {expiry && (
-          <span style={{ fontSize: 11, fontWeight: 500, padding: '2px 8px', borderRadius: 20 }} className={expiry.style}>
+          <span style={{ fontSize: 12, fontWeight: 500, padding: '2px 8px', borderRadius: 20 }} className={expiry.style}>
             {expiry.label}
           </span>
         )}
 
         {qual.creds_awarded > 0 && (
           <span style={{
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 600,
             padding: '2px 8px',
             borderRadius: 20,
@@ -61,7 +61,7 @@ export function QualificationBadge({ qual }: { qual: MemberQualification }) {
       </div>
 
       {qual.certificate_number && (
-        <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>
+        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
           Cert # {qual.certificate_number}
         </span>
       )}

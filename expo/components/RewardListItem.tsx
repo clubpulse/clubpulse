@@ -18,12 +18,12 @@ export function RewardListItem({ title, description, cost, balance, available, u
   const status = !available ? unavailableNote : short > 0 ? `${short.toLocaleString('en-GB')} more Scores needed` : 'Redeem';
 
   return (
-    <Pressable onPress={onPress} disabled={!canTap} accessibilityRole="button" style={({ pressed }) => [styles.row, !canTap && styles.dim, pressed && { opacity: 0.7 }]}>
-      <View style={styles.icon}><Ionicons name={icon} size={22} color={colors.brandPrimary} /></View>
+    <Pressable onPress={onPress} disabled={!canTap} accessibilityRole="button" accessibilityState={{ disabled: !canTap }} style={({ pressed }) => [styles.row, !canTap && styles.dim, pressed && { opacity: 0.7 }]}>
+      <View style={styles.icon}><Ionicons name={icon} size={22} color="#10251E" /></View>
       <View style={{ flex: 1 }}>
         <Text style={fonts.title} numberOfLines={1}>{title}</Text>
         {!!description && <Text style={fonts.small} numberOfLines={2}>{description}</Text>}
-        <Text style={[fonts.small, canTap && { color: colors.brandPrimary }]}>{status}</Text>
+        <Text style={[fonts.small, canTap && { color: '#10251E' }]}>{status}</Text>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <Text style={styles.cost}>{cost.toLocaleString('en-GB')}</Text>
@@ -40,5 +40,5 @@ const styles = StyleSheet.create({
   },
   dim: { opacity: 0.6 },
   icon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
-  cost: { fontFamily: display.heavy, color: colors.brandPrimary, fontSize: 20 },
+  cost: { fontFamily: display.heavy, color: '#101211', fontSize: 20, fontVariant: ['tabular-nums'] },
 });

@@ -91,7 +91,7 @@ export function BadgeGrid({ badges, earned }: BadgeGridProps) {
                   position: 'absolute',
                   top: '6px',
                   right: '6px',
-                  fontSize: '10px',
+                  fontSize: '12px',
                   opacity: 0.5,
                 }}
                 aria-hidden
@@ -102,7 +102,7 @@ export function BadgeGrid({ badges, earned }: BadgeGridProps) {
 
             <span
               style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 fontWeight: 600,
                 textAlign: 'center',
                 color: isEarned ? '#fff' : 'rgba(255,255,255,0.4)',
@@ -114,7 +114,7 @@ export function BadgeGrid({ badges, earned }: BadgeGridProps) {
 
             <span
               style={{
-                fontSize: '10px',
+                fontSize: '12px',
                 fontWeight: 500,
                 padding: '1px 6px',
                 borderRadius: '99px',

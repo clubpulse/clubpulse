@@ -20,8 +20,9 @@ describe('app hubs mirror the website hubs', () => {
     expect(appMenu).toEqual(webMenu);
     expect(appMenu[0].label).toBe('Payouts & Pricing');
   });
-  it('wellness is never on a junior footer and parents have no adult-to-child messaging page', () => {
-    expect(appTabs('player', { junior: true }).some((t) => t.key === 'wellness')).toBe(false);
+  it('a junior footer keeps Wellness (gated on the server, RC1-C) and parents have no adult-to-child messaging page', () => {
+    expect(appTabs('player', { junior: true }).some((t) => t.key === 'wellness')).toBe(true);
+    expect(appTabs('player', { junior: true }).some((t) => t.key === 'community')).toBe(false);
     expect(JSON.stringify(appTabs('parent'))).not.toMatch(/dm|direct/i);
   });
 });
@@ -33,7 +34,7 @@ describe('app footer', () => {
         expect(footer(role, { junior }).map((t) => t.title)).toEqual(barFor(role, { junior }).map((t) => t.label));
       }
     }
-    expect(footer('player', { junior: true }).map((t) => t.title)).toEqual(['Home', 'Analysis', 'Academy']);
+    expect(footer('player', { junior: true }).map((t) => t.title)).toEqual(['Home', 'Analysis', 'Wellness', 'Academy']);
   });
   it('the player has no Coaching Manual segment on the web or the phone: Coach Desk is for coaches', () => {
     for (const tabs of [webTabs('player'), appTabs('player')]) {

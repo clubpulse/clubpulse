@@ -3,14 +3,13 @@
 // coach-chat screen, so the DBS rule for under-18s is still enforced by the server.
 
 import { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { api } from '../../lib/api';
 import { useRoles } from '../../hooks/useRoles';
 import { useViewRole } from '../../hooks/useViewRole';
 import { HubScreen } from '../../components/HubScreen';
-import { LogoLoader } from '../../components/LogoLoader';
-import { C, Button, Chips, InfoCard, List, Note, Page, Title, type Row } from '../../components/v6/Blocks';
+import { StateNotice } from '../../components/StateNotice';
+import { C, Chips, InfoCard, List, Note, Page, Title, type Row } from '../../components/v6/Blocks';
 import { COACH_CHAT_ENABLED } from '../../constants/features';
 
 type Thread = { id: string; name: string; junior: boolean; body: string; at: string; mine: boolean };
@@ -36,12 +35,9 @@ function CoachMessages() {
   return (
     <Page bar top onRefresh={load}>
       <Title title="Messages" />
-      {!threads && !error && <View style={{ paddingVertical: 48 }}><LogoLoader size="large" /></View>}
+      {!threads && !error && <StateNotice kind="loading" title="Loading your messages" />}
       {!!error && (
-        <>
-          <InfoCard label="COULD NOT LOAD" text="Your messages did not load." sub={error} color={C.pinkB} />
-          <Button text="Try again" onPress={load} />
-        </>
+        <StateNotice kind="error" title="Your messages did not load" body={error} onRetry={load} />
       )}
       {threads && (
         <>

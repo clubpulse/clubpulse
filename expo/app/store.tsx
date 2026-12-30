@@ -27,7 +27,7 @@ function StoreScreenContent() {
           headerShown: true,
           title: 'Store',
           headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.white,
+          headerTintColor: colors.text,
         }}
       />
       <ScrollView contentContainerStyle={styles.content}>
@@ -151,7 +151,7 @@ function ScratchCardCTA({
       {highlight && <View style={styles.popularBadge}><Text style={styles.popularText}>POPULAR</Text></View>}
       <Glyph e={emoji} size={36} />
       <Text style={[fonts.title, { textAlign: 'center', fontSize: 16 }]}>{title}</Text>
-      <Text style={[fonts.small, { textAlign: 'center', fontSize: 11 }]}>{subtitle}</Text>
+      <Text style={[fonts.small, { textAlign: 'center', fontSize: 12 }]}>{subtitle}</Text>
       <View style={styles.topPrizeBadge}>
         <Text style={styles.topPrizeText}>{topPrize}</Text>
       </View>
@@ -208,14 +208,14 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.pill,
   },
-  popularText: { color: colors.background, fontSize: 9, fontWeight: '800', letterSpacing: 1 },
+  popularText: { color: colors.ink, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   topPrizeBadge: {
     backgroundColor: 'rgba(198,255,26,0.1)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: radius.sm,
   },
-  topPrizeText: { color: colors.gold, fontSize: 10, fontWeight: '600' },
+  topPrizeText: { color: colors.forest, fontSize: 12, fontWeight: '600' },
   priceBtn: {
     backgroundColor: colors.brandPrimary,
     borderRadius: radius.md,
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   categoryChipText: { fontSize: 12, fontWeight: '600' },
 
   oddsLink: {
-    color: colors.brandSky,
+    color: colors.forest,
     fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     alignItems: 'center' as const,
   },
-  browseDealsText: { color: colors.brandSky, fontWeight: '700', fontSize: 14 },
+  browseDealsText: { color: colors.forest, fontWeight: '700', fontSize: 14 },
 
   divider: { height: 1, backgroundColor: colors.border as string },
 
@@ -275,5 +275,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border as string,
   },
-  buyBtnText: { color: colors.brandSky, fontWeight: '700', fontSize: 14 },
+  buyBtnText: { color: colors.forest, fontWeight: '700', fontSize: 14 },
 });

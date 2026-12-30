@@ -65,8 +65,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.xs },
-  title: { fontFamily: display.heavy, fontSize: 18, color: colors.white },
+  title: { fontFamily: display.heavy, fontSize: 18, color: colors.text },
   btn: { marginTop: spacing.sm, minHeight: 44, borderRadius: radius.pill, backgroundColor: BLUE, alignItems: 'center', justifyContent: 'center' },
-  ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)' },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
 });

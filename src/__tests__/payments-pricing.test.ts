@@ -4,9 +4,9 @@ import { feeBreakdown, ledgerTotals, paidRevenuePence, parseCoachPrice, priceChe
 
 describe('priceCheckout', () => {
   it('applies club, then promo, then Scores, in that order', () => {
-    // 999 -> club 20% = 200 off (799) -> promo 10% of 799 = 80 off (719) -> 250 Scores = 50p off (669)
+    // 999 -> club 20% = 200 off (799) -> promo 10% of 799 = 80 off (719) -> 250 Scores = 250p off (469)
     const r = priceCheckout({ basePence: 999, verifiedClubMember: true, clubDiscountApplies: true, promo: { kind: 'percent', percent: 10 }, scoresToSpend: 250 });
-    expect(r).toMatchObject({ clubDiscountPence: 200, promoDiscountPence: 80, scoresDiscountPence: 50, scoresUsed: 250, totalPence: 669 });
+    expect(r).toMatchObject({ clubDiscountPence: 200, promoDiscountPence: 80, scoresDiscountPence: 250, scoresUsed: 250, totalPence: 469 });
   });
   it('ignores the club saving unless the member is verified', () => {
     expect(priceCheckout({ basePence: 1000, verifiedClubMember: false, clubDiscountApplies: true }).totalPence).toBe(1000);
@@ -18,26 +18,27 @@ describe('priceCheckout', () => {
     const r = priceCheckout({ basePence: 300, verifiedClubMember: false, clubDiscountApplies: false, scoresToSpend: 5000, scoresBalance: 5000 });
     expect(r.totalPence).toBe(0);
     expect(r.scoresDiscountPence).toBe(300);
-    expect(r.scoresUsed).toBe(1500);
+    expect(r.scoresUsed).toBe(300);
   });
   it('cannot spend more Scores than the balance', () => {
     const r = priceCheckout({ basePence: 1000, verifiedClubMember: false, clubDiscountApplies: false, scoresToSpend: 5000, scoresBalance: 500 });
-    expect(r).toMatchObject({ scoresUsed: 500, scoresDiscountPence: 100, totalPence: 900 });
+    expect(r).toMatchObject({ scoresUsed: 500, scoresDiscountPence: 500, totalPence: 500 });
   });
   it('caps a fixed promo at what is left', () => {
     expect(priceCheckout({ basePence: 500, verifiedClubMember: false, clubDiscountApplies: false, promo: { kind: 'fixed', pence: 900 } }).totalPence).toBe(0);
   });
-  it('converts 500 Scores to one pound', () => {
-    expect(scoresToPence(500)).toBe(100);
-    expect(scoresToPence(499)).toBe(99);
+  it('converts 100 Scores to one pound (standard rate, 1 Score = 1p)', () => {
+    expect(scoresToPence(100)).toBe(100);
+    expect(scoresToPence(500)).toBe(500);
+    expect(scoresToPence(499)).toBe(499);
   });
 });
 
 describe('stacking', () => {
   it('stacks club, percent promo and Scores on a 24.99 plan', () => {
-    // 2499 -> club 20% = 500 (1999) -> promo 25% of 1999 = 500 (1499) -> 500 Scores = 100 (1399)
+    // 2499 -> club 20% = 500 (1999) -> promo 25% of 1999 = 500 (1499) -> 500 Scores = 500p (999)
     const r = priceCheckout({ basePence: 2499, verifiedClubMember: true, clubDiscountApplies: true, promo: { kind: 'percent', percent: 25 }, scoresToSpend: 500, scoresBalance: 500 });
-    expect(r).toMatchObject({ clubDiscountPence: 500, promoDiscountPence: 500, scoresDiscountPence: 100, totalPence: 1399 });
+    expect(r).toMatchObject({ clubDiscountPence: 500, promoDiscountPence: 500, scoresDiscountPence: 500, totalPence: 999 });
   });
   it('a fixed promo comes off after the club saving, not instead of it', () => {
     const r = priceCheckout({ basePence: 1000, verifiedClubMember: true, clubDiscountApplies: true, promo: { kind: 'fixed', pence: 300 } });

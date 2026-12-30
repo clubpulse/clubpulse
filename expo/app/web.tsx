@@ -196,7 +196,7 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
 
       {loading && !error && (
         <View style={styles.cover} pointerEvents="none">
-          <ActivityIndicator size="large" color={colors.gold} />
+          <ActivityIndicator size="large" color={colors.forest} />
         </View>
       )}
 
@@ -214,7 +214,7 @@ export default function WebScreen({ path: pathProp, title: titleProp, camera: ca
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  web: { flex: 1, backgroundColor: '#0B0B0B' },
+  web: { flex: 1, backgroundColor: colors.background },
   cover: {
     position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
     alignItems: 'center',
@@ -223,6 +223,6 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   errorText: { textAlign: 'center', marginBottom: spacing.lg },
-  retry: { backgroundColor: colors.gold, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.md },
+  retry: { backgroundColor: colors.gold, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.md, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   retryText: { color: colors.navy, fontWeight: '700', fontSize: 16 },
 });

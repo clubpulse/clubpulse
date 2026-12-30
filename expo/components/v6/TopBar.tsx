@@ -50,14 +50,14 @@ export function TopBar({ onOpenWeb }: { onOpenWeb?: (path: string, title: string
 
   const links: Link[] = [
     ...(role === 'coach' ? [
-      { label: 'Payouts and Pricing', sub: 'Price sheets, marketplace fee and UK bank', icon: 'card-outline' as Icon, color: C.lime, go: () => web('/coach/payouts', 'Payouts & Pricing') },
-      { label: 'Form Guide', sub: 'Every student, one view', icon: 'analytics-outline' as Icon, color: '#FFFFFF', go: () => go('/(tabs)/students') },
-      { label: 'Qualifications and Enhanced DBS', sub: 'Your checks and certificates', icon: 'shield-checkmark-outline' as Icon, color: C.lime, go: () => web('/qualifications', 'Qualifications') },
+      { label: 'Payouts and Pricing', sub: 'Price sheets, marketplace fee and UK bank', icon: 'card-outline' as Icon, color: '#10251E', go: () => web('/coach/payouts', 'Payouts & Pricing') },
+      { label: 'Form Guide', sub: 'Every student, one view', icon: 'analytics-outline' as Icon, color: '#101211', go: () => go('/(tabs)/students') },
+      { label: 'Qualifications and Enhanced DBS', sub: 'Your checks and certificates', icon: 'shield-checkmark-outline' as Icon, color: '#10251E', go: () => web('/qualifications', 'Qualifications') },
     ] : []),
-    { label: 'Profile', sub: 'Name, roles, privacy and account', icon: 'person-outline', color: '#FFFFFF', go: () => go('/(tabs)/profile') },
-    { label: 'Scores wallet', sub: 'Balance, rewards and redemptions', icon: 'wallet-outline', color: '#FFFFFF', go: () => go('/launch-scores') },
-    { label: 'Safeguarding', sub: 'Policies, consent and Report a Concern', icon: 'shield-outline', color: C.lime, go: () => go('/safeguarding') },
-    { label: 'Sign out', sub: 'Shows the app sign-in screen', icon: 'log-out-outline', color: '#FFFFFF', go: confirmSignOut },
+    { label: 'Profile', sub: 'Name, roles, privacy and account', icon: 'person-outline', color: '#101211', go: () => go('/(tabs)/profile') },
+    { label: 'Scores wallet', sub: 'Balance, rewards and redemptions', icon: 'wallet-outline', color: '#101211', go: () => go('/launch-scores') },
+    { label: 'Safeguarding', sub: 'Policies, consent and Report a Concern', icon: 'shield-outline', color: '#10251E', go: () => go('/safeguarding') },
+    { label: 'Sign out', sub: 'Shows the app sign-in screen', icon: 'log-out-outline', color: '#101211', go: confirmSignOut },
   ];
 
   return (
@@ -81,20 +81,20 @@ export function TopBar({ onOpenWeb }: { onOpenWeb?: (path: string, title: string
             <ScrollView contentContainerStyle={{ gap: 14 }} showsVerticalScrollIndicator={false}>
               <View style={s.sheetHead}>
                 <Text style={s.sheetTitle} accessibilityRole="header">Account and roles</Text>
-                <Pressable onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel="Close" style={s.close}><Ionicons name="close" size={18} color="#FFFFFF" /></Pressable>
+                <Pressable onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel="Close" style={s.close}><Ionicons name="close" size={18} color="#101211" /></Pressable>
               </View>
               <Text style={s.kicker}>ACTIVE ROLES · ONE ACCOUNT</Text>
               <View style={{ gap: 8 }}>
                 {pages.map((r) => {
                   const on = r === role;
                   return (
-                    <Pressable key={r} onPress={() => pick(r)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[s.role, { borderColor: on ? C.lime : C.line, backgroundColor: on ? 'rgba(198,255,26,0.08)' : C.ink }]}>
+                    <Pressable key={r} onPress={() => pick(r)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[s.role, { borderColor: on ? '#10251E' : C.line, backgroundColor: on ? 'rgba(198,255,26,0.18)' : '#FFFFFF' }]}>
                       <View style={[s.dot, { backgroundColor: ROLE_COLOUR[r] }]} />
                       <View style={{ flex: 1 }}>
                         <Text style={s.roleName}>{ROLE_NAME[r]}</Text>
                         <Text style={s.roleSub}>{ROLE_SUB[r]}</Text>
                       </View>
-                      {on && <Ionicons name="checkmark" size={18} color={C.lime} />}
+                      {on && <Ionicons name="checkmark" size={18} color="#10251E" />}
                     </Pressable>
                   );
                 })}
@@ -122,7 +122,7 @@ export function TopBar({ onOpenWeb }: { onOpenWeb?: (path: string, title: string
 
 const s = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, backgroundColor: C.ink, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingLeft: 4, paddingRight: 14, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: C.card, maxWidth: '58%', flexShrink: 1 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingLeft: 4, paddingRight: 14, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: '#121A36', maxWidth: '58%', flexShrink: 1 },
   avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 15, fontWeight: '800', color: C.ink },
   pillText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF', flexShrink: 1 },
@@ -130,19 +130,19 @@ const s = StyleSheet.create({
   scoresText: { fontFamily: display.heavy, fontSize: 18, color: C.ink, fontVariant: ['tabular-nums'], letterSpacing: -0.2 },
   scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(6,10,24,0.66)' },
   sheetWrap: { flex: 1, justifyContent: 'flex-end' },
-  sheet: { maxHeight: '86%', backgroundColor: C.card, borderTopLeftRadius: 12, borderTopRightRadius: 12, borderWidth: 0, borderColor: C.line, padding: 20 },
+  sheet: { maxHeight: '86%', backgroundColor: '#F5F4EF', borderTopLeftRadius: 0, borderTopRightRadius: 0, borderWidth: 0, borderColor: C.line, padding: 20 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sheetTitle: { fontFamily: display.heavy, fontSize: 28, color: '#FFFFFF', letterSpacing: -0.2, textTransform: 'uppercase' },
-  close: { width: 40, height: 40, borderRadius: 10, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
-  kicker: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.8, color: 'rgba(255,255,255,0.75)' },
-  role: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1 },
+  sheetTitle: { fontFamily: display.heavy, fontSize: 28, color: '#101211', letterSpacing: -0.2, textTransform: 'uppercase' },
+  close: { width: 44, height: 44, borderRadius: 4, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  kicker: { fontFamily: display.bold, fontSize: 14, letterSpacing: 0.8, color: '#3d4440' },
+  role: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, borderRadius: 4, borderWidth: 1 },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  roleName: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-  roleSub: { fontSize: 12, color: 'rgba(255,255,255,0.75)' },
+  roleName: { fontSize: 15, fontWeight: '700', color: '#101211' },
+  roleSub: { fontSize: 12, color: '#3d4440' },
   links: { borderTopWidth: 1, borderTopColor: C.line },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' },
-  linkTitle: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
-  linkSub: { fontSize: 12, color: 'rgba(255,255,255,0.75)' },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: 1, borderBottomColor: 'rgba(16,18,17,0.12)' },
+  linkTitle: { fontSize: 14, fontWeight: '600', color: '#101211' },
+  linkSub: { fontSize: 12, color: '#3d4440' },
   linkTag: { fontSize: 12, fontWeight: '700' },
-  foot: { fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.72)' },
+  foot: { fontSize: 12, lineHeight: 18, color: '#3d4440' },
 });

@@ -108,14 +108,14 @@ export default async function ScratchCardsPage() {
                 <span aria-hidden>{PRIZE_ICON[prize.type ?? ''] ?? 'party-popper'}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#fff' }}>{prize.label ?? 'Prize'}</p>
-                  <p style={{ ...muted, fontSize: '11px' }}>{c.scratched_at ? formatDate(c.scratched_at) : ''}</p>
+                  <p style={{ ...muted, fontSize: '12px' }}>{c.scratched_at ? formatDate(c.scratched_at) : ''}</p>
                   {c.voucher_token && (
                     <p style={{ margin: '6px 0 0', fontFamily: 'monospace', fontSize: '13px', color: '#fff', wordBreak: 'break-all', userSelect: 'all' }}>{c.voucher_token}</p>
                   )}
-                  {c.voucher_token && c.voucher_instructions && <p style={{ ...muted, fontSize: '11px', marginTop: '2px' }}>{c.voucher_instructions}</p>}
+                  {c.voucher_token && c.voucher_instructions && <p style={{ ...muted, fontSize: '12px', marginTop: '2px' }}>{c.voucher_instructions}</p>}
                 </div>
                 {waiting && (
-                  <span style={{ fontSize: '11px', color: '#C6FF1A', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: '12px', color: '#C6FF1A', whiteSpace: 'nowrap' }}>
                     {prize.type === 'club_reward' ? 'Claim at the club' : 'Being issued'}
                   </span>
                 )}

@@ -59,9 +59,14 @@ describe('header logo is big enough for the dotted ring to stay clear', () => {
     expect(Number(m?.[2])).toBeGreaterThanOrEqual(36);
   });
   it('footer and legal headers use the larger size too', () => {
-    for (const f of ['src/components/marketing/MarketingFooter.tsx', 'src/components/legal/LegalPage.tsx']) {
+    for (const f of ['src/components/marketing/MarketingFooter.tsx']) {
       const h = Number(/<BrandLogo variant="horizontal" height=\{(\d+)\}/.exec(readFileSync(join(process.cwd(), f), 'utf8'))?.[1]);
       expect(widthOf(h)).toBeGreaterThanOrEqual(140);
     }
+  });
+  // Legal pages now take their header from the public shell (CR-E), so the logo size is the shell's: 36px high image, about 143px wide.
+  it('legal pages render inside the public shell, whose nav logo is at least 36px high', () => {
+    expect(readFileSync(join(process.cwd(), 'src/components/public/pages/system/LegalDoc.tsx'), 'utf8')).toContain('<PublicShell>');
+    expect(readFileSync(join(process.cwd(), 'src/components/public/public.css'), 'utf8')).toMatch(/\.pub-nav-logo img\{display:block;height:36px/);
   });
 });

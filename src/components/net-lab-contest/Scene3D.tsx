@@ -178,13 +178,13 @@ export function Scene3D(props: Props) {
           <img src={frameSrc} alt="The front foot, from your clip" className="absolute bottom-2 right-2 w-[34%] rounded-xl ring-1 ring-white/40" />
         )}
         {(labels || mode === 'drs') && tier !== 'still' && tags.filter((t) => t.on).map((t) => (
-          <span key={t.id} className={`pointer-events-none absolute -translate-x-1/2 whitespace-nowrap font-semibold text-white [text-shadow:0_0_3px_#0A1024,0_0_3px_#0A1024] ${t.id === 'impact' ? 'rounded-full bg-[#0A1024]/80 px-2.5 py-1 text-[11px] ring-1 ring-white/20' : 'text-[10px]'}`}
+          <span key={t.id} className={`pointer-events-none absolute -translate-x-1/2 whitespace-nowrap font-semibold text-white [text-shadow:0_0_3px_#0A1024,0_0_3px_#0A1024] ${t.id === 'impact' ? 'rounded-full bg-[#0A1024]/80 px-2.5 py-1 text-xs ring-1 ring-white/20' : 'text-xs'}`}
             style={{ left: `${mx(t.x) * 100}%`, top: `${t.y * 100}%`, marginTop: 6 }}>{t.text}</span>
         ))}
         {banner && (
           <div aria-hidden className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-full bg-[#0A1024]/85 px-3 py-1.5 text-sm text-white ring-1 ring-white/15">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: banner.c }} />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A4ACC6]">{banner.k}</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A4ACC6]">{banner.k}</span>
             <span className="font-extrabold capitalize">{banner.v}</span>
           </div>
         )}

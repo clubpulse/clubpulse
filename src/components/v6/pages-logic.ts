@@ -2,6 +2,7 @@
 // @ts-nocheck
 /* View-model logic for FAQ, Safeguarding, Scores and Pricing, lifted from the design (renderVals) with state passed in. */
 import { SUSite } from "./site-content";
+import { SCORES_PER_GBP } from "@/lib/types/scores";
 
 export function faqVals(s, set) {
 
@@ -20,7 +21,7 @@ export function faqVals(s, set) {
       ['Pricing, Club 20% and Scores', [
         ['How does billing work?', 'Paid plans are month on month through Square UK. Cancel anytime. Create your free account first, then continue to Square checkout. Your plan unlocks instantly.'],
         ['How does the Club 20% saving work?', 'It is verified at sign-up through your club invite link, club code or club admin approval, and ends if the club plan ends or you leave the club.'],
-        ['Can I combine savings?', 'Yes. The verified club saving stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores. 500 Scores = £1, and the total never goes below £0.']]],
+        ['Can I combine savings?', 'Yes. The verified club saving stacks with promo codes and Scores in this order: base price, minus 20% club, minus promo code, minus Scores. 100 Scores = £1, and the total never goes below £0.']]],
       ['Coaches and small-group sessions', [
         ['How do coaches set prices?', 'Coaches keep two price sheets, one for Analysis reviews and one for 1-to-1 coaching. Every price has a £10 minimum, with a suggested UK guide shown alongside.'],
         ['Who pays the 5% SHIFTUP fee?', 'By default the coach pays it. Coaches can switch any sheet to a 50 / 50 split or to the parent or player paying it.'],
@@ -37,7 +38,7 @@ export function safeVals(s, set) {
       { t: 'No direct adult-to-child messaging', b: 'All communication with juniors routes through the verified parent or the club admin. There are no private adult-to-junior chats.', d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM9 9l6 6M15 9l-6 6' },
       { t: 'Age-banded spaces', b: 'Junior spaces stay strictly age-banded and separate from senior spaces.', d: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
       { t: 'DBS-verified coaches only', b: 'Every marketplace coach passes DBS verification before they appear in search or take a booking.', d: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5' },
-      { t: 'Private clips, no junior wellness pressure', b: 'Uploaded clips stay private unless shared. Wellness and soreness tracking are never shown on junior accounts.', d: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4' },
+      { t: 'Private clips, no junior wellness pressure', b: 'Uploaded clips stay private unless shared. Junior Wellness is age-appropriate and subject to applicable parental consent and safeguarding controls.', d: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4' },
       { t: 'Report a concern', b: 'One tap, always free. Reports go to the club safeguarding officer and SHIFTUP Admin.', d: 'M4 22V4M4 4h13l-2 4 2 4H4' }] };
   
 }
@@ -50,7 +51,7 @@ export function scoresVals(s, set) {
       players: [['Film and upload a clip', '+50 per clip', D.clip], ['Finish Academy lessons and Net Lab drills', '+40 per lesson', D.cap], ['Join Net Challenges', '+100 per challenge', D.star], ['Keep a weekly training streak', '+75 per week', D.fire], ['Invite teammates', '+250 per friend', D.user]],
       coaches: [['Complete clip reviews on time', '+100 per review', D.clip], ['Deliver 1-to-1 and small-group sessions', '+80 per session', D.cal], ['Keep DBS and profile up to date', '+150 per renewal', D.shield], ['Refer clubs or players', '+250 per referral', D.user]],
       parents: [['Link junior accounts', '+200 per junior', D.link], ['Stay active in Club and Parents spaces', '+20 per post', D.chat], ['Refer club families', '+250 per family', D.user]] };
-    const base = 1380, f = n => '£' + (n / 500).toFixed(2), c = n => n.toLocaleString('en-GB');
+    const base = 1380, f = n => '£' + (n / SCORES_PER_GBP).toFixed(2), c = n => n.toLocaleString('en-GB');
     const T = [['Free', 1], ['Pro', 2], ['Elite', 3], ['Legend', 4]];
     return {
       roleTabs: [['players', 'Players'], ['coaches', 'Coaches'], ['parents', 'Parents']].map(([k, label]) => { const on = s.role === k; return { label, sel: String(on), go: () => set({ role: k }), bg: on ? '#C6FF1A' : 'transparent', fg: on ? '#0A1024' : 'rgba(255,255,255,.85)' }; }),

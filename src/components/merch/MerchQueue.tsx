@@ -30,7 +30,7 @@ function OrderRow({ order }: { order: MerchOrder }) {
         <p style={{ ...muted, fontSize: '12px', userSelect: 'all', whiteSpace: 'pre-line', color: 'rgba(255,255,255,0.75)', marginTop: '4px' }}>
           {addressLines(order.delivery).join('\n')}
         </p>
-        <p style={{ ...muted, fontSize: '11px', marginTop: '4px' }}>
+        <p style={{ ...muted, fontSize: '12px', marginTop: '4px' }}>
           Account: {order.player_name} · {order.email ?? 'no email on file'} · {formatDate(order.ordered_at)}
           {order.state === 'ordered' ? ' · ordered from supplier' : ''}
         </p>

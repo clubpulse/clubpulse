@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Card } from '../components/Card';
 import { api, ApiError, type SportingSoul } from '../lib/api';
-import { colors, display, fonts, radius, spacing } from '../constants/theme';
+import { colors, display, fonts, spacing } from '../constants/theme';
 
 export default function SportingSoulScreen() {
   const router = useRouter();
@@ -28,7 +28,7 @@ export default function SportingSoulScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={fonts.heading}>My Sporting Soul</Text>
+        <Text style={fonts.heading} accessibilityRole="header">My Sporting Soul</Text>
 
         {!soul && (
           <Text style={fonts.small}>
@@ -44,15 +44,15 @@ export default function SportingSoulScreen() {
             </Card>
             <Text style={styles.narrative}>{soul.narrative}</Text>
             <Card>
-              <Text style={[fonts.small, { color: colors.gold, letterSpacing: 1 }]}>YOUR REWARD</Text>
+              <Text style={[fonts.small, { color: colors.forest, letterSpacing: 1 }]}>YOUR REWARD</Text>
               <Text style={[fonts.regular, { marginTop: spacing.xs }]}>{soul.rewardTrigger}</Text>
             </Card>
           </>
         )}
 
-        {error && <Text style={{ color: colors.danger }}>{error}</Text>}
+        {error && <Text style={{ color: colors.danger }} accessibilityLiveRegion="polite">{error}</Text>}
 
-        <Pressable onPress={generate} disabled={loading} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
+        <Pressable onPress={generate} disabled={loading} accessibilityRole="button" accessibilityState={{ disabled: loading, busy: loading }} style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
           {loading ? <ActivityIndicator color={colors.navy} /> : <Text style={styles.buttonText}>{soul ? 'Write it again' : 'Write my story'}</Text>}
         </Pressable>
         <View style={{ height: spacing.xxl }} />
@@ -62,11 +62,11 @@ export default function SportingSoulScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.navy },
+  safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.lg },
-  headline: { color: colors.gold, fontFamily: display.heavy, fontSize: 23 },
+  headline: { color: colors.forest, fontFamily: display.heavy, fontSize: 23 },
   achievement: { ...fonts.regular, marginTop: spacing.sm },
   narrative: { ...fonts.regular, lineHeight: 24 },
-  button: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: spacing.lg, alignItems: 'center' },
+  button: { backgroundColor: colors.gold, borderRadius: 8, minHeight: 48, paddingVertical: spacing.md, alignItems: 'center', justifyContent: 'center' },
   buttonText: { color: colors.navy, fontWeight: '700', fontSize: 16 },
 });

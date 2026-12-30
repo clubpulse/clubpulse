@@ -47,7 +47,7 @@ export default async function AnalysePage({ searchParams }: { searchParams: Prom
       {initialTab === 'pose' && part !== 'pose' && (
         <nav aria-label="Fielding" data-analysis-types style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
           {FIELDING_TYPES.map((t) => (
-            <Link key={t} href={`/analyse?type=${t}`} prefetch={true} style={{ padding: '8px 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.2)', color: '#fff', textDecoration: 'none', fontWeight: 600, fontSize: 14 }}>{FIELDING_LABELS[t]}</Link>
+            <Link key={t} href={`/analyse?type=${t}`} prefetch={true} style={{ padding: '8px 14px', borderRadius: 4, border: '1px solid rgba(16,18,17,0.22)', color: '#101211', textDecoration: 'none', fontWeight: 600, fontSize: 14 }}>{FIELDING_LABELS[t]}</Link>
           ))}
         </nav>
       )}

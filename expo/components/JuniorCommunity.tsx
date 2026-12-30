@@ -39,7 +39,7 @@ export function JuniorCommunity({ tint }: { tint: string }) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: display.heavy, fontSize: 24, color: colors.white, letterSpacing: -0.4, marginTop: spacing.sm, marginBottom: 6 },
-  btn: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.lg },
+  title: { fontFamily: display.heavy, fontSize: 24, color: colors.text, letterSpacing: -0.4, marginTop: spacing.sm, marginBottom: 6 },
+  btn: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', borderRadius: radius.md, paddingHorizontal: 18, paddingVertical: 12, marginTop: spacing.lg },
   btnText: { fontSize: 14, fontWeight: '800', color: '#0A1024' },
 });

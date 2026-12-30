@@ -105,7 +105,7 @@ function WeekView({ item }: { item: Week }) {
 
       <Pressable onPress={toggle} accessibilityRole="checkbox" accessibilityState={{ checked: done }} style={[styles.tick, done && { borderColor: PINK, backgroundColor: 'rgba(244,114,182,0.10)' }]}>
         <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={done ? PINK : (colors.textMuted as string)} />
-        <Text style={[styles.pointText, { color: colors.white, fontWeight: '700' }]}>{done ? `Week ${item.week} done` : `Mark week ${item.week} as done`}</Text>
+        <Text style={[styles.pointText, { color: colors.text, fontWeight: '700' }]}>{done ? `Week ${item.week} done` : `Mark week ${item.week} as done`}</Text>
       </Pressable>
       <Text style={styles.earn}>★ Finishing a week counts towards your Run Chase tasks.</Text>
     </>
@@ -123,7 +123,7 @@ function Ticks({ intro, items }: { intro: string; items: string[] }) {
           <Pressable key={text} onPress={() => setDone((d) => { const n = new Set(d); if (on) n.delete(i); else n.add(i); return n; })}
             accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={[styles.tick, on && { borderColor: PINK, backgroundColor: 'rgba(244,114,182,0.10)' }]}>
             <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? PINK : (colors.textMuted as string)} />
-            <Text style={[styles.pointText, on && { color: colors.white }]}>{text}</Text>
+            <Text style={[styles.pointText, on && { color: colors.text }]}>{text}</Text>
           </Pressable>
         );
       })}
@@ -193,7 +193,7 @@ function Player({ item }: { item: Guided }) {
               <Ionicons name={running ? 'pause' : 'play'} size={20} color="#0A1024" />
               <Text style={styles.primaryText}>{running ? 'Pause' : index === 0 && left === item.steps[0].seconds ? 'Start' : 'Carry on'}</Text>
             </Pressable>
-            <Pressable onPress={skip} accessibilityRole="button" accessibilityLabel="Next step" style={styles.ghost}><Ionicons name="play-skip-forward" size={20} color={colors.white} /></Pressable>
+            <Pressable onPress={skip} accessibilityRole="button" accessibilityLabel="Next step" style={styles.ghost}><Ionicons name="play-skip-forward" size={20} color={colors.text} /></Pressable>
           </>
         )}
       </View>
@@ -204,31 +204,31 @@ function Player({ item }: { item: Guided }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  title: { fontFamily: display.heavy, fontSize: 26, lineHeight: 32, color: colors.white, letterSpacing: -0.4 },
+  title: { fontFamily: display.heavy, fontSize: 26, lineHeight: 32, color: colors.text, letterSpacing: -0.4 },
   summary: { fontSize: 15, lineHeight: 22, color: colors.textMuted as string },
   para: { fontSize: 16, lineHeight: 25, color: colors.text },
   box: { borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(244,114,182,0.4)', backgroundColor: 'rgba(244,114,182,0.08)', padding: spacing.lg, gap: spacing.sm },
-  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: PINK },
+  eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, color: PINK },
   point: { flexDirection: 'row', gap: spacing.sm },
   dot: { color: PINK, fontSize: 16, lineHeight: 22, minWidth: 14 },
-  drillTitle: { fontFamily: display.bold, fontSize: 17, color: colors.white },
+  drillTitle: { fontFamily: display.bold, fontSize: 17, color: colors.text },
   daily: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(244,114,182,0.45)', padding: spacing.lg },
   pointText: { flex: 1, fontSize: 15, lineHeight: 22, color: colors.text },
   tip: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg },
   tipNumber: { fontFamily: display.heavy, fontSize: 18, color: PINK, width: 22 },
   tick: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', minHeight: 56, backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  earn: { fontSize: 13, fontWeight: '600', color: colors.gold, textAlign: 'center' },
+  earn: { fontSize: 13, fontWeight: '600', color: colors.forest, textAlign: 'center' },
   note: { fontSize: 12.5, color: colors.textSubtle, textAlign: 'center', marginTop: spacing.md },
   support: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(244,114,182,0.45)' },
-  supportText: { fontSize: 14, fontWeight: '600', color: colors.white },
+  supportText: { fontSize: 14, fontWeight: '600', color: colors.text },
   player: { alignItems: 'center', gap: spacing.md, backgroundColor: colors.navyLight, borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(244,114,182,0.3)', paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg },
   circle: { width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(244,114,182,0.18)', borderWidth: 2, borderColor: PINK, alignItems: 'center', justifyContent: 'center', marginVertical: spacing.lg },
-  count: { fontFamily: display.heavy, fontSize: 44, color: colors.white },
-  say: { fontSize: 18, lineHeight: 26, color: colors.white, textAlign: 'center', minHeight: 78, fontWeight: '600' },
-  track: { alignSelf: 'stretch', height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
+  count: { fontFamily: display.heavy, fontSize: 44, color: colors.text },
+  say: { fontSize: 18, lineHeight: 26, color: colors.text, textAlign: 'center', minHeight: 78, fontWeight: '600' },
+  track: { alignSelf: 'stretch', height: 6, borderRadius: 3, backgroundColor: 'rgba(16,18,17,0.12)', overflow: 'hidden' },
   fill: { height: 6, backgroundColor: PINK },
   controls: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
   primary: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: PINK, borderRadius: radius.pill, paddingHorizontal: 28, minHeight: 52 },
   primaryText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
-  ghost: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  ghost: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)', alignItems: 'center', justifyContent: 'center' },
 });

@@ -41,7 +41,7 @@ function DocCard({ doc }: { doc: ClubDocument }) {
             </span>
             {doc.version && (
               <span style={{
-                fontSize: '11px',
+                fontSize: '12px',
                 padding: '1px 7px',
                 borderRadius: '20px',
                 background: 'rgba(255,255,255,0.08)',
@@ -53,7 +53,7 @@ function DocCard({ doc }: { doc: ClubDocument }) {
             )}
             {doc.is_mandatory && (
               <span style={{
-                fontSize: '10px',
+                fontSize: '12px',
                 padding: '1px 7px',
                 borderRadius: '20px',
                 background: 'rgba(239,68,68,0.15)',
@@ -146,7 +146,7 @@ export default async function DocumentsPage() {
           letterSpacing: '-0.3px',
         }}>Club Documents</h1>
         <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.72)' }}>
-          Official club documents — constitutions, policies and meeting minutes.
+          Official club documents: constitutions, policies and meeting minutes.
         </p>
       </div>
 
@@ -192,7 +192,7 @@ export default async function DocumentsPage() {
                         </span>
                         {doc.version && (
                           <span style={{
-                            fontSize: '11px',
+                            fontSize: '12px',
                             padding: '1px 7px',
                             borderRadius: '20px',
                             background: 'rgba(255,255,255,0.08)',
@@ -272,7 +272,7 @@ export default async function DocumentsPage() {
                   <span><Glyph e={cat.emoji} /></span>
                   {cat.label}
                   <span style={{
-                    fontSize: '11px',
+                    fontSize: '12px',
                     fontWeight: 400,
                     color: 'rgba(255,255,255,0.72)',
                     background: 'rgba(255,255,255,0.07)',

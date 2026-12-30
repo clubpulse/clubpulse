@@ -39,7 +39,7 @@ export function ScoresView() {
               <b>{n}</b> <span style={{ color: '#C6FF1A', fontWeight: 800 }}>{m}x</span>
               <div style={{ fontFamily: 'var(--font-syne)', fontWeight: 800, fontSize: 32, marginTop: 8 }}>{(BASE * m).toLocaleString('en-GB')}</div>
               <div style={{ fontSize: 13, color: 'rgba(255,255,255,.8)' }}>Scores a month</div>
-              <div style={{ marginTop: 8, fontWeight: 700 }}>£{((BASE * m) / 500).toFixed(2)} in savings</div>
+              <div style={{ marginTop: 8, fontWeight: 700 }}>£{((BASE * m) / 100).toFixed(2)} in savings</div>
             </div>
           ))}
         </div>

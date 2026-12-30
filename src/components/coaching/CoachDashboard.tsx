@@ -5,9 +5,11 @@
 // source as the phone, an under-18 shows by first name until the DBS check is valid). On the website a coach can also accept or
 // decline a request and mark a confirmed session complete, right on its row.
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AppIcon } from '@/components/app/AppIcon';
+import '@/components/phase08/p8.css';
+import '@/components/phase10c/p10c.css';
 import { PageTitle, Note } from '@/components/app/blocks';
 import { completeSession, updateBookingStatus } from '@/lib/actions/coaching';
 import { formatScores } from '@/lib/utils/format';
@@ -17,14 +19,6 @@ type Data = { access: 'full' | 'limited'; today: string; sessions: Booking[] };
 type Which = 'upcoming' | 'past';
 
 const NOT_A_COACH = 'This is for coaches.';
-const LIME = '#C6FF1A';
-const CREAM = '#F0E2BE';
-const TEAL = '#2DD4BF';
-const CHERRY = '#D0112B';
-const PANEL = '#121A36';
-const LINE = 'rgba(255,255,255,0.12)';
-const card: CSSProperties = { background: PANEL, border: `1px solid ${LINE}`, borderRadius: 14 };
-
 const parts = (iso: string) => {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00`);
   if (Number.isNaN(d.getTime())) return { day: '', date: iso.slice(0, 10) };
@@ -32,17 +26,16 @@ const parts = (iso: string) => {
 };
 const statusLabel = (s: string) => (s === 'completed' ? 'DONE' : s === 'confirmed' ? 'BOOKED' : s.toUpperCase());
 
-function Btn({ label, onClick, busy, fill, ink, outline }: { label: string; onClick: () => void; busy: boolean; fill?: string; ink?: string; outline?: boolean }) {
+function Btn({ label, onClick, busy, kind }: { label: string; onClick: () => void; busy: boolean; kind?: 'primary' | 'danger' | 'ok' }) {
   return (
-    <button type="button" onClick={onClick} disabled={busy}
-      style={{ minHeight: 40, padding: '0 16px', borderRadius: 999, border: outline ? '1px solid rgba(255,255,255,0.3)' : 'none', background: outline ? 'transparent' : (fill ?? LIME), color: ink ?? '#0A1024', fontSize: 13, fontWeight: 800, cursor: busy ? 'not-allowed' : 'pointer', opacity: busy ? 0.6 : 1 }}>
+    <button type="button" onClick={onClick} disabled={busy} className={`p10c-btn sm ${kind ?? 'primary'}`}>
       {busy ? 'Working' : label}
     </button>
   );
 }
 
-export function CoachDashboard() {
-  const [data, setData] = useState<Data | null>(null);
+export function CoachDashboard({ fixture }: { fixture?: Data } = {}) {
+  const [data, setData] = useState<Data | null>(fixture ?? null);
   const [error, setError] = useState('');
   const [which, setWhich] = useState<Which>('upcoming');
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -52,6 +45,7 @@ export function CoachDashboard() {
   const [reloads, setReloads] = useState(0);
   const reload = () => setReloads((n) => n + 1);
   useEffect(() => {
+    if (fixture) return;
     let live = true;
     fetch('/api/coach/sessions')
       .then(async (r) => {
@@ -61,7 +55,7 @@ export function CoachDashboard() {
       })
       .catch((e: unknown) => { if (live) setError(e instanceof Error ? e.message : 'Could not load your sessions.'); });
     return () => { live = false; };
-  }, [reloads]);
+  }, [reloads, fixture]);
 
   async function setStatus(id: string, status: 'confirmed' | 'cancelled') {
     setBusy(id);
@@ -87,97 +81,90 @@ export function CoachDashboard() {
   const notACoach = error === NOT_A_COACH;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontFamily: "'Inter', sans-serif" }}>
+    <div className="p8-coach p10c" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <PageTitle tag={data ? `${upcoming.length} UPCOMING` : undefined}>My Sessions</PageTitle>
-      {!data && !error && <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>Loading…</p>}
+      {!data && !error && <p className="p10c-muted" role="status">Loading</p>}
       {notACoach && (
         <>
-          <div style={{ ...card, padding: 14, borderColor: LIME }}>
-            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color: LIME }}>ONE STEP LEFT</div>
-            <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>Finish your coach profile</div>
-            <div style={{ fontSize: 13, lineHeight: 1.45, color: 'rgba(255,255,255,0.78)', marginTop: 4 }}>Your sessions appear here once your profile is set up and someone books you.</div>
+          <div className="p10c-note" data-kind="lime">
+            <b>One step left</b>
+            Finish your coach profile. Your sessions appear here once your profile is set up and someone books you.
           </div>
-          <Link href="/coach" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: 50, padding: '0 22px', borderRadius: 999, background: LIME, color: '#0A1024', fontWeight: 700, fontSize: 15, textDecoration: 'none' }}>Set up my coach profile</Link>
+          <Link href="/coach" className="p10c-btn primary" style={{ alignSelf: 'flex-start' }}>Set up my coach profile</Link>
         </>
       )}
       {!!error && !notACoach && (
-        <div style={{ ...card, padding: 14, borderColor: '#F8509A' }}>
-          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color: '#F8509A' }}>COULD NOT LOAD</div>
-          <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>Your sessions did not load.</div>
-          <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.78)', marginTop: 4 }}>{error}</div>
+        <div className="p10c-note" data-kind="err" role="alert">
+          <b>Could not load</b>
+          Your sessions did not load. {error}
         </div>
       )}
       {data && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-            {([['Upcoming', upcoming.length, '#fff'], ['Past', past.length, '#fff'], ['Scores earned', formatScores(earned), LIME]] as const).map(([l, v, c]) => (
-              <div key={l} style={{ ...card, padding: 12 }}>
-                <div style={{ fontSize: 22, fontWeight: 800, color: c, fontVariantNumeric: 'tabular-nums' }}>{v}</div>
-                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>{l}</div>
+          <div className="p10c-figures">
+            {([['Upcoming', upcoming.length, false], ['Past', past.length, false], ['Scores earned', formatScores(earned), true]] as const).map(([l, v, lime]) => (
+              <div key={l} className="p10c-figure">
+                <b style={lime ? { color: '#C6FF1A' } : undefined}>{v}</b>
+                <span>{l}</span>
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', gap: 8 }} role="group" aria-label="Show">
+          <div className="p10c-actions" role="group" aria-label="Show">
             {(['upcoming', 'past'] as const).map((w) => (
               <button key={w} type="button" onClick={() => setWhich(w)} aria-pressed={which === w}
-                style={{ minHeight: 40, padding: '0 16px', borderRadius: 999, border: `1px solid ${which === w ? LIME : 'rgba(255,255,255,0.2)'}`, background: which === w ? LIME : 'transparent', color: which === w ? '#0A1024' : '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+                className={`p10c-btn sm ${which === w ? 'primary' : ''}`}>
                 {w === 'upcoming' ? 'Upcoming' : 'Past'}
               </button>
             ))}
           </div>
           {shown.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <ul className="p10c-list">
               {shown.map((b) => {
                 const p = parts(b.date);
-                const colour = b.junior ? CREAM : b.status === 'completed' ? TEAL : LIME;
+                const k = b.junior ? '#F0E2BE' : b.status === 'completed' ? '#2DD4BF' : '#C6FF1A';
                 return (
-                  <div key={b.id} style={{ ...card, padding: 12 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ flex: 'none', width: 46, textAlign: 'center' }}>
-                        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: 'rgba(255,255,255,0.72)' }}>{p.day}</div>
-                        <div style={{ fontSize: 14, fontWeight: 800 }}>{p.date}</div>
+                  <li key={b.id} className="p10c-plate p10c-pad">
+                    <div className="p10c-row" style={{ ['--k' as string]: k }}>
+                      <div>
+                        <b>{b.title} · {b.player}</b>
+                        <small>{p.day} {p.date}{b.time ? ` · ${b.time.slice(0, 5)}` : ''} · {b.junior ? 'Under 18, via parent' : 'Direct'}</small>
                       </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 14, fontWeight: 600 }}>{b.title} · {b.player}</div>
-                        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 2 }}>{b.time ? `${b.time.slice(0, 5)} · ` : ''}{b.junior ? 'Under 18, via parent' : 'Direct'}</div>
-                      </div>
-                      <span style={{ flex: 'none', fontSize: 12, fontWeight: 700, color: colour }}>{statusLabel(b.status)}</span>
+                      <span className="p10c-tag" data-kind={b.status === 'completed' ? 'ok' : b.status === 'pending' ? 'warn' : undefined}>{statusLabel(b.status)}</span>
                     </div>
                     {which === 'upcoming' && b.status === 'pending' && (
-                      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                      <div className="p10c-actions" style={{ marginTop: 10 }}>
                         <Btn label="Accept" busy={busy === b.id} onClick={() => setStatus(b.id, 'confirmed')} />
-                        <Btn label="Decline" busy={busy === b.id} fill={CHERRY} ink="#FFFFFF" onClick={() => setStatus(b.id, 'cancelled')} />
+                        <Btn label="Decline" busy={busy === b.id} kind="danger" onClick={() => setStatus(b.id, 'cancelled')} />
                       </div>
                     )}
                     {which === 'upcoming' && b.status === 'confirmed' && (
                       <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <textarea placeholder="Optional coach notes" rows={2} value={notes[b.id] ?? ''} onChange={(e) => setNotes((n) => ({ ...n, [b.id]: e.target.value }))}
-                          style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 10, background: '#0A1024', border: `1px solid ${LINE}`, color: '#fff', fontSize: 13, fontFamily: "'Inter', sans-serif" }} />
-                        <div><Btn label="Mark complete" busy={busy === b.id} fill={CREAM} onClick={() => complete(b.id)} /></div>
+                        <textarea className="p10c-field" aria-label="Optional coach notes" placeholder="Optional coach notes" rows={2} value={notes[b.id] ?? ''} onChange={(e) => setNotes((n) => ({ ...n, [b.id]: e.target.value }))} />
+                        <div><Btn label="Mark complete" busy={busy === b.id} kind="ok" onClick={() => complete(b.id)} /></div>
                       </div>
                     )}
-                    {messages[b.id] && <p role="status" style={{ margin: '8px 0 0', fontSize: 12, color: messages[b.id].startsWith('Completed') ? LIME : '#F8509A' }}>{messages[b.id]}</p>}
-                  </div>
+                    {messages[b.id] && <p role="status" className="p10c-status" data-kind={messages[b.id].startsWith('Completed') ? 'ok' : 'err'} style={{ marginTop: 8 }}>{messages[b.id]}</p>}
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           ) : (
-            <div style={{ ...card, padding: 14, borderColor: LIME }}>
-              <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color: LIME }}>{which === 'upcoming' ? 'NOTHING BOOKED' : 'NO PAST SESSIONS'}</div>
-              <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>{which === 'upcoming' ? 'New bookings appear here.' : 'Finished sessions appear here.'}</div>
+            <div className="p10c-note" data-kind="lime">
+              <b>{which === 'upcoming' ? 'Nothing booked' : 'No past sessions'}</b>
+              {which === 'upcoming' ? 'New bookings appear here.' : 'Finished sessions appear here.'}
             </div>
           )}
-          <h2 style={{ margin: '6px 0 0', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 20, letterSpacing: '-0.02em' }}>Manage</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
+          <h2 className="p10c-h2">Manage</h2>
+          <div className="p10c-grid">
             {([
-              ['LISTINGS', 'My sessions', 'Create and edit', LIME, '/coaching?tab=coach', 'cal'],
-              ['GROUPS', 'Small-Group Sessions', 'Up to six players', TEAL, '/small-group', 'users'],
-              ['PAYOUTS', 'Prices and earnings', 'Your two price sheets', CREAM, '/coach/payouts', 'coins'],
-            ] as const).map(([label, title, sub, color, href, icon]) => (
-              <Link key={label} href={href} style={{ ...card, padding: 14, display: 'flex', flexDirection: 'column', gap: 6, color: '#fff', textDecoration: 'none', minHeight: 110 }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color }}><AppIcon name={icon} size={16} stroke={1.8} draw={false} />{label}</span>
-                <span style={{ fontSize: 15, fontWeight: 700 }}>{title}</span>
-                <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>{sub}</span>
+              ['LISTINGS', 'My sessions', 'Create and edit', '/coaching?tab=coach', 'cal'],
+              ['GROUPS', 'Small-Group Sessions', 'Up to six players', '/small-group', 'users'],
+              ['PAYOUTS', 'Prices and earnings', 'Your two price sheets', '/coach/payouts', 'coins'],
+            ] as const).map(([label, title, sub, href, icon]) => (
+              <Link key={label} href={href} className="p10c-card">
+                <span className="sub" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><AppIcon name={icon} size={16} stroke={1.8} draw={false} />{label}</span>
+                <span className="name">{title}</span>
+                <span className="sub">{sub}</span>
               </Link>
             ))}
           </div>

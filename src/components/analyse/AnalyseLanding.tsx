@@ -1,108 +1,35 @@
-import { Glyph } from '@/components/icons/Glyph';
-import Link from 'next/link';
-import { BrandLogo } from '@/components/brand/BrandLogo';
+import { PublicShell, Band, Wrap, Display, Eyebrow, Lede, Btn, PitchPlan, Trajectory, Caption } from '@/components/public';
+import '@/components/public/pages/system/system.css';
 
-const GOLD = '#C6FF1A';
-const CRIMSON = '#C6FF1A';
-
-const FEATURES = [
-  { icon: 'direct-hit', text: 'Bowling & batting analysis' },
-  { icon: 'camera', text: 'Works on any phone or laptop camera' },
-  { icon: 'bone', text: '33-point body tracking' },
-  { icon: 'bar-chart', text: 'A score and tips on what to work on' },
-];
-
-const SAMPLE_SCORE = 87;
-
-// Static sample result: a gold progress ring around the score
-function ScoreRing() {
-  const radius = 70;
-  const circumference = 2 * Math.PI * radius;
-
-  return (
-    <div className="relative mx-auto aspect-square w-56 max-w-full sm:w-64">
-      <div className="absolute inset-6 rounded-full blur-3xl" style={{ background: 'rgba(198,255,26,0.40)' }} aria-hidden />
-      <svg viewBox="0 0 180 180" className="relative h-full w-full -rotate-90" aria-hidden>
-        <circle cx="90" cy="90" r={radius} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="12" />
-        <circle
-          cx="90"
-          cy="90"
-          r={radius}
-          fill="none"
-          stroke={GOLD}
-          strokeWidth="12"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - SAMPLE_SCORE / 100)}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center" role="img"
-        aria-label={`Example technique score: ${SAMPLE_SCORE} out of 100`}>
-        <span className="text-6xl font-bold leading-none tracking-tight" style={{ color: GOLD }}>{SAMPLE_SCORE}</span>
-        <span className="mt-2 text-xs font-medium uppercase tracking-widest text-neutral-500">out of 100</span>
-      </div>
-    </div>
-  );
-}
+// Public landing for /analyse when signed out. The copy, including the standing note that Coach AI is not biomechanically
+// validated, is the existing copy. The score ring is an example only and is labelled as one.
+const FEATURES = ['Bowling & batting analysis', 'Works on any phone or laptop camera', '33-point body tracking', 'A score and tips on what to work on'];
 
 export function AnalyseLanding() {
   return (
-    <div className="min-h-screen bg-[#0B0B0B] text-white" style={{ fontFamily: "'Inter', sans-serif" }}>
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6">
-        <Link href="/" className="flex items-center gap-2.5 no-underline">
-          <BrandLogo variant="horizontal" height={34} />
-        </Link>
-        <Link href="/auth/sign-in?redirectTo=/analyse" className="text-sm font-medium text-neutral-400 hover:text-white">
-          Sign in
-        </Link>
-      </header>
-
-      <main className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-8 md:grid-cols-[1.2fr_1fr] md:pt-16">
-        <div>
-          <span className="mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider"
-            style={{ borderColor: 'rgba(198,255,26,0.40)', background: 'rgba(198,255,26,0.14)', color: GOLD }}>
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: CRIMSON }} aria-hidden />
-            SHIFTUP Analyse
-          </span>
-
-          <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-            Check your <span style={{ color: GOLD }}>technique on video</span>
-          </h1>
-
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-400 sm:text-lg">
-            Film your bowling action or batting technique and see what to work on. The app tracks 33 points on your body and gives a score out of 100. Coach AI is still in development and has not been biomechanically validated.
-          </p>
-
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {FEATURES.map((feature) => (
-              <li key={feature.text}
-                className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-[#111] px-4 py-3 text-sm text-neutral-200">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-base"
-                  style={{ background: 'rgba(198,255,26,0.18)' }} aria-hidden><Glyph e={feature.icon} /></span>
-                {feature.text}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/auth/sign-up"
-              className="inline-flex items-center rounded-xl px-7 py-3.5 text-[15px] font-semibold text-[#0A1024] transition hover:brightness-110"
-              style={{ background: CRIMSON }}>
-              Start on Free
-            </Link>
-            <Link href="/auth/sign-in?redirectTo=/analyse"
-              className="inline-flex items-center rounded-xl border border-white/15 px-7 py-3.5 text-[15px] font-medium text-neutral-200 transition hover:bg-white/5">
-              Sign in
-            </Link>
+    <PublicShell>
+      <Band tone="carbon" pad="l">
+        <Wrap>
+          <div className="pub-grid pub-align-center">
+            <div className="pub-span-7">
+              <Eyebrow>SHIFTUP Analyse</Eyebrow>
+              <Display as="h1" size="l">Check your <em>technique on video</em></Display>
+              <Lede style={{ marginTop: 24 }}>Film your bowling action or batting technique and see what to work on. The app tracks 33 points on your body and gives a score out of 100. Coach AI is still in development and has not been biomechanically validated.</Lede>
+              <ul className="pg-ledger" style={{ marginTop: 40, maxWidth: 640 }}>
+                {FEATURES.map((f) => (<li key={f} style={{ paddingBlock: 14 }}><p style={{ fontSize: 18 }}>{f}</p></li>))}
+              </ul>
+              <div className="pub-btn-row" style={{ marginTop: 36 }}>
+                <Btn href="/auth/sign-up">Start on Free</Btn>
+                <Btn href="/auth/sign-in?redirectTo=/analyse" variant="secondary" arrow={false}>Sign in</Btn>
+              </div>
+            </div>
+            <div className="pub-span-4 pub-start-9">
+              <PitchPlan title="Illustrative delivery path on a pitch plan" stroke="rgba(245,244,239,.6)" draw><Trajectory draw /></PitchPlan>
+              <Caption>Illustrative diagram. Example only, not a measurement.</Caption>
+            </div>
           </div>
-        </div>
-
-        <div className="rounded-3xl border border-white/[0.07] bg-[#111936] p-8">
-          <ScoreRing />
-          <p className="mt-6 text-center text-sm font-semibold" style={{ color: GOLD }}>Bowling action</p>
-          <p className="mt-1 text-center text-xs text-neutral-500">Example result</p>
-        </div>
-      </main>
-    </div>
+        </Wrap>
+      </Band>
+    </PublicShell>
   );
 }

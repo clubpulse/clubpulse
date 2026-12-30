@@ -4,6 +4,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ActivityIndicator } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api';
@@ -11,6 +12,7 @@ import { READINESS_FIELDS, summary, type ReadinessKey, type ReadinessToday } fro
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 
 const PINK = '#F472B6';
+const BAR = { sleep: '#10251E', mood: '#9D174D', soreness: '#B45309', stress: '#0F766E' } as const;
 
 export default function ReadinessScreen() {
   const [data, setData] = useState<ReadinessToday | null>(null);
@@ -47,7 +49,7 @@ export default function ReadinessScreen() {
         <Text style={styles.title} accessibilityRole="header">Readiness check-in</Text>
         <Text style={styles.para}>Four quick questions before you play. 5 is always the best: great sleep, good mood, fresh legs, a calm head. Only you can see your answers.</Text>
         {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
-        {!data && !error && <ActivityIndicator size="large" color={PINK} />}
+        {!data && !error && <StateNotice kind="loading" title="Loading your check-in" />}
 
         {data && (
           <>
@@ -69,7 +71,7 @@ export default function ReadinessScreen() {
             <Pressable onPress={save} disabled={!complete || busy} accessibilityRole="button" style={[styles.btn, (!complete || busy) && { opacity: 0.4 }]}>
               {busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.btnText}>{data.readiness ? 'Update today' : 'Save check-in'}</Text>}
             </Pressable>
-            {note && <Text style={[fonts.small, { color: colors.white }]} accessibilityRole="alert">{note}</Text>}
+            {note && <Text style={[fonts.small, { color: colors.text }]} accessibilityRole="alert">{note}</Text>}
             {data.readiness && complete && <Text style={styles.para}>{summary(data.readiness)}</Text>}
 
             <Text style={styles.section} accessibilityRole="header">Your last four weeks</Text>
@@ -79,7 +81,7 @@ export default function ReadinessScreen() {
                 <View style={styles.bars} accessibilityLabel={`${f.label} over the last four weeks`}>
                   {data.trend.days.map((d) => {
                     const v = byDate.get(d)?.[f.key];
-                    return <View key={d} style={styles.barSlot}><View style={[styles.bar, { height: v ? v * 8 : 2, opacity: v ? 1 : 0.25 }]} /></View>;
+                    return <View key={d} style={styles.barSlot}><View style={[styles.bar, { height: v ? v * 8 : 2, opacity: v ? 1 : 0.25, backgroundColor: BAR[f.key] }]} /></View>;
                   })}
                 </View>
                 <Text style={fonts.small}>{rows.length} check-in{rows.length === 1 ? '' : 's'} in four weeks</Text>
@@ -96,11 +98,11 @@ export default function ReadinessScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  title: { fontFamily: display.heavy, fontSize: 26, color: colors.white },
+  title: { fontFamily: display.heavy, fontSize: 26, color: colors.text },
   para: { fontSize: 15, lineHeight: 23, color: colors.text },
-  section: { fontFamily: display.bold, fontSize: 17, color: colors.white, marginTop: spacing.sm },
+  section: { fontFamily: display.bold, fontSize: 17, color: colors.text, marginTop: spacing.sm },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: 8 },
-  name: { fontFamily: display.bold, fontSize: 16, color: colors.white },
+  name: { fontFamily: display.bold, fontSize: 16, color: colors.text },
   scale: { flexDirection: 'row', gap: 8 },
   dot: { flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, alignItems: 'center', justifyContent: 'center' },
   dotText: { color: colors.text, fontWeight: '700', fontSize: 16 },

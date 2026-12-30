@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { ActivityIndicator } from '../../components/LogoLoader';
+import { StateNotice } from '../../components/StateNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { api } from '../../lib/api';
@@ -58,7 +59,7 @@ export default function ProfileScreen() {
   };
 
   if (error) return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={{ padding: spacing.lg }}><CommunityError message={error} onSaved={load} /></ScrollView></SafeAreaView>;
-  if (!profile) return <SafeAreaView style={styles.safe}><ActivityIndicator size="large" color={BLUE} style={{ marginTop: spacing.xxl }} /></SafeAreaView>;
+  if (!profile) return <SafeAreaView style={styles.safe}><StateNotice kind="loading" title="Loading the profile" /></SafeAreaView>;
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
@@ -189,7 +190,7 @@ export default function ProfileScreen() {
           </View>
         )}
 
-        {note && <Text style={[fonts.small, { color: colors.gold }]} accessibilityRole="alert">{note}</Text>}
+        {note && <Text style={[fonts.small, { color: colors.forest }]} accessibilityRole="alert">{note}</Text>}
 
         {profile.mine ? (
           editing ? (
@@ -222,16 +223,16 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  name: { fontFamily: display.heavy, fontSize: 22, color: colors.white },
+  name: { fontFamily: display.heavy, fontSize: 22, color: colors.text },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.08)' },
-  pick: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14 },
+  tag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(16,18,17,0.06)' },
+  pick: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
   tagText: { fontSize: 13, fontWeight: '600', color: colors.text },
   label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, color: BLUE, textTransform: 'uppercase' },
   value: { fontSize: 15, lineHeight: 22, color: colors.text },
-  input: { color: colors.white, fontSize: 15, lineHeight: 21, minHeight: 46, backgroundColor: colors.background, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10 },
+  input: { color: colors.text, fontSize: 15, lineHeight: 21, minHeight: 46, backgroundColor: colors.background, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 10 },
   btn: { flex: 1, minHeight: 50, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 16 },
-  btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
-  btnGhostText: { color: colors.white, fontWeight: '700', fontSize: 15 },
+  btnGhost: { borderWidth: 1, borderColor: 'rgba(16,18,17,0.22)' },
+  btnGhostText: { color: colors.text, fontWeight: '700', fontSize: 15 },
 });

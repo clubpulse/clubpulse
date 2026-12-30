@@ -85,7 +85,7 @@ export default function RewardsScreen() {
           </View>
           {data && (
             <View style={styles.balance}>
-              <Ionicons name="logo-bitcoin" size={16} color={colors.brandPrimary} />
+              <Ionicons name="wallet-outline" size={16} color="#10251E" />
               <Text style={styles.balanceText}>{data.balance.toLocaleString('en-GB')} Scores</Text>
             </View>
           )}
@@ -155,7 +155,7 @@ export default function RewardsScreen() {
             {tab === 'cashback' && (
               <View style={styles.card}>
                 <View style={styles.cardHead}>
-                  <Ionicons name="card-outline" size={22} color={colors.brandPrimary} />
+                  <Ionicons name="card-outline" size={22} color="#10251E" />
                   <Text style={fonts.title}>Instant UK cashback</Text>
                 </View>
                 {data.cashback.enabled && data.cashback.url ? (
@@ -192,16 +192,16 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
   balance: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  balanceText: { color: colors.brandPrimary, fontWeight: '700', fontSize: 14 },
-  note: { ...fonts.small, color: '#F0E2BE', padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface1, borderWidth: 1, borderColor: 'rgba(240,226,190,0.3)' },
+  balanceText: { color: '#10251E', fontWeight: '700', fontSize: 14 },
+  note: { ...fonts.small, color: '#101211', padding: spacing.md, borderRadius: radius.md, backgroundColor: '#F0E2BE', borderWidth: 1, borderColor: 'rgba(16,18,17,0.12)' },
   tabs: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: colors.surface1, width: '100%' },
-  tab: { flex: 1, minWidth: 0, minHeight: 40, paddingHorizontal: 4, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  tab: { flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 4, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: colors.brandPrimary },
-  tabText: { color: 'rgba(255,255,255,0.8)', fontWeight: '700', fontSize: 12 },
+  tabText: { color: '#3d4440', fontWeight: '700', fontSize: 12 },
   card: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.border },
   offerGrid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   offerCell: { width: '50%', padding: 6 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  cta: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 20, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
+  cta: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 20, borderRadius: radius.md, backgroundColor: colors.brandPrimary, alignItems: 'center', justifyContent: 'center' },
   ctaText: { color: colors.ink, fontWeight: '700', fontSize: 14, fontFamily: display.bold },
 });

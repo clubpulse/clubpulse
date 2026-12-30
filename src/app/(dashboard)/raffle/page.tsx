@@ -6,6 +6,8 @@ import { totalBalance } from '@/lib/types/scores';
 import { formatScores } from '@/lib/utils/format';
 import { RaffleCard, DrawnRaffleCard } from '@/components/raffle/RaffleCard';
 import type { RaffleWinner } from '@/lib/types/raffle';
+import { adultServiceAccess } from '@/lib/safeguarding/adult-services-server';
+import { AdultServiceNotice } from '@/components/safeguarding/AdultServiceNotice';
 
 async function getClubId(userId: string) {
   const supabase = await createClient();
@@ -20,6 +22,8 @@ async function getClubId(userId: string) {
 
 export default async function RafflePage() {
   const user = await requireUser();
+  const gate = await adultServiceAccess(user.id);
+  if (!gate.allowed) return <AdultServiceNotice decision={gate} />;
   const supabase = await createClient();
 
   const [clubId, wallet] = await Promise.all([

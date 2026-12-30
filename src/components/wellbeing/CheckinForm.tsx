@@ -43,7 +43,7 @@ export function CheckinForm({ clubId }: Props) {
       }}>
         <div style={{ fontSize: '36px', marginBottom: '10px' }}><Glyph e="orange-heart" /></div>
         <h2 style={{ color: '#10b981', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '18px', margin: '0 0 6px' }}>
-          Checked in — thank you
+          Checked in, thank you
         </h2>
         <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '13px', margin: 0 }}>
           Your response is private. Only you can see it.
@@ -123,13 +123,13 @@ export function CheckinForm({ clubId }: Props) {
       </button>
 
       <p style={{
-        fontSize: '11px',
+        fontSize: '12px',
         color: 'rgba(255,255,255,0.25)',
         textAlign: 'center',
         marginTop: '12px',
         lineHeight: 1.5,
       }}>
-        <Glyph e="lock" size={16} /> Your responses are completely private. Your coach only sees anonymous group averages — never your individual rating.
+        <Glyph e="lock" size={16} /> Your responses are completely private. Your coach only sees anonymous group averages. Never your individual rating.
       </p>
     </div>
   );
@@ -161,7 +161,7 @@ function RatingRow({
               key={r}
               onClick={() => onChange(r)}
               title={info.label}
-              aria-label={`${r} — ${info.label}`}
+              aria-label={`${r}: ${info.label}`}
               aria-pressed={selected}
               style={{
                 flex: 1,
@@ -178,7 +178,7 @@ function RatingRow({
               }}
             >
               <span style={{ fontSize: '22px' }}><Glyph e={info.emoji} /></span>
-              <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.72)', textAlign: 'center', lineHeight: 1.2 }}>
+              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', textAlign: 'center', lineHeight: 1.2 }}>
                 {info.label}
               </span>
             </button>

@@ -86,7 +86,7 @@ export function FormTicker({ form }: FormTickerProps) {
       <p
         style={{
           margin: 0,
-          fontSize: '11px',
+          fontSize: '12px',
           fontWeight: 700,
           letterSpacing: '1.2px',
           textTransform: 'uppercase',
@@ -128,7 +128,7 @@ export function FormTicker({ form }: FormTickerProps) {
           </span>
           <span
             style={{
-              fontSize: '9px',
+              fontSize: '12px',
               fontWeight: 700,
               letterSpacing: '0.8px',
               textTransform: 'uppercase',
@@ -143,7 +143,7 @@ export function FormTicker({ form }: FormTickerProps) {
 
       {/* Sparkline */}
       <div>
-        <p style={{ margin: '0 0 6px', fontSize: '10px', color: 'rgba(255,255,255,0.25)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+        <p style={{ margin: '0 0 6px', fontSize: '12px', color: 'rgba(255,255,255,0.25)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
           Last 5 innings
         </p>
         <Sparkline scores={form?.last_5_scores ?? []} />
@@ -151,11 +151,11 @@ export function FormTicker({ form }: FormTickerProps) {
 
       {/* Footer */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)' }}>
+        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)' }}>
           {form ? `${form.matches_played} match${form.matches_played !== 1 ? 'es' : ''}` : 'No data yet'}
         </span>
         {form && (
-          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.18)' }}>
+          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.18)' }}>
             Updated {new Date(form.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
           </span>
         )}

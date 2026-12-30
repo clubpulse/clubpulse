@@ -35,13 +35,15 @@ export const HEAD_SCALE = RIG.headScale;
 export const G = (x: number, y: number, z = 0) => new THREE.Vector3(-x, z, y);
 const UP = new THREE.Vector3(0, 1, 0);
 
-export type Look = { skin: string; cap: number; kind: 'batter' | 'fielder' | 'keeper' | 'bowler'; scale?: number };
+export type Look = { skin: string; cap: number; kind: 'batter' | 'fielder' | 'keeper' | 'bowler'; scale?: number; /** boot colour (default white boots) */ boot?: number };
 export type Foot = { p: THREE.Vector3; dir: THREE.Vector3 };
 export type Spec = {
   pelvis: THREE.Vector3; pelvisFwd: THREE.Vector3; chestFwd: THREE.Vector3; lean: number; headDir: THREE.Vector3;
   footL: Foot; footR: Foot; handL: THREE.Vector3; handR: THREE.Vector3;
   /** a fall of the elbows (default 1), for a wide-elbowed grip */
   elbow?: number;
+  /** optional: where the supported knee and elbow landmarks are. When given, the solve bends each limb towards them instead of the default direction. */
+  kneeL?: THREE.Vector3; kneeR?: THREE.Vector3; elbowL?: THREE.Vector3; elbowR?: THREE.Vector3;
 };
 export type Figure = {
   root: THREE.Group; look: Look; scale: number; height: number;
@@ -97,7 +99,7 @@ export function createFigure(tpl: Template, look: Look): Figure {
 
   // colours: whites for the kit, gloves on the hands, boots on the feet. The head and neck keep the model's own texture (face and hair), tinted a little
   // by the look's skin tone, so every other vertex gets a plain colour from the bone that moves it.
-  const white = col(look.kind === 'keeper' ? 0xf0eadb : 0xfbf9f2).convertSRGBToLinear(), glove = col(look.kind === 'keeper' ? 0xcdbb83 : 0xe7e3d4).convertSRGBToLinear(), boot = col(0xeeebe0).convertSRGBToLinear();
+  const white = col(look.kind === 'keeper' ? 0xf0eadb : 0xfbf9f2).convertSRGBToLinear(), glove = col(look.kind === 'keeper' ? 0xcdbb83 : 0xe7e3d4).convertSRGBToLinear(), boot = col(look.boot ?? 0xeeebe0).convertSRGBToLinear();
   model.traverse((o) => {
     const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
     const src = m.material as THREE.MeshStandardMaterial;
@@ -130,7 +132,7 @@ export function createFigure(tpl: Template, look: Look): Figure {
   const at = (b: THREE.Vector3, l: number, u: number, f: number) => b.clone().addScaledVector(mLeft, l * scale).addScaledVector(mUp, u * scale).addScaledVector(mFwd, f * scale);
   const m = {
     pad: keep(std(0xf2efe5, 0.62)), rib: keep(std(0xdcd8c8, 0.7)), strap: keep(std(0x2b2d33, 0.8)), helm: keep(std(look.kind === 'bowler' ? 0x1f3a82 : 0x1b2a5c, 0.38, 0.1)), bar: keep(std(0x9aa0aa, 0.35, 0.8)),
-    cap: keep(std(look.cap, 0.82)), glove: keep(std(look.kind === 'keeper' ? 0xcdbb83 : 0xe9e5d6, 0.7)), blade: keep(new THREE.MeshStandardMaterial({ map: woodMap(), color: 0xf3dfae, roughness: 0.55 })), grip: keep(std(0x1f2230, 0.85)),
+    cap: keep(std(look.cap, 0.82)), glove: keep(std(look.kind === 'keeper' ? 0xcdbb83 : 0xe9e5d6, 0.7)), blade: keep(new THREE.MeshStandardMaterial({ map: woodMap(), color: 0xc9a15a, roughness: 0.5 })), grip: keep(std(0x1f2230, 0.85)),
   };
   const heavy = look.kind === 'batter' || look.kind === 'keeper';
   if (heavy) {
@@ -190,13 +192,13 @@ export function createFigure(tpl: Template, look: Look): Figure {
     frame(hl.clone().multiplyScalar(0.6).add(cf.clone().multiplyScalar(0.4)), UP, 'neck'); frame(hd, UP, 'head'); bones.head.scale.multiplyScalar(HEAD_SCALE); bones.head.updateMatrixWorld(true);
     // legs
     for (const [hip, kn, an, to, f, off] of [['hipL', 'knL', 'anL', 'toL', s.footL, 1], ['hipR', 'knR', 'anR', 'toR', s.footR, 0]] as const) {
-      void off; const H = world(hip), j = mid(H, f.p, L.thigh, L.shin, level(f.dir).addScaledVector(UP, 0.15));
+      void off; const H = world(hip), hint = hip === 'hipL' ? s.kneeL : s.kneeR, j = mid(H, f.p, L.thigh, L.shin, hint ? hint.clone().sub(H.clone().add(f.p).multiplyScalar(0.5)) : level(f.dir).addScaledVector(UP, 0.15));
       aim(hip, kn, j.m.clone().sub(H)); aim(kn, an, j.end.clone().sub(j.m));
       const fl = level(f.dir); frame(fl, UP, an); frame(fl, UP, to);
     }
     // arms
     for (const [sh, el, wr, hand, side] of [['shL', 'elL', 'wrL', s.handL, 1], ['shR', 'elR', 'wrR', s.handR, -1]] as const) {
-      const S = world(sh), lat = new THREE.Vector3().crossVectors(UP, cf).multiplyScalar(side), j = mid(S, hand, L.up, L.fore, UP.clone().multiplyScalar(-(s.elbow ?? 1)).addScaledVector(lat, 0.55).addScaledVector(cf, -0.3));
+      const S = world(sh), lat = new THREE.Vector3().crossVectors(UP, cf).multiplyScalar(side), eh = sh === 'shL' ? s.elbowL : s.elbowR, j = mid(S, hand, L.up, L.fore, eh ? eh.clone().sub(S.clone().add(hand).multiplyScalar(0.5)) : UP.clone().multiplyScalar(-(s.elbow ?? 1)).addScaledVector(lat, 0.55).addScaledVector(cf, -0.3));
       aim(sh, el, j.m.clone().sub(S)); aim(el, wr, j.end.clone().sub(j.m));
       const dir = j.end.clone().sub(j.m).normalize(); setQ(bones[wr], new THREE.Quaternion().setFromUnitVectors(p0[wr].clone().sub(p0[el]).normalize(), dir).multiply(q0[wr]));
     }

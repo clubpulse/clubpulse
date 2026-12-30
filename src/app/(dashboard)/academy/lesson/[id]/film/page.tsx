@@ -24,7 +24,7 @@ export default async function FilmPage({ params }: { params: Promise<{ id: strin
       <section style={{ ...card, display: 'grid', gap: 8 }} data-academy-state="no-clip">
         <strong>No clip yet.</strong>
         <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>Film your drill, then come back. {lesson.practical.film.instruction}</p>
-        <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>Analysis type: {ANALYSIS_LABELS[type]}. A score of 70 or more passes the lesson.</p>
+        <p style={{ margin: 0, fontSize: 14, color: '#3d4440' }}>Analysis type: {ANALYSIS_LABELS[type]}. A score of 70 or more passes the lesson.</p>
       </section>
       <FilmGate href={href} lessonHref={`/academy/lesson/${id}`} />
       <Link href={`/academy/lesson/${id}/done`} style={quietButton}>See my score</Link>

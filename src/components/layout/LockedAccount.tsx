@@ -1,6 +1,7 @@
 import { SHIFTUP_SAFEGUARDING, type LockState } from '@/lib/account/lock';
 import { DobPrompt } from '@/components/layout/DobPrompt';
 import { GuardianConsentPrompt } from '@/components/layout/GuardianConsentPrompt';
+import { SupportSignposts } from '@/components/support/SupportSignposts';
 
 /** Shown in place of the page while an account is locked: missing date of birth, waiting for a parent, or consent withdrawn. */
 export function LockedAccount({ state, guardianEmail = '' }: { state: LockState; guardianEmail?: string }) {
@@ -16,6 +17,9 @@ export function LockedAccount({ state, guardianEmail = '' }: { state: LockState;
         </p>
       ) : null}
       <p style={{ margin: 0, opacity: 0.8, fontSize: 14 }}>If a child is in immediate danger, call 999.</p>
+      {/* Essential support stays available while the account is locked: no consent, no private record. */}
+      <h2 style={{ margin: '8px 0 0', fontSize: 18 }}>Someone to talk to</h2>
+      <SupportSignposts headingLevel={3} />
     </section>
   );
 }

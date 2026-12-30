@@ -3,15 +3,14 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 import { ActivityIndicator } from '../../components/LogoLoader';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Card } from '../../components/Card';
 import { UpsellBanner } from '../../components/UpsellBanner';
 import { useAuth } from '../../hooks/useAuth';
 import { useRoles } from '../../hooks/useRoles';
 import { api } from '../../lib/api';
-import { colors, fonts, radius, spacing } from '../../constants/theme';
+import { colors, display, radius, spacing, tabularNums, v7 } from '../../constants/theme';
+import { EmptyState, LoadingState, Notice, StatusTag } from '../../components/workspaces/Kit';
 import { BackBar } from '../../components/BackBar';
 
-import { Glyph } from '../../components/Glyph';
 type Coach = {
   id: string;
   full_name: string;
@@ -56,7 +55,7 @@ export default function CoachesScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <BackBar />
-        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
+        <LoadingState label="Loading coaches" />
       </SafeAreaView>
     );
   }
@@ -68,49 +67,35 @@ export default function CoachesScreen() {
         data={coaches}
         keyExtractor={(c) => c.id}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandSky} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} />}
         ListHeaderComponent={
-          <View style={{ gap: spacing.sm, marginBottom: spacing.lg }}>
-            <Text style={fonts.heading}>Coaches</Text>
-            <Text style={fonts.small}>Find and book a coach.</Text>
-            {error && <Text style={{ color: colors.danger }}>{error}</Text>}
+          <View style={{ gap: spacing.md, marginBottom: spacing.lg }}>
+            <View style={{ gap: 4 }}>
+              <Text style={styles.h1} accessibilityRole="header">Coaches</Text>
+              <Text style={styles.intro}>Find and book a coach.</Text>
+            </View>
+            {error && <Notice tone="bad">{error}</Notice>}
 
             {/* Show own coaching profile if user is a coach */}
             {isCoach && user && (
-              <View style={[styles.card, { borderColor: 'rgba(34,197,94,0.25)', marginTop: spacing.sm }]}>
-                <View style={styles.row}>
-                  <View style={[styles.avatar, { backgroundColor: 'rgba(34,197,94,0.15)' }]}>
-                    <Text style={[styles.avatarText, { color: colors.success }]}>
-                      {(user.user_metadata?.full_name ?? 'You').split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()}
-                    </Text>
-                  </View>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={fonts.title}>{user.user_metadata?.full_name ?? 'You'}</Text>
-                    <View style={styles.badgeRow}>
-                      <View style={[styles.badge, { backgroundColor: colors.successDim }]}>
-                        <Text style={[styles.badgeText, { color: colors.success }]}>Your profile</Text>
-                      </View>
-                    </View>
-                  </View>
+              <View style={[styles.card, styles.own]}>
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>
+                    {(user.user_metadata?.full_name ?? 'You').split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()}
+                  </Text>
+                </View>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={styles.name}>{user.user_metadata?.full_name ?? 'You'}</Text>
+                  <StatusTag label="Your profile" tone="good" />
                 </View>
               </View>
             )}
 
             <UpsellBanner trigger="coach_ai_tease" compact />
-            <Text style={[fonts.title, { marginTop: spacing.md }]}>Available coaches</Text>
+            <Text style={styles.label} accessibilityRole="header">Available coaches</Text>
           </View>
         }
-        ListEmptyComponent={
-          <Card>
-            <View style={{ alignItems: 'center', gap: spacing.sm, padding: spacing.md }}>
-              <Glyph e="cricket-bat-and-ball" size={36} />
-              <Text style={fonts.title}>No coaches yet</Text>
-              <Text style={[fonts.small, { textAlign: 'center' }]}>
-                Coaches appear here once your club has approved them.
-              </Text>
-            </View>
-          </Card>
-        }
+        ListEmptyComponent={<EmptyState title="No coaches yet" body="Coaches appear here once your club has approved them." />}
         renderItem={({ item }) => <CoachCard coach={item} />}
         ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
       />
@@ -120,101 +105,64 @@ export default function CoachesScreen() {
 
 function CoachCard({ coach }: { coach: Coach }) {
   const ecbLabel = coach.ecb_level != null ? `ECB Level ${coach.ecb_level}` : null;
+  const facts = [coach.rating != null ? `Rating ${coach.rating.toFixed(1)}` : null, `${coach.sessions_count} sessions`].filter(Boolean).join(' · ');
 
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/coach/[id]', params: { id: coach.id } })}
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
+      accessibilityRole="button"
+      accessibilityLabel={`${coach.full_name}${ecbLabel ? `, ${ecbLabel}` : ''}${coach.dbs_verified ? ', DBS verified' : ''}`}
+      style={({ pressed }) => [styles.card, { flexDirection: 'column', alignItems: 'stretch' }, pressed && { backgroundColor: 'rgba(16,18,17,0.04)' }]}
     >
-      {/* Avatar + Name row */}
       <View style={styles.row}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>
             {coach.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
           </Text>
         </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={fonts.title} numberOfLines={1}>{coach.full_name}</Text>
-          <View style={styles.badgeRow}>
-            {ecbLabel && (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{ecbLabel}</Text>
-              </View>
-            )}
-            {coach.dbs_verified && (
-              <View style={[styles.badge, { backgroundColor: colors.successDim }]}>
-                <Text style={[styles.badgeText, { color: colors.success }]}>✓ DBS</Text>
-              </View>
-            )}
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={styles.name} numberOfLines={1}>{coach.full_name}</Text>
+          <View style={styles.meta}>
+            {ecbLabel && <Text style={styles.metaText}>{ecbLabel}</Text>}
+            {coach.dbs_verified && <StatusTag label="DBS verified" tone="good" />}
           </View>
         </View>
         {coach.hourly_rate != null && (
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={[fonts.regular, { color: colors.gold, fontWeight: '700' }]}>
-              {coach.hourly_rate}
-            </Text>
-            <Text style={fonts.small}>Scores an hour</Text>
+            <Text style={styles.rate}>{coach.hourly_rate}</Text>
+            <Text style={styles.metaText}>Scores an hour</Text>
           </View>
         )}
       </View>
 
-      {/* Bio */}
-      {coach.bio && (
-        <Text style={[fonts.small, { marginTop: spacing.sm }]} numberOfLines={2}>
-          {coach.bio}
-        </Text>
-      )}
+      {coach.bio && <Text style={styles.bio} numberOfLines={2}>{coach.bio}</Text>}
 
-      {/* Specialisations */}
       {coach.specialisations.length > 0 && (
-        <View style={[styles.badgeRow, { marginTop: spacing.sm }]}>
-          {coach.specialisations.slice(0, 3).map((s) => (
-            <View key={s} style={[styles.badge, { backgroundColor: 'rgba(198,255,26,0.12)' }]}>
-              <Text style={[styles.badgeText, { color: colors.brandSky }]}>{s}</Text>
-            </View>
-          ))}
+        <View style={styles.meta}>
+          {coach.specialisations.slice(0, 3).map((s) => <Text key={s} style={styles.spec}>{s}</Text>)}
         </View>
       )}
 
-      {/* Stats row */}
-      <View style={[styles.row, { marginTop: spacing.sm, gap: spacing.lg }]}>
-        {coach.rating != null && (
-          <Text style={fonts.small}>★ {coach.rating.toFixed(1)}</Text>
-        )}
-        <Text style={fonts.small}>{coach.sessions_count} sessions</Text>
-      </View>
+      <Text style={styles.metaText}>{facts}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: spacing.lg },
-  card: {
-    backgroundColor: colors.surface1,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border as string,
-    padding: spacing.md,
-  },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  h1: { fontFamily: display.heavy, fontSize: 30, lineHeight: 34, color: colors.text, letterSpacing: -0.4 },
+  intro: { fontSize: 14, lineHeight: 20, color: '#3d4440' },
+  label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: '#3d4440' },
+  card: { backgroundColor: colors.surface1, borderRadius: 0, borderWidth: 1, borderColor: v7.rule, padding: spacing.lg, gap: spacing.sm, flexDirection: 'row', alignItems: 'center' },
+  own: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(198,255,26,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { color: colors.brandSky, fontSize: 16, fontWeight: '700' },
-  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radius.sm,
-    backgroundColor: 'rgba(198,255,26,0.12)',
-  },
-  badgeText: { fontSize: 11, fontWeight: '600', color: colors.brandSky },
-  successDim: { backgroundColor: 'rgba(34,197,94,0.12)' },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: display.bold, color: '#F5F4EF', fontSize: 18 },
+  name: { fontSize: 16, fontWeight: '700', color: colors.text },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
+  metaText: { fontSize: 12, color: '#3d4440', ...tabularNums },
+  rate: { fontFamily: display.heavy, fontSize: 24, color: colors.text, fontVariant: ['tabular-nums'] },
+  bio: { fontSize: 13, lineHeight: 19, color: '#3d4440' },
+  spec: { fontSize: 12, fontWeight: '600', color: colors.text, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
 });

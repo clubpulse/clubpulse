@@ -38,7 +38,7 @@ export function NoticeCard({ notice }: NoticeCardProps) {
         <span style={{
           background: badgeBg,
           color: badgeColor,
-          fontSize: '11px',
+          fontSize: '12px',
           fontWeight: 700,
           padding: '2px 8px',
           borderRadius: '999px',
@@ -50,9 +50,9 @@ export function NoticeCard({ notice }: NoticeCardProps) {
 
         {notice.is_pinned && (
           <span style={{
-            fontSize: '11px',
+            fontSize: '12px',
             fontWeight: 600,
-            color: '#6b7280',
+            color: '#B6BDCB',
             display: 'flex',
             alignItems: 'center',
             gap: '3px',

@@ -24,7 +24,7 @@ function Card({ b }: { b: (typeof BADGE_DEFS)[number] }) {
       </span>
       <span style={{ minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 14, fontWeight: 800, color: '#E8EDF5', lineHeight: 1.2 }}>{b.title}</span>
-        <span style={{ display: 'block', fontSize: 11.5, color: 'rgba(232,237,245,0.5)', lineHeight: 1.35, marginTop: 2 }}>{b.how}</span>
+        <span style={{ display: 'block', fontSize: 12, color: 'rgba(232,237,245,0.5)', lineHeight: 1.35, marginTop: 2 }}>{b.how}</span>
       </span>
     </div>
   );

@@ -1,15 +1,11 @@
 import { HERO_REPLAY_EVENT } from '@/lib/marketing/routes';
-import { allowFooterPhysics, allowMotion, allowSmoothScroll, markPreloaderSeen, preloaderSeen, shouldRunPreloader, type MotionEnv } from './gates';
+import { allowFooterPhysics, allowMotion, allowSmoothScroll, shouldRunPreloader, type MotionEnv } from './gates';
 import type { FooterPhysics } from './footer-physics';
 import { runPreloader, type Preloader } from './preloader';
 import { createReveals, type Libs, type Reveals } from './reveal';
 import { createSmoothScroll, type SmoothScroll } from './smooth-scroll';
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
-
-function sessionStore(): Storage | null {
-  try { return window.sessionStorage; } catch { return null; }
-}
 
 export function readEnv(pathname: string | null | undefined): MotionEnv {
   return {
@@ -31,15 +27,11 @@ export async function startMotion(pathname: string | null | undefined, isDispose
   const root = document.querySelector<HTMLElement>('.su-site');
   if (!root || !allowMotion(readEnv(pathname))) return () => {};
 
-  const store = sessionStore();
-  const seen = preloaderSeen(store);
   let preloader: Preloader | null = null;
   let releaseHero: () => void = () => {};
   const heroGate = new Promise<void>((r) => { releaseHero = r; });
-  if (shouldRunPreloader(readEnv(pathname), seen)) {
-    preloader = runPreloader(releaseHero);
-    void preloader.done.then((completed) => { if (completed) markPreloaderSeen(store); }); // counted once it has played, so a remount or quick click-away does not lose it
-  } else releaseHero();
+  if (shouldRunPreloader(readEnv(pathname))) preloader = runPreloader(releaseHero); // the homepage only; the homepage itself uses the v6 engine, so this stays off in practice
+  else releaseHero();
 
   const [{ gsap }, { ScrollTrigger }, { default: SplitType }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('split-type')]);
   if (isDisposed()) { preloader?.cancel(); return () => {}; }

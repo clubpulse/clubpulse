@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import '@/components/phase08/p8.css';
 import { registerJuniorAction, setJuniorConsentAction } from '@/lib/actions/juniors';
 
 const DETAILS: Record<string, { label: string; detail: string }> = {
@@ -16,8 +17,8 @@ const DETAILS: Record<string, { label: string; detail: string }> = {
 
 const CONSENT_TYPES = Object.keys(DETAILS);
 
-const field = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', color: 'inherit', marginTop: 4 } as const;
-const btn = { background: '#C6FF1A', color: '#0A1024', border: 0, borderRadius: 999, padding: '10px 16px', fontWeight: 800, cursor: 'pointer' } as const;
+const field = { width: '100%', padding: 10, borderRadius: 4, border: '1px solid rgba(16,18,17,0.22)', background: '#fff', color: '#101211', marginTop: 4 } as const;
+const btn = { background: '#C6FF1A', color: '#0A1024', border: 0, borderRadius: 4, padding: '10px 16px', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap', minWidth: 112, minHeight: 44 } as const;
 
 export function JuniorConsents({ childId, initial }: { childId: string; initial: Record<string, 'granted' | 'withdrawn'> }) {
   const [consents, setConsents] = useState(initial);
@@ -38,17 +39,17 @@ export function JuniorConsents({ childId, initial }: { childId: string; initial:
   };
 
   return (
-    <div style={{ display: 'grid', gap: 10 }}>
+    <div className="p8-parent p8-consents" style={{ display: 'grid', gap: 10 }}>
       {CONSENT_TYPES.map((type) => {
         const on = consents[type] === 'granted';
         const copy = DETAILS[type];
         return (
-          <div key={type} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', padding: '8px 0', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
+          <div key={type} className="p8-consent-row" data-state={on ? 'granted' : 'none'} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', padding: '8px 0', borderTop: '1px solid rgba(16,18,17,0.12)' }}>
             <div>
               <div style={{ fontWeight: 700 }}>{copy?.label ?? type}</div>
-              <div style={{ fontSize: 13, opacity: 0.7 }}>{copy?.detail}</div>
+              <div style={{ fontSize: 13, color: '#3d4440' }}>{copy?.detail}</div>
             </div>
-            <button type="button" disabled={pending} onClick={() => set(type, !on)} style={{ ...btn, background: on ? 'transparent' : '#C6FF1A', color: on ? '#fff' : '#0A1024', border: on ? '1px solid rgba(255,255,255,0.25)' : 0 }}>
+            <button type="button" disabled={pending} aria-pressed={on} onClick={() => set(type, !on)} style={{ ...btn, background: on ? 'transparent' : '#C6FF1A', color: on ? '#10251E' : '#0A1024', border: on ? '1px solid rgba(16,18,17,0.28)' : 0 }}>
               {on ? 'Granted' : 'Not granted'}
             </button>
           </div>
@@ -110,7 +111,7 @@ export function AddJuniorForm() {
       <label>Emergency contact name<input name="emergency_contact_name" maxLength={100} style={field} /></label>
       <label>Emergency contact phone<input name="emergency_contact_phone" maxLength={20} style={field} /></label>
       <label>Medical notes<textarea name="medical_notes" maxLength={1000} style={{ ...field, minHeight: 80 }} /></label>
-      <fieldset style={{ border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 }}>
+      <fieldset style={{ border: '1px solid rgba(16,18,17,0.18)', borderRadius: 4, padding: 12 }}>
         <legend style={{ padding: '0 6px' }}>Consents you give now</legend>
         {CONSENT_TYPES.map((type) => (
           <label key={type} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '8px 0' }}>

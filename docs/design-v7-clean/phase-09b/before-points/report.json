@@ -1,0 +1,146 @@
+{
+ "points-table-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-empty-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-empty-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-empty-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-empty-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-empty-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-empty-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-junior-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-junior-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-junior-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-junior-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-junior-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-junior-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-error-320": {
+  "overflow": false,
+  "sw": 320,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-error-390": {
+  "overflow": false,
+  "sw": 390,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-error-768": {
+  "overflow": false,
+  "sw": 768,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-error-1024": {
+  "overflow": false,
+  "sw": 1024,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-error-1440": {
+  "overflow": false,
+  "sw": 1440,
+  "attempts": 1,
+  "errors": []
+ },
+ "points-table-error-1920": {
+  "overflow": false,
+  "sw": 1920,
+  "attempts": 1,
+  "errors": []
+ }
+}

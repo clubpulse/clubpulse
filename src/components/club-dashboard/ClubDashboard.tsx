@@ -18,8 +18,8 @@ const BLURB: Record<DashboardRole, string> = {
 export function ClubDashboard({ view, allowed, showSwitcher }: { view: DashboardView; allowed: DashboardRole[]; showSwitcher: boolean }) {
   const role = view.role;
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 text-foreground" data-role={role}>
-      <header className="rounded-3xl border border-white/10 bg-gradient-to-br from-brand-primary-dark via-surface-1 to-background p-5 sm:p-7">
+    <div className="p8-club mx-auto flex w-full max-w-6xl flex-col gap-4 text-foreground" data-role={role}>
+      <header className="p8-club-head rounded-3xl border border-white/10 bg-gradient-to-br from-brand-primary-dark via-surface-1 to-background p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="m-0 text-xs font-bold uppercase tracking-[0.14em] text-brand-sky">{view.clubName}</p>
@@ -29,7 +29,7 @@ export function ClubDashboard({ view, allowed, showSwitcher }: { view: Dashboard
           <span role="status" className="rounded-full border border-brand-gold bg-brand-gold/15 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-brand-gold">Example data</span>
         </div>
         <p className="m-0 mt-3 max-w-2xl text-sm leading-relaxed text-white/70">{BLURB[role]}</p>
-        <p className="m-0 mt-2 text-xs text-white/45">All names and numbers on this page are made up. As of {view.asOf}.</p>
+        <p className="m-0 mt-2 text-xs text-white/70">All names and numbers on this page are made up. As of {view.asOf}.</p>
       </header>
       {showSwitcher && allowed.length > 1 ? <RoleSwitcher current={role} /> : null}
       {view.role === 'head_coach' ? <HeadCoachView view={view} /> : null}

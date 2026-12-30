@@ -146,7 +146,7 @@ export default async function ClubOverviewPage() {
               border: '1px solid rgba(255,255,255,0.07)',
               borderRadius: '14px', padding: '16px',
             }}>
-              <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
+              <p style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px', color: 'rgba(255,255,255,0.3)', margin: '0 0 8px' }}>
                 {stat.label}
               </p>
               <p style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '32px', color: '#fff', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
@@ -166,7 +166,7 @@ export default async function ClubOverviewPage() {
           background: 'rgba(234,179,8,0.06)', border: '1px solid rgba(234,179,8,0.2)',
           borderRadius: '12px', padding: '14px', fontSize: '13px', color: '#fde047',
         }}>
-          No ground location set — volunteers can&apos;t check in. Add ground_lat and ground_lng to the clubs table.
+          No ground location set. Volunteers can&apos;t check in. Add ground_lat and ground_lng to the clubs table.
         </div>
       )}
 
@@ -176,7 +176,7 @@ export default async function ClubOverviewPage() {
           fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px',
           color: '#fff', margin: '0 0 20px', letterSpacing: '-0.2px',
         }}>
-          All {totalFeatures} admin features — tap any to explore
+          All {totalFeatures} admin features, tap any to explore
         </h2>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -192,7 +192,7 @@ export default async function ClubOverviewPage() {
                   background: 'rgba(255,255,255,0.07)',
                 }} />
                 <span style={{
-                  fontSize: '11px', fontWeight: 700, letterSpacing: '0.8px',
+                  fontSize: '12px', fontWeight: 700, letterSpacing: '0.8px',
                   textTransform: 'uppercase', color: group.color, whiteSpace: 'nowrap',
                 }}>
                   {group.section}

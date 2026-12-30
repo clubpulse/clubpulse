@@ -12,7 +12,7 @@ import {
 import { PitchMap, WagonWheel } from './Diagrams';
 import { LowerThird } from './LowerThird';
 import { ReplayButton, ReplaySheet } from './ReplaySheet';
-import { colors, fonts, pillarDisplay, radius, spacing } from '../../constants/theme';
+import { colors, fonts, pillarDisplay, radius, spacing, v7 } from '../../constants/theme';
 
 type Step = 'setup' | 'record' | 'review';
 const RUNS: RunValue[] = [0, 1, 2, 3, 4, 6];
@@ -142,30 +142,30 @@ export function NetLab() {
   const current = session?.balls.find((ball) => ball.id === selected) ?? null;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl }}>
+    <ScrollView style={{ flex: 1, backgroundColor: v7.carbon }} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl }}>
       {consent.sheet}
       <ReplaySheet ballId={replayId} onClose={() => setReplayId(null)} />
-      <Text style={{ fontFamily: pillarDisplay.heavy, fontSize: 28, color: colors.white }}>Net Lab</Text>
-      <Text style={fonts.small}>One delivery at a time. The scorecard, pitch map and wagon wheel are a simulation.</Text>
+      <Text style={{ fontFamily: pillarDisplay.heavy, fontSize: 28, color: '#F5F4EF' }}>Net Lab</Text>
+      <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>One delivery at a time. The scorecard, pitch map and wagon wheel are a simulation.</Text>
       {!!error && <Text style={{ color: colors.danger }}>{error}</Text>}
       {!!busy && <ActivityIndicator size="large" color={colors.gold} />}
-      {kept && <Text style={fonts.small}>Saved. A temporary copy is still on this phone.</Text>}
+      {kept && <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>Saved. A temporary copy is still on this phone.</Text>}
 
       {step === 'setup' && (
         <View style={card}>
           <Text style={kicker}>Overs</Text>
           <Chips value={overs} onChange={setOvers} options={[['1', '1 over'], ['3', '3 overs'], ['5', '5 overs'], ['open', 'Open']]} />
-          {overs === 'open' && <Text style={fonts.small}>Open runs for up to 30 minutes.</Text>}
+          {overs === 'open' && <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>Open runs for up to 30 minutes.</Text>}
           <Text style={kicker}>Batter</Text>
           <Chips value={hand} onChange={setHand} options={[['RHB', 'RHB'], ['LHB', 'LHB']]} />
           <Text style={kicker}>Camera</Text>
           <Chips value={cameraEnd} onChange={setCameraEnd} options={[['bowler', 'Behind bowler'], ['batter', 'Behind batter']]} />
-          {cameraEnd === 'bowler' && <Text style={fonts.small}>Behind bowler is the recommended view.</Text>}
+          {cameraEnd === 'bowler' && <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>Behind bowler is the recommended view.</Text>}
           <Pressable accessibilityRole="button" onPress={() => consent.run(() => { void start(); })} disabled={!!busy} style={primary}><Text style={primaryText}>Start session</Text></Pressable>
           {past.map((item) => (
             <Pressable key={item.id} accessibilityRole="button" onPress={() => openSession(item.id).catch((err: unknown) => setError(message(err)))} style={row}>
-              <Text style={{ color: colors.text, flex: 1 }}>{OVER_LABEL[item.overs]} · {item.handedness} · {item.balls} balls · {item.runs} runs</Text>
-              <Text style={{ color: colors.brandSky, fontWeight: '700' }}>Open</Text>
+              <Text style={{ color: '#F5F4EF', flex: 1 }}>{OVER_LABEL[item.overs]} · {item.handedness} · {item.balls} balls · {item.runs} runs</Text>
+              <Text style={{ color: '#C6FF1A', fontWeight: '700' }}>Open</Text>
             </Pressable>
           ))}
         </View>
@@ -173,9 +173,9 @@ export function NetLab() {
 
       {step === 'record' && session && (
         <View style={card}>
-          <Text style={fonts.small}>{OVER_LABEL[session.overs]} · {session.handedness} · {CAMERA_LABEL[session.cameraEnd]}</Text>
+          <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>{OVER_LABEL[session.overs]} · {session.handedness} · {CAMERA_LABEL[session.cameraEnd]}</Text>
           <Text style={titleSm}>Ball {ballName(session.balls.length)}</Text>
-          {session.fullReason && <Text style={fonts.small}>{session.fullReason}</Text>}
+          {session.fullReason && <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>{session.fullReason}</Text>}
           <Pressable accessibilityRole="button" accessibilityLabel="Record one delivery" onPress={() => consent.run(() => { void pick(true); })} disabled={!!busy || session.full} style={primary}>
             <Feather name="video" size={16} color={colors.navy} />
             <Text style={primaryText}>Record</Text>
@@ -200,19 +200,19 @@ export function NetLab() {
           <WagonWheel balls={session.balls} hand={session.handedness} selected={selected} onSelect={setSelected} />
           <View style={card}>
             <Text style={titleSm}>Ball by ball</Text>
-            {session.balls.length === 0 && <Text style={fonts.small}>No balls yet.</Text>}
+            {session.balls.length === 0 && <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>No balls yet.</Text>}
             {session.balls.map((ball) => (
               <Pressable key={ball.id} accessibilityRole="button" onPress={() => setSelected(ball.id)} style={[row, ball.id === selected && { borderColor: colors.gold }]}>
                 <Text style={{ color: colors.white, fontWeight: '700' }}>{ball.label}</Text>
                 <Text style={{ color: ball.colour }}>{ball.wicket ? 'Wicket' : `${ball.scoredRuns} runs`}</Text>
-                <Text style={fonts.small}>{ball.state === 'ready' ? 'Read' : ball.state === 'processing' ? 'Reading' : ball.state === 'manual' ? 'Set the runs' : 'Waiting'}</Text>
+                <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>{ball.state === 'ready' ? 'Read' : ball.state === 'processing' ? 'Reading' : ball.state === 'manual' ? 'Set the runs' : 'Waiting'}</Text>
               </Pressable>
             ))}
             {current && (
               <View style={{ gap: 10 }}>
                 {current.clipUrl && <ReplayButton ballId={current.id} onOpen={setReplayId} />}
                 <LowerThird releaseKph={current.ballSpeedKph} />
-                <Text style={fonts.small}>{current.note ?? 'Simulated / projected.'}</Text>
+                <Text style={[fonts.small, { color: 'rgba(245,244,239,0.74)' }]}>{current.note ?? 'Simulated / projected.'}</Text>
                 <Text style={{ color: colors.white }}>Shot speed {current.shotSpeedKph === null ? 'not yet' : `${current.shotSpeedKph} km/h`}</Text>
                 <Text style={{ color: colors.white }}>Line {current.lineLabel ?? 'not yet'}</Text>
                 <Text style={{ color: colors.white }}>Length {current.lengthLabel ?? 'not yet'}</Text>
@@ -260,7 +260,7 @@ function Chips<T extends string>({ value, onChange, options }: { value: T; onCha
         const on = key === value;
         return (
           <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onChange(key)} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: on ? colors.gold : colors.border, backgroundColor: on ? colors.goldDim : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: on ? colors.gold : colors.text, fontWeight: '700' }}>{label}</Text>
+            <Text style={{ color: on ? colors.gold : '#F5F4EF', fontWeight: '700' }}>{label}</Text>
           </Pressable>
         );
       })}
@@ -272,10 +272,10 @@ function Stat({ label, value }: { label: string; value: string }) {
   return <View style={{ flex: 1 }}><Text style={kicker}>{label}</Text><Text style={{ fontFamily: pillarDisplay.heavy, color: colors.white, fontSize: 20 }}>{value}</Text></View>;
 }
 
-const card = { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm } as const;
-const kicker = { color: colors.textSubtle, fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase' as const };
-const titleSm = { fontFamily: pillarDisplay.bold, color: colors.white, fontSize: 18 };
+const card = { backgroundColor: '#161816', borderRadius: 4, borderWidth: 1, borderColor: 'rgba(245,244,239,0.16)', padding: spacing.lg, gap: spacing.sm } as const;
+const kicker = { color: 'rgba(245,244,239,0.74)', fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase' as const };
+const titleSm = { fontFamily: pillarDisplay.bold, color: '#F5F4EF', fontSize: 18 };
 const primary = { minHeight: 44, borderRadius: radius.md, backgroundColor: colors.brandSky, alignItems: 'center' as const, justifyContent: 'center' as const, flexDirection: 'row' as const, gap: 8, paddingHorizontal: 16 };
 const primaryText = { color: colors.navy, fontWeight: '700' as const };
-const secondary = { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center' as const, justifyContent: 'center' as const, flexDirection: 'row' as const, gap: 8, paddingHorizontal: 16 };
-const row = { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 };
+const secondary = { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(245,244,239,0.28)', alignItems: 'center' as const, justifyContent: 'center' as const, flexDirection: 'row' as const, gap: 8, paddingHorizontal: 16 };
+const row = { minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(245,244,239,0.16)', paddingHorizontal: 10, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 };

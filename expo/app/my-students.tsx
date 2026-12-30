@@ -54,7 +54,7 @@ export default function MyStudents({ tab }: { tab?: boolean } = {}) {
           <Text style={st.detailMeta}>{s.junior ? 'Under 18 · ' : ''}{s.sessions} session{s.sessions === 1 ? '' : 's'} · last {day(s.lastSession)}</Text>
           {s.blocked ? <Text style={st.detailFix}>You can work with this student once your DBS check is verified.</Text> : (
             <>
-              {s.mark !== null && <Text style={st.markLine}>Latest mark <Text style={{ color: C.lime }}>{s.mark}</Text></Text>}
+              {s.mark !== null && <Text style={st.markLine}>Latest mark <Text style={{ color: '#10251E' }}>{s.mark}</Text></Text>}
               <Text style={st.detailFix}>{s.mark === null ? 'No clip analysed yet. Ask them to upload one from the Analysis tab.' : s.fix || 'Analysed. No fix was written for this clip.'}</Text>
               <View style={st.actions}>
                 {COACH_CHAT_ENABLED && (
@@ -96,7 +96,7 @@ export default function MyStudents({ tab }: { tab?: boolean } = {}) {
 
       {data && (
         <>
-          <Stats items={[{ l: 'Students', v: students.length }, { l: 'Sessions', v: students.reduce((n, x) => n + x.sessions, 0) }, { l: 'Awaiting a clip', v: awaiting, c: awaiting ? C.amber : '#FFFFFF' }]} />
+          <Stats items={[{ l: 'Students', v: students.length }, { l: 'Sessions', v: students.reduce((n, x) => n + x.sessions, 0) }, { l: 'Awaiting a clip', v: awaiting, c: awaiting ? C.amber : '#101211' }]} />
           <Chips<Filter> value={filter} onChange={setFilter} items={[['all', 'All'], ['adult', 'Senior'], ['u18', 'U-18 (via Parent)']]} />
           {rows.length > 0 ? <List items={rows} /> : (
             <InfoCard label={students.length === 0 ? 'NO STUDENTS YET' : 'NOBODY HERE'} text={students.length === 0 ? 'They appear here when someone books a session with you.' : 'No students match this filter.'} color={C.lime} bg={C.card} border={C.line}
@@ -124,9 +124,9 @@ export default function MyStudents({ tab }: { tab?: boolean } = {}) {
 const st = StyleSheet.create({
   detail: { paddingHorizontal: 12, paddingBottom: 12, gap: 8, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 },
   detailMeta: { fontSize: 12, color: C.w },
-  markLine: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  detailFix: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.85)' },
+  markLine: { fontSize: 14, fontWeight: '700', color: '#101211' },
+  detailFix: { fontSize: 13, lineHeight: 19, color: '#3d4440' },
   actions: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  pill: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
-  pillText: { fontSize: 13, fontWeight: '800', color: '#FFFFFF' },
+  pill: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)', flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
+  pillText: { fontSize: 13, fontWeight: '800', color: '#101211' },
 });

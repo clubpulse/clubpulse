@@ -4,13 +4,14 @@ import { useState, useTransition } from 'react';
 import { confirmXI, type SelectionRow } from '@/lib/actions/xi-selection';
 import type { AvailabilityStatus } from '@/lib/types/availability';
 import { MAX_XI } from '@/lib/xi-selection/logic';
+import '@/components/phase08c/p8c.css';
 
 const FORMAT_LABELS: Record<string, string> = { league: 'League', cup: 'Cup', friendly: 'Friendly', tour: 'Tour' };
-const DOT: Record<AvailabilityStatus, { bg: string; label: string }> = {
-  available: { bg: '#16a34a', label: 'Available' },
-  maybe: { bg: '#d97706', label: 'Maybe' },
-  unknown: { bg: 'rgba(255,255,255,0.2)', label: 'No response' },
-  unavailable: { bg: '#dc2626', label: 'Unavailable' },
+const DOT: Record<AvailabilityStatus, { bg: string; label: string; short: string }> = {
+  available: { bg: '#4ade80', label: 'Available', short: 'Yes' },
+  maybe: { bg: '#fbbf24', label: 'Maybe', short: 'Maybe' },
+  unknown: { bg: 'rgba(255,255,255,0.35)', label: 'No response', short: 'No reply' },
+  unavailable: { bg: '#f87171', label: 'Unavailable', short: 'No' },
 };
 const ORDER: Record<AvailabilityStatus, number> = { available: 0, maybe: 1, unknown: 2, unavailable: 3 };
 
@@ -64,31 +65,22 @@ export function XISelector({ row }: { row: SelectionRow }) {
   }
 
   const benchChoices = sorted.filter((p) => !picked.includes(p.user_id) && p.status !== 'unavailable');
-  const colour = message?.kind === 'ok' ? '#4ade80' : message?.kind === 'warn' ? '#fbbf24' : '#f87171';
 
   return (
-    <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 14, overflow: 'hidden' }}>
-      <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.12)', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+    <div className="p8c-plate" style={{ overflow: 'hidden' }}>
+      <div className="p8c-squad-head">
         <div>
-          <span style={{ fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.72)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-            {FORMAT_LABELS[row.format] ?? row.format}
-          </span>
-          <h2 style={{ margin: '1px 0 0', fontSize: 15, fontWeight: 700, color: '#fff', fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif" }}>vs {row.opponent}</h2>
-          <p style={{ margin: '2px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.72)' }}>
-            {formatDate(row.match_date)}{row.venue ? ` · ${row.venue}` : ''}
-          </p>
+          <p className="p8c-kind">{FORMAT_LABELS[row.format] ?? row.format}</p>
+          <h2 className="p8c-h2" style={{ margin: '2px 0 0', fontSize: 18 }}>vs {row.opponent}</h2>
+          <p className="p8c-meta" style={{ marginTop: 2 }}>{formatDate(row.match_date)}{row.venue ? ` · ${row.venue}` : ''}</p>
         </div>
-        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', textAlign: 'right' }}>
-          <div>
-            {row.counts.available} available · {row.counts.maybe} maybe · {row.counts.unavailable} unavailable · {row.counts.unknown} no reply
-          </div>
-          <div style={{ marginTop: 4, fontWeight: 700, color: picked.length === MAX_XI ? '#4ade80' : '#fff' }}>
-            XI {picked.length}/{MAX_XI}{saved ? ' · confirmed' : ''}
-          </div>
+        <div className="p8c-counts">
+          <div>{row.counts.available} available · {row.counts.maybe} maybe · {row.counts.unavailable} unavailable · {row.counts.unknown} no reply</div>
+          <b style={{ color: picked.length === MAX_XI ? '#10251E' : '#101211' }}>XI {picked.length}/{MAX_XI}{saved ? ' · confirmed' : ''}</b>
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '12px 16px' }}>
+      <div className="p8c-pool">
         {sorted.map((p) => {
           const on = picked.includes(p.user_id);
           const dot = DOT[p.status];
@@ -96,32 +88,27 @@ export function XISelector({ row }: { row: SelectionRow }) {
             <button
               key={p.user_id}
               type="button"
+              className="p8c-pick"
               onClick={() => toggle(p.user_id)}
               aria-pressed={on}
+              data-unavail={p.status === 'unavailable'}
               title={`${p.display_name}: ${dot.label}`}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 20, cursor: 'pointer', fontFamily: 'inherit',
-                background: on ? 'rgba(198,255,26,0.28)' : 'rgba(255,255,255,0.05)',
-                border: `1px solid ${on ? '#C6FF1A' : 'rgba(255,255,255,0.07)'}`,
-                opacity: p.status === 'unavailable' && !on ? 0.55 : 1,
-              }}
+              style={{ ['--d' as string]: dot.bg }}
             >
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: dot.bg, flexShrink: 0 }} />
-              <span style={{ fontSize: 12, color: on ? '#fff' : 'rgba(255,255,255,0.75)', fontWeight: on ? 700 : 500, whiteSpace: 'nowrap' }}>
-                {on ? '✓ ' : ''}{p.display_name}
-              </span>
+              <span className="nm">{on ? 'In · ' : ''}{p.display_name}</span>
+              <small>{dot.short}</small>
             </button>
           );
         })}
       </div>
 
-      <div style={{ padding: '0 16px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'rgba(255,255,255,0.6)', flexWrap: 'wrap' }}>
+      <div className="p8c-squad-foot">
+        <label>
           Twelfth man
           <select
+            className="p8c-field"
             value={twelfth ?? ''}
             onChange={(e) => { setTwelfth(e.target.value || null); setSaved(false); setMessage(null); }}
-            style={{ background: '#0E1530', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '6px 8px', fontSize: 12 }}
           >
             <option value="">None</option>
             {twelfth && !benchChoices.some((p) => p.user_id === twelfth) && <option value={twelfth}>{name(twelfth)}</option>}
@@ -129,25 +116,21 @@ export function XISelector({ row }: { row: SelectionRow }) {
           </select>
         </label>
         <input
+          className="p8c-field"
           value={notes}
           onChange={(e) => { setNotes(e.target.value); setSaved(false); }}
           placeholder="Note for the team (optional), e.g. meet at 12:00"
           maxLength={200}
-          style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '8px 10px', fontSize: 13, color: '#fff' }}
+          aria-label="Note for the team"
         />
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={confirm}
-            disabled={pending || picked.length === 0}
-            style={{ padding: '10px 20px', borderRadius: 10, border: 'none', background: picked.length === 0 ? 'rgba(255,255,255,0.1)' : '#C6FF1A', color: '#fff', fontWeight: 700, fontSize: 13, cursor: pending || picked.length === 0 ? 'not-allowed' : 'pointer', fontFamily: 'inherit' }}
-          >
+          <button type="button" className="p8c-btn primary" onClick={confirm} disabled={pending || picked.length === 0}>
             {pending ? 'Saving…' : row.selection || saved ? 'Update XI' : 'Confirm XI'}
           </button>
-          {message && <span role="status" style={{ fontSize: 12, color: colour }}>{message.text}</span>}
+          {message && <span role="status" className="p8c-status" data-kind={message.kind}>{message.text}</span>}
         </div>
         {saved && picked.length > 0 && (
-          <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>
+          <p className="p8c-meta" style={{ lineHeight: 1.5 }}>
             <strong style={{ color: '#fff' }}>XI:</strong> {picked.map(name).join(', ')}
             {twelfth ? <> · <strong style={{ color: '#fff' }}>12th:</strong> {name(twelfth)}</> : null}
           </p>

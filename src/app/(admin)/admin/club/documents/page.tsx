@@ -47,7 +47,7 @@ export default async function AdminDocumentsPage() {
            Club Documents
         </h1>
         <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
-          Manage club documents — constitutions, policies, meeting minutes. Mark as mandatory to track member acknowledgements.
+          Manage club documents: constitutions, policies, meeting minutes. Mark as mandatory to track member acknowledgements.
         </p>
       </div>
       <AdminDocumentsClient

@@ -22,7 +22,7 @@ export function VerifyButton({ qualId }: { qualId: string }) {
       style={{
         padding: '2px 10px',
         borderRadius: 6,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: 600,
         border: '1px solid rgba(198,255,26,0.4)',
         background: 'rgba(198,255,26,0.18)',

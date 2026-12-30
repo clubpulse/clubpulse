@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActivityIndicator } from '../components/LogoLoader';
+import { StateNotice } from '../components/StateNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { api, ApiError } from '../lib/api';
@@ -19,7 +20,7 @@ export default function ProgressScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        {!data && !error && <ActivityIndicator size="large" color={colors.gold} />}
+        {!data && !error && <StateNotice kind="loading" title="Loading your progress" />}
         {error && <Text style={{ color: colors.danger }}>{error}</Text>}
         {data && (
           <>
@@ -67,5 +68,5 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.navyBorder, padding: spacing.lg },
-  link: { color: colors.brandSky, fontWeight: '700', marginTop: 8 },
+  link: { color: colors.forest, fontWeight: '700', marginTop: 8 },
 });

@@ -7,7 +7,7 @@ export default function AcademyStack() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: '#0A1024' },
+        headerStyle: { backgroundColor: colors.background },
         headerTintColor: '#FFFFFF',
         headerTitleStyle: { fontWeight: '800' },
         headerBackTitle: 'Academy',

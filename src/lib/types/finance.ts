@@ -39,3 +39,18 @@ export function formatPence(pence: number): string {
 export function parsePoundsToPence(pounds: string): number {
   return Math.round(parseFloat(pounds) * 100)
 }
+
+const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Fixed abbreviations: the Intl month names differ between Node and browsers (for example "Sep" and "Sept"),
+// which caused a hydration mismatch for September.
+export function shortMonth(dateStr: string): string {
+  const d = new Date(dateStr);
+  return `${MONTH_ABBR[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(-2)}`;
+}
+
+// Day, month and two-digit year, for example "14 Dec 26", independent of the runtime's Intl data.
+export function shortDate(dateStr: string): string {
+  const d = new Date(dateStr);
+  return `${String(d.getUTCDate()).padStart(2, '0')} ${MONTH_ABBR[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(-2)}`;
+}

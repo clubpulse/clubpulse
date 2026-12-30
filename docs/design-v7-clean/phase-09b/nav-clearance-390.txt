@@ -1,0 +1,7 @@
+390px width, after state, last actionable element bottom versus bottom navigation top (dev preview, not a physical device)
+scores-launch {'navTop': 707, 'lastActionBottom': 395.796875, 'clear': True}
+scores-history {'navTop': 707, 'lastActionBottom': None, 'clear': True}
+rewards-offers {'navTop': 707, 'lastActionBottom': 667.875, 'clear': True}
+points-table {'navTop': 707, 'lastActionBottom': None, 'clear': True}
+coaching-browse {'navTop': 707, 'lastActionBottom': 651, 'clear': True}
+coach-profile {'navTop': 707, 'lastActionBottom': 479.46875, 'clear': True}

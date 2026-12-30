@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, FlatList, Modal, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ActivityIndicator } from '../../components/LogoLoader';
+import { Glyph } from '../../components/Glyph';
+import { Btn, EmptyState, Figure, FigureRow, LoadingState, Notice, Panel, Row, RowList, SectionLabel } from '../../components/workspaces/Kit';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Card } from '../../components/Card';
 import { useRoles } from '../../hooks/useRoles';
 import { api, ApiError } from '../../lib/api';
 import { ROLE_CONFIG } from '../../lib/roles';
 import type { ApprovalRequest } from '../../lib/roles';
-import { colors, display, fonts, radius, spacing } from '../../constants/theme';
+import { colors, display, fonts, radius, spacing, touch, v7 } from '../../constants/theme';
 import { BackBar } from '../../components/BackBar';
 
-import { Glyph } from '../../components/Glyph';
 type Tab = 'overview' | 'approvals' | 'members';
 type Member = { id: string; role: string; is_active: boolean; joined_at: string; full_name: string | null; display_name: string | null };
 type Invite = { clubName: string; code: string };
@@ -71,7 +71,7 @@ export default function ClubScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <BackBar />
-        <View style={styles.center}><ActivityIndicator size="large" color={colors.brandSky} /></View>
+        <LoadingState label="Loading your club" />
       </SafeAreaView>
     );
   }
@@ -84,10 +84,6 @@ export default function ClubScreen() {
       </SafeAreaView>
     );
   }
-
-  const tierColor = club.subscription_tier === 'elite' ? colors.gold
-    : club.subscription_tier === 'pro' ? colors.success
-    : colors.brandSky;
 
   const handleApproval = async (requestId: string, action: 'approve' | 'reject') => {
     setBusyId(requestId);
@@ -112,23 +108,12 @@ export default function ClubScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandSky} />}
         ListHeaderComponent={
           <View style={{ gap: spacing.lg, marginBottom: spacing.md }}>
-            <Text style={fonts.heading}>{club.name}</Text>
+            <Text style={styles.h1} accessibilityRole="header">{club.name}</Text>
 
-            {/* Club stats */}
-            <Card>
-              <View style={styles.statsRow}>
-                <View style={styles.stat}>
-                  <Text style={[styles.statValue, { color: colors.brandSky }]}>{club.member_count}</Text>
-                  <Text style={fonts.small}>Members</Text>
-                </View>
-                <View style={styles.stat}>
-                  <Text style={[styles.statValue, { color: tierColor }]}>
-                    {(club.subscription_tier ?? 'None').charAt(0).toUpperCase() + (club.subscription_tier ?? 'none').slice(1)}
-                  </Text>
-                  <Text style={fonts.small}>Plan</Text>
-                </View>
-              </View>
-            </Card>
+            <FigureRow>
+              <Figure label="Members" value={club.member_count} />
+              <Figure label="Plan" value={(club.subscription_tier ?? 'None').charAt(0).toUpperCase() + (club.subscription_tier ?? 'none').slice(1)} />
+            </FigureRow>
 
             {/* Admin tabs */}
             {isAdmin && (
@@ -138,6 +123,8 @@ export default function ClubScreen() {
                     key={t}
                     style={[styles.tabBtn, tab === t && styles.tabActive]}
                     onPress={() => setTab(t)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: tab === t }}
                   >
                     <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>
                       {t === 'approvals' ? `Approvals${approvalQueue.length > 0 ? ` (${approvalQueue.length})` : ''}` : t.charAt(0).toUpperCase() + t.slice(1)}
@@ -150,98 +137,84 @@ export default function ClubScreen() {
             {/* Overview tab content */}
             {tab === 'overview' && isAdmin && (
               <View style={{ gap: spacing.md }}>
-                <Text style={fonts.title}>Admin quick actions</Text>
+                <SectionLabel>Admin quick actions</SectionLabel>
                 <View style={styles.quickRow}>
-                  <Pressable style={({ pressed }) => [styles.quickCard, pressed && { opacity: 0.7 }]} onPress={() => setInviteOpen(true)}
+                  <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.pressed]} onPress={() => setInviteOpen(true)}
                     accessibilityRole="button" accessibilityLabel="Invite members">
-                    <Ionicons name="person-add" size={18} color={colors.brandSky} />
-                    <Text style={[styles.quickText, { color: colors.brandSky }]}>Invite</Text>
+                    <Ionicons name="person-add" size={20} color={colors.brandPrimary} />
+                    <Text style={styles.quickText}>Invite</Text>
                   </Pressable>
-                  <Pressable style={({ pressed }) => [styles.quickCard, pressed && { opacity: 0.7 }]} onPress={() => router.push('/post-shift')}
+                  <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.pressed]} onPress={() => router.push('/post-shift')}
                     accessibilityRole="button" accessibilityLabel="Post a volunteer shift">
-                    <Ionicons name="add-circle" size={18} color={colors.success} />
-                    <Text style={[styles.quickText, { color: colors.success }]}>Post a shift</Text>
+                    <Ionicons name="add-circle" size={20} color={colors.brandPrimary} />
+                    <Text style={styles.quickText}>Post a shift</Text>
                   </Pressable>
-                  <Pressable style={({ pressed }) => [styles.quickCard, pressed && { opacity: 0.7 }]} onPress={() => setTab('members')}
+                  <Pressable style={({ pressed }) => [styles.quickCard, pressed && styles.pressed]} onPress={() => setTab('members')}
                     accessibilityRole="button" accessibilityLabel="See members">
-                    <Ionicons name="people" size={18} color={colors.gold} />
-                    <Text style={[styles.quickText, { color: colors.gold }]}>Members</Text>
+                    <Ionicons name="people" size={20} color={colors.brandPrimary} />
+                    <Text style={styles.quickText}>Members</Text>
                   </Pressable>
                 </View>
 
-                <Pressable
-                  style={({ pressed }) => [styles.alertCard, { backgroundColor: colors.surface1 }, pressed && { opacity: 0.7 }]}
-                  onPress={() => router.push('/web?path=%2Fadmin%2Fclub&title=Club%20admin')}
-                  accessibilityRole="button" accessibilityLabel="Open every club admin tool"
-                >
-                  <Ionicons name="shield-checkmark" size={20} color="#F87171" />
-                  <View style={{ flex: 1 }}>
-                    <Text style={fonts.regular}>All club tools</Text>
-                    <Text style={[fonts.small, { fontSize: 11 }]}>Availability, finance, safeguarding, Scores rules and more</Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />
-                </Pressable>
-
-                {!isPlayer && (
-                  <Pressable
-                    style={({ pressed }) => [styles.alertCard, { backgroundColor: colors.surface1 }, pressed && { opacity: 0.7 }]}
-                    onPress={addPlayerSide} disabled={addingPlayer}
-                    accessibilityRole="button" accessibilityLabel="Add the player side"
-                  >
-                    <Ionicons name="person-add" size={20} color={colors.brandSky} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={fonts.regular}>{addingPlayer ? 'Adding…' : 'Do you play for the club too?'}</Text>
-                      <Text style={[fonts.small, { fontSize: 11 }]}>
-                        {addPlayerError ? 'That did not work. Tap to try again.' : 'Add the player side: Scores, technique, Warm-Up and the rest.'}
-                      </Text>
-                    </View>
-                    <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />
-                  </Pressable>
-                )}
-
-                {approvalQueue.length > 0 && (
-                  <Pressable style={styles.alertCard} onPress={() => setTab('approvals')}>
-                    <Ionicons name="alert-circle" size={20} color={colors.orange} />
-                    <Text style={[fonts.regular, { flex: 1 }]}>
-                      {approvalQueue.length} pending approval{approvalQueue.length !== 1 ? 's' : ''}
-                    </Text>
-                    <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />
-                  </Pressable>
-                )}
+                <RowList>
+                  <Row
+                    title="All club tools" sub="Availability, finance, safeguarding, Scores rules and more"
+                    onPress={() => router.push('/web?path=%2Fadmin%2Fclub&title=Club%20admin')}
+                    leading={<Ionicons name="shield-checkmark" size={20} color={colors.text} />}
+                    trailing={<Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />}
+                    last={isPlayer && approvalQueue.length === 0}
+                  />
+                  {!isPlayer && (
+                    <Row
+                      title={addingPlayer ? 'Adding…' : 'Do you play for the club too?'}
+                      sub={addPlayerError ? 'That did not work. Tap to try again.' : 'Add the player side: Scores, technique, Warm-Up and the rest.'}
+                      onPress={addingPlayer ? undefined : addPlayerSide}
+                      leading={<Ionicons name="person-add" size={20} color={colors.text} />}
+                      trailing={<Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />}
+                      last={approvalQueue.length === 0}
+                    />
+                  )}
+                  {approvalQueue.length > 0 && (
+                    <Row
+                      last title={`${approvalQueue.length} pending approval${approvalQueue.length !== 1 ? 's' : ''}`}
+                      onPress={() => setTab('approvals')}
+                      leading={<Ionicons name="alert-circle" size={20} color="#FBBF24" />}
+                      trailing={<Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />}
+                    />
+                  )}
+                </RowList>
               </View>
             )}
 
             {tab === 'approvals' && (
-              <Text style={fonts.title}>
-                {approvalQueue.length === 0 ? 'No pending requests' : 'Pending requests'}
-              </Text>
+              <SectionLabel>{approvalQueue.length === 0 ? 'No pending requests' : 'Pending requests'}</SectionLabel>
             )}
 
             {tab === 'members' && isAdmin && (
               <View style={{ gap: spacing.sm }}>
-                <Text style={fonts.title}>Members{members ? ` (${members.filter((m) => m.is_active).length})` : ''}</Text>
-                {!members && !membersError && <ActivityIndicator size="large" color={colors.brandSky} style={{ marginTop: spacing.md }} />}
+                <SectionLabel>{`Members${members ? ` (${members.filter((m) => m.is_active).length})` : ''}`}</SectionLabel>
+                {!members && !membersError && <LoadingState label="Loading members" />}
                 {!!membersError && (
-                  <Pressable onPress={loadMembers} style={styles.alertCard}>
-                    <Text style={[fonts.regular, { flex: 1 }]}>{membersError} Tap to try again.</Text>
+                  <Pressable onPress={loadMembers} accessibilityRole="button" accessibilityLabel={`${membersError} Tap to try again.`}>
+                    <Notice tone="bad">{`${membersError} Tap to try again.`}</Notice>
                   </Pressable>
                 )}
-                {members?.map((m) => (
-                  <View key={m.id} style={[styles.memberRow, !m.is_active && { opacity: 0.5 }]}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={fonts.regular} numberOfLines={1}>{m.full_name || m.display_name || 'Member'}</Text>
-                      <Text style={[fonts.small, { fontSize: 11 }]}>
-                        Joined {new Date(m.joined_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                        {m.is_active ? '' : ' · switched off'}
-                      </Text>
-                    </View>
-                    <Text style={[styles.memberRole, { color: roleColor(m.role) }]}>
-                      {ROLE_CONFIG[m.role as keyof typeof ROLE_CONFIG]?.label ?? m.role}
-                    </Text>
-                  </View>
-                ))}
+                {!!members && members.length > 0 && (
+                  <RowList>
+                    {members.map((m, i) => (
+                      <View key={m.id} style={!m.is_active && { opacity: 0.6 }}>
+                        <Row
+                          last={i === members.length - 1}
+                          title={m.full_name || m.display_name || 'Member'}
+                          sub={`Joined ${new Date(m.joined_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}${m.is_active ? '' : ' · switched off'}`}
+                          trailing={<Text style={[styles.memberRole, { color: roleColor(m.role) }]}>{ROLE_CONFIG[m.role as keyof typeof ROLE_CONFIG]?.label ?? m.role}</Text>}
+                        />
+                      </View>
+                    ))}
+                  </RowList>
+                )}
                 {members && (
-                  <Text style={[fonts.small, { fontSize: 11, marginTop: spacing.sm }]}>
+                  <Text style={styles.note}>
                     To change someone&apos;s role or switch a member off, use the club dashboard on the web.
                   </Text>
                 )}
@@ -251,15 +224,7 @@ export default function ClubScreen() {
         }
         ListEmptyComponent={
           tab === 'approvals' ? (
-            <Card>
-              <View style={{ alignItems: 'center', padding: spacing.md, gap: spacing.sm }}>
-                <Glyph e="white-heavy-check-mark" size={32} />
-                <Text style={fonts.regular}>All caught up</Text>
-                <Text style={[fonts.small, { textAlign: 'center' }]}>
-                  No pending approval requests right now.
-                </Text>
-              </View>
-            </Card>
+            <EmptyState title="All caught up" body="No pending approval requests right now." />
           ) : null
         }
         renderItem={({ item }) => (
@@ -291,12 +256,12 @@ function ApprovalCard({
   onReject: () => void;
 }) {
   const typeLabels: Record<string, { label: string; icon: string; color: string }> = {
-    join_club: { label: 'Join club', icon: 'person-add', color: colors.brandSky },
-    role_request: { label: 'Role request', icon: 'key', color: colors.brandSky },
+    join_club: { label: 'Join club', icon: 'person-add', color: colors.forest },
+    role_request: { label: 'Role request', icon: 'key', color: colors.forest },
     parent_role: { label: 'Parent role', icon: 'people', color: colors.orange },
     link_junior: { label: 'Link junior', icon: 'shield-checkmark', color: colors.orange },
     coach_verification: { label: 'Coach verification', icon: 'trophy', color: colors.success },
-    volunteer_request: { label: 'Volunteer request', icon: 'heart', color: colors.gold },
+    volunteer_request: { label: 'Volunteer request', icon: 'heart', color: colors.forest },
   };
   const config = typeLabels[request.type] ?? { label: request.type, icon: 'help-circle', color: colors.text };
 
@@ -387,7 +352,7 @@ function InviteSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
           ) : error ? (
             <Text style={[fonts.small, { color: colors.danger, textAlign: 'center' }]}>{error}</Text>
           ) : (
-            <ActivityIndicator size="large" color={colors.brandSky} />
+            <ActivityIndicator size="large" color={colors.forest} />
           )}
         </View>
         <Pressable style={[styles.sheetPrimary, (!invite || busy) && { opacity: 0.5 }]} onPress={share} disabled={!invite || busy}>
@@ -494,6 +459,9 @@ function roleColor(role: string): string {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
+  h1: { fontFamily: display.heavy, fontSize: 28, color: colors.text, letterSpacing: 0.2 },
+  pressed: { opacity: 0.7 },
+  note: { color: colors.textMuted as string, fontSize: 13, lineHeight: 19 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: spacing.lg },
 
@@ -509,6 +477,7 @@ const styles = StyleSheet.create({
 
   quickRow: { flexDirection: 'row', gap: spacing.sm },
   quickCard: {
+    minHeight: touch.min + 24,
     flex: 1,
     alignItems: 'center',
     gap: spacing.xs,
@@ -518,7 +487,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border as string,
   },
-  quickText: { fontSize: 11, fontWeight: '600' },
+  quickText: { fontSize: 12, fontWeight: '600', color: colors.text },
 
   alertCard: {
     flexDirection: 'row',
@@ -569,17 +538,17 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg, minHeight: 84, alignItems: 'center', justifyContent: 'center', borderRadius: radius.lg,
     borderWidth: 1, borderColor: colors.navyBorder, backgroundColor: colors.surface1, padding: spacing.md,
   },
-  code: { color: colors.gold, fontSize: 38, fontWeight: '800', letterSpacing: 6 },
+  code: { color: colors.forest, fontSize: 38, fontWeight: '800', letterSpacing: 6 },
   sheetPrimary: {
     flexDirection: 'row', gap: spacing.sm, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch',
     backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, marginTop: spacing.lg,
   },
   sheetPrimaryText: { color: colors.navy, fontWeight: '800', fontSize: 16 },
   sheetLinks: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.lg },
-  sheetLink: { color: colors.brandSky, fontWeight: '600', fontSize: 14, padding: spacing.xs },
+  sheetLink: { color: colors.forest, fontWeight: '600', fontSize: 14, padding: spacing.xs },
   codeInput: {
     alignSelf: 'stretch', textAlign: 'center', backgroundColor: colors.surface1, borderWidth: 1, borderColor: colors.navyBorder,
-    borderRadius: radius.md, paddingVertical: 14, color: colors.white, fontSize: 28, fontWeight: '800', letterSpacing: 8,
+    borderRadius: radius.md, paddingVertical: 14, color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: 8,
   },
   actionBtnText: { fontWeight: '700', fontSize: 14 },
 });

@@ -10,13 +10,13 @@ interface MySponsorshipsProps {
 
 const STATUS_CONFIG = {
   active: {
-    label: 'Active — Awaiting fulfilment by admin',
+    label: 'Active: Awaiting fulfilment by admin',
     color: '#fbbf24',
     bg: 'rgba(251,191,36,0.08)',
     border: 'rgba(251,191,36,0.2)',
   },
   fulfilled: {
-    label: 'Fulfilled  — This junior has received their benefit',
+    label: 'Fulfilled: This junior has received their benefit',
     color: '#4ade80',
     bg: 'rgba(74,222,128,0.08)',
     border: 'rgba(74,222,128,0.2)',
@@ -41,7 +41,7 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
       }}>
         <p style={{ fontSize: '28px', margin: '0 0 8px' }}><Glyph e="heart-with-ribbon" /></p>
         <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
-          You haven&apos;t sponsored anyone yet — be the first to give a junior a start!
+          You haven&apos;t sponsored anyone yet. Be the first to give a junior a start!
         </p>
       </div>
     );
@@ -85,7 +85,7 @@ export function MySponsorships({ sponsorships }: MySponsorshipsProps) {
                 <p style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '16px', color: '#fff', margin: 0 }}>
                   {s.scores_paid.toLocaleString()}
                 </p>
-                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Scores</p>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>Scores</p>
               </div>
             </div>
 

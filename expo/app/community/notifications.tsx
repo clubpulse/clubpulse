@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.navyLight, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md },
-  title: { fontSize: 16, fontWeight: '700', color: colors.white },
+  title: { fontSize: 16, fontWeight: '700', color: colors.text },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: BLUE },
   link: { fontSize: 14, fontWeight: '600', color: BLUE },
 });

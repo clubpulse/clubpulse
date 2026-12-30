@@ -59,7 +59,7 @@ export function AdminSponsorShell({ clubId }: { clubId: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Inter', sans-serif" }}>
       <div>
-        <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: '0 0 4px' }}>Sponsor a Kid — Admin</h1>
+        <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '22px', color: '#fff', margin: '0 0 4px' }}>Sponsor a Kid: Admin</h1>
         <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
           Manage packages, add anonymous junior slots, and mark sponsorships as fulfilled.
         </p>
@@ -200,7 +200,7 @@ function SlotsTab({ clubId, slots, onReload }: { clubId: string; slots: JuniorSl
         background: 'rgba(251,191,36,0.06)', border: '1px solid rgba(251,191,36,0.15)',
         borderRadius: '10px', padding: '12px 14px', fontSize: '12px', color: '#fde047', lineHeight: 1.5,
       }}>
-        <strong>Privacy:</strong> Only add an anonymous label (e.g. &ldquo;Junior Cricketer A&rdquo;), age group, and a non-identifying blurb. The real player&apos;s identity is held by you offline — never entered here.
+        <strong>Privacy:</strong> Only add an anonymous label (e.g. &ldquo;Junior Cricketer A&rdquo;), age group, and a non-identifying blurb. The real player&apos;s identity is held by you offline. Never entered here.
       </div>
       {!showForm && (
         <button onClick={() => setShowForm(true)} style={addBtnStyle}>+ Add junior slot</button>
@@ -210,7 +210,7 @@ function SlotsTab({ clubId, slots, onReload }: { clubId: string; slots: JuniorSl
           <h3 style={{ fontWeight: 600, fontSize: '15px', color: '#fff', margin: '0 0 14px' }}>Add anonymous junior slot</h3>
           <div style={{ display: 'grid', gap: '10px' }}>
             <input
-              placeholder='Anonymous label — e.g. "Junior Cricketer A"'
+              placeholder='Anonymous label: e.g. "Junior Cricketer A"'
               value={form.anonymous_label}
               onChange={e => setForm(f => ({ ...f, anonymous_label: e.target.value }))}
               style={inputStyle}
@@ -221,7 +221,7 @@ function SlotsTab({ clubId, slots, onReload }: { clubId: string; slots: JuniorSl
               ))}
             </select>
             <textarea
-              placeholder='Non-identifying blurb — e.g. "Loves batting, plays for school team"'
+              placeholder='Non-identifying blurb: e.g. "Loves batting, plays for school team"'
               value={form.about}
               onChange={e => setForm(f => ({ ...f, about: e.target.value }))}
               rows={2}
@@ -246,7 +246,7 @@ function SlotsTab({ clubId, slots, onReload }: { clubId: string; slots: JuniorSl
             </p>
           </div>
           <span style={{
-            fontSize: '11px', padding: '3px 8px', borderRadius: '6px',
+            fontSize: '12px', padding: '3px 8px', borderRadius: '6px',
             background: slot.is_available ? 'rgba(74,222,128,0.1)' : 'rgba(255,255,255,0.05)',
             color: slot.is_available ? '#4ade80' : 'rgba(255,255,255,0.3)',
             border: `1px solid ${slot.is_available ? 'rgba(74,222,128,0.2)' : 'rgba(255,255,255,0.08)'}`,
@@ -275,7 +275,7 @@ function SponsorshipsTab({ sponsorships, onReload }: { sponsorships: Sponsorship
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
                 {pkgCfg && <span style={{ fontSize: '16px' }}><Glyph e={pkgCfg.emoji} /></span>}
                 <p style={{ fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>
-                  {s.package?.title ?? 'Sponsorship'} — {s.scores_paid.toLocaleString()} Scores
+                  {s.package?.title ?? 'Sponsorship'}: {s.scores_paid.toLocaleString()} Scores
                 </p>
               </div>
               <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.72)', margin: 0 }}>
@@ -303,7 +303,7 @@ function SponsorshipsTab({ sponsorships, onReload }: { sponsorships: Sponsorship
 function ActiveBadge({ active }: { active: boolean }) {
   return (
     <span style={{
-      fontSize: '11px', padding: '3px 8px', borderRadius: '6px',
+      fontSize: '12px', padding: '3px 8px', borderRadius: '6px',
       background: active ? 'rgba(74,222,128,0.1)' : 'rgba(255,255,255,0.05)',
       color: active ? '#4ade80' : 'rgba(255,255,255,0.3)',
       border: `1px solid ${active ? 'rgba(74,222,128,0.2)' : 'rgba(255,255,255,0.08)'}`,
@@ -321,7 +321,7 @@ function StatusBadge({ status }: { status: Sponsorship['status'] }) {
   }[status];
   return (
     <span style={{
-      fontSize: '11px', padding: '3px 8px', borderRadius: '6px',
+      fontSize: '12px', padding: '3px 8px', borderRadius: '6px',
       background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}`,
     }}>
       {cfg.label}

@@ -7,7 +7,7 @@ import { ROLE_LABEL } from '@/lib/club-dashboard/access';
 export function RoleSwitcher({ current }: { current: DashboardRole }) {
   return (
     <nav aria-label="Preview role switcher" className="rounded-2xl border border-dashed border-brand-gold/40 bg-brand-gold/5 p-2.5">
-      <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.1em] text-brand-gold">Preview only: switch role</p>
+      <p className="mb-2 px-1 text-xs font-bold uppercase tracking-[0.1em] text-brand-gold">Preview only: switch role</p>
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
         {DASHBOARD_ROLES.map((r) => (
           <li key={r}>

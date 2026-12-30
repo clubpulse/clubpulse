@@ -40,8 +40,7 @@ describe('Community Inbox', () => {
     expect(html).toContain('Messages open once you have a Partnership.');
     expect(html).toContain('Open Partnerships');
     expect(html).toContain('Nothing yet. Partnership requests, people who accept yours, and Applause for your posts appear here.');
-    expect(html).toContain('inbox-grid');
-    expect(html).toContain('<svg');
+    expect(html).toContain('p9a-inbox');
     expect(emoji.test(html)).toBe(false);
   });
   it('keeps the safeguarding sentence and adds a Shield mark', () => {

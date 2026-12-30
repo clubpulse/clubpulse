@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { EditProfileView } from '@/components/phase09a/EditProfileView';
+import '@/components/phase09a/p9a.css';
 import type { UserProfile } from '@/lib/types/user';
 
 export function EditProfileForm({ profile }: { profile: UserProfile }) {
@@ -36,14 +36,15 @@ export function EditProfileForm({ profile }: { profile: UserProfile }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <Input label="Full name" required maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} />
-      <Input label="Display name" required maxLength={40} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-      <p className="text-xs text-neutral-500">Your email and sport can&apos;t be changed here.</p>
-      <div className="flex gap-3">
-        <Button variant="secondary" onClick={() => router.push('/profile')} className="flex-1">Cancel</Button>
-        <Button type="submit" loading={loading} className="flex-1">Save changes</Button>
-      </div>
-    </form>
+    <EditProfileView
+      profile={profile}
+      fullName={fullName}
+      displayName={displayName}
+      loading={loading}
+      onFullName={setFullName}
+      onDisplayName={setDisplayName}
+      onSubmit={handleSubmit}
+      onCancel={() => router.push('/profile')}
+    />
   );
 }
