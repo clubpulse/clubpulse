@@ -46,6 +46,14 @@ export function iconFor(label: string): string | null {
 }
 
 export function AppIcon({ name, size = 20, stroke = 1.75, draw = true, style }: { name: string; size?: number; stroke?: number; draw?: boolean; style?: CSSProperties }) {
+  if (name === 'bat') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ flex: 'none', ...style }}>
+        <rect x="10.85" y="1.7" width="2.3" height="6.1" rx="0.7" />
+        <path d="M7.15 7.6h9.7v10.15c0 1.85-2.15 3.25-4.85 3.25s-4.85-1.4-4.85-3.25V7.6z" />
+      </svg>
+    );
+  }
   const d = APP_ICON[name];
   if (!d) return null;
   return (

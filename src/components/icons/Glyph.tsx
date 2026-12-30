@@ -156,8 +156,8 @@ export function Glyph({ e, size = '1.2em', motion, colour, title, style }: Props
     return (
       <span {...common}>
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10.7 2.1h2.6v5.8h3.9v10.4c0 1.7-2.2 2.9-5.2 2.9s-5.2-1.2-5.2-2.9V7.9h3.9V2.1z" fill={`${c}33`} />
-          <path d="M10.7 7.9h2.6" />
+          <rect x="10.85" y="1.7" width="2.3" height="6.1" rx="0.7" fill={c} />
+          <path d="M7.15 7.6h9.7v10.15c0 1.85-2.15 3.25-4.85 3.25s-4.85-1.4-4.85-3.25V7.6z" fill={c} />
         </svg>
       </span>
     );
