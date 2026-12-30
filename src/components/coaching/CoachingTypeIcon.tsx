@@ -12,7 +12,7 @@ const ICONS: Record<Exclude<CoachingType, 'fielding'>, LucideIcon> = {
 
 function FieldingMark({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="7.2" />
       <path d="M8.2 7.4c1.4 2.6 1.4 6.6 0 9.2M15.8 7.4c-1.4 2.6-1.4 6.6 0 9.2" />
     </svg>
@@ -23,5 +23,5 @@ function FieldingMark({ size }: { size: number }) {
 export function CoachingTypeIcon({ type, size = 18 }: { type: CoachingType; size?: number }) {
   if (type === 'fielding') return <FieldingMark size={size} />;
   const Icon = ICONS[type];
-  return <Icon size={size} strokeWidth={1.8} color="#94A3B8" aria-hidden />;
+  return <Icon size={size} strokeWidth={1.8} color="currentColor" aria-hidden />;
 }
