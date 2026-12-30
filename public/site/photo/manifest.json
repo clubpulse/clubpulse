@@ -33,9 +33,58 @@
       "licenceUrl": "https://www.pexels.com/license/",
       "sha256Verified": true,
       "clearance": "USED ON PROTECTED PREVIEW PENDING OWNER VENUE AND IDENTIFIABILITY CONFIRMATION; wide display only"
+    },
+    "P15": {
+      "creator": "Steward Masweneng",
+      "sourceUrl": "https://www.pexels.com/photo/a-man-in-white-shirt-playing-cricket-9559761/",
+      "licence": "Pexels License",
+      "licenceUrl": "https://www.pexels.com/license/",
+      "sha256Verified": true,
+      "clearance": "CLEARED for homepage filming stage; Pexels free commercial licence. Closest available cleared photograph: adult batter in outdoor nets. No cleared photograph showed a phone on a tripod filming the session."
     }
   },
   "slots": {
+    "home-film-nets": {
+      "source": "P15",
+      "ratio": "16/10",
+      "position": "50% 50%",
+      "alt": "An adult batter in helmet, pads and gloves playing a shot in outdoor cricket nets.",
+      "caption": "A batter in outdoor nets",
+      "creator": "Steward Masweneng",
+      "sourceUrl": "https://www.pexels.com/photo/a-man-in-white-shirt-playing-cricket-9559761/",
+      "licence": "Pexels License",
+      "clearance": "CLEARED for homepage filming stage; Pexels free commercial licence",
+      "pages": [
+        "/"
+      ],
+      "colour": "rgb(93,101,82)",
+      "files": [
+        {
+          "file": "/site/photo/home-film-nets-640.webp",
+          "width": 640,
+          "height": 400,
+          "bytes": 67126
+        },
+        {
+          "file": "/site/photo/home-film-nets-960.webp",
+          "width": 960,
+          "height": 600,
+          "bytes": 135954
+        },
+        {
+          "file": "/site/photo/home-film-nets-1280.webp",
+          "width": 1280,
+          "height": 800,
+          "bytes": 199100
+        },
+        {
+          "file": "/site/photo/home-film-nets-1920.webp",
+          "width": 1920,
+          "height": 1200,
+          "bytes": 360434
+        }
+      ]
+    },
     "home-hero-match": {
       "source": "P11",
       "ratio": "4/5",

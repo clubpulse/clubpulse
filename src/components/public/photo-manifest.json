@@ -1,4 +1,31 @@
 {
+  "home-film-nets": {
+    "alt": "An adult batter in helmet, pads and gloves playing a shot in outdoor cricket nets.",
+    "position": "50% 50%",
+    "colour": "rgb(93,101,82)",
+    "files": [
+      {
+        "src": "/site/photo/home-film-nets-640.webp",
+        "w": 640,
+        "h": 400
+      },
+      {
+        "src": "/site/photo/home-film-nets-960.webp",
+        "w": 960,
+        "h": 600
+      },
+      {
+        "src": "/site/photo/home-film-nets-1280.webp",
+        "w": 1280,
+        "h": 800
+      },
+      {
+        "src": "/site/photo/home-film-nets-1920.webp",
+        "w": 1920,
+        "h": 1200
+      }
+    ]
+  },
   "home-hero-match": {
     "alt": "An adult batter playing a shot at a club match, the ball just ahead of the bat, on a tree-lined ground",
     "position": "50% 50%",
