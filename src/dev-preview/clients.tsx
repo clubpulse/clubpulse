@@ -5,7 +5,7 @@ import { ReplayViewer } from '@/components/replay/ReplayViewer';
 import { ReplayEmpty } from '@/components/replay/ReplayEmpty';
 import { PitchMap as NetLabPitchMap, WagonWheel } from '@/components/analyse/NetLabDiagrams';
 import { NetLabReview } from '@/components/analyse/NetLabReview';
-import type { NetLabBall, NetLabSession } from '@/lib/net-lab/model';
+import { scorecard, type NetLabBall, type NetLabSession } from '@/lib/net-lab/model';
 import { AnalysisResultView } from '@/components/analyse/AnalysisResultView';
 import { balls, replayData, sidePose, SIZE, batMetrics, comparison, trend } from './fixtures';
 
@@ -48,7 +48,7 @@ const reviewBalls: NetLabBall[] = balls.map((b, i) => ({
 const reviewSession: NetLabSession = {
   id: 'synthetic', overs: '1', handedness: 'RHB', cameraEnd: 'bowler', startedAt: '2026-12-28T17:30:00Z', endsAt: null,
   balls: reviewBalls, full: false, fullReason: null,
-  score: { runs: reviewBalls.reduce((n, b) => n + b.scoredRuns, 0), wickets: reviewBalls.filter((b) => b.wicket).length, overs: '1.0', runRate: '14.0', balls: reviewBalls.length },
+  score: scorecard(reviewBalls),
 };
 export function NetLabReviewPreview() {
   const [selected, setSelected] = useState<string | null>(reviewBalls[1]?.id ?? null);
@@ -66,8 +66,8 @@ export function AnalysisResultPreview() {
         title="Front-foot drive" dateLabel="28 December 2026" mark={72} poster="/site/media/net-clip-pose.png" contactStill="/site/media/net-clip-pose.png" overlayStill={false} duration={2.4}
         moments={[{ key: 'set', label: 'Set-up', at: 0.3 }, { key: 'load', label: 'Backlift', at: 0.9 }, { key: 'contact', label: 'Contact', at: 1.4 }, { key: 'follow', label: 'Follow-through', at: 1.9 }]}
         pose={sidePose} poseSize={SIZE} metrics={batMetrics}
-        focus={{ heading: 'Keep the head over the front knee', cue: 'Let the front knee bend as you step so your head stays over it at contact. Film another side-on drive to check.' }}
-        measuredKey="contact" comparison={comparison} trend={trend} replayHref="/dev-preview/replay-3d" drillsHref="/dev-preview/academy-home"
+        focus={{ heading: 'Keep a still head in the set-up', cue: 'Stand side-on with the bat raised and the head still before you move. Film another side-on drive to check.' }}
+        measuredKey="set" comparison={comparison} trend={trend} replayHref="/dev-preview/replay-3d" drillsHref="/dev-preview/academy-home"
         mode="batting" hand="right" view="side" shot="drive"
       />
     </Box>

@@ -396,7 +396,9 @@ body .app-v6 .v8-tabbar {
   border: 0;
   border-bottom: 1px solid var(--v8-rule);
   border-radius: 0;
-  padding: 16px 4px;
+  min-height: 0;
+  height: auto;
+  padding: 14px 4px;
   color: var(--v8-ink);
 }
 .app-v6 .offer-tile-mark {

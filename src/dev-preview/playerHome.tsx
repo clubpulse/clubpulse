@@ -31,7 +31,7 @@ const populated = {
   firstName: 'Sample', weekday: 'Tuesday', thought: 'Watch the ball, not the bowler.',
   fix: { card, bullets: whyBullets(card, null), chips: ['Mark 72', 'Up 3'] },
   thumb: null, footage: 'unavailable' as const, poster: '/site/media/net-clip-pose.png',
-  sessions: 3, scoresThisWeek: 120, nextUp: { title: 'Next match v Sample CC', detail: '2027-01-09', href: '/availability' },
+  sessions: 3, scoresThisWeek: 85, nextUp: { title: 'Next match v Sample CC', detail: '2027-01-09', href: '/availability' },
   marks: [64, 70, 69, 72],
   recent: history,
 };

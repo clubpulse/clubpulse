@@ -114,7 +114,6 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
             </div>
           </div>
         </section>
-        <EditorialPhoto slot="ball" kicker="Around the club" />
         {posts.length === 0 && <p className="inbox-empty">Nothing here yet.</p>}
         {posts.map((p) => (
           <article key={p.id} className="feed-card p7-post">
@@ -143,6 +142,7 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
             {!p.held && <PostActions post={p} />}
           </article>
         ))}
+        <EditorialPhoto slot="ball" kicker="Around the club" />
       </div>
       <aside className="feed-rail">
         <section className="feed-card">

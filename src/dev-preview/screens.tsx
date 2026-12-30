@@ -60,9 +60,9 @@ export const SCREENS: Screen[] = [
   { id: 'player-home-empty', priority: 1, title: 'Player Home, empty schedule', component: 'PlayerSchedule', state: 'empty', render: () => <SchedulePreview state="empty" /> },
   { id: 'video-analysis', priority: 1, title: 'Video Analysis workspace (upload state)', component: 'AnalyseClient', state: 'empty', render: () => <Box label="no clip chosen"><AnalyseClient /></Box> },
   { id: 'analysis-result', priority: 1, title: 'Analysis results, video first', component: 'AnalysisResultView', state: 'populated', render: () => <AnalysisResultPreview /> },
-  { id: 'video-analysis-pose', priority: 1, title: 'Contact still with measured overlay', component: 'PhaseStill, ComparisonPanel', state: 'populated', render: () => (
-    <Box label="cleared contact still, real metric definitions">
-      <PhaseStill src="/site/media/net-clip-pose.png" pose={sidePose} metrics={batMetrics} overlay={false} label="Contact frame" />
+  { id: 'video-analysis-pose', priority: 1, title: 'Set-up still with measured overlay', component: 'PhaseStill, ComparisonPanel', state: 'populated', render: () => (
+    <Box label="cleared set-up still, real metric definitions">
+      <PhaseStill src="/site/media/net-clip-pose.png" pose={sidePose} metrics={batMetrics} overlay={false} label="Set-up frame" />
       <ComparisonPanel comparison={comparison} trend={trend} title="Against your last clip" />
     </Box>) },
   { id: 'ball-tracking', priority: 1, title: 'Ball tracking workspace', component: 'BallTrackClient', state: 'empty', render: () => <Box label="no clip chosen"><BallTrackClient /></Box> },
