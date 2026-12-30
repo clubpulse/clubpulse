@@ -1,5 +1,5 @@
 // Phase 07 preview fixtures: the existing Academy, Wellness and Community components with SYNTHETIC values.
-// Nothing here is real data. No real people, clubs or lessons are invented; the lesson text is placeholder wording for layout only.
+// Nothing here is real data. No real people, clubs or lessons are invented; the lesson text is synthetic wording for layout only.
 import type { ReactNode } from 'react';
 import { AcademyHomeView } from '@/components/academy/v1/AcademyHome';
 import { AcademyFrame, AnimatedTick, ComingSoon, LockNote, Mark } from '@/components/academy/v1/ui';
@@ -40,18 +40,18 @@ export function AcademyHomePreview({ state }: { state: 'started' | 'new' | 'iq-d
 }
 
 const theory = {
-  howItWorks: 'Placeholder wording for layout: a short paragraph that explains how the skill works, in plain sentences.',
-  whenToUse: 'Placeholder wording for layout: when this skill is the right choice in a match.',
+  howItWorks: 'Watch the ball onto the bat, keep your head still, and play the drive along the ground towards the bowler.',
+  whenToUse: 'Use the front-foot drive when the ball is full enough to reach with a stride, and the line is on or just outside off stump.',
   law: null,
-  whatTheBestDo: 'Placeholder wording for layout: what experienced players do, set out in one or two sentences.',
-  illustrationBrief: 'Placeholder illustration brief for layout.',
+  whatTheBestDo: 'They wait for the ball, keep the bat close to the pad, and finish with the face looking down the ground.',
+  illustrationBrief: 'Side-on still of a front-foot drive at contact, head over the ball.',
   deeper: [],
-  scenarios: [{ q: 'Placeholder scenario question for layout?', a: 'Placeholder answer.' }],
+  scenarios: [{ q: 'The ball is full and on off stump. Which shot fits?', a: 'A front-foot drive, played under the eyes with a still head.' }],
 };
 
 export function AcademyLessonPreview() {
   return (
-    <Box label="lesson theory card, placeholder wording">
+    <Box label="lesson theory card, synthetic wording">
       <AcademyFrame title="Foundation Batting 3" back={{ href: '/academy', label: 'Academy' }} screen="A4">
         <TheoryClient lessonId="preview-only" theory={theory} alreadyDone />
       </AcademyFrame>
@@ -64,7 +64,7 @@ export function AcademyStatesPreview() {
     <Box label="completion, locked and coming-soon states">
       <div style={{ maxWidth: 720, margin: '0 auto', display: 'grid', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}><AnimatedTick /><span><Mark done label="Theory done" /> <Mark done={false} label="Practical to do" /></span></div>
-        <LockNote>Finish Foundation to unlock Club. Placeholder wording for layout.</LockNote>
+        <LockNote>Finish Foundation to unlock Club.</LockNote>
         <ComingSoon level="Performance" />
       </div>
     </Box>
@@ -121,7 +121,7 @@ export function AcademyIqPreview() {
 export function AcademyIqBitePreview() {
   const bite = IQ_BITES[0];
   return (
-    <Box label="Cricket IQ bite, placeholder layout of the real lesson">
+    <Box label="Cricket IQ bite, synthetic layout of the real lesson">
       <div style={{ maxWidth: 680, margin: '0 auto', display: 'grid', gap: 14 }}>
         <h1 className="v8-h1">{bite.title}</h1>
         <IqBiteView bite={bite} alreadyDone={false} />

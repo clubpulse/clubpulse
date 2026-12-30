@@ -115,7 +115,7 @@ export function CoachProfilePreview({ state }: { state: 'full' | 'minimal' | 'no
     <Box label={`coach profile, ${state}`}>
       <CoachProfileView
         name="Sample Coach"
-        bio={state === 'minimal' ? null : 'Placeholder biography written for the preview. It describes nothing real.'}
+        bio={state === 'minimal' ? null : 'Sample coach biography for the preview. Club batting and wicketkeeping sessions.'}
         specialisations={full ? ['Batting', 'Wicketkeeping'] : []}
         experienceYears={full ? 12 : null}
         avgRating={full ? 4.8 : null}

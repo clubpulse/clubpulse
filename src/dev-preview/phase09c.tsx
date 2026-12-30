@@ -97,7 +97,7 @@ export function ProgressPreview({ state }: { state: 'loading' | 'empty' | 'unava
 }
 
 // ---------- Club
-const CLUB = { id: 'example', name: 'Example Cricket Club', short_name: 'ECC', sport: 'Cricket', location_address: '1 Placeholder Lane', location_city: 'Exampletown', location_postcode: 'EX1 1AA', ground_lat: null, ground_lng: null, primary_colour: '#10251E', secondary_colour: '#C6FF1A' };
+const CLUB = { id: 'example', name: 'Example Cricket Club', short_name: 'ECC', sport: 'Cricket', location_address: '1 Example Ground', location_city: 'Exampletown', location_postcode: 'EX1 1AA', ground_lat: null, ground_lng: null, primary_colour: '#10251E', secondary_colour: '#C6FF1A' };
 const dbs = (i: number, name: string, status: DbsCheck['status'], expiry: string | null): DbsCheck & { user_name: string } =>
   ({ id: `d${i}`, club_id: 'example', user_id: `u${i}`, check_type: 'enhanced', certificate_number: null, issue_date: '2024-02-01', expiry_date: expiry, status, verified_by: null, verified_at: null, created_at: '2024-02-01', user_name: name } as unknown as DbsCheck & { user_name: string });
 const DBS = [dbs(1, 'Sample Coach A', 'valid', '2027-01-20'), dbs(2, 'Sample Coach B', 'valid', '2028-05-01'), dbs(3, 'Sample Volunteer C', 'pending', null), dbs(4, 'Sample Coach D', 'expired', '2026-09-01')];
