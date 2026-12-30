@@ -40,11 +40,11 @@ const season = (id: string, y: number, club: string, m: number, r: number, hs: n
   ({ id, user_id: 'u1', season: y, club_name: club, matches_played: m, runs_scored: r, wickets_taken: w, catches: 0, stumpings: 0, highest_score: hs, batting_average: avg, best_bowling: bb });
 
 const CV_FULL: FullCricketCV = {
-  profile: { ...BASE_PROFILE, share_slug: 'example-player', display_name: 'Sample Player A', tagline: 'Opening batter and part-time spinner', batting_style: 'right_hand', bowling_style: 'right_arm_off_spin', primary_role: 'batsman', highest_level: 'County league', years_playing: 9, clubs_played_for: 'Example Cricket Club, Placeholder CC', personal_statement: 'An invented statement to show the layout. Calm at the top of the order, keen to develop spin bowling.' } as FullCricketCV['profile'],
+  profile: { ...BASE_PROFILE, share_slug: 'example-player', display_name: 'Sample Player A', tagline: 'Opening batter and part-time spinner', batting_style: 'right_hand', bowling_style: 'right_arm_off_spin', primary_role: 'batsman', highest_level: 'County league', years_playing: 9, clubs_played_for: 'Example Cricket Club, Sample Village CC', personal_statement: 'An invented statement to show the layout. Calm at the top of the order, keen to develop spin bowling.' } as FullCricketCV['profile'],
   seasonStats: [
     season('s1', 2026, 'Example Cricket Club', 18, 642, 104, 40.1, 9, '3/21'),
     season('s2', 2025, 'Example Cricket Club', 16, 488, 87, 34.9, 6, '2/18'),
-    season('s3', 2024, 'Placeholder CC', 14, 301, 62, 25.1, 3, undefined),
+    season('s3', 2024, 'Sample Village CC', 14, 301, 62, 25.1, 3, undefined),
   ],
   badges: [
     { name: 'Sample badge one', emoji: 'trophy', rarity: 'rare', awarded_at: '2026-06-01' },
