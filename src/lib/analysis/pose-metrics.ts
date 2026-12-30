@@ -1276,6 +1276,8 @@ function headOverFoot(lm: Landmark[], ankle: number, w: number, h: number): numb
 export function baseFootOf(lm: Landmark[], hand: Hand, w: number, h: number, shotType?: ShotType): 'front' | 'back' | null {
   if (shotType === 'pull' || shotType === 'cut') return 'back';
   if (shotType === 'drive' || shotType === 'defence' || shotType === 'sweep') return 'front';
+  // A leave is a balanced stance, not a back-foot shot. The head stays over the stance.
+  if (shotType === 'leave') return 'front';
   const weight = battingValue(lm, 'weightTransfer', hand, w, h);
   if (weight == null) return null;
   if (weight >= 0.58) return 'front';
@@ -1309,6 +1311,18 @@ export function headBehindFrontKnee(lm: Landmark[], hand: Hand, w: number, h: nu
   let ahead = aheadOf(frontKnee);
   if (visible(lm, frontAnkle)) ahead = Math.max(ahead, aheadOf(frontAnkle));
   return Math.max(0, -ahead) / size;
+}
+
+/**
+ * How far the head sits from the back knee, in trunk lengths. Side-on back-foot shots.
+ * Falling behind the back foot and lunging onto the front foot both count.
+ */
+export function headOverBackKnee(lm: Landmark[], hand: Hand, w: number, h: number): number | null {
+  const backKnee = hand === 'right' ? L.rKnee : L.lKnee;
+  if (!visible(lm, L.nose, backKnee) || !coreVisible(lm)) return null;
+  const px = (i: number): Point => ({ x: lm[i].x * w, y: lm[i].y * h });
+  const size = torsoOf(lm, w, h);
+  return size ? Math.abs(px(L.nose).x - px(backKnee).x) / size : null;
 }
 
 /**
@@ -1704,9 +1718,9 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
       const contactLm = frames[contact];
       value = def.key === 'headOverFront'
         ? (base === 'back' ? headOverBackFoot(contactLm, hand, w, h) : headOverFrontFoot(contactLm, hand, w, h))
-        : battingValue(contactLm, 'headOverKnee', hand, w, h);
+        : (base === 'back' ? headOverBackKnee(contactLm, hand, w, h) : battingValue(contactLm, 'headOverKnee', hand, w, h));
       if (value === null) continue;
-      const label = base === 'back' ? (def.key === 'headOverFront' ? 'Head over the back foot' : 'Head over the back foot') : def.label;
+      const label = base === 'back' ? 'Head over the back foot' : def.label;
       const tip = base === 'back'
         ? 'On a back-foot shot, get your head over the back foot and in line with the ball.'
         : shotTip(def, shotType);
@@ -1808,18 +1822,27 @@ function headLine(window: Landmark[][], w: number, h: number, view: View, clipTr
   return { line: 'none', value: null, trace: { ...base, line: 'none', decision: 'set aside: too far to read the eyes' } };
 }
 
-/** Contact point for the eyes-on-the-ball check: the bat toe when it was read, else the hands. */
+/** Contact point for the eyes-on-the-ball check: the bat toe when it was read, else the hands.
+ * On a leave the bat is lifted out of the way, so the ball is taken as passing the pad. */
 function contactPoint(lm: Landmark[] | undefined, far: FarBat | undefined, w: number, h: number): Point | null {
   if (far?.bat?.toe) return { x: far.bat.toe.x * w, y: far.bat.toe.y * h };
   if (!lm) return null;
   const wrists = [L.lWrist, L.rWrist].map((i) => lm[i]).filter((p) => p && (p.visibility ?? 0) >= MIN_VISIBILITY);
   if (!wrists.length) return null;
-  return { x: wrists.reduce((s, p) => s + p.x, 0) / wrists.length * w, y: wrists.reduce((s, p) => s + p.y, 0) / wrists.length * h };
+  const hands = { x: wrists.reduce((s, p) => s + p.x, 0) / wrists.length * w, y: wrists.reduce((s, p) => s + p.y, 0) / wrists.length * h };
+  const nose = lm[0];
+  if (nose && (nose.visibility ?? 0) >= 0.3 && hands.y < nose.y * h) {
+    const knees = [L.lKnee, L.rKnee].map((i) => lm[i]).filter((p) => p && (p.visibility ?? 0) >= MIN_VISIBILITY);
+    const padY = knees.length ? knees.reduce((s, p) => s + p.y, 0) / knees.length * h : hands.y + (torsoOf(lm, w, h) ?? h * 0.2);
+    return { x: nose.x * w, y: padY };
+  }
+  return hands;
 }
 
 /**
- * How far the head is turned from the contact point, in degrees. Looking down toward the ball is the intended
- * position, so a downward tilt is not a fault. Null when the eyes, nose or contact point cannot be read.
+ * How far the face is from looking down at the ball, in degrees. Looking down toward the ball is the intended
+ * position, so a downward tilt is not a fault. Head over the hands is scored separately. Null when the eyes,
+ * nose or contact point cannot be read.
  */
 export function eyesOnBall(lm: Landmark[] | undefined, contact: Point | null, w: number, h: number): number | null {
   if (!lm || !contact) return null;
@@ -1829,12 +1852,15 @@ export function eyesOnBall(lm: Landmark[] | undefined, contact: Point | null, w:
   const nose = px(0);
   const size = torsoOf(lm, w, h);
   if (!size) return null;
-  // Head over the contact point, and the face turned down toward it. Eye-line tilt is not used.
-  const over = Math.abs(nose.x - contact.x) / size;
+  const face = { x: nose.x - eyes.x, y: nose.y - eyes.y };
+  // 0° is looking straight down the pitch at the ball. Eye-line tilt is not used.
+  const downAngle = Math.abs((Math.atan2(face.x, face.y) * 180) / Math.PI);
   const lookingDown = nose.y + size * 0.02 >= eyes.y;
   const toward = contact.y + size * 0.05 >= nose.y;
-  const downBonus = lookingDown && toward ? 0 : 25;
-  return over * 40 + downBonus;
+  if (lookingDown && toward) return Math.min(90, downAngle);
+  // A level head over the ball is not a zero. Looking away from the contact line still counts.
+  const over = Math.abs(nose.x - contact.x) / size;
+  return over * 40 + 25;
 }
 
 /** How far a line is from level, 0 to 90 degrees, whichever way it runs */

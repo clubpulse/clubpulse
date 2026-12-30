@@ -50,7 +50,8 @@ export function metricsOf(json: unknown): BallMetric[] {
     const m = obj(raw);
     const label = str(m?.label);
     if (!m || !label) return;
-    out.push({ key: str(m.key) ?? `m${i}`, label, value: num(m.value), unit: str(m.unit), score: num(m.score) === null ? null : Math.round(num(m.score)!), excused: m.excused === true, readFrom: str(m.readFrom) });
+    const readFrom = str(m.readFrom);
+    out.push({ key: str(m.key) ?? `m${i}`, label, value: num(m.value), unit: str(m.unit), score: num(m.score) === null ? null : Math.round(num(m.score)!), excused: m.excused === true, ...(readFrom ? { readFrom } : {}) });
   });
   return out;
 }

@@ -38,11 +38,16 @@ describe('batting measure windows', () => {
     const pull = person({ hipX: 0.58, noseX: 0.57, leftAnkleX: 0.4, rightAnkleX: 0.6 });
     expect(baseFootOf(pull, 'right', W, H, 'pull')).toBe('back');
     expect(baseFootOf(pull, 'right', W, H, 'drive')).toBe('front');
+    expect(baseFootOf(pull, 'right', W, H, 'leave')).toBe('front');
     const times = Array.from({ length: 24 }, (_, i) => i / 25);
     const frames = times.map(() => person({ hipX: 0.5, leftAnkleX: 0.42, rightAnkleX: 0.58 }));
     const unclear = analyse(frames, 'batting', 'right', W, H, undefined, 'front', times);
     const head = unclear?.find((m) => m.key === 'headOverFront');
     if (head) expect(head.excused === true || head.label.includes('front') || head.label.includes('back')).toBe(true);
+    const pullFrames = times.map(() => person({ hipX: 0.58, noseX: 0.57, leftAnkleX: 0.4, rightAnkleX: 0.6 }));
+    const pullHead = analyse(pullFrames, 'batting', 'right', W, H, 'pull', 'side', times)?.find((m) => m.key === 'headOverKnee');
+    expect(pullHead?.label).toBe('Head over the back foot');
+    expect(pullHead?.excused).not.toBe(true);
   });
 
   it('penalises a slip and does not penalise a controlled step', () => {
