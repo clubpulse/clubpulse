@@ -40,16 +40,16 @@ const season = (id: string, y: number, club: string, m: number, r: number, hs: n
   ({ id, user_id: 'u1', season: y, club_name: club, matches_played: m, runs_scored: r, wickets_taken: w, catches: 0, stumpings: 0, highest_score: hs, batting_average: avg, best_bowling: bb });
 
 const CV_FULL: FullCricketCV = {
-  profile: { ...BASE_PROFILE, share_slug: 'example-player', display_name: 'Sample Player A', tagline: 'Opening batter and part-time spinner', batting_style: 'right_hand', bowling_style: 'right_arm_off_spin', primary_role: 'batsman', highest_level: 'County league', years_playing: 9, clubs_played_for: 'Example Cricket Club, Sample Village CC', personal_statement: 'An invented statement to show the layout. Calm at the top of the order, keen to develop spin bowling.' } as FullCricketCV['profile'],
+  profile: { ...BASE_PROFILE, share_slug: 'example-player', display_name: 'Sample Player A', tagline: 'Opening batter and part-time spinner', batting_style: 'right_hand', bowling_style: 'right_arm_off_spin', primary_role: 'batsman', highest_level: 'County league', years_playing: 9, clubs_played_for: 'Example Cricket Club, Sample Village CC', personal_statement: 'Calm at the top of the order, and keen to develop spin bowling.' } as FullCricketCV['profile'],
   seasonStats: [
     season('s1', 2026, 'Example Cricket Club', 18, 642, 104, 40.1, 9, '3/21'),
     season('s2', 2025, 'Example Cricket Club', 16, 488, 87, 34.9, 6, '2/18'),
     season('s3', 2024, 'Sample Village CC', 14, 301, 62, 25.1, 3, undefined),
   ],
   badges: [
-    { name: 'Sample badge one', emoji: 'trophy', rarity: 'rare', awarded_at: '2026-06-01' },
-    { name: 'Sample badge two', emoji: 'star', rarity: 'common', awarded_at: '2026-07-01' },
-    { name: 'Sample badge three', emoji: 'trophy', rarity: 'legendary', awarded_at: '2026-08-01' },
+    { name: 'Sample club batting award', emoji: 'trophy', rarity: 'rare', awarded_at: '2026-06-01' },
+    { name: 'Sample season appearance', emoji: 'star', rarity: 'common', awarded_at: '2026-07-01' },
+    { name: 'Sample club honour', emoji: 'trophy', rarity: 'legendary', awarded_at: '2026-08-01' },
   ],
   qualifications: [
     { name: 'Sample coaching award', category: 'Coaching', completed_date: '2025-04-10', is_verified: true },
@@ -74,7 +74,7 @@ export function CvEditPreview() {
 }
 
 // ---------- Profile
-const PROFILE = { id: 'u1', email: 'sample.player@example.invalid', full_name: 'Sample Player A', display_name: 'Sample A', primary_sport: 'cricket', is_active: true } as unknown as UserProfile;
+const PROFILE = { id: 'u1', email: 'sample.player@example.invalid', full_name: 'Sample Player A', display_name: 'Sample Player A', primary_sport: 'cricket', is_active: true } as unknown as UserProfile;
 const WALLET = { id: 'w1', user_id: 'u1', flexi_balance: 1850, reward_balance: 500, lifetime_earned: 4850, updated_at: '2026-12-01' } as ScoresWallet;
 export function ProfilePreview({ state }: { state: 'populated' | 'sparse' }) {
   const history = state === 'sparse' ? [] : [

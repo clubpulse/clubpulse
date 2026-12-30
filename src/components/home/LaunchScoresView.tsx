@@ -50,7 +50,7 @@ export function LaunchScoresView({ data, kitDiscountsOpen }: { data: LaunchScore
             </Link></li>
             {kitDiscountsOpen && (
               <li><Link href="/kit-discounts" className="v8-row">
-                <span className="v8-row-ico" aria-hidden><AppIcon name="clip" size={20} stroke={1.9} draw={false} /></span>
+                <span className="v8-row-ico" aria-hidden><AppIcon name="bat" size={20} stroke={1.9} draw={false} /></span>
                 <span><strong>Kit Discounts</strong><small>Spend Scores on cricket kit deals</small></span>
                 <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
               </Link></li>

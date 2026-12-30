@@ -167,6 +167,7 @@ export function RolePageViewV8({ page, pages, name, data, tools }: Props) {
           </div>
           {!pages.some((p) => p.role === 'player') && <AddPlayerSide />}
           <Tools page={page} tools={tools} layout="scorecard" />
+          <EditorialPhoto slot={photo.slot} kicker={photo.kicker} />
         </>
       )}
 

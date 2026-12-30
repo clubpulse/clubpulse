@@ -14,8 +14,8 @@ interface KitRewardCardProps {
 function kitMark(reward: KitReward): string {
   const text = `${reward.category} ${reward.title} ${reward.brand ?? ''}`.toLowerCase();
   if (/pad|glove|helmet|protect/.test(text)) return 'shield';
-  if (/white|wear|shirt|cloth|apparel/.test(text)) return 'user';
-  if (/bat/.test(text)) return 'clip';
+  if (/white|wear|shirt|cloth|apparel/.test(text)) return 'shirt';
+  if (/bat/.test(text)) return 'bat';
   return 'star';
 }
 
@@ -70,8 +70,8 @@ export function KitRewardCard({ reward, balance }: KitRewardCardProps) {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '18px', flex: 1 }}>
-        <span aria-hidden="true" style={{ width: 44, height: 44, display: 'grid', placeItems: 'center', border: '1px solid rgba(16,18,17,0.16)', background: '#fff', color: '#10251E' }}>
-          <AppIcon name={kitMark(reward)} size={22} draw={false} stroke={2} />
+        <span className="kit-tile-mark" aria-hidden="true" style={{ width: 48, height: 48, display: 'grid', placeItems: 'center', border: '1px solid rgba(16,18,17,0.22)', background: '#F5F4EF', color: '#10251E' }}>
+          <AppIcon name={kitMark(reward)} size={26} draw={false} stroke={1.9} />
         </span>
         {(reward.supplier?.name || reward.brand) && (
           <p style={{ margin: 0, fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#3d4440' }}>

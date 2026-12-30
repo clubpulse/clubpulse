@@ -15,9 +15,10 @@ const PILL: React.CSSProperties = {
 
 function offerIcon(offer: MemberOfferView): string {
   const text = `${offer.title} ${offer.advertiserName}`.toLowerCase();
-  if (/bat|pad|glove|helmet|kit/.test(text)) return 'clip';
-  if (/shoe|footwear|boot/.test(text)) return 'pulse';
-  if (/wear|shirt|clothing|apparel/.test(text)) return 'user';
+  if (/pad|glove|helmet|protect/.test(text)) return 'shield';
+  if (/bat|kit/.test(text)) return 'bat';
+  if (/shoe|footwear|boot/.test(text)) return 'shoe';
+  if (/wear|shirt|clothing|apparel/.test(text)) return 'shirt';
   if (/nutrition|supplement|food/.test(text)) return 'flame';
   return 'card';
 }
@@ -56,7 +57,7 @@ export function OfferCard({ offer, onOpen }: {
       aria-label={`${offer.advertiserName}. ${headline}. ${status}. ${usage.usageLabel}`}
     >
       <span className="offer-tile-mark" aria-hidden="true">
-        <AppIcon name={offerIcon(offer)} size={22} draw={false} />
+        <AppIcon name={offerIcon(offer)} size={26} draw={false} stroke={1.9} />
       </span>
       <span className="offer-tile-copy">
         <span style={BRAND}>{offer.advertiserName}</span>

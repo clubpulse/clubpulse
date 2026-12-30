@@ -139,8 +139,8 @@ const child = (id: string, first: string, dob: string, granted: string[], withdr
 
 export function ConsentPreview({ state }: { state: 'populated' | 'empty' }) {
   const kids = state === 'empty' ? [] : [
-    child('c1', 'Alex', '2013-05-01', ['general_participation', 'photo_video', 'data_processing', 'medical_treatment', 'travel', 'social_media', 'coaching_observation'], [], true),
-    child('c2', 'Sam', '2015-09-01', ['general_participation'], [], false),
+    { ...child('c1', 'Sample Junior A', '2014-05-03', ['general_participation', 'photo_video', 'data_processing', 'medical_treatment', 'travel', 'social_media', 'coaching_observation'], [], true), last_name: '' },
+    { ...child('c2', 'Sample Junior B', '2012-11-20', ['general_participation'], [], false), last_name: '' },
   ];
   return <Box label={`consent and safeguarding list, ${state}`}><div style={{ maxWidth: 760 }}><ChildrenList initialChildren={kids} />{state === 'populated' && <PreOpen />}</div></Box>;
 }

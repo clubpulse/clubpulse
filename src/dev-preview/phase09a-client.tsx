@@ -9,11 +9,11 @@ export function PreviewComposer({ disabled }: { disabled: boolean }) {
 }
 
 export function PreviewAccountForm() {
-  const [full, setFull] = useState('Sample Player');
-  const [display, setDisplay] = useState('Sample');
+  const [full, setFull] = useState('Sample Player A');
+  const [display, setDisplay] = useState('Sample Player A');
   return (
     <EditProfileView
-      profile={{ email: 'sample.player@example.com', primary_sport: 'cricket' }}
+      profile={{ email: 'sample.player@example.invalid', primary_sport: 'cricket' }}
       fullName={full} displayName={display} loading={false}
       onFullName={setFull} onDisplayName={setDisplay}
       onSubmit={(e) => e.preventDefault()}

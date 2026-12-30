@@ -7,7 +7,8 @@ import type { MemberOfferView } from '../lib/rewardsV1';
 
 function offerIcon(offer: MemberOfferView): keyof typeof Ionicons.glyphMap {
   const text = `${offer.title} ${offer.advertiserName}`.toLowerCase();
-  if (/bat|pad|glove|helmet|kit/.test(text)) return 'baseball-outline';
+  if (/pad|glove|helmet|protect/.test(text)) return 'shield-outline';
+  if (/bat|kit/.test(text)) return 'baseball-outline';
   if (/shoe|footwear|boot/.test(text)) return 'walk-outline';
   if (/wear|shirt|clothing|apparel/.test(text)) return 'shirt-outline';
   if (/nutrition|supplement|food/.test(text)) return 'nutrition-outline';
