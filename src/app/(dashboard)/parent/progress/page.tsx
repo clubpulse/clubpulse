@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Note, PageTitle } from '@/components/app/blocks';
+import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
 
 export const metadata: Metadata = { title: 'Progress' };
 
@@ -18,13 +19,13 @@ export default async function ParentProgress() {
     const c = (Array.isArray(l.child_profiles) ? l.child_profiles[0] : l.child_profiles) as Kid | null;
     return c ? [c] : [];
   });
-  const marks = new Map<string, { created_at: string; overall: number | null }[]>();
+  const marks = new Map<string, { id: string; created_at: string; overall: number | null; session_id: string | null }[]>();
   const ids = kids.flatMap((k) => (k.linked_user_id ? [k.linked_user_id] : []));
   if (ids.length) {
-    const { data } = await admin.from('analysis_results').select('user_id, created_at, result_json').in('user_id', ids).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(60);
-    for (const r of (data ?? []) as Array<{ user_id: string; created_at: string; result_json: { overall?: number } | null }>) {
+    const { data } = await admin.from('analysis_results').select('id, user_id, created_at, result_json, session_id').in('user_id', ids).eq('analysis_type', 'pose').order('created_at', { ascending: false }).limit(60);
+    for (const r of (data ?? []) as Array<{ id: string; user_id: string; created_at: string; session_id: string | null; result_json: { overall?: number } | null }>) {
       const list = marks.get(r.user_id) ?? [];
-      list.push({ created_at: r.created_at, overall: typeof r.result_json?.overall === 'number' ? r.result_json.overall : null });
+      list.push({ id: r.id, created_at: r.created_at, overall: typeof r.result_json?.overall === 'number' ? r.result_json.overall : null, session_id: r.session_id });
       marks.set(r.user_id, list);
     }
   }
@@ -46,6 +47,10 @@ export default async function ParentProgress() {
               </>
             ) : (
               <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>No clips yet. Marks appear after the first analysed clip.</span>
+            )}
+            {k.linked_user_id && <DownloadReportButton href={`/api/reports/parent?child=${encodeURIComponent(k.id)}`} filename="shiftup-parent.pdf" />}
+            {k.linked_user_id && list[0] && (
+              <Link href={`/parent/progress/${k.id}/session/${list[0].session_id ?? `r-${list[0].id}`}`} style={{ color: '#C6FF1A', fontWeight: 700 }}>Latest session progress</Link>
             )}
           </div>
         );

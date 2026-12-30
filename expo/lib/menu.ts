@@ -73,7 +73,7 @@ export const MENU: MenuGroup[] = [
     tint: '#2DD4BF',
     links: [
       { key: 'academy', label: 'Coaching Manual', detail: 'Two-minute lessons and a practice plan', icon: 'graduation-cap', route: '/academy', for: PLAYING },
-      { key: 'games', label: 'Match Play', detail: "Games: Umpire's Call, Who Am I?, Season Manager and more", icon: 'joystick', route: '/games' },
+      { key: 'games', label: 'Match Play', detail: "Games: Umpire's Call, Season Manager and more", icon: 'joystick', route: '/games' },
       { key: 'coach-ai', label: 'Coach AI', detail: 'Ask anything about your game', icon: 'brain', route: '/companion' },
     ],
   },

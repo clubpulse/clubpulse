@@ -39,12 +39,13 @@ test.describe('Wellness for juniors follows the consent and age matrix', () => {
     const res = await page.goto('/wellness/support');
     expect(res?.status()).toBeLessThan(500);
   });
-  test('a consented junior reaches the Wellness overview and My Routine', async ({ page }) => {
+  test('a consented junior reaches the Wellness overview; My Routine is managed by a parent', async ({ page }) => {
     await signIn(page, 'junior.consented');
-    for (const url of ['/wellness', '/wellness/routine']) {
-      const res = await page.goto(url);
-      expect(res?.status()).toBe(200);
-    }
+    const overview = await page.goto('/wellness');
+    expect(overview?.status()).toBe(200);
+    const routine = await page.goto('/wellness/routine');
+    expect(routine?.status()).toBe(200);
+    await expect(page.getByText('Your parent manages My Routine, recovery and fitness for you.')).toBeVisible();
   });
   test('daily check-in API: a consented 14-year-old is allowed', async ({ page }) => {
     await signIn(page, 'junior.consented');

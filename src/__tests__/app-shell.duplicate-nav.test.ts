@@ -24,7 +24,10 @@ describe('pages inside the phone app do not repeat the native navigation', () =>
   });
   it('Match Play lists every game as a V6 panel row, with no emoji and a link to Daily Scores games', () => {
     const src = read('src/app/(dashboard)/academy/play/page.tsx');
-    for (const t of ["Umpire's Call", 'Who Am I?', 'Scorecard Detective', 'Season Manager', 'Auction Room', 'Daily Scores games']) expect(src).toContain(t);
+    for (const t of ["Umpire's Call", 'Scorecard Detective', 'Season Manager', 'Auction Room', 'Daily Scores games']) expect(src).toContain(t);
+    expect(src).not.toContain('Who Am I?');
+    expect(read('src/app/(dashboard)/academy/play/[game]/page.tsx')).toContain("game === 'whoami'");
+    expect(read('src/lib/games/bank-whoami.ts')).toContain('Who Am I?');
     expect(src).toContain('ListRow');
   });
   it('the steps card is a V6 page card with Lime, not the old green or gold', () => {

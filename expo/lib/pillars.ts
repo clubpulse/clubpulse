@@ -98,7 +98,6 @@ export const PILLARS: Pillar[] = [
     extra: [
       { key: 'plan', label: 'Net Plan', detail: 'Your practice plan for this week', icon: 'spiral-calendar-pad', route: '/academy-plan', for: PLAYING },
       { key: 'umpire', label: "Umpire's Call", detail: 'Five decisions a day', icon: 'white-up-pointing-index', route: '/knowledge/umpire' },
-      { key: 'whoami', label: 'Who Am I?', detail: 'Name the cricketer', icon: 'sleuth-or-spy', route: '/knowledge/whoami' },
       { key: 'scorecard', label: 'Scorecard Detective', detail: 'Find the missing number', icon: 'input-symbol-for-numbers', route: '/knowledge/scorecard' },
       { key: 'manager', label: 'Season Manager', detail: 'Pick your eleven', icon: 'clipboard', route: '/season-manager' },
       { key: 'auction', label: 'Auction Room', detail: 'Build a squad of 15', icon: 'hammer', route: '/auction-room' },

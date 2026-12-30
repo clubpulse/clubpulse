@@ -7,6 +7,9 @@ import type { SessionReport } from '@/lib/analysis/session';
 import type { BallNote } from '@/lib/analysis/ball-notes';
 import { CoachNotes, NoteComposer } from '@/components/sessions/BallNotes';
 import { defaultBall, pickHighlights, type BallDetail } from '@/lib/analysis/session-detail';
+import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
+import { SessionProgressPanel } from '@/components/reports/SessionProgressPanel';
+import type { SessionProgress } from '@/lib/reports/session-progress';
 
 const INK = '#0A1024';
 const PANEL = '#121A36';
@@ -37,7 +40,7 @@ function Block({ icon: Icon, title, text }: { icon: typeof Activity; title: stri
 }
 
 /** The same V6 report on web and in the phone's web view: session mark, ball strip, what worked, main focus, next drill. */
-export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMark, report, details = [], notes = {}, viewer = 'player' }: {
+export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMark, report, details = [], notes = {}, viewer = 'player', sessionParam, progress = null, previousStill = null, currentStill = null, thumbs, ballStills = {} }: {
   startedAt: string; mode: string | null; ballCount: number; avgMark: number | null; bestMark: number | null; report: SessionReport;
   /** Per-ball replay and biomechanics. Optional so the report still renders from the saved report alone. */
   details?: BallDetail[];
@@ -45,6 +48,12 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
   notes?: Record<string, BallNote[]>;
   /** A linked coach can add notes; the player reads and hears them */
   viewer?: 'player' | 'coach';
+  sessionParam?: string;
+  progress?: SessionProgress | null;
+  previousStill?: { url: string; label: string } | null;
+  currentStill?: { url: string; label: string } | null;
+  thumbs?: Array<{ url: string; label: string } | null>;
+  ballStills?: Record<string, Array<{ key: string; label: string; url: string }>>;
 }) {
   const [picked, setPicked] = useState<number | null>(() => (details.length ? defaultBall(details) : null));
   const panel = useRef<HTMLElement | null>(null);
@@ -130,6 +139,23 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
           )}
 
           <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}><span style={{ fontWeight: 700, color: CREAM }}>One fix: </span>{detail.fix ?? 'No fix saved for this ball.'}</p>
+          {(ballStills[detail.id] ?? []).length > 0 ? (
+            <ul aria-label="Phase stills" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
+              {(ballStills[detail.id] ?? []).map((s) => (
+                <li key={s.key} style={{ display: 'grid', gridTemplateColumns: '96px 1fr', gap: 10, alignItems: 'start' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.url} alt={`${s.label} still`} style={{ width: 96, borderRadius: 8, background: INK }} />
+                  <div>
+                    <p style={{ margin: 0, fontWeight: 700 }}>{s.label}</p>
+                    <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.78)' }}>{s.label}. {detail.fix ?? 'Look at this moment on the clip.'}</p>
+                    <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>What to look for: {detail.weakest ?? detail.fix ?? 'the body position at this phase'}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.72)' }}>Stills not available for this older clip.</p>
+          )}
 
           <CoachNotes notes={notes[detail.id] ?? []} ballId={detail.id} viewer={viewer} />
           {viewer === 'coach' && <NoteComposer key={detail.id} ballId={detail.id} ballNumber={detail.n} />}
@@ -187,6 +213,14 @@ export function SessionReportView({ startedAt, mode, ballCount, avgMark, bestMar
       <Block icon={ThumbsUp} title="What worked" text={report.wentWell} />
       <Block icon={Target} title="Main focus" text={report.mainFix} />
       <Block icon={Dumbbell} title="Next session drill" text={report.nextSessionDrill} />
+
+      {sessionParam && <SessionProgressPanel progress={progress} sessionParam={sessionParam} previousStill={previousStill} currentStill={currentStill} thumbs={thumbs} />}
+      {sessionParam && (
+        <DownloadReportButton
+          href={`/api/reports/analysis?session=${encodeURIComponent(sessionParam)}${detail ? `&ball=${encodeURIComponent(detail.id)}` : ''}`}
+          filename="shiftup-analysis.pdf"
+        />
+      )}
 
       {viewer === 'player' && <Link href="/analyse" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, borderRadius: 999, background: LIME, color: INK, fontWeight: 800, fontSize: 16, textDecoration: 'none' }}>
         Start another session

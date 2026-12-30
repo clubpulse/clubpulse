@@ -28,6 +28,10 @@ describe('Essential support is never gated', () => {
     const locked = read('src/components/layout/LockedAccount.tsx');
     expect(locked).toContain('SupportSignposts');
     expect(read('src/components/support/SupportSignposts.tsx')).not.toMatch(/supabase|requireUser/);
+    expect(read('src/components/support/SupportSignposts.tsx')).toContain('Childline and your club welfare officer');
+    expect(read('src/components/support/SupportSignposts.tsx')).toContain('childline.how');
+    expect(read('src/components/support/SupportSignposts.tsx')).toContain('welfare.how');
+    expect(read('src/components/v8/v8-ivory.css')).toContain('[data-support-lead]');
   });
   it('/support is not in any protected path list', () => {
     expect(read('src/proxy.ts')).not.toMatch(/"\/support"/);
@@ -58,8 +62,8 @@ describe('Signposts', () => {
 
 describe('General warm-up', () => {
   it('is open with consent at any age; the strength programme stays closed under 14', () => {
-    expect(wellnessDecision('warmup_general', kid(10, 'granted')).allowed).toBe(true);
-    expect(wellnessDecision('warmup_general', kid(null, 'granted')).allowed).toBe(true);
+    expect(wellnessDecision('warmup_general', kid(10, 'granted')).reason).toBe('managed_by_parent');
+    expect(wellnessDecision('warmup_general', kid(null, 'granted')).reason).toBe('managed_by_parent');
     expect(wellnessDecision('warmup_general', kid(10, 'missing')).reason).toBe('consent_required');
     expect(wellnessDecision('fitness_programme', kid(10, 'granted')).reason).toBe('age_restricted');
     expect(juniorsCanEverUse('warmup_general')).toBe(true);

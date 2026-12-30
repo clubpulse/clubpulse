@@ -13,17 +13,19 @@ describe('Wellness eligibility', () => {
     for (const f of WELLNESS_FEATURES) expect(ok(f, adult)).toBe(true);
   });
 
-  it('a junior aged 14 to 17 with consent gets everything except sensitive notes and health integrations', () => {
+  it('a junior aged 14 to 17 with consent keeps overview, mental skills, check-in and support; routine, recovery and fitness sit with the parent', () => {
     for (const age of [14, 15, 17]) {
-      for (const f of WELLNESS_FEATURES) {
-        const expected = f !== 'sensitive_notes' && f !== 'health_integrations';
-        expect({ f, age, allowed: ok(f, kid(age, 'granted')) }).toEqual({ f, age, allowed: expected });
+      for (const f of ['overview', 'mental_skills', 'checkin', 'support'] as WellnessFeature[]) expect(ok(f, kid(age, 'granted'))).toBe(true);
+      for (const f of ['routine', 'recovery_education', 'recovery_log', 'fitness_bands', 'fitness_programme', 'warmup_general'] as WellnessFeature[]) {
+        expect(wellnessDecision(f, kid(age, 'granted')).reason).toBe('managed_by_parent');
       }
+      for (const f of ['sensitive_notes', 'health_integrations'] as WellnessFeature[]) expect(ok(f, kid(age, 'granted'))).toBe(false);
     }
   });
 
-  it('a junior under 14 with consent gets general content only: no check-in, recovery log or fitness programme', () => {
-    for (const f of ['overview', 'mental_skills', 'routine', 'recovery_education', 'fitness_bands', 'support', 'warmup_general'] as WellnessFeature[]) expect(ok(f, kid(10, 'granted'))).toBe(true);
+  it('a junior under 14 with consent keeps overview, mental skills and support; parent-managed features stay with the parent', () => {
+    for (const f of ['overview', 'mental_skills', 'support'] as WellnessFeature[]) expect(ok(f, kid(10, 'granted'))).toBe(true);
+    for (const f of ['routine', 'recovery_education', 'fitness_bands', 'warmup_general'] as WellnessFeature[]) expect(wellnessDecision(f, kid(10, 'granted')).reason).toBe('managed_by_parent');
     for (const f of ['checkin', 'recovery_log', 'fitness_programme'] as WellnessFeature[]) expect(wellnessDecision(f, kid(10, 'granted')).reason).toBe('age_restricted');
   });
 
@@ -73,7 +75,7 @@ describe('Navigation is derived from the policy, never the other way round', () 
       expect(Object.keys(SECTION_FEATURE)).toContain(s.key);
       expect(sectionVisibleToJunior(s.key as keyof typeof SECTION_FEATURE)).toBe(true);
     }
-    expect(segs.map((s) => s.key).sort()).toEqual(Object.keys(SECTION_FEATURE).sort());
+    expect(segs.map((s) => s.key).sort()).toEqual(['overview', 'skills', 'support']);
   });
 
   it('features closed to every junior are never reachable from a section', () => {

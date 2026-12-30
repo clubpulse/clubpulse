@@ -62,6 +62,9 @@ netlab/local/
 # Private test clips and data derived from them. Never commit.
 /.local-fixtures/
 
+# Standalone report PDFs rendered from a real account. Never commit.
+/tmp/reports/
+
 # Net Lab: GVHMR weights, clips and outputs never go in the repo
 /netlab/**/gvhmr_weights/
 /netlab/**/hmr4d_results.pt

@@ -16,6 +16,13 @@ import { Replay, EmptyReplay, NetLabDiagramsPreview, NetLabReviewPreview, Analys
 import { RolePreview, RoleNotHeldPreview, MyJuniorsPreview, JuniorRecordPreview, ConsentPreview, CoachListPreview, CoachScreen, ClubPreview, StatesPreview as RoleStatesPreview } from './phase08';
 import { FinancePreview, JoinPreview, FixturesPreview, SquadPreview } from './phase08c';
 import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, AcademyIqPreview, AcademyIqBitePreview, WellnessOverviewPreview, WellnessRoutinePreview, CommunityFeedPreview, CommunityClosedPreview, CommunityJuniorPreview, CommunityChatPreview } from './phase07';
+import { SessionProgressPanel } from '@/components/reports/SessionProgressPanel';
+import { sessionProgressOf } from '@/lib/reports/session-progress';
+import { FIXTURE_CLIPS } from '@/lib/reports/fixtures';
+import { ParentRoutineBuilder } from '@/components/parent/ParentRoutineBuilder';
+import { ParentRecoveryForm } from '@/components/parent/ParentRecoveryForm';
+import { SupportSignposts } from '@/components/support/SupportSignposts';
+import { KnowledgePlay } from '@/components/academy/KnowledgePlay';
 
 import { SCREENS_09A } from './screens09a';
 import { SCREENS_09B } from './screens09b';
@@ -110,4 +117,33 @@ export const SCREENS: Screen[] = [
   { id: 'role-states', priority: 2, title: 'Loading presentation', component: 'AppRouteSkeleton', state: 'loading', render: () => <RoleStatesPreview /> },
   { id: 'nav-only', priority: 2, title: 'Navigation chrome only', component: 'Sidebar, Navbar, SectionTabs, BottomNav', state: 'populated', render: () => (
     <Box label="navigation for the chosen audience"><PageTitle>Navigation preview</PageTitle><ListRow icon="cal" title="Row component" sub="Existing ListRow" tag="Tag" /></Box>) },
+  { id: 'session-progress', priority: 1, title: 'Session progress after a clip', component: 'SessionProgressPanel', state: 'populated', render: () => (
+    <Box label="session progress"><SessionProgressPanel progress={sessionProgressOf(FIXTURE_CLIPS, 'c5')} sessionParam="r-c5" previousStill={{ url: '/site/media/net-clip.jpg', label: 'Contact' }} currentStill={{ url: '/site/media/net-clip.jpg', label: 'Contact' }} thumbs={FIXTURE_CLIPS.map(() => ({ url: '/site/media/net-clip.jpg', label: 'Contact' }))} /></Box>) },
+  { id: 'session-progress-short', priority: 1, title: 'Session progress with fewer than five clips', component: 'SessionProgressPanel', state: 'empty', render: () => (
+    <Box label="session progress short"><SessionProgressPanel progress={sessionProgressOf(FIXTURE_CLIPS.slice(0, 2), 'c5')} sessionParam="r-c5" /></Box>) },
+  { id: 'parent-routine', priority: 1, title: 'Parent My Routine', component: 'ParentRoutineBuilder', state: 'populated', render: () => (
+    <Box label="parent routine">
+      <h1 style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 36, margin: '0 0 8px' }}>My Routine</h1>
+      <p>Pre-match and pre-net checklists, recovery and workload, ECB under-18 bowling limits, and fitness by age band. Check-ins and mood stay private to your child.</p>
+      <ParentRoutineBuilder childId="fixture-child" initialIds={['routine.kit-check', 'routine.warm-up']} initialTicks={['routine.kit-check']} />
+      <section style={{ marginTop: 16 }}>
+        <h2>Recovery and workload</h2>
+        <p>Last 7 days</p>
+        <ParentRecoveryForm childId="fixture-child" />
+        <ul><li>28 Dec 2026: Nets, 2 hours</li><li>26 Dec 2026: Match, 3 hours</li></ul>
+      </section>
+      <section>
+        <h2>ECB under-18 fast bowling</h2>
+        <p>Showing the figures for 13.</p>
+        <ul><li>Overs per spell: 5</li><li>Overs per day: 10</li><li>Target overs per week: 20</li></ul>
+      </section>
+      <section>
+        <h2>Fitness by age band</h2>
+        <p>Speed and agility for this age band.</p>
+      </section>
+    </Box>) },
+  { id: 'academy-quiz', priority: 1, title: 'Academy laws and umpiring quiz', component: 'KnowledgePlay', state: 'populated', render: () => (
+    <Box label="umpire quiz"><KnowledgePlay game="umpire" preview /></Box>) },
+  { id: 'wellness-support', priority: 1, title: 'Wellness Support', component: 'SupportSignposts', state: 'populated', render: () => (
+    <Box label="support"><h1>Support</h1><p>You do not need to be in a crisis to talk to someone. Pick whoever feels right.</p><SupportSignposts age={12} /></Box>) },
 ];

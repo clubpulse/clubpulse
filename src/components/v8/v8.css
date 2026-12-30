@@ -378,6 +378,12 @@ a.v8-row:hover { background: rgba(245,244,239,.04); padding-inline: 12px; }
 .app-v6 .v8-ar-focus-head { margin: 0; font: 800 clamp(22px, 2.2vw, 30px)/1.1 var(--v8-display); color: #fff; }
 .app-v6 .v8-ar-cue, .app-v6 .v8-ar-legend { margin: 0; font: 400 14px/1.5 var(--v8-body); color: var(--v8-text-2); }
 .app-v6 .v8-ar-fig { display: grid; gap: 10px; justify-items: start; }
+.app-v6 .v8-ar-stills { display: grid; gap: 10px; }
+.app-v6 .v8-ar-stills ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.app-v6 .v8-ar-stills li { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; align-items: start; }
+.app-v6 .v8-ar-stills img { width: 120px; height: auto; border: 1px solid var(--v8-rule); background: #0A1024; }
+.app-v6 .v8-ar-stills strong { font: 700 14px/1.3 var(--v8-body); color: #fff; }
+.app-v6 .v8-ar-stills span { grid-column: 2; font: 400 13px/1.4 var(--v8-body); color: var(--v8-text-2); }
 .app-v6 .v8-ar-ref { display: grid; gap: 10px; padding-top: 8px; border-top: 1px solid var(--v8-rule); }
 .app-v6 .v8-ar-ref details { border: 1px solid var(--v8-rule); padding: 12px 14px; }
 .app-v6 .v8-ar-ref summary { cursor: pointer; font: 600 14px/1.4 var(--v8-body); color: #fff; }

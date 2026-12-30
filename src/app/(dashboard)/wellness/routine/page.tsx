@@ -12,7 +12,13 @@ export const metadata: Metadata = { title: 'My Routine | Wellness' };
 export default async function RoutinePage() {
   const user = await requireUser();
   const access = await wellnessAccessFor(user.id, 'routine');
-  if (!access.allowed) return <WellnessFrame current="routine"><WellnessNotice decision={access} /></WellnessFrame>;
+  if (!access.allowed) {
+    if (access.reason === 'managed_by_parent') {
+      const { ParentManagedNotice } = await import('@/components/wellness/v1/ParentManagedNotice');
+      return <ParentManagedNotice current="routine" />;
+    }
+    return <WellnessFrame current="routine"><WellnessNotice decision={access} /></WellnessFrame>;
+  }
   const r = await getMyRoutine();
   return (
     <WellnessFrame current="routine">

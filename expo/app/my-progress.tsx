@@ -8,8 +8,9 @@ import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { Screen } from '../components/Screen';
 import { GlowCard } from '../components/Magic';
-import { Feather } from '@expo/vector-icons';
+import { Feather, Ionicons } from '@expo/vector-icons';
 import { colors, fonts, radius } from '../constants/theme';
+import { downloadReport } from '../lib/reports';
 
 type Session = { id: string; param: string; at: string; kind: 'ball' | 'pose'; headline: string; note: string | null; ballCount: number; avgMark: number | null };
 type Report = { count: number; ballCount: number; poseCount: number; marks: number[]; speeds: number[]; markDelta: number | null; speedDelta: number | null; sessions: Session[] };
@@ -54,6 +55,10 @@ export default function MyProgressScreen() {
 
   return (
     <Screen title="My Progress" intro={intro} onRefresh={load}>
+      <Pressable onPress={() => { void downloadReport('/api/reports/progress', 'shiftup-progress.pdf').catch(() => null); }} accessibilityRole="button" accessibilityLabel="Download report" style={{ minHeight: 48, flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center', backgroundColor: '#C6FF1A', borderRadius: 6 }}>
+        <Ionicons name="download-outline" size={18} color="#0A1024" />
+        <Text style={{ color: '#0A1024', fontWeight: '800' }}>Download report</Text>
+      </Pressable>
       {!report && !error && <StateNotice kind="loading" title="Loading your progress" />}
       {!!error && !report && <StateNotice kind="error" title="Progress could not be loaded" body={error} onRetry={load} />}
       {report?.count === 0 && (
