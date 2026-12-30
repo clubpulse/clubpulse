@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { api } from '../lib/api';
 import { colors, display, radius, spacing, tabularNums, v7 } from '../constants/theme';
 import { EmptyState, ErrorState, LoadingState, Notice, StatusTag, WsPage, type Tone } from '../components/workspaces/Kit';
+import { downloadReport } from '../lib/reports';
 
 type Change = { key: string; label: string; now: number; before: number; text: string };
 type Comparison = { when: string | null; headline: string; better: Change[]; worse: Change[]; same: Change[] };
@@ -80,6 +81,11 @@ export default function PlayerProgressScreen() {
             {isOpen && state?.state === 'loading' && <LoadingState label="Loading progress" />}
             {isOpen && state?.state === 'error' && <View style={styles.pad}><Notice tone="bad">{state.message}</Notice></View>}
             {isOpen && state?.state === 'ready' && state.progress.length === 0 && <View style={styles.pad}><Text style={styles.body}>{p.name} has not saved a technique analysis yet.</Text></View>}
+            {isOpen && state?.state === 'ready' && (
+              <Pressable onPress={() => { void downloadReport(`/api/reports/progress?player=${encodeURIComponent(p.id)}`, 'shiftup-progress.pdf').catch(() => null); }} accessibilityRole="button" accessibilityLabel="Download report" style={{ margin: 12, minHeight: 48, justifyContent: 'center', alignItems: 'center', backgroundColor: '#C6FF1A', borderRadius: 6 }}>
+                <Text style={{ color: '#0A1024', fontWeight: '800' }}>Download report</Text>
+              </Pressable>
+            )}
             {isOpen && state?.state === 'ready' && state.progress.map((g) => <Kind key={g.kind} g={g} />)}
           </View>
         );

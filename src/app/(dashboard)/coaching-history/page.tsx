@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { loadProgress } from '@/lib/analysis/session-server';
+import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
 
 export const metadata: Metadata = {
   title: 'My Progress',
@@ -59,7 +60,10 @@ export default async function MyProgressPage() {
               : `${report.count} session${report.count === 1 ? '' : 's'} · ${report.poseCount + report.ballCount} ball${report.poseCount + report.ballCount === 1 ? '' : 's'}`}
           </p>
         </div>
-        <Link href="/analyse" style={{ padding: '10px 20px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>New session</Link>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <DownloadReportButton href="/api/reports/progress" filename="shiftup-progress.pdf" />
+          <Link href="/analyse" style={{ padding: '10px 20px', background: '#C6FF1A', borderRadius: '10px', color: '#0A1024', fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>New session</Link>
+        </div>
       </div>
 
       {report.count === 0 ? (

@@ -54,9 +54,17 @@ export const COACH_MENU: { key: string; label: string; web: string }[] = [
   { key: 'form-guide', label: 'Form Guide', web: '/form-guide' },
 ];
 
+const JUNIOR_WELLNESS = new Set(['overview', 'skills', 'support']);
+
 export function tabsFor(role: HubRole, opts: { junior?: boolean } = {}): HubTab[] {
   const all = role === 'coach' ? COACH : role === 'parent' ? PARENT : role === 'admin' ? ADMIN : PLAYER;
-  return all.filter((t) => !(opts.junior && t.hideForJunior));
+  return all.filter((t) => !(opts.junior && t.hideForJunior)).map((t) => {
+    if (opts.junior && t.key === 'wellness') return { ...t, segments: t.segments.filter((s) => JUNIOR_WELLNESS.has(s.key)) };
+    if (role === 'parent' && t.key === 'juniors') {
+      return { ...t, segments: [...t.segments, seg('routine', 'My Routine', '/parent/routine')] };
+    }
+    return t;
+  });
 }
 
 const pathOf = (web: string) => web.split('?')[0];

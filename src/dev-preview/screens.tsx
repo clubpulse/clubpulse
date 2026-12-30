@@ -16,6 +16,10 @@ import { Replay, EmptyReplay, NetLabDiagramsPreview, NetLabReviewPreview, Analys
 import { RolePreview, RoleNotHeldPreview, MyJuniorsPreview, JuniorRecordPreview, ConsentPreview, CoachListPreview, CoachScreen, ClubPreview, StatesPreview as RoleStatesPreview } from './phase08';
 import { FinancePreview, JoinPreview, FixturesPreview, SquadPreview } from './phase08c';
 import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, AcademyIqPreview, AcademyIqBitePreview, WellnessOverviewPreview, WellnessRoutinePreview, CommunityFeedPreview, CommunityClosedPreview, CommunityJuniorPreview, CommunityChatPreview } from './phase07';
+import { SessionProgressPanel } from '@/components/reports/SessionProgressPanel';
+import { sessionProgressOf } from '@/lib/reports/session-progress';
+import { FIXTURE_CLIPS } from '@/lib/reports/fixtures';
+import { ParentRoutineBuilder } from '@/components/parent/ParentRoutineBuilder';
 
 import { SCREENS_09A } from './screens09a';
 import { SCREENS_09B } from './screens09b';
@@ -110,4 +114,10 @@ export const SCREENS: Screen[] = [
   { id: 'role-states', priority: 2, title: 'Loading presentation', component: 'AppRouteSkeleton', state: 'loading', render: () => <RoleStatesPreview /> },
   { id: 'nav-only', priority: 2, title: 'Navigation chrome only', component: 'Sidebar, Navbar, SectionTabs, BottomNav', state: 'populated', render: () => (
     <Box label="navigation for the chosen audience"><PageTitle>Navigation preview</PageTitle><ListRow icon="cal" title="Row component" sub="Existing ListRow" tag="Tag" /></Box>) },
+  { id: 'session-progress', priority: 1, title: 'Session progress after a clip', component: 'SessionProgressPanel', state: 'populated', render: () => (
+    <Box label="session progress"><SessionProgressPanel progress={sessionProgressOf(FIXTURE_CLIPS, 'c5')} sessionParam="r-c5" previousStill={{ url: '/site/media/net-clip-pose.png', label: 'Contact' }} currentStill={{ url: '/site/media/net-clip-pose.png', label: 'Contact' }} thumbs={FIXTURE_CLIPS.map(() => ({ url: '/site/media/net-clip-pose.png', label: 'Contact' }))} /></Box>) },
+  { id: 'session-progress-short', priority: 1, title: 'Session progress with fewer than five clips', component: 'SessionProgressPanel', state: 'empty', render: () => (
+    <Box label="session progress short"><SessionProgressPanel progress={sessionProgressOf(FIXTURE_CLIPS.slice(0, 2), 'c5')} sessionParam="r-c5" /></Box>) },
+  { id: 'parent-routine', priority: 1, title: 'Parent My Routine', component: 'ParentRoutineBuilder', state: 'populated', render: () => (
+    <Box label="parent routine"><h1>My Routine</h1><p>Pre-match and pre-net checklists, recovery and workload, ECB under-18 bowling limits, and fitness by age band.</p><ParentRoutineBuilder childId="fixture-child" initialIds={['routine.kit-check', 'routine.warm-up']} initialTicks={['routine.kit-check']} /></Box>) },
 ];
