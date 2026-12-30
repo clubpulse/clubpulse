@@ -99,7 +99,7 @@ export function CoachingBrowsePreview({ state }: { state: 'populated' | 'filtere
   return (
     <Box label={`coaching browse, ${state}`}>
       <CoachingBrowseView chips={chips(state === 'filtered' ? 'batting' : null)} hasClub={state !== 'no-club'} count={shown.length}>
-        {shown.map((l) => <CoachingCard key={l.id} listing={l} userBalance={state === 'low-balance' ? 100 : 5000} />)}
+        {shown.map((l) => <CoachingCard key={l.id} listing={l} userBalance={state === 'low-balance' ? 100 : 2350} />)}
       </CoachingBrowseView>
     </Box>
   );

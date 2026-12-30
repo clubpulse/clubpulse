@@ -120,6 +120,7 @@ const NAMES: Record<string, string> = {
   heart: 'orange-heart', brain: 'brain', repeat: 'clockwise-rightwards-and-leftwards-open-circle-arrows', moon: 'sleeping-symbol', dumbbell: 'flexed-biceps', support: 'handshake',
   lock: 'lock', trophy: 'trophy', target: 'direct-hit', check: 'white-heavy-check-mark', book: 'books', bat: 'cricket-bat-and-ball', lightbulb: 'electric-light-bulb',
   video: 'movie-camera', chart: 'bar-chart', shield: 'shield', warning: 'warning-sign', camera: 'camera-with-flash', run: 'runner', hand: 'waving-hand-sign',
+  star: 'white-medium-star',
 };
 for (const [name, emoji] of Object.entries(NAMES)) { const def = LOOKUP.get(strip(emoji)); if (def) LOOKUP.set(name, def); }
 
