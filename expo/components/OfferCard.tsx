@@ -1,18 +1,18 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, display } from '../constants/theme';
 import { extractOfferHeadline } from '../../src/lib/rewards/offerHeadline';
 import { isRedeemedOneTimeOffer, usageForOffer } from '../../src/lib/rewards/offerUsage';
 import type { MemberOfferView } from '../lib/rewardsV1';
 
-function offerIcon(offer: MemberOfferView): keyof typeof Ionicons.glyphMap {
+function offerIcon(offer: MemberOfferView): { set: 'ion' | 'mci'; name: string } {
   const text = `${offer.title} ${offer.advertiserName}`.toLowerCase();
-  if (/pad|glove|helmet|protect/.test(text)) return 'shield-outline';
-  if (/bat|kit/.test(text)) return 'baseball-outline';
-  if (/shoe|footwear|boot/.test(text)) return 'walk-outline';
-  if (/wear|shirt|clothing|apparel/.test(text)) return 'shirt-outline';
-  if (/nutrition|supplement|food/.test(text)) return 'nutrition-outline';
-  return 'pricetag-outline';
+  if (/pad|glove|helmet|protect/.test(text)) return { set: 'ion', name: 'shield-outline' };
+  if (/bat|kit/.test(text)) return { set: 'mci', name: 'cricket' };
+  if (/shoe|footwear|boot/.test(text)) return { set: 'ion', name: 'walk-outline' };
+  if (/wear|shirt|clothing|apparel/.test(text)) return { set: 'ion', name: 'shirt-outline' };
+  if (/nutrition|supplement|food/.test(text)) return { set: 'ion', name: 'nutrition-outline' };
+  return { set: 'ion', name: 'pricetag-outline' };
 }
 
 export function OfferCard({ offer, onOpen }: {
@@ -23,6 +23,7 @@ export function OfferCard({ offer, onOpen }: {
   const usage = usageForOffer(offer);
   const redeemed = isRedeemedOneTimeOffer(offer);
   const status = redeemed ? 'Redeemed' : offer.unlocked ? 'Unlocked' : `${offer.scoreCost.toLocaleString('en-GB')} Scores`;
+  const mark = offerIcon(offer);
 
   return (
     <Pressable
@@ -33,7 +34,9 @@ export function OfferCard({ offer, onOpen }: {
     >
       <View style={styles.row}>
         <View style={styles.mark} accessibilityElementsHidden>
-          <Ionicons name={offerIcon(offer)} size={20} color="#10251E" />
+          {mark.set === 'mci'
+            ? <MaterialCommunityIcons name={mark.name as 'cricket'} size={20} color="#10251E" />
+            : <Ionicons name={mark.name as keyof typeof Ionicons.glyphMap} size={20} color="#10251E" />}
         </View>
         <View style={styles.copy}>
           <Text style={styles.brand}>{offer.advertiserName}</Text>

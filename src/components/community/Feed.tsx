@@ -7,7 +7,6 @@ import { Hand, MessageCircle, MoreHorizontal } from 'lucide-react';
 import type { FeedPost, Comment } from '@/lib/community/service';
 import { postAction, likeAction, commentAction, loadCommentsAction, reportContentAction, blockAction } from '@/lib/actions/community-social';
 import { ActionButton, ReportButton } from './ui';
-import { EditorialPhoto } from '@/components/v8/EditorialPhoto';
 import '@/components/phase07/p7.css';
 
 const initialOf = (name: string) => (name.trim()[0] ?? 'P').toUpperCase();
@@ -142,7 +141,6 @@ export function Feed({ posts, scope, canFilter, viewerName }: { posts: FeedPost[
             {!p.held && <PostActions post={p} />}
           </article>
         ))}
-        <EditorialPhoto slot="ball" kicker="Around the club" />
       </div>
       <aside className="feed-rail">
         <section className="feed-card">
