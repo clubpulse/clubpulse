@@ -6,6 +6,7 @@ import { oneFixOf } from '@/lib/coach/simple-read';
 import { dayLabel, fileSafe, plainReportText } from './text';
 import type { ReportDoc, ReportStill } from './model';
 import { STILLS_MISSING } from './stills';
+import { measureOnStill } from './builders';
 import { drillAction, gameOutcome } from './meaning';
 
 export type ProgressClip = SavedAnalysis & {
@@ -166,7 +167,6 @@ export function sessionProgressReport(input: {
     blocks.push({ type: 'bars', items: todayBars });
     blocks.push({ type: 'para', text: 'Each bar is the session average of counted readings. A missing bar means the measure was not counted.' });
   }
-  blocks.push({ type: 'break' });
   const best = [...session].sort((a, b) => b.overall - a.overall)[0];
   const worst = [...session].sort((a, b) => a.overall - b.overall)[0];
   blocks.push({ type: 'heading', text: 'Best ball and worst ball' });
@@ -174,8 +174,8 @@ export function sessionProgressReport(input: {
   if (best && worst && worst.id !== best.id && input.bestStill?.jpeg && input.worstStill?.jpeg) {
     blocks.push({
       type: 'pair',
-      left: { ...input.bestStill, label: `Best. Mark ${Math.round(best.overall)}` },
-      right: { ...input.worstStill, label: `Worst. Mark ${Math.round(worst.overall)}` },
+      left: { ...input.bestStill, label: `Best. Mark ${Math.round(best.overall)}`, measure: input.bestStill.measure ?? measureOnStill('Ball on bat', best.metrics) },
+      right: { ...input.worstStill, label: `Worst. Mark ${Math.round(worst.overall)}`, measure: input.worstStill.measure ?? measureOnStill('Ball on bat', worst.metrics) },
       caption: `Best: ${best.oneFix ?? 'No One Fix saved.'} ${measureLine(best)}. Worst: ${worst.oneFix ?? 'No One Fix saved.'} ${measureLine(worst)}.`,
       empty: STILLS_MISSING,
       maxH: 210,

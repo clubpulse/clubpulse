@@ -4,7 +4,7 @@ import { execFileSync } from 'child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { renderReportPdf } from '../../src/lib/reports/document';
-import { analysisReport, netLabReport, parentReport, progressReport, squadReport } from '../../src/lib/reports/builders';
+import { analysisReport, measureOnStill, netLabReport, parentReport, progressReport, squadReport } from '../../src/lib/reports/builders';
 import { sessionProgressOf, sessionProgressReport } from '../../src/lib/reports/session-progress';
 import { FIXTURE_CLIPS, FIXTURE_NET_LAB, FIXTURE_SQUAD, fixtureClip } from '../../src/lib/reports/fixtures';
 
@@ -50,6 +50,8 @@ async function main() {
         { key: 'headStability', label: 'Head stability', score: 74, value: 0.11, unit: '', ideal: [0, 0.15], readFrom: 'Contact window' },
         { key: 'balance', label: 'Balanced base', score: 68, value: 0.22, unit: '', ideal: [0, 0.25], readFrom: 'Downswing through 0.3s after contact' },
         { key: 'batSwingPlane', label: 'Bat angle from vertical', score: 81, value: 14, unit: 'deg', ideal: [0, 20], readFrom: 'Downswing to contact' },
+        { key: 'headOverFront', label: 'Head over the front foot', score: 72, value: 0.18, unit: '', ideal: [0, 0.2], readFrom: 'Contact' },
+        { key: 'shoulderLevel', label: 'Shoulder alignment', score: 66, value: 6, unit: 'deg', ideal: [0, 8], readFrom: 'Contact' },
         { key: 'eyesOnBall', label: 'Eyes on the ball at contact', score: null, excused: true, unit: 'deg', ideal: [0, 25], readFrom: 'Contact' },
       ],
       coachNotes: ['Watch the ball onto the bat.'],
@@ -61,11 +63,11 @@ async function main() {
     }),
     progressReport({
       playerName: 'Alex Player', clips: FIXTURE_CLIPS,
-      bestStill: { label: 'Ball on bat', jpeg: contact, caption: 'Best clip. Ball on bat.' },
-      latestStill: { label: 'Ball on bat', jpeg: now, caption: 'Latest clip. Ball on bat.' },
-      contactStills: [...FIXTURE_CLIPS].reverse().map((c) => ({ label: 'Ball on bat', jpeg: contact, caption: `Mark ${c.overall}` })),
+      bestStill: { label: 'Ball on bat', jpeg: contact, caption: 'Best clip. Ball on bat.', measure: measureOnStill('Ball on bat', FIXTURE_CLIPS[0].metrics) },
+      latestStill: { label: 'Ball on bat', jpeg: now, caption: 'Latest clip. Ball on bat.', measure: measureOnStill('Ball on bat', FIXTURE_CLIPS[0].metrics) },
+      contactStills: [...FIXTURE_CLIPS].reverse().map((c) => ({ label: 'Ball on bat', jpeg: contact, caption: `Mark ${c.overall}`, measure: measureOnStill('Ball on bat', c.metrics) })),
     }),
-    progressReport({ playerName: 'Alex Player', clips: longClips, bestStill: { label: 'Ball on bat', jpeg: contact, caption: 'Best clip. Ball on bat.' }, latestStill: { label: 'Ball on bat', jpeg: now, caption: 'Latest clip. Ball on bat.' }, contactStills: [...longClips].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(-8).map((c) => ({ label: 'Ball on bat', jpeg: contact, caption: `Mark ${c.overall}` })) }),
+    progressReport({ playerName: 'Alex Player', clips: longClips, bestStill: { label: 'Ball on bat', jpeg: contact, caption: 'Best clip. Ball on bat.', measure: measureOnStill('Ball on bat', longClips[0].metrics) }, latestStill: { label: 'Ball on bat', jpeg: now, caption: 'Latest clip. Ball on bat.', measure: measureOnStill('Ball on bat', longClips[0].metrics) }, contactStills: [...longClips].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(-8).map((c) => ({ label: 'Ball on bat', jpeg: contact, caption: `Mark ${c.overall}`, measure: measureOnStill('Ball on bat', c.metrics) })) }),
     progressReport({ playerName: 'Alex Player', clips: [] }),
     netLabReport({ playerName: 'Alex Player', session: FIXTURE_NET_LAB }),
     netLabReport({ playerName: 'Alex Player', session: null }),
@@ -79,8 +81,8 @@ async function main() {
       progress: sessionProgressOf(FIXTURE_CLIPS, 'c5'),
       sessionClips: FIXTURE_CLIPS.filter((c) => c.sessionId === 's3'),
       previousSessionClips: FIXTURE_CLIPS.filter((c) => c.sessionId === 's2'),
-      bestStill: { label: 'Ball on bat', jpeg: now, caption: 'Best ball. Ball on bat.' },
-      worstStill: { label: 'Ball on bat', jpeg: prev, caption: 'Worst ball. Ball on bat.' },
+      bestStill: { label: 'Ball on bat', jpeg: now, caption: 'Best ball. Ball on bat.', measure: measureOnStill('Ball on bat', FIXTURE_CLIPS[0].metrics) },
+      worstStill: { label: 'Ball on bat', jpeg: prev, caption: 'Worst ball. Ball on bat.', measure: measureOnStill('Ball on bat', FIXTURE_CLIPS[1].metrics) },
     }),
     sessionProgressReport({ playerName: 'Alex Player', progress: sessionProgressOf(FIXTURE_CLIPS.slice(0, 2), 'c5') }),
   ];

@@ -52,6 +52,6 @@ export const FIXTURE_NET_LAB: NetLabSession = {
 };
 
 export const FIXTURE_SQUAD: SquadRow[] = [
-  { name: 'Alex Player', junior: false, sessions: 4, mark: 72, trend: 'improving', oneFix: 'Keep your head still through the shot.', blocked: false, change: 6 },
-  { name: 'Junior Example', junior: true, sessions: 2, mark: 64, trend: null, oneFix: 'Watch the ball onto the bat.', blocked: false, change: 2 },
+  { name: 'Alex Player', junior: false, sessions: 4, mark: 72, trend: 'improving', oneFix: 'Keep your head still through the shot.', blocked: false, change: 6, marks: [66, 72] },
+  { name: 'Junior Example', junior: true, sessions: 2, mark: 64, trend: null, oneFix: 'Watch the ball onto the bat.', blocked: false, change: 2, marks: [62, 64] },
 ];

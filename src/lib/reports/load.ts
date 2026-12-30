@@ -11,7 +11,7 @@ import { oneFixOf } from '@/lib/coach/simple-read';
 import { readSession } from '@/lib/net-lab/service';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { coachMaySeeStudent, ownOrDeny, parentMaySeeChild, stillsAllowed, type Access } from './access';
-import { analysisReport, keyStillOf, netLabReport, parentReport, progressReport, squadReport, stillsForReport, type ProgressClip, type SquadRow } from './builders';
+import { analysisReport, keyStillOf, measureOnStill, netLabReport, parentReport, progressReport, squadReport, stillsForReport, type ProgressClip, type SquadRow } from './builders';
 import { clipsFromRows } from './clips';
 import { sessionClipsOf, sessionProgressOf, sessionProgressReport } from './session-progress';
 import { STILL_KEYS, STILLS_BUCKET, stillsOf, type StillKey } from './stills';
@@ -116,9 +116,7 @@ export async function loadAnalysisReport(opts: {
   const index = ordered.findIndex((row) => row.id === ball.id);
   const previous = index > 0 ? ordered[index - 1] : null;
   const previousFix = previous ? (ballDetailOf(previous, 1).fix ?? oneFixOf(previous)) : null;
-  return {
-    access,
-    doc: analysisReport({
+  const doc = analysisReport({
       playerName: await displayName(admin, loaded.ownerId),
       createdAt: ball.created_at,
       mode: r.mode ?? loaded.session.mode,
@@ -134,8 +132,9 @@ export async function loadAnalysisReport(opts: {
       coachNotes: ((notes.data ?? []) as Array<{ note_text: string | null }>).map((n) => n.note_text).filter((t): t is string => !!t),
       stills: stills.items,
       stillsSaved: stills.saved && allowStills,
-    }),
-  };
+    });
+  doc.confidential = photo.junior;
+  return { access, doc };
 }
 
 export async function loadProgressReport(opts: { viewerId: string; playerId?: string | null }): Promise<{ access: Access; doc?: ReportDoc }> {
@@ -157,23 +156,28 @@ export async function loadProgressReport(opts: { viewerId: string; playerId?: st
   });
   const latest = speeds[0];
   const best = [...speeds].sort((a, b) => b.overall - a.overall)[0];
-  const latestStill = latest ? await keyStillBytes(admin, latest.result_json, allowStills, latest.mode) : null;
-  const bestStill = best ? await keyStillBytes(admin, best.result_json, allowStills, best.mode) : null;
+  const latestStill = latest ? { ...(await keyStillBytes(admin, latest.result_json, allowStills, latest.mode)), measure: measureOnStill('Ball on bat', latest.metrics) } : null;
+  const bestStill = best ? { ...(await keyStillBytes(admin, best.result_json, allowStills, best.mode)), measure: measureOnStill('Ball on bat', best.metrics) } : null;
   const filmed = [...speeds].reverse();
   const stripClips = filmed.slice(-8);
   const contactStills = [];
   for (const clip of stripClips) {
     const still = await keyStillBytes(admin, clip.result_json, allowStills, clip.mode);
-    contactStills.push({ ...still, caption: `Mark ${Math.round(clip.overall)}. ${dayLabel(clip.createdAt)}` });
+    contactStills.push({ ...still, caption: `Mark ${Math.round(clip.overall)}. ${dayLabel(clip.createdAt)}`, measure: measureOnStill(still.label, clip.metrics) });
   }
-  return { access, doc: progressReport({ playerName: await displayName(admin, playerId), clips: speeds as ProgressClip[], bestStill, latestStill, contactStills }) };
+  const doc = progressReport({ playerName: await displayName(admin, playerId), clips: speeds as ProgressClip[], bestStill, latestStill, contactStills });
+  doc.confidential = photo.junior;
+  return { access, doc };
 }
 
 export async function loadNetLabReport(opts: { viewerId: string; supabase: SupabaseClient; sessionId: string }): Promise<{ access: Access; doc?: ReportDoc }> {
   const result = await readSession(opts.supabase, opts.viewerId, opts.sessionId);
   if (!result.ok) return { access: { ok: false, status: result.status === 404 ? 404 : 403, error: result.error } };
   const admin = createAdminClient();
-  return { access: { ok: true, subjectId: opts.viewerId }, doc: netLabReport({ playerName: await displayName(admin, opts.viewerId), session: result.data.session }) };
+  const photo = await juniorAndPhoto(admin, opts.viewerId);
+  const doc = netLabReport({ playerName: await displayName(admin, opts.viewerId), session: result.data.session });
+  doc.confidential = photo.junior;
+  return { access: { ok: true, subjectId: opts.viewerId }, doc };
 }
 
 export async function loadSquadReport(opts: { viewerId: string }): Promise<{ access: Access; doc?: ReportDoc }> {
@@ -200,6 +204,7 @@ export async function loadSquadReport(opts: { viewerId: string }): Promise<{ acc
     };
     const latestSession = sessionIds[0] ? sessionMark(sessionIds[0]) : null;
     const previousSession = sessionIds[1] ? sessionMark(sessionIds[1]) : null;
+    const marks = blocked ? [] : [...sessionIds].reverse().map((sid) => sessionMark(sid)).filter((m): m is number => m != null).map((m) => Math.round(m)).slice(-6);
     rows.push({
       name: await displayName(admin, id),
       junior: lock.junior,
@@ -209,6 +214,7 @@ export async function loadSquadReport(opts: { viewerId: string }): Promise<{ acc
       oneFix: blocked ? null : clips[0]?.oneFix ?? null,
       blocked,
       change: blocked || latestSession == null || previousSession == null ? null : Math.round(latestSession - previousSession),
+      marks,
     });
   }
   return { access: { ok: true, subjectId: opts.viewerId }, doc: squadReport({ coachName: await displayName(admin, opts.viewerId), rows }) };
@@ -275,11 +281,15 @@ export async function loadSessionProgressReport(opts: {
   const session = grouped?.current ?? [];
   const bestClip = [...session].sort((a, b) => b.overall - a.overall)[0];
   const worstClip = [...session].sort((a, b) => a.overall - b.overall)[0];
-  const bestStill = bestClip ? await keyStillBytes(admin, bestClip.result_json, allowStills, bestClip.mode) : null;
-  const worstStill = worstClip ? await keyStillBytes(admin, worstClip.result_json, allowStills, worstClip.mode) : null;
+  const bestStill = bestClip ? { ...(await keyStillBytes(admin, bestClip.result_json, allowStills, bestClip.mode)), measure: measureOnStill('Ball on bat', bestClip.metrics) } : null;
+  const worstStill = worstClip ? { ...(await keyStillBytes(admin, worstClip.result_json, allowStills, worstClip.mode)), measure: measureOnStill('Ball on bat', worstClip.metrics) } : null;
   return {
     access: { ok: true, subjectId: ownerId },
     progress,
-    doc: sessionProgressReport({ playerName, progress, previousStill, currentStill, thumbs, sessionClips: grouped?.current, previousSessionClips: grouped?.previous, bestStill, worstStill }),
+    doc: (() => {
+      const doc = sessionProgressReport({ playerName, progress, previousStill, currentStill, thumbs, sessionClips: grouped?.current, previousSessionClips: grouped?.previous, bestStill, worstStill });
+      doc.confidential = photo.junior;
+      return doc;
+    })(),
   };
 }
