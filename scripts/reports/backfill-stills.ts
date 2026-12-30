@@ -67,7 +67,7 @@ async function main() {
 
     const dir = mkdtempSync(join(tmpdir(), 'stills-'));
     try {
-      let local = join(dir, 'clip.mp4');
+      const local = join(dir, 'clip.mp4');
       if (clipPath) {
         const bucket = clipPath.includes('/') ? 'net-lab-clips' : 'session-videos';
         const file = await admin.storage.from(bucket).download(clipPath);
