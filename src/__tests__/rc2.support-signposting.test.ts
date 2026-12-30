@@ -58,8 +58,8 @@ describe('Signposts', () => {
 
 describe('General warm-up', () => {
   it('is open with consent at any age; the strength programme stays closed under 14', () => {
-    expect(wellnessDecision('warmup_general', kid(10, 'granted')).allowed).toBe(true);
-    expect(wellnessDecision('warmup_general', kid(null, 'granted')).allowed).toBe(true);
+    expect(wellnessDecision('warmup_general', kid(10, 'granted')).reason).toBe('managed_by_parent');
+    expect(wellnessDecision('warmup_general', kid(null, 'granted')).reason).toBe('managed_by_parent');
     expect(wellnessDecision('warmup_general', kid(10, 'missing')).reason).toBe('consent_required');
     expect(wellnessDecision('fitness_programme', kid(10, 'granted')).reason).toBe('age_restricted');
     expect(juniorsCanEverUse('warmup_general')).toBe(true);

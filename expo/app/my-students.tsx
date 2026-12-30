@@ -11,6 +11,7 @@ import { api } from '../lib/api';
 import { LogoLoader } from '../components/LogoLoader';
 import { C, Button, Chips, CreamCard, Header, InfoCard, List, Note, Page, Section, Stats, Tiles, type Row } from '../components/v6/Blocks';
 import { COACH_CHAT_ENABLED } from '../constants/features';
+import { downloadReport } from '../lib/reports';
 
 type Student = { id: string; name: string; junior: boolean; sessions: number; lastSession: string; mark: number | null; fix: string | null; blocked: boolean };
 type Data = { access: 'full' | 'limited'; students: Student[] };
@@ -74,6 +75,9 @@ export default function MyStudents({ tab }: { tab?: boolean } = {}) {
   return (
     <Page bar={tab} onRefresh={load}>
       <Header sub={data ? `Active roster · ${students.length} player${students.length === 1 ? '' : 's'}` : 'Active roster'} title="My Students" />
+      <Pressable onPress={() => { void downloadReport('/api/reports/squad', 'shiftup-squad.pdf').catch(() => null); }} accessibilityRole="button" accessibilityLabel="Download report" style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center', backgroundColor: '#C6FF1A', borderRadius: 6, marginBottom: 12 }}>
+        <Text style={{ color: '#0A1024', fontWeight: '800' }}>Download report</Text>
+      </Pressable>
 
       {data?.access === 'limited' && (
         <InfoCard label="LIMITED ACCESS" text="Your DBS check is not verified yet, so you cannot work with under-18s." sub="Your club admin can verify it." color={C.amber} />

@@ -17,7 +17,13 @@ const td = { padding: 6, borderTop: '1px solid rgba(16,18,17,0.12)' } as const;
 export default async function RecoveryPage() {
   const user = await requireUser();
   const access = await wellnessAccessFor(user.id, 'recovery_education');
-  if (!access.allowed) return <WellnessFrame current="recovery"><WellnessNotice decision={access} /></WellnessFrame>;
+  if (!access.allowed) {
+    if (access.reason === 'managed_by_parent') {
+      const { ParentManagedNotice } = await import('@/components/wellness/v1/ParentManagedNotice');
+      return <ParentManagedNotice current="recovery" />;
+    }
+    return <WellnessFrame current="recovery"><WellnessNotice decision={access} /></WellnessFrame>;
+  }
   const logAccess = await wellnessAccessFor(user.id, 'recovery_log');
   const { age } = await getAgeInfo(user.id);
   const r = W.recovery;

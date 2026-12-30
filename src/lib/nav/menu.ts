@@ -304,6 +304,9 @@ export function menuFor(audience: Audience, options: { showSchool?: boolean; com
         const after = links.map((l) => l.section).lastIndexOf(SCHOOL_LINK.section) + 1;
         links = [...links.slice(0, after), SCHOOL_LINK, ...links.slice(after)];
       }
+      if (g.key === 'wellness' && audience.junior) {
+        links = links.filter((l) => !['/wellness/routine', '/wellness/recovery', '/wellness/fitness'].includes(l.href));
+      }
       // The club group is the admin's own; every other group is the player side
       return { ...g, links: links.filter((l) => shownInMenu(l.href) && (g.adminOnly ? audience.admin : canSee(l, audience))) };
     })
