@@ -86,8 +86,8 @@ export const v7 = {
   forest: '#10251E',
   graphite: '#252925',
   // Restrained rule colours for panels on navy or carbon.
-  rule: 'rgba(255,255,255,0.10)',
-  ruleStrong: 'rgba(255,255,255,0.18)',
+  rule: 'rgba(16,18,17,0.12)',
+  ruleStrong: 'rgba(16,18,17,0.22)',
 };
 
 // Minimum touch target for anything tappable (Apple 44 pt, Android 48 dp). Use hitSlop where the visual is smaller.

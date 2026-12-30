@@ -84,6 +84,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 15, fontWeight: '700', color: colors.text },
   btn: { flex: 1, minHeight: 46, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   btnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
-  btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  btnGhost: { borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)' },
   btnGhostText: { color: colors.text, fontWeight: '700', fontSize: 15 },
 });

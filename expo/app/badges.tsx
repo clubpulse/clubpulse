@@ -80,7 +80,7 @@ export default function BadgesScreen() {
             {(['all', 'earned'] as const).map((f) => (
               <Pressable key={f} onPress={() => setOnly(f)} accessibilityRole="button" accessibilityState={{ selected: only === f }}
                 style={[styles.chip, only === f && styles.chipOn]}>
-                <Text style={[styles.chipText, only === f && { color: colors.background }]}>{f === 'all' ? `All ${data.total}` : `Earned ${data.earned}`}</Text>
+                <Text style={[styles.chipText, only === f && { color: colors.ink }]}>{f === 'all' ? `All ${data.total}` : `Earned ${data.earned}`}</Text>
               </Pressable>
             ))}
           </View>
@@ -120,7 +120,7 @@ export default function BadgesScreen() {
                   {b.earned ? (
                     <Pressable onPress={() => shareBadge(b)} accessibilityRole="button" accessibilityLabel={`Share the ${b.title} badge`}
                       style={({ pressed }) => [styles.shareBtn, { backgroundColor: g.tint }, pressed && { opacity: 0.8 }]}>
-                      <Ionicons name="share-outline" size={15} color={colors.background} />
+                      <Ionicons name="share-outline" size={15} color={colors.ink} />
                       <Text style={styles.shareText}>Share</Text>
                     </Pressable>
                   ) : (
@@ -160,5 +160,5 @@ const styles = StyleSheet.create({
   track: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden', marginTop: 2 },
   fill: { height: 6, borderRadius: 3 },
   shareBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-  shareText: { fontSize: 13, fontWeight: '800', color: colors.background },
+  shareText: { fontSize: 13, fontWeight: '800', color: colors.ink },
 });

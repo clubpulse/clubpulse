@@ -14,7 +14,7 @@ export function AcademyBackLink() {
   const hidden = useSyncExternalStore(subscribe, inApp, () => true);
   if (hidden) return null;
   return (
-    <Link href="/academy" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, color: '#C6FF1A', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+    <Link href="/academy" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, color: '#10251E', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
       <ArrowLeft size={18} aria-hidden /> Academy
     </Link>
   );

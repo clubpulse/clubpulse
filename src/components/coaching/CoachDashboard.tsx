@@ -34,8 +34,8 @@ function Btn({ label, onClick, busy, kind }: { label: string; onClick: () => voi
   );
 }
 
-export function CoachDashboard() {
-  const [data, setData] = useState<Data | null>(null);
+export function CoachDashboard({ fixture }: { fixture?: Data } = {}) {
+  const [data, setData] = useState<Data | null>(fixture ?? null);
   const [error, setError] = useState('');
   const [which, setWhich] = useState<Which>('upcoming');
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -45,6 +45,7 @@ export function CoachDashboard() {
   const [reloads, setReloads] = useState(0);
   const reload = () => setReloads((n) => n + 1);
   useEffect(() => {
+    if (fixture) return;
     let live = true;
     fetch('/api/coach/sessions')
       .then(async (r) => {
@@ -54,7 +55,7 @@ export function CoachDashboard() {
       })
       .catch((e: unknown) => { if (live) setError(e instanceof Error ? e.message : 'Could not load your sessions.'); });
     return () => { live = false; };
-  }, [reloads]);
+  }, [reloads, fixture]);
 
   async function setStatus(id: string, status: 'confirmed' | 'cancelled') {
     setBusy(id);

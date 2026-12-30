@@ -17,6 +17,6 @@ export function PillarHeader({ pillar }: { pillar: Pillar }) {
 
 const styles = StyleSheet.create({
   head: { borderLeftWidth: 3, paddingLeft: 14, paddingBottom: 6, gap: 6 },
-  title: { fontFamily: pillarDisplay.heavy, fontSize: 44, lineHeight: 46, letterSpacing: -0.3, textTransform: 'uppercase', color: '#FFFFFF' },
-  tagline: { fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.74)' },
+  title: { fontFamily: pillarDisplay.heavy, fontSize: 44, lineHeight: 46, letterSpacing: -0.3, textTransform: 'uppercase', color: '#101211' },
+  tagline: { fontSize: 15, lineHeight: 22, color: '#3d4440' },
 });

@@ -48,7 +48,11 @@ export default function ChildrenList({ initialChildren }: Props) {
 
   return (
     <div className="p10c">
-      <h2 className="p10c-h2" style={{ margin: 0 }}>Registered Children ({children.length})</h2>
+      <header style={{ display: 'grid', gap: 8, paddingBottom: 16, borderBottom: '1px solid rgba(16,18,17,0.12)' }}>
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#10251E' }}>Safeguarding</p>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 'clamp(32px, 5vw, 48px)', letterSpacing: '-0.03em', textTransform: 'uppercase', color: '#101211' }}>Registered children ({children.length})</h1>
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: '#3d4440' }}>Pending and completed consent stay separate. Open a child to see each decision.</p>
+      </header>
       {children.length === 0 && <p className="p10c-plate p10c-note">No children registered yet.</p>}
 
       <ul className="p10c-list">
@@ -66,7 +70,7 @@ export default function ChildrenList({ initialChildren }: Props) {
               onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setExpanded(isExpanded ? null : child.id); } }}
             >
               <div>
-                <div style={{ fontWeight: 700, color: '#fff', fontSize: 15 }}>
+                <div style={{ fontWeight: 700, color: '#101211', fontSize: 15 }}>
                   {child.first_name} {child.last_name}
                   <span className="p10c-muted" style={{ marginLeft: 8, display: 'inline' }}>Age {age}</span>
                 </div>

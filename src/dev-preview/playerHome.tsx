@@ -20,6 +20,7 @@ const Box = ({ label, children }: { label: string; children: ReactNode }) => (
 const card = { ...defaultOneFix('Front foot'), title: 'Land and hold the front foot', cue: 'Land and hold', drill: 'Ten slow shadow drives to a mark.' };
 // One coherent story across Today, Progress and Schedule. Marks are on the real 0 to 100 Technique Mark scale. Three analysed sessions
 // fall in the last seven days (28, 26 and 23 December), the latest mark of 72 is up 3 on the 69 before it, and nine clips are analysed in all.
+// Same-kind marks for the batting drive are 64, 69 and 72. The 70 on 23 December is a bowling clip, so it stays out of that sparkline.
 // The pose still is cleared product media and stands in for the frame of a clip; it is not a measurement.
 const history = [
   { id: 'a', date: '28 Dec 2026', mark: 72, kind: 'Batting · drive · side-on', href: '/dev-preview/analysis-result' },
@@ -31,8 +32,8 @@ const populated = {
   firstName: 'Sample', weekday: 'Tuesday', thought: 'Watch the ball, not the bowler.',
   fix: { card, bullets: whyBullets(card, null), chips: ['Mark 72', 'Up 3'] },
   thumb: null, footage: 'unavailable' as const, poster: '/site/media/net-clip-pose.png',
-  sessions: 3, scoresThisWeek: 120, nextUp: { title: 'Next match v Sample CC', detail: '2027-01-09', href: '/availability' },
-  marks: [64, 70, 69, 72],
+  sessions: 3, scoresThisWeek: 85, nextUp: { title: 'Next match v Sample CC', detail: '2027-01-09', href: '/availability' },
+  marks: [64, 69, 72],
   recent: history,
 };
 const pending = { ...populated, footage: 'pending' as const };
@@ -50,7 +51,7 @@ export function ProgressPreview({ state }: { state: 'populated' | 'empty' }) {
           mark={state === 'empty' ? null : { value: 72, delta: 3, fixLabel: 'Front foot' }}
           clipCount={state === 'empty' ? 0 : 9}
           sessions={state === 'empty' ? [] : history}
-          marks={state === 'empty' ? [] : [64, 70, 69, 72]} />
+          marks={state === 'empty' ? [] : [64, 69, 72]} />
       </div>
     </Box>
   );
@@ -63,7 +64,7 @@ export function HomePreview({ initial = 'today' as HomeSeg }) {
     <Box label="Home with Today, Progress and Schedule fixtures">
       <HomeTabs initial={initial}
         today={<TodayView {...populated} />}
-        progress={<ProgressView fixture mark={{ value: 72, delta: 3, fixLabel: 'Front foot' }} clipCount={9} sessions={history} marks={[64, 70, 69, 72]} />}
+        progress={<ProgressView fixture mark={{ value: 72, delta: 3, fixLabel: 'Front foot' }} clipCount={9} sessions={history} marks={[64, 69, 72]} />}
         schedule={<PlayerSchedule fixtures={fixtures} />} />
     </Box>
   );

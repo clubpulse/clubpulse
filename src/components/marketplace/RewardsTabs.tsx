@@ -43,10 +43,11 @@ export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = '
     <div className="p9b wide">
       <div className="p9b-head" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
+          <p className="v8-eyebrow">Wallet</p>
           <h1>Rewards</h1>
-          <p>Spend your Scores on offers, cashback and gift cards.</p>
+          <p>Spend your Scores on offers, cashback and gift cards. 100 Scores = £1.</p>
         </div>
-        <span className="p9b-balance">
+        <span className="p9b-balance" aria-label={`${formatScores(balance)} Scores ready to spend`}>
           <AppIcon name="coins" size={18} />{formatScores(balance)} <small>Scores</small>
         </span>
       </div>
@@ -111,7 +112,7 @@ export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = '
       {tab === 'cashback' && (
         <div className="p9b-plate" style={{ maxWidth: 520 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <AppIcon name="card" size={22} style={{ color: '#C6FF1A' }} />
+            <AppIcon name="card" size={22} style={{ color: '#10251E' }} />
             <h3>Instant UK cashback</h3>
           </div>
           {cashback.enabled && cashback.url ? (
@@ -129,7 +130,7 @@ export function RewardsTabs({ catalogue, offers, offersEmptyNote, initialTab = '
 
       {tab === 'gift' && (
         <>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'rgba(255,255,255,0.72)' }}>UK e-gift cards for Amazon, Greggs, Costa, Sports Direct, Uber Eats and more. We email your card.</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#3d4440' }}>UK e-gift cards for Amazon, Greggs, Costa, Sports Direct, Uber Eats and more. We email your card. 100 Scores = £1.</p>
           <div className="p9b-giftgrid">
             {giftCards.map((g) => (
               <div key={g.slug} className="p9b-gift">

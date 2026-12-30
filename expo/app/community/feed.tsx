@@ -67,7 +67,7 @@ function LiveFeed() {
           <TextInput value={draft} onChangeText={setDraft} placeholder="Share something with cricket people near you" placeholderTextColor={colors.textSubtle} multiline maxLength={1000}
             style={styles.input} accessibilityLabel="Write a post" />
           <View style={styles.composerRow}>
-            <Text style={[fonts.small, { flex: 1 }]}>The Third Umpire checks every post before anyone sees it.</Text>
+            <Text style={[fonts.small, { flex: 1, color: '#F5F4EF' }]}>The Third Umpire checks every post before anyone sees it.</Text>
             <Pressable onPress={post} disabled={!draft.trim() || busy} accessibilityRole="button" style={[styles.postBtn, (!draft.trim() || busy) && { opacity: 0.4 }]}>
               {busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.postBtnText}>Post</Text>}
             </Pressable>
@@ -158,17 +158,17 @@ function Replies({ postId, onChange }: { postId: string; onChange: () => void })
   );
 }
 
-const HAIR = 'rgba(255,255,255,0.08)';
+const HAIR = 'rgba(16,18,17,0.12)';
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   head: { borderLeftWidth: 3, borderLeftColor: BLUE, paddingLeft: 14 },
   title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.text },
   count: { fontSize: 16, color: colors.text },
-  composer: { backgroundColor: '#111936', borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: BLUE, padding: spacing.md, gap: spacing.sm },
+  composer: { backgroundColor: colors.forest, borderRadius: 0, borderLeftWidth: 3, borderLeftColor: BLUE, padding: spacing.md, gap: spacing.sm },
   composerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  input: { color: colors.text, fontSize: 15, lineHeight: 21, minHeight: 44, textAlignVertical: 'top' },
-  postBtn: { backgroundColor: BLUE, borderRadius: radius.md, paddingHorizontal: 20, minHeight: 44, minWidth: 76, alignItems: 'center', justifyContent: 'center' },
+  input: { color: colors.text, fontSize: 15, lineHeight: 21, minHeight: 44, textAlignVertical: 'top', backgroundColor: colors.surface1, paddingHorizontal: 12 },
+  postBtn: { backgroundColor: colors.brandPrimary, borderRadius: radius.md, paddingHorizontal: 20, minHeight: 44, minWidth: 76, alignItems: 'center', justifyContent: 'center' },
   postBtnText: { color: '#0A1024', fontWeight: '800', fontSize: 15 },
   card: { borderBottomWidth: 1, borderBottomColor: HAIR, paddingVertical: spacing.md, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -178,5 +178,5 @@ const styles = StyleSheet.create({
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
   replies: { borderTopWidth: 1, borderTopColor: HAIR, paddingTop: spacing.md, gap: spacing.sm },
   reply: { fontSize: 14, lineHeight: 20, color: colors.text },
-  replyInput: { flex: 1, backgroundColor: colors.background, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: HAIR },
+  replyInput: { flex: 1, backgroundColor: colors.surface1, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: HAIR },
 });

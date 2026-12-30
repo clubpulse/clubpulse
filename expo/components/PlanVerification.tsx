@@ -37,7 +37,7 @@ export function PlanVerification({ verification, fromAi, coaches, onSent }: { ve
           {verification.status === 'verified' && <Ionicons name="shield-checkmark-outline" size={14} color={tone.fg} />}
           <Text style={[styles.pillText, { color: tone.fg }]}>{pill.label}</Text>
         </View>
-        <View style={[styles.pill, { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'transparent' }]}>
+        <View style={[styles.pill, { backgroundColor: '#FFFFFF', borderColor: 'transparent' }]}>
           <Text style={[styles.pillText, { color: colors.text }]}>{verification.madeByCoach ? 'Made by your coach' : fromAi ? 'AI plan' : 'Library plan'}</Text>
         </View>
       </View>

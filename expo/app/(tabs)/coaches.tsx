@@ -112,7 +112,7 @@ function CoachCard({ coach }: { coach: Coach }) {
       onPress={() => router.push({ pathname: '/coach/[id]', params: { id: coach.id } })}
       accessibilityRole="button"
       accessibilityLabel={`${coach.full_name}${ecbLabel ? `, ${ecbLabel}` : ''}${coach.dbs_verified ? ', DBS verified' : ''}`}
-      style={({ pressed }) => [styles.card, { flexDirection: 'column', alignItems: 'stretch' }, pressed && { backgroundColor: 'rgba(255,255,255,0.06)' }]}
+      style={({ pressed }) => [styles.card, { flexDirection: 'column', alignItems: 'stretch' }, pressed && { backgroundColor: 'rgba(16,18,17,0.04)' }]}
     >
       <View style={styles.row}>
         <View style={styles.avatar}>
@@ -152,17 +152,17 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   h1: { fontFamily: display.heavy, fontSize: 30, lineHeight: 34, color: colors.text, letterSpacing: -0.4 },
-  intro: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.78)' },
-  label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.72)' },
-  card: { backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, padding: spacing.lg, gap: spacing.sm, flexDirection: 'row', alignItems: 'center' },
+  intro: { fontSize: 14, lineHeight: 20, color: '#3d4440' },
+  label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', color: '#3d4440' },
+  card: { backgroundColor: colors.surface1, borderRadius: 0, borderWidth: 1, borderColor: v7.rule, padding: spacing.lg, gap: spacing.sm, flexDirection: 'row', alignItems: 'center' },
   own: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: v7.graphite, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: display.bold, color: colors.text, fontSize: 18 },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.forest, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: display.bold, color: '#F5F4EF', fontSize: 18 },
   name: { fontSize: 16, fontWeight: '700', color: colors.text },
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
-  metaText: { fontSize: 12, color: 'rgba(255,255,255,0.72)', ...tabularNums },
+  metaText: { fontSize: 12, color: '#3d4440', ...tabularNums },
   rate: { fontFamily: display.heavy, fontSize: 24, color: colors.text, fontVariant: ['tabular-nums'] },
-  bio: { fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.85)' },
+  bio: { fontSize: 13, lineHeight: 19, color: '#3d4440' },
   spec: { fontSize: 12, fontWeight: '600', color: colors.text, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
 });

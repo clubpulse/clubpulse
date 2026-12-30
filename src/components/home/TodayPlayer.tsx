@@ -90,7 +90,7 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, footage, po
         </div>
         <dl className="v8-week" aria-label="This week at nets">
           <div><dt>Nets sessions, last 7 days</dt><dd className="v8-num">{sessions}</dd></div>
-          <div><dt>Scores earned</dt><dd className="v8-num"><Link href="/launch-scores" aria-label={`${scoresThisWeek} Scores earned this week. Open Scores and rewards`}>{scoresThisWeek}</Link></dd></div>
+          <div><dt>Scores this week</dt><dd className="v8-num"><Link href="/launch-scores" aria-label={`${scoresThisWeek} Scores earned this week. Open Scores and rewards`}>{scoresThisWeek}</Link></dd></div>
         </dl>
       </header>
 

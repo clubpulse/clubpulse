@@ -16,11 +16,11 @@ type Props = {
 };
 
 const BUTTON: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '44px', padding: '0 20px', borderRadius: '999px',
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '44px', padding: '0 20px', borderRadius: '4px',
   border: 'none', background: '#C6FF1A', color: '#0A1024', fontWeight: 700, fontSize: '14px', cursor: 'pointer', textDecoration: 'none',
 };
-const QUIET: React.CSSProperties = { ...BUTTON, background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,0.24)' };
-const NOTE: React.CSSProperties = { margin: 0, fontSize: '12px', lineHeight: 1.45, color: 'rgba(255,255,255,0.72)' };
+const QUIET: React.CSSProperties = { ...BUTTON, background: 'transparent', color: '#101211', border: '1px solid rgba(16,18,17,0.22)' };
+const NOTE: React.CSSProperties = { margin: 0, fontSize: '12px', lineHeight: 1.45, color: '#3d4440' };
 
 /** Confirm, spend and show the result. Offer: reveals the tracked partner link. Gift card: the card is emailed. */
 export function RedeemButton({ kind, rewardId, title, cost, balance, available, unavailableNote }: Props) {
@@ -61,7 +61,7 @@ export function RedeemButton({ kind, rewardId, title, cost, balance, available, 
         <p style={NOTE}>Unlocked. Shop through this link so the order is tracked.</p>
       </div>
     ) : (
-      <p style={{ ...NOTE, color: '#C6FF1A' }}>Done. Your e-gift card is on its way to your email.</p>
+      <p style={{ ...NOTE, color: '#10251E' }}>Done. Your e-gift card is on its way to your email.</p>
     );
   }
 
@@ -69,14 +69,14 @@ export function RedeemButton({ kind, rewardId, title, cost, balance, available, 
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <p style={{ ...NOTE, color: '#fff' }}>
+      <p style={{ ...NOTE, color: '#101211' }}>
         Spend {formatScores(cost)} Scores on {title}? You will have {formatScores(balance - cost)} left.
       </p>
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button type="button" style={QUIET} onClick={() => { setStep('idle'); setError(null); }} disabled={step === 'busy'}>Cancel</button>
         <button type="button" style={BUTTON} onClick={go} disabled={step === 'busy'}>{step === 'busy' ? 'Working' : 'Confirm'}</button>
       </div>
-      {error && <p role="alert" style={{ ...NOTE, color: '#F8509A' }}>{error}</p>}
+      {error && <p role="alert" style={{ ...NOTE, color: '#9f1239' }}>{error}</p>}
     </div>
   );
 }

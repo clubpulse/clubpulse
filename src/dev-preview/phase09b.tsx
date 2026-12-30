@@ -31,7 +31,7 @@ export function LaunchScoresPreview({ state }: { state: 'populated' | 'empty' | 
   const base: LaunchScoresScreen = { weekly: 85, best: 140, season: 1260, isPersonalBest: false, weeklyMax: 0, resets: 'Monday', balance: 2350, table: [], earn: EARN, canEarn: true };
   const data: LaunchScoresScreen = state === 'empty' ? { ...base, weekly: 0, best: 0, season: 0, balance: 0 }
     : state === 'club-admin' ? { ...base, weekly: 0, best: 0, season: 0, balance: 0, earn: [], canEarn: false }
-    : { ...base, isPersonalBest: true };
+    : base;
   return <Box label={`Scores screen, ${state}`}><LaunchScoresView data={data} kitDiscountsOpen={state === 'populated'} /></Box>;
 }
 
@@ -55,19 +55,19 @@ const offer = (id: number, advertiserName: string, title: string, unlocked: bool
 const CAT: RewardsCatalogue = {
   balance: 2350, canEarn: true, offers: [], cashback: { enabled: false, url: null }, giftCardsLive: false,
   giftCards: [
-    { id: 'g1', slug: 'g10', title: 'Gift card', cost: 5000, valueGbp: 10, brands: 'Sample brands', available: true },
-    { id: 'g2', slug: 'g25', title: 'Gift card', cost: 12500, valueGbp: 25, brands: 'Sample brands', available: true },
-    { id: 'g3', slug: 'g50', title: 'Gift card', cost: 25000, valueGbp: 50, brands: 'Sample brands', available: false },
+    { id: 'g1', slug: 'gift-5', title: 'Gift card', cost: 500, valueGbp: 5, brands: 'Sample brands', available: true },
+    { id: 'g2', slug: 'gift-10', title: 'Gift card', cost: 950, valueGbp: 10, brands: 'Sample brands', available: true },
+    { id: 'g3', slug: 'gift-25', title: 'Gift card', cost: 2200, valueGbp: 25, brands: 'Sample brands', available: false },
   ],
 } as unknown as RewardsCatalogue;
 const OFFERS: MemberOfferView[] = [
   offer(1, 'Sample Kit Store', '20% off all bats', false, 'repeatable'),
-  offer(2, 'Placeholder Sports', '10% off footwear', false, 'one_time'),
-  offer(3, 'Invented Outfitters', '15% off team wear', true, 'repeatable'),
+  offer(2, 'Sample Footwear', '10% off footwear', false, 'one_time'),
+  offer(3, 'Sample Outfitters', '15% off team wear', true, 'repeatable'),
   offer(4, 'Example Supplements', '5% off', true, 'one_time'),
 ];
 export function RewardsPreview({ state }: { state: 'offers' | 'offers-empty' | 'cashback-soon' | 'cashback-live' | 'gift' | 'redeemed' | 'redeemed-empty' | 'club-admin' }) {
-  const cat = { ...CAT, canEarn: state !== 'club-admin', cashback: state === 'cashback-live' ? { enabled: true, url: 'https://example.invalid/cashback' } : CAT.cashback };
+  const cat = { ...CAT, canEarn: state !== 'club-admin', cashback: state === 'cashback-live' ? { enabled: true, url: 'https://example.com/cashback' } : CAT.cashback };
   const tab = state === 'cashback-soon' || state === 'cashback-live' ? 'cashback' : state === 'gift' ? 'gift' : state.startsWith('redeemed') ? 'redeemed' : 'offers';
   const offers = state === 'offers-empty' || state === 'redeemed-empty' ? [] : state === 'redeemed' ? OFFERS : OFFERS;
   return <Box label={`Rewards, ${state}`}><RewardsTabs catalogue={cat} offers={offers} offersEmptyNote={null} initialTab={tab} /></Box>;
@@ -99,7 +99,7 @@ export function CoachingBrowsePreview({ state }: { state: 'populated' | 'filtere
   return (
     <Box label={`coaching browse, ${state}`}>
       <CoachingBrowseView chips={chips(state === 'filtered' ? 'batting' : null)} hasClub={state !== 'no-club'} count={shown.length}>
-        {shown.map((l) => <CoachingCard key={l.id} listing={l} userBalance={state === 'low-balance' ? 100 : 5000} />)}
+        {shown.map((l) => <CoachingCard key={l.id} listing={l} userBalance={state === 'low-balance' ? 100 : 2350} />)}
       </CoachingBrowseView>
     </Box>
   );
@@ -115,7 +115,7 @@ export function CoachProfilePreview({ state }: { state: 'full' | 'minimal' | 'no
     <Box label={`coach profile, ${state}`}>
       <CoachProfileView
         name="Sample Coach"
-        bio={state === 'minimal' ? null : 'Placeholder biography written for the preview. It describes nothing real.'}
+        bio={state === 'minimal' ? null : 'Sample coach biography for the preview. Club batting and wicketkeeping sessions.'}
         specialisations={full ? ['Batting', 'Wicketkeeping'] : []}
         experienceYears={full ? 12 : null}
         avgRating={full ? 4.8 : null}

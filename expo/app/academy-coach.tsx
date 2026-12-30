@@ -92,6 +92,6 @@ const styles = {
   btn: { borderWidth: 1, borderColor: colors.navyBorder, borderRadius: radius.md, padding: 10 },
   btnText: { color: colors.text, fontWeight: '700' as const },
   gold: { backgroundColor: colors.gold, borderRadius: radius.md, padding: 12, alignItems: 'center' as const },
-  goldText: { color: colors.background, fontWeight: '800' as const },
+  goldText: { color: colors.ink, fontWeight: '800' as const },
   input: { borderWidth: 1, borderColor: colors.navyBorder, borderRadius: radius.md, color: colors.text, padding: 10 },
 };

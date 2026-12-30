@@ -56,11 +56,11 @@ export default function ApprovalsScreen() {
         return (
           <Panel key={key} accent={a.decided === 'approved' ? 'good' : 'warn'}>
             <Text style={{ fontSize: 16, fontWeight: '700', lineHeight: 22, color: colors.text }}>{a.childName} would like to connect with {a.otherName}</Text>
-            {!!a.otherClub && <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.78)' }}>{a.otherName} is from {a.otherClub}.</Text>}
+            {!!a.otherClub && <Text style={{ fontSize: 13, color: '#3d4440' }}>{a.otherName} is from {a.otherClub}.</Text>}
             {a.decided === 'approved' ? (
               <>
                 <StatusTag label="You have said yes" tone="good" />
-                <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.78)' }}>Waiting for the other young person’s parent.</Text>
+                <Text style={{ fontSize: 13, color: '#3d4440' }}>Waiting for the other young person’s parent.</Text>
               </>
             ) : (
               <View style={{ flexDirection: 'row', gap: 12 }}>

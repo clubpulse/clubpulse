@@ -61,8 +61,8 @@ const styles = StyleSheet.create({
   sheetTitle: { fontSize: 13, fontWeight: '700', letterSpacing: 0.6, color: colors.textMuted as string, marginBottom: 4 },
   row: {
     minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.04)',
+    paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: '#FFFFFF',
   },
-  rowOn: { backgroundColor: 'rgba(255,255,255,0.12)' },
-  rowText: { fontSize: 16, fontWeight: '700', color: 'rgba(255,255,255,0.78)' },
+  rowOn: { backgroundColor: 'rgba(198,255,26,0.22)' },
+  rowText: { fontSize: 16, fontWeight: '700', color: '#3d4440' },
 });

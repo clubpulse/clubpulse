@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.navyLight, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.xs },
   name: { fontFamily: display.heavy, fontSize: 20, color: colors.text },
   follow: { alignSelf: 'flex-start', minHeight: 44, borderRadius: radius.pill, backgroundColor: BLUE, paddingHorizontal: 18, justifyContent: 'center', marginTop: spacing.sm },
-  followOn: { backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  followOn: { backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(16,18,17,0.18)' },
   followText: { color: '#0A1024', fontWeight: '800', fontSize: 14 },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
 });

@@ -25,14 +25,14 @@ export function OversLog({ target }: { target: string }) {
   return (
     <div style={{ display: 'grid', gap: 10 }} data-overs-log>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <button type="button" aria-label="Remove an over" disabled={today === 0} onClick={() => save({ ...log, [dayKey()]: Math.max(0, today - 1) })} style={{ width: 48, height: 48, borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#fff', fontSize: 22 }}>-</button>
-        <div style={{ flex: 1, textAlign: 'center' }}><strong style={{ fontSize: 28 }}>{today}</strong><br /><span style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)' }}>overs today</span></div>
-        <button type="button" aria-label="Add an over" onClick={() => save({ ...log, [dayKey()]: today + 1 })} style={{ width: 48, height: 48, borderRadius: 12, border: 0, background: '#C6FF1A', color: '#0A1024', fontSize: 22, fontWeight: 800 }}>+</button>
+        <button type="button" aria-label="Remove an over" disabled={today === 0} onClick={() => save({ ...log, [dayKey()]: Math.max(0, today - 1) })} style={{ width: 48, height: 48, borderRadius: 4, border: '1px solid rgba(16,18,17,0.18)', background: 'transparent', color: '#101211', fontSize: 22 }}>-</button>
+        <div style={{ flex: 1, textAlign: 'center' }}><strong style={{ fontSize: 28 }}>{today}</strong><br /><span style={{ fontSize: 12, color: '#3d4440' }}>overs today</span></div>
+        <button type="button" aria-label="Add an over" onClick={() => save({ ...log, [dayKey()]: today + 1 })} style={{ width: 48, height: 48, borderRadius: 4, border: 0, background: '#C6FF1A', color: '#0A1024', fontSize: 22, fontWeight: 800 }}>+</button>
       </div>
-      <div role="img" aria-label={`${week} overs in the last 7 days. Target ${target}.`} style={{ height: 10, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
+      <div role="img" aria-label={`${week} overs in the last 7 days. Target ${target}.`} style={{ height: 10, borderRadius: 0, background: 'rgba(16,18,17,0.12)', overflow: 'hidden' }}>
         <div style={{ width: `${pct}%`, height: '100%', background: inRange ? '#C6FF1A' : '#F0E2BE', transition: 'width 240ms ease' }} />
       </div>
-      <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.8)' }}>{week} overs in the last 7 days. Target range {target}.</p>
+      <p style={{ margin: 0, fontSize: 13, color: '#3d4440' }}>{week} overs in the last 7 days. Target range {target}.</p>
     </div>
   );
 }

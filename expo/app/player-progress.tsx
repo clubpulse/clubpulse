@@ -19,7 +19,7 @@ type Player = { id: string; name: string; sessions: number };
 type Loaded = { state: 'loading' } | { state: 'ready'; progress: Progress[] } | { state: 'error'; message: string };
 
 const AMBER = '#FBBF24';
-const BLUE = '#C6FF1A';
+const FOREST = '#10251E';
 // Bars are scaled between the lowest and highest mark in the run, so a small rise is still visible
 const barHeight = (mark: number, all: number[]) => {
   const lo = Math.min(...all); const hi = Math.max(...all);
@@ -69,7 +69,7 @@ export default function PlayerProgressScreen() {
         const isOpen = open === p.id;
         return (
           <View key={p.id} style={styles.card}>
-            <Pressable onPress={() => toggle(p.id)} style={({ pressed }) => [styles.head, pressed && { backgroundColor: 'rgba(255,255,255,0.06)' }]} accessibilityRole="button" accessibilityState={{ expanded: isOpen }} accessibilityLabel={`${p.name}. ${isOpen ? 'Hide' : 'Show'} progress`}>
+            <Pressable onPress={() => toggle(p.id)} style={({ pressed }) => [styles.head, pressed && { backgroundColor: '#FFFFFF' }]} accessibilityRole="button" accessibilityState={{ expanded: isOpen }} accessibilityLabel={`${p.name}. ${isOpen ? 'Hide' : 'Show'} progress`}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>{p.name}</Text>
                 <Text style={styles.meta}>{p.sessions} {p.sessions === 1 ? 'session' : 'sessions'} with you</Text>
@@ -117,11 +117,11 @@ function Kind({ g }: { g: Progress }) {
 
       {g.trend && (
         <View style={styles.trend}>
-          <Text style={[styles.groupTitle, { color: BLUE }]}>The trend</Text>
+          <Text style={[styles.groupTitle, { color: FOREST }]}>The trend</Text>
           <View style={styles.bars} accessible accessibilityLabel={g.trend.text}>
             {g.trend.marks.map((mark, i) => (
               <View key={i} style={styles.barSlot}>
-                <View style={{ height: `${barHeight(mark, g.trend!.marks)}%`, borderRadius: 2, backgroundColor: i === g.trend!.marks.length - 1 ? BLUE : 'rgba(198,255,26,0.35)' }} />
+                <View style={{ height: `${barHeight(mark, g.trend!.marks)}%`, borderRadius: 2, backgroundColor: i === g.trend!.marks.length - 1 ? FOREST : 'rgba(16,37,30,0.28)' }} />
               </View>
             ))}
           </View>
@@ -139,11 +139,11 @@ function Kind({ g }: { g: Progress }) {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: v7.carbon, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, overflow: 'hidden' },
+  card: { backgroundColor: colors.surface1, borderRadius: radius.md, borderWidth: 1, borderColor: v7.rule, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 64, paddingHorizontal: spacing.lg },
   pad: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   name: { fontSize: 16, fontWeight: '700', color: colors.text },
-  meta: { fontSize: 13, color: 'rgba(255,255,255,0.78)', ...tabularNums },
+  meta: { fontSize: 13, color: '#3d4440', ...tabularNums },
   mark: { fontFamily: display.heavy, fontSize: 18, color: colors.text },
   kind: { borderTopWidth: 1, borderTopColor: v7.ruleStrong, padding: spacing.lg, gap: spacing.sm },
   kindTitle: { fontFamily: display.bold, fontSize: 18, color: colors.text },

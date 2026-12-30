@@ -6,7 +6,7 @@ import { ROUTINE_BLOCKS, W, routineBlockId } from '@/lib/wellness/v1';
 import { card, eyebrow } from './WellnessFrame';
 
 const NOTE = new Map(ROUTINE_BLOCKS.map((b) => [b.id, b]));
-const btn = { minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,255,255,0.3)', background: 'transparent', color: '#fff', fontWeight: 600, padding: '0 14px' } as const;
+const btn = { minHeight: 44, borderRadius: 4, border: '1px solid rgba(16,18,17,0.28)', background: 'transparent', color: '#101211', fontWeight: 600, padding: '0 14px' } as const;
 
 export function RoutineBuilder({ initialIds, initialTicks }: { initialIds: string[]; initialTicks: string[] }) {
   const known = initialIds.filter((id) => NOTE.has(id));
@@ -33,7 +33,7 @@ export function RoutineBuilder({ initialIds, initialTicks }: { initialIds: strin
                   setTicks((t) => { const n = new Set(t); if (on) n.add(id); else n.delete(id); return n; });
                   start(async () => { const r = await setChecklistTick(id, on); if (!r.success) setMsg(r.error); });
                 }} />
-                <span><strong>{NOTE.get(id)!.title}</strong><br /><span style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>{NOTE.get(id)!.note}</span></span>
+                <span><strong>{NOTE.get(id)!.title}</strong><br /><span style={{ fontSize: 13, color: '#3d4440' }}>{NOTE.get(id)!.note}</span></span>
               </label>
             </li>
           ))}
@@ -48,7 +48,7 @@ export function RoutineBuilder({ initialIds, initialTicks }: { initialIds: strin
     <div style={{ display: 'grid', gap: 16 }}>
       <section style={{ ...card, display: 'grid', gap: 10 }} aria-label="Start from a ready-made routine">
         <h2 style={eyebrow}>Start here</h2>
-        <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.8)' }}>{W.routine.empty}</p>
+        <p style={{ margin: 0, fontSize: 14, color: '#3d4440' }}>{W.routine.empty}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {W.routine.starters.map((s) => <button key={s.title} type="button" style={btn} onClick={() => setDraft(s.blocks.map(routineBlockId).filter((id) => NOTE.has(id)))}>{s.title}</button>)}
         </div>
@@ -60,10 +60,10 @@ export function RoutineBuilder({ initialIds, initialTicks }: { initialIds: strin
           return (
             <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 48 }}>
               <button type="button" role="switch" aria-checked={at >= 0} aria-label={b.title} onClick={() => toggle(b.id)}
-                style={{ width: 44, height: 28, borderRadius: 999, border: 0, background: at >= 0 ? '#C6FF1A' : 'rgba(255,255,255,0.2)', position: 'relative', flexShrink: 0 }}>
+                style={{ width: 44, height: 28, borderRadius: 999, border: 0, background: at >= 0 ? '#C6FF1A' : 'rgba(16,18,17,0.18)', position: 'relative', flexShrink: 0 }}>
                 <span style={{ position: 'absolute', top: 3, left: at >= 0 ? 19 : 3, width: 22, height: 22, borderRadius: 999, background: at >= 0 ? '#0A1024' : '#fff', transition: 'left 160ms ease' }} />
               </button>
-              <span style={{ flex: 1 }}><strong>{b.title}</strong><br /><span style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)' }}>{b.note}</span></span>
+              <span style={{ flex: 1 }}><strong>{b.title}</strong><br /><span style={{ fontSize: 13, color: '#3d4440' }}>{b.note}</span></span>
               {at >= 0 && <span style={{ display: 'flex', gap: 4 }}>
                 <button type="button" aria-label={`Move ${b.title} up`} disabled={at === 0} onClick={() => move(b.id, -1)} style={{ ...btn, minHeight: 36, padding: '0 10px' }}>Up</button>
                 <button type="button" aria-label={`Move ${b.title} down`} disabled={at === draft.length - 1} onClick={() => move(b.id, 1)} style={{ ...btn, minHeight: 36, padding: '0 10px' }}>Down</button>
@@ -76,7 +76,7 @@ export function RoutineBuilder({ initialIds, initialTicks }: { initialIds: strin
       <button type="button" disabled={pending || draft.length === 0} onClick={() => start(async () => {
         const r = await saveMyRoutine(draft);
         if (r.success) { setSaved(draft); setEditing(false); setMsg(null); } else setMsg(r.error);
-      })} style={{ minHeight: 48, borderRadius: 12, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Save my routine</button>
+      })} style={{ minHeight: 48, borderRadius: 4, border: 0, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16 }}>Save my routine</button>
     </div>
   );
 }

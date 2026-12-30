@@ -14,7 +14,7 @@ import {
   Plane, Plus, PoundSterling, Puzzle, RefreshCw, Repeat, Ruler, ScanSearch, School, ScrollText, Search, Settings, Shirt, ShieldCheck,
   ShoppingBag, ShoppingCart, Shuffle, Siren, SlidersHorizontal, Skull, Smartphone, Sparkles, Sprout, Star, StickyNote, Swords, Tag, Target,
   Ticket, Tornado, TreePalm, TrendingDown, TrendingUp, Trophy, TriangleAlert, Upload, User, Users, Video, Vote, Wrench, X, Zap, CloudRain,
-  Activity, Anchor, Armchair, ArrowUp, Bird, Castle, Circle, CircleDot, Cloud, DoorOpen, Drama, EyeOff, FerrisWheel, FolderOpen, Frown, Gem, Ghost, Globe, HardHat, Hourglass, Image, Layers, Leaf, Meh, MessageSquare, Microscope, Minus, MountainSnow, Orbit, Package, Palette, Paperclip, PenLine, Percent, PersonStanding, Receipt, Rocket, Scale, Smile, Snowflake, Telescope, Thermometer, ThumbsDown, ThumbsUp, Timer, TrainFront, Trash2, Wallet,
+  Activity, Anchor, Armchair, ArrowUp, Bird, Castle, Circle, CircleDot, Cloud, DoorOpen, Drama, EyeOff, FerrisWheel, FolderOpen, Frown, Gem, Ghost, Globe, HardHat, Hourglass, Image, Layers, Leaf, Meh, MessageSquare, Microscope, Minus, MountainSnow, Orbit, Package, Palette, Paperclip, PenLine, Percent, Receipt, Rocket, Scale, Smile, Snowflake, Telescope, Thermometer, ThumbsDown, ThumbsUp, Timer, TrainFront, Trash2, Wallet,
   AlarmClock, Crown, WandSparkles, Sandwich,
   type LucideIcon,
 } from 'lucide-react';
@@ -94,7 +94,7 @@ const MAP: Record<string, Def> = {
   'last-quarter-moon-symbol': d(Moon, PURPLE, 'float'), 'left-speech-bubble': d(MessageSquare, BLUE, 'float'), 'leg': d(Activity, PINK, 'float'),
   'man-girl': d(Users, PURPLE, 'float'), 'man-woman-girl': d(Users, PURPLE, 'float'), 'medium-white-circle': d(Circle, MUTED, 'none'),
   'microscope': d(Microscope, TEAL, 'float'), 'mountain': d(MountainSnow, GREEN, 'float'), 'neutral-face': d(Meh, AMBER, 'float'),
-  'performing-arts': d(Drama, PINK, 'float'), 'person-doing-cartwheel': d(PersonStanding, GREEN, 'wiggle'), 'purse': d(Wallet, GREEN, 'float'),
+  'performing-arts': d(Drama, PINK, 'float'), 'person-doing-cartwheel': d(CircleDot, GREEN, 'wiggle'), 'purse': d(Wallet, GREEN, 'float'),
   'railway-track': d(TrainFront, BLUE, 'float'), 'receipt': d(Receipt, BLUE, 'float'), 'right-pointing-magnifying-glass': d(Search, BLUE, 'float'),
   'ringed-planet': d(Orbit, PURPLE, 'spin'), 'rocket': d(Rocket, ORANGE, 'float'), 'safety-pin': d(Paperclip, AMBER, 'float'),
   'scales': d(Scale, GOLD, 'float'), 'see-no-evil-monkey': d(EyeOff, MUTED, 'float'), 'shrug': d(Meh, AMBER, 'float'),
@@ -120,6 +120,7 @@ const NAMES: Record<string, string> = {
   heart: 'orange-heart', brain: 'brain', repeat: 'clockwise-rightwards-and-leftwards-open-circle-arrows', moon: 'sleeping-symbol', dumbbell: 'flexed-biceps', support: 'handshake',
   lock: 'lock', trophy: 'trophy', target: 'direct-hit', check: 'white-heavy-check-mark', book: 'books', bat: 'cricket-bat-and-ball', lightbulb: 'electric-light-bulb',
   video: 'movie-camera', chart: 'bar-chart', shield: 'shield', warning: 'warning-sign', camera: 'camera-with-flash', run: 'runner', hand: 'waving-hand-sign',
+  star: 'white-medium-star',
 };
 for (const [name, emoji] of Object.entries(NAMES)) { const def = LOOKUP.get(strip(emoji)); if (def) LOOKUP.set(name, def); }
 
@@ -156,9 +157,8 @@ export function Glyph({ e, size = '1.2em', motion, colour, title, style }: Props
     return (
       <span {...common}>
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14.5 3.5l6 6-9.2 9.2a2.2 2.2 0 01-3.1 0l-2.9-2.9a2.2 2.2 0 010-3.1z" fill={`${c}33`} />
-          <path d="M6.3 15.2L3 18.5" />
-          <circle cx="19" cy="19" r="2.2" fill={`${c}66`} />
+          <rect x="10.85" y="1.7" width="2.3" height="6.1" rx="0.7" fill={c} />
+          <path d="M7.15 7.6h9.7v10.15c0 1.85-2.15 3.25-4.85 3.25s-4.85-1.4-4.85-3.25V7.6z" fill={c} />
         </svg>
       </span>
     );

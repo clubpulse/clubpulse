@@ -19,7 +19,7 @@ export default async function SupportPage() {
   try { age = (await getAgeInfo(user.id)).age; } catch { age = null; }
   return (
     <WellnessFrame current="support">
-      <p style={{ margin: 0, color: 'rgba(255,255,255,0.8)' }}>{W.support.intro}</p>
+      <p style={{ margin: 0, color: '#3d4440' }}>{W.support.intro}</p>
       <SupportSignposts age={age} />
     </WellnessFrame>
   );

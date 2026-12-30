@@ -138,8 +138,8 @@ export default function JuniorScreen() {
 const styles = StyleSheet.create({
   profile: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: v7.graphite },
-  avatarText: { fontFamily: display.heavy, color: colors.text, fontSize: 24 },
+  avatarText: { fontFamily: display.heavy, color: '#F5F4EF', fontSize: 24 },
   name: { fontFamily: display.heavy, fontSize: 28, lineHeight: 30, color: colors.text },
-  meta: { fontSize: 13, color: 'rgba(255,255,255,0.78)' },
+  meta: { fontSize: 13, color: '#3d4440' },
   note: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
 });

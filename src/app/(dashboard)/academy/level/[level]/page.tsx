@@ -46,9 +46,9 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
         {level.tracks.map((t) => {
           const done = t.lessons.filter((l) => passed.has(l.id)).length;
           return (
-            <Link key={t.id} href={`/academy/level/${level.key}/${t.key}`} data-academy-track={t.key} style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: '#fff' }}>
+            <Link key={t.id} href={`/academy/level/${level.key}/${t.key}`} data-academy-track={t.key} style={{ ...card, display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: '#101211' }}>
               <Ring size={52} value={t.lessons.length ? done / t.lessons.length : 0} label={`${done} of ${t.lessons.length} passed`} />
-              <div style={{ display: 'grid', gap: 2 }}><strong style={{ fontSize: 17 }}>{t.title}</strong><span style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>{done} of {t.lessons.length} passed</span></div>
+              <div style={{ display: 'grid', gap: 2 }}><strong style={{ fontSize: 17 }}>{t.title}</strong><span style={{ fontSize: 14, color: '#3d4440' }}>{done} of {t.lessons.length} passed</span></div>
             </Link>
           );
         })}

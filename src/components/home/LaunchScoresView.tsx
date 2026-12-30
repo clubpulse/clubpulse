@@ -5,20 +5,28 @@ import { formatScores } from '@/lib/utils/format';
 import type { LaunchScoresScreen } from '@/lib/scores/launch-screen';
 import '@/components/v8/v8.css';
 
-/** Signed-in Scores screen, V8: spendable wallet first, then weekly earnings, then how to redeem. Presentation only. */
+/** Signed-in Scores screen, V8: a wallet plate first, then weekly earnings, then how to redeem. Presentation only. */
 export function LaunchScoresView({ data, kitDiscountsOpen }: { data: LaunchScoresScreen; kitDiscountsOpen: boolean }) {
+  const pounds = (data.balance / 100).toFixed(2);
   return (
     <div className="v8-today v8-scores">
       <header className="v8-mast">
-        <div className="v8-mast-copy" aria-label="Scores balance" role="group">
-          <p className="v8-eyebrow" data-tone="lime">READY TO SPEND</p>
-          <h1 className="v8-h1 v8-num stat-num">{formatScores(data.balance)}</h1>
+        <div className="v8-mast-copy">
+          <p className="v8-eyebrow">Wallet</p>
+          <h1 className="v8-h1">Scores</h1>
           <p className="v8-lede">Spendable Scores in your wallet. 100 Scores = £1.</p>
         </div>
         <div className="v8-focus-ctas">
           <Link href="/marketplace" className="v8-btn" data-variant="primary">Redeem Scores</Link>
         </div>
       </header>
+
+      <section className="v8-wallet" aria-label="Scores balance">
+        <p className="v8-wallet-kicker">READY TO SPEND</p>
+        <p className="v8-wallet-balance v8-num stat-num">{formatScores(data.balance)}</p>
+        <p className="v8-wallet-gbp">£{pounds} at the standard rate</p>
+        <p className="v8-wallet-rate">100 Scores = £1. One Score is 1p.</p>
+      </section>
 
       <dl className="v8-role-stats v8-scores-stats" aria-label="Scores earned">
         <div>
@@ -34,15 +42,25 @@ export function LaunchScoresView({ data, kitDiscountsOpen }: { data: LaunchScore
         <div>
           <div className="v8-section-head"><h2 className="v8-eyebrow">Spend</h2></div>
           <p className="v8-drill">Swap Scores for rewards, gift cards, merch and kit discounts.</p>
-          {kitDiscountsOpen && (
-            <ul className="v8-list" style={{ marginTop: 16 }}>
+          <ul className="v8-list" style={{ marginTop: 16 }}>
+            <li><Link href="/marketplace" className="v8-row">
+              <span className="v8-row-ico" aria-hidden><AppIcon name="star" size={20} stroke={1.9} draw={false} /></span>
+              <span><strong>Rewards</strong><small>Offers, cashback and gift cards</small></span>
+              <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+            </Link></li>
+            {kitDiscountsOpen && (
               <li><Link href="/kit-discounts" className="v8-row">
-                <span className="v8-row-ico" aria-hidden />
+                <span className="v8-row-ico" aria-hidden><AppIcon name="bat" size={20} stroke={1.9} draw={false} /></span>
                 <span><strong>Kit Discounts</strong><small>Spend Scores on cricket kit deals</small></span>
                 <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
               </Link></li>
-            </ul>
-          )}
+            )}
+            <li><Link href="/profile" className="v8-row">
+              <span className="v8-row-ico" aria-hidden><AppIcon name="coins" size={20} stroke={1.9} draw={false} /></span>
+              <span><strong>Scores history</strong><small>Every earn and redemption on this account</small></span>
+              <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+            </Link></li>
+          </ul>
         </div>
         <div>
           <div className="v8-section-head"><h2 className="v8-eyebrow">What earns Scores</h2></div>

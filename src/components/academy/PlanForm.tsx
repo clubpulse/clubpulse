@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { createPlanAction } from '@/lib/actions/academy';
 import { ROLES } from '@/lib/academy/roles';
 
-const field = { width: '100%', boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.2)', background: '#0A1024', color: '#fff', fontSize: 15, fontFamily: 'inherit' } as const;
-const label = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.78)' } as const;
+const field = { width: '100%', boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 4, border: '1px solid rgba(16,18,17,0.18)', background: '#ffffff', color: '#101211', fontSize: 15, fontFamily: 'inherit' } as const;
+const label = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600, color: '#3d4440' } as const;
 
 export function PlanForm({ left, initialFocus = '' }: { left: number; initialFocus?: string }) {
   const [v, setV] = useState({ focus: initialFocus, role: 'new', sessions: 3, minutes: 30 });
@@ -18,7 +18,7 @@ export function PlanForm({ left, initialFocus = '' }: { left: number; initialFoc
     <form
       onSubmit={(e) => { e.preventDefault(); start(async () => { setError(null); const r = await createPlanAction(v); if (r.ok) router.refresh(); else setError(r.error); }); }}
       aria-label="Plan builder"
-      style={{ background: '#121A36', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}
+      style={{ background: '#ffffff', border: '1px solid rgba(16,18,17,0.18)', borderRadius: 0, padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}
     >
       <h2 style={{ margin: 0, fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: 20, letterSpacing: '-0.01em' }}>Build a plan</h2>
       <label style={label}>What do you want to get better at?
@@ -39,7 +39,7 @@ export function PlanForm({ left, initialFocus = '' }: { left: number; initialFoc
         style={{ width: '100%', minHeight: 52, border: 0, borderRadius: 999, background: '#C6FF1A', color: '#0A1024', fontWeight: 800, fontSize: 16, cursor: off ? 'not-allowed' : 'pointer', opacity: off ? 0.55 : 1 }}>
         {pending ? 'Making your plan' : 'Make my plan'}
       </button>
-      <p style={{ margin: 0, fontSize: 13, textAlign: 'center', color: 'rgba(255,255,255,0.72)' }}>{left} plan{left === 1 ? '' : 's'} left this week</p>
+      <p style={{ margin: 0, fontSize: 13, textAlign: 'center', color: '#3d4440' }}>{left} plan{left === 1 ? '' : 's'} left this week</p>
       {error && <p role="alert" style={{ margin: 0, fontSize: 13, color: '#F8509A' }}>{error}</p>}
     </form>
   );

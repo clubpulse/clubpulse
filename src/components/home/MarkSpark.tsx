@@ -3,9 +3,9 @@
 
 export function MarkSpark({ marks, label }: { marks: number[]; label: string }) {
   if (marks.length < 3) return null;
-  const w = 220;
-  const h = 56;
-  const pad = 6;
+  const w = 320;
+  const h = 120;
+  const pad = 10;
   const lo = Math.min(...marks);
   const hi = Math.max(...marks);
   const span = Math.max(1, hi - lo);
@@ -16,16 +16,19 @@ export function MarkSpark({ marks, label }: { marks: number[]; label: string }) 
   });
   const last = marks[marks.length - 1];
   return (
-    <figure className="v8-spark" aria-label={`${label}. ${marks.join(', ')}. Latest ${last}.`}>
-      <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-hidden>
-        <polyline fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={pts.join(' ')} />
+    <figure className="v8-spark" aria-label={`${label}. ${marks.join(', ')}. Range ${lo} to ${hi}. Latest ${last}.`}>
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-hidden>
+        <polyline fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" points={pts.join(' ')} />
         {marks.map((m, i) => {
           const [x, y] = pts[i].split(',');
-          return <circle key={i} cx={x} cy={y} r={i === marks.length - 1 ? 3.5 : 2.2} fill="currentColor" />;
+          return <circle key={i} cx={x} cy={y} r={i === marks.length - 1 ? 4.5 : 3} fill="currentColor" />;
         })}
       </svg>
       <figcaption>
-        <span className="v8-eyebrow">{label}</span>
+        <span>
+          <span className="v8-eyebrow">{label}</span>
+          <small>{lo} to {hi} across {marks.length} clips</small>
+        </span>
         <span className="v8-num">{last}</span>
       </figcaption>
     </figure>

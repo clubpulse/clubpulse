@@ -78,5 +78,5 @@ export default function ScoresGamesScreen() {
 
 const styles = {
   btn: { backgroundColor: colors.gold, borderRadius: 8, minHeight: 44, paddingHorizontal: 14, justifyContent: 'center' as const, alignItems: 'center' as const },
-  btnText: { color: colors.background, fontWeight: '800' as const },
+  btnText: { color: colors.ink, fontWeight: '800' as const },
 };

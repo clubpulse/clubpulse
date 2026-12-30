@@ -54,5 +54,5 @@ const styles = StyleSheet.create({
   name: { fontFamily: display.heavy, fontSize: 28, color: colors.text, textAlign: 'center' },
   title: { fontFamily: display.bold, fontSize: 22, color: colors.forest, textAlign: 'center' },
   btn: { backgroundColor: colors.gold, borderRadius: radius.md, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: colors.background, fontWeight: '800', fontSize: 15 },
+  btnText: { color: colors.ink, fontWeight: '800', fontSize: 15 },
 });

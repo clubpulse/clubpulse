@@ -29,8 +29,8 @@ export function LowerThird({ releaseKph, mark }: { releaseKph?: number | null; m
 const styles = StyleSheet.create({
   band: { flexDirection: 'row', gap: 28, backgroundColor: v7.carbon, borderTopWidth: 1, borderTopColor: v7.rule, borderLeftWidth: 3, borderLeftColor: '#FBBF24', paddingVertical: 10, paddingHorizontal: 14 },
   stat: { gap: 0 },
-  label: { fontFamily: display.bold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)' },
+  label: { fontFamily: display.bold, fontSize: 12, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(245,244,239,0.74)' },
   value: { color: '#FFFFFF' },
   num: { fontFamily: display.heavy, fontSize: 38, lineHeight: 40, color: '#FFFFFF' },
-  unit: { fontSize: 13, color: 'rgba(255,255,255,0.7)' },
+  unit: { fontSize: 13, color: 'rgba(245,244,239,0.74)' },
 });

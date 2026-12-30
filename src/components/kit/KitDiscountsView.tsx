@@ -11,11 +11,11 @@ export function KitDiscountsView({ rewards, redemptions, balance }: { rewards: K
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
             <h1>Kit &amp; Equipment Discounts</h1>
-            <p>Spend your Scores on cricket kit deals from top brands</p>
+            <p>Spend your Scores on cricket kit deals.</p>
           </div>
           <div className="p10c-figure" style={{ minWidth: 160 }}>
             <span>Your balance</span>
-            <b style={{ color: '#C6FF1A' }}>{balance.toLocaleString('en-GB')} Scores</b>
+            <b style={{ color: '#10251E' }}>{balance.toLocaleString('en-GB')} Scores</b>
           </div>
         </div>
       </section>

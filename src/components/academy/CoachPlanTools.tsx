@@ -34,7 +34,7 @@ function DayEditor({ days, onChange }: { days: Day[]; onChange: (days: Day[]) =>
     <div style={{ display: 'grid', gap: 10 }}>
       {days.map((d, i) => (
         <div key={d.day} style={{ ...card, padding: 12, display: 'grid', gap: 8 }}>
-          <strong style={{ fontSize: 13, letterSpacing: '0.06em', color: '#2DD4BF' }}>DAY {d.day} · {d.minutes} MIN</strong>
+          <strong style={{ fontSize: 13, letterSpacing: '0.06em', color: '#0B5E57' }}>DAY {d.day} · {d.minutes} MIN</strong>
           <label style={label}>Title<input style={field} maxLength={60} value={d.title} onChange={(e) => set(i, { title: e.target.value })} /></label>
           <label style={label}>What to do<textarea style={area} maxLength={500} value={d.activity} onChange={(e) => set(i, { activity: e.target.value })} /></label>
         </div>

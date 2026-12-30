@@ -1,6 +1,6 @@
 // Phase 09 stream a preview registry. Only this stream edits this file.
 import type { Screen } from './screens';
-import { CoachPreview, InsightsPreview, InboxPreview, AccountPreview } from './phase09a';
+import { CoachPreview, InsightsPreview, InboxPreview, AccountPreview, OnboardingPreview } from './phase09a';
 
 export const SCREENS_09A: Screen[] = [
   { id: 'coach-ai-empty', priority: 1, title: 'Coach AI, new conversation', component: 'CoachView', state: 'empty', render: () => <CoachPreview state="empty" /> },
@@ -13,4 +13,5 @@ export const SCREENS_09A: Screen[] = [
   { id: 'inbox-read', priority: 3, title: 'Inbox, all read', component: 'InboxView', state: 'all-read', render: () => <InboxPreview state="all-read" /> },
   { id: 'inbox-empty', priority: 2, title: 'Inbox, empty', component: 'InboxView', state: 'empty', render: () => <InboxPreview state="empty" /> },
   { id: 'account-details', priority: 1, title: 'Account details form', component: 'EditProfileView', state: 'populated', render: () => <AccountPreview /> },
+  { id: 'onboarding', priority: 1, title: 'Onboarding setup', component: 'OnboardingFlow', state: 'populated', render: () => <OnboardingPreview /> },
 ];

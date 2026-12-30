@@ -107,7 +107,7 @@ export default function ProfileScreen() {
                   </View>
                 ))}
                 {pending.map((role) => (
-                  <View key={`p-${role}`} style={[styles.roleBadge, { backgroundColor: 'rgba(255,255,255,0.04)' }]}>
+                  <View key={`p-${role}`} style={[styles.roleBadge, { backgroundColor: 'rgba(16,18,17,0.04)' }]}>
                     <Text style={[styles.roleBadgeText, { color: colors.textMuted as string }]}>
                        {ROLE_CONFIG[role].label}
                     </Text>
@@ -144,13 +144,13 @@ export default function ProfileScreen() {
                     const on = r === view.role;
                     return (
                       <Pressable key={r} onPress={() => view.setRole(r)} accessibilityRole="button" accessibilityState={{ selected: on }}
-                        style={[styles.roleBadge, { minHeight: 44, justifyContent: 'center', backgroundColor: on ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: on ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.12)' }]}>
+                        style={[styles.roleBadge, { minHeight: 44, justifyContent: 'center', backgroundColor: on ? 'rgba(198,255,26,0.28)' : 'rgba(16,18,17,0.04)', borderWidth: 1, borderColor: on ? '#10251E' : 'rgba(16,18,17,0.16)' }]}>
                         <Text style={[styles.roleBadgeText, { color: on ? colors.text : (colors.textMuted as string) }]}>{ROLE_NAME[r]}</Text>
                       </Pressable>
                     );
                   })}
                   {/* Umpire is not open yet */}
-                  <View accessibilityLabel="Umpire, next update" style={[styles.roleBadge, { backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }]}>
+                  <View accessibilityLabel="Umpire, next update" style={[styles.roleBadge, { backgroundColor: 'rgba(16,18,17,0.03)', borderWidth: 1, borderColor: 'rgba(16,18,17,0.12)' }]}>
                     <Text style={[styles.roleBadgeText, { color: colors.textMuted as string }]}>Umpire · Next update</Text>
                   </View>
                 </View>

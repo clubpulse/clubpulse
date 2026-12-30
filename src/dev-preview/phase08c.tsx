@@ -42,7 +42,7 @@ export function JoinPreview({ state }: { state: 'populated' | 'empty' }) {
   const verified = [{ userId: 'c', name: 'Sample Member C' }, { userId: 'd', name: 'Sample Member D' }, { userId: 'e', name: 'Sample Member E' }];
   return (
     <Box label={`join and member approvals, ${state}`}>
-      <JoinView clubId="example" clubName="Example Cricket Club" code={state === 'empty' ? null : 'EXAMPLE1'} link={state === 'empty' ? null : 'https://example.invalid/join/sample'} pending={state === 'empty' ? [] : people} verified={state === 'empty' ? [] : verified} />
+      <JoinView clubId="example" clubName="Example Cricket Club" code={state === 'empty' ? null : 'EXAMPLE1'} link={state === 'empty' ? null : 'https://example.com/join/sample'} pending={state === 'empty' ? [] : people} verified={state === 'empty' ? [] : verified} />
     </Box>
   );
 }
@@ -51,7 +51,7 @@ const fx = (id: string, opponent: string, date: string, format: string, my_statu
   ({ id, club_id: 'example', opponent, match_date: date, match_time: '13:00:00', venue: 'Example Ground', format, my_status, my_note: null, xi } as unknown as FixtureWithMyStatus);
 export function FixturesPreview({ state }: { state: 'populated' | 'empty' | 'no-club' }) {
   if (state === 'no-club') return <Box label="fixtures, person not in a club"><FixturesView noClub fixtures={[]} canSelect={false} /></Box>;
-  const list = state === 'empty' ? [] : [fx('1', 'Sample CC', '2027-04-24', 'league', 'available', 'in'), fx('2', 'Placeholder CC', '2027-05-01', 'cup', 'maybe', 'pending'), fx('3', 'Invented CC', '2027-05-08', 'friendly', 'unavailable', 'out')];
+  const list = state === 'empty' ? [] : [fx('1', 'Sample CC', '2027-04-24', 'league', 'available', 'in'), fx('2', 'Sample Village CC', '2027-05-01', 'cup', 'maybe', 'pending'), fx('3', 'Example Town CC', '2027-05-08', 'friendly', 'unavailable', 'out')];
   return <Box label={`fixtures and availability, ${state}`}><FixturesView clubName="Example Cricket Club" fixtures={list} canSelect={state !== 'empty'} /></Box>;
 }
 

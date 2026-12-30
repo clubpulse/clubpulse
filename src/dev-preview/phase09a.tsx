@@ -5,6 +5,7 @@ import { CoachView } from '@/components/phase09a/CoachView';
 import { CoachingInsightsView } from '@/components/phase09a/CoachingInsightsView';
 import { PreviewComposer, PreviewAccountForm } from './phase09a-client';
 import { InboxView } from '@/components/community/InboxView';
+import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow';
 import type { CoachingInsight } from '@/lib/types/coaching-insights';
 import type { NotificationRow } from '@/lib/community/notify';
 
@@ -64,6 +65,17 @@ export function AccountPreview() {
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
         <PreviewAccountForm />
       </div>
+    </Box>
+  );
+}
+
+export function OnboardingPreview() {
+  return (
+    <Box label="onboarding setup, synthetic account">
+      <OnboardingFlow
+        initial={{ completed: false, answers: { role: 'player' }, fullName: 'Sample Player', hasDateOfBirth: true, junior: false, clubJunior: false, roles: ['player'], hand: null }}
+        edit={false}
+      />
     </Box>
   );
 }

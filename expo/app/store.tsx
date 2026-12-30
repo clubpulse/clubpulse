@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.pill,
   },
-  popularText: { color: colors.background, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  popularText: { color: colors.ink, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   topPrizeBadge: {
     backgroundColor: 'rgba(198,255,26,0.1)',
     paddingHorizontal: 8,

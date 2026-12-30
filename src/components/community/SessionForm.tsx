@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { createSessionAction } from '@/lib/actions/community-social';
 
-const field = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', color: 'inherit', marginBottom: 10 } as const;
+const field = { width: '100%', padding: 10, borderRadius: 10, border: '1px solid rgba(16,18,17,0.18)', background: '#ffffff', color: 'inherit', marginBottom: 10 } as const;
 
 export function SessionForm({ clubs, canHostJunior, adults }: { clubs: Array<{ id: string; name: string }>; canHostJunior: boolean; adults: Array<{ id: string; name: string; clubId: string }> }) {
   const [v, setV] = useState({ kind: 'nets', band: 'adult', clubId: clubs[0]?.id ?? '', title: '', note: '', place: '', startsAt: '', capacity: 6, responsibleAdultId: '' });

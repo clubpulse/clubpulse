@@ -69,25 +69,23 @@ export function ChallengesBoard() {
 
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: '8px 0 24px', fontFamily: "'Inter', sans-serif", display: 'grid', gap: 16, ['--mg-from' as string]: '#C6FF1A', ['--mg-to' as string]: '#C6FF1A' }}>
-      <section className="mg-hero mg-in" style={{ padding: '28px 24px' }}>
-        <div className="mg-dots" aria-hidden />
-        <div className="mg-beam" aria-hidden />
-        <Glyph e="direct-hit" size={42} />
-        <h1 style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 'clamp(32px, 5vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.05, margin: '14px 0 8px', color: '#fff' }}>Net Challenges</h1>
-        <p style={{ margin: 0, maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: 'rgba(255,255,255,0.74)' }}>This week&apos;s net challenges. For senior players.</p>
+      <section style={{ padding: '28px 24px', background: '#ffffff', color: '#101211', borderLeft: '3px solid #60A5FA', boxShadow: 'inset 0 0 0 1px rgba(16,18,17,0.12)' }}>
+        <Glyph e="direct-hit" size={42} colour="#10251E" motion="none" />
+        <h1 style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 'clamp(32px, 5vw, 48px)', letterSpacing: '-0.03em', lineHeight: 1.05, margin: '14px 0 8px', color: '#101211' }}>Net Challenges</h1>
+        <p style={{ margin: 0, maxWidth: 520, fontSize: 16, lineHeight: 1.55, color: '#3d4440' }}>This week&apos;s net challenges. For senior players.</p>
       </section>
-      {list === null && !error && <p style={{ margin: 0, color: 'rgba(255,255,255,0.7)' }}>Loading challenges…</p>}
+      {list === null && !error && <p style={{ margin: 0, color: '#3d4440' }}>Loading challenges…</p>}
       {!!error && <p role="status" style={{ margin: 0, color: '#F87171' }}>{error}</p>}
-      {!!note && <p role="status" style={{ margin: 0, color: 'rgba(255,255,255,0.74)' }}>{note}</p>}
-      {list?.length === 0 && <p style={{ margin: 0, color: 'rgba(255,255,255,0.7)' }}>No challenge is open this week. Check back on Monday.</p>}
+      {!!note && <p role="status" style={{ margin: 0, color: '#3d4440' }}>{note}</p>}
+      {list?.length === 0 && <p style={{ margin: 0, color: '#3d4440' }}>No challenge is open this week. Check back on Monday.</p>}
       {list?.map((c) => (
         <section key={c.id} className="mg-card mg-in" style={{ padding: 20, ['--mg-tint' as string]: '#C6FF1A' }}>
-          <h2 style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 22, margin: '0 0 6px', color: '#fff' }}>{c.title}</h2>
-          {!!c.detail && <p style={{ margin: '0 0 8px', color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>{c.detail}</p>}
-          <p style={{ margin: '0 0 12px', color: 'rgba(255,255,255,0.8)' }}>{c.mine !== null ? `Your best: ${c.mine} ${c.unit}${c.rank ? `, #${c.rank} of ${c.entries}` : ''}` : `${c.entries} entered so far`}</p>
+          <h2 style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 22, margin: '0 0 6px', color: '#101211' }}>{c.title}</h2>
+          {!!c.detail && <p style={{ margin: '0 0 8px', color: '#3d4440', lineHeight: 1.5 }}>{c.detail}</p>}
+          <p style={{ margin: '0 0 12px', color: '#3d4440' }}>{c.mine !== null ? `Your best: ${c.mine} ${c.unit}${c.rank ? `, #${c.rank} of ${c.entries}` : ''}` : `${c.entries} entered so far`}</p>
           <form onSubmit={(e) => { e.preventDefault(); void enter(c.id); }} style={{ display: 'flex', gap: 8 }}>
             <label style={{ flex: 1 }}>
-              <input aria-label={`Score in ${c.unit}`} inputMode="numeric" value={score[c.id] ?? ''} onChange={(e) => setScore((s) => ({ ...s, [c.id]: e.target.value.replace(/[^0-9]/g, '') }))} placeholder={c.unit} style={{ width: '100%', padding: '12px 14px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.06)', color: '#fff' }} />
+              <input aria-label={`Score in ${c.unit}`} inputMode="numeric" value={score[c.id] ?? ''} onChange={(e) => setScore((s) => ({ ...s, [c.id]: e.target.value.replace(/[^0-9]/g, '') }))} placeholder={c.unit} style={{ width: '100%', padding: '12px 14px', borderRadius: 4, border: '1px solid rgba(16,18,17,0.18)', background: '#ffffff', color: '#101211' }} />
             </label>
             <button type="submit" className="mg-btn" disabled={!score[c.id]} style={!score[c.id] ? { opacity: 0.5 } : undefined}>Enter</button>
           </form>

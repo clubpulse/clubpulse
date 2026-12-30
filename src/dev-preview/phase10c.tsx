@@ -44,7 +44,7 @@ export function OffersPreview({ part }: { part: 'tiles' | 'sheet-locked' | 'shee
   if (part === 'tiles') {
     return (
       <Box label="offer tiles: locked, one-time, unlocked, redeemed" wide>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
+        <div className="offers-tile-grid">
           {OFFERS.map((o) => <OfferCard key={o.promotionId} offer={o} onOpen={() => undefined} />)}
         </div>
       </Box>
@@ -54,7 +54,7 @@ export function OffersPreview({ part }: { part: 'tiles' | 'sheet-locked' | 'shee
   return (
     <Box label={`offer ${part.replace('-', ' ')}`}>
       <OfferCard offer={offer} onOpen={() => setOpen(true)} />
-      {open && <OfferUnlockSheet offer={offer} balance={part === 'sheet-short' ? 5 : 120} onClose={() => setOpen(false)} onUnlocked={() => undefined} />}
+      {open && <OfferUnlockSheet offer={offer} balance={part === 'sheet-short' ? 5 : 2350} onClose={() => setOpen(false)} onUnlocked={() => undefined} />}
     </Box>
   );
 }

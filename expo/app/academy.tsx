@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: display.heavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3, textTransform: 'uppercase', color: colors.text },
   count: { fontSize: 18, color: colors.text },
   card: {
-    backgroundColor: '#111936', borderRadius: radius.md, borderLeftWidth: 3, borderLeftColor: TEAL, padding: spacing.lg,
+    backgroundColor: colors.surface1, borderRadius: 0, borderLeftWidth: 3, borderLeftColor: TEAL, padding: spacing.lg,
   },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   level: { color: colors.forest, fontFamily: display.heavy, fontSize: 28, textTransform: 'uppercase', marginTop: 2 },
@@ -173,11 +173,11 @@ const styles = StyleSheet.create({
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.gold },
   lessonRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', marginTop: spacing.sm,
+    borderTopWidth: 1, borderTopColor: 'rgba(16,18,17,0.12)', marginTop: spacing.sm,
   },
   lessonTitle: { color: colors.text, fontSize: 15, fontWeight: '600' },
   primaryBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 13, alignItems: 'center', marginTop: spacing.md },
-  primaryBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
+  primaryBtnText: { color: '#0A1024', fontSize: 15, fontWeight: '800' },
   outlineBtn: {
     borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 12, alignItems: 'center', marginTop: spacing.md,
   },

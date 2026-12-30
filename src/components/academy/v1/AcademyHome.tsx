@@ -10,7 +10,6 @@ import { featuredBite, readLabel } from '@/lib/academy/cricket-iq';
 import { loadIqCompleted } from '@/lib/academy/iq-service';
 import { ukToday } from '@/lib/utils/uk-date';
 import { PillarBadge } from '@/components/academy/iq/ui';
-import { EditorialPhoto } from '@/components/v8/EditorialPhoto';
 import '@/components/v8/v8.css';
 
 export async function AcademyHome({ userId }: { userId: string }) {
@@ -48,8 +47,6 @@ export function AcademyHomeView({ band, levels, next, nextLabel, started, iqToda
           </Link>
         )}
       </div>
-
-      <EditorialPhoto slot="academy" kicker="Academy" />
 
       <Link href={`/academy/iq/${iqToday.id}`} data-academy-iq-today={iqToday.id} className="v8-iq">
         <span className="v8-iq-head">

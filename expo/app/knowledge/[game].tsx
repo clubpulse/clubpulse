@@ -123,7 +123,7 @@ export default function KnowledgeGameScreen() {
             ))}
 
             <Pressable onPress={next} disabled={picked === null || sending} style={[styles.goldBtn, picked === null && { opacity: 0.4 }]} accessibilityRole="button">
-              {sending ? <ActivityIndicator color={colors.background} /> : <Text style={styles.goldBtnText}>{index + 1 < questions.length ? 'Next' : 'Finish'}</Text>}
+              {sending ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.goldBtnText}>{index + 1 < questions.length ? 'Next' : 'Finish'}</Text>}
             </Pressable>
           </>
         )}
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface1, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border as string, padding: spacing.lg },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   prize: { color: colors.forest, fontSize: 13, fontWeight: '700' },
-  track: { height: 5, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' },
+  track: { height: 5, backgroundColor: 'rgba(16,18,17,0.12)', borderRadius: 3, overflow: 'hidden' },
   fill: { height: 5, backgroundColor: colors.brandSky, borderRadius: 3 },
   prompt: { color: colors.text, fontSize: 17, fontWeight: '700', lineHeight: 24 },
   clue: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md, alignItems: 'flex-start' },
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   optionOn: { borderColor: colors.brandSky, backgroundColor: colors.brandPrimaryDim },
   optionText: { color: colors.text, fontSize: 15, fontWeight: '600' },
   goldBtn: { backgroundColor: colors.gold, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center' },
-  goldBtnText: { color: colors.background, fontSize: 15, fontWeight: '800' },
+  goldBtnText: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   outlineBtn: { borderRadius: radius.md, borderWidth: 1, borderColor: colors.navyBorder, paddingVertical: 11, paddingHorizontal: spacing.lg, alignItems: 'center', marginTop: spacing.md },
   outlineBtnText: { color: colors.text, fontSize: 14, fontWeight: '700' },
   score: { color: colors.forest, fontFamily: display.heavy, fontSize: 34 },

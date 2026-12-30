@@ -35,7 +35,7 @@ export default function SafeguardingQueue() {
         return (
           <Panel key={i.id} accent={tone}>
             <StatusTag label={`${LABEL[i.category] ?? i.category} · ${i.status.replace('_', ' ')}`} tone={tone} />
-            <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.72)', ...tabularNums }}>{i.created_at.slice(0, 10)} · {i.severity}</Text>
+            <Text style={{ fontSize: 13, color: '#3d4440', ...tabularNums }}>{i.created_at.slice(0, 10)} · {i.severity}</Text>
             <Text style={{ fontSize: 15, lineHeight: 22, color: colors.text }}>{i.description}</Text>
             <Wrap>
               {NEXT.filter(([s]) => s !== i.status).map(([s, label]) => <Btn key={s} label={label} onPress={() => move(i.id, s)} />)}

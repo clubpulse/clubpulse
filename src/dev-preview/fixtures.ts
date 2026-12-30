@@ -51,6 +51,6 @@ export const balls: NetLabBall[] = dots.map(([x, y, line, length, deg, wicket], 
 }));
 export const trajectory = Array.from({ length: 28 }, (_, i) => ({ x: 120 + i * 10, y: 60 + Math.sin(i / 5) * 18 + i * 6 }));
 export const fixtures = [
-  { id: 'f1', opponent: 'Sample CC', match_date: '2026-05-02', start_time: '13:00:00', my_status: 'available' },
-  { id: 'f2', opponent: 'Example Village', match_date: '2026-05-09', start_time: '11:30:00', my_status: null },
+  { id: 'f1', opponent: 'Sample CC', match_date: '2027-01-09', start_time: '13:00:00', my_status: 'available' },
+  { id: 'f2', opponent: 'Example Village', match_date: '2027-01-16', start_time: '11:30:00', my_status: null },
 ];

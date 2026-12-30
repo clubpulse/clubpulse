@@ -36,7 +36,7 @@ type Response = {
 };
 
 const PERIODS: Period[] = ['daily', 'weekly', 'monthly'];
-const ACCENT: Record<Period, string> = { daily: colors.brandSky, weekly: colors.success, monthly: colors.gold };
+const ACCENT: Record<Period, string> = { daily: colors.forest, weekly: colors.success, monthly: '#B45309' };
 
 export default function RewardsScreen() {
   const router = useRouter();
@@ -129,7 +129,7 @@ export default function RewardsScreen() {
       <Text style={styles.claimed}>Claimed <Text style={statNum}>{r.amount}</Text> Scores</Text>
     ) : r.ready && r.amount > 0 ? (
       <Pressable onPress={() => claim(r)} disabled={busy !== null} style={styles.claimBtn}>
-        {busy === r.id ? <ActivityIndicator color={colors.background} /> : <Text style={styles.claimBtnText}>Claim <Text style={statNum}>{r.amount}</Text> Scores</Text>}
+        {busy === r.id ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.claimBtnText}>Claim <Text style={statNum}>{r.amount}</Text> Scores</Text>}
       </Pressable>
     ) : (
       <Text style={styles.locked}><Text style={statNum}>{r.amount}</Text> Scores</Text>
@@ -167,7 +167,7 @@ export default function RewardsScreen() {
           {!g.done && <Text style={[fonts.small, { marginTop: 4 }]}>{g.detail}</Text>}
           {!g.done && isCheckin && (
             <Pressable onPress={checkIn} disabled={busy !== null} style={[styles.smallBtn, { backgroundColor: accent }]}>
-              {busy === 'checkin' ? <ActivityIndicator color={colors.background} /> : <Text style={styles.smallBtnText}>Check in</Text>}
+              {busy === 'checkin' ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.smallBtnText}>Check in</Text>}
             </Pressable>
           )}
           {question && (
@@ -251,7 +251,7 @@ export default function RewardsScreen() {
                 {cards > 0 ? `${cards} to open` : 'Earned from streaks and milestones, never bought'}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={cards > 0 ? colors.gold : colors.textSubtle} />
+            <Ionicons name="chevron-forward" size={18} color={cards > 0 ? colors.forest : colors.textSubtle} />
           </Pressable>
         )}
 
@@ -298,7 +298,7 @@ export default function RewardsScreen() {
   );
 }
 
-const HAIR = 'rgba(255,255,255,0.08)';
+const HAIR = 'rgba(16,18,17,0.12)';
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: display.heavy, fontSize: 26, lineHeight: 28, letterSpacing: 0.2, textTransform: 'uppercase', color: colors.text },
   section: { borderTopWidth: 1, borderTopColor: HAIR, paddingTop: spacing.md, paddingBottom: spacing.sm },
   card: {
-    backgroundColor: '#111936',
+    backgroundColor: colors.surface1,
     borderRadius: radius.md,
     borderLeftWidth: 3,
     borderLeftColor: colors.gold,
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   fill: { height: 6, borderRadius: 3 },
 
   smallBtn: { alignSelf: 'flex-start', borderRadius: radius.sm, paddingHorizontal: 16, paddingVertical: 8, marginTop: spacing.sm },
-  smallBtnText: { color: colors.background, fontSize: 14, fontWeight: '800' },
+  smallBtnText: { color: '#0A1024', fontSize: 14, fontWeight: '800' },
   linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 6, alignSelf: 'flex-start' },
   linkBtnText: { fontSize: 13, fontWeight: '700' },
 
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: HAIR, marginTop: spacing.lg, marginBottom: spacing.xs },
   rewardRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 40, marginTop: 4 },
   claimBtn: { backgroundColor: colors.gold, borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 8, minWidth: 96, alignItems: 'center' },
-  claimBtnText: { color: colors.background, fontSize: 14, fontWeight: '800' },
+  claimBtnText: { color: colors.ink, fontSize: 14, fontWeight: '800' },
   claimed: { color: colors.success, fontSize: 13, fontWeight: '700' },
   locked: { color: colors.textSubtle, fontSize: 13, fontWeight: '700' },
 

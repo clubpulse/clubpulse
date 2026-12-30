@@ -76,7 +76,7 @@ export function XISelector({ row }: { row: SelectionRow }) {
         </div>
         <div className="p8c-counts">
           <div>{row.counts.available} available · {row.counts.maybe} maybe · {row.counts.unavailable} unavailable · {row.counts.unknown} no reply</div>
-          <b style={{ color: picked.length === MAX_XI ? '#4ade80' : '#fff' }}>XI {picked.length}/{MAX_XI}{saved ? ' · confirmed' : ''}</b>
+          <b style={{ color: picked.length === MAX_XI ? '#10251E' : '#101211' }}>XI {picked.length}/{MAX_XI}{saved ? ' · confirmed' : ''}</b>
         </div>
       </div>
 
@@ -95,7 +95,7 @@ export function XISelector({ row }: { row: SelectionRow }) {
               title={`${p.display_name}: ${dot.label}`}
               style={{ ['--d' as string]: dot.bg }}
             >
-              <span className="nm">{on ? '✓ ' : ''}{p.display_name}</span>
+              <span className="nm">{on ? 'In · ' : ''}{p.display_name}</span>
               <small>{dot.short}</small>
             </button>
           );

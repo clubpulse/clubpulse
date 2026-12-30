@@ -39,11 +39,11 @@ export function PracticalClient({ lessonId, practical, band, alreadyDone }: { le
         <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}><strong>Progression.</strong> {practical.drill.progression}</p>
       </section>
       {bandNote && (
-        <aside className="app-card app-cream" style={{ borderRadius: 16, padding: 16, background: '#F0E2BE', color: '#0A1024', fontSize: 15, lineHeight: 1.5 }}>
+        <aside className="app-card app-cream" style={{ borderRadius: 0, padding: 16, background: '#F0E2BE', color: '#0A1024', fontSize: 15, lineHeight: 1.5 }}>
           <strong>For {BAND_LABELS[band!]}.</strong> {bandNote}
         </aside>
       )}
-      {error && <p role="status" style={{ margin: 0, color: '#F0E2BE' }}>{error}</p>}
+      {error && <p role="status" style={{ margin: 0, color: '#9D174D' }}>{error}</p>}
       {!done
         ? <button type="button" disabled={busy} onClick={mark} style={primaryButton} data-practical-done="false">I have done the drill</button>
         : <Link href={`/academy/lesson/${lessonId}/film`} style={primaryButton} data-practical-done="true">Film this in Analysis</Link>}

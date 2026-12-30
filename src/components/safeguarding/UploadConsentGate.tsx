@@ -8,7 +8,8 @@ import {
 
 const INK = '#0A1024';
 const LIME = '#C6FF1A';
-const CREAM = '#F0E2BE';
+const PAPER = '#FFFFFF';
+const MUTED = '#3d4440';
 
 /** True only when every box for this role has been ticked by the person. Nothing is ticked to begin with. */
 export const canContinue = (role: UploaderRole, ticked: Record<string, boolean>): boolean => missingBoxes(role, ticked).length === 0;
@@ -28,18 +29,18 @@ export function ConsentForm({ role, busy = false, error, onSubmit }: {
       {CONSENT_BOXES[role].map((box) => {
         const id = `${base}-${box.key}`;
         return (
-          <label key={box.key} htmlFor={id} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', minHeight: 44, padding: '10px 12px', borderRadius: 12, border: `1px solid ${ticked[box.key] ? LIME : 'rgba(240,226,190,0.25)'}`, background: 'rgba(255,255,255,0.04)', cursor: 'pointer', color: '#FFFFFF', fontSize: 15, lineHeight: 1.45 }}>
-            <input id={id} type="checkbox" checked={ticked[box.key] === true} onChange={(e) => setTicked((t) => ({ ...t, [box.key]: e.target.checked }))} style={{ width: 22, height: 22, marginTop: 1, accentColor: LIME, flex: '0 0 auto' }} />
+          <label key={box.key} htmlFor={id} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', minHeight: 44, padding: '10px 12px', borderRadius: 0, border: `1px solid ${ticked[box.key] ? '#10251E' : 'rgba(16,18,17,0.16)'}`, background: PAPER, cursor: 'pointer', color: '#101211', fontSize: 15, lineHeight: 1.45 }}>
+            <input id={id} type="checkbox" checked={ticked[box.key] === true} onChange={(e) => setTicked((t) => ({ ...t, [box.key]: e.target.checked }))} style={{ width: 22, height: 22, marginTop: 1, accentColor: '#10251E', flex: '0 0 auto' }} />
             {box.key === 'policies' ? (
               <span>
-                I agree to SHIFTUP&apos;s <Link href="/safeguarding" target="_blank" style={{ color: LIME, textDecoration: 'underline' }}>Safeguarding Policy</Link> and <Link href="/privacy" target="_blank" style={{ color: LIME, textDecoration: 'underline' }}>Privacy Policy</Link>.
+                I agree to SHIFTUP&apos;s <Link href="/safeguarding" target="_blank" style={{ color: '#10251E', textDecoration: 'underline' }}>Safeguarding Policy</Link> and <Link href="/privacy" target="_blank" style={{ color: '#10251E', textDecoration: 'underline' }}>Privacy Policy</Link>.
               </span>
             ) : <span>{box.label}</span>}
           </label>
         );
       })}
       {error && <p role="alert" style={{ margin: 0, color: '#F8509A', fontSize: 14 }}>{error}</p>}
-      <button type="submit" disabled={!ready || busy} style={{ minHeight: 48, borderRadius: 999, border: 0, fontWeight: 800, fontSize: 16, cursor: ready && !busy ? 'pointer' : 'not-allowed', background: ready ? LIME : 'rgba(240,226,190,0.18)', color: ready ? INK : 'rgba(240,226,190,0.6)' }}>
+      <button type="submit" disabled={!ready || busy} style={{ minHeight: 48, borderRadius: 4, border: 0, fontWeight: 800, fontSize: 16, cursor: ready && !busy ? 'pointer' : 'not-allowed', background: ready ? LIME : 'rgba(16,18,17,0.12)', color: ready ? INK : MUTED }}>
         {busy ? 'Saving' : 'Continue to upload'}
       </button>
     </form>
@@ -96,34 +97,34 @@ export function UploadConsentGate({ surface, open, onClose, onConsented }: {
   const titleId = 'upload-consent-title';
   return (
     <div role="presentation" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(5,8,20,0.8)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 12, overflowY: 'auto' }}>
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 560, margin: 'auto', background: INK, border: `1px solid rgba(240,226,190,0.25)`, borderRadius: 20, padding: 20, display: 'grid', gap: 14, color: '#FFFFFF' }}>
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 560, margin: 'auto', background: '#F5F4EF', border: '1px solid rgba(16,18,17,0.16)', borderRadius: 0, padding: 20, display: 'grid', gap: 14, color: '#101211' }}>
         <div>
-          <h2 id={titleId} style={{ margin: 0, fontSize: 24, color: CREAM }}>Before you upload</h2>
-          <p style={{ margin: '6px 0 0', color: 'rgba(255,255,255,0.75)', fontSize: 15, lineHeight: 1.5 }}>
-            A few quick confirmations keep every player safe. <Link href="/safeguarding/upload-consent" target="_blank" style={{ color: LIME, textDecoration: 'underline' }}>Why we ask</Link>
+          <h2 id={titleId} style={{ margin: 0, fontSize: 24, color: '#101211' }}>Before you upload</h2>
+          <p style={{ margin: '6px 0 0', color: MUTED, fontSize: 15, lineHeight: 1.5 }}>
+            A few quick confirmations keep every player safe. <Link href="/safeguarding/upload-consent" target="_blank" style={{ color: '#10251E', textDecoration: 'underline' }}>Why we ask</Link>
           </p>
         </div>
         {info?.junior ? (
-          <p style={{ margin: 0, color: CREAM, fontSize: 15, lineHeight: 1.5 }}>Please ask your parent or guardian to upload this clip for you. They can do it from their own SHIFTUP account.</p>
+          <p style={{ margin: 0, color: '#101211', fontSize: 15, lineHeight: 1.5 }}>Please ask your parent or guardian to upload this clip for you. They can do it from their own SHIFTUP account.</p>
         ) : info && info.roles.length === 0 ? (
-          <p style={{ margin: 0, color: CREAM, fontSize: 15 }}>Your account needs a player, coach, parent or club role before you can upload.</p>
+          <p style={{ margin: 0, color: '#101211', fontSize: 15 }}>Your account needs a player, coach, parent or club role before you can upload.</p>
         ) : info ? (
           <>
             {info.roles.length > 1 && (
               <div role="radiogroup" aria-label="I am uploading as" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {info.roles.map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setRole(r)} style={{ minHeight: 44, padding: '0 16px', borderRadius: 999, fontWeight: 700, cursor: 'pointer', border: `1px solid ${role === r ? LIME : 'rgba(240,226,190,0.3)'}`, background: role === r ? LIME : 'transparent', color: role === r ? INK : '#FFFFFF' }}>{ROLE_LABELS[r]}</button>
+                  <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setRole(r)} style={{ minHeight: 44, padding: '0 16px', borderRadius: 4, fontWeight: 700, cursor: 'pointer', border: `1px solid ${role === r ? '#10251E' : 'rgba(16,18,17,0.22)'}`, background: role === r ? LIME : 'transparent', color: role === r ? INK : '#101211' }}>{ROLE_LABELS[r]}</button>
                 ))}
               </div>
             )}
-            {role ? <ConsentForm key={role} role={role} busy={busy} error={error} onSubmit={submit} /> : <p style={{ margin: 0, color: 'rgba(255,255,255,0.7)', fontSize: 14 }}>Choose who is uploading to continue.</p>}
+            {role ? <ConsentForm key={role} role={role} busy={busy} error={error} onSubmit={submit} /> : <p style={{ margin: 0, color: MUTED, fontSize: 14 }}>Choose who is uploading to continue.</p>}
           </>
         ) : error ? (
           <p role="alert" style={{ margin: 0, color: '#F8509A', fontSize: 14 }}>{error}</p>
         ) : (
-          <p style={{ margin: 0, color: 'rgba(255,255,255,0.7)', fontSize: 14 }}>Loading</p>
+          <p style={{ margin: 0, color: MUTED, fontSize: 14 }}>Loading</p>
         )}
-        <button type="button" onClick={onClose} style={{ minHeight: 44, background: 'transparent', border: 0, color: 'rgba(240,226,190,0.8)', cursor: 'pointer', fontSize: 14 }}>Not now</button>
+        <button type="button" onClick={onClose} style={{ minHeight: 44, background: 'transparent', border: 0, color: MUTED, cursor: 'pointer', fontSize: 14 }}>Not now</button>
       </div>
     </div>
   );

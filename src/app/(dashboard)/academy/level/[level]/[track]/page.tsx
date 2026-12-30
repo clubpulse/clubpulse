@@ -29,9 +29,9 @@ export default async function TrackPage({ params }: { params: Promise<{ level: s
           const open = unlocked && l.written;
           const inner = (
             <>
-              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>Lesson {i + 1}</span>
+              <span style={{ fontSize: 13, color: '#3d4440' }}>Lesson {i + 1}</span>
               <strong style={{ fontSize: 17 }}>{l.title}</strong>
-              {l.written && <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>{l.goal}</span>}
+              {l.written && <span style={{ fontSize: 14, color: '#3d4440' }}>{l.goal}</span>}
               {l.written
                 ? <span style={{ display: 'flex', gap: 12 }}><Mark done={!!p?.theory_done} label="Theory" /><Mark done={!!p?.practical_done} label="Practical" />{p?.passed && <Mark done label="Passed" />}</span>
                 : <span style={{ fontSize: 13, color: '#F0E2BE' }}>Coming soon</span>}
@@ -40,7 +40,7 @@ export default async function TrackPage({ params }: { params: Promise<{ level: s
           return (
             <li key={l.id}>
               {open
-                ? <Link href={`/academy/lesson/${l.id}`} data-academy-lesson={l.id} style={{ ...card, display: 'grid', gap: 4, textDecoration: 'none', color: '#fff' }}>{inner}</Link>
+                ? <Link href={`/academy/lesson/${l.id}`} data-academy-lesson={l.id} style={{ ...card, display: 'grid', gap: 4, textDecoration: 'none', color: '#101211' }}>{inner}</Link>
                 : <div data-academy-lesson={l.id} aria-disabled="true" style={{ ...card, display: 'grid', gap: 4, opacity: 0.6 }}>{inner}</div>}
             </li>
           );

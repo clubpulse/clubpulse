@@ -21,19 +21,19 @@ export function IqHub({ completed, assignments }: { completed: string[]; assignm
 
   return (
     <div data-iq-hub style={{ display: 'grid', gap: 14 }}>
-      <p data-iq-progress style={{ margin: 0, fontSize: 15, color: 'rgba(255,255,255,0.85)' }}>
-        <strong style={{ color: '#fff' }}>{count} of {IQ_BITES.length}</strong> done
+      <p data-iq-progress style={{ margin: 0, fontSize: 15, color: '#3d4440' }}>
+        <strong style={{ color: '#101211' }}>{count} of {IQ_BITES.length}</strong> done
       </p>
 
       {fromCoach.length > 0 && (
         <section aria-label="From your coach" data-iq-from-coach style={{ display: 'grid', gap: 8 }}>
-          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#2DD4BF' }}>From your coach</p>
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#0B5E57' }}>From your coach</p>
           {fromCoach.map((a) => {
             const bite = biteById(a.biteId)!;
             return (
-              <Link key={a.id} href={`/academy/iq/${bite.id}`} style={{ ...iqCard, borderColor: '#2DD4BF', textDecoration: 'none', color: '#fff', display: 'grid', gap: 4 }}>
+              <Link key={a.id} href={`/academy/iq/${bite.id}`} style={{ ...iqCard, borderColor: '#2DD4BF', textDecoration: 'none', color: '#101211', display: 'grid', gap: 4 }}>
                 <strong style={{ fontSize: 16 }}>{bite.title}</strong>
-                <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)' }}>{a.coachName}{a.note ? `: ${a.note}` : ''}</span>
+                <span style={{ fontSize: 14, color: '#3d4440' }}>{a.coachName}{a.note ? `: ${a.note}` : ''}</span>
               </Link>
             );
           })}
@@ -45,7 +45,7 @@ export function IqHub({ completed, assignments }: { completed: string[]; assignm
           const on = filter === p.key;
           return (
             <button key={p.key} type="button" role="tab" aria-selected={on} onClick={() => setFilter(p.key)} data-iq-filter={p.key}
-              style={{ flexShrink: 0, minHeight: 44, padding: '0 16px', borderRadius: 999, border: on ? 0 : '1px solid rgba(255,255,255,0.3)', background: on ? '#C6FF1A' : 'transparent', color: on ? '#0A1024' : '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+              style={{ flexShrink: 0, minHeight: 44, padding: '0 16px', borderRadius: 4, border: on ? 0 : '1px solid rgba(16,18,17,0.18)', background: on ? '#C6FF1A' : 'transparent', color: on ? '#0A1024' : '#101211', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
               {p.label}
             </button>
           );
@@ -55,14 +55,14 @@ export function IqHub({ completed, assignments }: { completed: string[]; assignm
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
         {shown.map((b) => (
           <li key={b.id}>
-            <Link href={`/academy/iq/${b.id}`} data-iq-bite={b.id} style={{ ...iqCard, display: 'grid', gap: 8, textDecoration: 'none', color: '#fff' }}>
+            <Link href={`/academy/iq/${b.id}`} data-iq-bite={b.id} style={{ ...iqCard, display: 'grid', gap: 8, textDecoration: 'none', color: '#101211' }}>
               <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                 <PillarBadge pillar={b.pillar} />
                 <DoneMark done={done.has(b.id)} />
               </span>
               <strong style={{ fontSize: 17 }}>{b.title}</strong>
-              <span style={{ fontSize: 14, lineHeight: 1.45, color: 'rgba(255,255,255,0.8)' }}>{b.rule}</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>
+              <span style={{ fontSize: 14, lineHeight: 1.45, color: '#3d4440' }}>{b.rule}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#3d4440' }}>
                 <Glyph e="stopwatch" size={14} motion="none" colour="#94A3B8" />{readLabel(b)}
               </span>
             </Link>

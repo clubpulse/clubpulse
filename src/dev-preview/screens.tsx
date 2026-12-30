@@ -15,7 +15,7 @@ import { TodayPreview, ProgressPreview, SchedulePreview, HomePreview, StatesPrev
 import { Replay, EmptyReplay, NetLabDiagramsPreview, NetLabReviewPreview, AnalysisResultPreview } from './clients';
 import { RolePreview, RoleNotHeldPreview, MyJuniorsPreview, JuniorRecordPreview, ConsentPreview, CoachListPreview, CoachScreen, ClubPreview, StatesPreview as RoleStatesPreview } from './phase08';
 import { FinancePreview, JoinPreview, FixturesPreview, SquadPreview } from './phase08c';
-import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, WellnessOverviewPreview, CommunityFeedPreview, CommunityClosedPreview } from './phase07';
+import { AcademyHomePreview, AcademyLessonPreview, AcademyStatesPreview, AcademyIqPreview, AcademyIqBitePreview, WellnessOverviewPreview, WellnessRoutinePreview, CommunityFeedPreview, CommunityClosedPreview, CommunityJuniorPreview, CommunityChatPreview } from './phase07';
 
 import { SCREENS_09A } from './screens09a';
 import { SCREENS_09B } from './screens09b';
@@ -39,6 +39,11 @@ export const SCREENS: Screen[] = [
   { id: 'academy-home-iq-done', priority: 2, title: 'Academy home, Cricket IQ done', component: 'AcademyHomeView', state: 'populated', render: () => <AcademyHomePreview state="iq-done" /> },
   { id: 'academy-lesson', priority: 1, title: 'Academy lesson theory', component: 'AcademyFrame, TheoryClient', state: 'populated', render: () => <AcademyLessonPreview /> },
   { id: 'academy-states', priority: 2, title: 'Academy completion, locked and coming soon', component: 'AnimatedTick, LockNote, ComingSoon', state: 'populated', render: () => <AcademyStatesPreview /> },
+  { id: 'academy-iq', priority: 1, title: 'Cricket IQ hub', component: 'IqHub', state: 'populated', render: () => <AcademyIqPreview /> },
+  { id: 'academy-iq-bite', priority: 1, title: 'Cricket IQ bite', component: 'IqBiteView', state: 'populated', render: () => <AcademyIqBitePreview /> },
+  { id: 'wellness-routine', priority: 1, title: 'Wellness routine', component: 'RoutineBuilder', state: 'empty', render: () => <WellnessRoutinePreview /> },
+  { id: 'community-junior', priority: 1, title: 'Junior Community hold', component: 'JuniorHold', state: 'unavailable', render: () => <CommunityJuniorPreview /> },
+  { id: 'community-chat', priority: 1, title: 'Community conversation', component: 'Chat', state: 'populated', render: () => <CommunityChatPreview /> },
   { id: 'wellness-overview', priority: 1, title: 'Wellness overview', component: 'CheckIn, TrendChart, SupportCard', state: 'populated', render: () => <WellnessOverviewPreview state="checked-in" /> },
   { id: 'wellness-overview-empty', priority: 1, title: 'Wellness overview, no check-ins', component: 'CheckIn, TrendChart', state: 'empty', render: () => <WellnessOverviewPreview state="empty" /> },
   { id: 'community-feed', priority: 1, title: 'Community feed', component: 'Feed', state: 'populated', render: () => <CommunityFeedPreview state="populated" /> },
@@ -55,9 +60,9 @@ export const SCREENS: Screen[] = [
   { id: 'player-home-empty', priority: 1, title: 'Player Home, empty schedule', component: 'PlayerSchedule', state: 'empty', render: () => <SchedulePreview state="empty" /> },
   { id: 'video-analysis', priority: 1, title: 'Video Analysis workspace (upload state)', component: 'AnalyseClient', state: 'empty', render: () => <Box label="no clip chosen"><AnalyseClient /></Box> },
   { id: 'analysis-result', priority: 1, title: 'Analysis results, video first', component: 'AnalysisResultView', state: 'populated', render: () => <AnalysisResultPreview /> },
-  { id: 'video-analysis-pose', priority: 1, title: 'Contact still with measured overlay', component: 'PhaseStill, ComparisonPanel', state: 'populated', render: () => (
-    <Box label="cleared contact still, real metric definitions">
-      <PhaseStill src="/site/media/net-clip-pose.png" pose={sidePose} metrics={batMetrics} overlay={false} label="Contact frame" />
+  { id: 'video-analysis-pose', priority: 1, title: 'Set-up still with measured overlay', component: 'PhaseStill, ComparisonPanel', state: 'populated', render: () => (
+    <Box label="cleared set-up still, real metric definitions">
+      <PhaseStill src="/site/media/net-clip-pose.png" pose={sidePose} metrics={batMetrics} overlay={false} label="Set-up frame" />
       <ComparisonPanel comparison={comparison} trend={trend} title="Against your last clip" />
     </Box>) },
   { id: 'ball-tracking', priority: 1, title: 'Ball tracking workspace', component: 'BallTrackClient', state: 'empty', render: () => <Box label="no clip chosen"><BallTrackClient /></Box> },

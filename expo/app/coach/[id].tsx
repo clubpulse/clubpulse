@@ -107,9 +107,9 @@ export default function CoachDetailScreen() {
 
 const styles = StyleSheet.create({
   avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: v7.graphite, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: display.heavy, color: colors.text, fontSize: 28 },
+  avatarText: { fontFamily: display.heavy, color: '#F5F4EF', fontSize: 28 },
   name: { fontFamily: display.heavy, fontSize: 28, lineHeight: 30, color: colors.text },
-  level: { fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
+  level: { fontSize: 13, fontWeight: '700', color: '#3d4440' },
   body: { fontSize: 15, lineHeight: 22, color: colors.text },
   spec: { fontSize: 13, fontWeight: '600', color: colors.text, borderWidth: 1, borderColor: v7.ruleStrong, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5 },
   note: { fontSize: 13, lineHeight: 19, color: colors.textMuted, textAlign: 'center' },

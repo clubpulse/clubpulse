@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { CricketCVCard } from '@/components/cv/CricketCVCard';
 import { CVTabs } from '@/components/cv/CVTabs';
 import { ProfileCard } from '@/components/profile/ProfileCard';
+import { ScoresHistoryTable } from '@/components/profile/ScoresHistoryTable';
 import { PlayersProgressView, type Loaded, type Player } from '@/components/coaching/PlayersProgress';
 import { AddEntryForm } from '@/components/finance/AddEntryForm';
 import { ClubProfileForm } from '@/components/club/ClubProfileForm';
@@ -39,16 +40,16 @@ const season = (id: string, y: number, club: string, m: number, r: number, hs: n
   ({ id, user_id: 'u1', season: y, club_name: club, matches_played: m, runs_scored: r, wickets_taken: w, catches: 0, stumpings: 0, highest_score: hs, batting_average: avg, best_bowling: bb });
 
 const CV_FULL: FullCricketCV = {
-  profile: { ...BASE_PROFILE, share_slug: 'example-player', display_name: 'Sample Player A', tagline: 'Opening batter and part-time spinner', batting_style: 'right_hand', bowling_style: 'right_arm_off_spin', primary_role: 'batsman', highest_level: 'County league', years_playing: 9, clubs_played_for: 'Example Cricket Club, Placeholder CC', personal_statement: 'An invented statement to show the layout. Calm at the top of the order, keen to develop spin bowling.' } as FullCricketCV['profile'],
+  profile: { ...BASE_PROFILE, share_slug: 'example-player', display_name: 'Sample Player A', tagline: 'Opening batter and part-time spinner', batting_style: 'right_hand', bowling_style: 'right_arm_off_spin', primary_role: 'batsman', highest_level: 'County league', years_playing: 9, clubs_played_for: 'Example Cricket Club, Sample Village CC', personal_statement: 'Calm at the top of the order, and keen to develop spin bowling.' } as FullCricketCV['profile'],
   seasonStats: [
     season('s1', 2026, 'Example Cricket Club', 18, 642, 104, 40.1, 9, '3/21'),
     season('s2', 2025, 'Example Cricket Club', 16, 488, 87, 34.9, 6, '2/18'),
-    season('s3', 2024, 'Placeholder CC', 14, 301, 62, 25.1, 3, undefined),
+    season('s3', 2024, 'Sample Village CC', 14, 301, 62, 25.1, 3, undefined),
   ],
   badges: [
-    { name: 'Sample badge one', emoji: 'trophy', rarity: 'rare', awarded_at: '2026-06-01' },
-    { name: 'Sample badge two', emoji: 'star', rarity: 'common', awarded_at: '2026-07-01' },
-    { name: 'Sample badge three', emoji: 'trophy', rarity: 'legendary', awarded_at: '2026-08-01' },
+    { name: 'Sample club batting award', emoji: 'trophy', rarity: 'rare', awarded_at: '2026-06-01' },
+    { name: 'Sample season appearance', emoji: 'star', rarity: 'common', awarded_at: '2026-07-01' },
+    { name: 'Sample club honour', emoji: 'trophy', rarity: 'legendary', awarded_at: '2026-08-01' },
   ],
   qualifications: [
     { name: 'Sample coaching award', category: 'Coaching', completed_date: '2025-04-10', is_verified: true },
@@ -73,12 +74,16 @@ export function CvEditPreview() {
 }
 
 // ---------- Profile
-const PROFILE = { id: 'u1', email: 'sample.player@example.invalid', full_name: 'Sample Player A', display_name: 'Sample A', primary_sport: 'cricket', is_active: true } as unknown as UserProfile;
-const WALLET = { id: 'w1', user_id: 'u1', flexi_balance: 1200, reward_balance: 300, lifetime_earned: 4850, updated_at: '2026-12-01' } as ScoresWallet;
+const PROFILE = { id: 'u1', email: 'sample.player@example.com', full_name: 'Sample Player A', display_name: 'Sample Player A', primary_sport: 'cricket', is_active: true } as unknown as UserProfile;
+const WALLET = { id: 'w1', user_id: 'u1', flexi_balance: 1850, reward_balance: 500, lifetime_earned: 4850, updated_at: '2026-12-01' } as ScoresWallet;
 export function ProfilePreview({ state }: { state: 'populated' | 'sparse' }) {
+  const history = state === 'sparse' ? [] : [
+    { id: '1', kind: 'performance' as const, title: 'Net session logged', amount: 10, occurred_at: '2026-12-22T10:00:00Z' },
+    { id: '2', kind: 'volunteering' as const, title: 'Helped set up the indoor nets', amount: 50, occurred_at: '2026-12-20T09:00:00Z' },
+  ];
   return <Box label={`profile card, ${state}`}>{state === 'sparse'
     ? <ProfileCard profile={{ ...PROFILE, full_name: 'Sample Player B', display_name: 'Sample B', is_active: false } as UserProfile} wallet={null} roles={[]} />
-    : <ProfileCard profile={PROFILE} wallet={WALLET} roles={['player', 'club_admin']} />}</Box>;
+    : <><ProfileCard profile={PROFILE} wallet={WALLET} roles={['player']} /><ScoresHistoryTable items={history} /></>}</Box>;
 }
 
 // ---------- Players' progress
@@ -92,20 +97,20 @@ export function ProgressPreview({ state }: { state: 'loading' | 'empty' | 'unava
 }
 
 // ---------- Club
-const CLUB = { id: 'example', name: 'Example Cricket Club', short_name: 'ECC', sport: 'Cricket', location_address: '1 Placeholder Lane', location_city: 'Exampletown', location_postcode: 'EX1 1AA', ground_lat: null, ground_lng: null, primary_colour: '#10251E', secondary_colour: '#C6FF1A' };
+const CLUB = { id: 'example', name: 'Example Cricket Club', short_name: 'ECC', sport: 'Cricket', location_address: '1 Example Ground', location_city: 'Exampletown', location_postcode: 'EX1 1AA', ground_lat: null, ground_lng: null, primary_colour: '#10251E', secondary_colour: '#C6FF1A' };
 const dbs = (i: number, name: string, status: DbsCheck['status'], expiry: string | null): DbsCheck & { user_name: string } =>
   ({ id: `d${i}`, club_id: 'example', user_id: `u${i}`, check_type: 'enhanced', certificate_number: null, issue_date: '2024-02-01', expiry_date: expiry, status, verified_by: null, verified_at: null, created_at: '2024-02-01', user_name: name } as unknown as DbsCheck & { user_name: string });
 const DBS = [dbs(1, 'Sample Coach A', 'valid', '2027-01-20'), dbs(2, 'Sample Coach B', 'valid', '2028-05-01'), dbs(3, 'Sample Volunteer C', 'pending', null), dbs(4, 'Sample Coach D', 'expired', '2026-09-01')];
 const inc = (i: number, severity: SafeguardingIncident['severity'], status: SafeguardingIncident['status'], conf = false): SafeguardingIncident =>
-  ({ id: `i${i}`, club_id: 'example', child_id: null, reported_by: 'u1', severity, status, category: 'welfare_concern', description: 'An invented example description used only to show the layout of an incident record.', actions_taken: i === 1 ? 'Invented example of an action taken.' : null, outcome: null, is_confidential: conf, assigned_to: null, resolved_at: null, created_at: '2026-12-10T10:00:00Z', updated_at: '2026-12-10T10:00:00Z' } as SafeguardingIncident);
+  ({ id: `i${i}`, club_id: 'example', child_id: null, reported_by: 'u1', severity, status, category: 'welfare_concern', description: 'A sample description used only to show the layout of an incident record.', actions_taken: i === 1 ? 'Sample example of an action taken.' : null, outcome: null, is_confidential: conf, assigned_to: null, resolved_at: null, created_at: '2026-12-10T10:00:00Z', updated_at: '2026-12-10T10:00:00Z' } as SafeguardingIncident);
 const SHIFT = (i: number, date: string, critical: boolean, n: number): ShiftWithSignups => ({
-  id: `s${i}`, club_id: 'example', title: i === 1 ? 'Match day scoring' : 'Bar and tea service', description: i === 1 ? 'Invented description.' : null, role: 'general', shift_date: date, start_time: '12:00:00', end_time: '18:00:00', location: 'Example Ground', max_volunteers: 4, scores_bonus: 100, is_critical: critical, created_by: 'u1', created_at: '2026-12-01',
-  signups: n ? [{ id: 'g1', shift_id: `s${i}`, user_id: 'v1', status: 'confirmed', check_in_at: null, check_out_at: null, hours_logged: null, scores_earned: 0, notes: null, signed_up_at: '2026-12-02', user_name: 'Sample Volunteer A', user_email: 'a@example.invalid' }, { id: 'g2', shift_id: `s${i}`, user_id: 'v2', status: 'completed', check_in_at: null, check_out_at: null, hours_logged: 5, scores_earned: 100, notes: null, signed_up_at: '2026-12-02', user_name: 'Sample Volunteer B', user_email: 'b@example.invalid' }] as ShiftWithSignups['signups'] : [],
+  id: `s${i}`, club_id: 'example', title: i === 1 ? 'Match day scoring' : 'Bar and tea service', description: i === 1 ? 'Sample description.' : null, role: 'general', shift_date: date, start_time: '12:00:00', end_time: '18:00:00', location: 'Example Ground', max_volunteers: 4, scores_bonus: 100, is_critical: critical, created_by: 'u1', created_at: '2026-12-01',
+  signups: n ? [{ id: 'g1', shift_id: `s${i}`, user_id: 'v1', status: 'confirmed', check_in_at: null, check_out_at: null, hours_logged: null, scores_earned: 0, notes: null, signed_up_at: '2026-12-02', user_name: 'Sample Volunteer A', user_email: 'a@example.com' }, { id: 'g2', shift_id: `s${i}`, user_id: 'v2', status: 'completed', check_in_at: null, check_out_at: null, hours_logged: 5, scores_earned: 100, notes: null, signed_up_at: '2026-12-02', user_name: 'Sample Volunteer B', user_email: 'b@example.com' }] as ShiftWithSignups['signups'] : [],
   signup_count: n, spots_remaining: 4 - n,
 } as ShiftWithSignups);
 const VOLS: VolunteerWithHours[] = [
-  { user_id: 'v1', user_name: 'Sample Volunteer A', user_email: 'a@example.invalid', role: 'general', total_hours: 42, total_shifts: 9, total_scores: 900, no_show_count: 0, last_shift_date: '2026-12-06' },
-  { user_id: 'v2', user_name: 'Sample Volunteer B', user_email: 'b@example.invalid', role: 'general', total_hours: 17, total_shifts: 4, total_scores: 300, no_show_count: 2, last_shift_date: '2026-11-22' },
+  { user_id: 'v1', user_name: 'Sample Volunteer A', user_email: 'a@example.com', role: 'general', total_hours: 42, total_shifts: 9, total_scores: 900, no_show_count: 0, last_shift_date: '2026-12-06' },
+  { user_id: 'v2', user_name: 'Sample Volunteer B', user_email: 'b@example.com', role: 'general', total_hours: 17, total_shifts: 4, total_scores: 300, no_show_count: 2, last_shift_date: '2026-11-22' },
 ];
 const SUB = { id: 'sub', club_id: 'example', tier: 'starter', status: 'active', stripe_customer_id: 'x', stripe_subscription_id: null, stripe_price_id: null, current_period_start: null, current_period_end: '2027-03-31T00:00:00Z', cancel_at_period_end: false, canceled_at: null, trial_start: null, trial_end: null, max_members: 100, max_scores_per_month: 1000, created_at: '', updated_at: '' } as ClubSubscription;
 const STEPS: OnboardingStep[] = [
@@ -124,7 +129,7 @@ export function ClubPreview({ part, state = 'populated' }: { part: string; state
     case 'incidents': return <Box label={`safeguarding incidents, ${state}`}><IncidentList initialIncidents={empty ? [] : [inc(1, 'high', 'under_review', true), inc(2, 'low', 'reported'), inc(3, 'medium', 'resolved')]} /></Box>;
     case 'shifts': return <Box label={`volunteer shifts, ${state}`}><ShiftScheduler initialShifts={empty ? [] : [SHIFT(1, '2099-05-02', true, 2), SHIFT(2, '2099-05-09', false, 0), SHIFT(3, '2020-05-02', false, 2)]} /></Box>;
     case 'volunteers': return <Box label={`volunteer leaderboard, ${state}`}><VolunteerRoster volunteers={empty ? [] : VOLS} /></Box>;
-    case 'plan': return <Box label={`club plan card, ${state}`}><div style={{ maxWidth: 520 }}><ClubPlanCard title="Club plan" current={empty ? null : 'Club plan, to 31 March 2027'}>Invented example copy describing what the plan includes and how to ask for changes.</ClubPlanCard></div></Box>;
+    case 'plan': return <Box label={`club plan card, ${state}`}><div style={{ maxWidth: 520 }}><ClubPlanCard title="Club plan" current={empty ? null : 'Club plan, to 31 March 2027'}>Sample copy describing what the plan includes and how to ask for changes.</ClubPlanCard></div></Box>;
     case 'stripe': return <Box label={`Stripe card, ${empty ? 'not connected' : 'connected'}`}><div style={{ maxWidth: 520 }}><StripeConnectCard clubId="example" stripeAccount={empty ? null : ({ id: 's', club_id: 'example', stripe_account_id: 'acct_example', onboarding_complete: true, charges_enabled: true, payouts_enabled: false, details_submitted: true, country: 'GB', default_currency: 'gbp', created_at: '' } as ClubStripeAccount)} /></div></Box>;
     case 'subscription': return <Box label={`subscription card, ${empty ? 'free tier' : 'starter'}`}><div style={{ maxWidth: 760 }}><SubscriptionCard clubId="example" subscription={empty ? null : SUB} /></div></Box>;
     case 'onboarding': return <Box label="getting started checklist"><div style={{ maxWidth: 520 }}><OnboardingChecklist steps={STEPS} /></div></Box>;
