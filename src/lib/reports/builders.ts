@@ -4,7 +4,8 @@ import { describeKind, progressByKind, type SavedAnalysis } from '@/lib/analysis
 import { oneFixOf } from '@/lib/coach/simple-read';
 import type { NetLabBall, NetLabSession } from '@/lib/net-lab/model';
 import type { ReportDoc, ReportStill } from './model';
-import { contactLabel, stillsOf, type SavedStills } from './stills';
+import { lookForLine, stillCaption } from './still-copy';
+import { STILL_KEYS, STILLS_MISSING, keyPhaseFor, phaseLabel, stillsOf, type SavedStills, type StillKey } from './stills';
 import { dayLabel, fileSafe, plainReportText } from './text';
 
 export type AnalysisReportInput = {
@@ -34,8 +35,8 @@ export function analysisReport(input: AnalysisReportInput): ReportDoc {
     blocks.push({ type: 'stat', label: 'Release speed', value: `${Math.round(input.speedKph)} km/h` });
   }
   blocks.push({ type: 'heading', text: 'Phase stills' });
-  if (!input.stillsSaved) blocks.push({ type: 'empty', text: 'Stills were not saved for this clip.' });
-  else blocks.push({ type: 'stills', items: input.stills, empty: 'Stills were not saved for this clip.' });
+  if (!input.stillsSaved) blocks.push({ type: 'empty', text: STILLS_MISSING });
+  else blocks.push({ type: 'stills', items: input.stills, empty: STILLS_MISSING });
   blocks.push({ type: 'heading', text: 'One fix' });
   blocks.push({ type: 'para', text: input.oneFix ?? 'No fix was saved for this clip.' });
   if (input.metrics.length) {
@@ -49,22 +50,35 @@ export function analysisReport(input: AnalysisReportInput): ReportDoc {
   return { kind: 'analysis', title: 'Analysis report', name, date, filename: `shiftup-analysis-${fileSafe(name)}.pdf`, blocks };
 }
 
-export function stillsForReport(json: unknown, files: { stance: Uint8Array | null; lift: Uint8Array | null; contact: Uint8Array | null }): { saved: boolean; items: ReportStill[] } {
+export function stillsForReport(
+  json: unknown,
+  files: Partial<Record<StillKey, Uint8Array | null>>,
+  opts: { oneFix?: string | null; highlight?: string | null } = {},
+): { saved: boolean; items: ReportStill[] } {
   const saved = stillsOf(json);
-  if (!saved || (!saved.stance && !saved.lift && !saved.contact)) return { saved: false, items: [] };
-  return {
-    saved: true,
-    items: [
-      { label: 'Stance', jpeg: files.stance },
-      { label: 'Bat-lift', jpeg: files.lift },
-      { label: contactLabel(saved.contactKind), jpeg: files.contact },
-    ],
-  };
+  if (!saved) return { saved: false, items: [] };
+  const items: ReportStill[] = [];
+  for (const key of STILL_KEYS) {
+    if (!saved[key]) continue;
+    items.push({
+      label: phaseLabel(key, saved.contactKind),
+      jpeg: files[key] ?? null,
+      caption: stillCaption(key, opts.oneFix ?? null, saved.contactKind),
+      lookFor: lookForLine(opts.oneFix ?? null, opts.highlight ?? null),
+    });
+  }
+  return items.length ? { saved: true, items } : { saved: false, items: [] };
 }
 
-export type ProgressClip = SavedAnalysis & { speedKph?: number | null };
+export function keyStillOf(json: unknown, files: Partial<Record<StillKey, Uint8Array | null>>, mode?: string | null): ReportStill {
+  const saved = stillsOf(json);
+  const key = keyPhaseFor(mode ?? (json && typeof json === 'object' ? (json as { mode?: string }).mode : null));
+  return { label: phaseLabel(key, saved?.contactKind), jpeg: files[key] ?? files.contact ?? files.release ?? null };
+}
 
-export function progressReport(input: { playerName: string; clips: ProgressClip[]; empty?: string }): ReportDoc {
+export type ProgressClip = SavedAnalysis & { speedKph?: number | null; bestStill?: ReportStill | null; latestStill?: ReportStill | null };
+
+export function progressReport(input: { playerName: string; clips: ProgressClip[]; empty?: string; bestStill?: ReportStill | null; latestStill?: ReportStill | null }): ReportDoc {
   const name = plainReportText(input.playerName, 'Player');
   const date = dayLabel(input.clips[0]?.createdAt ?? new Date().toISOString());
   if (!input.clips.length) {
@@ -91,6 +105,20 @@ export function progressReport(input: { playerName: string; clips: ProgressClip[
       blocks.push({ type: 'para', text: g.trend.text });
       blocks.push({ type: 'bars', items: g.trend.marks.map((m, i) => ({ label: `Clip ${i + 1}`, value: m })) });
     }
+  }
+  blocks.push({ type: 'heading', text: 'Best and latest key-phase stills' });
+  const best = input.bestStill ?? null;
+  const latest = input.latestStill ?? null;
+  if (!best?.jpeg && !latest?.jpeg) blocks.push({ type: 'empty', text: STILLS_MISSING });
+  else {
+    blocks.push({
+      type: 'stills',
+      items: [
+        ...(best ? [{ ...best, label: `Best. ${best.label}` }] : []),
+        ...(latest ? [{ ...latest, label: `Latest. ${latest.label}` }] : []),
+      ],
+      empty: STILLS_MISSING,
+    });
   }
   const speeds = input.clips.filter((c) => typeof c.speedKph === 'number' && (c.speedKph as number) > 0);
   if (speeds.length) {

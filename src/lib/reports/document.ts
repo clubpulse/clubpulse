@@ -195,24 +195,56 @@ async function drawBlock(cur: Cursor, block: ReportBlock) {
       await drawBlock(cur, { type: 'empty', text: block.empty });
       return;
     }
-    const w = 150;
-    let x = MARGIN;
-    let rowH = 0;
+    const w = block.compact ? 72 : 158;
     for (const still of usable) {
       try {
         const img = await cur.doc.embedJpg(still.jpeg as Uint8Array);
         const h = (img.height / img.width) * w;
-        if (x + w > PAGE.w - MARGIN) { cur.y -= rowH + 22; x = MARGIN; rowH = 0; }
-        cur.ensure(h + 28);
-        cur.page.drawImage(img, { x, y: cur.y - h - 16, width: w, height: h });
-        cur.page.drawText(plainReportText(still.label), { x, y: cur.y - h - 28, size: 9, font: cur.fonts.body, color: colour(CARBON) });
-        rowH = Math.max(rowH, h + 20);
-        x += w + 12;
+        const caption = still.caption ? plainReportText(still.caption) : '';
+        const look = still.lookFor ? plainReportText(still.lookFor) : '';
+        cur.ensure(h + (block.compact ? 22 : 56));
+        cur.page.drawImage(img, { x: MARGIN, y: cur.y - h - 8, width: w, height: h });
+        const textX = MARGIN + w + 12;
+        cur.page.drawText(plainReportText(still.label), { x: textX, y: cur.y - 18, size: 11, font: cur.fonts.bodyBold, color: colour(CARBON) });
+        if (caption) {
+          const lines = wrap(caption, cur.fonts.body, 9, CONTENT_W - w - 12);
+          lines.slice(0, 3).forEach((line, i) => {
+            cur.page.drawText(line, { x: textX, y: cur.y - 34 - i * 12, size: 9, font: cur.fonts.body, color: colour(CARBON) });
+          });
+        }
+        if (look) {
+          const lines = wrap(look, cur.fonts.body, 9, CONTENT_W - w - 12);
+          lines.slice(0, 2).forEach((line, i) => {
+            cur.page.drawText(line, { x: textX, y: cur.y - 72 - i * 12, size: 9, font: cur.fonts.body, color: colour(MUTED) });
+          });
+        }
+        cur.y -= Math.max(h, block.compact ? 28 : 88) + 14;
       } catch {
         cur.para(`${still.label}: still could not be drawn.`);
       }
     }
-    cur.y -= rowH + 12;
+    return;
+  }
+  if (block.type === 'pair') {
+    if (!block.left.jpeg || !block.right.jpeg) {
+      await drawBlock(cur, { type: 'empty', text: block.empty });
+      return;
+    }
+    try {
+      const left = await cur.doc.embedJpg(block.left.jpeg);
+      const right = await cur.doc.embedJpg(block.right.jpeg);
+      const w = 230;
+      const h = Math.max((left.height / left.width) * w, (right.height / right.width) * w);
+      cur.ensure(h + 56);
+      cur.page.drawImage(left, { x: MARGIN, y: cur.y - h - 8, width: w, height: (left.height / left.width) * w });
+      cur.page.drawImage(right, { x: MARGIN + w + 16, y: cur.y - h - 8, width: w, height: (right.height / right.width) * w });
+      cur.page.drawText(plainReportText(block.left.label), { x: MARGIN, y: cur.y - h - 22, size: 9, font: cur.fonts.bodyBold, color: colour(CARBON) });
+      cur.page.drawText(plainReportText(block.right.label), { x: MARGIN + w + 16, y: cur.y - h - 22, size: 9, font: cur.fonts.bodyBold, color: colour(CARBON) });
+      cur.y -= h + 28;
+      cur.para(block.caption);
+    } catch {
+      await drawBlock(cur, { type: 'empty', text: block.empty });
+    }
   }
 }
 

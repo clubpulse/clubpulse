@@ -36,6 +36,15 @@ describe('AnalysisResultView (live review)', () => {
     expect(html).not.toContain('v8-pose');
     expect(html).not.toContain('No still is available');
   });
+  it('shows phase stills with a caption and a what-to-look-for line', () => {
+    const html = renderToStaticMarkup(h(AnalysisResultView, {
+      ...base,
+      phaseStills: [{ key: 'stance', label: 'Stance', src: '/site/media/net-clip-pose.png' }, { key: 'contact', label: 'Contact', src: '/site/media/net-clip-pose.png' }],
+    }));
+    expect(html).toContain('Phase stills');
+    expect(html).toContain('Stance still');
+    expect(html).toContain('What to look for');
+  });
   it('is mounted by AnalyseClient only behind the same low-confidence gate as the score card', () => {
     const src = fs.readFileSync(path.join(process.cwd(), 'src/components/analyse/AnalyseClient.tsx'), 'utf8');
     const i = src.indexOf('data-analysis-review');

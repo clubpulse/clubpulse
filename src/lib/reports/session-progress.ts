@@ -4,7 +4,8 @@
 import { compareAnalyses, describeKind, rebuild, sameKind, trendOver, type SavedAnalysis } from '@/lib/analysis/compare';
 import { oneFixOf } from '@/lib/coach/simple-read';
 import { dayLabel, fileSafe, plainReportText } from './text';
-import type { ReportDoc } from './model';
+import type { ReportDoc, ReportStill } from './model';
+import { STILLS_MISSING, keyPhaseFor, phaseLabel, stillsOf } from './stills';
 
 export type ProgressClip = SavedAnalysis & {
   id: string;
@@ -61,6 +62,9 @@ export function sessionProgressReport(input: {
   playerName: string;
   progress: SessionProgress | null;
   empty?: string;
+  previousStill?: ReportStill | null;
+  currentStill?: ReportStill | null;
+  thumbs?: Array<ReportStill | null>;
 }): ReportDoc {
   const date = dayLabel(input.progress?.current.createdAt ?? new Date().toISOString());
   const name = plainReportText(input.playerName, 'Player');
@@ -97,11 +101,38 @@ export function sessionProgressReport(input: {
     blocks.push({ type: 'heading', text: 'One fix' });
     blocks.push({ type: 'para', text: p.oneFix });
   }
+  const phase = phaseLabel(keyPhaseFor(p.current.mode), stillsOf(p.current.result_json)?.contactKind);
+  blocks.push({ type: 'heading', text: `One Fix phase: ${phase}` });
+  if (p.previous && input.previousStill?.jpeg && input.currentStill?.jpeg) {
+    const change = p.comparison
+      ? p.comparison.overallNow === p.comparison.overallBefore
+        ? 'The mark held at this phase.'
+        : p.comparison.overallNow > p.comparison.overallBefore
+          ? `The mark rose from ${Math.round(p.comparison.overallBefore)} to ${Math.round(p.comparison.overallNow)}.`
+          : `The mark fell from ${Math.round(p.comparison.overallBefore)} to ${Math.round(p.comparison.overallNow)}.`
+      : 'Compare the same phase on both clips.';
+    blocks.push({
+      type: 'pair',
+      left: { ...input.previousStill, label: `Previous. ${input.previousStill.label}` },
+      right: { ...input.currentStill, label: `This session. ${input.currentStill.label}` },
+      caption: `${change} ${p.oneFix ?? ''}`.trim(),
+      empty: STILLS_MISSING,
+    });
+  } else {
+    blocks.push({ type: 'empty', text: STILLS_MISSING });
+  }
   blocks.push({ type: 'heading', text: 'Last five clips of this kind' });
   if (p.progressionEmpty) blocks.push({ type: 'empty', text: p.progressionEmpty });
   else {
     const oldestFirst = [...p.clips].reverse();
     blocks.push({ type: 'bars', items: oldestFirst.map((c, i) => ({ label: `${i + 1}. ${dayLabel(c.createdAt)}`, value: Math.round(c.overall) })) });
+    const newestFirst = input.thumbs ?? [];
+    const thumbs = oldestFirst.map((c, i) => newestFirst[p.clips.length - 1 - i] ?? { label: `${dayLabel(c.createdAt)} mark ${Math.round(c.overall)}`, jpeg: null });
+    if (thumbs.some((t) => t.jpeg)) {
+      blocks.push({ type: 'stills', compact: true, items: thumbs.map((t, i) => ({ ...t, label: `${i + 1}. ${t.label}` })), empty: STILLS_MISSING });
+    } else {
+      blocks.push({ type: 'empty', text: STILLS_MISSING });
+    }
     if (p.trend) blocks.push({ type: 'para', text: p.trend.text });
   }
   return {

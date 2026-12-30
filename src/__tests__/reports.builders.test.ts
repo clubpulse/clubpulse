@@ -14,7 +14,7 @@ describe('report builders', () => {
     });
     const text = reportPlainText(doc);
     expect(text).toContain('74');
-    expect(text).toContain('Stills were not saved for this clip.');
+    expect(text).toContain('Stills not available for this older clip.');
     expect(text).not.toContain('Release speed');
     expect(hasForbiddenMarks(text)).toBe(false);
   });
@@ -75,6 +75,20 @@ describe('report builders', () => {
     expect(two?.progressionEmpty).toBe('Film 3 more sessions to see your 5-clip progression.');
     const one = sessionProgressOf(FIXTURE_CLIPS.slice(0, 1), 'c5');
     expect(one?.compareEmpty).toBe('Film another session of this kind to compare.');
+  });
+
+  it('puts best and latest stills on the progress report, and an honest empty state when they are missing', () => {
+    const missing = progressReport({ playerName: 'Alex Player', clips: FIXTURE_CLIPS });
+    expect(reportPlainText(missing)).toContain('Best and latest key-phase stills');
+    expect(reportPlainText(missing)).toContain('Stills not available for this older clip.');
+  });
+
+  it('compares the One Fix phase stills on the session progress report', () => {
+    const progress = sessionProgressOf(FIXTURE_CLIPS, 'c5');
+    const doc = sessionProgressReport({ playerName: 'Alex Player', progress });
+    const text = reportPlainText(doc);
+    expect(text).toContain('One Fix phase');
+    expect(text).toContain('Stills not available for this older clip.');
   });
 
   it('renders a PDF with no emoji in the document text', async () => {

@@ -11,11 +11,11 @@ import { oneFixOf } from '@/lib/coach/simple-read';
 import { readSession } from '@/lib/net-lab/service';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { coachMaySeeStudent, ownOrDeny, parentMaySeeChild, stillsAllowed, type Access } from './access';
-import { analysisReport, netLabReport, parentReport, progressReport, squadReport, stillsForReport, type ProgressClip, type SquadRow } from './builders';
+import { analysisReport, keyStillOf, netLabReport, parentReport, progressReport, squadReport, stillsForReport, type ProgressClip, type SquadRow } from './builders';
 import { clipsFromRows } from './clips';
 import { sessionProgressOf, sessionProgressReport } from './session-progress';
-import { STILLS_BUCKET, stillsOf } from './stills';
-import type { ReportDoc } from './model';
+import { STILL_KEYS, STILLS_BUCKET, stillsOf, type StillKey } from './stills';
+import type { ReportDoc, ReportStill } from './model';
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -54,8 +54,8 @@ async function poseRows(admin: Admin, userId: string) {
   return clipsFromRows((data ?? []) as Array<{ id: string; created_at: string; result_json: unknown; coaching_paragraph: string | null; session_id?: string | null }>);
 }
 
-async function stillBytes(admin: Admin, json: unknown, allow: boolean): Promise<{ stance: Uint8Array | null; lift: Uint8Array | null; contact: Uint8Array | null }> {
-  const empty = { stance: null, lift: null, contact: null };
+async function stillBytes(admin: Admin, json: unknown, allow: boolean): Promise<Partial<Record<StillKey, Uint8Array | null>>> {
+  const empty: Partial<Record<StillKey, Uint8Array | null>> = {};
   if (!allow) return empty;
   const saved = stillsOf(json);
   if (!saved) return empty;
@@ -67,7 +67,14 @@ async function stillBytes(admin: Admin, json: unknown, allow: boolean): Promise<
       return new Uint8Array(await data.arrayBuffer());
     } catch { return null; }
   };
-  return { stance: await read(saved.stance), lift: await read(saved.lift), contact: await read(saved.contact) };
+  const out: Partial<Record<StillKey, Uint8Array | null>> = {};
+  for (const key of STILL_KEYS) out[key] = await read(saved[key]);
+  return out;
+}
+
+async function keyStillBytes(admin: Admin, json: unknown, allow: boolean, mode?: string | null): Promise<ReportStill> {
+  const files = await stillBytes(admin, json, allow);
+  return keyStillOf(json, files, mode);
 }
 
 export async function loadAnalysisReport(opts: {
@@ -99,7 +106,7 @@ export async function loadAnalysisReport(opts: {
   const photo = await juniorAndPhoto(admin, loaded.ownerId);
   const allowStills = stillsAllowed({ junior: photo.junior, photoConsent: photo.photoConsent, viewer });
   const files = await stillBytes(admin, json, allowStills);
-  const stills = stillsForReport(json, files);
+  const stills = stillsForReport(json, files, { oneFix: detail.fix ?? oneFixOf(ball), highlight: detail.weakest });
   const notes = await admin.from('ball_coach_notes').select('note_text').eq('analysis_result_id', ball.id).limit(10);
   const r = json && typeof json === 'object' ? (json as { mode?: string; view?: string; shotType?: string; overall?: number; speed_kph?: number }) : {};
   return {
@@ -131,11 +138,18 @@ export async function loadProgressReport(opts: { viewerId: string; playerId?: st
   }
   if (!access.ok) return { access };
   const clips = await poseRows(admin, playerId);
+  const photo = await juniorAndPhoto(admin, playerId);
+  const viewer: 'player' | 'coach' = opts.viewerId === playerId ? 'player' : 'coach';
+  const allowStills = stillsAllowed({ junior: photo.junior, photoConsent: photo.photoConsent, viewer });
   const speeds = clips.map((c) => {
     const json = c.result_json && typeof c.result_json === 'object' ? (c.result_json as { speed_kph?: number }) : null;
     return { ...c, speedKph: typeof json?.speed_kph === 'number' ? json.speed_kph : null };
   });
-  return { access, doc: progressReport({ playerName: await displayName(admin, playerId), clips: speeds as ProgressClip[] }) };
+  const latest = speeds[0];
+  const best = [...speeds].sort((a, b) => b.overall - a.overall)[0];
+  const latestStill = latest ? await keyStillBytes(admin, latest.result_json, allowStills, latest.mode) : null;
+  const bestStill = best ? await keyStillBytes(admin, best.result_json, allowStills, best.mode) : null;
+  return { access, doc: progressReport({ playerName: await displayName(admin, playerId), clips: speeds as ProgressClip[], bestStill, latestStill }) };
 }
 
 export async function loadNetLabReport(opts: { viewerId: string; supabase: SupabaseClient; sessionId: string }): Promise<{ access: Access; doc?: ReportDoc }> {
@@ -223,9 +237,18 @@ export async function loadSessionProgressReport(opts: {
 
   const clips = await poseRows(admin, ownerId);
   const progress = sessionProgressOf(clips, currentId);
+  const photo = await juniorAndPhoto(admin, ownerId);
+  const viewer: 'player' | 'coach' | 'parent' = opts.childId ? 'parent' : opts.viewerId === ownerId ? 'player' : 'coach';
+  const allowStills = stillsAllowed({ junior: photo.junior, photoConsent: photo.photoConsent, viewer });
+  const currentStill = progress ? await keyStillBytes(admin, progress.current.result_json, allowStills, progress.current.mode) : null;
+  const previousStill = progress?.previous ? await keyStillBytes(admin, progress.previous.result_json, allowStills, progress.previous.mode) : null;
+  const thumbs: ReportStill[] = [];
+  if (progress) {
+    for (const clip of progress.clips) thumbs.push(await keyStillBytes(admin, clip.result_json, allowStills, clip.mode));
+  }
   return {
     access: { ok: true, subjectId: ownerId },
     progress,
-    doc: sessionProgressReport({ playerName, progress }),
+    doc: sessionProgressReport({ playerName, progress, previousStill, currentStill, thumbs }),
   };
 }

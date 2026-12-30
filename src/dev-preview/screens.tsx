@@ -115,7 +115,7 @@ export const SCREENS: Screen[] = [
   { id: 'nav-only', priority: 2, title: 'Navigation chrome only', component: 'Sidebar, Navbar, SectionTabs, BottomNav', state: 'populated', render: () => (
     <Box label="navigation for the chosen audience"><PageTitle>Navigation preview</PageTitle><ListRow icon="cal" title="Row component" sub="Existing ListRow" tag="Tag" /></Box>) },
   { id: 'session-progress', priority: 1, title: 'Session progress after a clip', component: 'SessionProgressPanel', state: 'populated', render: () => (
-    <Box label="session progress"><SessionProgressPanel progress={sessionProgressOf(FIXTURE_CLIPS, 'c5')} sessionParam="r-c5" /></Box>) },
+    <Box label="session progress"><SessionProgressPanel progress={sessionProgressOf(FIXTURE_CLIPS, 'c5')} sessionParam="r-c5" previousStill={{ url: '/site/media/net-clip-pose.png', label: 'Contact' }} currentStill={{ url: '/site/media/net-clip-pose.png', label: 'Contact' }} thumbs={FIXTURE_CLIPS.map(() => ({ url: '/site/media/net-clip-pose.png', label: 'Contact' }))} /></Box>) },
   { id: 'session-progress-short', priority: 1, title: 'Session progress with fewer than five clips', component: 'SessionProgressPanel', state: 'empty', render: () => (
     <Box label="session progress short"><SessionProgressPanel progress={sessionProgressOf(FIXTURE_CLIPS.slice(0, 2), 'c5')} sessionParam="r-c5" /></Box>) },
   { id: 'parent-routine', priority: 1, title: 'Parent My Routine', component: 'ParentRoutineBuilder', state: 'populated', render: () => (

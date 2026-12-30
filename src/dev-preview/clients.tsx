@@ -64,6 +64,7 @@ export function AnalysisResultPreview() {
     <Box label="invented clip, real figure and metric definitions; the live client renders the same component">
       <AnalysisResultView
         title="Front-foot drive" dateLabel="28 December 2026" mark={72} poster="/site/media/net-clip-pose.png" contactStill="/site/media/net-clip-pose.png" overlayStill={false} duration={2.4}
+        phaseStills={[{ key: 'stance', label: 'Stance', src: '/site/media/net-clip-pose.png' }, { key: 'lift', label: 'Bat-lift', src: '/site/media/net-clip-pose.png' }, { key: 'contact', label: 'Contact', src: '/site/media/net-clip-pose.png' }]}
         moments={[{ key: 'set', label: 'Set-up', at: 0.3 }, { key: 'load', label: 'Backlift', at: 0.9 }, { key: 'contact', label: 'Contact', at: 1.4 }, { key: 'follow', label: 'Follow-through', at: 1.9 }]}
         pose={sidePose} poseSize={SIZE} metrics={batMetrics}
         focus={{ heading: 'Keep the head over the front knee', cue: 'Let the front knee bend as you step so your head stays over it at contact. Film another side-on drive to check.' }}
