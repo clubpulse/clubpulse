@@ -84,6 +84,19 @@ describe('analysis result UI states', () => {
     expect(src).toContain('120_000');
   });
 
+  it('does not treat a failed history read as an empty comparison', () => {
+    const src = fs.readFileSync(path.join(process.cwd(), 'src/components/analyse/AnalyseClient.tsx'), 'utf8');
+    expect(src).toContain("setCompare({ state: 'error' })");
+    expect(src).toContain('Could not load earlier clips to compare with');
+    expect(src).not.toContain('r.ok ? r.json() : { results: [] }');
+  });
+
+  it('says not enough to judge when the technique mark is missing', () => {
+    const html = renderToStaticMarkup(h(AnalysisResultView, { ...base, mark: Number.NaN, src: 'blob:test' }));
+    expect(html).toContain('not enough to judge');
+    expect(html).not.toContain('>n/c<');
+  });
+
   it('refuses a clip shorter than 2 seconds with a plain message', () => {
     const src = fs.readFileSync(path.join(process.cwd(), 'src/components/analyse/AnalyseClient.tsx'), 'utf8');
     expect(src).toContain('too-short');

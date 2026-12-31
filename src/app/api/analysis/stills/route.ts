@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     const json = row.result_json && typeof row.result_json === 'object' ? { ...(row.result_json as object), stills: saved } : { stills: saved };
     await admin.from('analysis_results').update({ result_json: json }).eq('id', analysisId).eq('user_id', user.id);
   } catch {
-    return NextResponse.json({ saved: false });
+    return NextResponse.json({ error: 'Could not save the phase stills.' }, { status: 500 });
   }
   return NextResponse.json({ saved: true, stills: saved });
 }

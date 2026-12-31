@@ -42,6 +42,7 @@ import type { BatRead } from '@/lib/analysis/bat-line';
 import { readBat } from '@/lib/analysis/bat-read';
 import { contactLabel, scanContact, type ContactStill } from '@/lib/analysis/contact-still';
 import { phaseTimes, bowlingPhaseTimes, captureStills, highlightJoint, type PhaseTime } from '@/lib/analysis/phase-stills';
+import { bowlerBattingPhases } from '@/lib/analysis/bowler-phases';
 import { LowerThird, type LowerThirdStill } from '@/components/analyse/LowerThird';
 import { AnalysisResultView, type Moment } from '@/components/analyse/AnalysisResultView';
 import { lastFarFailure, MODEL_UNAVAILABLE, readFarClip, type FarTiming } from '@/lib/analysis/far-pipeline';
@@ -472,7 +473,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   const historyRef = useRef(new Map<string, PastAnalysis[]>());
   const groupRef = useRef(0);
   const compareSeq = useRef(0);
-  const [compare, setCompare] = useState<{ state: 'idle' | 'loading' | 'ready'; data?: Comparison | null; trend?: Trend | null }>({ state: 'idle' });
+  const [compare, setCompare] = useState<{ state: 'idle' | 'loading' | 'ready' | 'error'; data?: Comparison | null; trend?: Trend | null }>({ state: 'idle' });
   // Which analysed frame of an uploaded clip is on screen, and how many there are, for stepping through
   const [frameAt, setFrameAt] = useState<{ index: number | null; total: number; key: number } | null>(null);
 
@@ -731,13 +732,18 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       setCompare({ state: 'loading' });
       setCoaching({ state: 'loading' });
       fetch(`/api/analysis/history?mode=${m}&view=${vw}&shot=${m === 'batting' ? shot ?? '' : ''}`)
-        .then((r) => (r.ok ? r.json() : { results: [] }))
-        .catch(() => ({ results: [] }))
-        .then((d: { results?: SavedAnalysis[] }) => {
+        .then(async (r) => {
+          if (!r.ok) throw new Error('history');
+          return r.json() as Promise<{ results?: SavedAnalysis[] }>;
+        })
+        .then((d) => {
           const fetched = (d.results ?? []).map((r, i) => ({ ...r, token: `saved:${i}` }));
           const merged = [...(historyRef.current.get(kind) ?? []), ...fetched];
           historyRef.current.set(kind, merged);
           show(merged);
+        })
+        .catch(() => {
+          if (seq === compareSeq.current) setCompare({ state: 'error' });
         });
     }
   }, [saveBall]);
@@ -896,7 +902,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     const far = m === 'batting' && fromFile ? farRef.current : null;
     const metricsStart = performance.now();
     const ballStill = far?.still?.kind === 'ball' ? far.still : null;
-    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes, batRead: far?.bat ?? null, contactTime: ballStill?.time, ballPoint: ballStill?.ball ?? null });
+    const bowlerPhases = far?.bowler?.length ? bowlerBattingPhases(far.bowler, ballStill?.time ?? far.contactAt ?? recording.times[recording.times.length - 1] ?? 0) : null;
+    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes, batRead: far?.bat ?? null, contactTime: ballStill?.time, ballPoint: ballStill?.ball ?? null, stanceFrom: bowlerPhases?.stance ?? null, liftAt: bowlerPhases?.lift ?? null });
     if (far && new URLSearchParams(window.location.search).get('farlog') === '1') {
       console.info('[far] contact', JSON.stringify(lastContactTrace));
       if (far.timing) {
@@ -2465,6 +2472,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
             );
           })()}
 
+          {compare.state === 'error' && <p role="alert" className="mt-3 text-sm text-[#101211]">Could not load earlier clips to compare with. Your analysis is still here.</p>}
           {compare.state === 'ready' && <ComparisonPanel comparison={compare.data ?? null} trend={compare.trend ?? null} />}
             </div>
           </Disclosure></div>

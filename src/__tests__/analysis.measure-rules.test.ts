@@ -76,9 +76,11 @@ describe('each batting measure uses the window the coaching rule names', () => {
     const frames = times.map((t) => person({ eyeTilt: t >= 1.2 ? 18 : 1, lookDown: t >= 1.2, handsY: t < 0.7 ? 0.55 : t < 1.1 ? 0.32 : 0.62 }));
     const stance = stanceFrames(frames, W, H, { times, contactTime: 1.2 });
     expect(stance.length).toBeGreaterThan(0);
-    const metrics = analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times);
+    const metrics = analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times, undefined, undefined, { bat: null, stanceFrom: 0, liftAt: 0.7, contactTime: 1.2 });
     expect(metrics?.find((m) => m.key === 'headLevel')?.readFrom).toBe('Stance');
     expect(metrics?.find((m) => m.key === 'headLevel')?.value ?? 99).toBeLessThan(8);
+    const unread = analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times);
+    expect(unread?.find((m) => m.key === 'headLevel')?.excused).toBe(true);
   });
 
   it('at contact, checks that the eyes are looking at the ball on the bat', () => {
@@ -124,6 +126,13 @@ describe('each batting measure uses the window the coaching rule names', () => {
 });
 
 describe('ball speed is the instantaneous speed at release', () => {
+  it('uses the first interval when the curve cannot be fitted, not an average of the flight', () => {
+    const positions = [0, 1, 2].map((i) => ({ frame: i, x: i * 20, y: 100, radius: 6, confidence: 1 }));
+    const speed = estimateSpeed(positions, 30, 20, 1000);
+    expect(speed).toBeGreaterThan(42);
+    expect(speed).toBeLessThan(45);
+  });
+
   it('is higher than the average over a slowing track', () => {
     const k = 0.0076, v0 = 40, fps = 60;
     const along = (t: number) => Math.log1p(k * v0 * t) / k;

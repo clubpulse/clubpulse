@@ -14,7 +14,8 @@ describe('textbook reference positions', () => {
       const reference = getReference(mode, shot, view);
       const scores = (['right', 'left'] as const).map((hand) => {
         const frames = Array.from({ length: 12 }, () => referencePose(reference, hand));
-        const metrics = analyse(frames, mode, hand, REFERENCE_SIZE, REFERENCE_SIZE, shot, view);
+        const pose = frames[0];
+        const metrics = analyse(frames, mode, hand, REFERENCE_SIZE, REFERENCE_SIZE, shot, view, undefined, undefined, undefined, mode === 'batting' ? { stanceFrom: 0, liftAt: 0.2, ball: { x: pose[0].x, y: Math.min(0.95, pose[0].y + 0.28) } } : undefined);
         expect(metrics).not.toBeNull();
         expect(metrics!.length).toBeGreaterThanOrEqual(4);
         for (const metric of metrics!) {

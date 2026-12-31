@@ -530,7 +530,7 @@ describe('eyes too close together to read', () => {
   });
   const times = Array.from({ length: 30 }, (_, i) => i / 30);
   const run = (eyePx: number, earPx: number, view: 'front' | 'side' = 'front') => {
-    const out = metrics.analyse(times.map(() => frame(eyePx, earPx)), 'batting', 'right', W, H, 'drive', view, times);
+    const out = metrics.analyse(times.map(() => frame(eyePx, earPx)), 'batting', 'right', W, H, 'drive', view, times, undefined, undefined, { bat: null, stanceFrom: 0, liftAt: 0.4 });
     return out?.find((m: { key: string }) => m.key === 'headLevel');
   };
   it('sets the measure aside as too far to read, so it never scores or counts', () => {
@@ -596,7 +596,7 @@ describe('metric jumps with a hidden far hip', () => {
     return { x, y, visibility: v };
   }));
   it('does not turn the metrics low on a trunk that the visibility gate could not measure', () => {
-    const out = metrics.analyse(frames, 'batting', 'right', W, H, 'pull', 'front', times);
+    const out = metrics.analyse(frames, 'batting', 'right', W, H, 'pull', 'front', times, undefined, undefined, { stanceFrom: times[0], liftAt: times[4] });
     expect(out).not.toBeNull();
     const bad = out.filter((m: { confidence: string; clearReason?: string }) => m.confidence === 'low' && m.clearReason !== 'far');
     expect(bad).toEqual([]);

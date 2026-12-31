@@ -136,9 +136,9 @@ describe('measurements', () => {
       const positions = [0, 1, 2, 3, 4, 5].map((i) => ({ frame: i, x: i * i * 3 + i * 20, y: 100, radius: 6, confidence: 1 }));
       const speed = estimateSpeed(positions, fps, 20, 1000);
       expect(speed).not.toBeNull();
-      // The first two intervals cover 23 + 29 px = 1.04 m in 2/60 s, about 112 km/h before the small drag correction
-      expect(speed!).toBeGreaterThan(110);
-      expect(speed!).toBeLessThan(116);
+      // First interval is 23 px in 1/60 s. Instantaneous release speed, not the average of the stretch.
+      expect(speed!).toBeGreaterThan(95);
+      expect(speed!).toBeLessThan(105);
     });
 
     it('gives nothing outside a plausible range or without time passing', () => {

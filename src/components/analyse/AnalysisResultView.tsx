@@ -90,7 +90,7 @@ export function AnalysisResultView(p: AnalysisResultProps) {
           <p className="v8-eyebrow" data-tone="teal">{p.dateLabel}</p>
           <h2 className="v8-ar-title">{p.title}</h2>
         </div>
-        <p className="v8-ar-mark" aria-label={mark == null ? 'Technique Mark not enough to judge' : `Technique Mark ${mark} out of 100`}><span className="v8-num">{mark ?? 'n/c'}</span><small>Technique Mark, out of 100</small></p>
+        <p className="v8-ar-mark" aria-label={mark == null ? 'Technique Mark not enough to judge' : `Technique Mark ${mark} out of 100`}><span className="v8-num">{mark ?? 'not enough to judge'}</span><small>Technique Mark, out of 100</small></p>
       </header>
 
       <section className="v8-ar-player" aria-label="Video">

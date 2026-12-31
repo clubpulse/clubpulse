@@ -529,6 +529,10 @@ export type ViewTiming = {
   times: number[];
   /** When the ball is struck or released, from the far path's contact finder. Null or missing: unknown. */
   contactTime?: number | null;
+  /** When the bowler starts the run-up. Stance is read from here, not from a fixed window before contact. */
+  stanceFrom?: number | null;
+  /** When the bowler jumps. Stance ends here when that jump was seen. */
+  liftAt?: number | null;
 };
 
 /**
@@ -538,6 +542,13 @@ export type ViewTiming = {
  */
 export function stanceFrames(frames: Landmark[][], w: number, h: number, timing?: ViewTiming, far = false): Landmark[][] {
   const C = VIEW_CALIBRATION;
+  if (timing && timing.stanceFrom != null && Number.isFinite(timing.stanceFrom) && timing.times.length === frames.length) {
+    const end = timing.liftAt != null && Number.isFinite(timing.liftAt) && timing.liftAt > timing.stanceFrom
+      ? timing.liftAt
+      : (timing.contactTime != null && Number.isFinite(timing.contactTime) ? timing.contactTime : timing.times[timing.times.length - 1]);
+    const stance = frames.filter((_, i) => timing.times[i] >= timing.stanceFrom! && timing.times[i] < end);
+    if (stance.length) return stance;
+  }
   if (timing && timing.contactTime != null && Number.isFinite(timing.contactTime) && timing.times.length === frames.length) {
     const from = timing.contactTime - C.stanceBeforeContact.from, to = timing.contactTime - C.stanceBeforeContact.to;
     const quiet = frames.filter((_, i) => timing.times[i] >= from && timing.times[i] <= to);
@@ -1603,7 +1614,7 @@ export function wristGapAndForearm(frames: Landmark[][], w: number, h: number): 
 }
 
 /** Set on a far clip: the bat angle is read from the picture (null while it has not been read), never from the wrists */
-export type FarBat = { bat: BatRead | null; contactTime?: number; ball?: Point | null };
+export type FarBat = { bat?: BatRead | null; contactTime?: number; ball?: Point | null; stanceFrom?: number | null; liftAt?: number | null };
 
 function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths, panTimes?: number[], far?: FarBat): MetricResult[] | null {
   const repaired = repairBoneLengths(framesIn, w, h, lengths);
@@ -1655,7 +1666,12 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
     }
     else if (def.key === 'headLevel') {
       // Eyes level is judged in the stance, never at contact. A head looking down at the ball at contact is not a fault.
-      const stance = stanceFrames(frames, w, h, { times: clock, contactTime: at }, far !== undefined);
+      const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
+      if (far?.stanceFrom == null || !Number.isFinite(far.stanceFrom)) {
+        metrics.push({ ...def, tip: 'not enough to judge', ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'hidden', readFrom: 'Stance' });
+        continue;
+      }
+      const stance = stanceFrames(frames, w, h, { times: clock, contactTime: at, stanceFrom: far?.stanceFrom, liftAt: far?.liftAt }, far !== undefined);
       const head = headLine(stance.length ? stance : frames.slice(0, Math.max(1, contact)), w, h, view, medianTrunk(frames, w, h));
       lastEyeTrace = head.trace;
       if (head.line === 'none') {
@@ -1670,23 +1686,23 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
     } else if (def.key === 'eyesOnBall') {
       const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
       const ballPx = far?.ball ? { x: far.ball.x * w, y: far.ball.y * h } : null;
-      if (far && !ballPx) {
+      if (!ballPx) {
         metrics.push({ ...def, tip: 'not enough to judge', ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far', readFrom: 'Contact' });
         continue;
       }
-      const point = ballPx ?? contactPoint(framesIn[contact] ?? frames[contact], far, w, h);
+      const point = ballPx;
       const gaze = eyesOnBall(framesIn[contact] ?? frames[contact], point, w, h);
       if (gaze === null) {
         metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'hidden', readFrom: 'Contact' });
         continue;
       }
       value = gaze;
-    } else if (def.key === 'shoulderLevel' && far) {
+    } else if (def.key === 'shoulderLevel' && far && 'bat' in far) {
       // Not shown on far clips until it has been checked against hand-marked frames
       const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
       metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far' });
       continue;
-    } else if (def.key === 'batSwingPlane' && far) {
+    } else if (def.key === 'batSwingPlane' && far && 'bat' in far) {
       // Read from the bat in the picture, like a protractor. Never from the wrists or the forearm.
       const read = far.bat;
       lastBatTrace = { line: read?.source ?? 'none', sepPx: 0, frames: read?.frames ?? 0, value: read?.value ?? null, lengthPx: read?.lengthPx ?? 0, why: read?.why ?? ['the bat was not read'] };
@@ -1729,7 +1745,10 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
       value = def.key === 'headOverFront'
         ? (base === 'back' ? headOverBackFoot(contactLm, hand, w, h) : headOverFrontFoot(contactLm, hand, w, h))
         : (base === 'back' ? headOverBackKnee(contactLm, hand, w, h) : battingValue(contactLm, 'headOverKnee', hand, w, h));
-      if (value === null) continue;
+      if (value === null) {
+        metrics.push({ ...def, label: base === 'back' ? 'Head over the back foot' : def.label, tip: 'not enough to judge', ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'hidden', readFrom: 'Contact' });
+        continue;
+      }
       const label = base === 'back' ? 'Head over the back foot' : def.label;
       const tip = base === 'back'
         ? 'On a back-foot shot, get your head over the back foot and in line with the ball.'
@@ -2466,6 +2485,10 @@ export type ClipContext = {
   contactTime?: number;
   /** Ball centre at contact, 0 to 1 of the picture, for the eyes-on-the-ball check. */
   ballPoint?: Point | null;
+  /** When the bowler starts the run-up. Eyes level is judged from here. */
+  stanceFrom?: number | null;
+  /** When the bowler jumps. */
+  liftAt?: number | null;
 };
 
 export function analyseDetailed(
@@ -2524,8 +2547,8 @@ export function analyseDetailed(
     };
   }
 
-  const farBat: FarBat | undefined = context?.farPlayerPx !== undefined || context?.contactTime != null
-    ? { bat: context?.batRead ?? null, contactTime: context?.contactTime, ball: context?.ballPoint ?? null }
+  const farBat: FarBat | undefined = context?.farPlayerPx !== undefined || context?.contactTime != null || context?.stanceFrom != null || context?.ballPoint
+    ? { bat: context?.batRead ?? null, contactTime: context?.contactTime, ball: context?.ballPoint ?? null, stanceFrom: context?.stanceFrom, liftAt: context?.liftAt }
     : undefined;
   const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths, context?.panTimes, farBat);
   if (!metrics) return { ok: false, problem: feetMissing ? 'feet-out-of-frame' : 'no-body' };
