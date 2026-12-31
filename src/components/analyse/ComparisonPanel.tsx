@@ -3,7 +3,7 @@
 
 import type { Comparison, Trend } from '@/lib/analysis/compare';
 
-const BLUE = '#C6FF1A';
+const BLUE = '#10251E';
 const DIRECTION_COLOUR = { improving: '#22C55E', slipping: '#FBBF24', mixed: '#A3A3A3', steady: '#A3A3A3' } as const;
 
 // Bars are scaled between the lowest and highest mark in the run, so a small rise is still visible
@@ -15,7 +15,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'n
 
 export function ComparisonPanel({ comparison, trend, title }: { comparison: Comparison | null; trend: Trend | null; title?: string }) {
   return (
-    <div className="v8-cmp-panel mt-5 rounded-[10px] border px-4 py-4" style={{ borderColor: 'rgba(255,255,255,0.14)', borderTop: '3px solid #C6FF1A', background: '#101211', fontVariantNumeric: 'tabular-nums' }}>
+    <div className="v8-cmp-panel mt-5 rounded-[10px] border px-4 py-4" style={{ borderColor: 'rgba(16,18,17,0.12)', borderTop: '3px solid #10251E', background: '#ffffff', fontVariantNumeric: 'tabular-nums' }}>
       <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: BLUE }}>
         {title ?? (comparison ? `Compared with last time${comparison.when ? ` · ${day(comparison.when)}` : ''}` : 'Your first of this kind')}
       </p>

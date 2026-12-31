@@ -67,7 +67,7 @@ body .app-v6 .app-content { max-width: 1240px; padding: 40px 40px 56px; gap: 28p
 /* ---------- Shell: mobile tab bar ---------- */
 body .app-v6 .v8-tabbar { position: fixed; inset: auto 0 0 0; z-index: 40; background: rgba(10,16,36,.94); backdrop-filter: blur(14px); border-top: 1px solid var(--v8-rule); }
 body .app-v6 .v8-tabbar-list { display: grid; list-style: none; margin: 0 auto; max-width: 520px; padding: 0 4px env(safe-area-inset-bottom, 0px); }
-body .app-v6 .v8-tab { position: relative; min-height: 56px; gap: 3px; font: 600 12px/1.1 var(--v8-body); color: var(--v8-text-2); }
+body .app-v6 .v8-tab { position: relative; min-height: 56px; gap: 3px; font: 600 12px/1.1 var(--v8-body); color: rgba(245,244,239,0.82); }
 body .app-v6 .v8-tab::before { content: ''; position: absolute; top: 0; left: 24%; right: 24%; height: 2px; background: var(--v8-lime); transform: scaleX(0); transition: transform .18s var(--v8-ease); }
 body .app-v6 .v8-tab[aria-current="page"] { color: #fff; }
 body .app-v6 .v8-tab[aria-current="page"]::before { transform: scaleX(1); }

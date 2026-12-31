@@ -63,24 +63,24 @@ export function FilmGuide({ open, focus = null, onClose }: Props) {
         aria-modal="true"
         aria-labelledby={titleId}
         className="v8-studio max-h-[92vh] w-full max-w-2xl overflow-y-auto p-5 sm:p-6"
-        style={{ background: '#101211', color: '#F5F4EF', borderTop: '3px solid #C6FF1A' }}
+        style={{ background: '#ffffff', color: '#101211', borderTop: '3px solid #10251E' }}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-2xl" style={{ ...HEADING, color: '#F5F4EF' }}>How to film</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="flex items-center justify-center" style={{ minWidth: 44, minHeight: 44, color: '#F5F4EF', background: 'transparent', border: 0 }}>
+          <h2 id={titleId} className="text-2xl" style={{ ...HEADING, color: '#0A1024' }}>How to film</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="flex items-center justify-center" style={{ minWidth: 44, minHeight: 44, color: '#0A1024', background: 'transparent', border: 0 }}>
             <X size={20} aria-hidden="true" />
           </button>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {GUIDE_VIEWS.map((view) => (
-            <figure key={view.id} className="overflow-hidden" style={{ background: '#161816', border: outline(focus === 'angle') }}>
+            <figure key={view.id} className="overflow-hidden" style={{ background: '#F5F4EF', border: outline(focus === 'angle') }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={view.src} alt={view.alt} className="h-36 w-full object-cover sm:h-40" loading="lazy" />
               <figcaption className="px-4 py-3">
-                <span className="block text-base font-semibold" style={{ color: '#F5F4EF' }}>{view.title}</span>
-                <span className="mt-0.5 block text-sm leading-snug" style={{ color: 'rgba(245,244,239,0.74)' }}>{view.line}</span>
+                <span className="block text-base font-semibold" style={{ color: '#0A1024' }}>{view.title}</span>
+                <span className="mt-0.5 block text-sm leading-snug" style={{ color: '#3d4440' }}>{view.line}</span>
               </figcaption>
             </figure>
           ))}
@@ -90,13 +90,13 @@ export function FilmGuide({ open, focus = null, onClose }: Props) {
           {GUIDE_ROWS.map((row) => {
             const Icon = ICONS[row.icon];
             return (
-              <li key={row.id} className="flex items-start gap-3 px-1 py-3" style={{ borderBottom: '1px solid rgba(245,244,239,0.14)', outline: focus === row.id ? '2px solid #C6FF1A' : undefined }}>
-                <span className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center" style={{ color: '#C6FF1A' }}>
+              <li key={row.id} className="flex items-start gap-3 px-1 py-3" style={{ borderBottom: '1px solid rgba(16,18,17,0.12)', outline: focus === row.id ? '2px solid #10251E' : undefined }}>
+                <span className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center" style={{ color: '#10251E' }}>
                   <Icon size={18} aria-hidden="true" />
                 </span>
                 <span>
-                  <span className="block text-base font-semibold" style={{ color: '#F5F4EF' }}>{row.title}</span>
-                  <span className="mt-0.5 block text-sm leading-snug" style={{ color: 'rgba(245,244,239,0.74)' }}>{row.line}</span>
+                  <span className="block text-base font-semibold" style={{ color: '#0A1024' }}>{row.title}</span>
+                  <span className="mt-0.5 block text-sm leading-snug" style={{ color: '#3d4440' }}>{row.line}</span>
                 </span>
               </li>
             );

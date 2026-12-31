@@ -221,9 +221,9 @@ function heroOf(report: ReportDoc) {
     return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
   })() : null;
   const counted = report.blocks.some((b) => b.type === 'table' && b.rows.some((r) => r.includes('Not counted') || r.includes('n/c')));
-  const label = stat && stat.type === 'stat' ? stat.label : report.kind === 'net-lab' ? 'Runs' : 'Mark';
-  const unit = label === 'Runs' ? 'runs' : markText && /km\/h/.test(markText) ? 'km/h' : 'out of 100';
-  let delta = report.kind === 'net-lab' ? 'Session total' : report.kind === 'squad' ? 'Planning average' : 'No earlier Mark';
+  const label = stat && stat.type === 'stat' ? stat.label : report.kind === 'net-lab' ? 'Runs' : report.kind === 'wellness' ? 'Check-in days' : 'Mark';
+  const unit = report.kind === 'wellness' ? 'days' : label === 'Runs' ? 'runs' : markText && /km\/h/.test(markText) ? 'km/h' : 'out of 100';
+  let delta = report.kind === 'net-lab' ? 'Session total' : report.kind === 'squad' ? 'Planning average' : report.kind === 'wellness' ? 'Last 4 weeks' : 'No earlier Mark';
   if (scale && scale.type === 'scale' && scale.averageLabel === 'Last session' && mark != null && scale.average != null) {
     const d = Math.round((mark - scale.average) * 10) / 10;
     delta = d === 0 ? 'Level with last session' : `${d > 0 ? '+' : ''}${d} vs last session`;
@@ -233,11 +233,13 @@ function heroOf(report: ReportDoc) {
       const d = Math.round(mark - first);
       delta = d === 0 ? 'Level with the start' : d > 0 ? `Up ${d} from the start` : `Down ${Math.abs(d)} from the start`;
     }
-  } else if (mark != null && average != null && report.kind !== 'net-lab' && report.kind !== 'squad') {
+  } else if (mark != null && average != null && report.kind !== 'net-lab' && report.kind !== 'squad' && report.kind !== 'wellness') {
     const d = Math.round((mark - average) * 10) / 10;
     delta = d === 0 ? 'Level with own average' : `${d > 0 ? '+' : ''}${d} vs own average`;
   }
-  const confidence = mark == null ? 'Not counted' : counted ? 'Some measures not counted' : 'Counted';
+  const confidence = report.kind === 'wellness'
+    ? (Number(markText) >= 8 ? 'Enough to judge' : 'Not enough yet')
+    : mark == null ? 'Not counted' : counted ? 'Some measures not counted' : 'Counted';
   return {
     verdict: verdict && verdict.type === 'verdict' ? verdict.text : report.title,
     markText: markText ?? (mark == null ? 'n/c' : String(mark)),
@@ -1439,7 +1441,9 @@ function stampFooters(doc: PDFDocument, fonts: Fonts, report: ReportDoc) {
     page.drawText(label, { x: PAGE.w - MARGIN - w, y: 26, size: 8, font: fonts.body, color: colour(MUTED) });
     const source = report.kind === 'net-lab'
       ? 'Source: ball tracking and saved line and length. Release speed is an estimate at release, not radar-validated.'
-      : 'Source: analysed clips. Confidence: counted readings only. Not counted readings stay blank.';
+      : report.kind === 'wellness'
+        ? (junior ? 'Source: this junior\'s check-ins, recovery days and routine ticks. Compared only with earlier weeks. Notes are never printed.' : 'Source: your own check-ins, recovery days and routine ticks. Compared only with earlier weeks. Notes are never printed.')
+        : 'Source: analysed clips. Confidence: counted readings only. Not counted readings stay blank.';
     const note = junior ? `Private and confidential. ${source}` : source;
     page.drawText(note, { x: MARGIN, y: 14, size: 8, font: fonts.body, color: colour(MUTED) });
   });

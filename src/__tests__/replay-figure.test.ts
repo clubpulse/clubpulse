@@ -184,7 +184,8 @@ describe('the 2D/3D switch does not navigate or fetch', () => {
     const html = renderToStaticMarkup(createElement(ClipWorkspace, { initialView: '3d', poseOnly: false, initialTab: 'pose' }));
     expect(html).toMatch(/aria-selected="true"[^>]*>3D</);
     expect(html).toContain('background:#C6FF1A');
-    expect(html).toContain('background:#0A1024');
+    expect(html).toContain('background:#ffffff');
+    expect(html).toContain('color:#0A1024');
     expect(html).not.toContain('#FBBF24');
   });
   it('turns the old /analyse/replay address into the 3D view of the result page', () => {

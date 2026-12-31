@@ -170,7 +170,7 @@ export default function RootLayout() {
   const [opening, setOpening] = useState(true);
   return (
     <AuthProvider>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <View style={{ flex: 1 }}>
         <AuthGate />
         {opening ? <OpeningAnimation ready={fontsLoaded || !!fontError} onDone={() => setOpening(false)} /> : null}

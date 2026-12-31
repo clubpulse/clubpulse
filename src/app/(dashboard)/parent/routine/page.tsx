@@ -7,6 +7,10 @@ import { ParentRecoveryForm } from '@/components/parent/ParentRecoveryForm';
 import { adultGuidanceLabel, buildUpColumn, ecbRowForAge } from '@/lib/academy-v1/rules';
 import { W } from '@/lib/wellness/v1';
 import { Note, PageTitle } from '@/components/app/blocks';
+import { WellnessReportCard } from '@/components/wellness/WellnessReportCard';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { lastDays } from '@/lib/wellness/trend';
+import { ukToday } from '@/lib/utils/uk-date';
 
 export const metadata: Metadata = { title: 'My Routine' };
 
@@ -55,6 +59,7 @@ async function ChildRoutine({ parentId, childId }: { parentId: string; childId: 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       {!routine.ok ? <Note>{routine.error}</Note> : <ParentRoutineBuilder childId={childId} initialIds={routine.itemIds} initialTicks={routine.ticks} />}
+      <GuardianWellnessReport childId={childId} />
 
       <section style={{ display: 'grid', gap: 8 }}>
         <h2 style={{ margin: 0 }}>Recovery and workload</h2>
@@ -104,4 +109,19 @@ async function ChildRoutine({ parentId, childId }: { parentId: string; childId: 
       </section>
     </div>
   );
+}
+
+async function GuardianWellnessReport({ childId }: { childId: string }) {
+  const { verifiedChildForParent } = await import('@/lib/parent/routine');
+  const { requireUser } = await import('@/lib/auth/server');
+  const user = await requireUser();
+  const child = await verifiedChildForParent(user.id, childId);
+  if (!child) return null;
+  const from = lastDays(ukToday(), 28)[0];
+  const admin = createAdminClient();
+  const [{ count: checkCount }, { count: recoveryCount }] = await Promise.all([
+    admin.from('wellness_readiness').select('id', { count: 'exact', head: true }).eq('user_id', child.linkedUserId).gte('check_date', from),
+    admin.from('wellness_recovery').select('id', { count: 'exact', head: true }).eq('user_id', child.linkedUserId).gte('log_date', from),
+  ]);
+  return <WellnessReportCard junior childId={childId} hasData={(checkCount ?? 0) > 0 || (recoveryCount ?? 0) > 0} />;
 }

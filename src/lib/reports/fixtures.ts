@@ -51,6 +51,68 @@ export const FIXTURE_NET_LAB: NetLabSession = {
   score: { runs: 5, wickets: 1, balls: 3, overs: '0.3', runRate: '10.0' },
 };
 
+export const FIXTURE_WELLNESS_TODAY = '2026-12-31';
+
+function wellnessDay(date: string, sleep: number, mood: number, soreness: number, stress: number) {
+  return { date, sleep, mood, soreness, stress };
+}
+
+/** 12 check-ins across 4 weeks. Sleep dips in the busiest training week. */
+export const FIXTURE_WELLNESS_ENOUGH = {
+  playerName: 'Alex Player',
+  today: FIXTURE_WELLNESS_TODAY,
+  junior: false,
+  reader: 'player' as const,
+  checkIns: [
+    wellnessDay('2026-12-04', 4, 4, 4, 4),
+    wellnessDay('2026-12-06', 4, 4, 3, 4),
+    wellnessDay('2026-12-08', 4, 5, 4, 4),
+    wellnessDay('2026-12-11', 4, 4, 4, 3),
+    wellnessDay('2026-12-13', 3, 4, 3, 4),
+    wellnessDay('2026-12-15', 4, 4, 4, 4),
+    wellnessDay('2026-12-18', 2, 4, 3, 3),
+    wellnessDay('2026-12-20', 2, 3, 2, 3),
+    wellnessDay('2026-12-22', 3, 4, 3, 4),
+    wellnessDay('2026-12-25', 4, 4, 4, 4),
+    wellnessDay('2026-12-27', 4, 4, 4, 4),
+    wellnessDay('2026-12-30', 4, 5, 4, 4),
+  ],
+  previousCheckIns: [
+    wellnessDay('2026-11-10', 4, 4, 4, 4),
+    wellnessDay('2026-11-14', 4, 4, 4, 3),
+    wellnessDay('2026-11-18', 3, 4, 3, 4),
+    wellnessDay('2026-11-22', 4, 4, 4, 4),
+    wellnessDay('2026-11-26', 4, 3, 4, 4),
+    wellnessDay('2026-11-30', 4, 4, 4, 4),
+  ],
+  recovery: [{ date: '2026-12-20', soreness: 2 }, { date: '2026-12-27', soreness: 4 }],
+  previousRecovery: [{ date: '2026-11-22', soreness: 4 }],
+  routineTicks: 9,
+  previousRoutineTicks: 6,
+  trainingDays: ['2026-12-18', '2026-12-20', '2026-12-22', '2026-12-06'],
+  previousTrainingDays: ['2026-11-18', '2026-11-26'],
+};
+
+export const FIXTURE_WELLNESS_SHORT = {
+  ...FIXTURE_WELLNESS_ENOUGH,
+  checkIns: FIXTURE_WELLNESS_ENOUGH.checkIns.slice(0, 4),
+  previousCheckIns: [],
+  recovery: [],
+  previousRecovery: [],
+  routineTicks: 1,
+  previousRoutineTicks: 0,
+  trainingDays: ['2026-12-20'],
+  previousTrainingDays: [],
+};
+
+export const FIXTURE_WELLNESS_JUNIOR = {
+  ...FIXTURE_WELLNESS_ENOUGH,
+  playerName: 'Sam',
+  junior: true,
+  reader: 'guardian' as const,
+  checkIns: FIXTURE_WELLNESS_ENOUGH.checkIns.map((r, i) => (i >= 8 ? { ...r, mood: 2, stress: 2 } : r)),
+};
+
 export const FIXTURE_SQUAD: SquadRow[] = [
   { name: 'Alex Player', junior: false, sessions: 4, mark: 72, trend: 'improving', oneFix: 'Keep your head still through the shot.', blocked: false, change: 6, marks: [66, 72] },
   { name: 'Junior Example', junior: true, sessions: 2, mark: 64, trend: null, oneFix: 'Watch the ball onto the bat.', blocked: false, change: 2, marks: [62, 64] },

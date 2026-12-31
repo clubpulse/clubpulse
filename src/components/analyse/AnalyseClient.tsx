@@ -333,7 +333,7 @@ function Toggle<T extends string>({ value, options, onChange, disabled, label }:
   value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; disabled?: boolean; label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-neutral-800 bg-neutral-900 p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border p-1" style={{ borderColor: 'rgba(16,18,17,0.12)', background: '#ffffff' }}>
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -345,7 +345,7 @@ function Toggle<T extends string>({ value, options, onChange, disabled, label }:
             disabled={disabled}
             onClick={() => onChange(option.value)}
             className="rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
-            style={{ background: active ? CRIMSON : 'transparent', color: active ? '#0A1024' : 'rgba(255,255,255,0.55)' }}
+            style={{ background: active ? CRIMSON : 'transparent', color: active ? '#0A1024' : '#3d4440' }}
           >
             {option.label}
           </button>
@@ -1715,7 +1715,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     <div className="aw v8-studio space-y-6">
       {consent.gate}
       {tab === 'pose' && (
-        <p className="text-sm text-neutral-400">Film or upload a clip to see your technique. Clips stay on this phone.</p>
+        <p className="text-sm" style={{ color: '#3d4440' }}>Film or upload a clip to see your technique. Clips stay on this phone.</p>
       )}
 
       {tab === 'net' && !poseOnly && <NetLabClient />}
@@ -1786,9 +1786,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   onClick={() => changeShot(key)}
                   className="rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
                   style={{
-                    borderColor: active ? GOLD : 'rgba(255,255,255,0.12)',
-                    background:  active ? 'rgba(198,255,26,0.12)' : 'rgba(255,255,255,0.03)',
-                    color:       active ? GOLD : 'rgba(255,255,255,0.65)',
+                    borderColor: active ? '#10251E' : 'rgba(16,18,17,0.18)',
+                    background:  active ? '#C6FF1A' : '#ffffff',
+                    color:       active ? '#0A1024' : '#3d4440',
                   }}
                 >
                   {label}

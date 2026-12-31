@@ -1,7 +1,7 @@
 // Who may download which report. Pure decisions, so tests can cover player, coach, parent, stranger,
 // unverified parent link and a coach with limited DBS access without a database.
 
-export type ReportKind = 'analysis' | 'progress' | 'net-lab' | 'squad' | 'parent' | 'session-progress';
+export type ReportKind = 'analysis' | 'progress' | 'net-lab' | 'squad' | 'parent' | 'session-progress' | 'wellness';
 
 export type AccessOk = { ok: true; subjectId: string };
 export type AccessNo = { ok: false; status: 403 | 404; error: string };
@@ -29,6 +29,28 @@ export function coachMaySeeStudent(input: {
     return deny(403, 'You can work with this student once your DBS check is verified.');
   }
   return { ok: true, subjectId: input.playerId };
+}
+
+/** Wellness reports: adults download their own. Juniors never download their own; only a verified guardian may.
+ *  Coaches and clubs never get this report. */
+export function wellnessReportAccess(input: {
+  viewerId: string;
+  subjectId: string;
+  subjectJunior: boolean;
+  viewerIsCoach: boolean;
+  parentVerified: boolean;
+}): Access {
+  if (!input.subjectId) return deny(404, 'That report was not found.');
+  if (input.viewerIsCoach && input.viewerId !== input.subjectId) {
+    return deny(403, 'Coaches and clubs do not get this report.');
+  }
+  if (input.viewerId === input.subjectId) {
+    if (input.subjectJunior) return deny(403, 'This report is for your parent or guardian.');
+    return { ok: true, subjectId: input.subjectId };
+  }
+  if (!input.parentVerified) return deny(403, 'This junior is not linked to your account yet.');
+  if (!input.subjectJunior) return deny(403, 'You can download only a linked junior\'s Wellness report.');
+  return { ok: true, subjectId: input.subjectId };
 }
 
 export function parentMaySeeChild(input: {

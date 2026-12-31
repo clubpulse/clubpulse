@@ -4,6 +4,16 @@ import path from 'path';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '../../expo', p), 'utf8');
 
+describe('Phone contrast on ivory', () => {
+  it('uses a dark status bar, light-background logo dots, and ivory tab labels on navy', () => {
+    expect(read('app/_layout.tsx')).toMatch(/StatusBar style="dark"/);
+    expect(read('components/LogoLoader.tsx')).toMatch(/LOGO_DOTS_LIGHT/);
+    expect(read('components/OpeningAnimation.tsx')).toMatch(/LOGO_DOTS_LIGHT/);
+    expect(read('app/(tabs)/_layout.tsx')).toMatch(/rgba\(245,244,239,0.82\)/);
+    expect(read('app/(tabs)/_layout.tsx')).not.toMatch(/on \? ACTIVE : \(colors\.textMuted/);
+  });
+});
+
 describe('Home frame', () => {
   it('opens with the V6 header and the day\'s quote, and has no film button', () => {
     const s = read('components/RoleDashboard.tsx');
