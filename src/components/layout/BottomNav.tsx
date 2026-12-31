@@ -28,7 +28,7 @@ export function BottomNav({ audience, viewed = null }: { audience: Audience; isP
           return (
             <li key={link.href}>
               <Link href={link.href} prefetch={true} onClick={() => press(link.href)} aria-current={active ? 'page' : undefined} className="app-tab v8-tab">
-                <span aria-hidden className="v8-tab-ico">{iconFor(link.label) ? <AppIcon name={iconFor(link.label)!} size={22} /> : <Glyph e={link.icon} />}</span>
+                <span aria-hidden className="v8-tab-ico">{iconFor(link.label) ? <AppIcon name={iconFor(link.label)!} size={22} draw={active} /> : <Glyph e={link.icon} motion="none" />}</span>
                 {link.label}
               </Link>
             </li>

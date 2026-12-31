@@ -310,6 +310,7 @@ function dist(a: Point, b: Point) {
  * from 85 to 0 across the tolerance.
  */
 export function scoreFor(value: number, [lo, hi]: [number, number], tolerance: number, best?: number) {
+  if (!Number.isFinite(value)) return 0;
   const fallback = lo === 0 ? 0 : (lo + hi) / 2;
   const target = best !== undefined && best >= lo && best <= hi ? best : fallback;
   if (value >= lo && value <= hi) {
@@ -1602,7 +1603,7 @@ export function wristGapAndForearm(frames: Landmark[][], w: number, h: number): 
 }
 
 /** Set on a far clip: the bat angle is read from the picture (null while it has not been read), never from the wrists */
-export type FarBat = { bat: BatRead | null };
+export type FarBat = { bat: BatRead | null; contactTime?: number; ball?: Point | null };
 
 function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, shotType: ShotType | undefined, view: View, times?: number[], lengths?: BoneLengths, panTimes?: number[], far?: FarBat): MetricResult[] | null {
   const repaired = repairBoneLengths(framesIn, w, h, lengths);
@@ -1610,15 +1611,23 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
   if (frames.length < 4) return null;
   // Contact is read on the raw wrists. Smoothing a one-frame bat angle hides the hit on a mirrored clip.
   const contactPick = findContact(framesIn, hand, w, h, times, shotType, panTimes, view, far !== undefined);
-  const contact = contactPick.frame;
   const clock = times && times.length === frames.length ? times : frames.map((_, i) => i / 30);
-  const at = clock[contact] ?? 0;
+  // Ball on bat wins over the swing estimate when that time was measured.
+  let contact = contactPick.frame;
+  if (far?.contactTime != null && Number.isFinite(far.contactTime)) {
+    let best = 0;
+    for (let i = 1; i < clock.length; i++) if (Math.abs((clock[i] ?? 0) - far.contactTime) < Math.abs((clock[best] ?? 0) - far.contactTime)) best = i;
+    contact = best;
+  }
+  const at = far?.contactTime != null && Number.isFinite(far.contactTime) ? far.contactTime : (clock[contact] ?? 0);
   const window = frames.filter((_, i) => Math.abs((clock[i] ?? 0) - at) <= 0.1);
   const scored = window.length > 0 ? window : [frames[contact]];
   const lift = backliftIndex(frames, contact);
   const downswing = frames.slice(lift, contact + 1);
+  const balanceStart = clock.findIndex((t) => (t ?? 0) >= at - 0.4);
   const balanceEnd = clock.findIndex((t, i) => i >= contact && (t ?? 0) >= at + 0.3);
-  const balanceWindow = frames.slice(lift, (balanceEnd < 0 ? frames.length - 1 : balanceEnd) + 1);
+  const balanceFrom = balanceStart < 0 ? 0 : balanceStart;
+  const balanceWindow = frames.slice(balanceFrom, (balanceEnd < 0 ? frames.length - 1 : balanceEnd) + 1);
   const base = baseFootOf(framesIn[contact] ?? frames[contact], hand, w, h, shotType);
   const defs = METRICS_BY_VIEW[view][ 'batting' ].filter((def) => !NOT_SCORED.includes(def.key) && !(shotType && (SHOT_SKIPS[shotType] ?? []).includes(def.key)));
   const overrides = shotType ? (SHOT_OVERRIDES[shotType] ?? {}) : {};
@@ -1660,11 +1669,12 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
       value = head.value;
     } else if (def.key === 'eyesOnBall') {
       const ideal0: [number, number] = (overrides[def.key] ?? def.ideal);
-      if (far) {
-        metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far', readFrom: 'Contact' });
+      const ballPx = far?.ball ? { x: far.ball.x * w, y: far.ball.y * h } : null;
+      if (far && !ballPx) {
+        metrics.push({ ...def, tip: 'not enough to judge', ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'far', readFrom: 'Contact' });
         continue;
       }
-      const point = contactPoint(framesIn[contact] ?? frames[contact], far, w, h);
+      const point = ballPx ?? contactPoint(framesIn[contact] ?? frames[contact], far, w, h);
       const gaze = eyesOnBall(framesIn[contact] ?? frames[contact], point, w, h);
       if (gaze === null) {
         metrics.push({ ...def, tip: CLEAR_IMAGE, ideal: ideal0, value: 0, score: 0, confidence: 'low', excused: true, clearReason: 'hidden', readFrom: 'Contact' });
@@ -1730,7 +1740,7 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
       let worst = -1;
       let worstAt = contact;
       for (let i = 0; i < balanceWindow.length; i++) {
-        const frameIndex = lift + i;
+        const frameIndex = balanceFrom + i;
         const loss = balanceLoss(balanceWindow[i], i > 0 ? balanceWindow[i - 1] : undefined, w, h);
         if (loss == null) continue;
         if (loss > worst) { worst = loss; worstAt = frameIndex; }
@@ -1738,7 +1748,7 @@ function scoreBatting(framesIn: Landmark[][], hand: Hand, w: number, h: number, 
       if (worst < 0) continue;
       value = worst;
       const ideal: [number, number] = overrides[def.key] ?? def.ideal;
-      metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best), readFrom: 'Downswing through 0.3s after contact', worstFrame: worstAt, worstTime: clock[worstAt] });
+      metrics.push({ ...def, tip: shotTip(def, shotType), ideal, value, score: scoreFor(value, ideal, def.tolerance, def.best), readFrom: 'Before, during and just after contact', worstFrame: worstAt, worstTime: clock[worstAt] });
       continue;
     } else value = medianOrNull(scored.map((lm) => battingValue(lm, def.key, hand, w, h)).filter((v): v is number => v !== null));
     if (value === null) continue;
@@ -2452,6 +2462,10 @@ export type ClipContext = {
   crowded?: boolean;
   /** Segment lengths from a T-pose. Without them the clip's own middle lengths are used. */
   lengths?: BoneLengths;
+  /** Ball-on-bat time, when the picture showed it. Measures at contact use this frame. */
+  contactTime?: number;
+  /** Ball centre at contact, 0 to 1 of the picture, for the eyes-on-the-ball check. */
+  ballPoint?: Point | null;
 };
 
 export function analyseDetailed(
@@ -2510,10 +2524,18 @@ export function analyseDetailed(
     };
   }
 
-  const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths, context?.panTimes, context?.farPlayerPx !== undefined ? { bat: context.batRead ?? null } : undefined);
+  const farBat: FarBat | undefined = context?.farPlayerPx !== undefined || context?.contactTime != null
+    ? { bat: context?.batRead ?? null, contactTime: context?.contactTime, ball: context?.ballPoint ?? null }
+    : undefined;
+  const metrics = analyse(sampled.frames, 'batting', hand, w, h, shotType, resolved.view, sampled.times, context?.lengths, context?.panTimes, farBat);
   if (!metrics) return { ok: false, problem: feetMissing ? 'feet-out-of-frame' : 'no-body' };
   const contact = findContact(sampled.frames, hand, w, h, sampled.times, shotType, context?.panTimes, resolved.view, context?.farPlayerPx !== undefined);
-  const keyFrame = sampled.toOriginal(contact.frame);
+  let keyFrame = sampled.toOriginal(contact.frame);
+  if (context?.contactTime != null && times && times.length) {
+    let best = 0;
+    for (let i = 1; i < times.length; i++) if (Math.abs(times[i] - context.contactTime) < Math.abs(times[best] - context.contactTime)) best = i;
+    keyFrame = best;
+  }
   const confidence = combineConfidence(
     readingConfidence({ frames, keyFrame, times, ratio: detected.ratio, motion: context?.motion, farPlayerPx: context?.farPlayerPx, view: resolved.view, width: w, height: h }),
     contact.confidence,
@@ -2672,8 +2694,9 @@ export function metricGuides(key: string, lm: Landmark[], mode: Mode, hand: Hand
   }
 }
 
-/** A measured value as text: "172°" or "0.12" */
+/** A measured value as text: "172°" or "0.12". A figure that is not a number is not guessed. */
 export function formatValue(m: { unit: string; value: number }) {
+  if (!Number.isFinite(m.value)) return 'not enough to judge';
   return m.unit === '°' ? `${Math.round(m.value)}°` : m.value.toFixed(2);
 }
 

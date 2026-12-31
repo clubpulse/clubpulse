@@ -72,6 +72,10 @@ body .app-v6 .v8-tab::before { content: ''; position: absolute; top: 0; left: 24
 body .app-v6 .v8-tab[aria-current="page"] { color: #fff; }
 body .app-v6 .v8-tab[aria-current="page"]::before { transform: scaleX(1); }
 body .app-v6 .v8-tab[aria-current="page"] .v8-tab-ico { color: var(--v8-lime); }
+body .app-v6 .v8-tab-ico,
+body .app-v6 .v8-rail-ico { display: inline-flex; transition: transform .22s cubic-bezier(.16,1,.3,1), color .18s ease; }
+body .app-v6 .v8-tab[aria-current="page"] .v8-tab-ico { transform: translateY(-1px) scale(1.08); }
+body .app-v6 .v8-rail-row[aria-current="page"] .v8-rail-ico { transform: translateX(1px) scale(1.06); color: var(--v8-lime); }
 
 /* ---------- Primitives ---------- */
 .app-v6 .v8-eyebrow { margin: 0; font: 700 12px/1 var(--v8-body); letter-spacing: .14em; text-transform: uppercase; color: var(--v8-text-2); }
@@ -164,7 +168,8 @@ a.v8-row:hover { background: rgba(245,244,239,.04); padding-inline: 12px; }
   .app-v6 .v8-focus-ctas .v8-btn { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body .app-v6 .v8-rail-row, body .app-v6 .v8-rail-row::before, body .app-v6 .v8-tab::before, .app-v6 .v8-row, .app-v6 .v8-btn { transition: none; }
+  body .app-v6 .v8-rail-row, body .app-v6 .v8-rail-row::before, body .app-v6 .v8-tab::before, body .app-v6 .v8-tab-ico, body .app-v6 .v8-rail-ico, .app-v6 .v8-row, .app-v6 .v8-btn { transition: none; }
+  body .app-v6 .v8-tab[aria-current="page"] .v8-tab-ico, body .app-v6 .v8-rail-row[aria-current="page"] .v8-rail-ico { transform: none; }
 }
 
 /* Last session thumbnail: label sits in the flow under the footage, so it can never be clipped */

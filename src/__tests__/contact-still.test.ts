@@ -19,7 +19,7 @@ describe('the exact contact still', () => {
   it('catches a fast ball that passes through the bat between two frames', () => {
     const frames = [frame(0, { x: 20, y: 50 }), frame(1 / 60, { x: 60, y: 50 }), frame(2 / 60, { x: 180, y: 50 })];
     const got = pickContact(frames, 0.5);
-    expect(got).toEqual({ time: 2 / 60, kind: 'ball' });
+    expect(got).toMatchObject({ time: 2 / 60, kind: 'ball' });
   });
   it('does not call the handle the blade', () => {
     const frames = [frame(0, { x: 95, y: 5 }), frame(1 / 60, { x: 95, y: 8 })];

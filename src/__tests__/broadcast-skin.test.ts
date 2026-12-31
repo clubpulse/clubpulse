@@ -51,8 +51,7 @@ describe('Lower-third scoreboard', () => {
     const frames = [lm(0.7), lm(0.6), lm(0.3), lm(0.5), lm(0.6)];
     const times = [0, 0.1, 0.2, 0.3, 0.4];
     const out = phaseTimes(frames, times, 4);
-    expect(out.map((p) => p.key)).toEqual(['stance', 'lift', 'contact']);
-    expect(out[1].time).toBe(0.2);
+    expect(out.map((p) => p.key)).toEqual(['contact']);
     expect(phaseTimes([], [], 0)).toEqual([]);
   });
   it('mirrors the broadcast skin on the native feed, academy and rewards screens', () => {

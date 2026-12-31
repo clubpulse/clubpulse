@@ -40,7 +40,7 @@ function Set({ title, balls, selected, onPick }: { title: string; balls: FilmBal
     <section aria-label={title} className="space-y-2">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-white">{title}</h3>
-        <button type="button" className="min-h-[44px] px-2 text-sm font-medium text-[#C6FF1A]"
+        <button type="button" className="min-h-[44px] px-2 text-sm font-medium text-[#10251E]"
           onClick={() => { if (playing) { setPlaying(false); return; } setAt(0); onPick(balls[0].number); setPlaying(true); }}>
           {playing ? 'Stop' : 'Play'}
         </button>

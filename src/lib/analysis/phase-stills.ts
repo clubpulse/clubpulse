@@ -5,6 +5,7 @@
 import type { Hand, Landmark, MetricResult, Mode, ShotType, View } from '@/lib/analysis/pose-metrics';
 import { findReleaseFrame } from '@/lib/analysis/pose-metrics';
 import { paintOverlay } from '@/lib/analysis/pose-overlay';
+import { bowlerBattingPhases, type BowlerCue } from '@/lib/analysis/bowler-phases';
 
 export type PhaseKey =
   | 'stance' | 'lift' | 'contact'
@@ -12,36 +13,29 @@ export type PhaseKey =
 
 export type PhaseTime = { key: PhaseKey; label: string; time: number };
 
-const WRISTS = [15, 16];
 const ANKLES = [27, 28];
 const SEEN = 0.5;
-
-function handsY(lm: Landmark[] | undefined): number | null {
-  if (!lm) return null;
-  const ys = WRISTS.map((i) => lm[i]).filter((p): p is Landmark => !!p && (p.visibility ?? 1) >= SEEN).map((p) => p.y);
-  return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : null;
-}
 
 function ankleY(lm: Landmark[] | undefined, index: number): number | null {
   const p = lm?.[index];
   return p && (p.visibility ?? 1) >= SEEN ? p.y : null;
 }
 
-/** Stance is the first frame the hands are read, the lift is the highest the hands get before contact, contact is the measured frame. */
-export function phaseTimes(frames: Landmark[][], times: number[], contactIndex: number, contactTime?: number): PhaseTime[] {
+/**
+ * Stance starts when the bowler starts the run-up. Bat-lift starts when the bowler jumps.
+ * Contact is the ball-on-bat time when that was seen, otherwise the measured contact frame.
+ * A phase the bowler did not show is left out, never guessed from the batter's hands.
+ */
+export function phaseTimes(frames: Landmark[][], times: number[], contactIndex: number, contactTime?: number, bowler?: BowlerCue[]): PhaseTime[] {
   if (!frames.length || frames.length !== times.length || contactIndex < 1 || contactIndex >= frames.length) return [];
-  let stance = -1;
-  for (let i = 0; i < contactIndex; i++) { if (handsY(frames[i]) !== null) { stance = i; break; } }
-  let lift = -1;
-  for (let i = Math.max(stance, 0); i < contactIndex; i++) {
-    const y = handsY(frames[i]);
-    if (y === null) continue;
-    if (lift < 0 || y < (handsY(frames[lift]) as number)) lift = i;
-  }
+  const at = contactTime ?? (times[contactIndex] as number);
   const out: PhaseTime[] = [];
-  if (stance >= 0) out.push({ key: 'stance', label: 'Stance', time: times[stance] as number });
-  if (lift > stance && stance >= 0) out.push({ key: 'lift', label: 'Bat-lift', time: times[lift] as number });
-  out.push({ key: 'contact', label: 'Contact', time: contactTime ?? (times[contactIndex] as number) });
+  if (bowler && bowler.length) {
+    const phases = bowlerBattingPhases(bowler, at);
+    if (phases.stance != null) out.push({ key: 'stance', label: 'Stance', time: phases.stance });
+    if (phases.lift != null && (phases.stance == null || phases.lift > phases.stance)) out.push({ key: 'lift', label: 'Bat-lift', time: phases.lift });
+  }
+  out.push({ key: 'contact', label: 'Contact', time: at });
   return out;
 }
 
@@ -66,8 +60,22 @@ export function bowlingPhaseTimes(frames: Landmark[][], times: number[], hand: H
   const front = lowestAnkleBefore(frames, frontAnkle, Math.max(0, release - 18), release);
   const back = front > 0 ? lowestAnkleBefore(frames, backAnkle, Math.max(0, front - 16), front - 1) : -1;
   let runup = -1;
-  for (let i = 0; i < (back > 0 ? back : release); i++) {
-    if (ANKLES.some((a) => ankleY(frames[i], a) !== null)) { runup = i; break; }
+  const until = back > 0 ? back : release;
+  for (let i = 1; i < until; i++) {
+    const prev = frames[i - 1], now = frames[i];
+    if (!prev || !now) continue;
+    const moved = ANKLES.some((a) => {
+      const y0 = ankleY(prev, a), y1 = ankleY(now, a);
+      const x0 = prev[a]?.x, x1 = now[a]?.x;
+      if (y0 == null || y1 == null || x0 == null || x1 == null) return false;
+      return Math.hypot(x1 - x0, y1 - y0) > 0.012;
+    });
+    if (moved) { runup = i; break; }
+  }
+  if (runup < 0) {
+    for (let i = 0; i < until; i++) {
+      if (ANKLES.some((a) => ankleY(frames[i], a) !== null)) { runup = i; break; }
+    }
   }
   const follow = Math.min(frames.length - 1, release + 6);
   const out: PhaseTime[] = [];

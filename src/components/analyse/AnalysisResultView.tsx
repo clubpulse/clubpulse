@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
-import type { Hand, Landmark, MetricResult, Mode, ShotType, View } from '@/lib/analysis/pose-metrics';
+import { formatRange, formatValue, type Hand, type Landmark, type MetricResult, type Mode, type ShotType, type View } from '@/lib/analysis/pose-metrics';
 import type { Comparison, Trend } from '@/lib/analysis/compare';
 import { getReference } from '@/lib/analysis/reference';
 import { PhaseStill } from '@/components/analyse/PhaseStill';
@@ -51,7 +51,10 @@ export type AnalysisResultProps = {
 
 const SPEEDS = [0.25, 0.5, 1] as const;
 const band = (score: number) => (score >= 85 ? 'On target' : score >= 60 ? 'Close' : 'Needs work');
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${String(Math.round((s % 1) * 10))}`;
+const clock = (s: number) => {
+  if (!Number.isFinite(s) || s < 0) return '0:00.0';
+  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${String(Math.round((s % 1) * 10))}`;
+};
 
 export function AnalysisResultView(p: AnalysisResultProps) {
   const measured = p.moments.find((m) => m.key === p.measuredKey) ?? p.moments[p.moments.length - 1];
@@ -68,8 +71,10 @@ export function AnalysisResultView(p: AnalysisResultProps) {
   }, [playing]);
   useEffect(() => { const v = vref.current; if (v && !playing && Math.abs(v.currentTime - t) > 0.02) v.currentTime = t; }, [t, playing]);
   const step = 1 / 30;
-  const active = p.moments.reduce((a, m) => (Math.abs(m.at - t) < Math.abs(a.at - t) ? m : a), p.moments[0]);
+  const moments = p.moments.length ? p.moments : [{ key: 'key', label: 'Contact', at: 0 }];
+  const active = moments.reduce((a, m) => (Math.abs(m.at - t) < Math.abs(a.at - t) ? m : a), moments[0]);
   if (!active) return null;
+  const mark = Number.isFinite(p.mark) ? Math.round(p.mark) : null;
   const measuredLabel = (measured ?? active).label;
   const frameCaption = measuredLabel.toLowerCase() === 'contact' ? 'Contact frame' : `Measured frame at ${measuredLabel.toLowerCase()}`;
   const mode = p.mode ?? 'batting';
@@ -85,7 +90,7 @@ export function AnalysisResultView(p: AnalysisResultProps) {
           <p className="v8-eyebrow" data-tone="teal">{p.dateLabel}</p>
           <h2 className="v8-ar-title">{p.title}</h2>
         </div>
-        <p className="v8-ar-mark" aria-label={`Technique Mark ${p.mark} out of 100`}><span className="v8-num">{p.mark}</span><small>Technique Mark, out of 100</small></p>
+        <p className="v8-ar-mark" aria-label={mark == null ? 'Technique Mark not enough to judge' : `Technique Mark ${mark} out of 100`}><span className="v8-num">{mark ?? 'n/c'}</span><small>Technique Mark, out of 100</small></p>
       </header>
 
       <section className="v8-ar-player" aria-label="Video">
@@ -106,11 +111,11 @@ export function AnalysisResultView(p: AnalysisResultProps) {
           <button type="button" aria-label={playing ? 'Pause' : 'Play'} data-primary onClick={() => setPlaying((v) => !v)}>
             {playing ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
           </button>
-          <button type="button" aria-label="Forward one frame" onClick={() => setT((v) => Math.min(p.duration, v + step))}><SkipForward size={18} aria-hidden /></button>
+          <button type="button" aria-label="Forward one frame" onClick={() => setT((v) => Math.min(Number.isFinite(p.duration) ? p.duration : v, v + step))}><SkipForward size={18} aria-hidden /></button>
           <div className="v8-ar-scrub">
-            <input type="range" aria-label="Position" min={0} max={p.duration} step={step} value={t} onChange={(e) => setT(Number(e.target.value))} />
+            <input type="range" aria-label="Position" min={0} max={Number.isFinite(p.duration) ? p.duration : 1} step={step} value={Number.isFinite(t) ? t : 0} onChange={(e) => setT(Number(e.target.value))} />
             <div className="v8-ar-phases" aria-hidden>
-              {p.moments.map((m) => <i key={m.key} style={{ left: `${Math.max(0, Math.min(100, (m.at / Math.max(p.duration, 0.01)) * 100))}%` }} data-on={m.key === active.key ? 'true' : undefined} />)}
+              {moments.map((m) => <i key={m.key} style={{ left: `${Math.max(0, Math.min(100, (m.at / Math.max(Number.isFinite(p.duration) ? p.duration : 0.01, 0.01)) * 100))}%` }} data-on={m.key === active.key ? 'true' : undefined} />)}
             </div>
           </div>
           <span className="v8-ar-time v8-num">{clock(t)}</span>
@@ -120,7 +125,7 @@ export function AnalysisResultView(p: AnalysisResultProps) {
         </div>
 
         <div className="v8-ar-moments" role="group" aria-label="Key moments">
-          {p.moments.map((m) => (
+          {moments.map((m) => (
             <button key={m.key} type="button" aria-pressed={m.key === active.key} onClick={() => setT(m.at)}>
               <strong>{m.label}</strong><small className="v8-num">{clock(m.at)}</small>
             </button>
@@ -137,9 +142,9 @@ export function AnalysisResultView(p: AnalysisResultProps) {
               {p.metrics.map((m) => (
                 <tr key={m.key}>
                   <th scope="row">{m.label}</th>
-                  <td className="v8-num">{Math.round(m.value)}{m.unit}</td>
-                  <td>{m.ideal[0]} to {m.ideal[1]}{m.unit}</td>
-                  <td><span className="v8-ar-bar" aria-hidden><i style={{ width: `${Math.max(4, Math.min(100, m.score))}%` }} data-band={band(m.score)} /></span>{band(m.score)}</td>
+                  <td className="v8-num">{m.excused || m.confidence === 'low' || !Number.isFinite(m.value) ? 'not enough to judge' : formatValue(m)}</td>
+                  <td>{formatRange(m)}</td>
+                  <td>{m.excused || m.confidence === 'low' || !Number.isFinite(m.score) ? 'not enough to judge' : <><span className="v8-ar-bar" aria-hidden><i style={{ width: `${Math.max(4, Math.min(100, m.score))}%` }} data-band={band(m.score)} /></span>{band(m.score)}</>}</td>
                 </tr>
               ))}
             </tbody>
@@ -161,7 +166,7 @@ export function AnalysisResultView(p: AnalysisResultProps) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={s.src} alt={`${s.label} still`} />
                     <strong>{s.label}</strong>
-                    <span>{p.focus.cue ? `${s.label}. ${p.focus.cue}` : s.label}</span>
+                    <span>{s.label}</span>
                     <span>What to look for: {p.focus.heading}</span>
                   </li>
                 ))}

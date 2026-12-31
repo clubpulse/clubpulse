@@ -65,7 +65,7 @@ export function Sidebar({ audience, isPlatformAdmin, viewed = null }: { audience
             return (
               <li key={t.href}>
                 <Link href={t.href} prefetch={true} onClick={() => press(t.href)} aria-current={active ? 'page' : undefined} className="v8-rail-row">
-                  <span aria-hidden className="v8-rail-ico">{iconFor(t.label) ? <AppIcon name={iconFor(t.label)!} size={20} /> : <Glyph e={t.icon} />}</span>
+                  <span aria-hidden className="v8-rail-ico">{iconFor(t.label) ? <AppIcon name={iconFor(t.label)!} size={20} draw={active} /> : <Glyph e={t.icon} motion="none" />}</span>
                   {t.label}
                 </Link>
               </li>
