@@ -10,7 +10,7 @@ import { ballDetailOf } from '@/lib/analysis/session-detail';
 import { oneFixOf } from '@/lib/coach/simple-read';
 import { readSession } from '@/lib/net-lab/service';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { coachMaySeeStudent, ownOrDeny, parentMaySeeChild, stillsAllowed, type Access } from './access';
+import { CONFIRMED_COACH_BOOKING_STATUSES, coachMaySeeStudent, ownOrDeny, parentMaySeeChild, squadPlayersFromBookings, stillsAllowed, stillsJuniorFromLock, type Access } from './access';
 import { analysisReport, keyStillOf, measureOnStill, netLabReport, parentReport, progressReport, squadReport, stillsForReport, type ProgressClip, type SquadRow } from './builders';
 import { clipsFromRows } from './clips';
 import { sessionClipsOf, sessionProgressOf, sessionProgressReport } from './session-progress';
@@ -25,10 +25,10 @@ async function displayName(admin: Admin, userId: string): Promise<string> {
   return ((data?.display_name as string | null) || (data?.full_name as string | null) || 'Player');
 }
 
-async function juniorAndPhoto(admin: Admin, userId: string): Promise<{ junior: boolean; photoConsent: boolean | null }> {
+async function juniorAndPhoto(admin: Admin, userId: string): Promise<{ junior: boolean | null; photoConsent: boolean | null }> {
   const lock = await accountLockFor(admin, userId);
   const { data } = await admin.from('child_profiles').select('photo_consent').eq('linked_user_id', userId).maybeSingle();
-  return { junior: lock.junior, photoConsent: (data?.photo_consent as boolean | null) ?? null };
+  return { junior: stillsJuniorFromLock(lock), photoConsent: (data?.photo_consent as boolean | null) ?? null };
 }
 
 async function coachFacts(admin: Admin, coachId: string, playerId: string) {
@@ -133,7 +133,7 @@ export async function loadAnalysisReport(opts: {
       stills: stills.items,
       stillsSaved: stills.saved && allowStills,
     });
-  doc.confidential = photo.junior;
+  doc.confidential = photo.junior !== false;
   return { access, doc };
 }
 
@@ -166,7 +166,7 @@ export async function loadProgressReport(opts: { viewerId: string; playerId?: st
     contactStills.push({ ...still, caption: `Mark ${Math.round(clip.overall)}. ${dayLabel(clip.createdAt)}`, measure: measureOnStill(still.label, clip.metrics) });
   }
   const doc = progressReport({ playerName: await displayName(admin, playerId), clips: speeds as ProgressClip[], bestStill, latestStill, contactStills });
-  doc.confidential = photo.junior;
+  doc.confidential = photo.junior !== false;
   return { access, doc };
 }
 
@@ -176,7 +176,7 @@ export async function loadNetLabReport(opts: { viewerId: string; supabase: Supab
   const admin = createAdminClient();
   const photo = await juniorAndPhoto(admin, opts.viewerId);
   const doc = netLabReport({ playerName: await displayName(admin, opts.viewerId), session: result.data.session });
-  doc.confidential = photo.junior;
+  doc.confidential = photo.junior !== false;
   return { access: { ok: true, subjectId: opts.viewerId }, doc };
 }
 
@@ -186,12 +186,12 @@ export async function loadSquadReport(opts: { viewerId: string }): Promise<{ acc
   if (!((profile ?? []) as unknown[]).length) return { access: { ok: false, status: 403, error: 'This is for coaches.' } };
   const [{ data: dbs }, { data: bookings }] = await Promise.all([
     admin.from('dbs_checks').select('status, expiry_date').eq('user_id', opts.viewerId),
-    admin.from('coaching_bookings').select('player_user_id, status').eq('coach_user_id', opts.viewerId).neq('status', 'cancelled'),
+    admin.from('coaching_bookings').select('player_user_id, status').eq('coach_user_id', opts.viewerId).in('status', [...CONFIRMED_COACH_BOOKING_STATUSES]),
   ]);
   const accessLevel = coachAccess((dbs ?? []) as Array<{ status: string; expiry_date: string | null }>, ukToday());
-  const ids = [...new Set(((bookings ?? []) as Array<{ player_user_id: string }>).map((b) => b.player_user_id))];
+  const students = squadPlayersFromBookings((bookings ?? []) as Array<{ player_user_id: string; status: string }>);
   const rows: SquadRow[] = [];
-  for (const id of ids) {
+  for (const { playerId: id, sessions } of students) {
     const lock = await accountLockFor(admin, id);
     const blocked = lock.junior && accessLevel === 'limited';
     const clips = blocked ? [] : await poseRows(admin, id);
@@ -208,7 +208,7 @@ export async function loadSquadReport(opts: { viewerId: string }): Promise<{ acc
     rows.push({
       name: await displayName(admin, id),
       junior: lock.junior,
-      sessions: ((bookings ?? []) as Array<{ player_user_id: string }>).filter((b) => b.player_user_id === id).length,
+      sessions,
       mark: blocked ? null : latestSession == null ? latest?.overall ?? null : Math.round(latestSession),
       trend: blocked ? null : latest?.trend?.direction ?? null,
       oneFix: blocked ? null : clips[0]?.oneFix ?? null,
@@ -288,7 +288,7 @@ export async function loadSessionProgressReport(opts: {
     progress,
     doc: (() => {
       const doc = sessionProgressReport({ playerName, progress, previousStill, currentStill, thumbs, sessionClips: grouped?.current, previousSessionClips: grouped?.previous, bestStill, worstStill });
-      doc.confidential = photo.junior;
+      doc.confidential = photo.junior !== false;
       return doc;
     })(),
   };

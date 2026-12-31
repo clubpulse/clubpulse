@@ -8,7 +8,7 @@ import { sessionProgressOf } from '@/lib/reports/session-progress';
 import { SessionProgressPanel } from '@/components/reports/SessionProgressPanel';
 import { parseSessionParam } from '@/lib/analysis/session';
 import { signedStillsFor } from '@/lib/reports/signed-stills';
-import { stillsAllowed } from '@/lib/reports/access';
+import { stillsAllowed, stillsJuniorFromLock } from '@/lib/reports/access';
 import { keyPhaseFor } from '@/lib/reports/stills';
 import { accountLockFor } from '@/lib/account/lock';
 
@@ -31,7 +31,7 @@ export default async function ParentSessionProgressPage({ params }: { params: Pr
   const progress = sessionProgressOf(clips, currentId);
   const lock = await accountLockFor(admin, child.linkedUserId);
   const { data: photo } = await admin.from('child_profiles').select('photo_consent').eq('linked_user_id', child.linkedUserId).maybeSingle();
-  const allowStills = stillsAllowed({ junior: lock.junior, photoConsent: (photo?.photo_consent as boolean | null) ?? null, viewer: 'parent' });
+  const allowStills = stillsAllowed({ junior: stillsJuniorFromLock(lock), photoConsent: (photo?.photo_consent as boolean | null) ?? null, viewer: 'parent' });
   const key = keyPhaseFor(progress?.current.mode);
   const currentRow = clips.find((c) => c.id === progress?.current.id);
   const currentStills = await signedStillsFor(currentRow?.result_json, allowStills);
