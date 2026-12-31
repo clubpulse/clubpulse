@@ -1147,6 +1147,33 @@ body .app-v6 .v8-tab[aria-current="page"] { color: #C6FF1A; }
   color: #F5F4EF !important;
 }
 
+/* Analysis results sit on the same white panel. Table cells must stay ink, not ivory. */
+.app-v6 .v8-ar.v8-studio,
+.app-v6 .v8-ar {
+  background: #ffffff;
+  color: #101211;
+}
+.app-v6 .v8-ar .v8-ar-title,
+.app-v6 .v8-ar .v8-ar-focus-head,
+.app-v6 .v8-ar-stills strong,
+.app-v6 .v8-ar-ref summary,
+.app-v6 .v8-ar-moments button,
+.app-v6 .v8-ar-time { color: #101211 !important; }
+.app-v6 .v8-ar-table th,
+.app-v6 .v8-ar-table td,
+.app-v6 .v8-ar table th,
+.app-v6 .v8-ar table td { color: #101211 !important; }
+.app-v6 .v8-ar-table thead th,
+.app-v6 .v8-ar .v8-eyebrow,
+.app-v6 .v8-ar-cue,
+.app-v6 .v8-ar-legend,
+.app-v6 .v8-ar-stills span,
+.app-v6 .v8-ar-mark small { color: #3d4440 !important; }
+.app-v6 .v8-ar .v8-ar-mark .v8-num { color: #10251E !important; }
+.app-v6 .v8-ar-moments button[aria-pressed="true"] { color: #0A1024 !important; }
+.app-v6 .v8-ar-transport > button { color: #101211 !important; background: #ffffff; }
+.app-v6 .v8-ar-transport > button[data-primary] { color: #0A1024 !important; background: #C6FF1A; }
+
 /* Player Home: light technical focus, readable greeting, no dark forest block on ivory. */
 .app-v6 .pa-identity h1 { color: #0A1024 !important; }
 .app-v6 .v8-focus {

@@ -37,6 +37,7 @@ export function NetLabClient({ fixture = false }: { fixture?: boolean } = {}) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [clip, setClip] = useState<{ blob: Blob; url: string; contentType: string } | null>(null);
+  const pollStarted = useRef<number | null>(null);
   const [recording, setRecording] = useState(false);
   const [armed, setArmed] = useState<'session' | 'ball' | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -74,9 +75,14 @@ export function NetLabClient({ fixture = false }: { fixture?: boolean } = {}) {
   useEffect(() => {
     if (!session) return;
     const waiting = session.balls.some((ball) => ball.state === 'processing');
-    if (!waiting) return;
+    if (!waiting) { pollStarted.current = null; return; }
+    if (pollStarted.current == null) pollStarted.current = Date.now();
+    if (Date.now() - pollStarted.current > 120_000) {
+      setError('This ball is taking too long to read. You can set the runs, or try again.');
+      return;
+    }
     const timer = window.setTimeout(() => {
-      openSession(session.id).catch(() => null);
+      openSession(session.id).catch(() => setError('Could not refresh this ball. Try again.'));
     }, 4000);
     return () => window.clearTimeout(timer);
   }, [session, openSession]);

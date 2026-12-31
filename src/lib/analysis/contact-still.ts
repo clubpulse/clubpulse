@@ -30,6 +30,8 @@ export type ContactStill = {
   kind: 'ball' | 'estimated';
   /** Why it is only an estimate, for the log */
   why?: string;
+  /** Ball centre in the same units as the scan, when contact was the ball on the bat */
+  ball?: { x: number; y: number };
 };
 
 function nearestOnSegment(p: Pt, a: Pt, b: Pt): { d: number; u: number } {
@@ -84,10 +86,10 @@ export function pickContact(frames: ScanFrame[], estimate: number): ContactStill
   for (const f of sorted) {
     const bat = f.bat ?? batLineAt(sorted, f.t);
     if (f.ball && bat) {
-      if (touches(f.ball, bat)) return { time: f.t, kind: 'ball' };
+      if (touches(f.ball, bat)) return { time: f.t, kind: 'ball', ball: { x: f.ball.x, y: f.ball.y } };
       // Only a frame next to the one before it can have been crossed between
       if (prev?.ball && f.t - prev.t <= 0.06 && Math.hypot(f.ball.x - prev.ball.x, f.ball.y - prev.ball.y) <= MAX_JUMP_BALLS * f.ball.r && crossed(prev.ball, f.ball, bat)) {
-        return { time: f.t, kind: 'ball' };
+        return { time: f.t, kind: 'ball', ball: { x: f.ball.x, y: f.ball.y } };
       }
     }
     prev = f;
@@ -175,6 +177,9 @@ export async function scanContact(o: ScanOptions): Promise<ContactStill> {
       scan.push({ t, ball, bat });
     }
     const picked = pickContact(scan, o.estimate);
+    if (picked.ball) {
+      picked.ball = { x: (picked.ball.x / scale + x0) / w, y: (picked.ball.y / scale + y0) / h };
+    }
     if (o.log) console.info('[far] contact still', JSON.stringify({ ...picked, estimate: o.estimate, frames: scan.length, ballFrames: scan.filter((f) => f.ball).length, batFrames: scan.filter((f) => f.bat).length }));
     return picked;
   } catch (err) {

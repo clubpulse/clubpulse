@@ -17,6 +17,7 @@ import { usablePose, smoothCrops, toFrame, upscaleSize, type Frame } from '@/lib
 import { filterJoints } from '@/lib/analysis/joint-filter';
 import { farClipNotice, SMALL_PLAYER_MESSAGE, SMALL_START_MESSAGE } from '@/lib/analysis/framing';
 import type { Landmark } from '@/lib/analysis/pose-metrics';
+import { cuesFromTrack, pickBowlerTrack, type BowlerCue } from '@/lib/analysis/bowler-phases';
 import {
   MODEL_INPUT, cropSource, decodeSimcc, keypointsToFrame, mapCoco17, modelBox, toTensor,
 } from '@/lib/analysis/rtmw-decode';
@@ -96,6 +97,8 @@ export type FarRead = {
   panTimes: number[];
   /** The pick was close: the read is not guessed, the caller asks the person to film again (tap-to-confirm is not built yet) */
   unsure: boolean;
+  /** The bowler's box through the clip, when a second moving person was tracked. Empty when the bowler was not seen. */
+  bowler: BowlerCue[];
   /** Milliseconds per stage, for ?farlog=1 */
   timing?: FarTiming;
   /** A checksum of the rounded landmarks: two runs of the same clip should print the same one */
@@ -383,7 +386,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
 
     const choice = chooseBatter(tracker.tracks, frame);
     if (choice.id === null || choice.margin < SURE_MARGIN) console.info(`[far] batter not picked with confidence: id ${choice.id}, margin ${choice.margin}`);
-    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], displayFrames: [], times: [], seen: 0, extra: 0, backend: 'rtmpose-m', engine: null, playerPx: 0, notice: null, panTimes: [], unsure: true };
+    if (choice.id === null || choice.margin < SURE_MARGIN) return { frames: [], displayFrames: [], times: [], seen: 0, extra: 0, backend: 'rtmpose-m', engine: null, playerPx: 0, notice: null, panTimes: [], unsure: true, bowler: [] };
     const batter = tracker.tracks.find((tr) => tr.id === choice.id);
     if (!batter) return failFar(`the chosen track ${choice.id} is not in the tracker (tracks: ${tracker.tracks.map((tr) => tr.id).join(',')})`);
 
@@ -464,6 +467,7 @@ export async function readFarClip(o: FarOptions): Promise<FarRead | null> {
       frames: scoring, displayFrames: filtered, times: kept, seen, extra: 0, backend: backend.name, engine: backend.engine, playerPx,
       notice: note.tooSmall ? SMALL_PLAYER_MESSAGE : unreadSmall.length >= 3 ? SMALL_START_MESSAGE : note.advice,
       panTimes: times.filter((_, i) => panning[i]), unsure: false,
+      bowler: (() => { const track = pickBowlerTrack(tracker.tracks, choice.id); return track ? cuesFromTrack(track) : []; })(),
     };
   } catch (err) {
     return failFar(`error: ${err instanceof Error ? err.message : String(err)}`);

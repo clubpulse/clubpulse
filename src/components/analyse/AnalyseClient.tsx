@@ -226,6 +226,9 @@ function clipError(err: unknown): string {
   if (unsupported || (err instanceof DOMException && err.name === 'NotSupportedError')) {
     return 'This device cannot play that kind of video. Clips filmed on a phone (MP4 or MOV) always work. For another format, save or export it as MP4 first.';
   }
+  if (err instanceof Error && err.message === 'too-short') {
+    return 'That clip is too short. Film at least 2 seconds, from stance or the run-up through the finish.';
+  }
   return 'We could not read that video. Try it again, or use a clip filmed on your phone.';
 }
 
@@ -396,7 +399,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
   // Frame rate of the file and the view the detector read, kept for the [far] timing line (logging only)
   const clipFpsRef = useRef<{ fps: number | null; preSlowed: boolean }>({ fps: null, preSlowed: false });
   const viewLogRef = useRef<Record<string, unknown> | null>(null);
-  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string; bat?: BatRead | null; contactAt?: number; still?: ContactStill } | null>(null);
+  const farRef = useRef<{ playerPx: number; panTimes: number[]; notice: string | null; timing?: FarTiming; checksum?: string; bat?: BatRead | null; contactAt?: number; still?: ContactStill; bowler?: import('@/lib/analysis/bowler-phases').BowlerCue[] } | null>(null);
 
   const [mode, setMode] = useState<Mode>('bowling');
   const [hand, setHand] = useState<Hand>('right');
@@ -892,7 +895,8 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setReading(read);
     const far = m === 'batting' && fromFile ? farRef.current : null;
     const metricsStart = performance.now();
-    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes, batRead: far?.bat ?? null });
+    const ballStill = far?.still?.kind === 'ball' ? far.still : null;
+    const outcome = analyseDetailed(recording.frames, m, hd, video.videoWidth, video.videoHeight, m === 'batting' ? st : undefined, vw, recording.times, { lengths: lengthsRef.current, farPlayerPx: far?.playerPx, panTimes: far?.panTimes, batRead: far?.bat ?? null, contactTime: ballStill?.time, ballPoint: ballStill?.ball ?? null });
     if (far && new URLSearchParams(window.location.search).get('farlog') === '1') {
       console.info('[far] contact', JSON.stringify(lastContactTrace));
       if (far.timing) {
@@ -947,7 +951,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
     setReviewMoments(fromFile ? [{ key: 'key', label: 'Key position', at: recording.times[analysis.keyFrame] ?? 0 }] : []);
     if (fromFile && video.currentSrc) {
       const phases = settingsRef.current.mode === 'batting'
-        ? phaseTimes(recording.frames, recording.times, analysis.keyFrame, still?.kind === 'ball' ? still.time : undefined)
+        ? phaseTimes(recording.frames, recording.times, analysis.keyFrame, still?.kind === 'ball' ? still.time : undefined, far?.bowler)
         : bowlingPhaseTimes(recording.frames, recording.times, hd, video.videoWidth, video.videoHeight);
       phaseTimesRef.current = phases;
       const weak = weakestMeasure(analysis.metrics);
@@ -1132,7 +1136,12 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       });
       streamRef.current = stream;
       const video = videoRef.current;
-      if (!video) return;
+      if (!video) {
+        stream.getTracks().forEach((track) => track.stop());
+        setError('The camera view is not ready. Refresh the page and try again.');
+        setPhase('idle');
+        return;
+      }
       video.srcObject = stream;
       await video.play();
       lastVideoTimeRef.current = -1;
@@ -1214,7 +1223,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       if (settingsRef.current.mode !== 'batting') await loadLandmarker();
       landmarkerRef.current?.reset();
       const video = videoRef.current;
-      if (!video) return;
+      if (!video) {
+        setError('The clip player is not ready. Refresh the page and try again.');
+        setPhase('idle');
+        return;
+      }
       const url = URL.createObjectURL(file);
       fileUrlRef.current = url;
       video.srcObject = null;
@@ -1232,6 +1245,9 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
       video.onended = () => finishRecording();
       await clipReady(video);
       await settleDuration(video);
+      if (Number.isFinite(video.duration) && video.duration > 0 && video.duration < MIN_CLIP_SECONDS) {
+        throw new Error('too-short');
+      }
       // Every clip is read by stepping through it: the models read slower than it plays, and it needs no play() permission
       await readBySeeking(video, bulk);
     } catch (err) {
@@ -1292,7 +1308,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
         recording.times.push(...far.times);
         recording.seen = far.seen;
         recording.extra = far.extra;
-        farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice, timing: far.timing, checksum: far.checksum };
+        farRef.current = { playerPx: far.playerPx, panTimes: far.panTimes, notice: far.notice, timing: far.timing, checksum: far.checksum, bowler: far.bowler };
         if (far.notice) setNotice(far.notice);
         // No camera view toggle exists, so the far read takes the view from its own frames, as the normal read does.
         {
@@ -2019,7 +2035,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               <Button variant="secondary" onClick={turnOff} disabled={phase === 'recording'}>Stop camera</Button>
             </>
           )}
-          <button type="button" onClick={() => openGuide(null)} className="self-center text-sm font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
+          <button type="button" onClick={() => openGuide(null)} className="self-center text-sm font-medium text-[#10251E] underline-offset-2 hover:underline">
             How to film
           </button>
         </div>

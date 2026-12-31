@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
     .from('analysis_results').select('id, created_at, result_json')
     .eq('user_id', user.id).eq('analysis_type', 'pose')
     .order('created_at', { ascending: false }).limit(60);
-  if (error) return NextResponse.json({ results: [] });
+  if (error) return NextResponse.json({ error: 'Could not load earlier clips.' }, { status: 500 });
 
   const results: SavedAnalysis[] = [];
   for (const row of data ?? []) {

@@ -27,9 +27,20 @@ describe('phase stills', () => {
   it('keeps batting phases on measured frames and uses the ball-on-bat time when given', () => {
     const frames = [person(), person(), person({ lWrist: [86, 80], rWrist: [114, 80] }), person(), person()];
     const times = [0, 0.1, 0.2, 0.3, 0.4];
-    const out = phaseTimes(frames, times, 4, 0.37);
+    const bowler = [
+      { t: 0.00, cx: 20, cy: 80, bottom: 140, h: 80 },
+      { t: 0.05, cx: 22, cy: 80, bottom: 140, h: 80 },
+      { t: 0.10, cx: 40, cy: 80, bottom: 140, h: 80 },
+      { t: 0.15, cx: 62, cy: 78, bottom: 138, h: 80 },
+      { t: 0.20, cx: 84, cy: 70, bottom: 124, h: 80 },
+      { t: 0.25, cx: 100, cy: 78, bottom: 138, h: 80 },
+    ];
+    const out = phaseTimes(frames, times, 4, 0.37, bowler);
     expect(out.map((p) => p.key)).toEqual(['stance', 'lift', 'contact']);
-    expect(out[2].time).toBe(0.37);
+    expect(out.find((p) => p.key === 'stance')?.time).toBe(0.10);
+    expect(out.find((p) => p.key === 'lift')?.time).toBe(0.20);
+    expect(out[out.length - 1].time).toBe(0.37);
+    expect(phaseTimes(frames, times, 4, 0.37).map((p) => p.key)).toEqual(['contact']);
   });
 
   it('reads bowling phases from release and foot landmarks, and leaves unread phases out', () => {
