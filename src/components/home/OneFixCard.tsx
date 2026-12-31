@@ -41,11 +41,9 @@ export function OneFixCard({ fix, bullets, chips, thumb, footage = 'unavailable'
         )}
         <p className="v8-cue">Say to yourself: &ldquo;{fix.cue}&rdquo;</p>
         <p className="v8-drill">{fix.drill}</p>
-        {!thumb && (
-          <p className="v8-footage-note" data-state={footage}>
-            {footage === 'pending' ? 'Analysis in progress. Footage will appear here when it is ready.' : footage === 'none' ? 'No footage yet.' : 'Footage unavailable for this analysis.'}
-          </p>
-        )}
+        {!thumb && footage === 'pending' ? (
+          <p className="v8-footage-note" data-state={footage}>Footage will appear here when the analysis is ready.</p>
+        ) : null}
         <span className="v8-focus-ctas">
           <Link href="/academy/plan" className="v8-btn" data-variant="primary">Practise this in nets</Link>
           <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="v8-link v8-why">Why?</button>
@@ -53,9 +51,9 @@ export function OneFixCard({ fix, bullets, chips, thumb, footage = 'unavailable'
       </div>
       {open && (
         <div role="presentation" onClick={shut} className="one-fix-scrim" style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(10,16,36,.6)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-          <div role="dialog" aria-modal="true" aria-label="Why this fix" onClick={(e) => e.stopPropagation()} className="one-fix-sheet" style={{ width: 'min(520px, 100%)', background: '#121A36', color: '#fff', borderRadius: '12px 12px 0 0', padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <strong style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 20 }}>Why {fix.title.toLowerCase()}?</strong>
-            <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, lineHeight: 1.45 }}>
+          <div role="dialog" aria-modal="true" aria-label="Why this fix" onClick={(e) => e.stopPropagation()} className="one-fix-sheet" style={{ width: 'min(520px, 100%)', background: '#ffffff', color: '#0A1024', borderRadius: '12px 12px 0 0', padding: 20, display: 'flex', flexDirection: 'column', gap: 12, border: '1px solid rgba(16,18,17,0.12)' }}>
+            <strong style={{ fontFamily: "var(--font-syne), 'Barlow Condensed', sans-serif", fontSize: 20, color: '#0A1024' }}>Why {fix.title.toLowerCase()}?</strong>
+            <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, lineHeight: 1.45, color: '#0A1024' }}>
               {bullets.map((b) => <li key={b}>{b}</li>)}
             </ul>
             <button ref={close} type="button" onClick={shut} className="app-ink-pill" style={{ border: 'none', cursor: 'pointer', background: '#C6FF1A', color: '#0A1024' }}>Got it</button>

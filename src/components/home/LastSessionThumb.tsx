@@ -10,9 +10,9 @@ import { AppIcon } from '@/components/app/AppIcon';
 export type FootageState = 'ready' | 'pending' | 'unavailable' | 'none';
 
 const EMPTY_LABEL: Record<FootageState, string> = {
-  ready: 'Footage unavailable',
+  ready: 'Clip not available',
   pending: 'Analysis in progress',
-  unavailable: 'Footage unavailable',
+  unavailable: 'Clip not available',
   none: 'No clips yet',
 };
 

@@ -10,7 +10,6 @@ import { AppIcon } from '@/components/app/AppIcon';
 import { OneFixCard } from '@/components/home/OneFixCard';
 import { LastSessionThumb, type FootageState } from '@/components/home/LastSessionThumb';
 import { MarkSpark } from '@/components/home/MarkSpark';
-import { EditorialPhoto } from '@/components/v8/EditorialPhoto';
 import './player-app.css';
 import { oneFixFor, whyBullets } from '@/lib/coach/one-fix';
 import { describeKind } from '@/lib/analysis/compare';
@@ -47,7 +46,7 @@ export async function TodayPlayer({ userId, firstName, scoresThisWeek, nextUp }:
 
   const card = fix?.fixLabel ? oneFixFor((rows[0]?.result_json as { oneFix?: unknown } | undefined)?.oneFix, fix.fixLabel) : null;
   const delta = fix && fix.before != null ? fix.mark - fix.before : null;
-  const chips = fix ? [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta}` : `Down ${Math.abs(delta)}`] : [])] : [];
+  const chips = fix ? [`Mark ${fix.mark}`, ...(delta != null && delta !== 0 ? [delta > 0 ? `Up ${delta} from last session` : `Down ${Math.abs(delta)} from last session`] : [])] : [];
   const kindMarks = latest
     ? rows.filter((r) => sameKind(latest, r.result_json as SavedAnalysis)).slice(0, 8).map((r) => Math.round((r.result_json as SavedAnalysis).overall)).reverse()
     : [];
@@ -94,10 +93,7 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, footage, po
         </dl>
       </header>
 
-      <div className="v8-home-band">
-        <EditorialPhoto slot="nets" kicker="Today at the club" />
-        <MarkSpark marks={marks} label="Mark, same kind of clip" />
-      </div>
+      {marks.length >= 3 ? <MarkSpark marks={marks} label="Mark, same kind of clip" /> : null}
 
       {fix ? (
         <OneFixCard fix={fix.card} bullets={fix.bullets} chips={fix.chips} thumb={thumb} footage={footage ?? 'unavailable'} poster={poster} />
@@ -114,50 +110,52 @@ export function TodayView({ firstName, weekday, thought, fix, thumb, footage, po
         </div>
       )}
 
-      <div className="v8-next">
-        <div>
-          <div className="v8-section-head"><h3 className="v8-eyebrow">Coach AI</h3></div>
-          <ul className="v8-list">
-            <li><Link href="/companion" data-today-row="coach-ai" className="v8-row">
-              <span className="v8-row-ico"><AppIcon name="chat" size={20} stroke={1.9} /></span>
-              <span><strong>Ask Coach AI</strong><small>Ask anything about your game</small></span>
-              <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
-            </Link></li>
-          </ul>
+      <div className="v8-home-split">
+        <div className="v8-next">
+          <div>
+            <div className="v8-section-head"><h3 className="v8-eyebrow">Coach AI</h3></div>
+            <ul className="v8-list">
+              <li><Link href="/companion" data-today-row="coach-ai" className="v8-row">
+                <span className="v8-row-ico"><AppIcon name="chat" size={20} stroke={1.9} /></span>
+                <span><strong>Ask Coach AI</strong><small>Ask anything about your game</small></span>
+                <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+              </Link></li>
+            </ul>
+          </div>
+          <div>
+            <div className="v8-section-head"><h3 className="v8-eyebrow">Next up</h3></div>
+            <ul className="v8-list">
+              <li><Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="v8-row">
+                <span className="v8-row-ico"><AppIcon name="cal" size={20} stroke={1.9} /></span>
+                <span><strong>{nextUp?.title ?? 'Film a clip'}</strong><small>{britishDate(nextUp?.detail || '') || 'Your next session'}</small></span>
+                <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
+              </Link></li>
+            </ul>
+          </div>
         </div>
-        <div>
-          <div className="v8-section-head"><h3 className="v8-eyebrow">Next up</h3></div>
-          <ul className="v8-list">
-            <li><Link href={nextUp?.href ?? '/analyse'} data-today-row="next-up" className="v8-row">
-              <span className="v8-row-ico"><AppIcon name="cal" size={20} stroke={1.9} /></span>
-              <span><strong>{nextUp?.title ?? 'Film a clip'}</strong><small>{britishDate(nextUp?.detail || '') || 'Your next session'}</small></span>
-              <span className="v8-row-go"><AppIcon name="chevron" size={18} stroke={2.4} draw={false} /></span>
-            </Link></li>
-          </ul>
-        </div>
-      </div>
 
-      <section className="v8-home-sessions" aria-label="Recent sessions">
-        <div className="v8-section-head"><h3 className="v8-eyebrow">Recent sessions</h3><span className="v8-eyebrow">Mark, 0 to 100</span></div>
-        {recent.length === 0 ? (
-          <p className="v8-drill">Analysed sessions will appear here.</p>
-        ) : (
-          <>
-            <p className="v8-drill">Marks are estimates from the analysed clip. Footage appears only when that clip is still available.</p>
-            <ol className="v8-hist">
-              {recent.map((r) => (
-                <li key={r.id}>
-                  <Link href={r.href ?? `/sessions/r-${r.id}`} className="v8-hist-row" aria-label={`${r.date}, ${r.kind ?? 'technique'} analysis, technique mark ${r.mark} out of 100. Open the saved result`}>
-                    <span className="v8-hist-date">{r.date}<small>{r.kind ?? 'Technique'}</small></span>
-                    <span className="v8-hist-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, r.mark))}%` }} /></span>
-                    <span className="v8-num v8-hist-n">{r.mark}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
-      </section>
+        <section className="v8-home-sessions" aria-label="Recent sessions">
+          <div className="v8-section-head"><h3 className="v8-eyebrow">Recent sessions</h3><span className="v8-eyebrow">Mark, 0 to 100</span></div>
+          {recent.length === 0 ? (
+            <p className="v8-drill">Analysed sessions will appear here.</p>
+          ) : (
+            <>
+              <p className="v8-drill">Marks are estimates from the analysed clip. Footage appears only when that clip is still available.</p>
+              <ol className="v8-hist">
+                {recent.map((r) => (
+                  <li key={r.id}>
+                    <Link href={r.href ?? `/sessions/r-${r.id}`} className="v8-hist-row" aria-label={`${r.date}, ${r.kind ?? 'technique'} analysis, technique mark ${r.mark} out of 100. Open the saved result`}>
+                      <span className="v8-hist-date">{r.date}<small>{r.kind ?? 'Technique'}</small></span>
+                      <span className="v8-hist-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(100, r.mark))}%` }} /></span>
+                      <span className="v8-num v8-hist-n">{r.mark}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </section>
+      </div>
 
       <nav className="v8-home-more" aria-label="Continue">
         <Link href="/analyse"><span>Film a clip<small>One clear fix from the next analysed clip</small></span><span aria-hidden>Open</span></Link>

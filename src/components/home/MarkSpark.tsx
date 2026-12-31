@@ -3,8 +3,8 @@
 
 export function MarkSpark({ marks, label }: { marks: number[]; label: string }) {
   if (marks.length < 3) return null;
-  const w = 320;
-  const h = 120;
+  const w = 960;
+  const h = 88;
   const pad = 10;
   const lo = Math.min(...marks);
   const hi = Math.max(...marks);
@@ -17,7 +17,7 @@ export function MarkSpark({ marks, label }: { marks: number[]; label: string }) 
   const last = marks[marks.length - 1];
   return (
     <figure className="v8-spark" aria-label={`${label}. ${marks.join(', ')}. Range ${lo} to ${hi}. Latest ${last}.`}>
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-hidden>
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" role="img" aria-hidden>
         <polyline fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" points={pts.join(' ')} />
         {marks.map((m, i) => {
           const [x, y] = pts[i].split(',');
