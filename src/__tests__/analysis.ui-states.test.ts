@@ -68,6 +68,16 @@ describe('analysis result UI states', () => {
     expect(css).toContain('.app-v6 .v8-ar table td { color: #101211 !important; }');
   });
 
+  it('keeps selected lime pills in ink, including radios whose fill is rewritten to rgb', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/components/v8/v8-ivory.css'), 'utf8');
+    expect(css).toContain(':not([aria-checked="true"])');
+    expect(css).toContain('198, 255, 26');
+    expect(css).toContain('color: #0A1024 !important');
+    const client = fs.readFileSync(path.join(process.cwd(), 'src/components/analyse/AnalyseClient.tsx'), 'utf8');
+    expect(client).toContain("color: active ? '#0A1024'");
+    expect(client).not.toContain('text-[#C6FF1A]');
+  });
+
   it('stops Net Lab polling when a ball stays processing too long', () => {
     const src = fs.readFileSync(path.join(process.cwd(), 'src/components/analyse/NetLabClient.tsx'), 'utf8');
     expect(src).toContain('taking too long');

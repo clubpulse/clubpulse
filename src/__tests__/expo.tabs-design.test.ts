@@ -11,6 +11,13 @@ describe('Phone contrast on ivory', () => {
     expect(read('components/OpeningAnimation.tsx')).toMatch(/LOGO_DOTS_LIGHT/);
     expect(read('app/(tabs)/_layout.tsx')).toMatch(/rgba\(245,244,239,0.82\)/);
     expect(read('app/(tabs)/_layout.tsx')).not.toMatch(/on \? ACTIVE : \(colors\.textMuted/);
+    expect(read('app/(tabs)/_layout.tsx')).toMatch(/home-outline/);
+    expect(read('app/(tabs)/_layout.tsx')).toMatch(/people-outline/);
+    expect(read('app/(tabs)/_layout.tsx')).toMatch(/heart-outline/);
+    expect(read('app/(tabs)/_layout.tsx')).toMatch(/school-outline/);
+    expect(read('app/(tabs)/_layout.tsx')).toMatch(/analytics-outline/);
+    expect(read('app/(tabs)/_layout.tsx')).not.toMatch(/home: 'home'/);
+    expect(read('app/(tabs)/_layout.tsx')).toMatch(/Animated\.spring/);
   });
 });
 

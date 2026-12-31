@@ -1774,7 +1774,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           <p className="flex flex-wrap items-center gap-x-2">
             <span>{modeLabel(mode)} · {handLabel(hand)} · {viewLabel(viewShown.view).replace(/^./, (c) => c.toUpperCase())}</span>
             {clipLoaded() && (
-              <button type="button" onClick={() => setShowFix((v) => !v)} aria-expanded={showFix} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">Not right?</button>
+              <button type="button" onClick={() => setShowFix((v) => !v)} aria-expanded={showFix} className="font-medium text-[#10251E] underline-offset-2 hover:underline">Not right?</button>
             )}
           </p>
           {clipLoaded() && showFix && (
@@ -1939,11 +1939,11 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
               <span>{frameAt.index === null ? 'Playing' : `Frame ${frameAt.index + 1} of ${frameAt.total}${frameAt.index === frameAt.key ? ' · key position' : ''}`}</span>
               <span className="flex gap-4">
                 {frameAt.index !== null && (
-                  <button type="button" onClick={markHere} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
+                  <button type="button" onClick={markHere} className="font-medium text-[#10251E] underline-offset-2 hover:underline">
                     {mode === 'bowling' ? 'Mark a ball here' : 'Mark a shot here'}
                   </button>
                 )}
-                <button type="button" onClick={() => showFrame(frameAt.key)} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
+                <button type="button" onClick={() => showFrame(frameAt.key)} className="font-medium text-[#10251E] underline-offset-2 hover:underline">
                   Go to key position
                 </button>
               </span>
@@ -2020,7 +2020,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 <Button onClick={finishRecording}>Done</Button>
               )}
               {phase === 'ready' && !sizing && (
-                <button type="button" onClick={startSizeCheck} className="self-center text-sm font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
+                <button type="button" onClick={startSizeCheck} className="self-center text-sm font-medium text-[#10251E] underline-offset-2 hover:underline">
                   Stand in a T for 2 seconds
                 </button>
               )}
@@ -2165,7 +2165,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                 )}
                 {!hidden && weak && (
                   <p className="mt-2 text-sm leading-relaxed text-white">
-                    <Link href={`/academy/lessons/${lessonIdForMark(weak.key, mode)}`} className="font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
+                    <Link href={`/academy/lessons/${lessonIdForMark(weak.key, mode)}`} className="font-medium text-[#10251E] underline-offset-2 hover:underline">
                       Academy drill for {weak.label}
                     </Link>
                   </p>
@@ -2188,7 +2188,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                             <li key={row.key} className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm"
                               style={{ background: 'rgba(240,226,190,0.06)', border: isFix ? '1px solid rgba(198,255,26,0.5)' : '1px solid transparent' }}>
                               <span className="min-w-0 flex-1 truncate text-neutral-200">{row.label}</span>
-                              {isFix && <span className="text-xs font-semibold text-[#C6FF1A]">One fix</span>}
+                              {isFix && <span className="text-xs font-semibold text-[#10251E]">One fix</span>}
                               <span className="w-8 text-right font-semibold tabular-nums" style={{ color: scoreColour(row.score) }}>{row.score}</span>
                             </li>
                           );
@@ -2223,7 +2223,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                         {farNote && (
                           <p className="text-sm leading-relaxed text-neutral-300">
                             {farNote.startsWith(`${RECOMMENDED_LABEL}:`)
-                              ? <><span className="font-semibold text-[#C6FF1A]">{RECOMMENDED_LABEL}</span>{farNote.slice(RECOMMENDED_LABEL.length)}</>
+                              ? <><span className="font-semibold text-[#10251E]">{RECOMMENDED_LABEL}</span>{farNote.slice(RECOMMENDED_LABEL.length)}</>
                               : farNote}
                           </p>
                         )}
@@ -2240,7 +2240,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
           <p className="mb-3 text-sm text-neutral-400">{detail.confidence} confidence · player seen in {frameCount} frames</p>
           {detail.warnings.length > 0 && <p className="mb-3 text-sm text-amber-200">{detail.warnings.join(' · ')}</p>}
           {guideCardFor(detail.warnings) && (
-            <button type="button" onClick={() => openGuide(guideCardFor(detail.warnings) ?? 'angle')} className="mb-4 text-sm font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
+            <button type="button" onClick={() => openGuide(guideCardFor(detail.warnings) ?? 'angle')} className="mb-4 text-sm font-medium text-[#10251E] underline-offset-2 hover:underline">
               How to film this
             </button>
           )}
@@ -2393,7 +2393,7 @@ export function AnalyseClient({ poseOnly = false, initialTab = 'pose', onClip }:
                   </span>
                 </div>
                 {offerOptionalRetake && (
-                  <button type="button" onClick={() => void retake()} className="mt-1 text-xs font-medium text-[#C6FF1A] underline-offset-2 hover:underline">
+                  <button type="button" onClick={() => void retake()} className="mt-1 text-xs font-medium text-[#10251E] underline-offset-2 hover:underline">
                     Retake if you like
                   </button>
                 )}

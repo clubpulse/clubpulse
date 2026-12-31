@@ -857,7 +857,7 @@ body .app-v6 .v8-tab[aria-current="page"] { color: #C6FF1A; }
 }
 .app-v6 :is(.v8-studio, .v8-ar, .v8-nl, .p9c-cv) table th { color: rgba(245, 244, 239, 0.86) !important; }
 .app-v6 :is(.v8-studio, .v8-ar, .v8-nl, .p9c-cv) table td { color: #F5F4EF !important; }
-.app-v6 .v8-studio button:not([class*="bg-[#C6FF1A]"]):not([style*="background: #C6FF1A"]):not([style*="background:#C6FF1A"]):not([aria-pressed="true"]):not([data-variant="primary"]):not([data-primary]),
+.app-v6 .v8-studio button:not([class*="bg-[#C6FF1A]"]):not([style*="background: #C6FF1A"]):not([style*="background:#C6FF1A"]):not([style*="198, 255, 26"]):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-selected="true"]):not([data-variant="primary"]):not([data-primary]),
 .app-v6 .v8-studio [style*="rgba(255, 255, 255"],
 .app-v6 .v8-studio [style*="rgba(232,237,245"],
 .app-v6 .v8-studio [style*="rgba(245,244,239"],
@@ -1132,7 +1132,7 @@ body .app-v6 .v8-tab[aria-current="page"] { color: #C6FF1A; }
 .app-v6 .v8-cmp-panel .text-neutral-300 { color: #3d4440 !important; }
 
 /* Beat the older carbon-studio button rules, which still paint unselected labels ivory. */
-.app-v6 .v8-studio button:not([class*="bg-[#C6FF1A]"]):not([style*="background: #C6FF1A"]):not([style*="background:#C6FF1A"]):not([aria-pressed="true"]):not([aria-checked="true"]):not([data-variant="primary"]):not([data-primary]) {
+.app-v6 .v8-studio button:not([class*="bg-[#C6FF1A]"]):not([style*="background: #C6FF1A"]):not([style*="background:#C6FF1A"]):not([style*="198, 255, 26"]):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-selected="true"]):not([data-variant="primary"]):not([data-primary]) {
   color: #101211 !important;
   background: #ffffff;
   border-color: rgba(16, 18, 17, 0.22);
@@ -1207,6 +1207,21 @@ body .app-v6 .v8-tab[aria-current="page"] { color: #C6FF1A; }
 .app-v6 .v8-focus .v8-cue { border-left-color: #10251E; }
 .app-v6 .v8-focus[data-footage="none"] .one-fix-thumb,
 .app-v6 .v8-focus .v8-thumb-empty { background: #F5F4EF !important; color: #3d4440 !important; }
+
+/* Selected lime pills and toggles always use ink. Browsers rewrite #C6FF1A to rgb(198, 255, 26),
+   so a hex-only selector misses the Bowling/Batting and handedness radios. */
+.app-v6 .v8-studio button[aria-checked="true"],
+.app-v6 button[style*="198, 255, 26"],
+.app-v6 button[style*="background: #C6FF1A"],
+.app-v6 button[style*="background:#C6FF1A"],
+.app-v6 button[class*="bg-[#C6FF1A]"],
+.app-v6 .rewards-tab[aria-selected="true"] {
+  color: #0A1024 !important;
+}
+.app-v6 .v8-studio .text-\[\#C6FF1A\],
+.app-v6 .v8-studio .text-\[\#c6ff1a\] {
+  color: #10251E !important;
+}
 .app-v6 .v8-home-split { display: grid; gap: 24px; }
 @media (min-width: 1100px) {
   .app-v6 .v8-home-split { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start; }

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Tabs, useRouter, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRoles } from '../../hooks/useRoles';
 import { useViewRole } from '../../hooks/useViewRole';
 import { Wide, WideWithSwipeBack } from '../../components/Wide';
+import { useReducedMotion } from '../../components/Magic';
 import { ROLE_TAB_NAMES, tabsFor, type TabIcon } from '../../lib/roleTabs';
 import { colors, display } from '../../constants/theme';
 import { api } from '../../lib/api';
@@ -18,18 +19,33 @@ const IDLE = 'rgba(245,244,239,0.82)';
 
 const HIDDEN = ['coaching', 'shifts', 'games', 'profile', 'wallet', 'marketplace', 'companion'];
 
+// Outline glyphs, the same line weight as the in-page icons. Filled Ionicons read as emoji.
 const ICONS: Record<TabIcon, keyof typeof Ionicons.glyphMap> = {
-  home: 'home',
-  analytics: 'analytics',
-  people: 'people',
-  heart: 'heart',
-  school: 'school',
-  film: 'film',
-  chat: 'chatbubbles',
-  calendar: 'calendar',
-  shield: 'shield',
-  'shield-checkmark': 'shield-checkmark',
+  home: 'home-outline',
+  analytics: 'analytics-outline',
+  people: 'people-outline',
+  heart: 'heart-outline',
+  school: 'school-outline',
+  film: 'film-outline',
+  chat: 'chatbubbles-outline',
+  calendar: 'calendar-outline',
+  shield: 'shield-outline',
+  'shield-checkmark': 'shield-checkmark-outline',
 };
+
+function TabGlyph({ name, color, on }: { name: keyof typeof Ionicons.glyphMap; color: string; on: boolean }) {
+  const reduced = useReducedMotion();
+  const scale = useRef(new Animated.Value(on ? 1.08 : 1)).current;
+  useEffect(() => {
+    if (reduced) { scale.setValue(1); return; }
+    Animated.spring(scale, { toValue: on ? 1.08 : 1, friction: 7, tension: 140, useNativeDriver: true }).start();
+  }, [on, reduced, scale]);
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Ionicons name={name} color={color} size={22} />
+    </Animated.View>
+  );
+}
 
 function RoleTabBar({ state, navigation }: { state: { index: number; routes: Array<{ key: string; name: string }> }; navigation: { navigate: (name: string) => void } }) {
   const insets = useSafeAreaInsets();
@@ -72,7 +88,7 @@ function RoleTabBar({ state, navigation }: { state: { index: number; routes: Arr
             style={({ pressed }) => [styles.item, pressed && { opacity: 0.6 }]}
           >
             <View>
-              <Ionicons name={ICONS[tab.icon]} color={on ? ACTIVE : IDLE} size={22} />
+              <TabGlyph name={ICONS[tab.icon]} color={on ? ACTIVE : IDLE} on={on} />
               {n > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{n}</Text></View>}
             </View>
             <Text style={[styles.label, { color: on ? ACTIVE : IDLE }]} numberOfLines={1}>{tab.title}</Text>
