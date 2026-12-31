@@ -5,6 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { renderReportPdf } from '../../src/lib/reports/document';
 import { analysisReport, measureOnStill, netLabReport, parentReport, progressReport, squadReport } from '../../src/lib/reports/builders';
+import { wellnessReport } from '../../src/lib/reports/wellness';
+import { FIXTURE_WELLNESS_ENOUGH, FIXTURE_WELLNESS_JUNIOR, FIXTURE_WELLNESS_SHORT } from '../../src/lib/reports/fixtures';
 import { sessionProgressOf, sessionProgressReport } from '../../src/lib/reports/session-progress';
 import { FIXTURE_CLIPS, FIXTURE_NET_LAB, FIXTURE_SQUAD, fixtureClip } from '../../src/lib/reports/fixtures';
 
@@ -85,10 +87,14 @@ async function main() {
       worstStill: { label: 'Ball on bat', jpeg: prev, caption: 'Worst ball. Ball on bat.', measure: measureOnStill('Ball on bat', FIXTURE_CLIPS[1].metrics) },
     }),
     sessionProgressReport({ playerName: 'Alex Player', progress: sessionProgressOf(FIXTURE_CLIPS.slice(0, 2), 'c5') }),
+    wellnessReport(FIXTURE_WELLNESS_ENOUGH),
+    wellnessReport(FIXTURE_WELLNESS_SHORT),
+    wellnessReport(FIXTURE_WELLNESS_JUNIOR),
   ];
   const names = [
     'analysis', 'analysis-empty', 'progress', 'progress-long', 'progress-empty', 'net-lab', 'net-lab-empty', 'net-lab-no-speed',
     'squad', 'squad-empty', 'parent', 'parent-empty', 'session-progress', 'session-progress-short',
+    'wellness-enough', 'wellness-short', 'wellness-junior',
   ];
   for (let i = 0; i < docs.length; i += 1) {
     const file = join(out, `${names[i]}.pdf`);

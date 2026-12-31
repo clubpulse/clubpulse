@@ -8,7 +8,7 @@ import { AppRouteSkeleton } from '@/components/layout/AppRouteSkeleton';
 // the app. The session lookup sits behind Suspense so a click onto Clip paints the skeleton at once.
 export default function AnalyseLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-screen" style={{ background: '#0A1024' }}><AppRouteSkeleton /></div>}>
+    <Suspense fallback={<div className="min-h-screen" style={{ background: '#F5F4EF' }}><AppRouteSkeleton /></div>}>
       <AnalyseReady>{children}</AnalyseReady>
     </Suspense>
   );

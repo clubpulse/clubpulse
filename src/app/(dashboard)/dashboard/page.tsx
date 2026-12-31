@@ -118,7 +118,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ) : null}
         </>
       ) : (
-        <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '26px', color: '#fff', margin: '4px 0 6px', letterSpacing: '-0.3px' }}>
+        <h1 style={{ fontFamily: SYNE, fontWeight: 800, fontSize: '26px', color: '#0A1024', margin: '4px 0 6px', letterSpacing: '-0.3px' }}>
           {greeting}, {name}
         </h1>
       )}

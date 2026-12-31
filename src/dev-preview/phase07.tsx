@@ -8,6 +8,7 @@ import { featuredBite } from '@/lib/academy/cricket-iq';
 import { CheckIn } from '@/components/wellness/v1/CheckIn';
 import { SupportCard, WellnessFrame } from '@/components/wellness/v1/WellnessFrame';
 import { TrendChart } from '@/components/wellness/TrendChart';
+import { WellnessReportCard } from '@/components/wellness/WellnessReportCard';
 import { Feed } from '@/components/community/Feed';
 import { ClosedNotice } from '@/components/community/ui';
 import { JuniorHold } from '@/components/community/JuniorHold';
@@ -81,6 +82,7 @@ export function WellnessOverviewPreview({ state }: { state: 'checked-in' | 'empt
         <div className="wellness-overview">
           <CheckIn initial={state === 'checked-in' ? { sleep: 4, mood: 4, soreness: 2, stress: 3 } : null} />
           <TrendChart days={days} rows={state === 'checked-in' ? rows : []} today="2026-12-14" />
+          <WellnessReportCard junior={false} hasData={state === 'checked-in'} />
         </div>
         <SupportCard />
       </WellnessFrame>

@@ -9,6 +9,8 @@ import { HomeTabs, type HomeSeg } from '@/components/home/HomeTabs';
 import { AppRouteSkeleton } from '@/components/layout/AppRouteSkeleton';
 import { defaultOneFix, whyBullets } from '@/lib/coach/one-fix';
 import { fixtures } from './fixtures';
+import { HomeGreeting } from '@/components/home/HomeGreeting';
+import { ROLE_PAGES } from '@/lib/nav/role-pages';
 
 const Label = ({ children }: { children: ReactNode }) => (
   <p style={{ margin: '0 0 8px', fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#10251E', fontFamily: 'Inter, sans-serif' }}>Synthetic fixture: {children}</p>
@@ -30,7 +32,7 @@ const history = [
 ];
 const populated = {
   firstName: 'Sample', weekday: 'Tuesday', thought: 'Watch the ball, not the bowler.',
-  fix: { card, bullets: whyBullets(card, null), chips: ['Mark 72', 'Up 3'] },
+  fix: { card, bullets: whyBullets(card, null), chips: ['Mark 72', 'Up 3 from last session'] },
   thumb: null, footage: 'unavailable' as const, poster: '/site/media/net-clip-pose.png',
   sessions: 3, scoresThisWeek: 85, nextUp: { title: 'Next match v Sample CC', detail: '2027-01-09', href: '/availability' },
   marks: [64, 69, 72],
@@ -41,7 +43,7 @@ const empty = { ...populated, fix: null, footage: 'none' as const, poster: null,
 
 export function TodayPreview({ state }: { state: 'populated' | 'empty' | 'pending' }) {
   const label = state === 'empty' ? 'first-time player, no clips yet' : state === 'pending' ? 'synthetic values; analysis still running' : 'synthetic values; analysis complete, footage unavailable';
-  return <Box label={label}><div className="pa"><TodayView {...(state === 'empty' ? empty : state === 'pending' ? pending : populated)} /></div></Box>;
+  return <Box label={label}><HomeGreeting greeting="Good evening, Sample" role="player" pages={[ROLE_PAGES.player]} /><div className="pa"><TodayView {...(state === 'empty' ? empty : state === 'pending' ? pending : populated)} /></div></Box>;
 }
 export function ProgressPreview({ state }: { state: 'populated' | 'empty' }) {
   return (
@@ -62,6 +64,7 @@ export function SchedulePreview({ state }: { state: 'populated' | 'empty' }) {
 export function HomePreview({ initial = 'today' as HomeSeg }) {
   return (
     <Box label="Home with Today, Progress and Schedule fixtures">
+      <HomeGreeting greeting="Good evening, Sample" role="player" pages={[ROLE_PAGES.player]} />
       <HomeTabs initial={initial}
         today={<TodayView {...populated} />}
         progress={<ProgressView fixture mark={{ value: 72, delta: 3, fixLabel: 'Front foot' }} clipCount={9} sessions={history} marks={[64, 69, 72]} />}

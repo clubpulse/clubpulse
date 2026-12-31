@@ -78,7 +78,7 @@ describe('Community hub', () => {
     expect(view).toContain('motion="none"');
     expect(view).not.toContain('--tile\': pillar.from');
     expect(read('src/components/community/XiFantasyCard.tsx')).toContain('#94A3B8');
-    expect(read('src/components/layout/app-v6.css')).toContain('max-width: 1080px');
+    expect(read('src/components/layout/app-v6.css')).toContain('max-width: 1280px');
   });
 });
 

@@ -13,6 +13,8 @@ import { api } from '../../lib/api';
 // Screens that stay in the navigator so Home and the pillars can open them, but never sit on the footer.
 // The active tab always reads in brand Lime on the dark footer, whichever role is being viewed.
 const ACTIVE = colors.brandPrimary as string;
+// Unselected tabs sit on navy. Ivory at 82% meets WCAG AA for the 12px labels and the icons.
+const IDLE = 'rgba(245,244,239,0.82)';
 
 const HIDDEN = ['coaching', 'shifts', 'games', 'profile', 'wallet', 'marketplace', 'companion'];
 
@@ -70,10 +72,10 @@ function RoleTabBar({ state, navigation }: { state: { index: number; routes: Arr
             style={({ pressed }) => [styles.item, pressed && { opacity: 0.6 }]}
           >
             <View>
-              <Ionicons name={ICONS[tab.icon]} color={on ? ACTIVE : (colors.textMuted as string)} size={22} />
+              <Ionicons name={ICONS[tab.icon]} color={on ? ACTIVE : IDLE} size={22} />
               {n > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{n}</Text></View>}
             </View>
-            <Text style={[styles.label, { color: on ? ACTIVE : (colors.textMuted as string) }]} numberOfLines={1}>{tab.title}</Text>
+            <Text style={[styles.label, { color: on ? ACTIVE : IDLE }]} numberOfLines={1}>{tab.title}</Text>
           </Pressable>
         );
       })}

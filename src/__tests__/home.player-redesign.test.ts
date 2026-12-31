@@ -118,6 +118,10 @@ describe('Today view', () => {
     expect(today).toContain('v8-list');
     expect(today).toContain('Recent sessions');
     expect(today).toContain('v8-home-sessions');
+    expect(today).not.toContain('EditorialPhoto');
+    expect(today).not.toContain('Today at the club');
+    expect(today).not.toContain('Stock photograph');
+    expect(fix).not.toContain('Footage unavailable for this analysis.');
     expect(today).toContain('/sessions/r-');
     expect(today).toContain('describeKind');
   });

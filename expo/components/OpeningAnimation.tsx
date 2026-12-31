@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
-import { LOGO_BOX, LOGO_DOTS } from '../constants/logoDots';
+import { LOGO_BOX } from '../constants/logoDots';
+import { LOGO_DOTS_LIGHT } from '../constants/logoDotsLight';
 import { colors } from '../constants/theme';
 
 /*
@@ -57,8 +58,8 @@ export function OpeningAnimation({ ready, onDone }: Props) {
     const c0x = LOGO_BOX.x + LOGO_BOX.size / 2, c0y = LOGO_BOX.y + LOGO_BOX.size / 2;
     const reach = Math.max(w, h);
     const out: Array<{ key: string; dia: number; color: string; tx: any; ty: any; sc: any; op: any }> = [];
-    LOGO_DOTS.forEach(([x, y, r, color], i) => {
-      const dly = (i / LOGO_DOTS.length) * 0.6;
+    LOGO_DOTS_LIGHT.forEach(([x, y, r, color], i) => {
+      const dly = (i / LOGO_DOTS_LIGHT.length) * 0.6;
       const lag = rnd(i, 1) * 0.3;
       const dia = Math.max(1, 2 * r * unit);
       const sa = rnd(i, 2) * Math.PI * 2, sd = rnd(i, 3);

@@ -18,7 +18,7 @@
 /* Top bar, aligned with the desktop content canvas */
 .app-v6 .app-topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 14px 32px; background: #0A1024; border-bottom: 1px solid rgba(255,255,255,.1); }
 @media (min-width: 768px) {
-  .app-v6 .app-topbar { padding-left: max(32px, calc((100% - 1080px) / 2 + 32px)); padding-right: max(32px, calc((100% - 1080px) / 2 + 32px)); }
+  .app-v6 .app-topbar { padding-left: max(32px, calc((100% - 1280px) / 2 + 32px)); padding-right: max(32px, calc((100% - 1280px) / 2 + 32px)); }
 }
 .app-v6 .app-account { cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 4px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: #121A36; color: #fff; font-family: inherit; }
 .app-v6 .app-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; color: #0A1024; display: grid; place-items: center; font-family: var(--font-syne), 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; }
@@ -35,8 +35,8 @@
 .app-v6 .app-mark { display: none; flex: none; }
 @media (max-width: 767px) { .app-v6 .app-mark { display: block; } }
 
-/* Content column: a calm 1080px canvas on desktop, full width on a phone */
-.app-v6 .app-content { width: 100%; max-width: 1080px; margin-inline: auto; padding: 32px; display: flex; flex-direction: column; gap: 18px; }
+/* Content column: a 1280px canvas on desktop, full width on a phone */
+.app-v6 .app-content { width: 100%; max-width: 1280px; margin-inline: auto; padding: 32px; display: flex; flex-direction: column; gap: 18px; }
 
 /* Home: one grid, two columns on desktop. Blocks are the design's cards. */
 .app-v6 .app-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: stretch; max-width: none; }

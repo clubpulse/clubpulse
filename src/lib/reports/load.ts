@@ -10,13 +10,15 @@ import { ballDetailOf } from '@/lib/analysis/session-detail';
 import { oneFixOf } from '@/lib/coach/simple-read';
 import { readSession } from '@/lib/net-lab/service';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { CONFIRMED_COACH_BOOKING_STATUSES, coachMaySeeStudent, ownOrDeny, parentMaySeeChild, squadPlayersFromBookings, stillsAllowed, stillsJuniorFromLock, type Access } from './access';
+import { CONFIRMED_COACH_BOOKING_STATUSES, coachMaySeeStudent, ownOrDeny, parentMaySeeChild, squadPlayersFromBookings, stillsAllowed, stillsJuniorFromLock, wellnessReportAccess, type Access } from './access';
 import { analysisReport, keyStillOf, measureOnStill, netLabReport, parentReport, progressReport, squadReport, stillsForReport, type ProgressClip, type SquadRow } from './builders';
 import { clipsFromRows } from './clips';
 import { sessionClipsOf, sessionProgressOf, sessionProgressReport } from './session-progress';
 import { STILL_KEYS, STILLS_BUCKET, stillsOf, type StillKey } from './stills';
 import { dayLabel } from './text';
 import type { ReportDoc, ReportStill } from './model';
+import { WELLNESS_WINDOW_DAYS, wellnessReport, type WellnessCheckIn, type WellnessRecoveryDay } from './wellness';
+import { lastDays } from '@/lib/wellness/trend';
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -292,4 +294,90 @@ export async function loadSessionProgressReport(opts: {
       return doc;
     })(),
   };
+}
+
+async function wellnessRows(admin: Admin, userId: string, from: string, to: string) {
+  const [{ data: checks }, { data: recovery }, { data: ticks }, { data: clips }] = await Promise.all([
+    admin.from('wellness_readiness').select('check_date, sleep, mood, soreness, stress').eq('user_id', userId).gte('check_date', from).lte('check_date', to).order('check_date'),
+    admin.from('wellness_recovery').select('log_date, soreness').eq('user_id', userId).gte('log_date', from).lte('log_date', to),
+    admin.from('wellness_checklist_ticks').select('check_date').eq('user_id', userId).gte('check_date', from).lte('check_date', to),
+    admin.from('analysis_results').select('created_at').eq('user_id', userId).eq('analysis_type', 'pose').gte('created_at', `${from}T00:00:00Z`).lte('created_at', `${to}T23:59:59Z`),
+  ]);
+  const checkIns: WellnessCheckIn[] = ((checks ?? []) as Array<{ check_date: string; sleep: number; mood: number; soreness: number; stress: number }>).map((r) => ({
+    date: r.check_date, sleep: r.sleep, mood: r.mood, soreness: r.soreness, stress: r.stress,
+  }));
+  const recoveryRows: WellnessRecoveryDay[] = ((recovery ?? []) as Array<{ log_date: string; soreness: number | null }>).map((r) => ({ date: r.log_date, soreness: r.soreness }));
+  const trainingDays = [...new Set(((clips ?? []) as Array<{ created_at: string }>).map((r) => r.created_at.slice(0, 10)))];
+  return { checkIns, recovery: recoveryRows, routineTicks: (ticks ?? []).length, trainingDays };
+}
+
+export async function loadWellnessReport(opts: { viewerId: string; childId?: string | null }): Promise<{ access: Access; doc?: ReportDoc; hasData?: boolean }> {
+  const admin = createAdminClient();
+  const today = ukToday();
+  const from = lastDays(today, WELLNESS_WINDOW_DAYS * 2)[0];
+  let subjectId = opts.viewerId;
+  let reader: 'player' | 'guardian' = 'player';
+  let name = await displayName(admin, opts.viewerId);
+  const viewerLock = await accountLockFor(admin, opts.viewerId);
+  const { data: coachProfile } = await admin.from('coach_profiles').select('id').eq('user_id', opts.viewerId).limit(1);
+  const viewerIsCoach = ((coachProfile ?? []) as unknown[]).length > 0;
+
+  if (opts.childId) {
+    const link = await parentLink(admin, opts.viewerId, opts.childId);
+    const parent = parentMaySeeChild({ parentId: opts.viewerId, childId: opts.childId, verified: link.verified, linkedUserId: link.child?.linked_user_id ?? null });
+    if (!parent.ok) return { access: parent };
+    subjectId = parent.subjectId;
+    const childLock = await accountLockFor(admin, subjectId);
+    const access = wellnessReportAccess({
+      viewerId: opts.viewerId,
+      subjectId,
+      subjectJunior: childLock.junior,
+      viewerIsCoach: false,
+      parentVerified: true,
+    });
+    if (!access.ok) return { access };
+    reader = 'guardian';
+    name = link.child?.first_name ?? 'Junior';
+  } else {
+    const access = wellnessReportAccess({
+      viewerId: opts.viewerId,
+      subjectId: opts.viewerId,
+      subjectJunior: viewerLock.junior,
+      viewerIsCoach,
+      parentVerified: false,
+    });
+    if (!access.ok) return { access };
+  }
+
+  const subjectLock = await accountLockFor(admin, subjectId);
+  const split = lastDays(today, WELLNESS_WINDOW_DAYS)[0];
+  const all = await wellnessRows(admin, subjectId, from, today);
+  const current = {
+    checkIns: all.checkIns.filter((r) => r.date >= split),
+    recovery: all.recovery.filter((r) => r.date >= split),
+    trainingDays: all.trainingDays.filter((d) => d >= split),
+  };
+  const previous = {
+    checkIns: all.checkIns.filter((r) => r.date < split),
+    recovery: all.recovery.filter((r) => r.date < split),
+    trainingDays: all.trainingDays.filter((d) => d < split),
+  };
+  const { count: currentTicks } = await admin.from('wellness_checklist_ticks').select('check_date', { count: 'exact', head: true }).eq('user_id', subjectId).gte('check_date', split).lte('check_date', today);
+  const { count: previousTicks } = await admin.from('wellness_checklist_ticks').select('check_date', { count: 'exact', head: true }).eq('user_id', subjectId).gte('check_date', from).lt('check_date', split);
+  const doc = wellnessReport({
+    playerName: name,
+    today,
+    junior: subjectLock.junior,
+    reader,
+    checkIns: current.checkIns,
+    previousCheckIns: previous.checkIns,
+    recovery: current.recovery,
+    previousRecovery: previous.recovery,
+    routineTicks: currentTicks ?? 0,
+    previousRoutineTicks: previousTicks ?? 0,
+    trainingDays: current.trainingDays,
+    previousTrainingDays: previous.trainingDays,
+  });
+  doc.confidential = subjectLock.junior;
+  return { access: { ok: true, subjectId }, doc, hasData: current.checkIns.length > 0 || current.recovery.length > 0 };
 }

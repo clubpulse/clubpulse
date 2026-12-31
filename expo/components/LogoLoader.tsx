@@ -4,7 +4,8 @@
 
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, View, type StyleProp, type ViewStyle } from 'react-native';
-import { LOGO_BOX, LOGO_DOTS } from '../constants/logoDots';
+import { LOGO_BOX } from '../constants/logoDots';
+import { LOGO_DOTS_LIGHT } from '../constants/logoDotsLight';
 import { useReducedMotion } from './Magic';
 
 const SECTORS = 8;
@@ -16,7 +17,7 @@ type Dot = { x: number; y: number; r: number; color: string };
 // Which sector of the ring each dot sits in, worked out once
 const GROUPS: Dot[][] = (() => {
   const g: Dot[][] = Array.from({ length: SECTORS + 1 }, () => []);
-  for (const [x, y, r, color] of LOGO_DOTS) {
+  for (const [x, y, r, color] of LOGO_DOTS_LIGHT) {
     if (isLime(color)) { g[SECTORS].push({ x, y, r, color }); continue; }
     const a = (Math.atan2(y - CY, x - CX) + Math.PI) / (2 * Math.PI);
     g[Math.min(SECTORS - 1, Math.floor(a * SECTORS))].push({ x, y, r, color });

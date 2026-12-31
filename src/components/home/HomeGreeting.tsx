@@ -45,9 +45,9 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
 
   return (
     <div className="app-hide-in-app pa-identity" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-    <span className="app-mark"><BrandLogo variant="symbol" height={40} /></span>
+    <span className="app-mark"><BrandLogo variant="symbol" tone="light" height={40} /></span>
     <div ref={box} style={{ position: 'relative', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <h1 style={{ order: 2, fontFamily: SYNE, fontWeight: 800, fontSize: '24px', color: '#fff', margin: 0, letterSpacing: '-0.02em' }}>{greeting}</h1>
+      <h1 style={{ order: 2, fontFamily: SYNE, fontWeight: 800, fontSize: '24px', color: '#0A1024', margin: 0, letterSpacing: '-0.02em' }}>{greeting}</h1>
       {current && pages.length > 1 ? (
         <>
           <button
@@ -60,7 +60,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
             style={{
               order: 1, alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 0', minHeight: '28px',
               background: 'none', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: 500,
-              color: 'rgba(255,255,255,0.75)',
+              color: '#3d4440',
             }}
           >
             {current.title}
@@ -101,7 +101,7 @@ export function HomeGreeting({ greeting, role, pages }: { greeting: string; role
           )}
         </>
       ) : current ? (
-        <p className="pa-role" style={{ order: 1, margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.75)' }}>{current.title}</p>
+        <p className="pa-role" style={{ order: 1, margin: 0, fontSize: '13px', color: '#3d4440' }}>{current.title}</p>
       ) : null}
     </div>
     </div>
