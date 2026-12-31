@@ -328,13 +328,13 @@ export function estimateSpeed(
     }
   }
   if (release === null) {
-    // First stretch (up to three sightings), average speed, then work back to the start of it
-    const stretch = Math.min(3, early.length) - 1;
-    const seconds = ts[stretch];
-    if (seconds <= 0) return null;
-    let metres = 0;
-    for (let i = 1; i <= stretch; i++) metres += Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
-    release = Math.expm1(DRAG_K_PER_M * metres) / (DRAG_K_PER_M * seconds);
+    // Instantaneous speed at the first sighting: the first interval, not an average of the flight.
+    const seconds = ts[1] - ts[0];
+    if (!(seconds > 0)) return null;
+    const metres = Math.hypot(xs[1] - xs[0], ys[1] - ys[0]);
+    const mid = metres / seconds;
+    // Air has already slowed the ball across that interval. Put back half the drag so the figure is the speed at release.
+    release = mid + DRAG_K_PER_M * mid * mid * (seconds / 2);
   }
   const kph = release * MS_TO_KPH;
   if (!Number.isFinite(kph) || kph < SPEED_RANGE_KPH[0] || kph > SPEED_RANGE_KPH[1]) return null;

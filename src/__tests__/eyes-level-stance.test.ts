@@ -41,7 +41,7 @@ describe('batting eyes level is judged at stance', () => {
     const contactish = frames.filter((_, i) => times[i] >= 1.1);
     expect(stance.every((lm) => !contactish.includes(lm) || times[frames.indexOf(lm)] <= 0.8)).toBe(true);
 
-    const metrics = analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times);
+    const metrics = analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times, undefined, undefined, { bat: null, stanceFrom: 0, liftAt: 0.7, contactTime: 1.2 });
     const level = metrics?.find((m) => m.key === 'headLevel');
     expect(level?.label).toBe('Eyes level at stance');
     expect(level?.excused).not.toBe(true);
@@ -65,12 +65,14 @@ describe('batting eyes level is judged at stance', () => {
       lookDown: t >= 1.2,
       handsY: t < 0.7 ? 0.55 : t < 1.1 ? 0.32 : 0.62,
     }));
-    const metrics = analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times);
+    const metrics = analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times, undefined, undefined, { bat: null, stanceFrom: 0, liftAt: 0.7, contactTime: 1.2, ball: { x: 0.5, y: 0.62 } });
     const level = metrics?.find((m) => m.key === 'headLevel');
     const eyes = metrics?.find((m) => m.key === 'eyesOnBall');
     expect(level?.value ?? 99).toBeLessThan(8);
     expect(eyes?.label).toBe('Eyes on the ball at contact');
     expect(eyes?.excused).not.toBe(true);
     expect(eyes?.score ?? 0).toBeGreaterThan(60);
+    const noBall = analyse(frames, 'batting', 'right', W, H, 'drive', 'front', times, undefined, undefined, { bat: null, stanceFrom: 0, liftAt: 0.7, contactTime: 1.2 });
+    expect(noBall?.find((m) => m.key === 'eyesOnBall')?.excused).toBe(true);
   });
 });

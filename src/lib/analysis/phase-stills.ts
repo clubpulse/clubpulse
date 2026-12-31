@@ -72,11 +72,6 @@ export function bowlingPhaseTimes(frames: Landmark[][], times: number[], hand: H
     });
     if (moved) { runup = i; break; }
   }
-  if (runup < 0) {
-    for (let i = 0; i < until; i++) {
-      if (ANKLES.some((a) => ankleY(frames[i], a) !== null)) { runup = i; break; }
-    }
-  }
   const follow = Math.min(frames.length - 1, release + 6);
   const out: PhaseTime[] = [];
   if (runup >= 0) out.push({ key: 'runup', label: 'Run-up', time: times[runup] as number });
