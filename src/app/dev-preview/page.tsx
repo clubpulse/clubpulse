@@ -1,8 +1,10 @@
 import Link from 'next/link';
-import { AUDIENCES } from '@/dev-preview/fixtures';
-import { SCREENS } from '@/dev-preview/screens';
+import { requireDevPreview } from '@/dev-preview/require';
 
-export default function Index() {
+export default async function Index() {
+  requireDevPreview();
+  const { AUDIENCES } = await import('@/dev-preview/fixtures');
+  const { SCREENS } = await import('@/dev-preview/screens');
   return (
     <main style={{ padding: 24, fontFamily: 'Inter, sans-serif' }}>
       <h1>Preview index</h1>

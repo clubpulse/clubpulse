@@ -69,5 +69,7 @@ describe('phase stills', () => {
   it('hides junior stills from a coach or parent without photo consent', () => {
     expect(stillsAllowed({ junior: true, photoConsent: false, viewer: 'parent' })).toBe(false);
     expect(stillsAllowed({ junior: true, photoConsent: true, viewer: 'coach' })).toBe(true);
+    expect(stillsAllowed({ junior: null, photoConsent: true, viewer: 'coach' })).toBe(true);
+    expect(stillsAllowed({ junior: null, photoConsent: false, viewer: 'coach' })).toBe(false);
   });
 });

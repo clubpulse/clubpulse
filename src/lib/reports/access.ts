@@ -43,8 +43,36 @@ export function parentMaySeeChild(input: {
   return { ok: true, subjectId: input.linkedUserId };
 }
 
-export function stillsAllowed(input: { junior: boolean; photoConsent: boolean | null; viewer: 'player' | 'coach' | 'parent' }): boolean {
+/** Confirmed relationship for coach reports: pending, cancelled and no-show bookings do not count. */
+export const CONFIRMED_COACH_BOOKING_STATUSES = ['confirmed', 'completed'] as const;
+
+export function isConfirmedCoachBooking(status: string): boolean {
+  return status === 'confirmed' || status === 'completed';
+}
+
+export function squadPlayersFromBookings(
+  bookings: Array<{ player_user_id: string; status: string }>,
+): Array<{ playerId: string; sessions: number }> {
+  const confirmed = bookings.filter((b) => isConfirmedCoachBooking(b.status));
+  const ids = [...new Set(confirmed.map((b) => b.player_user_id))];
+  return ids.map((playerId) => ({
+    playerId,
+    sessions: confirmed.filter((b) => b.player_user_id === playerId).length,
+  }));
+}
+
+/**
+ * Junior flag for stills. Unknown age is not treated as an adult: a missing date of birth stays closed
+ * unless a club has already marked every active membership adult.
+ */
+export function stillsJuniorFromLock(lock: { junior: boolean; locked: boolean; reason: string | null }): boolean | null {
+  if (lock.junior) return true;
+  if (lock.reason === 'needs_dob' && lock.locked) return null;
+  return false;
+}
+
+export function stillsAllowed(input: { junior: boolean | null; photoConsent: boolean | null; viewer: 'player' | 'coach' | 'parent' }): boolean {
   if (input.viewer === 'player') return true;
-  if (!input.junior) return true;
+  if (input.junior === false) return true;
   return input.photoConsent === true;
 }

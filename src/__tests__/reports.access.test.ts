@@ -1,4 +1,4 @@
-import { coachMaySeeStudent, ownOrDeny, parentMaySeeChild, stillsAllowed } from '@/lib/reports/access';
+import { coachMaySeeStudent, ownOrDeny, parentMaySeeChild, squadPlayersFromBookings, stillsAllowed, stillsJuniorFromLock } from '@/lib/reports/access';
 
 describe('report access control', () => {
   it('lets a player download only their own report', () => {
@@ -27,5 +27,35 @@ describe('report access control', () => {
     expect(stillsAllowed({ junior: true, photoConsent: false, viewer: 'coach' })).toBe(false);
     expect(stillsAllowed({ junior: true, photoConsent: true, viewer: 'parent' })).toBe(true);
     expect(stillsAllowed({ junior: true, photoConsent: false, viewer: 'player' })).toBe(true);
+    expect(stillsAllowed({ junior: true, photoConsent: true, viewer: 'coach' })).toBe(true);
+    expect(stillsAllowed({ junior: false, photoConsent: false, viewer: 'coach' })).toBe(true);
+  });
+
+  it('fails closed for stills when age or consent is unknown', () => {
+    expect(stillsJuniorFromLock({ junior: false, locked: true, reason: 'needs_dob' })).toBeNull();
+    expect(stillsJuniorFromLock({ junior: false, locked: false, reason: 'needs_dob' })).toBe(false);
+    expect(stillsJuniorFromLock({ junior: true, locked: true, reason: 'needs_parent' })).toBe(true);
+    expect(stillsAllowed({ junior: null, photoConsent: true, viewer: 'coach' })).toBe(true);
+    expect(stillsAllowed({ junior: null, photoConsent: false, viewer: 'coach' })).toBe(false);
+    expect(stillsAllowed({ junior: null, photoConsent: null, viewer: 'parent' })).toBe(false);
+    expect(stillsAllowed({ junior: true, photoConsent: null, viewer: 'coach' })).toBe(false);
+    expect(stillsAllowed({ junior: null, photoConsent: null, viewer: 'player' })).toBe(true);
+  });
+
+  it('counts only confirmed or completed bookings for a squad report', () => {
+    expect(squadPlayersFromBookings([
+      { player_user_id: 'p-confirmed', status: 'confirmed' },
+      { player_user_id: 'p-completed', status: 'completed' },
+      { player_user_id: 'p-pending', status: 'pending' },
+      { player_user_id: 'p-noshow', status: 'no_show' },
+      { player_user_id: 'p-cancelled', status: 'cancelled' },
+      { player_user_id: 'p-confirmed', status: 'completed' },
+      { player_user_id: 'p-mixed', status: 'pending' },
+      { player_user_id: 'p-mixed', status: 'confirmed' },
+    ])).toEqual([
+      { playerId: 'p-confirmed', sessions: 2 },
+      { playerId: 'p-completed', sessions: 1 },
+      { playerId: 'p-mixed', sessions: 1 },
+    ]);
   });
 });

@@ -9,7 +9,7 @@ import { SessionReportView } from '@/components/sessions/SessionReportView';
 import { clipsFromRows } from '@/lib/reports/clips';
 import { sessionProgressOf } from '@/lib/reports/session-progress';
 import { signedStillsFor } from '@/lib/reports/signed-stills';
-import { stillsAllowed } from '@/lib/reports/access';
+import { stillsAllowed, stillsJuniorFromLock } from '@/lib/reports/access';
 import { accountLockFor } from '@/lib/account/lock';
 import { keyPhaseFor } from '@/lib/reports/stills';
 
@@ -36,7 +36,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   const admin = createAdminClient();
   const lock = await accountLockFor(admin, loaded.ownerId);
   const { data: child } = await admin.from('child_profiles').select('photo_consent').eq('linked_user_id', loaded.ownerId).maybeSingle();
-  const allowStills = stillsAllowed({ junior: lock.junior, photoConsent: (child?.photo_consent as boolean | null) ?? null, viewer: loaded.viewer === 'coach' ? 'coach' : 'player' });
+  const allowStills = stillsAllowed({ junior: stillsJuniorFromLock(lock), photoConsent: (child?.photo_consent as boolean | null) ?? null, viewer: loaded.viewer === 'coach' ? 'coach' : 'player' });
   const currentRow = (pose ?? []).find((r) => (r as { id: string }).id === currentId) as { result_json?: unknown } | undefined;
   const currentStills = await signedStillsFor(currentRow?.result_json, allowStills);
   const key = keyPhaseFor(progress?.current.mode);
