@@ -64,7 +64,7 @@ export function AboutView() {
               ))}
             </ul>
           </Reveal>
-          <p className="pub-caption" style={{ marginTop: 32 }}>Media credits: photographs on this site come from the Pexels free library, by aksinfo7 universe, Imtiaz Ahmed, Manoj Poosam and Riccardo Parretti. The aerial film is stock footage by Radds, from Pixabay. The people and places shown are not SHIFTUP members or clubs and do not endorse SHIFTUP.</p>
+          <p className="pub-caption" style={{ marginTop: 32 }}>Media credits: photographs on this site come from the Pexels free library, by aksinfo7 universe, Imtiaz Ahmed, Manoj Poosam, Riccardo Parretti and Steward Masweneng. The aerial film is stock footage by Radds, from Pixabay. The people and places shown are not SHIFTUP members or clubs and do not endorse SHIFTUP.</p>
         </Wrap>
       </Band>
 
