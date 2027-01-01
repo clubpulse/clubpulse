@@ -8,6 +8,8 @@ import { Screen } from '../components/Screen';
 import { GlowCard } from '../components/Magic';
 import { summary } from '../lib/wellness';
 import { colors, fonts, radius, spacing } from '../constants/theme';
+import { useRoles } from '../hooks/useRoles';
+import { ADULT_CHECKIN_NOTICE, JUNIOR_CHECKIN_NOTICE } from '../../src/lib/wellness/privacy-copy';
 
 const QUESTIONS = [
   { key: 'sleep', label: 'How did you sleep?', options: [['Great', 5], ['OK', 3], ['Poor', 1]] },
@@ -17,6 +19,7 @@ const QUESTIONS = [
 type Key = (typeof QUESTIONS)[number]['key'];
 
 export default function CheckIn() {
+  const { isJunior } = useRoles();
   const [a, setA] = useState<Partial<Record<Key, number>>>({});
   const [line, setLine] = useState('');
   const [note, setNote] = useState('');
@@ -34,7 +37,7 @@ export default function CheckIn() {
   };
 
   return (
-    <Screen title="Daily check-in" intro="Three taps. Private to you.">
+    <Screen title="Daily check-in" intro={isJunior ? `Three taps. ${JUNIOR_CHECKIN_NOTICE}` : `Three taps. ${ADULT_CHECKIN_NOTICE}`}>
       {QUESTIONS.map((q) => (
         <GlowCard key={q.key} tint="#F472B6">
           <Text style={fonts.title}>{q.label}</Text>

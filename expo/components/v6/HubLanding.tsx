@@ -65,7 +65,7 @@ function extrasFor(role: string, tab: string, go: (t: Target) => void, junior = 
       return {
         title: 'Check-in',
         lead: { key: 'checkin', label: 'DAILY CHECK-IN' },
-        note: 'Private by default · Notes never shared',
+        note: junior ? 'Parent can download a summary · Notes never printed' : 'Private by default · Notes never shared',
         section: 'Wellness',
         cream: { label: 'SUPPORT', title: 'Talk to someone', body: 'Help and support, whenever you need it.', cta: 'Open support', web: '/wellness/support', heading: 'Support' },
       };

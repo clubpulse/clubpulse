@@ -3,7 +3,7 @@ import PillarPage from '@/components/marketing/PillarPage';
 
 export const metadata: Metadata = {
   title: 'Wellness',
-  description: 'Private check-ins, mental skills, a routine, recovery and workload guidance, fitness and support for cricketers.',
+  description: 'Check-ins, mental skills, a routine, recovery and workload guidance, fitness and support for cricketers. Adults keep check-ins private. A junior\'s verified parent or guardian can download a summary.',
 };
 
 export default function WellnessPage() {
@@ -18,7 +18,7 @@ export default function WellnessPage() {
         {
           status: 'live',
           items: [
-            { h: 'Pre-match readiness and trend', body: 'A quick private check on sleep, mood, soreness and stress, and a four-week trend of how you have been.' },
+            { h: 'Pre-match readiness and trend', body: 'A quick check on sleep, mood, soreness and stress, and a four-week trend of how you have been. Adults keep it private. A junior\'s verified parent or guardian can download a summary. Notes are never printed.' },
             { h: 'Checklists and your routine', body: 'The night before, the morning, at the ground and between balls, with ticks saved for the day and a routine you build yourself.' },
             { h: 'Mental skills', body: 'Written guides on breathing, focus, self-talk, imagery and pressure, including a six-week programme.' },
             { h: 'Recovery and workload', body: 'Sleep, hydration, cool-down and bowling workload guidance by age, with red flags to watch for.' },

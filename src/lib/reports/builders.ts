@@ -420,7 +420,7 @@ export function squadReport(input: { coachName: string; rows: SquadRow[] }): Rep
       { type: 'para', text: dropped.length ? `Dropped: ${dropped.map((r) => r.name).join(', ')}.` : 'No player is marked as dropping yet.' },
       { type: 'heading', text: 'Suggested groups' },
       { type: 'para', text: shared ? endSentence(`One group works on: ${focusClause(shared[0])}`) : 'Group by the One Fix once clips are analysed.' },
-      { type: 'para', text: 'Junior check-ins and mood stay private. Routine, recovery and bowling limits sit with the parent. Junior stills stay inside the club.' },
+      { type: 'para', text: 'Coaches do not see junior check-ins or mood. A verified parent or guardian can download a Wellness summary. Routine, recovery and bowling limits sit with the parent. Junior stills stay inside the club.' },
       { type: 'heading', text: 'One action' },
       { type: 'para', text: shared ? joinFocusTail('Next squad session: 15 minutes on', shared[0], 'then film one ball each') : 'Next squad session: film one analysed ball for each player.' },
     ],
@@ -443,7 +443,7 @@ export function parentReport(input: {
         { type: 'verdict', text: `${name} has no analysed clips yet.` },
         { type: 'stat', label: 'Latest Mark', value: 'n/c', note: 'No analysed clip yet.' },
         { type: 'empty', text: 'No clips yet. Marks appear after the first analysed clip.' },
-        { type: 'para', text: 'This summary is for the verified parent or guardian. Check-ins and mood stay private.' },
+        { type: 'para', text: 'This summary is for the verified parent or guardian. It does not include Wellness check-ins. You can download a separate Wellness summary from My Routine. Notes are never printed.' },
         { type: 'heading', text: 'One action' },
         { type: 'para', text: 'This week: watch one session, and ask your child what the one focus felt like.' },
       ],
@@ -490,7 +490,7 @@ export function parentReport(input: {
     { type: 'para', text: input.coachNote ?? 'No home suggestion was saved. Ask the coach after the next session if you want one.' },
     { type: 'heading', text: 'One action' },
     { type: 'para', text: 'This week: watch one session, and ask your child what the one focus felt like.' },
-    { type: 'para', text: 'This summary is for the verified parent or guardian. It does not compare your child with other children. Check-ins and mood stay private.' },
+    { type: 'para', text: 'This summary is for the verified parent or guardian. It does not compare your child with other children. It does not include Wellness check-ins. You can download a separate Wellness summary from My Routine. Notes are never printed.' },
   ];
   return { kind: 'parent', title: 'Parent summary', name, date, filename: `shiftup-parent-${fileSafe(name)}.pdf`, blocks };
 }

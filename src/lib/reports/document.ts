@@ -733,7 +733,7 @@ function drawEmptyPair(cur: Cursor, leftTitle: string, leftText: string, rightTi
 function unlockSteps(kind: string): string[] {
   if (kind === 'net-lab') return ['Open a saved Net Lab session.', 'Record line and length for each ball.', 'Download the report from that session.'];
   if (kind === 'squad') return ['Add the booked players to the squad.', 'Film one analysed ball for each player.', 'The squad table fills from those Marks.'];
-  if (kind === 'parent') return ['The first analysed clip unlocks the Mark.', 'Later sessions show progress against that start.', 'Check-ins and mood stay private.'];
+  if (kind === 'parent') return ['The first analysed clip unlocks the Mark.', 'Later sessions show progress against that start.', 'Download the Wellness summary from My Routine. Notes are never printed.'];
   if (kind === 'progress' || kind === 'session-progress') return ['Film three balls side-on to unlock this.', 'Keep the whole body in frame, in good light.', 'Marks appear after each analysed clip.'];
   return ['Film three balls side-on to unlock this.', 'Keep the whole body in frame, in good light.', 'The One Fix appears once a ball is marked.'];
 }
@@ -898,7 +898,7 @@ function drawShortEmpty(cur: Cursor, needed: string, actionTitle: string, action
   const actionLines = wrap(action, cur.fonts.displayBold, 16, colW - 28);
   const known = /^(analysis|progress|session-progress)$/.test(kind)
     ? wrap("How you'll know it worked: the next counted reading sits closer to the target, against earlier balls of the same kind.", cur.fonts.body, BODY, colW - 28)
-    : wrap(kind === 'parent' ? 'Check-ins and mood stay private.' : kind === 'squad' ? 'Junior stills stay inside the club.' : 'Only saved deliveries from this session are shown.', cur.fonts.body, BODY, colW - 28);
+    : wrap(kind === 'parent' ? 'Download the Wellness summary from My Routine. Notes are never printed.' : kind === 'squad' ? 'Junior stills stay inside the club.' : 'Only saved deliveries from this session are shown.', cur.fonts.body, BODY, colW - 28);
   const room = cur.y - FOOTER;
   const knownBlock = 20 + known.length * LEAD;
   const actionBlock = 50 + actionLines.length * 20 + knownBlock;

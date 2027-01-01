@@ -38,7 +38,7 @@ export default function WellnessPillar() {
             <div>
               <Eyebrow colour="#BE185D">Wellness</Eyebrow>
               <Display as="h1" size="xl">Prepare <em className="pp-pink">to perform.</em></Display>
-              <Lede style={{ marginTop: 32 }}>A short check-in on sleep, mood, soreness and stress, and a calm view of how the weeks are going. Private by default.</Lede>
+              <Lede style={{ marginTop: 32 }}>A short check-in on sleep, mood, soreness and stress, and a calm view of how the weeks are going. Private by default. For a junior, a verified parent or guardian can download a summary.</Lede>
               <div className="pub-btn-row" style={{ marginTop: 36 }}>
                 <Btn href="/auth/sign-up">Check in before you train</Btn>
                 <TextLink href="#checkin">See how it works</TextLink>
@@ -103,7 +103,7 @@ export default function WellnessPillar() {
             </div>
             <div className="pub-span-6 pub-start-7">
               <Prose>
-                <p>Only you can see your check-in. If you choose, you can share weekly averages with senior club coaches. Your notes are never shared.</p>
+                <p>Adults: only you can see your check-in. If you choose, you can share weekly averages with senior club coaches. For a junior, a verified parent or guardian can download a summary of sleep, mood, soreness and stress. Coaches and clubs never see a junior&rsquo;s check-in. Notes are never printed.</p>
                 <p>Wellness is not medical advice. If something persists, speak to your coach or a medical professional.</p>
               </Prose>
             </div>
@@ -121,7 +121,7 @@ export default function WellnessPillar() {
             <div className="pub-span-6 pub-start-7">
               <Prose>
                 <p>Wellness for under-18s is age-appropriate and depends on parental consent and safeguarding controls. Some parts, such as the daily check-in, are limited by age.</p>
-                <p>Coaches and clubs never see a junior&rsquo;s check-in.</p>
+                <p>Coaches and clubs never see a junior&rsquo;s check-in. A verified parent or guardian can download a Wellness summary. Notes are never printed.</p>
                 <p>Support links are open to everyone, on every account, whatever the settings. <TextLink href="/support">See support</TextLink></p>
               </Prose>
             </div>
@@ -133,7 +133,7 @@ export default function WellnessPillar() {
         <Wrap>
           <Eyebrow colour="#BE185D">Who uses it</Eyebrow>
           <RoleRows items={[
-            { name: "Players", text: "Check in before nets and train to how you feel.", detail: "A daily check-in rates sleep, mood, soreness and stress, and shows how the last few weeks have felt. It is private by default.", benefits: ["Four quick scales", "A four-week trend", "Private by default"], href: "/roles/players", cta: "Explore the player experience" },
+            { name: "Players", text: "Check in before nets and train to how you feel.", detail: "A daily check-in rates sleep, mood, soreness and stress, and shows how the last few weeks have felt. Adults keep it private. A junior's verified parent or guardian can download a summary.", benefits: ["Four quick scales", "A four-week trend", "Private by default"], href: "/roles/players", cta: "Explore the player experience" },
             { name: "Coaches", text: "Support your players with simple, safe guidance.", detail: "Support your players with simple, safe guidance within the permissions each account has set.", benefits: ["Simple guidance", "Support links open to everyone"], href: "/roles/coaches", cta: "Explore the coaching experience" },
             { name: "Parents", text: "Understand how Wellness works for your junior, and what is shared.", detail: "Understand how Wellness works for your junior, and what is shared with you.", benefits: ["Parental controls", "Clear explanation of what is shared"], href: "/roles/parents", cta: "Explore the parent experience" },
           ]} />

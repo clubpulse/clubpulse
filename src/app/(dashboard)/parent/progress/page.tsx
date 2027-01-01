@@ -4,13 +4,14 @@ import { requireUser } from '@/lib/auth/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Note, PageTitle } from '@/components/app/blocks';
 import { DownloadReportButton } from '@/components/reports/DownloadReportButton';
+import { PARENT_PROGRESS_NOTE } from '@/lib/wellness/privacy-copy';
 
 export const metadata: Metadata = { title: 'Progress' };
 
 type Kid = { id: string; first_name: string; last_name: string; linked_user_id: string | null };
 
 // Parent Progress: technique marks and clips only. Nothing from Wellness is read here, not even a count:
-// no check-ins, no soreness, no recovery, no mood. That data is the young person's own.
+// no check-ins, no soreness, no recovery, no mood. A verified parent downloads the Wellness summary from My Routine.
 export default async function ParentProgress() {
   const user = await requireUser();
   const admin = createAdminClient();
@@ -32,7 +33,7 @@ export default async function ParentProgress() {
   return (
     <div style={{ maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <PageTitle>Progress</PageTitle>
-      <Note>Technique clips and marks. Wellness check-ins and recovery stay private to your child.</Note>
+      <Note>{PARENT_PROGRESS_NOTE}</Note>
       {kids.length === 0 && <Note>No linked juniors yet. <Link href="/parent/juniors/new" style={{ color: '#C6FF1A', fontWeight: 700 }}>Add a junior</Link>.</Note>}
       {kids.map((k) => {
         const list = (k.linked_user_id && marks.get(k.linked_user_id)) || [];

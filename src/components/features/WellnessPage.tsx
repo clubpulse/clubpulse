@@ -30,7 +30,7 @@ export default function WellnessPage() {
           <div>
             <Eyebrow>Wellness</Eyebrow>
             <h1 className="fx-h1" data-a-h="">Prepare <em>to perform.</em></h1>
-            <p className="fx-lede" style={{ marginTop: 28 }} data-a-p="">A short daily check-in on sleep, mood, soreness and stress helps you train smart and keep workloads sensible. Private by default.</p>
+            <p className="fx-lede" style={{ marginTop: 28 }} data-a-p="">A short daily check-in on sleep, mood, soreness and stress helps you train smart and keep workloads sensible. Private by default. For a junior, a verified parent or guardian can download a summary.</p>
             <div style={{ marginTop: 32 }}><Link className="fx-btn" href="/auth/sign-up">Check in before you train<Arrow /></Link></div>
           </div>
           <figure><img src="/site/photos/04.webp" alt="Player taping a bat handle beside a water bottle" fetchPriority="high" /></figure>
@@ -88,8 +88,8 @@ export default function WellnessPage() {
         <Eyebrow>Simple and private</Eyebrow>
         <h2 className="fx-h2" data-a-h="" style={{ marginBottom: 'clamp(32px,5vw,64px)' }}>Your check-in stays yours.</h2>
         <div className="wl-two">
-          <div><h3 className="fx-h3" style={{ color: 'var(--acc)' }}>Private by default</h3><p className="fx-body" style={{ marginTop: 12 }}>Your check-in is only for you. Only you can see it.</p></div>
-          <div><h3 className="fx-h3" style={{ color: 'var(--acc)' }}>Junior accounts</h3><p className="fx-body" style={{ marginTop: 12 }}>A parent can view a junior&rsquo;s check-ins.</p></div>
+          <div><h3 className="fx-h3" style={{ color: 'var(--acc)' }}>Private by default</h3><p className="fx-body" style={{ marginTop: 12 }}>An adult&rsquo;s check-in is only for them. Coaches only see weekly averages if the adult chooses to share. Notes are never printed.</p></div>
+          <div><h3 className="fx-h3" style={{ color: 'var(--acc)' }}>Junior accounts</h3><p className="fx-body" style={{ marginTop: 12 }}>A verified parent or guardian can download a summary of a junior&rsquo;s sleep, mood, soreness, stress and recovery. Notes are never printed.</p></div>
         </div>
         <p className="fx-body" style={{ marginTop: 40 }}>Wellness is not medical advice. If something persists, speak to your coach or a medical professional.</p>
       </section>

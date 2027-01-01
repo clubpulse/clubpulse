@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const SATURDAY = [
   { n: '01', icon: 'cheering-megaphone', h: 'Community', body: 'Run the club noticeboard and the dressing room, and keep the club bible and documents in one place.' },
   { n: '02', icon: 'white-medium-star', h: 'Scores', body: 'Your players earn Scores for taking part. The club can change a default amount or switch a rule off, and the weekly cap starts at 300 Scores.' },
-  { n: '03', icon: 'person-in-lotus-position', h: 'Wellness', body: 'Players check in privately. Their check-ins are only for them, and they get simple guidance on mental skills, routine, recovery and fitness.' },
+  { n: '03', icon: 'person-in-lotus-position', h: 'Wellness', body: 'Adult players check in privately. A junior\'s verified parent or guardian can download a Wellness summary. Coaches do not see a junior\'s check-in. Players get simple guidance on mental skills, routine, recovery and fitness.' },
   { n: '04', icon: 'graduation-cap', h: 'Academy', body: 'Players work through two-minute lessons and log their ECB courses. Courses written by your own coaches are coming soon.' },
 ];
 

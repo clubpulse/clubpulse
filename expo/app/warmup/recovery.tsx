@@ -1,4 +1,5 @@
-// Recovery log: how your body feels after playing or training. Private to you.
+// Recovery log: how your body feels after playing or training. Adults keep it private; a junior's
+// verified parent or guardian can download a summary. Notes are never printed.
 
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -8,10 +9,13 @@ import { useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api';
 import { SERIOUS_NUDGE, SERIOUS_WORDS, prettyDate, type RecoveryRow } from '../../lib/wellness';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
+import { useRoles } from '../../hooks/useRoles';
+import { ADULT_RECOVERY_NOTICE, JUNIOR_RECOVERY_NOTICE } from '../../../src/lib/wellness/privacy-copy';
 
 const PINK = '#F472B6';
 
 export default function RecoveryScreen() {
+  const { isJunior } = useRoles();
   const [rows, setRows] = useState<RecoveryRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [soreness, setSoreness] = useState<number | null>(null);
@@ -45,7 +49,7 @@ export default function RecoveryScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title} accessibilityRole="header">Recovery log</Text>
-        <Text style={styles.para}>A few words about how your body feels after playing or training. One entry a day. Only you can see it.</Text>
+        <Text style={styles.para}>A few words about how your body feels after playing or training. One entry a day. {isJunior ? JUNIOR_RECOVERY_NOTICE : ADULT_RECOVERY_NOTICE}</Text>
 
         <View style={styles.card}>
           <Text style={styles.name}>Soreness today</Text>

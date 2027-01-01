@@ -85,7 +85,7 @@ export function ParentsPage() {
                 <Display size="h2">Progress, in plain language.</Display>
                 <div className="pub-prose" style={{ marginTop: 20 }}>
                   <p>With Parent Pass you can link and manage up to three junior player profiles, with progress reports, match stats and coach feedback, and one calendar for training, fixtures and availability. Parent Pass includes coach communication oversight.</p>
-                  <p>The free tier covers consent, contact approvals and reporting a concern. Wellness sharing is off by default for under 18s, and some Wellness features are age-banded and need parental consent.</p>
+                  <p>The free tier covers consent, contact approvals and reporting a concern. Wellness sharing with coaches is off by default for under 18s, and some Wellness features are age-banded and need parental consent. A verified parent or guardian can download a Wellness summary of sleep, mood, soreness, stress and recovery. Notes are never printed.</p>
                 </div>
               </section>
               <section className="rl-section" id="concern">

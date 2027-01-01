@@ -1,16 +1,17 @@
 import '@/components/phase07/p7.css';
 import { READINESS_FIELDS } from '@/lib/wellness/readiness';
 import { average, series, trendLine, type ReadinessDay } from '@/lib/wellness/trend';
+import { ADULT_TREND_EMPTY, JUNIOR_TREND_EMPTY } from '@/lib/wellness/privacy-copy';
 
 const COLOURS = { sleep: '#10251E', mood: '#9D174D', soreness: '#B45309', stress: '#0F766E' } as const;
 const dayLabel = (d: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 
 /** The last four weeks of readiness. Gaps are left as gaps. For every scale, higher is better. */
-export function TrendChart({ days, rows, today }: { days: string[]; rows: ReadinessDay[]; today: string }) {
+export function TrendChart({ days, rows, today, junior }: { days: string[]; rows: ReadinessDay[]; today: string; junior: boolean }) {
   return (
     <section aria-label="Your readiness over the last four weeks" className="p7-trend" style={{ padding: 16 }}>
       <h2 style={{ margin: '0 0 12px', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#10251E', fontFamily: 'inherit' }}>Readiness trend · last four weeks</h2>
-      {rows.length === 0 ? <p>Your trend will appear here once you have checked in. It is private to you.</p> : (
+      {rows.length === 0 ? <p>{junior ? JUNIOR_TREND_EMPTY : ADULT_TREND_EMPTY}</p> : (
         <>
           <div className="p7-trend-rows">
             {READINESS_FIELDS.map((f) => {

@@ -119,5 +119,5 @@ export const SCREENS: Screen[] = [
   { id: 'session-progress-short', priority: 1, title: 'Session progress with fewer than five clips', component: 'SessionProgressPanel', state: 'empty', render: () => (
     <Box label="session progress short"><SessionProgressPanel progress={sessionProgressOf(FIXTURE_CLIPS.slice(0, 2), 'c5')} sessionParam="r-c5" /></Box>) },
   { id: 'parent-routine', priority: 1, title: 'Parent My Routine', component: 'ParentRoutineBuilder', state: 'populated', render: () => (
-    <Box label="parent routine"><h1>My Routine</h1><p>Pre-match and pre-net checklists, recovery and workload, ECB under-18 bowling limits, and fitness by age band. Check-ins and mood stay private to your child.</p><ParentRoutineBuilder childId="fixture-child" initialIds={['routine.kit-check', 'routine.warm-up']} initialTicks={['routine.kit-check']} /></Box>) },
+    <Box label="parent routine"><h1>My Routine</h1><p>Pre-match and pre-net checklists, recovery and workload, ECB under-18 bowling limits, and fitness by age band. You can download a Wellness summary of sleep, mood, soreness, stress and recovery. Free-text notes are never printed.</p><ParentRoutineBuilder childId="fixture-child" initialIds={['routine.kit-check', 'routine.warm-up']} initialTicks={['routine.kit-check']} /></Box>) },
 ];

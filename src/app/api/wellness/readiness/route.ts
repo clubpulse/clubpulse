@@ -1,6 +1,7 @@
 // GET  /api/wellness/readiness → today's check-in (or null) and the last four weeks
 // POST /api/wellness/readiness { sleep, mood, soreness, stress, notes? } → save today's check-in
-// Private to the signed-in person. Coaches see averages only, through the website's consent settings.
+// Adults keep this private. A junior's verified parent or guardian can download a Wellness summary.
+// Coaches see averages only, through the website's consent settings. Notes are never printed.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';

@@ -1,6 +1,8 @@
 // GET    /api/wellness/recovery            → your recovery log, newest first
 // POST   /api/wellness/recovery { soreness, activity, notes } → today's entry
 // DELETE /api/wellness/recovery?id=<entry> → remove one of your entries
+// Adults keep the log private. A junior's verified parent or guardian can download a summary.
+// Notes are never printed. Juniors do not keep this log themselves: a parent manages recovery.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestAuth } from '@/lib/supabase/request-auth';
