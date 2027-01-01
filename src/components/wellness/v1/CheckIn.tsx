@@ -4,9 +4,10 @@ import { useState, useTransition } from 'react';
 import { saveReadiness } from '@/lib/actions/wellness';
 import { tipFor, validCheckIn, type CheckIn as Scores } from '@/lib/academy-v1/rules';
 import { W, tipText } from '@/lib/wellness/v1';
+import { ADULT_CHECKIN_NOTICE, JUNIOR_CHECKIN_NOTICE } from '@/lib/wellness/privacy-copy';
 import { card, eyebrow } from './WellnessFrame';
 
-export function CheckIn({ initial }: { initial: Scores | null }) {
+export function CheckIn({ initial, junior }: { initial: Scores | null; junior: boolean }) {
   const [saved, setSaved] = useState<Scores | null>(initial);
   const [editing, setEditing] = useState(!initial);
   const [scores, setScores] = useState<Partial<Scores>>(initial ?? {});
@@ -30,6 +31,7 @@ export function CheckIn({ initial }: { initial: Scores | null }) {
       <p style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{W.overview.intro}</p>
       {editing ? (
         <>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>{junior ? JUNIOR_CHECKIN_NOTICE : ADULT_CHECKIN_NOTICE}</p>
           {W.overview.checkins.map((f) => (
             <fieldset key={f.key} style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 6 }}>
               <legend style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>{f.label}</legend>

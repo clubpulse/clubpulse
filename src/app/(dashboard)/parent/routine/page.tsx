@@ -11,6 +11,7 @@ import { WellnessReportCard } from '@/components/wellness/WellnessReportCard';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { lastDays } from '@/lib/wellness/trend';
 import { ukToday } from '@/lib/utils/uk-date';
+import { PARENT_ROUTINE_NOTE } from '@/lib/wellness/privacy-copy';
 
 export const metadata: Metadata = { title: 'My Routine' };
 
@@ -23,7 +24,7 @@ export default async function ParentRoutinePage({ searchParams }: { searchParams
   return (
     <div style={{ maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 16 }}>
       <PageTitle>My Routine</PageTitle>
-      <Note>Pre-match and pre-net checklists, recovery and workload, ECB under-18 bowling limits, and fitness by age band. Check-ins and mood stay private to your child.</Note>
+      <Note>{PARENT_ROUTINE_NOTE}</Note>
       {kids.length === 0 && <Note>No linked juniors yet. <Link href="/parent/juniors/new">Add a junior</Link>.</Note>}
       {kids.length > 1 && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

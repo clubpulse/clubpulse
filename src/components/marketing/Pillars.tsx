@@ -38,7 +38,7 @@ const PILLARS: Pillar[] = [
     line: 'Look after your body and your head, and arrive ready to play.',
     items: [
       { text: 'Pre-match readiness check-in and trend, checklist and your own routine, weekly check-in, match mood and injury log', status: 'live' },
-      { text: 'Mental-skills guides and a private recovery log, with where to get support', status: 'live' },
+      { text: 'Mental-skills guides and a recovery log, with where to get support. Notes are never printed', status: 'live' },
       { text: 'Animated breathing circle and timer', status: 'app' },
     ],
   },

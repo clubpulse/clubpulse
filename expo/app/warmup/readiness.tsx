@@ -1,5 +1,6 @@
 // The Toss-up: today's readiness check-in (sleep, mood, soreness, stress, each 1 to 5) and your last
-// four weeks. Saved to your account and private to you.
+// four weeks. Saved to your account. Adults keep it private; a junior's verified parent or guardian
+// can download a summary. Notes are never printed.
 
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -10,11 +11,14 @@ import { useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api';
 import { READINESS_FIELDS, summary, type ReadinessKey, type ReadinessToday } from '../../lib/wellness';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
+import { useRoles } from '../../hooks/useRoles';
+import { ADULT_CHECKIN_NOTICE, JUNIOR_CHECKIN_NOTICE } from '../../../src/lib/wellness/privacy-copy';
 
 const PINK = '#F472B6';
 const BAR = { sleep: '#10251E', mood: '#9D174D', soreness: '#B45309', stress: '#0F766E' } as const;
 
 export default function ReadinessScreen() {
+  const { isJunior } = useRoles();
   const [data, setData] = useState<ReadinessToday | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Partial<Record<ReadinessKey, number>>>({});
@@ -47,7 +51,7 @@ export default function ReadinessScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title} accessibilityRole="header">Readiness check-in</Text>
-        <Text style={styles.para}>Four quick questions before you play. 5 is always the best: great sleep, good mood, fresh legs, a calm head. Only you can see your answers.</Text>
+        <Text style={styles.para}>Four quick questions before you play. 5 is always the best: great sleep, good mood, fresh legs, a calm head. {isJunior ? JUNIOR_CHECKIN_NOTICE : ADULT_CHECKIN_NOTICE}</Text>
         {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
         {!data && !error && <StateNotice kind="loading" title="Loading your check-in" />}
 

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = SUSite.pages[slug];
   // Wellness: the stored lede still says a ten second check-in on energy; the real check-in is four scales (sleep, mood, soreness, stress).
-  const description = slug === 'wellness' ? 'A short check-in on sleep, mood, soreness and stress, and a calm view of how the weeks are going. Private by default.' : p?.lede;
+  const description = slug === 'wellness' ? 'A short check-in on sleep, mood, soreness and stress, and a calm view of how the weeks are going. Private by default. For a junior, a verified parent or guardian can download a summary.' : p?.lede;
   return p ? { title: `${p.badge}: ${p.h1a} ${p.h1b}`, description } : {};
 }
 

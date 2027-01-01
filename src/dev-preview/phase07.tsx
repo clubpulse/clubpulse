@@ -80,8 +80,8 @@ export function WellnessOverviewPreview({ state }: { state: 'checked-in' | 'empt
     <Box label={`Wellness overview, ${state}`}>
       <WellnessFrame current="overview">
         <div className="wellness-overview">
-          <CheckIn initial={state === 'checked-in' ? { sleep: 4, mood: 4, soreness: 2, stress: 3 } : null} />
-          <TrendChart days={days} rows={state === 'checked-in' ? rows : []} today="2026-12-14" />
+          <CheckIn junior={false} initial={state === 'checked-in' ? { sleep: 4, mood: 4, soreness: 2, stress: 3 } : null} />
+          <TrendChart junior={false} days={days} rows={state === 'checked-in' ? rows : []} today="2026-12-14" />
           <WellnessReportCard junior={false} hasData={state === 'checked-in'} />
         </div>
         <SupportCard />

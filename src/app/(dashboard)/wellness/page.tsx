@@ -41,9 +41,9 @@ export default async function WellnessOverview() {
         {!checkin.allowed
           ? <WellnessNotice decision={checkin} />
           : today?.success
-            ? <CheckIn initial={r ? { sleep: r.sleep, mood: r.mood, soreness: r.soreness, stress: r.stress } : null} />
+            ? <CheckIn junior={lock.junior} initial={r ? { sleep: r.sleep, mood: r.mood, soreness: r.soreness, stress: r.stress } : null} />
             : <p role="alert">{today?.error}</p>}
-        {trend?.success && <TrendChart days={trend.data.days} rows={trend.data.rows} today={ukToday()} />}
+        {trend?.success && <TrendChart junior={lock.junior} days={trend.data.days} rows={trend.data.rows} today={ukToday()} />}
         <WellnessReportCard junior={lock.junior} hasData={hasData} />
       </div>
       <SupportCard />

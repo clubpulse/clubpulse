@@ -193,7 +193,7 @@ export function WellnessBand() {
           <div className="pub-span-5">
             <Eyebrow colour="var(--pub-wellness)">Wellness</Eyebrow>
             <Display as="h2" size="l">Performance starts within.</Display>
-            <Reveal><Lede style={{ margin: '24px 0 28px' }}>A daily check-in rates four things: sleep, mood, soreness and stress. It shows you how the last few weeks have really felt, and it is private by default. For under-18s it depends on parental consent and safeguarding controls.</Lede></Reveal>
+            <Reveal><Lede style={{ margin: '24px 0 28px' }}>A daily check-in rates four things: sleep, mood, soreness and stress. It shows you how the last few weeks have really felt, and it is private by default. For under-18s it depends on parental consent and safeguarding controls, and a verified parent or guardian can download a summary.</Lede></Reveal>
             <TextLink href="/pillars/wellness">Explore Wellness</TextLink>
           </div>
           <div className="pub-span-6 pub-start-7">

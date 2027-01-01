@@ -1,6 +1,7 @@
 // Shapes returned by the Wellness API (see src/lib/wellness on the server). The check-in, recovery
 // log and sharing choices are saved to your SHIFTUP account, so they follow you between phone and
-// website. They are private to you; a coach sees averages only, and only if you choose to share.
+// website. Adults keep them private; a junior's verified parent or guardian can download a summary.
+// A coach sees averages only, and only if you choose to share. Notes are never printed.
 
 export const READINESS_FIELDS = [
   { key: 'sleep', label: 'Sleep', low: 'Poor', high: 'Great' },

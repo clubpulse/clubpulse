@@ -57,7 +57,8 @@ describe('report builders', () => {
     expect(reportPlainText(squadReport({ coachName: 'Coach', rows: [] }))).toContain('No students yet.');
     const doc = squadReport({ coachName: 'Coach', rows: FIXTURE_SQUAD });
     expect(reportPlainText(doc)).toContain('U18');
-    expect(reportPlainText(doc)).toContain('Junior check-ins and mood stay private.');
+    expect(reportPlainText(doc)).toContain('Coaches do not see junior check-ins or mood.');
+    expect(reportPlainText(doc)).toContain('verified parent or guardian can download a Wellness summary');
   });
 
   it('builds a parent summary with only that child', () => {
@@ -66,7 +67,9 @@ describe('report builders', () => {
     expect(text).toContain('Sam');
     expect(text).not.toMatch(/Alex|squad|ranking/i);
     expect(text).not.toMatch(/soreness/i);
-    expect(text).toContain('Check-ins and mood stay private');
+    expect(text).toContain('Wellness summary');
+    expect(text).toContain('Notes are never printed');
+    expect(text).not.toContain('Check-ins and mood stay private');
   });
 
   it('builds session progress at session level with no ball-by-ball listing', () => {
