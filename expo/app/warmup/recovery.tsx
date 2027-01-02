@@ -10,12 +10,16 @@ import { api } from '../../lib/api';
 import { SERIOUS_NUDGE, SERIOUS_WORDS, prettyDate, type RecoveryRow } from '../../lib/wellness';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 import { useRoles } from '../../hooks/useRoles';
-import { ADULT_RECOVERY_NOTICE, JUNIOR_RECOVERY_NOTICE } from '../../../src/lib/wellness/privacy-copy';
+import { WellnessPrivacyHold } from '../../components/WellnessPrivacyHold';
+import { canSubmitWellness, recoveryNoticeFor, wellnessPrivacyStatus } from '../../lib/wellnessPrivacy';
 
 const PINK = '#F472B6';
 
 export default function RecoveryScreen() {
-  const { isJunior } = useRoles();
+  const { isJunior, juniorKnown, loading: rolesLoading, error: rolesError, signedIn, refresh: refreshRoles } = useRoles();
+  const privacy = wellnessPrivacyStatus({ loading: rolesLoading, error: rolesError, juniorKnown, isJunior, signedIn });
+  const notice = recoveryNoticeFor(privacy);
+  const privacyReady = canSubmitWellness(privacy);
   const [rows, setRows] = useState<RecoveryRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [soreness, setSoreness] = useState<number | null>(null);
@@ -31,6 +35,7 @@ export default function RecoveryScreen() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const save = async () => {
+    if (!privacyReady) return;
     setBusy(true); setNote(null);
     try {
       await api('/api/wellness/recovery', { method: 'POST', body: { soreness, activity, notes } });
@@ -49,8 +54,10 @@ export default function RecoveryScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title} accessibilityRole="header">Recovery log</Text>
-        <Text style={styles.para}>A few words about how your body feels after playing or training. One entry a day. {isJunior ? JUNIOR_RECOVERY_NOTICE : ADULT_RECOVERY_NOTICE}</Text>
+        <Text style={styles.para}>A few words about how your body feels after playing or training. One entry a day. {notice}</Text>
+        {!privacyReady && <WellnessPrivacyHold status={privacy} notice={notice} onRetry={() => { void refreshRoles(); }} />}
 
+        {privacyReady && (
         <View style={styles.card}>
           <Text style={styles.name}>Soreness today</Text>
           <View style={styles.scale}>
@@ -65,6 +72,7 @@ export default function RecoveryScreen() {
           <Pressable onPress={save} disabled={busy} accessibilityRole="button" style={[styles.btn, busy && { opacity: 0.4 }]}>{busy ? <ActivityIndicator color="#0A1024" /> : <Text style={styles.btnText}>Save today</Text>}</Pressable>
           {note && <Text style={[fonts.small, { color: colors.text }]} accessibilityRole="alert">{note}</Text>}
         </View>
+        )}
 
         <Text style={styles.section} accessibilityRole="header">Your entries</Text>
         {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}

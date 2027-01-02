@@ -86,7 +86,7 @@ export default function WellnessPage() {
 
       <section className="fx-s fx-carbon" data-in-view="0.4">
         <Eyebrow>Simple and private</Eyebrow>
-        <h2 className="fx-h2" data-a-h="" style={{ marginBottom: 'clamp(32px,5vw,64px)' }}>Your check-in stays yours.</h2>
+        <h2 className="fx-h2" data-a-h="" style={{ marginBottom: 'clamp(32px,5vw,64px)' }}>Who can see a check-in.</h2>
         <div className="wl-two">
           <div><h3 className="fx-h3" style={{ color: 'var(--acc)' }}>Private by default</h3><p className="fx-body" style={{ marginTop: 12 }}>An adult&rsquo;s check-in is only for them. Coaches only see weekly averages if the adult chooses to share. Notes are never printed.</p></div>
           <div><h3 className="fx-h3" style={{ color: 'var(--acc)' }}>Junior accounts</h3><p className="fx-body" style={{ marginTop: 12 }}>A verified parent or guardian can download a summary of a junior&rsquo;s sleep, mood, soreness, stress and recovery. Notes are never printed.</p></div>

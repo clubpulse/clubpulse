@@ -12,13 +12,17 @@ import { api } from '../../lib/api';
 import { READINESS_FIELDS, summary, type ReadinessKey, type ReadinessToday } from '../../lib/wellness';
 import { colors, display, fonts, radius, spacing } from '../../constants/theme';
 import { useRoles } from '../../hooks/useRoles';
-import { ADULT_CHECKIN_NOTICE, JUNIOR_CHECKIN_NOTICE } from '../../../src/lib/wellness/privacy-copy';
+import { WellnessPrivacyHold } from '../../components/WellnessPrivacyHold';
+import { canSubmitWellness, checkinNoticeFor, wellnessPrivacyStatus } from '../../lib/wellnessPrivacy';
 
 const PINK = '#F472B6';
 const BAR = { sleep: '#10251E', mood: '#9D174D', soreness: '#B45309', stress: '#0F766E' } as const;
 
 export default function ReadinessScreen() {
-  const { isJunior } = useRoles();
+  const { isJunior, juniorKnown, loading: rolesLoading, error: rolesError, signedIn, refresh: refreshRoles } = useRoles();
+  const privacy = wellnessPrivacyStatus({ loading: rolesLoading, error: rolesError, juniorKnown, isJunior, signedIn });
+  const notice = checkinNoticeFor(privacy);
+  const privacyReady = canSubmitWellness(privacy);
   const [data, setData] = useState<ReadinessToday | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Partial<Record<ReadinessKey, number>>>({});
@@ -37,7 +41,7 @@ export default function ReadinessScreen() {
 
   const complete = READINESS_FIELDS.every((f) => typeof answers[f.key] === 'number');
   const save = async () => {
-    if (!complete || busy) return;
+    if (!privacyReady || !complete || busy) return;
     setBusy(true); setNote(null);
     try { await api('/api/wellness/readiness', { method: 'POST', body: { ...answers, notes } }); setNote('Saved.'); await load(); }
     catch (e) { setNote(e instanceof Error ? e.message : 'Could not save.'); }
@@ -51,11 +55,12 @@ export default function ReadinessScreen() {
     <SafeAreaView style={styles.safe} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title} accessibilityRole="header">Readiness check-in</Text>
-        <Text style={styles.para}>Four quick questions before you play. 5 is always the best: great sleep, good mood, fresh legs, a calm head. {isJunior ? JUNIOR_CHECKIN_NOTICE : ADULT_CHECKIN_NOTICE}</Text>
-        {error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
-        {!data && !error && <StateNotice kind="loading" title="Loading your check-in" />}
+        <Text style={styles.para}>Four quick questions before you play. 5 is always the best: great sleep, good mood, fresh legs, a calm head. {notice}</Text>
+        {!privacyReady && <WellnessPrivacyHold status={privacy} notice={notice} onRetry={() => { void refreshRoles(); }} />}
+        {privacyReady && error && <Text style={[fonts.small, { color: colors.danger }]}>{error}</Text>}
+        {privacyReady && !data && !error && <StateNotice kind="loading" title="Loading your check-in" />}
 
-        {data && (
+        {privacyReady && data && (
           <>
             {READINESS_FIELDS.map((f) => (
               <View key={f.key} style={styles.card}>
