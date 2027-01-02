@@ -17,6 +17,18 @@ export const ADULT_CHECKIN_NOTICE =
 export const ADULT_RECOVERY_NOTICE =
   'Only you can see this log. Free-text notes are never printed.';
 
+/** Shown while junior or adult status is still unknown. Never claims the answers are private. */
+export const WELLNESS_PRIVACY_LOADING =
+  'Checking who can see this Wellness data. For a junior, a verified parent or guardian can download a summary.';
+
+/** Shown when roles could not be loaded, so junior or adult status is unknown. */
+export const WELLNESS_PRIVACY_UNCONFIRMED =
+  'We could not confirm who can see this Wellness data. For a junior, a verified parent or guardian can download a summary. Try again before you save.';
+
+/** Shown when nobody is signed in, so junior or adult status cannot be confirmed. */
+export const WELLNESS_PRIVACY_SIGNED_OUT =
+  'Sign in to continue. We confirm whether a verified parent or guardian can download a summary before you save.';
+
 export const JUNIOR_TREND_EMPTY =
   'Your trend will appear here once you have checked in. Your verified parent or guardian can download a summary of sleep, mood, soreness and stress. Notes are never printed.';
 

@@ -86,14 +86,16 @@ describe('junior wellness privacy wording', () => {
 
   it('puts the junior notice on Expo check-in and recovery screens before save', () => {
     const checkin = read('expo/app/checkin.tsx');
-    expect(checkin).toContain('JUNIOR_CHECKIN_NOTICE');
-    expect(checkin).toContain('isJunior');
+    expect(checkin).toContain('checkinNoticeFor');
+    expect(checkin).toContain('canSubmitWellness');
+    expect(checkin).not.toMatch(/isJunior \? .*ADULT_CHECKIN_NOTICE/);
     const readiness = read('expo/app/warmup/readiness.tsx');
-    expect(readiness).toContain('JUNIOR_CHECKIN_NOTICE');
-    expect(readiness.indexOf('JUNIOR_CHECKIN_NOTICE')).toBeLessThan(readiness.indexOf('Save check-in'));
+    expect(readiness).toContain('checkinNoticeFor');
+    expect(readiness).toContain('Save check-in');
+    expect(readiness.indexOf('checkinNoticeFor')).toBeLessThan(readiness.indexOf('Save check-in'));
     const recovery = read('expo/app/warmup/recovery.tsx');
-    expect(recovery).toContain('JUNIOR_RECOVERY_NOTICE');
-    expect(recovery.indexOf('JUNIOR_RECOVERY_NOTICE')).toBeLessThan(recovery.indexOf('Save today'));
+    expect(recovery).toContain('recoveryNoticeFor');
+    expect(recovery.indexOf('recoveryNoticeFor')).toBeLessThan(recovery.indexOf('Save today'));
   });
 
   it('does not leave the old child-only privacy claims on Wellness screens or parent pages', () => {
@@ -182,5 +184,12 @@ describe('rendered Wellness privacy copy', () => {
     expect(html).not.toContain('Only you can see your check-in');
     expect(html).toContain('Notes are never printed');
     expect(html).toContain('share weekly averages with senior club coaches');
+  });
+
+  it('does not claim a junior check-in stays exclusively theirs on the Wellness marketing page', () => {
+    const page = read('src/components/features/WellnessPage.tsx');
+    expect(page).not.toContain('Your check-in stays yours.');
+    expect(page).toContain('Who can see a check-in.');
+    expect(page).toContain('verified parent or guardian can download a summary');
   });
 });
